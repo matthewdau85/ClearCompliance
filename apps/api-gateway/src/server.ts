@@ -1,0 +1,46 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+
+import prismaPlugin from "./plugins/prisma";
+import { mockAuthMiddleware } from "./middleware/auth";
+import { errorHandler } from "./middleware/errorHandler";
+import { periodsRoutes } from "./routes/periods";
+
+const HOST = process.env.HOST || "0.0.0.0";
+const PORT = Number(process.env.PORT || "3000");
+const LOG_LEVEL = process.env.LOG_LEVEL || "info";
+
+async function main() {
+  const app = Fastify({
+    logger: { level: LOG_LEVEL }
+  });
+
+  await app.register(cors, { origin: true });
+
+  await app.register(prismaPlugin);
+
+  app.addHook("preHandler", mockAuthMiddleware);
+
+  app.get("/health", async () => ({ ok: true }));
+  await app.register(periodsRoutes);
+
+  app.setErrorHandler(errorHandler);
+
+  const shutdown = async () => {
+    try {
+      await app.close();
+    } finally {
+      process.exit(0);
+    }
+  };
+
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+
+  await app.listen({ host: HOST, port: PORT });
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

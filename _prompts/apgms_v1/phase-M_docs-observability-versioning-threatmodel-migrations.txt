@@ -1,0 +1,26 @@
+PHASE M - DOCS + OBSERVABILITY BASICS + VERSIONING + THREAT MODEL + MIGRATIONS (MVP)
+
+RULES
+- Full file contents only.
+- Keep docs short and explicit.
+- Observability: JSON logs + requestId + safe errors, no vendor dependency.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+Docs to create:
+- docs/security/MVP_DECISIONS.md (the locked source of truth)
+- docs/crypto/CANONICALIZATION.md
+- docs/versioning/VERSIONING.md
+- docs/privacy/DATA_RETENTION_AND_PII.md
+- docs/security/THREAT_MODEL.md
+- docs/infra/MIGRATIONS.md
+
+Also implement:
+- canonicalJson() helper used consistently
+- backend structured JSON request logging with requestId
+- global error handler: safe response to client incl requestId; detailed redacted logs server-side
+- minimal frontend error boundary
+
+OUTPUT: file list + verify runbook.

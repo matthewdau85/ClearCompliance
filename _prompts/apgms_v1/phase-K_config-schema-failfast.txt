@@ -1,0 +1,21 @@
+PHASE K - CONFIG SCHEMA ENFORCEMENT (MVP)
+
+RULES
+- Full file contents only.
+- Validate config at startup; fail fast; print redacted summary.
+- Zod schema.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Backend config schema:
+- DATABASE_URL required
+- JWT_SECRET min 32 chars
+- CONNECTOR_SECRET_KEY required
+- PORT default 3000
+- NODE_ENV default development
+2) Validate at startup and exit non-zero on failure.
+3) Redact secret-like values in printed summary.
+
+OUTPUT: file list + verify runbook.

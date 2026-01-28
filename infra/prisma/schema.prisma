@@ -1,0 +1,97 @@
+// ClearCompliance APGMS - Prisma Schema
+// Phase A: Periods + Snapshots
+// Database: PostgreSQL
+// Timezone: UTC only (server-side)
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// PHASE A: PERIODS + SNAPSHOTS
+// ============================================================================
+
+enum PeriodType {
+  QUARTERLY
+  MONTHLY
+}
+
+enum PeriodStatus {
+  OPEN
+  LOCKED
+}
+
+model Period {
+  id             String       @id @default(cuid())
+  organisationId String
+  periodType     PeriodType
+  startDate      DateTime     @db.Timestamptz
+  endDate        DateTime     @db.Timestamptz
+  status         PeriodStatus @default(OPEN)
+  version        Int          @default(1)
+  lockedAt       DateTime?    @db.Timestamptz
+  lockedByUserId String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @db.Timestamptz
+
+  snapshots PeriodSnapshot[]
+
+  @@unique([organisationId, periodType, startDate], name: "period_unique_key")
+  @@index([organisationId, status])
+  @@index([organisationId, periodType])
+  @@map("periods")
+}
+
+model PeriodSnapshot {
+  id                String   @id @default(cuid())
+  periodId          String
+  rootHash          String
+  canonicalManifest String   @db.Text
+  createdAt         DateTime @default(now()) @db.Timestamptz
+
+  period Period @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, rootHash], name: "snapshot_unique_hash")
+  @@index([periodId])
+  @@map("period_snapshots")
+}
+
+// ============================================================================
+// PHASE A: AUTH (MINIMAL PLACEHOLDER FOR TESTING)
+// ============================================================================
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  REGULATOR_READONLY
+  SYSTEM
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String?
+  role           Role     @default(MEMBER)
+  organisationId String
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  @@index([organisationId])
+  @@map("users")
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  @@map("organisations")
+}

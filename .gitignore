@@ -10,5 +10,13 @@ coverage/
 .vscode/
 .idea/
 
+# Prisma
+.prisma/
+*.db
+*.db-journal
+
+# Turbo (for future monorepo optimization)
+.turbo/
+
 # local backups
 ._backup_docs_nav/

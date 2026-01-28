@@ -1,0 +1,21 @@
+PHASE I - DEMO SEED (CORE ONLY) (MVP)
+
+RULES
+- Full file contents only.
+- Seed is idempotent.
+- Seed touches core tables only:
+  org/user, tax profile, designated account, one explicit period record (with explicit dates), minimal config.
+- Scenario data generation happens in Phase O, not here.
+- Avoid "today drift": seed uses a fixed demo period start/end dates in UTC.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Create fixtures/demo/v1 for core identity/config.
+2) Create scripts/demo-seed.sh that:
+   - creates/updates demo tenant deterministically
+   - prints demo credentials and orgId
+3) Ensure no production tenant is touched (demo org only).
+
+OUTPUT: file list + verify runbook.

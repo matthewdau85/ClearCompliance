@@ -1,0 +1,25 @@
+PHASE D - CANONICAL API CONTRACTS WITH ZOD (MVP)
+
+RULES
+- Full file contents only.
+- Zod schemas live in packages/shared/contracts.
+- Backend validates requests AND responses (dev-mode at minimum).
+- Frontend consumes shared types.
+- No organisationId in request bodies for tenant-scoped operations.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Create packages/shared/contracts with Zod schemas + inferred TS types for:
+   - Auth
+   - Periods
+   - Ledger
+   - Obligations
+   - Evidence
+   - Setup
+   - Regulator (read-only models)
+2) Enforce that each API route has a request schema and a response schema.
+3) Ensure UI imports types and uses them to validate responses in dev mode.
+
+OUTPUT: file list + verify runbook.

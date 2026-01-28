@@ -1,0 +1,54 @@
+PHASE B - LEDGER INVARIANTS + ENTRY TYPES + RECOMPUTE + GOLDEN FIXTURES (MVP)
+
+RULES
+- Full file contents only.
+- Money in integer cents (number in API, BIGINT in DB in Phase N; do not introduce floats).
+- Ledger must be provable via invariants and deterministic recompute.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Add LedgerEntryType enum and validation rules.
+2) Add idempotency support hook (Idempotency-Key required on posting; Phase C implements global dedup).
+3) Add deterministic recompute function with golden fixtures and tests.
+4) Add basic invariants:
+   - No NaN/Infinity (guard)
+   - Amount must be integer
+   - Optional: double-entry structure later; MVP: invariant validation + recompute truth
+
+LEDGER ENTRY TYPES (enum)
+FUNDING_ALLOCATED
+PAYROLL_GROSS
+PAYGW_WITHHELD
+GST_COLLECTED
+GST_PAID
+BAS_PAYMENT
+ADJUSTMENT
+REVERSAL
+
+VALIDATION RULES (MVP)
+- amountCents must be integer and non-zero (allow zero only if explicitly needed; default reject zero)
+- designated tax account: reject negative amounts; reject BAS_PAYMENT entry type
+- REVERSAL must reference a prior entry id (if schema supports; otherwise include metadata)
+- periodId required on all postings
+- If period is LOCKED -> reject
+
+RECOMPUTE (MVP)
+Implement recomputeAccountBalanceCents(organisationId, accountId, periodId):
+- Fetch all ledger entries for that account+period in deterministic order
+- Sum amountCents
+- Return integer cents
+
+GOLDEN FIXTURE
+Add fixtures/ledger/golden-v1.json containing:
+- accounts: [{id, name, isDesignatedTaxAccount}]
+- period: {id, startDate, endDate}
+- entries: [{id, accountId, entryType, amountCents, timestampZ, metadata}]
+- expectedBalances: { accountId: balanceCents }
+
+TESTS (Vitest)
+- Load fixture, run recompute, assert exact match.
+- Add one negative test: invalid amount (float) rejected.
+
+OUTPUT: file list + verify runbook.

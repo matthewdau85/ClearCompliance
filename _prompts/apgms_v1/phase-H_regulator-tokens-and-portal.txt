@@ -1,0 +1,22 @@
+PHASE H - REGULATOR TOKENS + EVIDENCE-ONLY ACCESS (MVP)
+
+RULES
+- Full file contents only.
+- Regulator tokens are tenant-wide evidence read-only.
+- Tokens expire (default 7 days, max 30), revocable, hashed at rest.
+- Access audited with actorType=REGULATOR.
+- Separate /regulator route tree in UI will be implemented in Phase L.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Add RegulatorToken model.
+2) Add issuance endpoint returning plaintext token ONCE.
+3) Add middleware for /regulator endpoints:
+   - validate token hash
+   - check scope and expiry/revocation
+   - restrict to evidence-only routes
+4) Audit regulator access events.
+
+OUTPUT: file list + verify runbook.

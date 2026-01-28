@@ -1,0 +1,40 @@
+PHASE N - MONEY NORMALIZATION + RATE LIMITING + EVIDENCE STORAGE + EVIDENCE DELETE + ADMIN AUDIT UI (MVP)
+
+RULES
+- Full file contents only.
+- Money is integer cents; DB uses BIGINT.
+- Rate limits in-memory.
+- Evidence packs stored on filesystem under /var/lib/apgms/evidence/...
+- Evidence deletion allowed for Owner/Admin; deletion audited; audit logs immutable.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Enforce cents everywhere:
+- Prisma money fields BIGINT
+- Zod schemas require integer cents
+- helpers: parseDollarsToCents, formatCentsToDollars
+2) Rate limiting:
+- auth: 20/min
+- regulator: 60/min
+- evidence downloads: 30/min
+3) Evidence storage path:
+/var/lib/apgms/evidence/<orgId>/<periodId>/<packId>.zip
+4) Evidence deletion:
+DELETE /evidence/:id (Owner/Admin)
+- remove file if exists
+- emit audit event
+5) Admin UI:
+- Audit logs table (paged)
+- Regulator tokens table (active + revoked)
+Backend endpoints:
+- GET /admin/audit-logs
+- GET /admin/regulator-tokens
+
+Tests:
+- money conversion
+- rate limit triggers
+- evidence delete audited
+
+OUTPUT: file list + verify runbook.

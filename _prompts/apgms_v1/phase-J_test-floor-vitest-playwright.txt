@@ -1,0 +1,22 @@
+PHASE J - MINIMUM TEST FLOOR (MVP)
+
+RULES
+- Full file contents only.
+- Vitest for unit/integration, Playwright smoke e2e.
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+Vitest tests must exist for:
+- tax engine determinism (same inputs -> same outputs)
+- ledger recompute invariants (fixtures)
+- evidence canonicalization snapshot tests (manifest/snapshots stable)
+- setup gating integration (unauth/setup incomplete blocked)
+- tenant isolation integration (cross-tenant 404)
+
+Playwright smoke:
+- login -> setup -> dashboard
+- evidence pack list visible (after demo scenario in Phase O)
+
+OUTPUT: file list + verify runbook.

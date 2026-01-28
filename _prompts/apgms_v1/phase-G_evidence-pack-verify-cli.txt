@@ -1,0 +1,21 @@
+PHASE G - EVIDENCE PACK VERIFY CLI (MVP)
+
+RULES
+- Full file contents only.
+- Evidence pack ZIP contains:
+  manifest.json, checksums.txt, snapshots/*.json, run-metadata.json
+- Verifier must independently validate integrity:
+  - required files
+  - checksums
+  - rootHash equals canonical hash of required snapshot set
+- Signature placeholder allowed: algorithm "NONE" and signature ""
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Add pnpm script: evidence:verify -- <zipPath>
+2) Implement verifier output as machine-readable JSON + human summary.
+3) Add tests using a generated sample pack.
+
+OUTPUT: file list + verify runbook.

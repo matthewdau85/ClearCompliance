@@ -1,0 +1,38 @@
+PHASE C - GLOBAL IDEMPOTENCY + DEDUP (MVP)
+
+RULES
+- Full file contents only.
+- All mutation endpoints must be idempotent.
+- Store redacted full response JSON (MVP choice).
+
+GITHUB DISCIPLINE
+Output branch/PR plan first. Do not run git.
+
+GOALS
+1) Add IdempotencyRecord model with unique (org, key, route).
+2) Add middleware for mutations:
+   - Require Idempotency-Key header
+   - Compute canonical request hash (method + route + canonical JSON of body + stable query params)
+   - On match replay stored response (status code + JSON)
+   - On mismatch return 409 with safe message
+3) Store response JSON in IdempotencyRecord AFTER redaction of secrets.
+4) Apply to all mutation endpoints (POST/PUT/PATCH/DELETE) except auth/login if needed.
+5) Add tests for replay and mismatch.
+
+PRISMA MODEL
+IdempotencyRecord:
+- organisationId
+- key
+- route
+- requestHash
+- responseJson (string)
+- statusCode (int)
+- createdAt
+unique: organisationId+key+route
+
+REDACTION (MVP)
+Add redactJsonForStorage(obj):
+- removes keys containing: password, secret, token, apiKey, authorization, credential, cookie
+- masks values rather than deleting if needed (e.g., "***")
+
+OUTPUT: file list + verify runbook.
