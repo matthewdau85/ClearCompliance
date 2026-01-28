@@ -1,18 +1,20 @@
 /**
- * Ledger Service (Phase B)
+ * Ledger Service (Phase B + C)
  *
  * Business logic for ledger posting and balance recompute
  * Enforces compliance rules: integer cents, designated tax account rules, locked period checks
+ * Phase C: Idempotency with dedup and response caching
  */
 
 import type { PrismaClient } from '@prisma/client';
 import { validateAmountCents } from '@clearcompliance/shared';
+import { IdempotencyService } from './idempotencyService.js';
 
 export class LedgerService {
   constructor(private prisma: PrismaClient) {}
 
   /**
-   * Post ledger entry with validation
+   * Post ledger entry with validation and idempotency
    *
    * Validation rules:
    * 1. Amount must be integer cents (no floats)
@@ -22,6 +24,13 @@ export class LedgerService {
    *    - No negative amounts
    *    - No BAS_PAYMENT entry type
    * 5. REVERSAL must reference prior entry in metadata.reversesEntryId
+   *
+   * Idempotency (Phase C):
+   * - Checks for duplicate request before processing
+   * - Returns cached response if duplicate detected
+   * - Stores response for future duplicate detection
+   *
+   * @returns Object with statusCode and body (for route handler)
    */
   async postEntry(
     organisationId: string,
@@ -32,65 +41,104 @@ export class LedgerService {
     description: string | null,
     metadata: Record<string, unknown> | null,
     idempotencyKey: string | null
-  ) {
-    // Validate amount is integer cents
-    validateAmountCents(amountCents);
-
-    if (amountCents === 0) {
-      throw new Error('Amount cannot be zero');
-    }
-
-    // Fetch period to check status
-    const period = await this.prisma.period.findFirst({
-      where: { id: periodId, organisationId },
-    });
-
-    if (!period) {
-      throw new Error('Period not found');
-    }
-
-    if (period.status === 'LOCKED') {
-      throw new Error('Cannot post to locked period');
-    }
-
-    // Fetch account for designated tax account rules
-    const account = await this.prisma.account.findFirst({
-      where: { id: accountId, organisationId },
-    });
-
-    if (!account) {
-      throw new Error('Account not found');
-    }
-
-    // Designated tax account rules
-    if (account.isDesignatedTaxAccount) {
-      if (amountCents < 0) {
-        throw new Error('Designated tax account cannot have negative amounts');
-      }
-      if (entryType === 'BAS_PAYMENT') {
-        throw new Error('BAS_PAYMENT not allowed on designated tax account');
-      }
-    }
-
-    // REVERSAL validation
-    if (entryType === 'REVERSAL' && !metadata?.reversesEntryId) {
-      throw new Error(
-        'REVERSAL must reference prior entry in metadata.reversesEntryId'
-      );
-    }
-
-    // Create entry
-    return this.prisma.ledgerEntry.create({
-      data: {
-        organisationId,
+  ): Promise<{ statusCode: number; body: unknown }> {
+    // Wrap in transaction for atomicity
+    return this.prisma.$transaction(async (tx) => {
+      // 1. Check for duplicate request
+      const idempotencyService = new IdempotencyService(tx);
+      const requestBody = {
         accountId,
         periodId,
-        entryType: entryType as any,
+        entryType,
         amountCents,
         description,
-        metadata: metadata ? JSON.stringify(metadata) : null,
-        idempotencyKey,
-      },
+        metadata,
+      };
+
+      const cached = await idempotencyService.checkDuplicate(
+        organisationId,
+        'POST',
+        '/ledger/entries',
+        requestBody
+      );
+
+      if (cached) {
+        // Duplicate detected - return cached response
+        return cached;
+      }
+
+      // 2. Perform validation (existing code)
+      validateAmountCents(amountCents);
+
+      if (amountCents === 0) {
+        throw new Error('Amount cannot be zero');
+      }
+
+      // Fetch period to check status
+      const period = await tx.period.findFirst({
+        where: { id: periodId, organisationId },
+      });
+
+      if (!period) {
+        throw new Error('Period not found');
+      }
+
+      if (period.status === 'LOCKED') {
+        throw new Error('Cannot post to locked period');
+      }
+
+      // Fetch account for designated tax account rules
+      const account = await tx.account.findFirst({
+        where: { id: accountId, organisationId },
+      });
+
+      if (!account) {
+        throw new Error('Account not found');
+      }
+
+      // Designated tax account rules
+      if (account.isDesignatedTaxAccount) {
+        if (amountCents < 0) {
+          throw new Error('Designated tax account cannot have negative amounts');
+        }
+        if (entryType === 'BAS_PAYMENT') {
+          throw new Error('BAS_PAYMENT not allowed on designated tax account');
+        }
+      }
+
+      // REVERSAL validation
+      if (entryType === 'REVERSAL' && !metadata?.reversesEntryId) {
+        throw new Error(
+          'REVERSAL must reference prior entry in metadata.reversesEntryId'
+        );
+      }
+
+      // 3. Create ledger entry
+      const entry = await tx.ledgerEntry.create({
+        data: {
+          organisationId,
+          accountId,
+          periodId,
+          entryType: entryType as any,
+          amountCents,
+          description,
+          metadata: metadata ? JSON.stringify(metadata) : null,
+          idempotencyKey,
+        },
+      });
+
+      // 4. Store response for future dedup
+      const responseBody = { entry };
+      await idempotencyService.storeResponse(
+        organisationId,
+        'POST',
+        '/ledger/entries',
+        requestBody,
+        201,
+        responseBody
+      );
+
+      return { statusCode: 201, body: responseBody };
     });
   }
 

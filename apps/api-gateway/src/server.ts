@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 
 import prismaPlugin from "./plugins/prisma";
 import { mockAuthMiddleware } from "./middleware/auth";
+import { idempotencyMiddleware } from "./middleware/idempotency";
 import { errorHandler } from "./middleware/errorHandler";
 import { periodsRoutes } from "./routes/periods";
 import { accountsRoutes } from "./routes/accounts";
@@ -22,6 +23,7 @@ async function main() {
   await app.register(prismaPlugin);
 
   app.addHook("preHandler", mockAuthMiddleware);
+  app.addHook("preHandler", idempotencyMiddleware);
 
   app.get("/health", async () => ({ ok: true }));
   await app.register(periodsRoutes);

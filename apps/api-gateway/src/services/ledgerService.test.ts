@@ -1,5 +1,5 @@
 /**
- * Tests for Ledger Service (Phase B)
+ * Tests for Ledger Service (Phase B + C)
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -7,10 +7,20 @@ import type { PrismaClient } from '@prisma/client';
 import { LedgerService } from './ledgerService.js';
 import goldenFixture from '../../../../fixtures/ledger/golden-v1.json';
 
+// Mock transaction context
+const mockTx = {
+  period: { findFirst: vi.fn() },
+  account: { findFirst: vi.fn(), findMany: vi.fn() },
+  ledgerEntry: { create: vi.fn(), findMany: vi.fn() },
+  idempotencyRecord: { findUnique: vi.fn(), create: vi.fn() },
+};
+
 const mockPrisma = {
   period: { findFirst: vi.fn() },
   account: { findFirst: vi.fn(), findMany: vi.fn() },
   ledgerEntry: { create: vi.fn(), findMany: vi.fn() },
+  idempotencyRecord: { findUnique: vi.fn(), create: vi.fn() },
+  $transaction: vi.fn((callback) => callback(mockTx)),
 } as unknown as PrismaClient;
 
 describe('LedgerService', () => {
@@ -23,19 +33,24 @@ describe('LedgerService', () => {
 
   describe('postEntry', () => {
     it('should post valid entry', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'OPEN',
       } as any);
-      vi.mocked(mockPrisma.account.findFirst).mockResolvedValue({
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
         id: 'acc-1',
         isDesignatedTaxAccount: false,
       } as any);
-      vi.mocked(mockPrisma.ledgerEntry.create).mockResolvedValue({
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
         id: 'entry-1',
       } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
 
-      const entry = await service.postEntry(
+      const result = await service.postEntry(
         'org-1',
         'acc-1',
         'period-1',
@@ -46,11 +61,18 @@ describe('LedgerService', () => {
         null
       );
 
-      expect(entry).toBeDefined();
-      expect(mockPrisma.ledgerEntry.create).toHaveBeenCalled();
+      expect(result.statusCode).toBe(201);
+      expect(result.body).toBeDefined();
+      expect((result.body as any).entry).toBeDefined();
+      expect((result.body as any).entry.id).toBe('entry-1');
+      expect(mockTx.ledgerEntry.create).toHaveBeenCalled();
+      expect(mockTx.idempotencyRecord.create).toHaveBeenCalled();
     });
 
     it('should reject non-integer amount', async () => {
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+
       await expect(
         service.postEntry(
           'org-1',
@@ -66,6 +88,9 @@ describe('LedgerService', () => {
     });
 
     it('should reject zero amount', async () => {
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+
       await expect(
         service.postEntry(
           'org-1',
@@ -81,7 +106,9 @@ describe('LedgerService', () => {
     });
 
     it('should reject posting to locked period', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'LOCKED',
       } as any);
@@ -101,11 +128,13 @@ describe('LedgerService', () => {
     });
 
     it('should reject negative amount on designated tax account', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'OPEN',
       } as any);
-      vi.mocked(mockPrisma.account.findFirst).mockResolvedValue({
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
         id: 'acc-1',
         isDesignatedTaxAccount: true,
       } as any);
@@ -125,11 +154,13 @@ describe('LedgerService', () => {
     });
 
     it('should reject BAS_PAYMENT on designated tax account', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'OPEN',
       } as any);
-      vi.mocked(mockPrisma.account.findFirst).mockResolvedValue({
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
         id: 'acc-1',
         isDesignatedTaxAccount: true,
       } as any);
@@ -149,11 +180,13 @@ describe('LedgerService', () => {
     });
 
     it('should reject REVERSAL without metadata.reversesEntryId', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'OPEN',
       } as any);
-      vi.mocked(mockPrisma.account.findFirst).mockResolvedValue({
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
         id: 'acc-1',
         isDesignatedTaxAccount: false,
       } as any);
@@ -173,19 +206,24 @@ describe('LedgerService', () => {
     });
 
     it('should accept REVERSAL with metadata.reversesEntryId', async () => {
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
         id: 'period-1',
         status: 'OPEN',
       } as any);
-      vi.mocked(mockPrisma.account.findFirst).mockResolvedValue({
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
         id: 'acc-1',
         isDesignatedTaxAccount: false,
       } as any);
-      vi.mocked(mockPrisma.ledgerEntry.create).mockResolvedValue({
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
         id: 'entry-reversal',
       } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
 
-      const entry = await service.postEntry(
+      const result = await service.postEntry(
         'org-1',
         'acc-1',
         'period-1',
@@ -196,7 +234,124 @@ describe('LedgerService', () => {
         null
       );
 
-      expect(entry).toBeDefined();
+      expect(result.statusCode).toBe(201);
+      expect(result.body).toBeDefined();
+      expect((result.body as any).entry).toBeDefined();
+      expect((result.body as any).entry.id).toBe('entry-reversal');
+    });
+
+    it('should return cached response for duplicate request', async () => {
+      // Mock idempotency check returning cached response
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue({
+        id: 'idem-1',
+        organisationId: 'org-1',
+        requestFingerprint: 'abc123',
+        endpoint: 'POST /ledger/entries',
+        responseStatusCode: 201,
+        responseBodyJson: JSON.stringify({
+          entry: { id: 'entry-cached', amountCents: 100000 },
+        }),
+        createdAt: new Date(),
+        expiresAt: new Date(),
+      } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Test',
+        null,
+        'idempotency-key-123'
+      );
+
+      expect(result.statusCode).toBe(201);
+      expect((result.body as any).entry.id).toBe('entry-cached');
+      expect((result.body as any).entry.amountCents).toBe(100000);
+      // Should NOT create new entry
+      expect(mockTx.ledgerEntry.create).not.toHaveBeenCalled();
+      // Should NOT store new response
+      expect(mockTx.idempotencyRecord.create).not.toHaveBeenCalled();
+    });
+
+    it('should create entry and store response for first request', async () => {
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+        id: 'period-1',
+        status: 'OPEN',
+      } as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
+        id: 'entry-new',
+        amountCents: 100000,
+      } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-new',
+      } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Test',
+        null,
+        'idempotency-key-456'
+      );
+
+      // Should create entry
+      expect(mockTx.ledgerEntry.create).toHaveBeenCalled();
+      // Should store response
+      expect(mockTx.idempotencyRecord.create).toHaveBeenCalled();
+      expect(result.statusCode).toBe(201);
+      expect((result.body as any).entry.id).toBe('entry-new');
+    });
+
+    it('should store redacted response in idempotency record', async () => {
+      // Mock no duplicate found
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+        id: 'period-1',
+        status: 'OPEN',
+      } as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
+        id: 'entry-1',
+        metadata: '{"reversesEntryId":"entry-0"}',
+      } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
+
+      await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'REVERSAL',
+        -1000,
+        'Test',
+        { reversesEntryId: 'entry-0' },
+        'idempotency-key-789'
+      );
+
+      // Verify idempotencyRecord.create was called with redacted response
+      expect(mockTx.idempotencyRecord.create).toHaveBeenCalled();
+      const createCall = vi.mocked(mockTx.idempotencyRecord.create).mock.calls[0][0];
+      const storedResponse = JSON.parse(createCall.data.responseBodyJson);
+
+      // Metadata should be redacted
+      expect(storedResponse.entry.metadata).toBe('[REDACTED]');
+      // Entry ID should still be present
+      expect(storedResponse.entry.id).toBe('entry-1');
     });
   });
 

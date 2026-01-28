@@ -38,19 +38,17 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * - Designated tax account rules enforced
    * - REVERSAL requires metadata.reversesEntryId
    */
-  fastify.post('/ledger/entries', async (request, _reply) => {
+  fastify.post('/ledger/entries', async (request, reply) => {
     const auth = requireAuth(request);
     const body = PostEntrySchema.parse(request.body);
 
-    // Phase C: Enforce Idempotency-Key header
-    const idempotencyKey = request.headers['idempotency-key'] as
-      | string
-      | undefined;
+    // Phase C: Idempotency-Key attached by middleware
+    const idempotencyKey = request.idempotencyKey;
 
     const service = new LedgerService(fastify.prisma);
 
     try {
-      const entry = await service.postEntry(
+      const result = await service.postEntry(
         auth.organisationId,
         body.accountId,
         body.periodId,
@@ -61,7 +59,9 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
         idempotencyKey ?? null
       );
 
-      return { entry };
+      // Handle response with status code (may be cached response)
+      reply.status(result.statusCode);
+      return result.body;
     } catch (error) {
       if (error instanceof Error) {
         // Map domain errors to HTTP status codes
@@ -70,11 +70,11 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
           error.message.includes('negative amounts') ||
           error.message.includes('BAS_PAYMENT')
         ) {
-          _reply.status(422);
+          reply.status(422);
           return { error: 'Unprocessable Entity', message: error.message };
         }
         if (error.message.includes('not found')) {
-          _reply.status(404);
+          reply.status(404);
           return { error: 'Not Found', message: error.message };
         }
       }

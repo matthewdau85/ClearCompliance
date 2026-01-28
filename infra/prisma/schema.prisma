@@ -168,3 +168,23 @@ model LedgerEntry {
   @@index([idempotencyKey])
   @@map("ledger_entries")
 }
+
+// ============================================================================
+// PHASE C: IDEMPOTENCY + DEDUP
+// ============================================================================
+
+model IdempotencyRecord {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  requestFingerprint String   // SHA-256 hash of (organisationId + endpoint + body)
+  endpoint           String   // e.g., "POST /ledger/entries"
+  responseStatusCode Int
+  responseBodyJson   String   @db.Text // Redacted response JSON
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  expiresAt          DateTime @db.Timestamptz // TTL for cleanup (24 hours)
+
+  @@unique([organisationId, requestFingerprint], name: "idempotency_unique_fingerprint")
+  @@index([organisationId, endpoint])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
