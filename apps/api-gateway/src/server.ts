@@ -5,6 +5,8 @@ import prismaPlugin from "./plugins/prisma";
 import { mockAuthMiddleware } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
 import { periodsRoutes } from "./routes/periods";
+import { accountsRoutes } from "./routes/accounts";
+import { ledgersRoutes } from "./routes/ledgers";
 
 const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || "3000");
@@ -23,6 +25,8 @@ async function main() {
 
   app.get("/health", async () => ({ ok: true }));
   await app.register(periodsRoutes);
+  await app.register(accountsRoutes);
+  await app.register(ledgersRoutes);
 
   app.setErrorHandler(errorHandler);
 

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "description": "Golden fixture for ledger recompute validation - deterministic test data",
+  "organisationId": "org-golden-1",
+  "period": {
+    "id": "period-golden-1",
+    "periodType": "QUARTERLY",
+    "startDate": "2024-01-01T00:00:00.000Z",
+    "endDate": "2024-03-31T23:59:59.999Z"
+  },
+  "accounts": [
+    {
+      "id": "acc-operating",
+      "code": "1000",
+      "name": "Operating Account",
+      "isDesignatedTaxAccount": false
+    },
+    {
+      "id": "acc-tax",
+      "code": "2000",
+      "name": "Tax Obligations Account",
+      "isDesignatedTaxAccount": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "entry-1",
+      "accountId": "acc-operating",
+      "entryType": "FUNDING_ALLOCATED",
+      "amountCents": 100000,
+      "description": "Initial funding",
+      "postedAt": "2024-01-15T10:00:00.000Z"
+    },
+    {
+      "id": "entry-2",
+      "accountId": "acc-operating",
+      "entryType": "PAYROLL_GROSS",
+      "amountCents": -50000,
+      "description": "January payroll",
+      "postedAt": "2024-01-31T15:00:00.000Z"
+    },
+    {
+      "id": "entry-3",
+      "accountId": "acc-tax",
+      "entryType": "PAYGW_WITHHELD",
+      "amountCents": 10000,
+      "description": "Payroll withholding",
+      "postedAt": "2024-01-31T15:01:00.000Z"
+    }
+  ],
+  "expectedBalances": {
+    "acc-operating": 50000,
+    "acc-tax": 10000
+  }
+}

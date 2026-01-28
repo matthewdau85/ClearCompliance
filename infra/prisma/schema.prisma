@@ -5,7 +5,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -27,6 +26,30 @@ enum PeriodStatus {
   LOCKED
 }
 
+// ============================================================================
+// PHASE B: LEDGER + ACCOUNTS
+// ============================================================================
+
+enum LedgerEntryType {
+  FUNDING_ALLOCATED
+  PAYROLL_GROSS
+  PAYGW_WITHHELD
+  GST_COLLECTED
+  GST_PAID
+  BAS_PAYMENT
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum AccountType {
+  OPERATING
+  TAX_OBLIGATION
+  REVENUE
+  EXPENSE
+  ASSET
+  LIABILITY
+}
+
 model Period {
   id             String       @id @default(cuid())
   organisationId String
@@ -40,7 +63,8 @@ model Period {
   createdAt      DateTime     @default(now()) @db.Timestamptz
   updatedAt      DateTime     @updatedAt @db.Timestamptz
 
-  snapshots PeriodSnapshot[]
+  snapshots     PeriodSnapshot[]
+  ledgerEntries LedgerEntry[]
 
   @@unique([organisationId, periodType, startDate], name: "period_unique_key")
   @@index([organisationId, status])
@@ -94,4 +118,53 @@ model Organisation {
   updatedAt DateTime @updatedAt @db.Timestamptz
 
   @@map("organisations")
+}
+
+// ============================================================================
+// PHASE B: ACCOUNT MODEL
+// ============================================================================
+
+model Account {
+  id                     String      @id @default(cuid())
+  organisationId         String
+  code                   String
+  name                   String
+  accountType            AccountType
+  isDesignatedTaxAccount Boolean     @default(false)
+  createdAt              DateTime    @default(now()) @db.Timestamptz
+  updatedAt              DateTime    @updatedAt @db.Timestamptz
+
+  ledgerEntries LedgerEntry[]
+
+  @@unique([organisationId, code], name: "account_unique_code")
+  @@index([organisationId])
+  @@index([organisationId, isDesignatedTaxAccount])
+  @@map("accounts")
+}
+
+// ============================================================================
+// PHASE B: LEDGER ENTRY MODEL
+// ============================================================================
+
+model LedgerEntry {
+  id             String          @id @default(cuid())
+  organisationId String
+  accountId      String
+  periodId       String
+  entryType      LedgerEntryType
+  amountCents    Int
+  description    String?
+  metadata       String?         @db.Text
+  idempotencyKey String?
+  postedAt       DateTime        @default(now()) @db.Timestamptz
+  createdAt      DateTime        @default(now()) @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @db.Timestamptz
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  period  Period  @relation(fields: [periodId], references: [id], onDelete: Restrict)
+
+  @@index([organisationId, accountId, periodId])
+  @@index([organisationId, periodId])
+  @@index([idempotencyKey])
+  @@map("ledger_entries")
 }

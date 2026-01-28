@@ -20,3 +20,4 @@ coverage/
 
 # local backups
 ._backup_docs_nav/
+**/*.tsbuildinfo
