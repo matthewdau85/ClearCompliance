@@ -8,26 +8,27 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - ✅ Plan file for bootstrap choices (`.repo-bootstrap/plan.json`)
 - ✅ Git repo initialized on `dev` branch
 
-## Phase 1: Core skeleton 🔄 IN PROGRESS
+## Phase 1: Core skeleton ✅ COMPLETE
 - ✅ Shared utils (canonical JSON, SHA-256 hashing) - **Phase A complete**
 - ✅ API skeleton (Fastify + Prisma plugin) - **Phase A complete**
-- 🔄 Shared Zod contracts - **Phase D pending**
+- ✅ Shared Zod contracts - **Phase D complete**
 - ⏳ Webapp skeleton - **Not started**
 - ✅ Tenant primitives (organisationId scoping) - **Phase A complete**
 - 🔄 Auth primitives (mock auth only) - **Phase L for real JWT/RBAC**
 
-## Phase 2: Ledger + periods 🔄 IN PROGRESS
+## Phase 2: Ledger + periods ✅ COMPLETE
 - ✅ Period creation + locking - **Phase A complete**
 - ✅ Period snapshots with deterministic rootHash - **Phase A complete**
 - ✅ Period reopening with version increment - **Phase A complete**
 - ✅ Canonical JSON implementation - **Phase A complete**
-- ⏳ Ledger posting (idempotent) - **Phase B + C pending**
-- ⏳ Recompute invariants + golden fixtures - **Phase B pending**
+- ✅ Ledger posting (idempotent) - **Phase B + C complete**
+- ✅ Recompute invariants + golden fixtures - **Phase B complete**
 
 **Detailed phases:**
 - Phase A (Periods + Snapshots) ✅ COMPLETE
-- Phase B (Ledger invariants + entry types + recompute) - NEXT
-- Phase C (Global idempotency + dedup)
+- Phase B (Ledger invariants + entry types + recompute) ✅ COMPLETE
+- Phase C (Global idempotency + dedup) ✅ COMPLETE
+- Phase D (Shared Zod contracts + request/response validation) ✅ COMPLETE
 
 ## Phase 3: Evidence packs ⏳ NOT STARTED
 - ✅ Canonical JSON + hashing (foundational utils) - **Phase A complete**
@@ -82,11 +83,19 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 
 ## Current Status (2026-01-29)
 
-**Completed:** Phase 0, Phase A (Periods + Snapshots + Canonical JSON/Hashing)
+**Completed:**
+- Phase 0 (Repo baseline)
+- Phase A (Periods + Snapshots + Canonical JSON/Hashing)
+- Phase B (Ledger Invariants + Entry Types + Recompute + Golden Fixtures)
+- Phase C (Global Idempotency + Dedup)
+- Phase D (Shared Zod Contracts + Request/Response Validation)
 
-**Next:** Phase B (Ledger Invariants + Entry Types + Recompute + Golden Fixtures)
+**Next:** Phase E (Encrypted Connector Credentials + Audit Events)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
 - `PHASE_A_COMPLETE.md` - Phase A implementation summary
+- `PHASE_B_COMPLETE.md` - Phase B implementation summary
+- `PHASE_C_COMPLETE.md` - Phase C implementation summary
+- `PHASE_D_COMPLETE.md` - Phase D implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
