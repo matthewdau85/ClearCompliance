@@ -20,3 +20,12 @@ It is written for an "ATO-ready" compliance-grade posture even at prototype stag
 7. CONNECTORS_AND_NORMALIZATION.md
 8. THREAT_MODEL_APGMS.md
 9. MVP_ROADMAP.md
+## Authoritative references (MVP)
+
+- **Canonical JSON + hashing (AUTHORITATIVE):** ../CRYPTO_CANONICALIZATION.md
+- **Demo runbook:** ../DEMO_RUNBOOK.md
+- **Repo docs map:** ../README.md
+
+Notes:
+- APGMS evidence/audit hashing must follow the canonicalization spec above to stay stable across time, runtimes, and field ordering.
+
