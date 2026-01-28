@@ -1,11 +1,22 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { ZodError } from "zod";
 
 export function errorHandler(
   error: unknown,
   _request: FastifyRequest,
   reply: FastifyReply
 ): void {
+  // Phase D: Handle Zod validation errors
+  if (error instanceof ZodError) {
+    reply.status(400).send({
+      error: "Validation Error",
+      message: "Request validation failed",
+      issues: error.errors,
+    });
+    return;
+  }
+
   if (error instanceof PrismaClientKnownRequestError) {
     if (error.code === "P2002") {
       reply.status(409).send({

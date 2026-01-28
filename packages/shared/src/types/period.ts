@@ -1,12 +1,26 @@
 /**
  * Period Types (Phase A)
  *
+ * @deprecated Phase D: Use contracts/validators/enums.ts and contracts/responses/period.ts instead
+ * These types are kept for backward compatibility during Phase D migration
+ * Will be removed in Phase E
+ *
  * Corresponds to Prisma schema PeriodType and PeriodStatus enums.
  */
 
+/**
+ * @deprecated Use PeriodTypeZod from @clearcompliance/shared contracts
+ */
 export type PeriodType = 'QUARTERLY' | 'MONTHLY';
+
+/**
+ * @deprecated Use PeriodStatusZod from @clearcompliance/shared contracts
+ */
 export type PeriodStatus = 'OPEN' | 'LOCKED';
 
+/**
+ * @deprecated Use PeriodSchema from @clearcompliance/shared contracts
+ */
 export interface Period {
   id: string;
   organisationId: string;
@@ -21,6 +35,9 @@ export interface Period {
   updatedAt: Date;
 }
 
+/**
+ * @deprecated Use PeriodSnapshotSchema from @clearcompliance/shared contracts
+ */
 export interface PeriodSnapshot {
   id: string;
   periodId: string;
@@ -29,6 +46,9 @@ export interface PeriodSnapshot {
   createdAt: Date;
 }
 
+/**
+ * @deprecated Internal type - will be moved to service layer
+ */
 export interface PeriodManifest {
   periodId: string;
   organisationId: string;

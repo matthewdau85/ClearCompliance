@@ -9,6 +9,12 @@ export * from './utils/canonicalJson.js';
 export * from './utils/hash.js';
 export * from './utils/money.js';
 
-// Types
-export * from './types/period.js';
-export * from './types/ledger.js';
+// Contracts (Phase D) - Zod schemas with type inference
+export * from './contracts/index.js';
+
+// DEPRECATED: Old type exports (backward compatibility)
+// Note: These are NOT re-exported to avoid naming conflicts with contracts
+// Direct imports from './types/period.js' and './types/ledger.js' still work
+// Will be removed in Phase E - use contracts instead
+// export * from './types/period.js';
+// export * from './types/ledger.js';

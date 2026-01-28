@@ -1,26 +1,14 @@
 import type { FastifyPluginAsync } from "fastify";
-import { z } from "zod";
 import { requireAuth } from "../middleware/auth";
 import { PeriodService } from "../services/periodService";
-
-const PeriodTypeSchema = z.enum(["QUARTERLY", "MONTHLY"]);
-
-const IsoUtcZod = z.string().refine((v) => {
-  if (typeof v !== "string") return false;
-  if (!v.toUpperCase().endsWith("Z")) return false;
-  const t = Date.parse(v);
-  return Number.isFinite(t);
-}, "Must be an ISO-8601 UTC timestamp ending with Z");
-
-const CreatePeriodSchema = z.object({
-  periodType: PeriodTypeSchema.default("QUARTERLY"),
-  startDate: IsoUtcZod,
-  endDate: IsoUtcZod,
-});
-
-const ReopenSchema = z.object({
-  reason: z.string().min(1),
-});
+import {
+  CreatePeriodRequestSchema,
+  ReopenPeriodRequestSchema,
+  PeriodResponseSchema,
+  PeriodListResponseSchema,
+  PeriodWithSnapshotResponseSchema,
+  PeriodReopenResponseSchema,
+} from "@clearcompliance/shared";
 
 export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get("/periods", async (request) => {
@@ -29,12 +17,15 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       where: { organisationId: auth.organisationId },
       orderBy: [{ startDate: "desc" }],
     });
-    return { periods: rows };
+
+    // Validate response
+    const response = PeriodListResponseSchema.parse({ periods: rows });
+    return response;
   });
 
   fastify.post("/periods", async (request, _reply) => {
     const auth = requireAuth(request);
-    const body = CreatePeriodSchema.parse(request.body);
+    const body = CreatePeriodRequestSchema.parse(request.body);
 
     try {
       const created = await fastify.prisma.period.create({
@@ -48,7 +39,9 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         },
       });
 
-      return { period: created };
+      // Validate response
+      const response = PeriodResponseSchema.parse({ period: created });
+      return response;
     } catch (e) {
       // Let global error handler map Prisma errors (P2002 etc.)
       throw e;
@@ -69,7 +62,9 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: "Not Found", message: "Period not found" };
     }
 
-    return { period: row };
+    // Validate response
+    const response = PeriodResponseSchema.parse({ period: row });
+    return response;
   });
 
   fastify.post("/periods/:id/lock", async (request, _reply) => {
@@ -106,13 +101,18 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       return { locked, snapshot };
     });
 
-    return { period: result.locked, snapshot: result.snapshot };
+    // Validate response
+    const response = PeriodWithSnapshotResponseSchema.parse({
+      period: result.locked,
+      snapshot: result.snapshot,
+    });
+    return response;
   });
 
   fastify.post("/periods/:id/reopen", async (request, _reply) => {
     const auth = requireAuth(request);
     const id = (request.params as any).id as string;
-    const body = ReopenSchema.parse(request.body);
+    const body = ReopenPeriodRequestSchema.parse(request.body);
 
     const period = await fastify.prisma.period.findFirst({
       where: { id, organisationId: auth.organisationId },
@@ -138,6 +138,11 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       },
     });
 
-    return { period: reopened, reopenReason: body.reason };
+    // Validate response
+    const response = PeriodReopenResponseSchema.parse({
+      period: reopened,
+      reopenReason: body.reason,
+    });
+    return response;
   });
 };

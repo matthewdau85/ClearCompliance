@@ -21,3 +21,9 @@ coverage/
 # local backups
 ._backup_docs_nav/
 **/*.tsbuildinfo
+
+# Figma/design assets (not for git - will use later for UX wireup)
+_design_extract/
+
+# Windows metadata
+*.Zone.Identifier

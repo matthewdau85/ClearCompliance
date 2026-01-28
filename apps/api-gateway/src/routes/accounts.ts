@@ -1,29 +1,18 @@
 /**
- * Account Routes (Phase B)
+ * Account Routes (Phase B + D)
  *
  * Endpoints for account management
+ * Phase D: Uses shared contracts for validation
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { z } from 'zod';
 import { requireAuth } from '../middleware/auth';
 import { AccountService } from '../services/accountService';
-
-const CreateAccountSchema = z.object({
-  code: z
-    .string()
-    .regex(/^[A-Z0-9-]+$/, 'Code must be alphanumeric with hyphens'),
-  name: z.string().min(1),
-  accountType: z.enum([
-    'OPERATING',
-    'TAX_OBLIGATION',
-    'REVENUE',
-    'EXPENSE',
-    'ASSET',
-    'LIABILITY',
-  ]),
-  isDesignatedTaxAccount: z.boolean().default(false),
-});
+import {
+  CreateAccountRequestSchema,
+  AccountResponseSchema,
+  AccountListResponseSchema,
+} from '@clearcompliance/shared';
 
 export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
   /**
@@ -34,7 +23,10 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
     const auth = requireAuth(request);
     const service = new AccountService(fastify.prisma);
     const accounts = await service.listAccounts(auth.organisationId);
-    return { accounts };
+
+    // Validate response
+    const response = AccountListResponseSchema.parse({ accounts });
+    return response;
   });
 
   /**
@@ -43,7 +35,7 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
    */
   fastify.post('/accounts', async (request, _reply) => {
     const auth = requireAuth(request);
-    const body = CreateAccountSchema.parse(request.body);
+    const body = CreateAccountRequestSchema.parse(request.body);
     const service = new AccountService(fastify.prisma);
 
     const account = await service.createAccount(
@@ -54,7 +46,9 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       body.isDesignatedTaxAccount
     );
 
-    return { account };
+    // Validate response
+    const response = AccountResponseSchema.parse({ account });
+    return response;
   });
 
   /**
@@ -72,6 +66,8 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Not Found', message: 'Account not found' };
     }
 
-    return { account };
+    // Validate response
+    const response = AccountResponseSchema.parse({ account });
+    return response;
   });
 };

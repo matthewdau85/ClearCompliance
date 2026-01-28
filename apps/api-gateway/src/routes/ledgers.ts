@@ -1,31 +1,19 @@
 /**
- * Ledger Routes (Phase B)
+ * Ledger Routes (Phase B + C + D)
  *
  * Endpoints for ledger posting and balance recompute
+ * Phase D: Uses shared contracts for validation
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { z } from 'zod';
 import { requireAuth } from '../middleware/auth';
 import { LedgerService } from '../services/ledgerService';
-
-const PostEntrySchema = z.object({
-  accountId: z.string().cuid(),
-  periodId: z.string().cuid(),
-  entryType: z.enum([
-    'FUNDING_ALLOCATED',
-    'PAYROLL_GROSS',
-    'PAYGW_WITHHELD',
-    'GST_COLLECTED',
-    'GST_PAID',
-    'BAS_PAYMENT',
-    'ADJUSTMENT',
-    'REVERSAL',
-  ]),
-  amountCents: z.number().int('Amount must be integer cents'),
-  description: z.string().optional().nullable(),
-  metadata: z.record(z.unknown()).optional().nullable(),
-});
+import {
+  PostEntryRequestSchema,
+  EntryResponseSchema,
+  EntryListResponseSchema,
+  BalanceListResponseSchema,
+} from '@clearcompliance/shared';
 
 export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
   /**
@@ -40,7 +28,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    */
   fastify.post('/ledger/entries', async (request, reply) => {
     const auth = requireAuth(request);
-    const body = PostEntrySchema.parse(request.body);
+    const body = PostEntryRequestSchema.parse(request.body);
 
     // Phase C: Idempotency-Key attached by middleware
     const idempotencyKey = request.idempotencyKey;
@@ -60,8 +48,10 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
       );
 
       // Handle response with status code (may be cached response)
+      // Validate response (even if cached)
+      const response = EntryResponseSchema.parse(result.body);
       reply.status(result.statusCode);
-      return result.body;
+      return response;
     } catch (error) {
       if (error instanceof Error) {
         // Map domain errors to HTTP status codes
@@ -92,7 +82,10 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
     const service = new LedgerService(fastify.prisma);
 
     const entries = await service.listEntries(auth.organisationId, periodId);
-    return { entries };
+
+    // Validate response
+    const response = EntryListResponseSchema.parse({ entries });
+    return response;
   });
 
   /**
@@ -110,6 +103,9 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
       auth.organisationId,
       periodId
     );
-    return { balances };
+
+    // Validate response
+    const response = BalanceListResponseSchema.parse({ balances });
+    return response;
   });
 };

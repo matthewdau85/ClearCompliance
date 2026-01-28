@@ -1,9 +1,16 @@
 /**
  * Ledger Types (Phase B)
  *
+ * @deprecated Phase D: Use contracts/validators/enums.ts and contracts/responses/ledger.ts instead
+ * These types are kept for backward compatibility during Phase D migration
+ * Will be removed in Phase E
+ *
  * Corresponds to Prisma schema LedgerEntryType and AccountType enums
  */
 
+/**
+ * @deprecated Use LedgerEntryTypeZod from @clearcompliance/shared contracts
+ */
 export type LedgerEntryType =
   | 'FUNDING_ALLOCATED'
   | 'PAYROLL_GROSS'
@@ -14,6 +21,9 @@ export type LedgerEntryType =
   | 'ADJUSTMENT'
   | 'REVERSAL';
 
+/**
+ * @deprecated Use AccountTypeZod from @clearcompliance/shared contracts
+ */
 export type AccountType =
   | 'OPERATING'
   | 'TAX_OBLIGATION'
@@ -22,6 +32,9 @@ export type AccountType =
   | 'ASSET'
   | 'LIABILITY';
 
+/**
+ * @deprecated Use AccountSchema from @clearcompliance/shared contracts
+ */
 export interface Account {
   id: string;
   organisationId: string;
@@ -33,6 +46,9 @@ export interface Account {
   updatedAt: Date;
 }
 
+/**
+ * @deprecated Use LedgerEntrySchema from @clearcompliance/shared contracts
+ */
 export interface LedgerEntry {
   id: string;
   organisationId: string;
@@ -48,6 +64,9 @@ export interface LedgerEntry {
   updatedAt: Date;
 }
 
+/**
+ * @deprecated Internal type - use BalanceListResponse from contracts
+ */
 export interface AccountBalance {
   accountId: string;
   balanceCents: number;
