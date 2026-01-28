@@ -1,0 +1,8 @@
+# Documentation
+
+## MVP docs
+- DECISIONS.md
+- ARCHITECTURE.md
+- DEMO_RUNBOOK.md
+- CRYPTO_CANONICALIZATION.md
+- THREAT_MODEL.md
