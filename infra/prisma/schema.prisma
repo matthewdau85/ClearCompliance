@@ -213,24 +213,26 @@ model ConnectorCredential {
 }
 
 // ============================================================================
-// PHASE E: AUDIT LOG WITH HASH CHAINING
+// PHASE E+F: AUDIT LOG WITH HASH CHAINING + REQUEST CORRELATION
 // ============================================================================
 
 model AuditLog {
-  id           String   @id @default(cuid())
+  id             String   @id @default(cuid())
   organisationId String
-  entityType   String   // "ConnectorCredential", "LedgerEntry", etc.
-  entityId     String   // ID of affected entity
-  action       String   // "CREATE", "UPDATE", "DELETE", "ACCESS"
-  actorUserId  String?  // User who performed action (null for system)
-  previousHash String?  // For hash chaining (null for first event)
-  currentHash  String   // sha256(canonical(eventFields + previousHash))
-  changes      String?  @db.Text // JSON: {field: {old, new}}
-  metadata     String?  @db.Text // Additional context
-  createdAt    DateTime @default(now()) @db.Timestamptz
+  entityType     String   // "ConnectorCredential", "LedgerEntry", etc.
+  entityId       String   // ID of affected entity
+  action         String   // "CREATE", "UPDATE", "DELETE", "ACCESS"
+  actorUserId    String?  // User who performed action (null for system)
+  requestId      String?  // Correlation ID from X-Request-ID header (Phase F)
+  previousHash   String?  // For hash chaining (null for first event)
+  currentHash    String   // sha256(canonical(eventFields + previousHash))
+  changes        String?  @db.Text // JSON: {field: {old, new}}
+  metadata       String?  @db.Text // Additional context
+  createdAt      DateTime @default(now()) @db.Timestamptz
 
   @@index([organisationId, entityType, entityId])
   @@index([organisationId, createdAt])
   @@index([currentHash])
+  @@index([requestId])
   @@map("audit_logs")
 }

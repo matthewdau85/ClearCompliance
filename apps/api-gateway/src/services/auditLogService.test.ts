@@ -23,6 +23,7 @@ describe('AuditLogService', () => {
         entityId: 'cred_1',
         action: 'CREATE',
         actorUserId: 'user_1',
+        requestId: null,
         previousHash: null,
         currentHash: 'somehash',
         changes: null,
@@ -45,6 +46,7 @@ describe('AuditLogService', () => {
           entityId: 'cred_1',
           action: 'CREATE',
           actorUserId: 'user_1',
+          requestId: null,
           previousHash: null,
           currentHash: expect.any(String),
         }),
@@ -100,6 +102,7 @@ describe('AuditLogService', () => {
         entityId: 'acc_1',
         action: 'UPDATE',
         actorUserId: 'user_1',
+        requestId: null,
         changes: { name: { old: 'Old Name', new: 'New Name' } },
         metadata: null,
         previousHash: null,
@@ -169,6 +172,315 @@ describe('AuditLogService', () => {
       });
 
       expect(capturedData.actorUserId).toBeNull();
+    });
+
+    it('should include requestId in hash computation', async () => {
+      prisma.auditLog.findFirst.mockResolvedValue(null);
+
+      let capturedData: any;
+      prisma.auditLog.create.mockImplementation((args: any) => {
+        capturedData = args.data;
+        return Promise.resolve({ id: 'audit_1', ...args.data });
+      });
+
+      await service.emitAuditEvent({
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: 'req_abc123',
+      });
+
+      // Compute expected hash with requestId
+      const expectedFields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: 'req_abc123',
+        changes: null,
+        metadata: null,
+        previousHash: null,
+      };
+      const expectedHash = sha256(canonicalJson(expectedFields));
+
+      expect(capturedData.requestId).toBe('req_abc123');
+      expect(capturedData.currentHash).toBe(expectedHash);
+    });
+  });
+
+  describe('listAuditLogs', () => {
+    it('should list audit logs for organisation', async () => {
+      const mockLogs = [
+        {
+          id: 'audit_1',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'CREATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: null,
+          currentHash: 'hash1',
+          changes: null,
+          metadata: null,
+          createdAt: new Date(),
+        },
+      ];
+      prisma.auditLog.findMany.mockResolvedValue(mockLogs);
+
+      const result = await service.listAuditLogs('org_1');
+
+      expect(prisma.auditLog.findMany).toHaveBeenCalledWith({
+        where: { organisationId: 'org_1' },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        skip: 0,
+      });
+      expect(result).toEqual(mockLogs);
+    });
+
+    it('should filter by entityType and entityId', async () => {
+      prisma.auditLog.findMany.mockResolvedValue([]);
+
+      await service.listAuditLogs('org_1', {
+        entityType: 'Account',
+        entityId: 'acc_1',
+      });
+
+      expect(prisma.auditLog.findMany).toHaveBeenCalledWith({
+        where: {
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        skip: 0,
+      });
+    });
+
+    it('should apply limit and offset', async () => {
+      prisma.auditLog.findMany.mockResolvedValue([]);
+
+      await service.listAuditLogs('org_1', { limit: 50, offset: 10 });
+
+      expect(prisma.auditLog.findMany).toHaveBeenCalledWith({
+        where: { organisationId: 'org_1' },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        skip: 10,
+      });
+    });
+  });
+
+  describe('verifyChain', () => {
+    it('should return valid for empty chain', async () => {
+      prisma.auditLog.findMany.mockResolvedValue([]);
+
+      const result = await service.verifyChain('org_1');
+
+      expect(result).toEqual({
+        valid: true,
+        totalEvents: 0,
+        verifiedEvents: 0,
+      });
+    });
+
+    it('should verify valid chain', async () => {
+      // Create a valid chain of events
+      const event1Fields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        changes: null,
+        metadata: null,
+        previousHash: null,
+      };
+      const hash1 = sha256(canonicalJson(event1Fields));
+
+      const event2Fields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'UPDATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        changes: { name: { old: 'Old', new: 'New' } },
+        metadata: null,
+        previousHash: hash1,
+      };
+      const hash2 = sha256(canonicalJson(event2Fields));
+
+      prisma.auditLog.findMany.mockResolvedValue([
+        {
+          id: 'audit_1',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'CREATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: null,
+          currentHash: hash1,
+          changes: null,
+          metadata: null,
+          createdAt: new Date('2026-01-01'),
+        },
+        {
+          id: 'audit_2',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'UPDATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: hash1,
+          currentHash: hash2,
+          changes: JSON.stringify({ name: { old: 'Old', new: 'New' } }),
+          metadata: null,
+          createdAt: new Date('2026-01-02'),
+        },
+      ]);
+
+      const result = await service.verifyChain('org_1');
+
+      expect(result).toEqual({
+        valid: true,
+        totalEvents: 2,
+        verifiedEvents: 2,
+      });
+    });
+
+    it('should detect broken chain (wrong previousHash)', async () => {
+      // Create a valid first event hash
+      const event1Fields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        changes: null,
+        metadata: null,
+        previousHash: null,
+      };
+      const hash1 = sha256(canonicalJson(event1Fields));
+
+      prisma.auditLog.findMany.mockResolvedValue([
+        {
+          id: 'audit_1',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'CREATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: null,
+          currentHash: hash1,
+          changes: null,
+          metadata: null,
+          createdAt: new Date('2026-01-01'),
+        },
+        {
+          id: 'audit_2',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'UPDATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: 'wrong_hash', // Should be hash1
+          currentHash: 'some_hash',
+          changes: null,
+          metadata: null,
+          createdAt: new Date('2026-01-02'),
+        },
+      ]);
+
+      const result = await service.verifyChain('org_1');
+
+      expect(result.valid).toBe(false);
+      expect(result.brokenAt?.eventId).toBe('audit_2');
+    });
+
+    it('should detect tampered event (hash mismatch)', async () => {
+      const event1Fields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        changes: null,
+        metadata: null,
+        previousHash: null,
+      };
+      const correctHash = sha256(canonicalJson(event1Fields));
+
+      prisma.auditLog.findMany.mockResolvedValue([
+        {
+          id: 'audit_1',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'CREATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: null,
+          currentHash: 'tampered_hash', // Should be correctHash
+          changes: null,
+          metadata: null,
+          createdAt: new Date('2026-01-01'),
+        },
+      ]);
+
+      const result = await service.verifyChain('org_1');
+
+      expect(result.valid).toBe(false);
+      expect(result.brokenAt?.eventId).toBe('audit_1');
+      expect(result.brokenAt?.expectedHash).toBe(correctHash);
+      expect(result.brokenAt?.actualHash).toBe('tampered_hash');
+    });
+  });
+
+  describe('getAuditLog', () => {
+    it('should return audit log by id', async () => {
+      const mockLog = {
+        id: 'audit_1',
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        previousHash: null,
+        currentHash: 'hash1',
+        changes: null,
+        metadata: null,
+        createdAt: new Date(),
+      };
+      prisma.auditLog.findFirst.mockResolvedValue(mockLog);
+
+      const result = await service.getAuditLog('org_1', 'audit_1');
+
+      expect(prisma.auditLog.findFirst).toHaveBeenCalledWith({
+        where: { id: 'audit_1', organisationId: 'org_1' },
+      });
+      expect(result).toEqual(mockLog);
+    });
+
+    it('should return null if not found', async () => {
+      prisma.auditLog.findFirst.mockResolvedValue(null);
+
+      const result = await service.getAuditLog('org_1', 'nonexistent');
+
+      expect(result).toBeNull();
     });
   });
 });
