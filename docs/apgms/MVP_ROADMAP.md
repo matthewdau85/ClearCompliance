@@ -52,17 +52,17 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase H (Regulator tokens + evidence middleware) ✅ COMPLETE
 - Phase L (RBAC + tenancy hardening) ✅ COMPLETE
 
-## Phase 5: Connectors (mock) 🔄 IN PROGRESS
+## Phase 5: Connectors (mock) ✅ COMPLETE
 - ✅ Encrypted connector credentials - **Phase E complete**
 - ✅ Hash-chained audit events - **Phase E complete**
-- ⏳ Normalized event ingestion - **Phase O pending**
-- ⏳ Production-parity mock connectors - **Phase O pending**
-- ⏳ Replay/idempotency demos - **Phase O pending**
-- ⏳ Scheduler - **Phase O pending**
+- ✅ Normalized event ingestion - **Phase O complete**
+- ✅ Production-parity mock connectors - **Phase O complete**
+- ✅ Replay/idempotency demos - **Phase O complete**
+- ✅ Scheduler - **Phase O complete**
 
 **Detailed phases:**
 - Phase E (Encrypted connector credentials + audit events) ✅ COMPLETE
-- Phase O (Mock connectors + demo parity + scheduler)
+- Phase O (Mock connectors + demo parity + scheduler) ✅ COMPLETE
 
 ## Phase 6: Hardening 🔄 IN PROGRESS
 - ✅ Test floor (Vitest + Playwright) - **Phase J complete**
@@ -83,7 +83,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 
 ---
 
-## Current Status (2026-01-30)
+## Current Status (2026-01-31)
 
 **Completed:**
 - Phase 0 (Repo baseline)
@@ -101,8 +101,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase L (RBAC + Tenancy Hardening)
 - Phase M (Docs + Observability + Versioning + Migrations)
 - Phase N (Rate Limiting + Evidence Storage)
+- Phase O (Mock Connectors + Demo Parity + Scheduler)
 
-**Next:** Phase O (Mock connectors + demo parity + scheduler)
+**Next:** Phase P (Demo docs + stress + edge-case harness + video mode)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -120,4 +121,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_L_COMPLETE.md` - Phase L implementation summary
 - `PHASE_M_COMPLETE.md` - Phase M implementation summary
 - `PHASE_N_COMPLETE.md` - Phase N implementation summary
+- `PHASE_O_COMPLETE.md` - Phase O implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
