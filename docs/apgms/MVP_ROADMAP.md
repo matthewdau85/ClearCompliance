@@ -75,7 +75,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - ⏳ Performance profiling - **Post-Phase P**
 
 **Detailed phases:**
-- Phase I (Demo seed - core identities)
+- Phase I (Demo seed - core identities) ✅ COMPLETE
 - Phase J (Test floor - Vitest + Playwright smoke)
 - Phase K (Config schema validation fail-fast)
 - Phase M (Docs + observability + versioning + migrations)
@@ -95,8 +95,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase F (Audit Log Verification + RequestId Middleware)
 - Phase G (Evidence Pack Generation + Verify CLI)
 - Phase H (Regulator Tokens + Evidence-Only Access)
+- Phase I (Demo Seed - Core Identities)
 
-**Next:** Phase I (Demo seed - core identities)
+**Next:** Phase J (Test floor - Vitest + Playwright smoke)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -108,4 +109,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_F_COMPLETE.md` - Phase F implementation summary
 - `PHASE_G_COMPLETE.md` - Phase G implementation summary
 - `PHASE_H_COMPLETE.md` - Phase H implementation summary
+- `PHASE_I_COMPLETE.md` - Phase I implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
