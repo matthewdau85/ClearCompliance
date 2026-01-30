@@ -14,7 +14,8 @@
     "prisma:migrate": "pnpm exec prisma migrate dev --schema=infra/prisma/schema.prisma",
     "evidence:verify": "pnpm exec tsx packages/shared/src/evidence/cli.ts",
     "demo:seed": "pnpm exec tsx scripts/demo-seed.ts",
-    "demo:cleanup": "pnpm exec tsx scripts/demo-cleanup.ts"
+    "demo:cleanup": "pnpm exec tsx scripts/demo-cleanup.ts",
+    "demo:scenario": "pnpm exec tsx scripts/demo-scenario.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.58.0",

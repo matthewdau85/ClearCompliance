@@ -1,0 +1,86 @@
+{
+  "id": "demo_scenario_payroll_q1_2026",
+  "name": "Q1 2026 Payroll Scenario",
+  "description": "Deterministic payroll events for demo",
+  "periodId": "demo_period_2026_q1",
+  "events": [
+    {
+      "id": "demo_event_payroll_001",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-01-15T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-001",
+        "employeeCount": 5,
+        "grossPayCents": 2500000,
+        "paygwWithheldCents": 625000,
+        "netPayCents": 1875000
+      }
+    },
+    {
+      "id": "demo_event_payroll_002",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-01-31T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-002",
+        "employeeCount": 5,
+        "grossPayCents": 2500000,
+        "paygwWithheldCents": 625000,
+        "netPayCents": 1875000
+      }
+    },
+    {
+      "id": "demo_event_payroll_003",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-02-15T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-003",
+        "employeeCount": 5,
+        "grossPayCents": 2600000,
+        "paygwWithheldCents": 650000,
+        "netPayCents": 1950000
+      }
+    },
+    {
+      "id": "demo_event_payroll_004",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-02-28T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-004",
+        "employeeCount": 5,
+        "grossPayCents": 2600000,
+        "paygwWithheldCents": 650000,
+        "netPayCents": 1950000
+      }
+    },
+    {
+      "id": "demo_event_payroll_005",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-03-15T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-005",
+        "employeeCount": 6,
+        "grossPayCents": 3000000,
+        "paygwWithheldCents": 750000,
+        "netPayCents": 2250000
+      }
+    },
+    {
+      "id": "demo_event_payroll_006",
+      "connectorType": "PAYROLL",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-03-31T00:00:00.000Z",
+      "data": {
+        "payRunId": "PR-2026-006",
+        "employeeCount": 6,
+        "grossPayCents": 3000000,
+        "paygwWithheldCents": 750000,
+        "netPayCents": 2250000
+      }
+    }
+  ]
+}
