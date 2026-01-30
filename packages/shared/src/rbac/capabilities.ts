@@ -1,0 +1,192 @@
+/**
+ * RBAC Capability Map
+ *
+ * Central definition of all actions and which roles can perform them.
+ * This is the single source of truth for authorization decisions.
+ */
+
+/**
+ * All possible actions in the system
+ */
+export const Action = {
+  // Period actions
+  PERIOD_CREATE: 'period:create',
+  PERIOD_READ: 'period:read',
+  PERIOD_LOCK: 'period:lock',
+  PERIOD_REOPEN: 'period:reopen',
+  PERIOD_DELETE: 'period:delete',
+
+  // Account actions
+  ACCOUNT_CREATE: 'account:create',
+  ACCOUNT_READ: 'account:read',
+  ACCOUNT_UPDATE: 'account:update',
+  ACCOUNT_DELETE: 'account:delete',
+
+  // Ledger actions
+  LEDGER_CREATE: 'ledger:create',
+  LEDGER_READ: 'ledger:read',
+
+  // Connector credential actions
+  CONNECTOR_CREATE: 'connector:create',
+  CONNECTOR_READ: 'connector:read',
+  CONNECTOR_DELETE: 'connector:delete',
+
+  // Audit log actions
+  AUDIT_READ: 'audit:read',
+  AUDIT_VERIFY: 'audit:verify',
+
+  // Evidence actions
+  EVIDENCE_GENERATE: 'evidence:generate',
+  EVIDENCE_READ: 'evidence:read',
+
+  // Regulator token actions
+  REGULATOR_TOKEN_ISSUE: 'regulator-token:issue',
+  REGULATOR_TOKEN_LIST: 'regulator-token:list',
+  REGULATOR_TOKEN_REVOKE: 'regulator-token:revoke',
+
+  // Organisation admin actions
+  ORG_USERS_MANAGE: 'org:users:manage',
+  ORG_SETTINGS_MANAGE: 'org:settings:manage',
+} as const;
+
+export type Action = (typeof Action)[keyof typeof Action];
+
+/**
+ * User roles
+ */
+export const Role = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER',
+  REGULATOR_READONLY: 'REGULATOR_READONLY',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+/**
+ * Capability map: which roles can perform which actions
+ *
+ * Rules:
+ * - OWNER can do everything
+ * - ADMIN can do most things except org ownership transfer
+ * - MEMBER can read most things, create ledger entries
+ * - REGULATOR_READONLY can only read evidence and audit logs
+ * - SYSTEM is for internal operations (no external auth)
+ */
+export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
+  [Role.OWNER]: new Set([
+    // All period actions
+    Action.PERIOD_CREATE,
+    Action.PERIOD_READ,
+    Action.PERIOD_LOCK,
+    Action.PERIOD_REOPEN,
+    Action.PERIOD_DELETE,
+    // All account actions
+    Action.ACCOUNT_CREATE,
+    Action.ACCOUNT_READ,
+    Action.ACCOUNT_UPDATE,
+    Action.ACCOUNT_DELETE,
+    // All ledger actions
+    Action.LEDGER_CREATE,
+    Action.LEDGER_READ,
+    // All connector actions
+    Action.CONNECTOR_CREATE,
+    Action.CONNECTOR_READ,
+    Action.CONNECTOR_DELETE,
+    // All audit actions
+    Action.AUDIT_READ,
+    Action.AUDIT_VERIFY,
+    // All evidence actions
+    Action.EVIDENCE_GENERATE,
+    Action.EVIDENCE_READ,
+    // All regulator token actions
+    Action.REGULATOR_TOKEN_ISSUE,
+    Action.REGULATOR_TOKEN_LIST,
+    Action.REGULATOR_TOKEN_REVOKE,
+    // All org admin actions
+    Action.ORG_USERS_MANAGE,
+    Action.ORG_SETTINGS_MANAGE,
+  ]),
+
+  [Role.ADMIN]: new Set([
+    // All period actions except delete
+    Action.PERIOD_CREATE,
+    Action.PERIOD_READ,
+    Action.PERIOD_LOCK,
+    Action.PERIOD_REOPEN,
+    // All account actions
+    Action.ACCOUNT_CREATE,
+    Action.ACCOUNT_READ,
+    Action.ACCOUNT_UPDATE,
+    Action.ACCOUNT_DELETE,
+    // All ledger actions
+    Action.LEDGER_CREATE,
+    Action.LEDGER_READ,
+    // All connector actions
+    Action.CONNECTOR_CREATE,
+    Action.CONNECTOR_READ,
+    Action.CONNECTOR_DELETE,
+    // All audit actions
+    Action.AUDIT_READ,
+    Action.AUDIT_VERIFY,
+    // All evidence actions
+    Action.EVIDENCE_GENERATE,
+    Action.EVIDENCE_READ,
+    // All regulator token actions
+    Action.REGULATOR_TOKEN_ISSUE,
+    Action.REGULATOR_TOKEN_LIST,
+    Action.REGULATOR_TOKEN_REVOKE,
+  ]),
+
+  [Role.MEMBER]: new Set([
+    // Read-only period access
+    Action.PERIOD_READ,
+    // Read-only account access
+    Action.ACCOUNT_READ,
+    // Ledger create and read
+    Action.LEDGER_CREATE,
+    Action.LEDGER_READ,
+    // Audit read only
+    Action.AUDIT_READ,
+    // Evidence read only
+    Action.EVIDENCE_READ,
+  ]),
+
+  [Role.REGULATOR_READONLY]: new Set([
+    // Evidence and audit read only
+    Action.EVIDENCE_READ,
+    Action.AUDIT_READ,
+    Action.PERIOD_READ,
+  ]),
+
+  [Role.SYSTEM]: new Set([
+    // System has all capabilities (for internal operations)
+    ...Object.values(Action),
+  ]),
+};
+
+/**
+ * Check if a role has a specific capability
+ */
+export function hasCapability(role: Role, action: Action): boolean {
+  const capabilities = CAPABILITY_MAP[role];
+  if (!capabilities) return false;
+  return capabilities.has(action);
+}
+
+/**
+ * Get all capabilities for a role
+ */
+export function getCapabilities(role: Role): Action[] {
+  const capabilities = CAPABILITY_MAP[role];
+  if (!capabilities) return [];
+  return Array.from(capabilities);
+}
+
+/**
+ * Check if role is valid
+ */
+export function isValidRole(role: string): role is Role {
+  return Object.values(Role).includes(role as Role);
+}
