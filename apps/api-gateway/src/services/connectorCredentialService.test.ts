@@ -1,0 +1,89 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
+import type { PrismaClient } from '@prisma/client';
+import { ConnectorCredentialService } from './connectorCredentialService.js';
+import { randomBytes } from 'crypto';
+
+describe('ConnectorCredentialService', () => {
+  let prisma: DeepMockProxy<PrismaClient>;
+  let service: ConnectorCredentialService;
+
+  beforeEach(() => {
+    prisma = mockDeep<PrismaClient>();
+
+    // Set valid encryption key
+    process.env.CONNECTOR_SECRET_KEY = randomBytes(32).toString('hex');
+
+    service = new ConnectorCredentialService(prisma as any);
+  });
+
+  it('should fail if CONNECTOR_SECRET_KEY is missing', () => {
+    delete process.env.CONNECTOR_SECRET_KEY;
+    expect(() => new ConnectorCredentialService(prisma as any))
+      .toThrow('CONNECTOR_SECRET_KEY must be 64-character hex string');
+  });
+
+  it('should encrypt secret before storing', async () => {
+    const plaintext = 'my-bank-api-key-xyz123';
+    let capturedSecret: string | undefined;
+
+    prisma.$transaction.mockImplementation(async (callback: any) => {
+      const txPrisma = mockDeep<PrismaClient>();
+      txPrisma.connectorCredential.create.mockImplementation((args: any) => {
+        // Capture the encrypted secret that was passed to create
+        capturedSecret = args.data.encryptedSecret;
+        return Promise.resolve({
+          id: 'cred_123',
+          organisationId: 'org_1',
+          name: 'Test Bank',
+          connectorType: 'BANK',
+          encryptedSecret: capturedSecret,
+          keyVersion: 1,
+          lastRotatedAt: null,
+          metadata: null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+      });
+      return callback(txPrisma);
+    });
+
+    const result = await service.createCredential(
+      'org_1',
+      'user_1',
+      'Test Bank',
+      'BANK',
+      plaintext,
+      null
+    );
+
+    // Verify the secret was encrypted (not plaintext)
+    expect(result.encryptedSecret).not.toEqual(plaintext);
+    expect(capturedSecret).toBeDefined();
+    expect(capturedSecret).not.toEqual(plaintext);
+    // Verify it's base64 format
+    expect(capturedSecret).toMatch(/^[A-Za-z0-9+/]+=*$/);
+  });
+
+  it('should list credentials without exposing secrets', async () => {
+    prisma.connectorCredential.findMany.mockResolvedValue([
+      {
+        id: 'cred_1',
+        organisationId: 'org_1',
+        name: 'Bank A',
+        connectorType: 'BANK',
+        keyVersion: 1,
+        lastRotatedAt: null,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ] as any);
+
+    const credentials = await service.listCredentials('org_1');
+
+    expect(credentials).toHaveLength(1);
+    expect(credentials[0]).not.toHaveProperty('encryptedSecret');
+  });
+});

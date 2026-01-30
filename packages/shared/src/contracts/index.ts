@@ -8,14 +8,17 @@
 // Validators
 export * from './validators/common.js';
 export * from './validators/enums.js';
+export * from './validators/connector.js';
 
 // Requests
 export * from './requests/period.js';
 export * from './requests/account.js';
 export * from './requests/ledger.js';
+export * from './requests/connector.js';
 
 // Responses
 export * from './responses/common.js';
 export * from './responses/period.js';
 export * from './responses/account.js';
 export * from './responses/ledger.js';
+export * from './responses/connector.js';
