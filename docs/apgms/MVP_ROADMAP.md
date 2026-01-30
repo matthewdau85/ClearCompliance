@@ -64,26 +64,30 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase E (Encrypted connector credentials + audit events) ✅ COMPLETE
 - Phase O (Mock connectors + demo parity + scheduler) ✅ COMPLETE
 
-## Phase 6: Hardening 🔄 IN PROGRESS
+## Phase 6: Hardening ✅ COMPLETE
 - ✅ Test floor (Vitest + Playwright) - **Phase J complete**
 - ✅ Config schema validation - **Phase K complete**
 - ✅ Migrations documentation - **Phase M complete**
 - ✅ Observability basics - **Phase M complete**
-- ⏳ Demo stress testing - **Phase P pending**
-- ⏳ CI + branch rules - **Post-Phase P**
+- ✅ Demo stress testing - **Phase P complete**
+- ⏳ CI + branch rules - **Post-MVP**
 - ⏳ Key management improvements (KMS) - **Post-MVP**
-- ⏳ Performance profiling - **Post-Phase P**
+- ⏳ Performance profiling - **Post-MVP**
 
 **Detailed phases:**
 - Phase I (Demo seed - core identities) ✅ COMPLETE
 - Phase J (Test floor - Vitest + Playwright smoke) ✅ COMPLETE
 - Phase K (Config schema validation fail-fast) ✅ COMPLETE
 - Phase M (Docs + observability + versioning + migrations) ✅ COMPLETE
-- Phase P (Demo docs + stress + edge-case harness + video mode)
+- Phase P (Demo docs + stress + edge-case harness + video mode) ✅ COMPLETE
 
 ---
 
 ## Current Status (2026-01-31)
+
+### MVP COMPLETE
+
+All 16 implementation phases (A-P) are complete.
 
 **Completed:**
 - Phase 0 (Repo baseline)
@@ -102,8 +106,14 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase M (Docs + Observability + Versioning + Migrations)
 - Phase N (Rate Limiting + Evidence Storage)
 - Phase O (Mock Connectors + Demo Parity + Scheduler)
+- Phase P (Demo Docs + Stress/Edge-Case Harness + Video Mode)
 
-**Next:** Phase P (Demo docs + stress + edge-case harness + video mode)
+**Post-MVP items:**
+- Webapp implementation
+- CI/CD pipeline
+- Production deployment
+- KMS integration
+- Real connector implementations
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -122,4 +132,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_M_COMPLETE.md` - Phase M implementation summary
 - `PHASE_N_COMPLETE.md` - Phase N implementation summary
 - `PHASE_O_COMPLETE.md` - Phase O implementation summary
+- `PHASE_P_COMPLETE.md` - Phase P implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
