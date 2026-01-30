@@ -33,12 +33,12 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 ## Phase 3: Evidence packs ✅ COMPLETE
 - ✅ Canonical JSON + hashing (foundational utils) - **Phase A complete**
 - ✅ Manifest + pack generator - **Phase G complete**
-- ⏳ Evidence storage - **Phase N pending**
+- ✅ Evidence storage - **Phase N complete**
 - ✅ Verifier CLI tool - **Phase G complete**
 
 **Detailed phases:**
 - Phase G (Evidence verify CLI) ✅ COMPLETE
-- Phase N (Evidence storage + deletion)
+- Phase N (Evidence storage + deletion) ✅ COMPLETE
 
 ## Phase 4: Regulator portal ✅ COMPLETE
 - ✅ Evidence-only token model - **Phase H complete**
@@ -100,8 +100,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase K (Config Schema Validation Fail-Fast)
 - Phase L (RBAC + Tenancy Hardening)
 - Phase M (Docs + Observability + Versioning + Migrations)
+- Phase N (Rate Limiting + Evidence Storage)
 
-**Next:** Phase N (Money normalization + rate limit + evidence storage)
+**Next:** Phase O (Mock connectors + demo parity + scheduler)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -118,4 +119,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_K_COMPLETE.md` - Phase K implementation summary
 - `PHASE_L_COMPLETE.md` - Phase L implementation summary
 - `PHASE_M_COMPLETE.md` - Phase M implementation summary
+- `PHASE_N_COMPLETE.md` - Phase N implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
