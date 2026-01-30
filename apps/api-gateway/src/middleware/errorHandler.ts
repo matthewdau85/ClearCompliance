@@ -1,12 +1,22 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 import { ZodError } from "zod";
+import { AuthorizationError } from "@clearcompliance/shared";
 
 export function errorHandler(
   error: unknown,
   _request: FastifyRequest,
   reply: FastifyReply
 ): void {
+  // Phase L: Handle authorization errors
+  if (error instanceof AuthorizationError) {
+    reply.status(error.statusCode).send({
+      error: error.code,
+      message: error.message,
+    });
+    return;
+  }
+
   // Phase D: Handle Zod validation errors
   if (error instanceof ZodError) {
     reply.status(400).send({
