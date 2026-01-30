@@ -43,23 +43,25 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 ## Phase 4: Regulator portal ⏳ NOT STARTED
 - ⏳ Evidence-only token model - **Phase H pending**
 - ⏳ Read-only endpoints - **Phase H pending**
-- ⏳ Audited access - **Phase F + H pending**
+- ✅ Hash-chained audit logs - **Phase E complete**
+- ⏳ Audit log query/verify endpoints - **Phase F pending**
 - ⏳ Separate /regulator route tree - **Phase L pending**
 
 **Detailed phases:**
-- Phase F (Audit logs + hash chain)
+- Phase F (Audit log verification + requestId middleware)
 - Phase H (Regulator tokens + evidence middleware)
 - Phase L (RBAC + regulator UX)
 
-## Phase 5: Connectors (mock) ⏳ NOT STARTED
-- ⏳ Encrypted connector credentials - **Phase E pending**
+## Phase 5: Connectors (mock) 🔄 IN PROGRESS
+- ✅ Encrypted connector credentials - **Phase E complete**
+- ✅ Hash-chained audit events - **Phase E complete**
 - ⏳ Normalized event ingestion - **Phase O pending**
 - ⏳ Production-parity mock connectors - **Phase O pending**
 - ⏳ Replay/idempotency demos - **Phase O pending**
 - ⏳ Scheduler - **Phase O pending**
 
 **Detailed phases:**
-- Phase E (Encrypted connector credentials)
+- Phase E (Encrypted connector credentials + audit events) ✅ COMPLETE
 - Phase O (Mock connectors + demo parity + scheduler)
 
 ## Phase 6: Hardening ⏳ NOT STARTED
@@ -81,7 +83,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 
 ---
 
-## Current Status (2026-01-29)
+## Current Status (2026-01-30)
 
 **Completed:**
 - Phase 0 (Repo baseline)
@@ -89,8 +91,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase B (Ledger Invariants + Entry Types + Recompute + Golden Fixtures)
 - Phase C (Global Idempotency + Dedup)
 - Phase D (Shared Zod Contracts + Request/Response Validation)
+- Phase E (Encrypted Connector Credentials + Audit Events)
 
-**Next:** Phase E (Encrypted Connector Credentials + Audit Events)
+**Next:** Phase F (Audit log verification + requestId middleware)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -98,4 +101,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_B_COMPLETE.md` - Phase B implementation summary
 - `PHASE_C_COMPLETE.md` - Phase C implementation summary
 - `PHASE_D_COMPLETE.md` - Phase D implementation summary
+- `PHASE_E_COMPLETE.md` - Phase E implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
