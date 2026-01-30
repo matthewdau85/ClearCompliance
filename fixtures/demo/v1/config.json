@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../schemas/config.json",
+  "$comment": "Demo configuration for ClearCompliance MVP",
+  "version": "1.0",
+  "demo": {
+    "organisationId": "demo_org_clearcompliance_v1",
+    "defaultUserId": "demo_user_admin",
+    "fiscalYearStart": "07-01",
+    "timezone": "Australia/Sydney",
+    "currency": "AUD"
+  },
+  "taxProfile": {
+    "abn": "12345678901",
+    "gstRegistered": true,
+    "paygwRegistered": true,
+    "basLodgementFrequency": "QUARTERLY"
+  }
+}
