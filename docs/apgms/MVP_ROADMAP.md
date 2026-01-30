@@ -66,7 +66,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 
 ## Phase 6: Hardening 🔄 IN PROGRESS
 - ✅ Test floor (Vitest + Playwright) - **Phase J complete**
-- ⏳ Config schema validation - **Phase K pending**
+- ✅ Config schema validation - **Phase K complete**
 - ⏳ Migrations documentation - **Phase M pending**
 - ⏳ Observability basics - **Phase M pending**
 - ⏳ Demo stress testing - **Phase P pending**
@@ -77,7 +77,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 **Detailed phases:**
 - Phase I (Demo seed - core identities) ✅ COMPLETE
 - Phase J (Test floor - Vitest + Playwright smoke) ✅ COMPLETE
-- Phase K (Config schema validation fail-fast)
+- Phase K (Config schema validation fail-fast) ✅ COMPLETE
 - Phase M (Docs + observability + versioning + migrations)
 - Phase P (Demo docs + stress + edge-case harness + video mode)
 
@@ -97,8 +97,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase H (Regulator Tokens + Evidence-Only Access)
 - Phase I (Demo Seed - Core Identities)
 - Phase J (Test Floor - Vitest + Playwright Smoke)
+- Phase K (Config Schema Validation Fail-Fast)
 
-**Next:** Phase K (Config schema validation fail-fast)
+**Next:** Phase L (RBAC + tenancy hardening + regulator UX)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -112,4 +113,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_H_COMPLETE.md` - Phase H implementation summary
 - `PHASE_I_COMPLETE.md` - Phase I implementation summary
 - `PHASE_J_COMPLETE.md` - Phase J implementation summary
+- `PHASE_K_COMPLETE.md` - Phase K implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
