@@ -14,7 +14,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - ✅ Shared Zod contracts - **Phase D complete**
 - ⏳ Webapp skeleton - **Not started**
 - ✅ Tenant primitives (organisationId scoping) - **Phase A complete**
-- 🔄 Auth primitives (mock auth only) - **Phase L for real JWT/RBAC**
+- ✅ Auth primitives (RBAC with capability map) - **Phase L complete**
 
 ## Phase 2: Ledger + periods ✅ COMPLETE
 - ✅ Period creation + locking - **Phase A complete**
@@ -45,12 +45,12 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - ✅ Read-only endpoints - **Phase H complete**
 - ✅ Hash-chained audit logs - **Phase E complete**
 - ✅ Audit log query/verify endpoints - **Phase F complete**
-- ⏳ Separate /regulator route tree (UI) - **Phase L pending**
+- ✅ RBAC + authorization - **Phase L complete**
 
 **Detailed phases:**
 - Phase F (Audit log verification + requestId middleware) ✅ COMPLETE
 - Phase H (Regulator tokens + evidence middleware) ✅ COMPLETE
-- Phase L (RBAC + regulator UX)
+- Phase L (RBAC + tenancy hardening) ✅ COMPLETE
 
 ## Phase 5: Connectors (mock) 🔄 IN PROGRESS
 - ✅ Encrypted connector credentials - **Phase E complete**
@@ -98,8 +98,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase I (Demo Seed - Core Identities)
 - Phase J (Test Floor - Vitest + Playwright Smoke)
 - Phase K (Config Schema Validation Fail-Fast)
+- Phase L (RBAC + Tenancy Hardening)
 
-**Next:** Phase L (RBAC + tenancy hardening + regulator UX)
+**Next:** Phase M (Docs + observability + versioning + migrations)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -114,4 +115,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_I_COMPLETE.md` - Phase I implementation summary
 - `PHASE_J_COMPLETE.md` - Phase J implementation summary
 - `PHASE_K_COMPLETE.md` - Phase K implementation summary
+- `PHASE_L_COMPLETE.md` - Phase L implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
