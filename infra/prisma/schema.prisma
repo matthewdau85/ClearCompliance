@@ -213,6 +213,29 @@ model ConnectorCredential {
 }
 
 // ============================================================================
+// PHASE H: REGULATOR TOKENS
+// ============================================================================
+
+model RegulatorToken {
+  id             String    @id @default(cuid())
+  organisationId String
+  tokenHash      String    // SHA-256 hash of token (never store plaintext)
+  name           String    // Human-readable label (e.g., "ATO Audit Q1 2026")
+  issuedByUserId String
+  issuedAt       DateTime  @default(now()) @db.Timestamptz
+  expiresAt      DateTime  @db.Timestamptz
+  revokedAt      DateTime? @db.Timestamptz
+  revokedByUserId String?
+  lastUsedAt     DateTime? @db.Timestamptz
+  useCount       Int       @default(0)
+
+  @@unique([tokenHash])
+  @@index([organisationId, expiresAt])
+  @@index([organisationId, revokedAt])
+  @@map("regulator_tokens")
+}
+
+// ============================================================================
 // PHASE E+F: AUDIT LOG WITH HASH CHAINING + REQUEST CORRELATION
 // ============================================================================
 
