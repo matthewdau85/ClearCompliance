@@ -13,6 +13,9 @@ export * from './utils/encryption.js';
 // Contracts (Phase D) - Zod schemas with type inference
 export * from './contracts/index.js';
 
+// Evidence (Phase G) - Evidence pack types and verifier
+export * from './evidence/index.js';
+
 // DEPRECATED: Old type exports (backward compatibility)
 // Note: These are NOT re-exported to avoid naming conflicts with contracts
 // Direct imports from './types/period.js' and './types/ledger.js' still work
