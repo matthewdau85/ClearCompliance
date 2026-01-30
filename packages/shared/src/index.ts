@@ -8,6 +8,7 @@
 export * from './utils/canonicalJson.js';
 export * from './utils/hash.js';
 export * from './utils/money.js';
+export * from './utils/encryption.js';
 
 // Contracts (Phase D) - Zod schemas with type inference
 export * from './contracts/index.js';

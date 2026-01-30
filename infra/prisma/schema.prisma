@@ -188,3 +188,49 @@ model IdempotencyRecord {
   @@index([expiresAt])
   @@map("idempotency_records")
 }
+
+// ============================================================================
+// PHASE E: ENCRYPTED CONNECTOR CREDENTIALS
+// ============================================================================
+
+model ConnectorCredential {
+  id              String    @id @default(cuid())
+  organisationId  String
+  name            String    // User-friendly name (e.g., "Production Bank API")
+  connectorType   String    // "BANK", "PAYROLL", "POS", "INVOICE"
+  encryptedSecret String    @db.Text // AES-256-GCM encrypted JSON blob
+  keyVersion      Int       @default(1) // For key rotation support
+  lastRotatedAt   DateTime? @db.Timestamptz
+  metadata        String?   @db.Text // Non-sensitive metadata (JSON)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @db.Timestamptz
+
+  @@unique([organisationId, name], name: "connector_credential_unique_name")
+  @@index([organisationId, connectorType])
+  @@index([organisationId, isActive])
+  @@map("connector_credentials")
+}
+
+// ============================================================================
+// PHASE E: AUDIT LOG WITH HASH CHAINING
+// ============================================================================
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  organisationId String
+  entityType   String   // "ConnectorCredential", "LedgerEntry", etc.
+  entityId     String   // ID of affected entity
+  action       String   // "CREATE", "UPDATE", "DELETE", "ACCESS"
+  actorUserId  String?  // User who performed action (null for system)
+  previousHash String?  // For hash chaining (null for first event)
+  currentHash  String   // sha256(canonical(eventFields + previousHash))
+  changes      String?  @db.Text // JSON: {field: {old, new}}
+  metadata     String?  @db.Text // Additional context
+  createdAt    DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, entityType, entityId])
+  @@index([organisationId, createdAt])
+  @@index([currentHash])
+  @@map("audit_logs")
+}
