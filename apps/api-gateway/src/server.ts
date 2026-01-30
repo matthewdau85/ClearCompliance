@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { loadConfigOrExit } from "@clearcompliance/shared";
 
 import prismaPlugin from "./plugins/prisma";
 import { mockAuthMiddleware } from "./middleware/auth";
@@ -15,13 +16,12 @@ import { evidenceRoutes } from "./routes/evidence";
 import { regulatorTokenRoutes } from "./routes/regulatorTokens";
 import { regulatorRoutes } from "./routes/regulator";
 
-const HOST = process.env.HOST || "0.0.0.0";
-const PORT = Number(process.env.PORT || "3000");
-const LOG_LEVEL = process.env.LOG_LEVEL || "info";
+// Load and validate configuration (fail-fast on invalid config)
+const config = loadConfigOrExit();
 
 async function main() {
   const app = Fastify({
-    logger: { level: LOG_LEVEL }
+    logger: { level: config.server.logLevel }
   });
 
   await app.register(cors, { origin: true });
@@ -55,7 +55,7 @@ async function main() {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 
-  await app.listen({ host: HOST, port: PORT });
+  await app.listen({ host: config.server.host, port: config.server.port });
 }
 
 main().catch((err) => {
