@@ -19,6 +19,9 @@ This repo uses a two-layer docs structure:
 - **DEMO_RUNBOOK.md**: How to demo the system and validate behavior
 - **CRYPTO_CANONICALIZATION.md** (AUTHORITATIVE): Canonical JSON rules, hashing inputs/outputs, and stability guarantees
 - **THREAT_MODEL.md**: One-page baseline threat model (repo-level)
+- **MIGRATIONS.md**: Database migration strategy and history
+- **OBSERVABILITY.md**: Logging, tracing, and monitoring setup
+- **GIT_WORKFLOW.md**: Git workflow and tagging strategy
 
 ### APGMS product docs (docs/apgms/)
 
