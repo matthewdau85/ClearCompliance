@@ -16,6 +16,9 @@ export * from './contracts/index.js';
 // Evidence (Phase G) - Evidence pack types and verifier
 export * from './evidence/index.js';
 
+// Config (Phase K) - Configuration validation with fail-fast
+export * from './config/index.js';
+
 // DEPRECATED: Old type exports (backward compatibility)
 // Note: These are NOT re-exported to avoid naming conflicts with contracts
 // Direct imports from './types/period.js' and './types/ledger.js' still work
