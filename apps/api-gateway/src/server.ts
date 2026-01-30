@@ -4,11 +4,13 @@ import cors from "@fastify/cors";
 import prismaPlugin from "./plugins/prisma";
 import { mockAuthMiddleware } from "./middleware/auth";
 import { idempotencyMiddleware } from "./middleware/idempotency";
+import { requestIdMiddleware } from "./middleware/requestId";
 import { errorHandler } from "./middleware/errorHandler";
 import { periodsRoutes } from "./routes/periods";
 import { accountsRoutes } from "./routes/accounts";
 import { ledgersRoutes } from "./routes/ledgers";
 import { connectorRoutes } from "./routes/connectors";
+import { auditRoutes } from "./routes/audit";
 
 const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || "3000");
@@ -23,6 +25,7 @@ async function main() {
 
   await app.register(prismaPlugin);
 
+  app.addHook("preHandler", requestIdMiddleware);
   app.addHook("preHandler", mockAuthMiddleware);
   app.addHook("preHandler", idempotencyMiddleware);
 
@@ -31,6 +34,7 @@ async function main() {
   await app.register(accountsRoutes);
   await app.register(ledgersRoutes);
   await app.register(connectorRoutes);
+  await app.register(auditRoutes);
 
   app.setErrorHandler(errorHandler);
 

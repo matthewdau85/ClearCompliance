@@ -15,6 +15,7 @@ export * from './requests/period.js';
 export * from './requests/account.js';
 export * from './requests/ledger.js';
 export * from './requests/connector.js';
+export * from './requests/audit.js';
 
 // Responses
 export * from './responses/common.js';
@@ -22,3 +23,4 @@ export * from './responses/period.js';
 export * from './responses/account.js';
 export * from './responses/ledger.js';
 export * from './responses/connector.js';
+export * from './responses/audit.js';
