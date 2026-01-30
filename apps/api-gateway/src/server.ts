@@ -12,6 +12,8 @@ import { ledgersRoutes } from "./routes/ledgers";
 import { connectorRoutes } from "./routes/connectors";
 import { auditRoutes } from "./routes/audit";
 import { evidenceRoutes } from "./routes/evidence";
+import { regulatorTokenRoutes } from "./routes/regulatorTokens";
+import { regulatorRoutes } from "./routes/regulator";
 
 const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || "3000");
@@ -37,6 +39,8 @@ async function main() {
   await app.register(connectorRoutes);
   await app.register(auditRoutes);
   await app.register(evidenceRoutes);
+  await app.register(regulatorTokenRoutes);
+  await app.register(regulatorRoutes);
 
   app.setErrorHandler(errorHandler);
 
