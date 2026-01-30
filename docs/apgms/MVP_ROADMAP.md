@@ -40,16 +40,16 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase G (Evidence verify CLI) ✅ COMPLETE
 - Phase N (Evidence storage + deletion)
 
-## Phase 4: Regulator portal 🔄 IN PROGRESS
-- ⏳ Evidence-only token model - **Phase H pending**
-- ⏳ Read-only endpoints - **Phase H pending**
+## Phase 4: Regulator portal ✅ COMPLETE
+- ✅ Evidence-only token model - **Phase H complete**
+- ✅ Read-only endpoints - **Phase H complete**
 - ✅ Hash-chained audit logs - **Phase E complete**
 - ✅ Audit log query/verify endpoints - **Phase F complete**
-- ⏳ Separate /regulator route tree - **Phase L pending**
+- ⏳ Separate /regulator route tree (UI) - **Phase L pending**
 
 **Detailed phases:**
 - Phase F (Audit log verification + requestId middleware) ✅ COMPLETE
-- Phase H (Regulator tokens + evidence middleware)
+- Phase H (Regulator tokens + evidence middleware) ✅ COMPLETE
 - Phase L (RBAC + regulator UX)
 
 ## Phase 5: Connectors (mock) 🔄 IN PROGRESS
@@ -94,8 +94,9 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - Phase E (Encrypted Connector Credentials + Audit Events)
 - Phase F (Audit Log Verification + RequestId Middleware)
 - Phase G (Evidence Pack Generation + Verify CLI)
+- Phase H (Regulator Tokens + Evidence-Only Access)
 
-**Next:** Phase H (Regulator tokens + evidence middleware)
+**Next:** Phase I (Demo seed - core identities)
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
@@ -106,4 +107,5 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - `PHASE_E_COMPLETE.md` - Phase E implementation summary
 - `PHASE_F_COMPLETE.md` - Phase F implementation summary
 - `PHASE_G_COMPLETE.md` - Phase G implementation summary
+- `PHASE_H_COMPLETE.md` - Phase H implementation summary
 - `docs/DECISIONS.md` - MVP locked decisions
