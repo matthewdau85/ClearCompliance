@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../schemas/users.json",
+  "$comment": "Demo users for ClearCompliance MVP",
+  "users": [
+    {
+      "id": "demo_user_owner",
+      "email": "owner@demo.clearcompliance.local",
+      "role": "OWNER",
+      "name": "Demo Owner"
+    },
+    {
+      "id": "demo_user_admin",
+      "email": "admin@demo.clearcompliance.local",
+      "role": "ADMIN",
+      "name": "Demo Admin"
+    },
+    {
+      "id": "demo_user_member",
+      "email": "member@demo.clearcompliance.local",
+      "role": "MEMBER",
+      "name": "Demo Member"
+    }
+  ]
+}
