@@ -12,11 +12,13 @@
   "dependencies": {
     "@fastify/cors": "8.5.0",
     "@prisma/client": "5.22.0",
+    "archiver": "7.0.1",
     "fastify": "4.29.1",
     "fastify-plugin": "4.5.1",
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@types/archiver": "6.0.3",
     "@types/node": "20.19.30",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
