@@ -83,11 +83,43 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 
 ---
 
+## Phase 2: Gap Closing (Post-MVP)
+
+Phase 2 addresses critical gaps identified in the comprehensive audit.
+See `docs/PHASE_2_ROADMAP.md` for detailed specifications.
+
+### Phase Q: Plugin System + Tax Types ✅ COMPLETE
+- ✅ Plugin interface definition
+- ✅ Plugin loader with checksum verification
+- ✅ AU 2024-25 tax year plugin
+- ✅ Tax type definitions
+- ✅ 52 new tests
+- ✅ Plugin specification documented
+
+**Detailed phases:**
+- Phase Q (Plugin System + Tax Type Foundation) ✅ COMPLETE
+
+### Phase R: Tax Calculation Engine ⏳ NEXT
+- ⏳ PAYGW calculator with bracket-based withholding
+- ⏳ GST calculator (inclusive/exclusive modes)
+- ⏳ Super calculator with contribution cap
+- ⏳ Tax calculation API routes
+
+### Future Phases
+- Phase S: Allocation Engine
+- Phase T: Reconciliation Engine
+- Phase U-V: Webapp Foundation + Features
+- Phase W: Integration + Polish
+- Phase X: Operations + Documentation
+
+---
+
 ## Current Status (2026-01-31)
 
-### MVP COMPLETE
+### MVP COMPLETE + Phase Q
 
-All 16 implementation phases (A-P) are complete.
+All 16 MVP implementation phases (A-P) are complete.
+Phase 2 gap-closing has begun with Phase Q complete.
 
 **Completed:**
 - Phase 0 (Repo baseline)
@@ -107,8 +139,12 @@ All 16 implementation phases (A-P) are complete.
 - Phase N (Rate Limiting + Evidence Storage)
 - Phase O (Mock Connectors + Demo Parity + Scheduler)
 - Phase P (Demo Docs + Stress/Edge-Case Harness + Video Mode)
+- Phase Q (Plugin System + Tax Type Foundation)
 
-**Post-MVP items:**
+**Test Count:** 304 tests passing
+
+**Post-MVP items (remaining):**
+- Phase R-X implementation
 - Webapp implementation
 - CI/CD pipeline
 - Production deployment
@@ -117,20 +153,7 @@ All 16 implementation phases (A-P) are complete.
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
-- `PHASE_A_COMPLETE.md` - Phase A implementation summary
-- `PHASE_B_COMPLETE.md` - Phase B implementation summary
-- `PHASE_C_COMPLETE.md` - Phase C implementation summary
-- `PHASE_D_COMPLETE.md` - Phase D implementation summary
-- `PHASE_E_COMPLETE.md` - Phase E implementation summary
-- `PHASE_F_COMPLETE.md` - Phase F implementation summary
-- `PHASE_G_COMPLETE.md` - Phase G implementation summary
-- `PHASE_H_COMPLETE.md` - Phase H implementation summary
-- `PHASE_I_COMPLETE.md` - Phase I implementation summary
-- `PHASE_J_COMPLETE.md` - Phase J implementation summary
-- `PHASE_K_COMPLETE.md` - Phase K implementation summary
-- `PHASE_L_COMPLETE.md` - Phase L implementation summary
-- `PHASE_M_COMPLETE.md` - Phase M implementation summary
-- `PHASE_N_COMPLETE.md` - Phase N implementation summary
-- `PHASE_O_COMPLETE.md` - Phase O implementation summary
-- `PHASE_P_COMPLETE.md` - Phase P implementation summary
+- `docs/PHASE_A_COMPLETE.md` through `docs/PHASE_Q_COMPLETE.md` - Phase implementation summaries
 - `docs/DECISIONS.md` - MVP locked decisions
+- `docs/PHASE_2_ROADMAP.md` - Phase 2 gap-closing roadmap
+- `docs/PLUGIN_SPECIFICATION.md` - Plugin system specification

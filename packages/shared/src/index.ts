@@ -22,6 +22,9 @@ export * from './config/index.js';
 // RBAC (Phase L) - Role-based access control
 export * from './rbac/index.js';
 
+// Tax types (Phase Q) - Tax calculation types
+export * from './tax/index.js';
+
 // DEPRECATED: Old type exports (backward compatibility)
 // Note: These are NOT re-exported to avoid naming conflicts with contracts
 // Direct imports from './types/period.js' and './types/ledger.js' still work
