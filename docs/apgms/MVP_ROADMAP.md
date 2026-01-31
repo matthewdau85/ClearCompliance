@@ -99,14 +99,22 @@ See `docs/PHASE_2_ROADMAP.md` for detailed specifications.
 **Detailed phases:**
 - Phase Q (Plugin System + Tax Type Foundation) ✅ COMPLETE
 
-### Phase R: Tax Calculation Engine ⏳ NEXT
-- ⏳ PAYGW calculator with bracket-based withholding
-- ⏳ GST calculator (inclusive/exclusive modes)
-- ⏳ Super calculator with contribution cap
-- ⏳ Tax calculation API routes
+### Phase R: Tax Calculation Engine ✅ COMPLETE
+- ✅ PAYGW calculator with bracket-based withholding
+- ✅ GST calculator (inclusive/exclusive modes)
+- ✅ Super calculator with contribution cap
+- ✅ Tax calculation API routes
+- ✅ 73 new tests
+
+**Detailed phases:**
+- Phase R (Tax Calculation Engine) ✅ COMPLETE
+
+### Phase S: Allocation Engine ⏳ NEXT
+- ⏳ Calculate expected tax holding allocations
+- ⏳ Enforce one-way tax account rules
+- ⏳ Generate allocation recommendations
 
 ### Future Phases
-- Phase S: Allocation Engine
 - Phase T: Reconciliation Engine
 - Phase U-V: Webapp Foundation + Features
 - Phase W: Integration + Polish
@@ -140,8 +148,9 @@ Phase 2 gap-closing has begun with Phase Q complete.
 - Phase O (Mock Connectors + Demo Parity + Scheduler)
 - Phase P (Demo Docs + Stress/Edge-Case Harness + Video Mode)
 - Phase Q (Plugin System + Tax Type Foundation)
+- Phase R (Tax Calculation Engine)
 
-**Test Count:** 304 tests passing
+**Test Count:** 377 tests passing
 
 **Post-MVP items (remaining):**
 - Phase R-X implementation

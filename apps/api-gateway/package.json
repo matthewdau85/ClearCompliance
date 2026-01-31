@@ -10,6 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@clearcompliance/plugins": "workspace:*",
+    "@clearcompliance/shared": "workspace:*",
     "@fastify/cors": "8.5.0",
     "@prisma/client": "5.22.0",
     "archiver": "7.0.1",

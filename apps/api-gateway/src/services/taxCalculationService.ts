@@ -1,0 +1,218 @@
+/**
+ * Tax Calculation Service
+ *
+ * Unified service for all tax calculations.
+ * Uses plugin system for tax tables and rates.
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import {
+  pluginLoader,
+  au2024Plugin,
+  type Plugin,
+} from '@clearcompliance/plugins';
+import {
+  PaygwCalculator,
+  GstCalculator,
+  SuperCalculator,
+  type PayPeriod,
+  type TaxType,
+} from '@clearcompliance/shared';
+
+// Register the AU 2024-25 plugin on module load
+if (!pluginLoader.has('au-2024')) {
+  pluginLoader.register(au2024Plugin);
+}
+
+/**
+ * Input for tax calculation
+ */
+export interface CalculateTaxInput {
+  /** Tax type to calculate */
+  taxType: TaxType;
+  /** Amount in cents */
+  amountCents: number;
+  /** Effective date for plugin selection */
+  effectiveDate: Date;
+  /** Additional options */
+  options?: {
+    /** Pay period (required for PAYGW) */
+    payPeriod?: PayPeriod;
+    /** Employee claims tax-free threshold */
+    claimsTaxFreeThreshold?: boolean;
+    /** Amount includes GST */
+    isGstInclusive?: boolean;
+    /** GST category for exemptions */
+    gstCategory?: string;
+  };
+}
+
+/**
+ * Result of tax calculation
+ */
+export interface CalculateTaxResult {
+  /** Tax type that was calculated */
+  taxType: TaxType;
+  /** Original input amount in cents */
+  inputAmountCents: number;
+  /** Calculated tax amount in cents */
+  taxAmountCents: number;
+  /** Result amount (net for PAYGW, inclusive for GST) */
+  resultAmountCents: number;
+  /** Effective tax rate */
+  effectiveRate: number;
+  /** Plugin ID used */
+  pluginId: string;
+  /** Timestamp when calculation was performed */
+  calculatedAt: string;
+  /** Additional details */
+  details: Record<string, unknown>;
+}
+
+/**
+ * Tax Calculation Service
+ *
+ * Provides unified interface for all tax calculations.
+ */
+export class TaxCalculationService {
+  /**
+   * Calculate tax based on type
+   *
+   * @param input - Calculation input
+   * @returns Calculation result
+   * @throws Error if no plugin found or calculation fails
+   */
+  async calculate(input: CalculateTaxInput): Promise<CalculateTaxResult> {
+    // Get effective plugin
+    const plugin = pluginLoader.getEffective('AU', input.effectiveDate);
+    if (!plugin) {
+      throw new Error(
+        `No plugin found for date ${input.effectiveDate.toISOString()}`
+      );
+    }
+
+    const calculatedAt = new Date().toISOString();
+
+    switch (input.taxType) {
+      case 'PAYGW':
+        return this.calculatePaygw(plugin, input, calculatedAt);
+
+      case 'GST':
+        return this.calculateGst(plugin, input, calculatedAt);
+
+      case 'SUPER':
+        return this.calculateSuper(plugin, input, calculatedAt);
+
+      default:
+        throw new Error(`Unsupported tax type: ${input.taxType}`);
+    }
+  }
+
+  /**
+   * Calculate PAYGW withholding
+   */
+  private calculatePaygw(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string
+  ): CalculateTaxResult {
+    const calculator = new PaygwCalculator(plugin);
+    const result = calculator.calculate({
+      grossCents: input.amountCents,
+      payPeriod: input.options?.payPeriod ?? 'WEEKLY',
+      claimsTaxFreeThreshold: input.options?.claimsTaxFreeThreshold ?? true,
+      effectiveDate: input.effectiveDate,
+    });
+
+    return {
+      taxType: 'PAYGW',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.taxCents,
+      resultAmountCents: result.netCents,
+      effectiveRate: result.effectiveRate,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        tableId: result.tableId,
+        bracketIndex: result.bracketIndex,
+        grossCents: result.grossCents,
+        netCents: result.netCents,
+      },
+    };
+  }
+
+  /**
+   * Calculate GST
+   */
+  private calculateGst(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string
+  ): CalculateTaxResult {
+    const calculator = new GstCalculator(plugin.gstConfig);
+    const result = calculator.calculate({
+      amountCents: input.amountCents,
+      isGstInclusive: input.options?.isGstInclusive ?? false,
+      category: input.options?.gstCategory,
+    });
+
+    return {
+      taxType: 'GST',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.gstAmountCents,
+      resultAmountCents: result.gstInclusiveAmountCents,
+      effectiveRate: result.rate,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        gstExclusiveAmountCents: result.gstExclusiveAmountCents,
+        gstInclusiveAmountCents: result.gstInclusiveAmountCents,
+        isExempt: result.isExempt,
+      },
+    };
+  }
+
+  /**
+   * Calculate Super Guarantee
+   */
+  private calculateSuper(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string
+  ): CalculateTaxResult {
+    const calculator = new SuperCalculator(plugin.superConfig);
+    const result = calculator.calculate({
+      oteCents: input.amountCents,
+      payPeriod: 'QUARTERLY',
+    });
+
+    return {
+      taxType: 'SUPER',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.superAmountCents,
+      resultAmountCents: result.superAmountCents,
+      effectiveRate: result.rate,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        wasCapped: result.wasCapped,
+        cappedOteCents: result.cappedOteCents,
+      },
+    };
+  }
+
+  /**
+   * Get list of available plugins
+   */
+  listPlugins() {
+    return pluginLoader.list();
+  }
+
+  /**
+   * Get effective plugin for a date
+   */
+  getEffectivePlugin(jurisdiction: string, date: Date) {
+    return pluginLoader.getEffective(jurisdiction, date);
+  }
+}
