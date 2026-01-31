@@ -71,6 +71,19 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0(typescript@5.9.3)(vitest@1.6.1(@types/node@20.19.30))
 
+  packages/plugins:
+    dependencies:
+      '@clearcompliance/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 1.6.1
+        version: 1.6.1(@types/node@20.19.30)
+
   packages/shared:
     dependencies:
       zod:

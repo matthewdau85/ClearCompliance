@@ -1,0 +1,48 @@
+/**
+ * @clearcompliance/plugins
+ *
+ * Plugin system for versioned regulatory knowledge.
+ *
+ * Plugins provide:
+ * - Tax tables (PAYGW brackets, rates)
+ * - GST rules (rate, thresholds, exemptions)
+ * - Super guarantee rates
+ * - Statutory dates and deadlines
+ *
+ * Usage:
+ * ```typescript
+ * import { pluginLoader, au2024Plugin } from '@clearcompliance/plugins';
+ *
+ * // Register the AU 2024-25 plugin
+ * pluginLoader.register(au2024Plugin);
+ *
+ * // Get plugin for a specific date
+ * const plugin = pluginLoader.getEffective('AU', new Date('2024-08-15'));
+ *
+ * // Use plugin data
+ * const gstRate = plugin.gstConfig.standardRate; // 0.10
+ * const superRate = plugin.superConfig.guaranteeRate; // 0.115
+ * ```
+ *
+ * @module @clearcompliance/plugins
+ */
+
+// Types
+export type {
+  TaxType,
+  PayPeriod,
+  Plugin,
+  PluginManifest,
+  TaxTable,
+  TaxBracket,
+  GstConfig,
+  GstReducedRate,
+  SuperConfig,
+  StatutoryDate,
+} from './types.js';
+
+// Plugin loader
+export { PluginLoader, PluginLoadError, pluginLoader } from './loader.js';
+
+// Plugins
+export { au2024Plugin } from './au-2024/index.js';

@@ -1,0 +1,223 @@
+/**
+ * Plugin Loader
+ *
+ * Loads and validates plugins from the registry.
+ * MVP: In-memory plugins only.
+ * Future: File-based or remote plugin loading.
+ *
+ * The plugin loader ensures:
+ * 1. All plugins pass manifest validation
+ * 2. All plugin data passes integrity verification (checksums)
+ * 3. Only one plugin is effective for a given jurisdiction/date
+ *
+ * @module @clearcompliance/plugins
+ */
+
+import { sha256, canonicalJson } from '@clearcompliance/shared';
+import type { Plugin, PluginManifest } from './types.js';
+
+/**
+ * Error thrown when plugin loading or validation fails
+ */
+export class PluginLoadError extends Error {
+  constructor(
+    message: string,
+    public readonly pluginId: string
+  ) {
+    super(`Plugin "${pluginId}": ${message}`);
+    this.name = 'PluginLoadError';
+  }
+}
+
+/**
+ * Plugin loader and registry
+ *
+ * Manages registration, validation, and retrieval of plugins.
+ */
+export class PluginLoader {
+  private plugins: Map<string, Plugin> = new Map();
+
+  /**
+   * Register a plugin
+   *
+   * Validates the manifest and verifies checksums before registration.
+   * Throws PluginLoadError if validation fails.
+   */
+  register(plugin: Plugin): void {
+    // Validate manifest
+    this.validateManifest(plugin.manifest);
+
+    // Verify checksums
+    this.verifyChecksums(plugin);
+
+    // Check for duplicate ID
+    if (this.plugins.has(plugin.manifest.id)) {
+      throw new PluginLoadError(
+        'Plugin already registered',
+        plugin.manifest.id
+      );
+    }
+
+    this.plugins.set(plugin.manifest.id, plugin);
+  }
+
+  /**
+   * Unregister a plugin by ID
+   */
+  unregister(pluginId: string): boolean {
+    return this.plugins.delete(pluginId);
+  }
+
+  /**
+   * Get plugin by ID
+   */
+  get(pluginId: string): Plugin | undefined {
+    return this.plugins.get(pluginId);
+  }
+
+  /**
+   * Get plugin effective for a given jurisdiction and date
+   *
+   * Returns the first plugin matching:
+   * - Same jurisdiction
+   * - effectiveFrom <= date <= effectiveTo (or effectiveTo is null)
+   */
+  getEffective(jurisdiction: string, date: Date): Plugin | undefined {
+    const dateStr = date.toISOString().split('T')[0];
+
+    for (const plugin of this.plugins.values()) {
+      if (plugin.manifest.jurisdiction !== jurisdiction) {
+        continue;
+      }
+
+      const from = plugin.manifest.effectiveFrom;
+      const to = plugin.manifest.effectiveTo;
+
+      if (dateStr >= from && (to === null || dateStr <= to)) {
+        return plugin;
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
+   * List all registered plugin manifests
+   */
+  list(): PluginManifest[] {
+    return Array.from(this.plugins.values()).map((p) => p.manifest);
+  }
+
+  /**
+   * Check if a plugin is registered
+   */
+  has(pluginId: string): boolean {
+    return this.plugins.has(pluginId);
+  }
+
+  /**
+   * Clear all registered plugins
+   */
+  clear(): void {
+    this.plugins.clear();
+  }
+
+  /**
+   * Validate plugin manifest
+   */
+  private validateManifest(manifest: PluginManifest): void {
+    if (!manifest.id || typeof manifest.id !== 'string') {
+      throw new PluginLoadError('Missing or invalid id', manifest.id ?? 'unknown');
+    }
+
+    if (!manifest.name || typeof manifest.name !== 'string') {
+      throw new PluginLoadError('Missing or invalid name', manifest.id);
+    }
+
+    if (!manifest.version || typeof manifest.version !== 'string') {
+      throw new PluginLoadError('Missing or invalid version', manifest.id);
+    }
+
+    if (!manifest.jurisdiction || typeof manifest.jurisdiction !== 'string') {
+      throw new PluginLoadError('Missing or invalid jurisdiction', manifest.id);
+    }
+
+    if (!manifest.effectiveFrom || typeof manifest.effectiveFrom !== 'string') {
+      throw new PluginLoadError('Missing or invalid effectiveFrom', manifest.id);
+    }
+
+    // Validate date format (YYYY-MM-DD)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(manifest.effectiveFrom)) {
+      throw new PluginLoadError(
+        `Invalid effectiveFrom date format: ${manifest.effectiveFrom}`,
+        manifest.id
+      );
+    }
+
+    if (manifest.effectiveTo !== null) {
+      if (typeof manifest.effectiveTo !== 'string' || !dateRegex.test(manifest.effectiveTo)) {
+        throw new PluginLoadError(
+          `Invalid effectiveTo date format: ${manifest.effectiveTo}`,
+          manifest.id
+        );
+      }
+
+      // Ensure effectiveTo is after effectiveFrom
+      if (manifest.effectiveTo < manifest.effectiveFrom) {
+        throw new PluginLoadError(
+          'effectiveTo must be after effectiveFrom',
+          manifest.id
+        );
+      }
+    }
+
+    if (!Array.isArray(manifest.taxTypes) || manifest.taxTypes.length === 0) {
+      throw new PluginLoadError('Missing or empty taxTypes', manifest.id);
+    }
+
+    if (!manifest.checksums || typeof manifest.checksums !== 'object') {
+      throw new PluginLoadError('Missing checksums', manifest.id);
+    }
+  }
+
+  /**
+   * Verify plugin data checksums for integrity
+   */
+  private verifyChecksums(plugin: Plugin): void {
+    // Verify PAYGW tables checksum
+    const paygwHash = sha256(canonicalJson(plugin.paygwTables));
+    if (plugin.manifest.checksums.paygwTables !== paygwHash) {
+      throw new PluginLoadError(
+        `PAYGW tables checksum mismatch. Expected: ${plugin.manifest.checksums.paygwTables}, Got: ${paygwHash}`,
+        plugin.manifest.id
+      );
+    }
+
+    // Verify GST config checksum
+    const gstHash = sha256(canonicalJson(plugin.gstConfig));
+    if (plugin.manifest.checksums.gstConfig !== gstHash) {
+      throw new PluginLoadError(
+        `GST config checksum mismatch. Expected: ${plugin.manifest.checksums.gstConfig}, Got: ${gstHash}`,
+        plugin.manifest.id
+      );
+    }
+
+    // Verify Super config checksum
+    const superHash = sha256(canonicalJson(plugin.superConfig));
+    if (plugin.manifest.checksums.superConfig !== superHash) {
+      throw new PluginLoadError(
+        `Super config checksum mismatch. Expected: ${plugin.manifest.checksums.superConfig}, Got: ${superHash}`,
+        plugin.manifest.id
+      );
+    }
+  }
+}
+
+/**
+ * Global plugin loader instance
+ *
+ * Use this singleton for most applications. For testing or isolated
+ * environments, create new PluginLoader instances.
+ */
+export const pluginLoader = new PluginLoader();
