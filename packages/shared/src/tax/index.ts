@@ -1,11 +1,12 @@
 /**
- * Tax Types Module
+ * Tax Module
  *
- * Shared types for tax calculation across ClearCompliance.
+ * Tax calculation types and calculators for ClearCompliance.
  *
  * @module @clearcompliance/shared
  */
 
+// Types
 export type {
   TaxType,
   PayPeriod,
@@ -21,3 +22,30 @@ export type {
   SuperCalculationInput,
   SuperCalculationBreakdown,
 } from './types.js';
+
+// Calculators
+export {
+  PaygwCalculator,
+  PaygwCalculationError,
+  type PaygwInput,
+  type PaygwResult,
+  type PaygwPlugin,
+  type TaxTable,
+  type TaxBracket,
+} from './paygwCalculator.js';
+
+export {
+  GstCalculator,
+  GstCalculationError,
+  type GstInput,
+  type GstResult,
+  type GstConfig,
+} from './gstCalculator.js';
+
+export {
+  SuperCalculator,
+  SuperCalculationError,
+  type SuperInput,
+  type SuperResult,
+  type SuperConfig,
+} from './superCalculator.js';

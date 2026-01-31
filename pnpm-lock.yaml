@@ -33,6 +33,12 @@ importers:
 
   apps/api-gateway:
     dependencies:
+      '@clearcompliance/plugins':
+        specifier: workspace:*
+        version: link:../../packages/plugins
+      '@clearcompliance/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@fastify/cors':
         specifier: 8.5.0
         version: 8.5.0
