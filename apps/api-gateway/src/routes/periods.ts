@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { requireAuth } from "../middleware/auth";
 import { PeriodService } from "../services/periodService";
+import { ReconciliationService } from "../services/reconciliationService";
 import {
   CreatePeriodRequestSchema,
   ReopenPeriodRequestSchema,
@@ -70,6 +71,8 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post("/periods/:id/lock", async (request, _reply) => {
     const auth = requireAuth(request);
     const id = (request.params as any).id as string;
+    const query = request.query as { force?: string };
+    const forceParam = query.force === 'true';
 
     const period = await fastify.prisma.period.findFirst({
       where: { id, organisationId: auth.organisationId },
@@ -83,6 +86,19 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     if (period.status !== "OPEN") {
       _reply.status(400);
       return { error: "Bad Request", message: "Period is not OPEN" };
+    }
+
+    // Phase T: Check reconciliation before locking
+    const reconciliationService = new ReconciliationService(fastify.prisma);
+    const canLock = await reconciliationService.canLockPeriod(auth.organisationId, id);
+
+    if (!canLock.canLock && !forceParam) {
+      _reply.status(422);
+      return {
+        error: "Unprocessable Entity",
+        message: canLock.reason,
+        hint: "Add ?force=true to lock anyway (not recommended)",
+      };
     }
 
     const result = await fastify.prisma.$transaction(async (tx: any) => {

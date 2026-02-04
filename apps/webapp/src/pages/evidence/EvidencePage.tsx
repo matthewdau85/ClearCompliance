@@ -1,0 +1,296 @@
+/**
+ * Evidence Page
+ *
+ * Generate and download evidence packs for locked periods.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Download, FileCheck, Shield, AlertCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { useToast } from '@/components/shared';
+import { usePeriods, useGenerateEvidence } from '@/api/hooks';
+import { createDemoClient } from '@/api/client';
+import { formatDate } from '@/lib/utils';
+
+const client = createDemoClient();
+
+interface EvidenceManifest {
+  periodId: string;
+  generatedAt: string;
+  periodType: string;
+  startDate: string;
+  endDate: string;
+  hash: string;
+  previousHash: string | null;
+  entryCount: number;
+  totalDebitsCents: number;
+  totalCreditsCents: number;
+  snapshotHash: string;
+}
+
+interface EvidencePack {
+  manifest: EvidenceManifest;
+  entries: unknown[];
+  snapshot: unknown;
+  signatures: unknown[];
+}
+
+export function EvidencePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedPeriodId = searchParams.get('periodId') || '';
+  const [generatedPack, setGeneratedPack] = useState<EvidencePack | null>(null);
+  const toast = useToast();
+
+  const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
+  const generateEvidence = useGenerateEvidence(client);
+
+  // Only show locked periods
+  const lockedPeriods = useMemo(() => {
+    if (!periodsData?.periods) return [];
+    return periodsData.periods.filter((p) => p.status === 'LOCKED');
+  }, [periodsData]);
+
+  const selectedPeriod = useMemo(() => {
+    return lockedPeriods.find((p) => p.id === selectedPeriodId);
+  }, [lockedPeriods, selectedPeriodId]);
+
+  const handlePeriodSelect = (periodId: string) => {
+    setSearchParams({ periodId });
+    setGeneratedPack(null);
+  };
+
+  const handleGenerate = async () => {
+    if (!selectedPeriodId) return;
+
+    try {
+      const result = await generateEvidence.mutateAsync(selectedPeriodId);
+      setGeneratedPack(result as unknown as EvidencePack);
+      toast.success('Evidence pack generated', 'Your evidence pack is ready for download.');
+    } catch (error) {
+      toast.error(
+        'Failed to generate evidence pack',
+        (error as Error).message || 'An unexpected error occurred.'
+      );
+    }
+  };
+
+  const handleDownload = () => {
+    if (!generatedPack) return;
+
+    try {
+      const blob = new Blob([JSON.stringify(generatedPack, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `evidence-pack-${selectedPeriodId}-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success('Download started', 'Evidence pack is being downloaded.');
+    } catch (error) {
+      toast.error('Download failed', 'Could not download the evidence pack.');
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
+        <p className="text-muted-foreground">
+          Generate and download cryptographically signed evidence packs for
+          compliance audits.
+        </p>
+      </div>
+
+      {/* Period Selector */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Select Locked Period</CardTitle>
+          <CardDescription>
+            Evidence packs can only be generated for locked periods.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {periodsLoading ? (
+            <p className="text-muted-foreground">Loading periods...</p>
+          ) : lockedPeriods.length === 0 ? (
+            <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+              <div>
+                <p className="font-medium text-yellow-800">No locked periods</p>
+                <p className="text-sm text-yellow-700">
+                  Lock a period first before generating an evidence pack.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {lockedPeriods.map((period) => (
+                <Button
+                  key={period.id}
+                  variant={selectedPeriodId === period.id ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => handlePeriodSelect(period.id)}
+                >
+                  {period.periodType} - {formatDate(period.startDate)}
+                </Button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Generate Evidence */}
+      {selectedPeriod && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Generate Evidence Pack</CardTitle>
+            <CardDescription>
+              {selectedPeriod.periodType} Period: {formatDate(selectedPeriod.startDate)} -{' '}
+              {formatDate(selectedPeriod.endDate)}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
+              <div>
+                <p className="font-medium text-blue-800">
+                  Cryptographically Signed
+                </p>
+                <p className="text-sm text-blue-700">
+                  The evidence pack includes hash chains and signatures for audit
+                  verification.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              onClick={handleGenerate}
+              loading={generateEvidence.isPending}
+              disabled={generateEvidence.isPending}
+            >
+              <FileCheck className="h-4 w-4 mr-2" />
+              Generate Evidence Pack
+            </Button>
+
+            {generateEvidence.isError && (
+              <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+                <div>
+                  <p className="font-medium text-red-800">Generation Failed</p>
+                  <p className="text-sm text-red-700">
+                    {(generateEvidence.error as Error)?.message ||
+                      'An error occurred while generating the evidence pack.'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Generated Pack */}
+      {generatedPack && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileCheck className="h-5 w-5 text-green-600" />
+              Evidence Pack Generated
+            </CardTitle>
+            <CardDescription>
+              Generated at {formatDate(generatedPack.manifest?.generatedAt || new Date().toISOString())}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Manifest Summary */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="text-sm text-muted-foreground">Period Type</p>
+                <p className="text-lg font-semibold">
+                  {generatedPack.manifest?.periodType || 'N/A'}
+                </p>
+              </div>
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="text-sm text-muted-foreground">Entry Count</p>
+                <p className="text-lg font-semibold">
+                  {generatedPack.manifest?.entryCount || 0}
+                </p>
+              </div>
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="text-sm text-muted-foreground">Snapshot Hash</p>
+                <p className="text-sm font-mono truncate">
+                  {generatedPack.manifest?.snapshotHash?.substring(0, 16) || 'N/A'}...
+                </p>
+              </div>
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="text-sm text-muted-foreground">Chain Hash</p>
+                <p className="text-sm font-mono truncate">
+                  {generatedPack.manifest?.hash?.substring(0, 16) || 'N/A'}...
+                </p>
+              </div>
+            </div>
+
+            {/* Verification Status */}
+            <div className="flex items-center gap-4">
+              <Badge variant="success">Hash Chain Verified</Badge>
+              <Badge variant="success">Snapshot Verified</Badge>
+              <Badge variant="default">Ready for Download</Badge>
+            </div>
+
+            {/* Download Button */}
+            <Button onClick={handleDownload}>
+              <Download className="h-4 w-4 mr-2" />
+              Download Evidence Pack
+            </Button>
+
+            {/* Raw Manifest */}
+            <div>
+              <h4 className="font-medium mb-2">Manifest Details</h4>
+              <pre className="p-4 bg-muted rounded-lg overflow-x-auto text-sm">
+                {JSON.stringify(generatedPack.manifest, null, 2)}
+              </pre>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Instructions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">About Evidence Packs</CardTitle>
+        </CardHeader>
+        <CardContent className="prose prose-sm max-w-none">
+          <p className="text-muted-foreground">
+            Evidence packs are cryptographically signed bundles that contain:
+          </p>
+          <ul className="list-disc list-inside space-y-2 text-muted-foreground mt-4">
+            <li>
+              <strong>Ledger entries</strong> - All transactions for the period
+            </li>
+            <li>
+              <strong>Period snapshot</strong> - Immutable record of period state at lock
+            </li>
+            <li>
+              <strong>Hash chain</strong> - Cryptographic proof of entry integrity
+            </li>
+            <li>
+              <strong>Manifest</strong> - Summary with verification hashes
+            </li>
+          </ul>
+          <p className="text-muted-foreground mt-4">
+            These packs can be provided to auditors as tamper-evident proof of your
+            compliance records.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

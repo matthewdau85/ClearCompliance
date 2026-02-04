@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClearCompliance APGMS Wiring Map",
+  "version": "1.0.0",
+  "generatedAt": "2026-01-31T21:30:00.000Z",
+  "description": "Maps UI components → API routes → services → database entities",
+
+  "routes": [
+    {
+      "path": "/health",
+      "method": "GET",
+      "handler": "healthRoute",
+      "services": [],
+      "entities": [],
+      "uiComponents": [],
+      "authentication": false,
+      "rateLimit": null
+    },
+    {
+      "path": "/periods",
+      "method": "GET",
+      "handler": "periodsRoute.list",
+      "services": ["PeriodService.list"],
+      "entities": ["Period"],
+      "uiComponents": ["PeriodsPage", "Dashboard"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/periods/:id",
+      "method": "GET",
+      "handler": "periodsRoute.get",
+      "services": ["PeriodService.get"],
+      "entities": ["Period", "PeriodSnapshot"],
+      "uiComponents": ["PeriodDetailPage"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/periods",
+      "method": "POST",
+      "handler": "periodsRoute.create",
+      "services": ["PeriodService.create", "AuditLogService.log"],
+      "entities": ["Period"],
+      "uiComponents": ["PeriodsPage.createButton"],
+      "authentication": true,
+      "rateLimit": "10/min",
+      "idempotent": true
+    },
+    {
+      "path": "/periods/:id/lock",
+      "method": "POST",
+      "handler": "periodsRoute.lock",
+      "services": [
+        "ReconciliationService.canLockPeriod",
+        "PeriodService.lock",
+        "AuditLogService.log"
+      ],
+      "entities": ["Period", "PeriodSnapshot", "AuditLog"],
+      "uiComponents": ["PeriodDetailPage.lockButton"],
+      "authentication": true,
+      "rateLimit": "10/min",
+      "idempotent": false,
+      "invariants": ["Reconciliation must pass unless force=true"]
+    },
+    {
+      "path": "/periods/:id/reopen",
+      "method": "POST",
+      "handler": "periodsRoute.reopen",
+      "services": ["PeriodService.reopen", "AuditLogService.log"],
+      "entities": ["Period", "AuditLog"],
+      "uiComponents": ["PeriodDetailPage.reopenButton"],
+      "authentication": true,
+      "rateLimit": "10/min",
+      "invariants": ["Requires reason parameter"]
+    },
+    {
+      "path": "/ledger/entries",
+      "method": "GET",
+      "handler": "ledgerRoute.list",
+      "services": ["LedgerService.listEntries"],
+      "entities": ["LedgerEntry", "Account"],
+      "uiComponents": ["LedgerPage"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/ledger/entries",
+      "method": "POST",
+      "handler": "ledgerRoute.post",
+      "services": [
+        "IdempotencyService.check",
+        "AllocationService.validateTaxAccountWithdrawal",
+        "LedgerService.postEntry",
+        "AuditLogService.log",
+        "IdempotencyService.store"
+      ],
+      "entities": ["LedgerEntry", "Account", "Period", "IdempotencyRecord", "AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "10/min",
+      "idempotent": true,
+      "invariants": [
+        "Period must be OPEN",
+        "Amount must be non-zero integer",
+        "Tax accounts: only BAS_PAYMENT can withdraw"
+      ]
+    },
+    {
+      "path": "/allocations/calculate",
+      "method": "POST",
+      "handler": "allocationsRoute.calculate",
+      "services": [
+        "AllocationService.calculateAllocations",
+        "TaxCalculationService.calculate"
+      ],
+      "entities": ["LedgerEntry", "Account", "Period"],
+      "uiComponents": ["PeriodDetailPage.allocationRecommendations"],
+      "authentication": true,
+      "rateLimit": "10/min"
+    },
+    {
+      "path": "/allocations/execute",
+      "method": "POST",
+      "handler": "allocationsRoute.execute",
+      "services": [
+        "AllocationService.executeAllocations",
+        "LedgerService.postEntry",
+        "AuditLogService.log"
+      ],
+      "entities": ["LedgerEntry", "Account", "AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "10/min",
+      "idempotent": true
+    },
+    {
+      "path": "/allocations/balances",
+      "method": "GET",
+      "handler": "allocationsRoute.balances",
+      "services": ["AllocationService.getTaxAccountBalances"],
+      "entities": ["Account", "LedgerEntry"],
+      "uiComponents": ["Dashboard.taxAccountBalances"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/reconciliation/reconcile",
+      "method": "POST",
+      "handler": "reconciliationRoute.reconcile",
+      "services": [
+        "ReconciliationService.reconcilePeriod",
+        "AllocationService.calculateAllocations"
+      ],
+      "entities": ["Period", "LedgerEntry", "Account"],
+      "uiComponents": ["PeriodDetailPage.reconciliationStatus"],
+      "authentication": true,
+      "rateLimit": "10/min"
+    },
+    {
+      "path": "/reconciliation/:periodId",
+      "method": "GET",
+      "handler": "reconciliationRoute.getStatus",
+      "services": ["ReconciliationService.reconcilePeriod"],
+      "entities": ["Period", "LedgerEntry", "Account"],
+      "uiComponents": ["PeriodDetailPage.reconciliationStatus"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/reconciliation/:periodId/can-lock",
+      "method": "GET",
+      "handler": "reconciliationRoute.canLock",
+      "services": ["ReconciliationService.canLockPeriod"],
+      "entities": ["Period", "LedgerEntry", "Account"],
+      "uiComponents": ["PeriodDetailPage.lockButton"],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/evidence/generate",
+      "method": "POST",
+      "handler": "evidenceRoute.generate",
+      "services": [
+        "EvidenceService.generatePack",
+        "EvidenceStorageService.store",
+        "AuditLogService.log"
+      ],
+      "entities": ["Period", "PeriodSnapshot", "LedgerEntry", "AuditLog"],
+      "uiComponents": ["EvidencePage.generateButton"],
+      "authentication": true,
+      "rateLimit": "5/min",
+      "invariants": ["Period must be LOCKED"]
+    },
+    {
+      "path": "/tax/calculate",
+      "method": "POST",
+      "handler": "taxRoute.calculate",
+      "services": ["TaxCalculationService.calculate"],
+      "entities": [],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "100/min",
+      "invariants": ["Pure function, no side effects"]
+    },
+    {
+      "path": "/audit/logs",
+      "method": "GET",
+      "handler": "auditRoute.list",
+      "services": ["AuditLogService.list"],
+      "entities": ["AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/connectors/credentials",
+      "method": "POST",
+      "handler": "connectorsRoute.createCredential",
+      "services": [
+        "ConnectorCredentialService.create",
+        "AuditLogService.log"
+      ],
+      "entities": ["ConnectorCredential", "AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "10/min"
+    },
+    {
+      "path": "/connectors/credentials",
+      "method": "GET",
+      "handler": "connectorsRoute.listCredentials",
+      "services": ["ConnectorCredentialService.list"],
+      "entities": ["ConnectorCredential"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "100/min"
+    },
+    {
+      "path": "/connectors/credentials/:id",
+      "method": "DELETE",
+      "handler": "connectorsRoute.deleteCredential",
+      "services": [
+        "ConnectorCredentialService.delete",
+        "AuditLogService.log"
+      ],
+      "entities": ["ConnectorCredential", "AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "10/min"
+    },
+    {
+      "path": "/regulator/tokens",
+      "method": "POST",
+      "handler": "regulatorRoute.createToken",
+      "services": [
+        "RegulatorTokenService.create",
+        "AuditLogService.log"
+      ],
+      "entities": ["RegulatorToken", "AuditLog"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "10/min"
+    },
+    {
+      "path": "/regulator/tokens",
+      "method": "GET",
+      "handler": "regulatorRoute.listTokens",
+      "services": ["RegulatorTokenService.list"],
+      "entities": ["RegulatorToken"],
+      "uiComponents": [],
+      "authentication": true,
+      "rateLimit": "100/min"
+    }
+  ],
+
+  "serviceGraph": {
+    "PeriodService": {
+      "dependencies": ["PrismaClient"],
+      "produces": ["Period", "PeriodSnapshot"],
+      "invariants": ["OPEN→LOCKED state machine", "Version increment on reopen"]
+    },
+    "LedgerService": {
+      "dependencies": ["PrismaClient", "AllocationService"],
+      "produces": ["LedgerEntry"],
+      "invariants": ["Integer cents", "No zero amounts", "Period must be OPEN"]
+    },
+    "AllocationService": {
+      "dependencies": ["PrismaClient", "TaxCalculationService"],
+      "produces": ["LedgerEntry"],
+      "invariants": ["One-way tax accounts", "Only BAS_PAYMENT can withdraw"]
+    },
+    "ReconciliationService": {
+      "dependencies": ["PrismaClient", "AllocationService"],
+      "produces": [],
+      "invariants": ["Variance threshold (1%)", "Blocks lock if under-allocated"]
+    },
+    "TaxCalculationService": {
+      "dependencies": ["PluginLoader"],
+      "produces": [],
+      "invariants": ["Deterministic", "Pure function", "No side effects"]
+    },
+    "EvidenceService": {
+      "dependencies": ["PrismaClient", "AuditLogService"],
+      "produces": ["EvidencePack"],
+      "invariants": ["Canonical JSON", "SHA-256 checksums"]
+    },
+    "AuditLogService": {
+      "dependencies": ["PrismaClient"],
+      "produces": ["AuditLog"],
+      "invariants": ["Hash chaining", "Request correlation"]
+    },
+    "IdempotencyService": {
+      "dependencies": ["PrismaClient"],
+      "produces": ["IdempotencyRecord"],
+      "invariants": ["SHA-256 fingerprint", "24h TTL"]
+    },
+    "ConnectorCredentialService": {
+      "dependencies": ["PrismaClient", "encryption"],
+      "produces": ["ConnectorCredential"],
+      "invariants": ["AES-256-GCM encryption", "Soft delete"]
+    },
+    "RegulatorTokenService": {
+      "dependencies": ["PrismaClient"],
+      "produces": ["RegulatorToken"],
+      "invariants": ["Token hashing", "Expiration tracking"]
+    }
+  },
+
+  "uiToApiMapping": {
+    "Dashboard": ["/periods", "/allocations/balances"],
+    "PeriodsPage": ["/periods", "/periods (POST)"],
+    "PeriodDetailPage": [
+      "/periods/:id",
+      "/periods/:id/lock",
+      "/periods/:id/reopen",
+      "/reconciliation/:periodId",
+      "/reconciliation/:periodId/can-lock",
+      "/allocations/calculate"
+    ],
+    "LedgerPage": ["/ledger/entries", "/periods"],
+    "EvidencePage": ["/periods", "/evidence/generate"],
+    "NotFound": []
+  },
+
+  "entityRelationships": {
+    "Organisation": {
+      "hasMany": ["Period", "Account", "LedgerEntry", "AuditLog", "ConnectorCredential", "RegulatorToken", "User", "IdempotencyRecord"]
+    },
+    "Period": {
+      "hasMany": ["PeriodSnapshot", "LedgerEntry"],
+      "belongsTo": ["Organisation"]
+    },
+    "Account": {
+      "hasMany": ["LedgerEntry"],
+      "belongsTo": ["Organisation"]
+    },
+    "LedgerEntry": {
+      "belongsTo": ["Organisation", "Account", "Period"]
+    },
+    "AuditLog": {
+      "belongsTo": ["Organisation"],
+      "selfReferences": ["previousHash → prior AuditLog"]
+    }
+  }
+}

@@ -1,14 +1,16 @@
 /**
- * Ledger Service (Phase B + C)
+ * Ledger Service (Phase B + C + S)
  *
  * Business logic for ledger posting and balance recompute
  * Enforces compliance rules: integer cents, designated tax account rules, locked period checks
  * Phase C: Idempotency with dedup and response caching
+ * Phase S: Integration with allocation service for one-way tax account rules
  */
 
 import type { PrismaClient } from '@prisma/client';
 import { validateAmountCents } from '@clearcompliance/shared';
 import { IdempotencyService } from './idempotencyService.js';
+import { AllocationService } from './allocationService.js';
 
 export class LedgerService {
   constructor(private prisma: PrismaClient) {}
@@ -96,14 +98,18 @@ export class LedgerService {
         throw new Error('Account not found');
       }
 
-      // Designated tax account rules
-      if (account.isDesignatedTaxAccount) {
-        if (amountCents < 0) {
-          throw new Error('Designated tax account cannot have negative amounts');
-        }
-        if (entryType === 'BAS_PAYMENT') {
-          throw new Error('BAS_PAYMENT not allowed on designated tax account');
-        }
+      // Designated tax account rules (Phase S: one-way enforcement)
+      // Use AllocationService for centralized validation
+      const allocationService = new AllocationService(tx as unknown as PrismaClient);
+      const withdrawalValidation = await allocationService.validateTaxAccountWithdrawal(
+        organisationId,
+        accountId,
+        amountCents,
+        entryType
+      );
+
+      if (!withdrawalValidation.allowed) {
+        throw new Error(withdrawalValidation.reason ?? 'Tax account withdrawal not allowed');
       }
 
       // REVERSAL validation
