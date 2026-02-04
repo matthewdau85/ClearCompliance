@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clearcompliance
+  labels:
+    app.kubernetes.io/name: clearcompliance
+    app.kubernetes.io/part-of: clearcompliance
