@@ -1,0 +1,94 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: clearcompliance-prod
+
+resources:
+  - ../base
+  - pdb.yaml
+
+namePrefix: prod-
+
+commonLabels:
+  environment: production
+
+# Production-specific patches
+patches:
+  # Increase replicas for production
+  - target:
+      kind: Deployment
+      name: api-gateway
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: "200m"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: "512Mi"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: "1000m"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: "1Gi"
+  - target:
+      kind: Deployment
+      name: webapp
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  # Production HPA settings
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: api-gateway
+    patch: |
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 20
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: webapp
+    patch: |
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 10
+  # Update ingress hosts for production
+  - target:
+      kind: Ingress
+      name: clearcompliance
+    patch: |
+      - op: replace
+        path: /spec/rules/0/host
+        value: app.clearcompliance.example.com
+      - op: replace
+        path: /spec/rules/1/host
+        value: api.clearcompliance.example.com
+      - op: replace
+        path: /spec/tls/0/hosts
+        value:
+          - app.clearcompliance.example.com
+          - api.clearcompliance.example.com
+
+# Image tags for production (use specific version)
+images:
+  - name: ghcr.io/clearcompliance/api-gateway
+    newTag: v1.0.0
+  - name: ghcr.io/clearcompliance/webapp
+    newTag: v1.0.0
+
+# ConfigMap overrides
+configMapGenerator:
+  - name: clearcompliance-config
+    behavior: merge
+    literals:
+      - log-level=warn

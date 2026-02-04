@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: clearcompliance
+
+resources:
+  - namespace.yaml
+  - rbac.yaml
+  - configmap.yaml
+  - secrets.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+  - webapp-deployment.yaml
+  - ingress.yaml
+  - hpa.yaml
+  # Monitoring (requires prometheus-operator CRDs)
+  - monitoring/servicemonitor.yaml
+  - monitoring/prometheus-rules.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  app.kubernetes.io/part-of: clearcompliance

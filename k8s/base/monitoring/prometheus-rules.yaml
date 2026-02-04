@@ -1,0 +1,224 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: clearcompliance-alerts
+  labels:
+    app.kubernetes.io/name: clearcompliance
+    app.kubernetes.io/part-of: clearcompliance
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    # ==========================================================================
+    # Availability Alerts
+    # ==========================================================================
+    - name: clearcompliance.availability
+      rules:
+        - alert: APIGatewayDown
+          expr: |
+            absent(up{job="api-gateway"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+            service: api-gateway
+          annotations:
+            summary: "API Gateway is down"
+            description: "API Gateway has been unreachable for more than 1 minute."
+            runbook_url: "https://docs.clearcompliance.io/runbooks/api-gateway-down"
+
+        - alert: APIGatewayHighErrorRate
+          expr: |
+            sum(rate(http_request_duration_seconds_count{job="api-gateway",status_code=~"5.."}[5m]))
+            /
+            sum(rate(http_request_duration_seconds_count{job="api-gateway"}[5m]))
+            > 0.05
+          for: 5m
+          labels:
+            severity: critical
+            service: api-gateway
+          annotations:
+            summary: "High error rate on API Gateway"
+            description: "API Gateway error rate is {{ $value | humanizePercentage }} (threshold: 5%)"
+            runbook_url: "https://docs.clearcompliance.io/runbooks/high-error-rate"
+
+        - alert: WebappDown
+          expr: |
+            absent(up{job="webapp"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+            service: webapp
+          annotations:
+            summary: "Webapp is down"
+            description: "Webapp has been unreachable for more than 1 minute."
+
+    # ==========================================================================
+    # Latency Alerts
+    # ==========================================================================
+    - name: clearcompliance.latency
+      rules:
+        - alert: APIGatewayHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(http_request_duration_seconds_bucket{job="api-gateway"}[5m])) by (le)
+            ) > 2
+          for: 5m
+          labels:
+            severity: warning
+            service: api-gateway
+          annotations:
+            summary: "High API Gateway latency"
+            description: "95th percentile latency is {{ $value | humanizeDuration }} (threshold: 2s)"
+            runbook_url: "https://docs.clearcompliance.io/runbooks/high-latency"
+
+        - alert: APIGatewayVeryHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(http_request_duration_seconds_bucket{job="api-gateway"}[5m])) by (le)
+            ) > 5
+          for: 2m
+          labels:
+            severity: critical
+            service: api-gateway
+          annotations:
+            summary: "Very high API Gateway latency"
+            description: "95th percentile latency is {{ $value | humanizeDuration }} (threshold: 5s)"
+
+    # ==========================================================================
+    # Resource Alerts
+    # ==========================================================================
+    - name: clearcompliance.resources
+      rules:
+        - alert: APIGatewayHighCPU
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="clearcompliance",pod=~"api-gateway.*"}[5m]))
+            /
+            sum(kube_pod_container_resource_limits{namespace="clearcompliance",pod=~"api-gateway.*",resource="cpu"})
+            > 0.8
+          for: 10m
+          labels:
+            severity: warning
+            service: api-gateway
+          annotations:
+            summary: "High CPU usage on API Gateway"
+            description: "API Gateway CPU usage is {{ $value | humanizePercentage }} of limit"
+
+        - alert: APIGatewayHighMemory
+          expr: |
+            sum(container_memory_working_set_bytes{namespace="clearcompliance",pod=~"api-gateway.*"})
+            /
+            sum(kube_pod_container_resource_limits{namespace="clearcompliance",pod=~"api-gateway.*",resource="memory"})
+            > 0.85
+          for: 5m
+          labels:
+            severity: warning
+            service: api-gateway
+          annotations:
+            summary: "High memory usage on API Gateway"
+            description: "API Gateway memory usage is {{ $value | humanizePercentage }} of limit"
+
+        - alert: APIGatewayCriticalMemory
+          expr: |
+            sum(container_memory_working_set_bytes{namespace="clearcompliance",pod=~"api-gateway.*"})
+            /
+            sum(kube_pod_container_resource_limits{namespace="clearcompliance",pod=~"api-gateway.*",resource="memory"})
+            > 0.95
+          for: 2m
+          labels:
+            severity: critical
+            service: api-gateway
+          annotations:
+            summary: "Critical memory usage on API Gateway"
+            description: "API Gateway memory usage is {{ $value | humanizePercentage }} - OOM risk!"
+
+    # ==========================================================================
+    # Database Alerts
+    # ==========================================================================
+    - name: clearcompliance.database
+      rules:
+        - alert: DatabaseConnectionPoolExhausted
+          expr: |
+            prisma_pool_connections_busy{namespace="clearcompliance"}
+            /
+            prisma_pool_connections_open{namespace="clearcompliance"}
+            > 0.9
+          for: 5m
+          labels:
+            severity: warning
+            service: database
+          annotations:
+            summary: "Database connection pool near exhaustion"
+            description: "{{ $value | humanizePercentage }} of database connections are busy"
+
+        - alert: DatabaseSlowQueries
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(prisma_query_duration_seconds_bucket{namespace="clearcompliance"}[5m])) by (le)
+            ) > 1
+          for: 5m
+          labels:
+            severity: warning
+            service: database
+          annotations:
+            summary: "Slow database queries detected"
+            description: "95th percentile query duration is {{ $value | humanizeDuration }}"
+
+    # ==========================================================================
+    # Cache Alerts
+    # ==========================================================================
+    - name: clearcompliance.cache
+      rules:
+        - alert: RedisDown
+          expr: |
+            redis_up{namespace="clearcompliance"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: redis
+          annotations:
+            summary: "Redis is down"
+            description: "Redis cache is unreachable"
+
+        - alert: LowCacheHitRate
+          expr: |
+            sum(rate(cache_hits_total{namespace="clearcompliance"}[5m]))
+            /
+            (sum(rate(cache_hits_total{namespace="clearcompliance"}[5m])) + sum(rate(cache_misses_total{namespace="clearcompliance"}[5m])))
+            < 0.7
+          for: 15m
+          labels:
+            severity: warning
+            service: redis
+          annotations:
+            summary: "Low cache hit rate"
+            description: "Cache hit rate is {{ $value | humanizePercentage }} (threshold: 70%)"
+
+    # ==========================================================================
+    # Business Alerts
+    # ==========================================================================
+    - name: clearcompliance.business
+      rules:
+        - alert: HighReconciliationFailureRate
+          expr: |
+            sum(rate(reconciliation_failures_total{namespace="clearcompliance"}[1h]))
+            /
+            sum(rate(reconciliation_total{namespace="clearcompliance"}[1h]))
+            > 0.1
+          for: 30m
+          labels:
+            severity: warning
+            service: reconciliation
+          annotations:
+            summary: "High reconciliation failure rate"
+            description: "{{ $value | humanizePercentage }} of reconciliations are failing"
+
+        - alert: NoReconciationsProcessed
+          expr: |
+            sum(increase(reconciliation_total{namespace="clearcompliance"}[1h])) == 0
+          for: 2h
+          labels:
+            severity: warning
+            service: reconciliation
+          annotations:
+            summary: "No reconciliations processed"
+            description: "No reconciliations have been processed in the last 2 hours"

@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: clearcompliance
+  labels:
+    app.kubernetes.io/name: clearcompliance
+    app.kubernetes.io/part-of: clearcompliance
+  annotations:
+    # For AWS IRSA (IAM Roles for Service Accounts)
+    # eks.amazonaws.com/role-arn: arn:aws:iam::ACCOUNT_ID:role/clearcompliance-role
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: clearcompliance
+  labels:
+    app.kubernetes.io/name: clearcompliance
+rules:
+  # Allow reading configmaps and secrets in the namespace
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: clearcompliance
+  labels:
+    app.kubernetes.io/name: clearcompliance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: clearcompliance
+subjects:
+  - kind: ServiceAccount
+    name: clearcompliance
