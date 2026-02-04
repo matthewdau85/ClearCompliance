@@ -25,9 +25,9 @@
     "generate-key": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "devDependencies": {
-    "@playwright/test": "1.58.0",
+    "@playwright/test": "1.58.1",
     "prisma": "5.22.0",
-    "tsx": "4.19.4",
+    "tsx": "4.21.0",
     "typescript": "5.9.3",
     "vitest": "1.6.1",
     "@types/node": "20.19.30"
