@@ -1,0 +1,743 @@
+# API Reference
+
+**Document Version:** 1.0
+**Last Updated:** 2026-02-03
+**Base URL:** `http://localhost:3000/api`
+
+---
+
+## Overview
+
+The ClearCompliance API provides programmatic access to all system functionality. All endpoints require authentication via HTTP headers.
+
+### Authentication
+
+Include these headers with every request:
+
+```
+X-Organisation-Id: <organisation_id>
+X-User-Id: <user_id>
+```
+
+### Response Format
+
+All responses are JSON with consistent structure:
+
+**Success:**
+```json
+{
+  "data": { ... }
+}
+```
+
+**Error:**
+```json
+{
+  "error": "Error Type",
+  "message": "Detailed error message",
+  "statusCode": 400
+}
+```
+
+### Common Status Codes
+
+| Code | Description |
+|------|-------------|
+| 200 | Success |
+| 201 | Created |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 422 | Unprocessable Entity |
+| 429 | Rate Limited |
+| 500 | Internal Server Error |
+
+---
+
+## Health
+
+### Get Health Status
+
+```
+GET /health
+```
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-02-03T12:00:00.000Z"
+}
+```
+
+---
+
+## Periods
+
+### List Periods
+
+```
+GET /api/periods
+```
+
+**Response:**
+```json
+{
+  "periods": [
+    {
+      "id": "period_123",
+      "organisationId": "org_456",
+      "periodType": "QUARTERLY",
+      "startDate": "2024-07-01",
+      "endDate": "2024-09-30",
+      "status": "OPEN",
+      "version": 1,
+      "createdAt": "2024-07-01T00:00:00.000Z",
+      "lockedAt": null
+    }
+  ]
+}
+```
+
+### Get Period
+
+```
+GET /api/periods/:periodId
+```
+
+**Response:**
+```json
+{
+  "period": {
+    "id": "period_123",
+    "organisationId": "org_456",
+    "periodType": "QUARTERLY",
+    "startDate": "2024-07-01",
+    "endDate": "2024-09-30",
+    "status": "OPEN",
+    "version": 1,
+    "rootHash": null,
+    "createdAt": "2024-07-01T00:00:00.000Z",
+    "lockedAt": null
+  }
+}
+```
+
+### Create Period
+
+```
+POST /api/periods
+```
+
+**Request:**
+```json
+{
+  "periodType": "QUARTERLY",
+  "startDate": "2024-10-01",
+  "endDate": "2024-12-31"
+}
+```
+
+**Response:** `201 Created`
+```json
+{
+  "period": {
+    "id": "period_789",
+    "periodType": "QUARTERLY",
+    "startDate": "2024-10-01",
+    "endDate": "2024-12-31",
+    "status": "OPEN",
+    "version": 1
+  }
+}
+```
+
+### Lock Period
+
+```
+POST /api/periods/:periodId/lock
+```
+
+**Query Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `force` | boolean | Force lock despite reconciliation issues |
+
+**Response:**
+```json
+{
+  "period": {
+    "id": "period_123",
+    "status": "LOCKED",
+    "lockedAt": "2026-02-03T12:00:00.000Z",
+    "rootHash": "sha256:abc123..."
+  }
+}
+```
+
+**Error (422 - Reconciliation Failed):**
+```json
+{
+  "error": "Unprocessable Entity",
+  "message": "Period has under-allocated tax accounts: PAYGW: $200.00 under",
+  "hint": "Add ?force=true to lock anyway (not recommended)"
+}
+```
+
+### Reopen Period
+
+```
+POST /api/periods/:periodId/reopen
+```
+
+**Request:**
+```json
+{
+  "reason": "Need to add missing entry"
+}
+```
+
+**Response:**
+```json
+{
+  "period": {
+    "id": "period_123",
+    "status": "OPEN",
+    "version": 2,
+    "lockedAt": null
+  }
+}
+```
+
+---
+
+## Ledger
+
+### List Entries
+
+```
+GET /api/periods/:periodId/ledger/entries
+```
+
+**Query Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `accountId` | string | Filter by account |
+| `entryType` | string | Filter by entry type |
+
+**Response:**
+```json
+{
+  "entries": [
+    {
+      "id": "entry_123",
+      "periodId": "period_456",
+      "accountId": "account_789",
+      "entryType": "PAYROLL_GROSS",
+      "amountCents": 500000,
+      "description": "Weekly payroll",
+      "postedAt": "2024-07-15T00:00:00.000Z",
+      "account": {
+        "id": "account_789",
+        "code": "EXP-PAYROLL",
+        "name": "Payroll Expense"
+      }
+    }
+  ]
+}
+```
+
+### Post Entry
+
+```
+POST /api/periods/:periodId/ledger/entries
+```
+
+**Request:**
+```json
+{
+  "accountId": "account_789",
+  "entryType": "PAYROLL_GROSS",
+  "amountCents": 500000,
+  "description": "Weekly payroll",
+  "idempotencyKey": "payroll_2024w28"
+}
+```
+
+**Response:** `201 Created`
+```json
+{
+  "entry": {
+    "id": "entry_456",
+    "periodId": "period_123",
+    "accountId": "account_789",
+    "entryType": "PAYROLL_GROSS",
+    "amountCents": 500000,
+    "postedAt": "2024-07-15T00:00:00.000Z"
+  }
+}
+```
+
+### Entry Types
+
+| Type | Description |
+|------|-------------|
+| `FUNDING_ALLOCATED` | Funds allocated to account |
+| `PAYROLL_GROSS` | Gross payroll expense |
+| `PAYGW_WITHHELD` | PAYG tax withholding |
+| `GST_COLLECTED` | GST collected on sales |
+| `GST_PAID` | GST paid on purchases |
+| `SUPER_EXPENSE` | Superannuation expense |
+| `BAS_PAYMENT` | Payment to ATO |
+| `ADJUSTMENT` | Manual adjustment |
+| `REVERSAL` | Entry reversal |
+
+---
+
+## Accounts
+
+### List Accounts
+
+```
+GET /api/accounts
+```
+
+**Response:**
+```json
+{
+  "accounts": [
+    {
+      "id": "account_123",
+      "code": "TAX-PAYGW",
+      "name": "PAYGW Holding",
+      "accountType": "LIABILITY",
+      "isDesignatedTaxAccount": true
+    }
+  ]
+}
+```
+
+---
+
+## Allocations
+
+### Calculate Allocations
+
+```
+POST /api/allocations/calculate
+```
+
+**Request:**
+```json
+{
+  "periodId": "period_123"
+}
+```
+
+**Response:**
+```json
+{
+  "allocation": {
+    "periodId": "period_123",
+    "calculatedAt": "2026-02-03T12:00:00.000Z",
+    "recommendations": [
+      {
+        "taxType": "PAYGW",
+        "sourceEntryIds": ["entry_1", "entry_2"],
+        "expectedAmountCents": 50000,
+        "currentAllocatedCents": 45000,
+        "recommendedAllocationCents": 5000,
+        "targetAccountId": "account_tax_paygw",
+        "targetAccountCode": "TAX-PAYGW"
+      }
+    ],
+    "totalExpectedCents": 70000,
+    "totalAllocatedCents": 65000,
+    "totalGapCents": 5000,
+    "pluginId": "au-2024"
+  }
+}
+```
+
+### Execute Allocations
+
+```
+POST /api/allocations/execute
+```
+
+**Request:**
+```json
+{
+  "periodId": "period_123",
+  "allocations": [
+    {
+      "taxType": "PAYGW",
+      "amountCents": 5000,
+      "targetAccountId": "account_tax_paygw"
+    }
+  ]
+}
+```
+
+**Response:**
+```json
+{
+  "entriesCreated": 1,
+  "entryIds": ["entry_789"]
+}
+```
+
+### Get Tax Account Balances
+
+```
+GET /api/allocations/balances
+```
+
+**Response:**
+```json
+{
+  "balances": [
+    {
+      "accountId": "account_tax_paygw",
+      "accountCode": "TAX-PAYGW",
+      "balanceCents": 45000
+    },
+    {
+      "accountId": "account_tax_gst",
+      "accountCode": "TAX-GST",
+      "balanceCents": 20000
+    }
+  ]
+}
+```
+
+---
+
+## Reconciliation
+
+### Reconcile Period
+
+```
+POST /api/reconciliation/reconcile
+```
+
+**Request:**
+```json
+{
+  "periodId": "period_123"
+}
+```
+
+**Response:**
+```json
+{
+  "reconciliation": {
+    "periodId": "period_123",
+    "reconciledAt": "2026-02-03T12:00:00.000Z",
+    "status": "BALANCED",
+    "canLock": true,
+    "variances": [
+      {
+        "taxType": "PAYGW",
+        "accountId": "account_tax_paygw",
+        "accountCode": "TAX-PAYGW",
+        "expectedCents": 50000,
+        "actualCents": 50000,
+        "varianceCents": 0,
+        "variancePercent": 0,
+        "status": "MATCHED"
+      }
+    ],
+    "totalExpectedCents": 70000,
+    "totalActualCents": 70000,
+    "totalVarianceCents": 0,
+    "thresholdPercent": 0.01
+  }
+}
+```
+
+### Get Reconciliation Status
+
+```
+GET /api/reconciliation/:periodId
+```
+
+**Response:** Same as reconcile response
+
+### Check Lock Eligibility
+
+```
+GET /api/reconciliation/:periodId/can-lock
+```
+
+**Response:**
+```json
+{
+  "canLock": true
+}
+```
+
+Or if not eligible:
+```json
+{
+  "canLock": false,
+  "reason": "Period has under-allocated tax accounts: PAYGW: $200.00 under"
+}
+```
+
+---
+
+## Tax Calculation
+
+### Calculate Tax
+
+```
+POST /api/tax/calculate
+```
+
+**Request:**
+```json
+{
+  "taxType": "PAYGW",
+  "amountCents": 100000,
+  "effectiveDate": "2024-07-15T00:00:00.000Z",
+  "options": {
+    "payPeriod": "WEEKLY",
+    "claimsTaxFreeThreshold": true
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "calculation": {
+    "taxType": "PAYGW",
+    "inputAmountCents": 100000,
+    "taxAmountCents": 19000,
+    "resultAmountCents": 81000,
+    "effectiveRate": 0.19,
+    "pluginId": "au-2024",
+    "calculatedAt": "2026-02-03T12:00:00.000Z",
+    "details": {
+      "tableId": "PAYGW_WEEKLY_SCALE2_2024",
+      "bracketIndex": 3
+    }
+  }
+}
+```
+
+### Tax Types
+
+| Type | Description | Options |
+|------|-------------|---------|
+| `PAYGW` | Pay As You Go Withholding | `payPeriod`, `claimsTaxFreeThreshold` |
+| `GST` | Goods and Services Tax | `isGstInclusive`, `gstCategory` |
+| `SUPER` | Superannuation Guarantee | None |
+
+### Pay Periods
+
+- `WEEKLY`
+- `FORTNIGHTLY`
+- `MONTHLY`
+- `QUARTERLY`
+
+---
+
+## Evidence
+
+### Generate Evidence Pack
+
+```
+POST /api/evidence/generate
+```
+
+**Request:**
+```json
+{
+  "periodId": "period_123"
+}
+```
+
+**Response:**
+```json
+{
+  "evidence": {
+    "manifest": {
+      "periodId": "period_123",
+      "organisationId": "org_456",
+      "generatedAt": "2026-02-03T12:00:00.000Z",
+      "periodType": "QUARTERLY",
+      "startDate": "2024-07-01",
+      "endDate": "2024-09-30",
+      "entryCount": 45,
+      "snapshotHash": "sha256:abc123...",
+      "chainHash": "sha256:def456..."
+    },
+    "entries": [...],
+    "verification": {
+      "hashChainValid": true,
+      "snapshotValid": true
+    }
+  }
+}
+```
+
+---
+
+## Audit Logs
+
+### Query Audit Logs
+
+```
+GET /api/audit/logs
+```
+
+**Query Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `entityType` | string | Filter by entity type |
+| `entityId` | string | Filter by entity ID |
+| `action` | string | Filter by action |
+| `startDate` | string | Filter from date |
+| `endDate` | string | Filter to date |
+| `limit` | number | Max results (default 100) |
+
+**Response:**
+```json
+{
+  "logs": [
+    {
+      "id": "log_123",
+      "organisationId": "org_456",
+      "entityType": "Period",
+      "entityId": "period_789",
+      "action": "LOCK",
+      "actorUserId": "user_abc",
+      "timestamp": "2026-02-03T12:00:00.000Z",
+      "previousHash": "sha256:...",
+      "hash": "sha256:...",
+      "metadata": {
+        "reason": "End of quarter"
+      }
+    }
+  ]
+}
+```
+
+### Verify Audit Chain
+
+```
+GET /api/audit/verify
+```
+
+**Response:**
+```json
+{
+  "valid": true,
+  "entriesVerified": 1234,
+  "verifiedAt": "2026-02-03T12:00:00.000Z"
+}
+```
+
+---
+
+## Rate Limiting
+
+The API enforces rate limiting to ensure fair usage:
+
+| Endpoint Type | Limit | Window |
+|--------------|-------|--------|
+| Read operations | 100 | 1 minute |
+| Write operations | 20 | 1 minute |
+| Tax calculations | 50 | 1 minute |
+
+Rate limit headers are included in responses:
+
+```
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 95
+X-RateLimit-Reset: 1706961600
+```
+
+When rate limited, you'll receive:
+
+```json
+{
+  "error": "Too Many Requests",
+  "message": "Rate limit exceeded. Try again in 45 seconds.",
+  "statusCode": 429
+}
+```
+
+---
+
+## Webhooks (Future)
+
+Webhook support is planned for future releases to notify external systems of:
+
+- Period locked/reopened
+- Evidence pack generated
+- Reconciliation status changed
+
+---
+
+## SDK Examples
+
+### JavaScript/TypeScript
+
+```typescript
+import { ApiClient } from '@clearcompliance/webapp';
+
+const client = new ApiClient('org_123', 'user_456');
+
+// List periods
+const { periods } = await client.listPeriods();
+
+// Lock period
+await client.lockPeriod('period_123');
+
+// Generate evidence
+const { evidence } = await client.generateEvidence('period_123');
+```
+
+### cURL
+
+```bash
+# List periods
+curl -X GET http://localhost:3000/api/periods \
+  -H "X-Organisation-Id: org_123" \
+  -H "X-User-Id: user_456"
+
+# Lock period
+curl -X POST http://localhost:3000/api/periods/period_123/lock \
+  -H "X-Organisation-Id: org_123" \
+  -H "X-User-Id: user_456"
+
+# Calculate tax
+curl -X POST http://localhost:3000/api/tax/calculate \
+  -H "X-Organisation-Id: org_123" \
+  -H "X-User-Id: user_456" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "taxType": "PAYGW",
+    "amountCents": 100000,
+    "effectiveDate": "2024-07-15T00:00:00.000Z"
+  }'
+```
+
+---
+
+## Changelog
+
+### v0.2.5 (2026-02-03)
+- Added reconciliation endpoints
+- Added allocation endpoints
+- Added tax calculation endpoints
+
+### v0.2.0 (2026-01-31)
+- Initial API release
+- Period management
+- Ledger operations
+- Evidence generation

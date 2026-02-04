@@ -109,25 +109,74 @@ See `docs/PHASE_2_ROADMAP.md` for detailed specifications.
 **Detailed phases:**
 - Phase R (Tax Calculation Engine) ✅ COMPLETE
 
-### Phase S: Allocation Engine ⏳ NEXT
-- ⏳ Calculate expected tax holding allocations
-- ⏳ Enforce one-way tax account rules
-- ⏳ Generate allocation recommendations
+### Phase S: Allocation Engine ✅ COMPLETE
+- ✅ Calculate expected tax holding allocations
+- ✅ Enforce one-way tax account rules
+- ✅ Generate allocation recommendations
+- ✅ Allocation execution with audit trail
+- ✅ 28 new tests
 
-### Future Phases
-- Phase T: Reconciliation Engine
-- Phase U-V: Webapp Foundation + Features
-- Phase W: Integration + Polish
-- Phase X: Operations + Documentation
+**Detailed phases:**
+- Phase S (Allocation Engine) ✅ COMPLETE
+
+### Phase T: Reconciliation Engine ✅ COMPLETE
+- ✅ Compare expected allocations vs actual balances
+- ✅ Generate variance reports with status classification
+- ✅ Block period locking if variances exceed threshold
+- ✅ Configurable variance thresholds
+- ✅ 20 new tests
+
+**Detailed phases:**
+- Phase T (Reconciliation Engine) ✅ COMPLETE
+
+### Phase U: Webapp Foundation ✅ COMPLETE
+- ✅ Webapp project setup (Vite + React + TailwindCSS)
+- ✅ API client with typed endpoints
+- ✅ React Query hooks for data fetching
+- ✅ Layout and navigation components
+- ✅ Dashboard page with period summary
+- ✅ Periods list page
+- ✅ 18 new tests
+
+**Detailed phases:**
+- Phase U (Webapp Foundation) ✅ COMPLETE
+
+### Phase V: Webapp Features ✅ COMPLETE
+- ✅ Period detail with lock/reopen
+- ✅ Ledger entries table with sorting
+- ✅ Evidence download
+- ✅ Allocation and reconciliation views
+- ✅ 52 E2E tests
+
+**Detailed phases:**
+- Phase V (Webapp Features) ✅ COMPLETE
+
+### Phase W: Integration + Polish ✅ COMPLETE
+- ✅ Golden path E2E integration tests (14 tests)
+- ✅ Demo mode with banner and watermark
+- ✅ API error handling hook
+- ✅ Build verification
+
+**Detailed phases:**
+- Phase W (Integration + Polish) ✅ COMPLETE
+
+### Phase X: Operations + Documentation ✅ COMPLETE
+- ✅ Backup/restore runbook (BACKUP_RESTORE_RUNBOOK.md)
+- ✅ Deployment guide (DEPLOYMENT_GUIDE.md)
+- ✅ User guide (USER_GUIDE.md)
+- ✅ Complete API documentation (API_REFERENCE.md)
+
+**Detailed phases:**
+- Phase X (Operations + Documentation) ✅ COMPLETE
 
 ---
 
-## Current Status (2026-01-31)
+## Current Status (2026-02-03)
 
-### MVP COMPLETE + Phase Q
+### MVP COMPLETE + Phase 2 COMPLETE (Q-X)
 
 All 16 MVP implementation phases (A-P) are complete.
-Phase 2 gap-closing has begun with Phase Q complete.
+**Phase 2 gap-closing is COMPLETE** with all phases Q through X finished.
 
 **Completed:**
 - Phase 0 (Repo baseline)
@@ -149,20 +198,26 @@ Phase 2 gap-closing has begun with Phase Q complete.
 - Phase P (Demo Docs + Stress/Edge-Case Harness + Video Mode)
 - Phase Q (Plugin System + Tax Type Foundation)
 - Phase R (Tax Calculation Engine)
+- Phase S (Allocation Engine)
+- Phase T (Reconciliation Engine)
+- Phase U (Webapp Foundation)
+- Phase V (Webapp Features)
+- Phase W (Integration + Polish)
+- Phase X (Operations + Documentation)
 
-**Test Count:** 377 tests passing
+**Test Count:** 509 tests (443 unit + 66 E2E)
 
-**Post-MVP items (remaining):**
-- Phase R-X implementation
-- Webapp implementation
+**Post-Phase 2 items (remaining):**
 - CI/CD pipeline
 - Production deployment
 - KMS integration
 - Real connector implementations
+- Security audit
+- Performance testing
 
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
-- `docs/PHASE_A_COMPLETE.md` through `docs/PHASE_Q_COMPLETE.md` - Phase implementation summaries
+- `docs/PHASE_A_COMPLETE.md` through `docs/PHASE_T_COMPLETE.md` - Phase implementation summaries
 - `docs/DECISIONS.md` - MVP locked decisions
 - `docs/PHASE_2_ROADMAP.md` - Phase 2 gap-closing roadmap
 - `docs/PLUGIN_SPECIFICATION.md` - Plugin system specification

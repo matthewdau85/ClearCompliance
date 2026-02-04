@@ -1,49 +1,188 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-116%20passing-brightgreen.svg)](apps/api-gateway/src)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
-[![Phase Progress](https://img.shields.io/badge/MVP%20Progress-Phase%20D%20Complete-success.svg)](docs/apgms/MVP_ROADMAP.md)
+[![Tests](https://img.shields.io/badge/tests-373%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
+[![Phase Progress](https://img.shields.io/badge/MVP%20Progress-Phase%20X%20Complete-success.svg)](docs/apgms/MVP_ROADMAP.md)
 
-Prototype compliance-grade platform for Australian PAYGW/GST obligations with deterministic ledgering, locked periods, and evidence packs.
+Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs.
 
-## Start here
+## Quick Start
 
-- **APGMS product/system docs:** docs/apgms/README.md
-- **Demo runbook:** docs/DEMO_RUNBOOK.md
-- **Repository docs map:** docs/README.md
+```bash
+# Install dependencies
+pnpm install
 
-## What lives where
+# Generate Prisma client
+pnpm prisma:generate
 
-- **docs/**: repo-level governance and how we work (authoritative specs, threat model, runbooks)
-- **docs/apgms/**: APGMS/ClearCompliance product documentation (domain model, invariants, regulator access, demo semantics)
+# Run database migrations
+pnpm prisma:migrate
 
-## Authoritative specs (MVP)
+# Seed demo data
+pnpm demo:seed
 
-- **Canonical JSON + hashing:** docs/CRYPTO_CANONICALIZATION.md
-- **Threat model (repo baseline):** docs/THREAT_MODEL.md
+# Start API server
+pnpm dev
+
+# Start webapp (in another terminal)
+cd apps/webapp && pnpm dev
+```
+
+## Project Structure
+
+```
+ClearCompliance/
+├── apps/
+│   ├── api-gateway/     # Fastify REST API (port 3000)
+│   └── webapp/          # React + Vite frontend (port 5173)
+├── packages/
+│   └── shared/          # Shared types, contracts, tax calculators
+├── infra/
+│   └── prisma/          # Database schema and migrations
+├── scripts/             # Operational scripts
+└── docs/                # Documentation
+```
+
+## Documentation
+
+- **Product docs:** [docs/apgms/README.md](docs/apgms/README.md)
+- **Demo runbook:** [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Decisions:** [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ## Status
 
-**Current Phase:** Phase D Complete ✅ (4th of 16 phases, A-P)
+**Current Phase:** Phase X Complete (Operations + Documentation)
 
-**Latest Features:**
-- ✅ Period management with locking and snapshots
-- ✅ Ledger posting with 8 entry types and business rules
-- ✅ Deterministic balance recompute with golden fixtures
-- ✅ Global idempotency with SHA-256 fingerprinting
-- ✅ Transaction-based duplicate detection
-- ✅ Response caching with redaction
-- ✅ Shared Zod contracts with request/response validation
-- ✅ Type-safe API boundaries with runtime validation
-- ✅ Enum consolidation (single source of truth)
+**Implemented Features:**
 
-**Test Coverage:** 116 tests passing (43 in api-gateway, 73 in shared)
+### Core Platform
+- Period management with locking/reopening and audit trail
+- Double-entry ledger with hash-chained entries
+- Deterministic balance recompute with golden fixtures
+- Global idempotency with SHA-256 fingerprinting
+- Transaction-based duplicate detection
 
-**Next:** Phase E - Encrypted Connector Credentials + Audit Events
+### Tax Calculations
+- PAYGW withholding (ATO 2024/25 tax tables)
+- GST calculations (inclusive/exclusive)
+- Superannuation Guarantee (12% SG rate)
+- Plugin system for tax calculation providers
 
-**Notes:**
-- This repository is intentionally **MVP-first**.
-- CI/workflows are optional and can be introduced after deterministic commands exist.
-- See [MVP_ROADMAP.md](docs/apgms/MVP_ROADMAP.md) for full 16-phase plan
+### Allocation Engine
+- Calculate expected tax obligations from payroll
+- One-way tax account enforcement (deposits allowed, only BAS_PAYMENT can withdraw)
+- Execute allocations with full audit trail
 
+### Reconciliation Engine
+- Compare expected vs actual allocations
+- Variance threshold checking (default 1%)
+- Block period locking if under-allocated
+- Force lock with audit trail
+
+### Evidence & Audit
+- Cryptographically signed evidence packs
+- Hash-chained audit logs
+- Immutable period snapshots
+- Encrypted connector credentials
+
+### Webapp
+- React 18 + Vite 5 + TailwindCSS
+- Dashboard with stats and quick actions
+- Period management with lock/reopen
+- Ledger viewer with filtering
+- Evidence pack generation and download
+- Toast notifications and error boundaries
+
+**Test Coverage:** 373 tests passing (174 in api-gateway, 199 in shared)
+
+## API Endpoints
+
+### Health & Auth
+- `GET /health` - Service health check
+
+### Periods
+- `GET /periods` - List periods
+- `GET /periods/:id` - Get period details
+- `POST /periods` - Create period
+- `POST /periods/:id/lock` - Lock period (validates reconciliation)
+- `POST /periods/:id/reopen` - Reopen period (requires reason)
+
+### Ledger
+- `GET /ledger/entries?periodId=` - List entries for period
+- `POST /ledger/entries` - Post entry (validates tax account rules)
+
+### Allocations
+- `POST /allocations/calculate` - Calculate expected allocations
+- `POST /allocations/execute` - Execute allocation entries
+- `GET /allocations/balances` - Tax account balances
+
+### Reconciliation
+- `POST /reconciliation/reconcile` - Run reconciliation
+- `GET /reconciliation/:periodId` - Get reconciliation status
+- `GET /reconciliation/:periodId/can-lock` - Check lock eligibility
+
+### Evidence
+- `POST /evidence/generate` - Generate evidence pack
+
+### Tax Calculations
+- `POST /tax/calculate` - Calculate PAYGW/GST/Super
+
+## Key Concepts
+
+### One-Way Tax Accounts
+Designated tax accounts enforce controlled fund flow:
+- Any entry type can deposit funds
+- Only `BAS_PAYMENT` can withdraw
+- Prevents accidental misuse of tax withholdings
+
+### Period Locking
+Periods require reconciliation before locking:
+- All expected taxes must be allocated
+- Variance must be within threshold
+- Force lock available with audit trail
+
+### Evidence Packs
+Cryptographically signed bundles for auditors:
+- All ledger entries for the period
+- Immutable period snapshot
+- Hash chain verification
+- Manifest with integrity proofs
+
+## Development
+
+```bash
+# Run all tests
+pnpm test
+
+# Run E2E tests
+pnpm test:e2e
+
+# Type check all packages
+pnpm typecheck
+
+# Build webapp
+cd apps/webapp && pnpm build
+```
+
+## Environment Variables
+
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/clearcompliance"
+
+# Encryption (32 bytes, base64 encoded)
+ENCRYPTION_KEY="your-encryption-key-here"
+
+# API (optional)
+PORT=3000
+HOST=0.0.0.0
+```
+
+## Notes
+
+- This repository is **MVP-first** with production patterns
+- Multi-tenant with server-enforced org scoping
+- All tax calculations are deterministic and testable
+- See [MVP_ROADMAP.md](docs/apgms/MVP_ROADMAP.md) for full phase plan

@@ -83,7 +83,9 @@ export class PluginLoader {
    * - effectiveFrom <= date <= effectiveTo (or effectiveTo is null)
    */
   getEffective(jurisdiction: string, date: Date): Plugin | undefined {
-    const dateStr = date.toISOString().split('T')[0];
+    // toISOString() always returns format "YYYY-MM-DDTHH:mm:ss.sssZ"
+    // so split('T')[0] always exists
+    const dateStr = date.toISOString().split('T')[0] as string;
 
     for (const plugin of this.plugins.values()) {
       if (plugin.manifest.jurisdiction !== jurisdiction) {

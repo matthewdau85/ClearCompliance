@@ -64,8 +64,8 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Calculates tax based on type (PAYGW, GST, SUPER)
    */
-  fastify.post('/tax/calculate', async (request, reply) => {
-    const auth = requireAuth(request);
+  fastify.post('/tax/calculate', async (request, _reply) => {
+    requireAuth(request);
     const body = CalculateTaxRequestSchema.parse(request.body);
 
     const result = await service.calculate({
@@ -140,8 +140,8 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Calculates multiple tax calculations in one request
    */
-  fastify.post('/tax/calculate/batch', async (request, reply) => {
-    const auth = requireAuth(request);
+  fastify.post('/tax/calculate/batch', async (request, _reply) => {
+    requireAuth(request);
 
     const BatchRequestSchema = z.object({
       calculations: z.array(CalculateTaxRequestSchema).max(100),

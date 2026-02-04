@@ -1,0 +1,188 @@
+/**
+ * Allocation Routes (Phase S)
+ *
+ * API endpoints for tax allocation management.
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
+import { requireAuth } from '../middleware/auth.js';
+import { AllocationService } from '../services/allocationService.js';
+
+// Request schema for calculating allocations
+const CalculateAllocationsRequestSchema = z.object({
+  periodId: z.string().min(1),
+});
+
+// Request schema for executing allocations
+const ExecuteAllocationsRequestSchema = z.object({
+  periodId: z.string().min(1),
+  allocations: z
+    .array(
+      z.object({
+        taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
+        amountCents: z.number().int().positive(),
+        targetAccountId: z.string().min(1),
+      })
+    )
+    .min(1)
+    .max(10),
+});
+
+// Response schema for allocation recommendations
+const AllocationRecommendationSchema = z.object({
+  taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
+  sourceEntryIds: z.array(z.string()),
+  expectedAmountCents: z.number(),
+  currentAllocatedCents: z.number(),
+  recommendedAllocationCents: z.number(),
+  targetAccountId: z.string(),
+  targetAccountCode: z.string(),
+});
+
+const AllocationResultSchema = z.object({
+  periodId: z.string(),
+  calculatedAt: z.string(),
+  recommendations: z.array(AllocationRecommendationSchema),
+  totalExpectedCents: z.number(),
+  totalAllocatedCents: z.number(),
+  totalGapCents: z.number(),
+  pluginId: z.string(),
+});
+
+// Response schema for execute result
+const ExecuteResultSchema = z.object({
+  success: z.boolean(),
+  entriesCreated: z.number(),
+  entryIds: z.array(z.string()),
+});
+
+// Response schema for tax account balances
+const TaxAccountBalanceSchema = z.object({
+  accountId: z.string(),
+  accountCode: z.string(),
+  balanceCents: z.number(),
+});
+
+export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * Calculate allocation recommendations
+   * POST /api/allocations/calculate
+   *
+   * Analyzes ledger entries and calculates expected tax obligations.
+   */
+  fastify.post('/allocations/calculate', async (request, _reply) => {
+    const auth = requireAuth(request);
+    const body = CalculateAllocationsRequestSchema.parse(request.body);
+
+    const service = new AllocationService(fastify.prisma);
+    const result = await service.calculateAllocations(
+      auth.organisationId,
+      body.periodId
+    );
+
+    // Validate response
+    const response = AllocationResultSchema.parse(result);
+    return { allocation: response };
+  });
+
+  /**
+   * Execute allocations
+   * POST /api/allocations/execute
+   *
+   * Creates ledger entries for the specified allocations.
+   */
+  fastify.post('/allocations/execute', async (request, reply) => {
+    const auth = requireAuth(request);
+    const body = ExecuteAllocationsRequestSchema.parse(request.body);
+
+    const service = new AllocationService(fastify.prisma);
+    const result = await service.executeAllocations(auth.organisationId, {
+      periodId: body.periodId,
+      allocations: body.allocations,
+      actorUserId: auth.userId,
+      requestId: (request as any).requestId,
+    });
+
+    // Validate response
+    const response = ExecuteResultSchema.parse({
+      success: true,
+      entriesCreated: result.entriesCreated,
+      entryIds: result.entryIds,
+    });
+
+    reply.status(201);
+    return response;
+  });
+
+  /**
+   * Get tax account balances
+   * GET /api/allocations/balances
+   *
+   * Returns current balances for all designated tax accounts.
+   */
+  fastify.get('/allocations/balances', async (request) => {
+    const auth = requireAuth(request);
+
+    const service = new AllocationService(fastify.prisma);
+    const balances = await service.getTaxAccountBalances(auth.organisationId);
+
+    // Validate response
+    const response = z.array(TaxAccountBalanceSchema).parse(balances);
+    return { balances: response };
+  });
+
+  /**
+   * Get allocation history for a period
+   * GET /api/allocations/history/:periodId
+   *
+   * Returns allocation audit events for a period.
+   */
+  fastify.get('/allocations/history/:periodId', async (request, reply) => {
+    const auth = requireAuth(request);
+    const params = request.params as { periodId: string };
+
+    if (!params.periodId) {
+      reply.status(400);
+      return { error: 'Bad Request', message: 'periodId is required' };
+    }
+
+    const service = new AllocationService(fastify.prisma);
+    const history = await service.getAllocationHistory(
+      auth.organisationId,
+      params.periodId
+    );
+
+    return { history };
+  });
+
+  /**
+   * Validate tax account withdrawal
+   * POST /api/allocations/validate-withdrawal
+   *
+   * Checks if a withdrawal from a tax account is allowed.
+   */
+  fastify.post('/allocations/validate-withdrawal', async (request) => {
+    const auth = requireAuth(request);
+
+    const ValidateWithdrawalSchema = z.object({
+      accountId: z.string().min(1),
+      amountCents: z.number().int(),
+      entryType: z.string().min(1),
+    });
+
+    const body = ValidateWithdrawalSchema.parse(request.body);
+
+    const service = new AllocationService(fastify.prisma);
+    const result = await service.validateTaxAccountWithdrawal(
+      auth.organisationId,
+      body.accountId,
+      body.amountCents,
+      body.entryType
+    );
+
+    return result;
+  });
+};

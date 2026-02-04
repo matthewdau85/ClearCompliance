@@ -127,7 +127,8 @@ describe('LedgerService', () => {
       ).rejects.toThrow('locked period');
     });
 
-    it('should reject negative amount on designated tax account', async () => {
+    it('should reject negative amount on designated tax account (non-BAS entry)', async () => {
+      // Phase S: One-way rule - only BAS_PAYMENT can withdraw from tax accounts
       // Mock no duplicate found
       vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
       vi.mocked(mockTx.period.findFirst).mockResolvedValue({
@@ -144,16 +145,17 @@ describe('LedgerService', () => {
           'org-1',
           'acc-1',
           'period-1',
-          'PAYGW_WITHHELD',
+          'ADJUSTMENT', // Non-BAS entry trying to withdraw
           -1000,
           null,
           null,
           null
         )
-      ).rejects.toThrow('negative amounts');
+      ).rejects.toThrow('BAS payments');
     });
 
-    it('should reject BAS_PAYMENT on designated tax account', async () => {
+    it('should allow BAS_PAYMENT withdrawal from designated tax account', async () => {
+      // Phase S: One-way rule - BAS_PAYMENT CAN withdraw from tax accounts
       // Mock no duplicate found
       vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
       vi.mocked(mockTx.period.findFirst).mockResolvedValue({
@@ -164,19 +166,59 @@ describe('LedgerService', () => {
         id: 'acc-1',
         isDesignatedTaxAccount: true,
       } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
+        id: 'entry-bas',
+      } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
 
-      await expect(
-        service.postEntry(
-          'org-1',
-          'acc-1',
-          'period-1',
-          'BAS_PAYMENT',
-          1000,
-          null,
-          null,
-          null
-        )
-      ).rejects.toThrow('BAS_PAYMENT');
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'BAS_PAYMENT',
+        -1000, // Negative = withdrawal
+        'BAS Payment to ATO',
+        null,
+        null
+      );
+
+      expect(result.statusCode).toBe(201);
+      expect(result.body).toBeDefined();
+    });
+
+    it('should allow positive deposits on designated tax account', async () => {
+      // Phase S: Deposits are always allowed on tax accounts
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+        id: 'period-1',
+        status: 'OPEN',
+      } as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: true,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
+        id: 'entry-deposit',
+      } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'PAYGW_WITHHELD',
+        1000, // Positive = deposit
+        'PAYGW withholding',
+        null,
+        null
+      );
+
+      expect(result.statusCode).toBe(201);
+      expect(result.body).toBeDefined();
     });
 
     it('should reject REVERSAL without metadata.reversesEntryId', async () => {
