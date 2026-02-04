@@ -1,0 +1,11 @@
+# Trivy Ignore File
+# https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/
+
+# Accepted Vulnerabilities
+# Document each ignored CVE with justification and expiry date
+
+# Example format:
+# CVE-YYYY-XXXXX  # Justification: reason, Expires: YYYY-MM-DD
+
+# No vulnerabilities currently ignored
+# All HIGH/CRITICAL vulnerabilities should be addressed

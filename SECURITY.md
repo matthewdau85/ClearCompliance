@@ -1,6 +1,199 @@
-# Security
+# Security Policy
 
-Early prototype.
+## Reporting a Vulnerability
 
-If you discover a security issue, do not open a public issue.
-Contact the maintainer privately.
+We take security seriously at ClearCompliance. If you discover a security vulnerability, please report it responsibly.
+
+### How to Report
+
+**DO NOT** create a public GitHub issue for security vulnerabilities.
+
+Instead, please email security issues to: **security@clearcompliance.example.com**
+
+Include the following in your report:
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Any suggested fixes (optional)
+
+### Response Timeline
+
+- **Initial Response:** Within 48 hours
+- **Triage & Assessment:** Within 5 business days
+- **Resolution Target:** Within 30 days for critical issues
+
+### Acknowledgment
+
+We appreciate responsible disclosure and will acknowledge your contribution in our release notes (unless you prefer to remain anonymous).
+
+---
+
+## Security Architecture
+
+### Authentication
+
+- **Current:** Header-based authentication (X-Organisation-Id, X-User-Id) for development
+- **Production:** JWT tokens with RS256 signing (planned)
+- **Session Management:** Stateless tokens with configurable expiry
+
+### Authorization
+
+- **RBAC Model:** Role-Based Access Control with capability mapping
+- **Roles:** OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM
+- **Tenant Isolation:** Organisation-scoped data with Row-Level Security (RLS)
+
+### Data Protection
+
+#### Encryption at Rest
+- Database: AES-256 encryption (PostgreSQL native or cloud provider)
+- Connector credentials: AES-256-GCM encryption with key versioning
+- Evidence packs: SHA-256 integrity hashing
+
+#### Encryption in Transit
+- TLS 1.3 required for all connections
+- HSTS enabled in production (max-age: 1 year, includeSubDomains)
+
+### API Security
+
+#### Rate Limiting
+| Endpoint Category | Limit |
+|-------------------|-------|
+| Authentication | 20/min |
+| Regulator Access | 60/min |
+| Evidence Download | 30/min |
+| General API | 100/min |
+
+#### Request Validation
+- Body size limit: 1MB
+- Input sanitization for XSS/injection prevention
+- Zod schema validation on all endpoints
+
+#### Security Headers
+All API responses include:
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `X-XSS-Protection: 1; mode=block`
+- `Content-Security-Policy: default-src 'self'`
+- `Strict-Transport-Security` (production only)
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy` (restrictive)
+
+### Database Security
+
+#### Row-Level Security (RLS)
+PostgreSQL RLS policies enforce tenant isolation at the database level:
+- All multi-tenant tables have RLS enabled
+- Policies filter by `organisationId` from session variable
+- Defense-in-depth: supplements application-level checks
+
+#### Audit Logging
+Two audit log systems:
+1. **Business Audit Log:** Hash-chained for immutability, tracks data changes
+2. **Security Audit Log:** Tracks auth events, access denials, suspicious activity
+
+### Infrastructure Security
+
+#### Container Security
+- Distroless base images (minimal attack surface)
+- Non-root user execution
+- Read-only filesystem
+- Dropped capabilities (ALL)
+
+#### Secrets Management
+- Environment variables for runtime secrets
+- AWS Secrets Manager / HashiCorp Vault for production
+- No secrets in code or version control
+
+---
+
+## Security Controls Summary
+
+| Control | Status | Description |
+|---------|--------|-------------|
+| Authentication | ✅ | Header-based (dev), JWT planned |
+| Authorization (RBAC) | ✅ | Role-based with capability map |
+| Rate Limiting | ✅ | Per-endpoint limits |
+| Input Validation | ✅ | Zod schemas + sanitization |
+| Security Headers | ✅ | OWASP recommended headers |
+| Row-Level Security | ✅ | PostgreSQL RLS policies |
+| Audit Logging | ✅ | Business + Security logs |
+| Encryption (Transit) | ✅ | TLS 1.3 |
+| Encryption (Rest) | ✅ | AES-256 for credentials |
+| Dependency Scanning | ✅ | Snyk + npm audit in CI |
+| SAST | ✅ | CodeQL in CI |
+| Container Scanning | ✅ | Trivy + Grype in CI |
+| Secret Scanning | ✅ | Gitleaks in CI |
+
+---
+
+## Compliance
+
+### ATO (Australian Taxation Office)
+
+ClearCompliance is designed for ATO APGMS compliance:
+- **Audit Trail:** Immutable, hash-chained audit logs
+- **Evidence Packs:** Cryptographically signed, tamper-evident
+- **Data Retention:** 7-year retention capability
+- **Access Logging:** All regulator access logged
+
+### OWASP Top 10 Mitigations
+
+| Risk | Mitigation |
+|------|------------|
+| A01 Broken Access Control | RBAC, RLS, tenant isolation |
+| A02 Cryptographic Failures | AES-256, TLS 1.3, secure key management |
+| A03 Injection | Parameterized queries, input validation |
+| A04 Insecure Design | Threat modeling, security reviews |
+| A05 Security Misconfiguration | Security headers, CSP, hardened containers |
+| A06 Vulnerable Components | Dependency scanning, Dependabot |
+| A07 Auth Failures | Rate limiting, secure session management |
+| A08 Data Integrity Failures | Hash-chained audit logs, signed evidence |
+| A09 Logging Failures | Comprehensive security audit logging |
+| A10 SSRF | Input validation, URL allowlisting |
+
+---
+
+## Security Testing
+
+### Automated (CI/CD)
+- Unit tests with security assertions
+- Dependency vulnerability scanning (Snyk)
+- Static analysis (CodeQL)
+- Secret scanning (Gitleaks, TruffleHog)
+- Container scanning (Trivy, Grype)
+- License compliance checks
+
+### Manual (Periodic)
+- Penetration testing (recommended quarterly)
+- Security code review
+- Configuration audit
+
+---
+
+## Incident Response
+
+### Severity Levels
+
+| Level | Description | Response Time |
+|-------|-------------|---------------|
+| P0 - Critical | Active exploitation, data breach | Immediate |
+| P1 - High | Exploitable vulnerability | < 4 hours |
+| P2 - Medium | Vulnerability requiring conditions | < 24 hours |
+| P3 - Low | Minor issue, defense-in-depth | < 1 week |
+
+### Response Process
+
+1. **Detect:** Monitoring, alerts, or report received
+2. **Contain:** Isolate affected systems if needed
+3. **Investigate:** Determine scope and impact
+4. **Remediate:** Fix the vulnerability
+5. **Recover:** Restore normal operations
+6. **Learn:** Post-incident review and improvements
+
+---
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | 2026-02-05 | Initial security policy (Phase Z) |
