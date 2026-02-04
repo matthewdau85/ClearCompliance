@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 
 # Install pnpm
 RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
@@ -32,7 +32,7 @@ WORKDIR /app/apps/api-gateway
 RUN pnpm build
 
 # Production stage
-FROM node:20-alpine AS runner
+FROM node:25-alpine AS runner
 
 # Security: Add non-root user
 RUN addgroup --system --gid 1001 nodejs && \
