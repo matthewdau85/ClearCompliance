@@ -12,11 +12,13 @@
   "dependencies": {
     "@clearcompliance/plugins": "workspace:*",
     "@clearcompliance/shared": "workspace:*",
+    "@fastify/compress": "7.0.3",
     "@fastify/cors": "8.5.0",
     "@prisma/client": "5.22.0",
     "archiver": "7.0.1",
     "fastify": "4.29.1",
     "fastify-plugin": "4.5.1",
+    "ioredis": "5.4.1",
     "zod": "3.25.76"
   },
   "devDependencies": {

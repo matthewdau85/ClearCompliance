@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import compress from "@fastify/compress";
 import { loadConfigOrExit } from "@clearcompliance/shared";
 
 import prismaPlugin from "./plugins/prisma";
@@ -35,6 +36,13 @@ async function main() {
   });
 
   await app.register(cors, { origin: true });
+
+  // Enable response compression (gzip/brotli)
+  await app.register(compress, {
+    global: true,
+    threshold: 1024, // Only compress responses > 1KB
+    encodings: ["gzip", "deflate"],
+  });
 
   await app.register(prismaPlugin);
 
