@@ -1,1 +1,25 @@
+# CODEOWNERS - Default code reviewers
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything
 * @matthewdau85
+
+# Infrastructure and DevOps
+/.github/          @matthewdau85
+/infra/            @matthewdau85
+/k8s/              @matthewdau85
+/docker-compose*   @matthewdau85
+/Dockerfile*       @matthewdau85
+/Makefile          @matthewdau85
+
+# API Gateway
+/apps/api-gateway/ @matthewdau85
+
+# Web Application
+/apps/webapp/      @matthewdau85
+
+# Shared packages
+/packages/         @matthewdau85
+
+# Documentation
+/docs/             @matthewdau85
