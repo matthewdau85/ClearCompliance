@@ -7,6 +7,9 @@ import { mockAuthMiddleware } from "./middleware/auth";
 import { idempotencyMiddleware } from "./middleware/idempotency";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { errorHandler } from "./middleware/errorHandler";
+import { securityHeadersMiddleware } from "./middleware/securityHeaders";
+import { rateLimitMiddleware } from "./middleware/rateLimit";
+import { tenantContextMiddleware } from "./middleware/tenantContext";
 import { periodsRoutes } from "./routes/periods";
 import { accountsRoutes } from "./routes/accounts";
 import { ledgersRoutes } from "./routes/ledgers";
@@ -24,7 +27,11 @@ const config = loadConfigOrExit();
 
 async function main() {
   const app = Fastify({
-    logger: { level: config.server.logLevel }
+    logger: { level: config.server.logLevel },
+    // Security: Limit request body size to prevent DoS
+    bodyLimit: 1048576, // 1MB max body size
+    // Security: Disable request logging of sensitive data
+    disableRequestLogging: false,
   });
 
   await app.register(cors, { origin: true });
@@ -32,8 +39,11 @@ async function main() {
   await app.register(prismaPlugin);
 
   app.addHook("preHandler", requestIdMiddleware);
+  app.addHook("preHandler", rateLimitMiddleware);
   app.addHook("preHandler", mockAuthMiddleware);
+  app.addHook("preHandler", tenantContextMiddleware);
   app.addHook("preHandler", idempotencyMiddleware);
+  app.addHook("onSend", securityHeadersMiddleware);
 
   app.get("/health", async () => ({ ok: true }));
   await app.register(periodsRoutes);

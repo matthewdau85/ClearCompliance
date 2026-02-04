@@ -259,3 +259,39 @@ model AuditLog {
   @@index([requestId])
   @@map("audit_logs")
 }
+
+// ============================================================================
+// PHASE Z: SECURITY AUDIT LOG
+// ============================================================================
+
+enum SecurityEventSeverity {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+model SecurityAuditLog {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType      String                @map("event_type") @db.VarChar(50)
+  severity       SecurityEventSeverity @default(INFO)
+  userId         String?               @map("user_id") @db.VarChar(255)
+  organisationId String?               @map("organisation_id") @db.VarChar(255)
+  ipAddress      String?               @map("ip_address") @db.Inet
+  userAgent      String?               @map("user_agent") @db.Text
+  requestId      String?               @map("request_id") @db.VarChar(255)
+  endpoint       String?               @db.VarChar(500)
+  method         String?               @db.VarChar(10)
+  message        String?               @db.Text
+  details        Json?                 @db.JsonB
+  riskScore      Int                   @default(0) @map("risk_score")
+  blocked        Boolean               @default(false)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([eventType, createdAt(sort: Desc)])
+  @@index([ipAddress])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([organisationId, createdAt(sort: Desc)])
+  @@index([requestId])
+  @@map("security_audit_log")
+}
