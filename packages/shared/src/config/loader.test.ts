@@ -9,6 +9,7 @@ describe('loadConfig', () => {
     expect(config.server.host).toBe('0.0.0.0');
     expect(config.server.port).toBe(3000);
     expect(config.server.logLevel).toBe('info');
+    expect(config.cors.origin).toBe('true');
     expect(config.features.demoMode).toBe(false);
   });
 
@@ -76,6 +77,18 @@ describe('loadConfig', () => {
 
     expect(config.server.port).toBe(4000);
     expect(typeof config.server.port).toBe('number');
+  });
+
+  it('should load CORS_ORIGIN from environment', () => {
+    const config = loadConfig({
+      CORS_ORIGIN: 'https://app.example.com,https://admin.example.com',
+    });
+    expect(config.cors.origin).toBe('https://app.example.com,https://admin.example.com');
+  });
+
+  it('should default CORS_ORIGIN to true when not set', () => {
+    const config = loadConfig({});
+    expect(config.cors.origin).toBe('true');
   });
 
   it('should coerce boolean strings', () => {

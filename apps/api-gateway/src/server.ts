@@ -28,6 +28,18 @@ import { searchRoutes } from "./routes/search";
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
 
+/**
+ * Parse CORS_ORIGIN config value into Fastify CORS origin option.
+ * - 'true'  → allow all origins
+ * - 'false' → same-origin only
+ * - Otherwise → comma-separated list of allowed origins
+ */
+export function parseCorsOrigin(value: string): boolean | string[] {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return value.split(',').map((s) => s.trim());
+}
+
 async function main() {
   const app = Fastify({
     logger: { level: config.server.logLevel },
@@ -37,7 +49,7 @@ async function main() {
     disableRequestLogging: false,
   });
 
-  await app.register(cors, { origin: true });
+  await app.register(cors, { origin: parseCorsOrigin(config.cors.origin) });
 
   // Enable response compression (gzip/brotli)
   await app.register(compress, {

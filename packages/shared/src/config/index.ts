@@ -14,6 +14,7 @@ export {
   ServerConfigSchema,
   DatabaseConfigSchema,
   SecurityConfigSchema,
+  CorsConfigSchema,
   FeatureFlagsSchema,
   LogLevel,
   NodeEnv,
@@ -23,6 +24,7 @@ export {
   type ServerConfig,
   type DatabaseConfig,
   type SecurityConfig,
+  type CorsConfig,
   type FeatureFlags,
 } from './schema.js';
 
