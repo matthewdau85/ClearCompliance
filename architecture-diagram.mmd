@@ -1,0 +1,150 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#326CE5', 'primaryTextColor': '#fff', 'primaryBorderColor': '#326CE5', 'lineColor': '#5D6D7E', 'secondaryColor': '#006100', 'tertiaryColor': '#fff'}}}%%
+
+flowchart TB
+    subgraph Client["Client Layer"]
+        Browser["Web Browser"]
+        CLI["Evidence CLI"]
+    end
+
+    subgraph WebApp["Webapp (React SPA)"]
+        Router["React Router"]
+        Pages["Pages"]
+        Hooks["API Hooks"]
+        Components["UI Components"]
+    end
+
+    subgraph API["API Gateway (Fastify)"]
+        subgraph Middleware["Middleware Stack"]
+            Auth["Auth"]
+            Tenant["Tenant Context"]
+            RateLimit["Rate Limit"]
+            Idempotency["Idempotency"]
+            SecHeaders["Security Headers"]
+        end
+
+        subgraph Routes["API Routes"]
+            PeriodRoutes["/periods"]
+            LedgerRoutes["/ledger"]
+            AllocRoutes["/allocations"]
+            ReconRoutes["/reconciliation"]
+            EvidenceRoutes["/evidence"]
+            AuditRoutes["/audit"]
+            ConnectorRoutes["/connectors"]
+        end
+
+        subgraph Services["Business Services"]
+            PeriodSvc["Period Service"]
+            LedgerSvc["Ledger Service"]
+            AllocSvc["Allocation Service"]
+            ReconSvc["Reconciliation Service"]
+            EvidenceSvc["Evidence Service"]
+            AuditSvc["Audit Log Service"]
+            TaxSvc["Tax Calculation Service"]
+            IdempSvc["Idempotency Service"]
+            ConnectorSvc["Connector Service"]
+            CredentialSvc["Credential Service"]
+        end
+    end
+
+    subgraph Shared["Shared Package"]
+        Contracts["Zod Contracts"]
+        Utils["Utils"]
+        Evidence["Evidence Verifier"]
+        RBAC["RBAC"]
+        Tax["Tax Calculators"]
+        Crypto["Crypto Utils"]
+    end
+
+    subgraph Plugins["Plugins Package"]
+        AU2024["au-2024 Plugin"]
+        TaxTables["Tax Tables"]
+        Deadlines["Deadlines"]
+    end
+
+    subgraph Connectors["Connectors Package"]
+        BaseConn["Base Connector"]
+        Basiq["Basiq (Bank)"]
+        Xero["Xero"]
+        MYOB["MYOB"]
+        ATO["ATO (STP/BAS)"]
+    end
+
+    subgraph Data["Data Layer"]
+        Prisma["Prisma ORM"]
+        DB[(PostgreSQL)]
+        Redis[(Redis Cache)]
+    end
+
+    subgraph Storage["Evidence Storage"]
+        S3["S3/MinIO"]
+    end
+
+    %% Client connections
+    Browser --> WebApp
+    CLI --> Evidence
+
+    %% WebApp internal
+    Router --> Pages
+    Pages --> Hooks
+    Pages --> Components
+    Hooks --> API
+
+    %% API flow
+    API --> Middleware
+    Middleware --> Routes
+    Routes --> Services
+
+    %% Service dependencies
+    PeriodSvc --> Prisma
+    PeriodSvc --> Crypto
+    LedgerSvc --> Prisma
+    LedgerSvc --> IdempSvc
+    LedgerSvc --> AllocSvc
+    AllocSvc --> TaxSvc
+    AllocSvc --> AuditSvc
+    ReconSvc --> AllocSvc
+    ReconSvc --> LedgerSvc
+    EvidenceSvc --> Prisma
+    EvidenceSvc --> Crypto
+    EvidenceSvc --> S3
+    AuditSvc --> Prisma
+    AuditSvc --> Crypto
+    TaxSvc --> Plugins
+    ConnectorSvc --> Connectors
+    ConnectorSvc --> CredentialSvc
+    CredentialSvc --> Crypto
+
+    %% Shared package usage
+    Services --> Contracts
+    Services --> Utils
+    Evidence --> Crypto
+    RBAC --> Auth
+
+    %% Plugin usage
+    AU2024 --> TaxTables
+    AU2024 --> Deadlines
+
+    %% Connector usage
+    Basiq --> BaseConn
+    Xero --> BaseConn
+    MYOB --> BaseConn
+    ATO --> BaseConn
+
+    %% Data layer
+    Prisma --> DB
+    IdempSvc --> Redis
+
+    %% Styling
+    classDef client fill:#E8F4FD,stroke:#326CE5
+    classDef webapp fill:#D4EDDA,stroke:#28A745
+    classDef api fill:#FFF3CD,stroke:#FFC107
+    classDef shared fill:#F8D7DA,stroke:#DC3545
+    classDef data fill:#D1ECF1,stroke:#17A2B8
+    classDef external fill:#E2E3E5,stroke:#6C757D
+
+    class Browser,CLI client
+    class Router,Pages,Hooks,Components webapp
+    class Middleware,Routes,Services api
+    class Contracts,Utils,Evidence,RBAC,Tax,Crypto shared
+    class DB,Redis,S3 data
+    class Basiq,Xero,MYOB,ATO external
