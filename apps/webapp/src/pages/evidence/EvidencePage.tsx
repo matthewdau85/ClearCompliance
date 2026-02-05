@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useToast, HelpPanel } from '@/components/shared';
 import { usePeriods, useGenerateEvidence } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
 
 const client = createDemoClient();
@@ -45,6 +46,7 @@ export function EvidencePage() {
   const selectedPeriodId = searchParams.get('periodId') || '';
   const [generatedPack, setGeneratedPack] = useState<EvidencePack | null>(null);
   const toast = useToast();
+  const isReadOnly = useIsReadOnly();
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const generateEvidence = useGenerateEvidence(client);
@@ -178,7 +180,8 @@ export function EvidencePage() {
             <Button
               onClick={handleGenerate}
               loading={generateEvidence.isPending}
-              disabled={generateEvidence.isPending}
+              disabled={isReadOnly || generateEvidence.isPending}
+              title={isReadOnly ? 'Read-only mode' : undefined}
             >
               <FileCheck className="h-4 w-4 mr-2" />
               Generate Evidence Pack

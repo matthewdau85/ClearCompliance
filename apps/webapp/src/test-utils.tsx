@@ -8,6 +8,7 @@ import {
   type Organisation,
   type Tenant,
 } from '@/contexts/AuthContext';
+import { ToastProvider } from '@/components/shared/Toast';
 
 const defaultUser: User = {
   id: 'test-user-1',
@@ -47,9 +48,11 @@ function createWrapper({
     return (
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={initialEntries}>
-          <AuthProvider user={user} organisation={organisation} tenant={tenant}>
-            {children}
-          </AuthProvider>
+          <ToastProvider>
+            <AuthProvider user={user} organisation={organisation} tenant={tenant}>
+              {children}
+            </AuthProvider>
+          </ToastProvider>
         </MemoryRouter>
       </QueryClientProvider>
     );
