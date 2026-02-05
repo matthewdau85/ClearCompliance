@@ -20,6 +20,7 @@ import {
   useDisconnectIntegration,
 } from '@/api/hooks/useIntegrations';
 import { useApiClient } from '@/api/context';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast } from '@/components/shared';
 import type { ConnectorInfo, Integration } from '@/api/client';
 import { AccountMappingModal } from './AccountMappingModal';
@@ -51,6 +52,7 @@ export function IntegrationsPage() {
   const [selectedConnector, setSelectedConnector] = useState<ConnectorInfo | null>(null);
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
 
+  const isReadOnly = useIsReadOnly();
   const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
   const { data: integrationsData, isLoading: loadingIntegrations, refetch } = useIntegrations(client);
 
@@ -200,7 +202,7 @@ export function IntegrationsPage() {
                         <Button
                           size="sm"
                           onClick={() => handleSync(integration)}
-                          disabled={syncIntegration.isPending}
+                          disabled={isReadOnly || syncIntegration.isPending}
                         >
                           {syncIntegration.isPending ? 'Syncing...' : 'Sync Now'}
                         </Button>
@@ -208,6 +210,7 @@ export function IntegrationsPage() {
                           size="sm"
                           variant="secondary"
                           onClick={() => setMappingIntegration(integration)}
+                          disabled={isReadOnly}
                         >
                           Mappings
                         </Button>
@@ -216,6 +219,7 @@ export function IntegrationsPage() {
                     {integration.status === 'PENDING_AUTHORIZATION' && (
                       <Button
                         size="sm"
+                        disabled={isReadOnly}
                         onClick={() => {
                           const connector = connectors.find(
                             (c) => c.type === integration.connectorType
@@ -235,7 +239,7 @@ export function IntegrationsPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => handleDisconnect(integration)}
-                      disabled={disconnectIntegration.isPending}
+                      disabled={isReadOnly || disconnectIntegration.isPending}
                     >
                       Disconnect
                     </Button>
@@ -318,7 +322,7 @@ export function IntegrationsPage() {
                               <Button
                                 size="sm"
                                 onClick={() => handleConnect(connector)}
-                                disabled={createIntegration.isPending}
+                                disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Resume Setup
                               </Button>
@@ -326,7 +330,7 @@ export function IntegrationsPage() {
                               <Button
                                 size="sm"
                                 onClick={() => handleConnect(connector)}
-                                disabled={createIntegration.isPending}
+                                disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Connect
                               </Button>
