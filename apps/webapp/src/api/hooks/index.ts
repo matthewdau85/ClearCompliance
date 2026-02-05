@@ -10,6 +10,7 @@ export * from './useReconciliation';
 export * from './useLedger';
 export * from './useEvidence';
 export * from './useApiError';
+export * from './useIntegrations';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

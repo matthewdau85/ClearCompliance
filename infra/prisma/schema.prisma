@@ -134,7 +134,8 @@ model Account {
   createdAt              DateTime    @default(now()) @db.Timestamptz
   updatedAt              DateTime    @updatedAt @db.Timestamptz
 
-  ledgerEntries LedgerEntry[]
+  ledgerEntries    LedgerEntry[]
+  accountMappings  ConnectorAccountMapping[]
 
   @@unique([organisationId, code], name: "account_unique_code")
   @@index([organisationId])
@@ -206,10 +207,98 @@ model ConnectorCredential {
   createdAt       DateTime  @default(now()) @db.Timestamptz
   updatedAt       DateTime  @updatedAt @db.Timestamptz
 
+  integrations ConnectorIntegration[]
+
   @@unique([organisationId, name], name: "connector_credential_unique_name")
   @@index([organisationId, connectorType])
   @@index([organisationId, isActive])
   @@map("connector_credentials")
+}
+
+// ============================================================================
+// PHASE AC: CONNECTOR INTEGRATIONS
+// ============================================================================
+
+enum IntegrationStatus {
+  PENDING_AUTHORIZATION
+  CONNECTED
+  ERROR
+  EXPIRED
+  DISCONNECTED
+}
+
+model ConnectorIntegration {
+  id                String            @id @default(cuid())
+  organisationId    String
+  credentialId      String?           // Optional reference to ConnectorCredential
+  connectorType     String            // "BASIQ", "XERO", "MYOB", "ATO_STP", "ATO_BAS"
+  status            IntegrationStatus @default(PENDING_AUTHORIZATION)
+  displayName       String            // User-friendly name
+  externalUserId    String?           // External system user/account ID (e.g., Basiq userId)
+  externalTenantId  String?           // External tenant/org ID (e.g., Xero tenantId)
+  encryptedTokens   String?           @db.Text // Encrypted OAuth tokens (access, refresh)
+  tokenExpiresAt    DateTime?         @db.Timestamptz
+  settings          String?           @db.Text // JSON settings (webhookUrl, etc.)
+  lastSyncAt        DateTime?         @db.Timestamptz
+  lastSyncStatus    String?           // "SUCCESS", "PARTIAL", "FAILED"
+  lastSyncError     String?           @db.Text
+  syncCount         Int               @default(0)
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now()) @db.Timestamptz
+  updatedAt         DateTime          @updatedAt @db.Timestamptz
+
+  credential ConnectorCredential? @relation(fields: [credentialId], references: [id], onDelete: SetNull)
+  syncLogs   ConnectorSyncLog[]
+  accountMappings ConnectorAccountMapping[]
+
+  @@unique([organisationId, connectorType, displayName], name: "integration_unique_name")
+  @@index([organisationId, status])
+  @@index([organisationId, connectorType])
+  @@index([organisationId, isActive])
+  @@map("connector_integrations")
+}
+
+model ConnectorSyncLog {
+  id             String   @id @default(cuid())
+  integrationId  String
+  organisationId String
+  syncType       String   // "MANUAL", "SCHEDULED", "WEBHOOK"
+  status         String   // "STARTED", "SUCCESS", "PARTIAL", "FAILED"
+  fetchedCount   Int      @default(0)
+  importedCount  Int      @default(0)
+  skippedCount   Int      @default(0)
+  failedCount    Int      @default(0)
+  errors         String?  @db.Text // JSON array of error messages
+  metadata       String?  @db.Text // Additional sync details
+  startedAt      DateTime @default(now()) @db.Timestamptz
+  completedAt    DateTime? @db.Timestamptz
+  durationMs     Int?
+
+  integration ConnectorIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId, startedAt(sort: Desc)])
+  @@index([organisationId, startedAt(sort: Desc)])
+  @@map("connector_sync_logs")
+}
+
+model ConnectorAccountMapping {
+  id                  String   @id @default(cuid())
+  integrationId       String
+  organisationId      String
+  internalAccountId   String   // ClearCompliance account ID
+  externalAccountId   String   // External system account ID
+  externalAccountName String?  // External account name for display
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now()) @db.Timestamptz
+  updatedAt           DateTime @updatedAt @db.Timestamptz
+
+  integration ConnectorIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  account     Account              @relation(fields: [internalAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalAccountId], name: "mapping_unique_external")
+  @@index([integrationId])
+  @@index([organisationId])
+  @@map("connector_account_mappings")
 }
 
 // ============================================================================

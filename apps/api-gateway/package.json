@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@clearcompliance/connectors": "workspace:*",
     "@clearcompliance/plugins": "workspace:*",
     "@clearcompliance/shared": "workspace:*",
     "@fastify/compress": "7.0.3",
