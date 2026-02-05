@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sha256 } from '../utils/hash.js';
 import { canonicalJson } from '../utils/canonicalJson.js';
+import { generateSigningKeyPair, signData } from '../utils/signing.js';
 import {
   verifyEvidencePack,
   formatVerificationSummary,
@@ -304,6 +305,69 @@ describe('Evidence Verifier', () => {
       const check = result.checks.find((c) => c.name === 'audit_chain');
       expect(check?.status).toBe('FAIL');
       expect(check?.message).toContain('broken');
+    });
+  });
+
+  describe('signature verification', () => {
+    it('should SKIP for unsigned pack (NONE)', () => {
+      const pack = createValidPack();
+      const result = verifyEvidencePack(pack, '/test/evidence.zip');
+
+      const check = result.checks.find((c) => c.name === 'signature');
+      expect(check?.status).toBe('SKIP');
+      expect(check?.message).toContain('unsigned');
+    });
+
+    it('should PASS for correctly signed pack', () => {
+      const pack = createValidPack();
+      const { privateKey } = generateSigningKeyPair();
+
+      // Sign the manifest (excluding signature field)
+      const { signature: _sig, ...manifestBase } = pack.manifest;
+      const dataToSign = sha256(canonicalJson(manifestBase));
+      pack.manifest.signature = signData(dataToSign, privateKey);
+
+      // Re-serialize manifest in rawFiles
+      pack.rawFiles.set('manifest.json', Buffer.from(canonicalJson(pack.manifest), 'utf-8'));
+
+      const result = verifyEvidencePack(pack, '/test/evidence.zip');
+
+      const check = result.checks.find((c) => c.name === 'signature');
+      expect(check?.status).toBe('PASS');
+      expect(check?.message).toContain('ED25519');
+    });
+
+    it('should FAIL for tampered signed pack', () => {
+      const pack = createValidPack();
+      const { privateKey } = generateSigningKeyPair();
+
+      // Sign the manifest
+      const { signature: _sig, ...manifestBase } = pack.manifest;
+      const dataToSign = sha256(canonicalJson(manifestBase));
+      pack.manifest.signature = signData(dataToSign, privateKey);
+
+      // Tamper with the manifest after signing
+      pack.manifest.periodId = 'tampered_period';
+
+      const result = verifyEvidencePack(pack, '/test/evidence.zip');
+
+      const check = result.checks.find((c) => c.name === 'signature');
+      expect(check?.status).toBe('FAIL');
+    });
+
+    it('should FAIL for unsupported algorithm', () => {
+      const pack = createValidPack();
+      pack.manifest.signature = {
+        algorithm: 'RSA-SHA256',
+        publicKey: 'abc',
+        signature: 'def',
+      };
+
+      const result = verifyEvidencePack(pack, '/test/evidence.zip');
+
+      const check = result.checks.find((c) => c.name === 'signature');
+      expect(check?.status).toBe('FAIL');
+      expect(check?.message).toContain('Unsupported');
     });
   });
 

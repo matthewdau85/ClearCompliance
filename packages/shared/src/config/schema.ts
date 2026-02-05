@@ -66,9 +66,27 @@ export const SecurityConfigSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{64}$/i, 'Must be 64-character hex string (32 bytes)')
     .optional(),
+  /**
+   * Base64-encoded Ed25519 private key for signing evidence packs.
+   * Generate with: generateSigningKeyPair() from @clearcompliance/shared
+   * If not set, evidence packs are unsigned (algorithm: NONE).
+   */
+  evidenceSigningKey: z.string().optional(),
 });
 
 export type SecurityConfig = z.infer<typeof SecurityConfigSchema>;
+
+/**
+ * CORS configuration
+ */
+export const CorsConfigSchema = z.object({
+  /**
+   * Allowed origins: 'true' (all), 'false' (same-origin), or comma-separated URLs
+   */
+  origin: z.string().default('true'),
+});
+
+export type CorsConfig = z.infer<typeof CorsConfigSchema>;
 
 /**
  * Feature flags configuration
@@ -90,6 +108,7 @@ export const AppConfigSchema = z.object({
   server: ServerConfigSchema,
   database: DatabaseConfigSchema,
   security: SecurityConfigSchema,
+  cors: CorsConfigSchema,
   features: FeatureFlagsSchema,
 });
 
@@ -105,5 +124,7 @@ export const ENV_MAPPINGS = {
   'server.logLevel': 'LOG_LEVEL',
   'database.url': 'DATABASE_URL',
   'security.connectorSecretKey': 'CONNECTOR_SECRET_KEY',
+  'security.evidenceSigningKey': 'EVIDENCE_SIGNING_KEY',
+  'cors.origin': 'CORS_ORIGIN',
   'features.demoMode': 'DEMO_MODE',
 } as const;

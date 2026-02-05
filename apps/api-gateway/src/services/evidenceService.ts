@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import {
   canonicalJson,
   sha256,
+  signData,
   type EvidenceManifest,
   type EvidencePeriod,
   type EvidenceLedgerSnapshot,
@@ -178,17 +179,24 @@ export class EvidenceService {
       { path: 'run_metadata.json', sha256: sha256(runMetadataJson), sizeBytes: Buffer.byteLength(runMetadataJson, 'utf-8') },
     ];
 
-    const manifest: EvidenceManifest = {
-      version: '1.0',
+    // Build manifest — initially unsigned
+    const manifestBase = {
+      version: '1.0' as const,
       generatedAt: now,
       organisationId,
       periodId,
       files: fileEntries,
-      signature: {
-        algorithm: 'NONE',
-        publicKey: null,
-        signature: '',
-      },
+    };
+
+    // Sign if EVIDENCE_SIGNING_KEY is configured
+    const signingKey = process.env.EVIDENCE_SIGNING_KEY;
+    const signature = signingKey
+      ? signData(sha256(canonicalJson(manifestBase)), signingKey)
+      : { algorithm: 'NONE' as const, publicKey: null, signature: '' };
+
+    const manifest: EvidenceManifest = {
+      ...manifestBase,
+      signature,
     };
 
     const manifestJson = canonicalJson(manifest);

@@ -66,6 +66,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     },
     security: {
       connectorSecretKey: env.CONNECTOR_SECRET_KEY,
+      evidenceSigningKey: env.EVIDENCE_SIGNING_KEY,
+    },
+    cors: {
+      origin: env.CORS_ORIGIN,
     },
     features: {
       demoMode: env.DEMO_MODE,

@@ -10,6 +10,7 @@
 
 import { sha256 } from '../utils/hash.js';
 import { canonicalJson } from '../utils/canonicalJson.js';
+import { verifySignature } from '../utils/signing.js';
 import type {
   EvidenceManifest,
   EvidenceLedgerSnapshot,
@@ -64,6 +65,9 @@ export function verifyEvidencePack(
 
   // Check 6: Audit chain valid
   checks.push(checkAuditChain(contents.auditChain));
+
+  // Check 7: Signature valid
+  checks.push(checkSignature(contents.manifest));
 
   // Calculate summary
   const passedChecks = checks.filter((c) => c.status === 'PASS').length;
@@ -324,6 +328,44 @@ function checkAuditChain(auditChain: EvidenceAuditChain): VerificationCheck {
     name: 'audit_chain',
     status: 'PASS',
     message: `Audit chain valid (${auditChain.events.length} events)`,
+  };
+}
+
+function checkSignature(manifest: EvidenceManifest): VerificationCheck {
+  if (manifest.signature.algorithm === 'NONE') {
+    return {
+      name: 'signature',
+      status: 'SKIP',
+      message: 'Pack is unsigned (algorithm: NONE)',
+    };
+  }
+
+  if (manifest.signature.algorithm !== 'ED25519') {
+    return {
+      name: 'signature',
+      status: 'FAIL',
+      message: `Unsupported signature algorithm: ${manifest.signature.algorithm}`,
+    };
+  }
+
+  // Reconstruct the data that was signed: manifest without the signature field
+  const { signature: _sig, ...manifestWithoutSignature } = manifest;
+  const dataToSign = sha256(canonicalJson(manifestWithoutSignature));
+
+  const valid = verifySignature(dataToSign, manifest.signature);
+
+  if (!valid) {
+    return {
+      name: 'signature',
+      status: 'FAIL',
+      message: 'ED25519 signature verification failed',
+    };
+  }
+
+  return {
+    name: 'signature',
+    status: 'PASS',
+    message: 'ED25519 signature verified',
   };
 }
 
