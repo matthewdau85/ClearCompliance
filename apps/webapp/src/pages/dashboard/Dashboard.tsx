@@ -2,6 +2,7 @@
  * Dashboard Page
  *
  * Overview of periods, allocations, and reconciliation status.
+ * Includes UX-C4 Help Panel.
  *
  * @module @clearcompliance/webapp
  */
@@ -11,6 +12,7 @@ import { Calendar, DollarSign, CheckCircle, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { HelpPanel, NextActionsWidget } from '@/components/shared';
 import { usePeriods, useTaxAccountBalances } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
 import { formatCurrency, formatDate } from '@/lib/utils';
@@ -57,11 +59,14 @@ export function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Overview of your compliance status and tax obligations.
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-muted-foreground">
+            Overview of your compliance status and tax obligations.
+          </p>
+        </div>
+        <HelpPanel pageId="dashboard" />
       </div>
 
       {/* Stats Grid */}
@@ -91,6 +96,9 @@ export function Dashboard() {
           icon={AlertTriangle}
         />
       </div>
+
+      {/* Next Actions (UX-C6) */}
+      <NextActionsWidget />
 
       {/* Recent Periods */}
       <div className="grid gap-4 md:grid-cols-2">

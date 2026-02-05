@@ -12,7 +12,7 @@ import { Download, FileCheck, Shield, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { usePeriods, useGenerateEvidence } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
 import { formatDate } from '@/lib/utils';
@@ -102,12 +102,15 @@ export function EvidencePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
-        <p className="text-muted-foreground">
-          Generate and download cryptographically signed evidence packs for
-          compliance audits.
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
+          <p className="text-muted-foreground">
+            Generate and download cryptographically signed evidence packs for
+            compliance audits.
+          </p>
+        </div>
+        <HelpPanel pageId="evidence" />
       </div>
 
       {/* Period Selector */}

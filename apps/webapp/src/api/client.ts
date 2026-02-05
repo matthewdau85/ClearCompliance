@@ -358,6 +358,17 @@ export class ApiClient {
   }
 
   // ============================================================================
+  // Next Actions
+  // ============================================================================
+
+  /**
+   * Get prioritized next compliance actions
+   */
+  async getNextActions(): Promise<{ actions: NextAction[] }> {
+    return this.request('GET', '/next-actions');
+  }
+
+  // ============================================================================
   // Connectors
   // ============================================================================
 
@@ -547,6 +558,14 @@ export interface ImportStats {
   totalImported: number;
   lastImportedAt: string | null;
   lastTransactionDate: string | null;
+}
+
+export interface NextAction {
+  id: string;
+  priority: 'high' | 'medium' | 'low';
+  title: string;
+  description: string;
+  targetPath: string;
 }
 
 /**

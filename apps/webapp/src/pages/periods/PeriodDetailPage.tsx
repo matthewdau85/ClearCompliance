@@ -2,6 +2,7 @@
  * Period Detail Page
  *
  * View period details, reconciliation status, and lock/reopen actions.
+ * Implements UX-C3 (Irreversible Action Guardrail) for lock operations.
  *
  * @module @clearcompliance/webapp
  */
@@ -9,7 +10,7 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Lock, Unlock, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useToast } from '@/components/shared';
+import { useToast, IrreversibleActionModal, HelpPanel, PeriodStateMachine, type ActionScope, type StateTransition } from '@/components/shared';
 import {
   Card,
   CardContent,
@@ -29,9 +30,11 @@ import {
   useReopenPeriod,
   useReconciliation,
   useCalculateAllocations,
+  useLedgerEntries,
 } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
 import { formatCurrency, formatDate, formatPercent } from '@/lib/utils';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 
 const client = createDemoClient();
 
@@ -39,7 +42,10 @@ export function PeriodDetailPage() {
   const { periodId } = useParams<{ periodId: string }>();
   const [showReopenForm, setShowReopenForm] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
+  const [showLockModal, setShowLockModal] = useState(false);
+  const [showForceLockModal, setShowForceLockModal] = useState(false);
   const toast = useToast();
+  const isReadOnly = useIsReadOnly();
 
   const { data: periodData, isLoading: periodLoading } = usePeriod(
     client,
@@ -48,6 +54,7 @@ export function PeriodDetailPage() {
   const { data: reconciliationData, isLoading: reconciliationLoading } =
     useReconciliation(client, periodId || '');
   const { data: allocationData } = useCalculateAllocations(client, periodId || '');
+  const { data: ledgerData } = useLedgerEntries(client, periodId || '');
 
   const lockPeriod = useLockPeriod(client);
   const reopenPeriod = useReopenPeriod(client);
@@ -55,6 +62,17 @@ export function PeriodDetailPage() {
   const period = periodData?.period;
   const reconciliation = reconciliationData?.reconciliation;
   const allocation = allocationData?.allocation;
+  const ledgerEntries = ledgerData?.entries ?? [];
+
+  // Calculate scope for lock modal
+  const lockScope: ActionScope = {
+    periodId: period?.id,
+    periodLabel: period ? `${period.periodType} ${formatDate(period.startDate)} - ${formatDate(period.endDate)}` : '',
+    entriesCount: ledgerEntries.length,
+    accountsCount: new Set(ledgerEntries.map((e: { accountId: string }) => e.accountId)).size,
+    totalDebitsCents: ledgerEntries.filter((e: { amountCents: number }) => e.amountCents > 0).reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0),
+    totalCreditsCents: Math.abs(ledgerEntries.filter((e: { amountCents: number }) => e.amountCents < 0).reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0)),
+  };
 
   if (periodLoading) {
     return (
@@ -80,19 +98,16 @@ export function PeriodDetailPage() {
     );
   }
 
-  const handleLock = async (force = false) => {
-    try {
-      await lockPeriod.mutateAsync({ periodId: period.id, force });
-      toast.success(
-        'Period locked',
-        force ? 'Period was force-locked despite reconciliation issues.' : 'Period has been locked successfully.'
-      );
-    } catch (error) {
-      toast.error(
-        'Failed to lock period',
-        (error as Error).message || 'An unexpected error occurred.'
-      );
-    }
+  const handleLock = async (force = false): Promise<{ auditEventId?: string }> => {
+    const result = await lockPeriod.mutateAsync({ periodId: period.id, force });
+    toast.success(
+      'Period locked',
+      force ? 'Period was force-locked despite reconciliation issues.' : 'Period has been locked successfully.'
+    );
+    setShowLockModal(false);
+    setShowForceLockModal(false);
+    // Return audit event ID from response if available
+    return { auditEventId: (result as { auditEventId?: string })?.auditEventId };
   };
 
   const handleReopen = async () => {
@@ -134,6 +149,7 @@ export function PeriodDetailPage() {
         <div className="flex items-center gap-4">
           <PeriodStatusBadge status={period.status} />
           <span className="text-sm text-muted-foreground">v{period.version}</span>
+          <HelpPanel pageId="period-detail" />
         </div>
       </div>
 
@@ -160,9 +176,9 @@ export function PeriodDetailPage() {
               )}
               <div className="flex gap-4">
                 <Button
-                  onClick={() => handleLock(false)}
-                  loading={lockPeriod.isPending}
-                  disabled={reconciliation && !reconciliation.canLock}
+                  onClick={() => setShowLockModal(true)}
+                  disabled={isReadOnly || (reconciliation && !reconciliation.canLock)}
+                  title={isReadOnly ? 'Read-only mode' : undefined}
                 >
                   <Lock className="h-4 w-4 mr-2" />
                   Lock Period
@@ -170,8 +186,9 @@ export function PeriodDetailPage() {
                 {reconciliation && !reconciliation.canLock && (
                   <Button
                     variant="outline"
-                    onClick={() => handleLock(true)}
-                    loading={lockPeriod.isPending}
+                    onClick={() => setShowForceLockModal(true)}
+                    disabled={isReadOnly}
+                    title={isReadOnly ? 'Read-only mode' : undefined}
                   >
                     Force Lock (Not Recommended)
                   </Button>
@@ -202,7 +219,7 @@ export function PeriodDetailPage() {
                     <Button
                       onClick={handleReopen}
                       loading={reopenPeriod.isPending}
-                      disabled={!reopenReason.trim()}
+                      disabled={isReadOnly || !reopenReason.trim()}
                     >
                       Confirm Reopen
                     </Button>
@@ -212,7 +229,12 @@ export function PeriodDetailPage() {
                   </div>
                 </div>
               ) : (
-                <Button variant="outline" onClick={() => setShowReopenForm(true)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowReopenForm(true)}
+                  disabled={isReadOnly}
+                  title={isReadOnly ? 'Read-only mode' : undefined}
+                >
                   <Unlock className="h-4 w-4 mr-2" />
                   Reopen Period
                 </Button>
@@ -221,6 +243,59 @@ export function PeriodDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Period State Machine (UX-C2) */}
+      {(() => {
+        const blockers = reconciliation?.variances.filter(v => v.status === 'UNDER') ?? [];
+        const transitions: StateTransition[] = period.status === 'OPEN'
+          ? [{
+              targetState: 'LOCKED' as const,
+              blocked: reconciliation ? !reconciliation.canLock : true,
+              reason: reconciliation && !reconciliation.canLock ? 'Reconciliation issues' : undefined,
+            }]
+          : [{
+              targetState: 'OPEN' as const,
+              blocked: false,
+              reason: 'Requires reason',
+            }];
+
+        return (
+          <PeriodStateMachine
+            currentState={period.status}
+            version={period.version}
+            blockers={blockers}
+            canTransitionTo={transitions}
+          />
+        );
+      })()}
+
+      {/* Lock Period Modal (UX-C3) */}
+      <IrreversibleActionModal
+        isOpen={showLockModal}
+        onClose={() => setShowLockModal(false)}
+        title={`Lock Period: ${period.periodType}`}
+        description={`${formatDate(period.startDate)} - ${formatDate(period.endDate)}`}
+        scope={lockScope}
+        warningLevel="warning"
+        warningMessage="This action cannot be undone. Once locked, the period snapshot will be permanently sealed. You will need to reopen the period to make any changes, which will increment the version number."
+        confirmLabel="Lock Period"
+        onConfirm={() => handleLock(false)}
+      />
+
+      {/* Force Lock Modal (UX-C3 - Critical) */}
+      <IrreversibleActionModal
+        isOpen={showForceLockModal}
+        onClose={() => setShowForceLockModal(false)}
+        title={`Force Lock Period: ${period.periodType}`}
+        description={`${formatDate(period.startDate)} - ${formatDate(period.endDate)}`}
+        scope={lockScope}
+        warningLevel="critical"
+        warningMessage={`You are about to force-lock this period despite reconciliation issues: ${reconciliation?.lockBlockReason || 'Unknown issues'}. This may result in compliance violations. Only proceed if you have documented approval.`}
+        confirmLabel="Force Lock Period"
+        requireCheckbox={true}
+        checkboxLabel="I understand this action may result in compliance issues and have documented approval to proceed"
+        onConfirm={() => handleLock(true)}
+      />
 
       {/* Reconciliation Status */}
       <Card>

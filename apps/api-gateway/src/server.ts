@@ -22,6 +22,8 @@ import { regulatorRoutes } from "./routes/regulator";
 import { taxRoutes } from "./routes/tax";
 import { allocationRoutes } from "./routes/allocations";
 import { reconciliationRoutes } from "./routes/reconciliation";
+import { actionsRoutes } from "./routes/actions";
+import { searchRoutes } from "./routes/search";
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -65,6 +67,8 @@ async function main() {
   await app.register(taxRoutes);
   await app.register(allocationRoutes);
   await app.register(reconciliationRoutes);
+  await app.register(actionsRoutes);
+  await app.register(searchRoutes);
 
   app.setErrorHandler(errorHandler);
 
