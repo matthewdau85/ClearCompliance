@@ -6,9 +6,10 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, requireRole } from '../middleware/auth';
 import { AccountService } from '../services/accountService';
 import {
+  Action,
   CreateAccountRequestSchema,
   AccountResponseSchema,
   AccountListResponseSchema,
@@ -34,7 +35,7 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
    * POST /accounts
    */
   fastify.post('/accounts', async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.ACCOUNT_CREATE);
     const body = CreateAccountRequestSchema.parse(request.body);
     const service = new AccountService(fastify.prisma);
 

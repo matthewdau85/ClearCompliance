@@ -6,9 +6,10 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, requireRole } from '../middleware/auth';
 import { LedgerService } from '../services/ledgerService';
 import {
+  Action,
   PostEntryRequestSchema,
   EntryResponseSchema,
   EntryListResponseSchema,
@@ -27,7 +28,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * - REVERSAL requires metadata.reversesEntryId
    */
   fastify.post('/ledger/entries', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.LEDGER_CREATE);
     const body = PostEntryRequestSchema.parse(request.body);
 
     // Phase C: Idempotency-Key attached by middleware
@@ -95,7 +96,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * Returns deterministic balance for all accounts in period
    */
   fastify.post('/periods/:periodId/recompute', async (request) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.LEDGER_RECOMPUTE);
     const periodId = (request.params as any).periodId as string;
     const service = new LedgerService(fastify.prisma);
 

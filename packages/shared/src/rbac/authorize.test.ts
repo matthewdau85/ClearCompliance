@@ -122,6 +122,86 @@ describe('AuthorizationError', () => {
   });
 });
 
+describe('Sprint 1: RBAC enforcement for new actions', () => {
+  const ownerAuth: AuthContext = {
+    organisationId: 'org-1',
+    userId: 'owner-1',
+    role: 'OWNER' as any,
+  };
+
+  const adminAuth: AuthContext = {
+    organisationId: 'org-1',
+    userId: 'admin-1',
+    role: 'ADMIN' as any,
+  };
+
+  const memberAuth: AuthContext = {
+    organisationId: 'org-1',
+    userId: 'member-1',
+    role: 'MEMBER' as any,
+  };
+
+  const regulatorAuth: AuthContext = {
+    organisationId: 'org-1',
+    userId: 'regulator-1',
+    role: 'REGULATOR_READONLY' as any,
+  };
+
+  it('should allow OWNER to reopen periods', () => {
+    expect(authorize(ownerAuth, Action.PERIOD_REOPEN).allowed).toBe(true);
+  });
+
+  it('should deny ADMIN from reopening periods', () => {
+    const result = authorize(adminAuth, Action.PERIOD_REOPEN);
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toBe('FORBIDDEN');
+  });
+
+  it('should deny ADMIN from issuing regulator tokens', () => {
+    expect(authorize(adminAuth, Action.REGULATOR_TOKEN_ISSUE).allowed).toBe(false);
+  });
+
+  it('should deny ADMIN from revoking regulator tokens', () => {
+    expect(authorize(adminAuth, Action.REGULATOR_TOKEN_REVOKE).allowed).toBe(false);
+  });
+
+  it('should allow MEMBER to execute allocations', () => {
+    expect(authorize(memberAuth, Action.ALLOCATION_EXECUTE).allowed).toBe(true);
+  });
+
+  it('should allow MEMBER to reconcile', () => {
+    expect(authorize(memberAuth, Action.RECONCILIATION_RECONCILE).allowed).toBe(true);
+  });
+
+  it('should allow MEMBER to calculate tax', () => {
+    expect(authorize(memberAuth, Action.TAX_CALCULATE).allowed).toBe(true);
+  });
+
+  it('should allow MEMBER to verify evidence', () => {
+    expect(authorize(memberAuth, Action.EVIDENCE_VERIFY).allowed).toBe(true);
+  });
+
+  it('should allow REGULATOR to verify evidence', () => {
+    expect(authorize(regulatorAuth, Action.EVIDENCE_VERIFY).allowed).toBe(true);
+  });
+
+  it('should allow REGULATOR to verify audit', () => {
+    expect(authorize(regulatorAuth, Action.AUDIT_VERIFY).allowed).toBe(true);
+  });
+
+  it('should allow REGULATOR to read allocations', () => {
+    expect(authorize(regulatorAuth, Action.ALLOCATION_READ).allowed).toBe(true);
+  });
+
+  it('should deny REGULATOR from executing allocations', () => {
+    expect(authorize(regulatorAuth, Action.ALLOCATION_EXECUTE).allowed).toBe(false);
+  });
+
+  it('should deny REGULATOR from creating ledger entries', () => {
+    expect(authorize(regulatorAuth, Action.LEDGER_CREATE).allowed).toBe(false);
+  });
+});
+
 describe('isRegulatorAuth', () => {
   it('should return true for regulator role', () => {
     const auth: AuthContext = {

@@ -8,7 +8,8 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
 import { ReconciliationService } from '../services/reconciliationService.js';
 
 // Response schema for variance
@@ -51,7 +52,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    * Compares expected allocations against actual balances.
    */
   fastify.post('/reconciliation/reconcile', async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.RECONCILIATION_RECONCILE);
 
     const BodySchema = z.object({
       periodId: z.string().min(1),

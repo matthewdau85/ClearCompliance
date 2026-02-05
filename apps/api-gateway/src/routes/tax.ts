@@ -8,7 +8,8 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
 import { TaxCalculationService } from '../services/taxCalculationService.js';
 
 // Request schema for tax calculation
@@ -65,7 +66,7 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    * Calculates tax based on type (PAYGW, GST, SUPER)
    */
   fastify.post('/tax/calculate', async (request, _reply) => {
-    requireAuth(request);
+    requireRole(request, Action.TAX_CALCULATE);
     const body = CalculateTaxRequestSchema.parse(request.body);
 
     const result = await service.calculate({
@@ -141,7 +142,7 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    * Calculates multiple tax calculations in one request
    */
   fastify.post('/tax/calculate/batch', async (request, _reply) => {
-    requireAuth(request);
+    requireRole(request, Action.TAX_CALCULATE);
 
     const BatchRequestSchema = z.object({
       calculations: z.array(CalculateTaxRequestSchema).max(100),

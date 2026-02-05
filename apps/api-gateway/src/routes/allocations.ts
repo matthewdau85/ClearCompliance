@@ -8,7 +8,8 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
 import { AllocationService } from '../services/allocationService.js';
 
 // Request schema for calculating allocations
@@ -74,7 +75,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    * Analyzes ledger entries and calculates expected tax obligations.
    */
   fastify.post('/allocations/calculate', async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
     const body = CalculateAllocationsRequestSchema.parse(request.body);
 
     const service = new AllocationService(fastify.prisma);
@@ -95,7 +96,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    * Creates ledger entries for the specified allocations.
    */
   fastify.post('/allocations/execute', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.ALLOCATION_EXECUTE);
     const body = ExecuteAllocationsRequestSchema.parse(request.body);
 
     const service = new AllocationService(fastify.prisma);
@@ -165,7 +166,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    * Checks if a withdrawal from a tax account is allowed.
    */
   fastify.post('/allocations/validate-withdrawal', async (request) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
 
     const ValidateWithdrawalSchema = z.object({
       accountId: z.string().min(1),
