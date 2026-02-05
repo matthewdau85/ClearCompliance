@@ -35,9 +35,26 @@ export const Action = {
   AUDIT_READ: 'audit:read',
   AUDIT_VERIFY: 'audit:verify',
 
+  // Ledger admin actions
+  LEDGER_RECOMPUTE: 'ledger:recompute',
+
   // Evidence actions
   EVIDENCE_GENERATE: 'evidence:generate',
   EVIDENCE_READ: 'evidence:read',
+  EVIDENCE_VERIFY: 'evidence:verify',
+
+  // Allocation actions
+  ALLOCATION_CALCULATE: 'allocation:calculate',
+  ALLOCATION_EXECUTE: 'allocation:execute',
+  ALLOCATION_READ: 'allocation:read',
+
+  // Reconciliation actions
+  RECONCILIATION_RECONCILE: 'reconciliation:reconcile',
+  RECONCILIATION_READ: 'reconciliation:read',
+
+  // Tax actions
+  TAX_CALCULATE: 'tax:calculate',
+  TAX_READ: 'tax:read',
 
   // Regulator token actions
   REGULATOR_TOKEN_ISSUE: 'regulator-token:issue',
@@ -90,6 +107,7 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All ledger actions
     Action.LEDGER_CREATE,
     Action.LEDGER_READ,
+    Action.LEDGER_RECOMPUTE,
     // All connector actions
     Action.CONNECTOR_CREATE,
     Action.CONNECTOR_READ,
@@ -100,6 +118,17 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All evidence actions
     Action.EVIDENCE_GENERATE,
     Action.EVIDENCE_READ,
+    Action.EVIDENCE_VERIFY,
+    // All allocation actions
+    Action.ALLOCATION_CALCULATE,
+    Action.ALLOCATION_EXECUTE,
+    Action.ALLOCATION_READ,
+    // All reconciliation actions
+    Action.RECONCILIATION_RECONCILE,
+    Action.RECONCILIATION_READ,
+    // All tax actions
+    Action.TAX_CALCULATE,
+    Action.TAX_READ,
     // All regulator token actions
     Action.REGULATOR_TOKEN_ISSUE,
     Action.REGULATOR_TOKEN_LIST,
@@ -110,11 +139,10 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
   ]),
 
   [Role.ADMIN]: new Set([
-    // All period actions except delete
+    // Period actions (no reopen - OWNER only)
     Action.PERIOD_CREATE,
     Action.PERIOD_READ,
     Action.PERIOD_LOCK,
-    Action.PERIOD_REOPEN,
     // All account actions
     Action.ACCOUNT_CREATE,
     Action.ACCOUNT_READ,
@@ -123,6 +151,7 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All ledger actions
     Action.LEDGER_CREATE,
     Action.LEDGER_READ,
+    Action.LEDGER_RECOMPUTE,
     // All connector actions
     Action.CONNECTOR_CREATE,
     Action.CONNECTOR_READ,
@@ -133,31 +162,58 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All evidence actions
     Action.EVIDENCE_GENERATE,
     Action.EVIDENCE_READ,
-    // All regulator token actions
-    Action.REGULATOR_TOKEN_ISSUE,
+    Action.EVIDENCE_VERIFY,
+    // All allocation actions
+    Action.ALLOCATION_CALCULATE,
+    Action.ALLOCATION_EXECUTE,
+    Action.ALLOCATION_READ,
+    // All reconciliation actions
+    Action.RECONCILIATION_RECONCILE,
+    Action.RECONCILIATION_READ,
+    // All tax actions
+    Action.TAX_CALCULATE,
+    Action.TAX_READ,
+    // Regulator token list only (issue/revoke is OWNER only)
     Action.REGULATOR_TOKEN_LIST,
-    Action.REGULATOR_TOKEN_REVOKE,
   ]),
 
   [Role.MEMBER]: new Set([
     // Read-only period access
     Action.PERIOD_READ,
-    // Read-only account access
+    // Account create and read
+    Action.ACCOUNT_CREATE,
     Action.ACCOUNT_READ,
     // Ledger create and read
     Action.LEDGER_CREATE,
     Action.LEDGER_READ,
+    // Connector read only
+    Action.CONNECTOR_READ,
     // Audit read only
     Action.AUDIT_READ,
-    // Evidence read only
+    // Evidence read and verify
     Action.EVIDENCE_READ,
+    Action.EVIDENCE_VERIFY,
+    // Allocation actions
+    Action.ALLOCATION_CALCULATE,
+    Action.ALLOCATION_EXECUTE,
+    Action.ALLOCATION_READ,
+    // Reconciliation actions
+    Action.RECONCILIATION_RECONCILE,
+    Action.RECONCILIATION_READ,
+    // Tax actions
+    Action.TAX_CALCULATE,
+    Action.TAX_READ,
   ]),
 
   [Role.REGULATOR_READONLY]: new Set([
-    // Evidence and audit read only
+    // Evidence and audit read/verify only
     Action.EVIDENCE_READ,
+    Action.EVIDENCE_VERIFY,
     Action.AUDIT_READ,
+    Action.AUDIT_VERIFY,
     Action.PERIOD_READ,
+    Action.ALLOCATION_READ,
+    Action.RECONCILIATION_READ,
   ]),
 
   [Role.SYSTEM]: new Set([

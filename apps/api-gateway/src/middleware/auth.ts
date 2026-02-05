@@ -12,7 +12,7 @@
  */
 
 import { FastifyRequest, FastifyReply } from 'fastify';
-import type { Role } from '@clearcompliance/shared';
+import { type Role, type Action, authorizeOrThrow } from '@clearcompliance/shared';
 
 export interface AuthContext {
   organisationId: string;
@@ -30,7 +30,7 @@ declare module 'fastify' {
  * Mock authentication middleware
  *
  * Looks up user from database to get actual role.
- * Falls back to ADMIN role if user not found (for backward compatibility).
+ * Returns 401 if user not found, 500 on database errors.
  */
 export async function mockAuthMiddleware(
   request: FastifyRequest,
@@ -91,21 +91,17 @@ export async function mockAuthMiddleware(
         role: user.role as Role,
       };
     } else {
-      // User not found - for backward compatibility in tests, allow with ADMIN role
-      // In production, this would return 401
-      request.auth = {
-        organisationId: orgId,
-        userId: userId,
-        role: 'ADMIN' as Role,
-      };
+      return reply.status(401).send({
+        error: 'Unauthorized',
+        message: 'User not found',
+      });
     }
-  } catch {
-    // Database error - fail open for tests (closed in production)
-    request.auth = {
-      organisationId: orgId,
-      userId: userId,
-      role: 'ADMIN' as Role,
-    };
+  } catch (error) {
+    request.server.log.error({ err: error }, 'Auth middleware database error');
+    return reply.status(500).send({
+      error: 'Internal Server Error',
+      message: 'Authentication service unavailable',
+    });
   }
 }
 
@@ -117,6 +113,16 @@ export function requireAuth(request: FastifyRequest): AuthContext {
     throw new Error('Auth context not found - middleware not registered?');
   }
   return request.auth;
+}
+
+/**
+ * Require auth + authorization for a specific action.
+ * Throws AuthorizationError (caught by errorHandler) if denied.
+ */
+export function requireRole(request: FastifyRequest, action: Action): AuthContext {
+  const auth = requireAuth(request);
+  authorizeOrThrow(auth, action);
+  return auth;
 }
 
 /**

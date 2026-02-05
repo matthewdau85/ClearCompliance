@@ -1,8 +1,9 @@
 import type { FastifyPluginAsync } from "fastify";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import { PeriodService } from "../services/periodService";
 import { ReconciliationService } from "../services/reconciliationService";
 import {
+  Action,
   CreatePeriodRequestSchema,
   ReopenPeriodRequestSchema,
   PeriodResponseSchema,
@@ -25,7 +26,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.post("/periods", async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.PERIOD_CREATE);
     const body = CreatePeriodRequestSchema.parse(request.body);
 
     try {
@@ -69,7 +70,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.post("/periods/:id/lock", async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.PERIOD_LOCK);
     const id = (request.params as any).id as string;
     const query = request.query as { force?: string };
     const forceParam = query.force === 'true';
@@ -126,7 +127,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   fastify.post("/periods/:id/reopen", async (request, _reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.PERIOD_REOPEN);
     const id = (request.params as any).id as string;
     const body = ReopenPeriodRequestSchema.parse(request.body);
 

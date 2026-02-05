@@ -6,11 +6,12 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { ConnectorCredentialService } from '../services/connectorCredentialService.js';
 import { ConnectorIntegrationService } from '../services/connectorIntegrationService.js';
 import { TransactionImportService } from '../services/transactionImportService.js';
 import {
+  Action,
   CreateConnectorCredentialRequestSchema,
   ConnectorCredentialResponseSchema,
   ConnectorCredentialListResponseSchema,
@@ -115,7 +116,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Store encrypted connector credential
    */
   fastify.post('/connectors/credentials', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_CREATE);
     const body = CreateConnectorCredentialRequestSchema.parse(request.body);
 
     const service = new ConnectorCredentialService(fastify.prisma);
@@ -162,7 +163,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Soft delete credential
    */
   fastify.delete('/connectors/credentials/:credentialId', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_DELETE);
     const { credentialId } = request.params as { credentialId: string };
 
     const service = new ConnectorCredentialService(fastify.prisma);
@@ -229,7 +230,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Create a new integration
    */
   fastify.post('/connectors/integrations', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_CREATE);
     const body = CreateIntegrationRequestSchema.parse(request.body);
 
     // Verify connector type exists
@@ -258,7 +259,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Start OAuth authorization flow
    */
   fastify.post('/connectors/integrations/:integrationId/authorize', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_CREATE);
     const { integrationId } = request.params as { integrationId: string };
     const body = AuthorizeRequestSchema.parse(request.body);
 
@@ -431,7 +432,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Trigger transaction sync
    */
   fastify.post('/connectors/integrations/:integrationId/sync', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_CREATE);
     const { integrationId } = request.params as { integrationId: string };
     const body = SyncRequestSchema.parse(request.body);
 
@@ -589,7 +590,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Disconnect integration
    */
   fastify.delete('/connectors/integrations/:integrationId', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_DELETE);
     const { integrationId } = request.params as { integrationId: string };
 
     const service = new ConnectorIntegrationService(fastify.prisma);
@@ -666,7 +667,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Add account mapping
    */
   fastify.post('/connectors/integrations/:integrationId/mappings', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_CREATE);
     const { integrationId } = request.params as { integrationId: string };
     const body = AccountMappingRequestSchema.parse(request.body);
 
@@ -704,7 +705,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * Delete account mapping
    */
   fastify.delete('/connectors/integrations/:integrationId/mappings/:mappingId', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.CONNECTOR_DELETE);
     const { mappingId } = request.params as { mappingId: string };
 
     const service = new ConnectorIntegrationService(fastify.prisma);

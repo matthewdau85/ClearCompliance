@@ -79,7 +79,7 @@ model PeriodSnapshot {
   canonicalManifest String   @db.Text
   createdAt         DateTime @default(now()) @db.Timestamptz
 
-  period Period @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  period Period @relation(fields: [periodId], references: [id], onDelete: Restrict)
 
   @@unique([periodId, rootHash], name: "snapshot_unique_hash")
   @@index([periodId])

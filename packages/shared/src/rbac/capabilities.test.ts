@@ -16,23 +16,32 @@ describe('hasCapability', () => {
     expect(hasCapability(Role.OWNER, Action.REGULATOR_TOKEN_ISSUE)).toBe(true);
   });
 
-  it('ADMIN should have most capabilities except org admin', () => {
+  it('ADMIN should have most capabilities except org admin and OWNER-only actions', () => {
     expect(hasCapability(Role.ADMIN, Action.PERIOD_CREATE)).toBe(true);
     expect(hasCapability(Role.ADMIN, Action.PERIOD_LOCK)).toBe(true);
-    expect(hasCapability(Role.ADMIN, Action.REGULATOR_TOKEN_ISSUE)).toBe(true);
-    // ADMIN cannot delete periods or manage org
+    expect(hasCapability(Role.ADMIN, Action.ALLOCATION_EXECUTE)).toBe(true);
+    expect(hasCapability(Role.ADMIN, Action.TAX_CALCULATE)).toBe(true);
+    // ADMIN cannot reopen periods, delete periods, manage org, or issue/revoke regulator tokens
+    expect(hasCapability(Role.ADMIN, Action.PERIOD_REOPEN)).toBe(false);
     expect(hasCapability(Role.ADMIN, Action.PERIOD_DELETE)).toBe(false);
     expect(hasCapability(Role.ADMIN, Action.ORG_USERS_MANAGE)).toBe(false);
+    expect(hasCapability(Role.ADMIN, Action.REGULATOR_TOKEN_ISSUE)).toBe(false);
+    expect(hasCapability(Role.ADMIN, Action.REGULATOR_TOKEN_REVOKE)).toBe(false);
   });
 
-  it('MEMBER should have limited read + ledger create', () => {
+  it('MEMBER should have read + ledger/allocation/reconciliation/tax actions', () => {
     expect(hasCapability(Role.MEMBER, Action.PERIOD_READ)).toBe(true);
+    expect(hasCapability(Role.MEMBER, Action.ACCOUNT_CREATE)).toBe(true);
     expect(hasCapability(Role.MEMBER, Action.ACCOUNT_READ)).toBe(true);
     expect(hasCapability(Role.MEMBER, Action.LEDGER_CREATE)).toBe(true);
     expect(hasCapability(Role.MEMBER, Action.LEDGER_READ)).toBe(true);
-    // MEMBER cannot create periods or manage tokens
+    expect(hasCapability(Role.MEMBER, Action.ALLOCATION_EXECUTE)).toBe(true);
+    expect(hasCapability(Role.MEMBER, Action.RECONCILIATION_RECONCILE)).toBe(true);
+    expect(hasCapability(Role.MEMBER, Action.TAX_CALCULATE)).toBe(true);
+    // MEMBER cannot create periods, manage tokens, or connectors
     expect(hasCapability(Role.MEMBER, Action.PERIOD_CREATE)).toBe(false);
     expect(hasCapability(Role.MEMBER, Action.REGULATOR_TOKEN_ISSUE)).toBe(false);
+    expect(hasCapability(Role.MEMBER, Action.CONNECTOR_CREATE)).toBe(false);
   });
 
   it('REGULATOR_READONLY should only have read evidence/audit/period', () => {

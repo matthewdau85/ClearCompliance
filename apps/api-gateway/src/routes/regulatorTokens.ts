@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
 import { RegulatorTokenService } from '../services/regulatorTokenService.js';
 
 const IssueTokenRequestSchema = z.object({
@@ -16,7 +17,7 @@ export async function regulatorTokenRoutes(fastify: FastifyInstance) {
    * Returns the plaintext token ONCE - cannot be retrieved again.
    */
   fastify.post('/regulator-tokens', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.REGULATOR_TOKEN_ISSUE);
     const body = IssueTokenRequestSchema.parse(request.body);
 
     const service = new RegulatorTokenService(fastify.prisma);
@@ -73,7 +74,7 @@ export async function regulatorTokenRoutes(fastify: FastifyInstance) {
    * Revoke a regulator token
    */
   fastify.delete('/regulator-tokens/:tokenId', async (request, reply) => {
-    const auth = requireAuth(request);
+    const auth = requireRole(request, Action.REGULATOR_TOKEN_REVOKE);
     const { tokenId } = request.params as { tokenId: string };
 
     const service = new RegulatorTokenService(fastify.prisma);
