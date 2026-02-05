@@ -1,6 +1,8 @@
 /**
  * Navigation Bar Component
  *
+ * Includes UX-C7 Global Search.
+ *
  * @module @clearcompliance/webapp
  */
 
@@ -14,6 +16,7 @@ import {
   Settings,
   Plug,
 } from 'lucide-react';
+import { GlobalSearch } from './GlobalSearch';
 
 interface NavItem {
   label: string;
@@ -72,6 +75,7 @@ export function Navbar() {
 
           {/* Right side */}
           <div className="flex items-center space-x-4">
+            <GlobalSearch />
             <button
               className="p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               title="Settings"
