@@ -356,6 +356,197 @@ export class ApiClient {
   }): Promise<{ calculation: unknown }> {
     return this.request('POST', '/tax/calculate', data);
   }
+
+  // ============================================================================
+  // Connectors
+  // ============================================================================
+
+  /**
+   * List available connectors
+   */
+  async listConnectors(): Promise<{ connectors: ConnectorInfo[] }> {
+    return this.request('GET', '/connectors');
+  }
+
+  /**
+   * List integrations
+   */
+  async listIntegrations(): Promise<{ integrations: Integration[] }> {
+    return this.request('GET', '/connectors/integrations');
+  }
+
+  /**
+   * Get integration
+   */
+  async getIntegration(integrationId: string): Promise<{ integration: Integration }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}`);
+  }
+
+  /**
+   * Create integration
+   */
+  async createIntegration(data: {
+    connectorType: string;
+    displayName: string;
+    credentialId?: string;
+    settings?: Record<string, unknown>;
+  }): Promise<{ integration: Integration }> {
+    return this.request('POST', '/connectors/integrations', data);
+  }
+
+  /**
+   * Start OAuth authorization
+   */
+  async authorizeIntegration(
+    integrationId: string,
+    data: { redirectUri: string; settings?: Record<string, unknown> }
+  ): Promise<{ status: string; authorizationUrl?: string; state?: string }> {
+    return this.request('POST', `/connectors/integrations/${integrationId}/authorize`, data);
+  }
+
+  /**
+   * Trigger sync
+   */
+  async syncIntegration(
+    integrationId: string,
+    data?: { fromDate?: string; toDate?: string; periodId?: string }
+  ): Promise<{ syncId: string; status: string; fetchedCount: number; transactions: unknown[] }> {
+    return this.request('POST', `/connectors/integrations/${integrationId}/sync`, data || {});
+  }
+
+  /**
+   * Get sync history
+   */
+  async getSyncHistory(integrationId: string): Promise<{ history: SyncLog[] }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}/sync-history`);
+  }
+
+  /**
+   * Disconnect integration
+   */
+  async disconnectIntegration(integrationId: string): Promise<void> {
+    await this.request('DELETE', `/connectors/integrations/${integrationId}`);
+  }
+
+  /**
+   * Get external accounts from integration
+   */
+  async getExternalAccounts(
+    integrationId: string
+  ): Promise<{ externalAccounts: ExternalAccount[]; mappings: AccountMapping[] }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}/accounts`);
+  }
+
+  /**
+   * Get account mappings
+   */
+  async getAccountMappings(integrationId: string): Promise<{ mappings: AccountMapping[] }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}/mappings`);
+  }
+
+  /**
+   * Add account mapping
+   */
+  async addAccountMapping(
+    integrationId: string,
+    data: { internalAccountId: string; externalAccountId: string; externalAccountName?: string }
+  ): Promise<{ mapping: AccountMapping }> {
+    return this.request('POST', `/connectors/integrations/${integrationId}/mappings`, data);
+  }
+
+  /**
+   * Delete account mapping
+   */
+  async deleteAccountMapping(integrationId: string, mappingId: string): Promise<void> {
+    await this.request('DELETE', `/connectors/integrations/${integrationId}/mappings/${mappingId}`);
+  }
+
+  /**
+   * Get import statistics for integration
+   */
+  async getImportStats(integrationId: string): Promise<{ stats: ImportStats }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}/import-stats`);
+  }
+}
+
+// ============================================================================
+// Connector Types
+// ============================================================================
+
+export interface ConnectorInfo {
+  type: string;
+  name: string;
+  description: string;
+  version: string;
+  category: 'BANK_FEED' | 'ACCOUNTING_SOFTWARE' | 'PAYROLL_SYSTEM' | 'ATO_PORTAL';
+  authMethod: 'OAUTH2' | 'API_KEY' | 'MACHINE_CREDENTIAL';
+  capabilities: {
+    canFetchTransactions: boolean;
+    canPushEntries: boolean;
+    canReceiveWebhooks: boolean;
+    canFetchAccounts: boolean;
+    canFetchContacts: boolean;
+    supportsRealTimeSync: boolean;
+  };
+  logoUrl?: string;
+  documentationUrl?: string;
+}
+
+export interface Integration {
+  id: string;
+  organisationId: string;
+  connectorType: string;
+  displayName: string;
+  status: 'PENDING_AUTHORIZATION' | 'CONNECTED' | 'ERROR' | 'EXPIRED' | 'DISCONNECTED';
+  externalUserId?: string;
+  externalTenantId?: string;
+  lastSyncAt?: string;
+  lastSyncStatus?: string;
+  syncCount: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SyncLog {
+  id: string;
+  integrationId: string;
+  syncType: string;
+  status: string;
+  fetchedCount: number;
+  importedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  errors?: string;
+  startedAt: string;
+  completedAt?: string;
+  durationMs?: number;
+}
+
+export interface ExternalAccount {
+  internalAccountId: string;
+  externalAccountId: string;
+  externalAccountName?: string;
+  isActive: boolean;
+}
+
+export interface AccountMapping {
+  id: string;
+  integrationId: string;
+  organisationId: string;
+  internalAccountId: string;
+  externalAccountId: string;
+  externalAccountName?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  account?: Account;
+}
+
+export interface ImportStats {
+  totalImported: number;
+  lastImportedAt: string | null;
+  lastTransactionDate: string | null;
 }
 
 /**

@@ -12,6 +12,7 @@ import {
   BookOpen,
   FileCheck,
   Settings,
+  Plug,
 } from 'lucide-react';
 
 interface NavItem {
@@ -25,6 +26,7 @@ const navItems: NavItem[] = [
   { label: 'Periods', href: '/periods', icon: Calendar },
   { label: 'Ledger', href: '/ledger', icon: BookOpen },
   { label: 'Evidence', href: '/evidence', icon: FileCheck },
+  { label: 'Integrations', href: '/integrations', icon: Plug },
 ];
 
 export function Navbar() {

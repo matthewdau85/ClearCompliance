@@ -16,6 +16,7 @@ import { PeriodsPage } from '@/pages/periods/PeriodsPage';
 import { PeriodDetailPage } from '@/pages/periods/PeriodDetailPage';
 import { LedgerPage } from '@/pages/ledger/LedgerPage';
 import { EvidencePage } from '@/pages/evidence/EvidencePage';
+import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -46,6 +47,7 @@ function App() {
                   <Route path="periods/:periodId" element={<PeriodDetailPage />} />
                   <Route path="ledger" element={<LedgerPage />} />
                   <Route path="evidence" element={<EvidencePage />} />
+                  <Route path="integrations" element={<IntegrationsPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

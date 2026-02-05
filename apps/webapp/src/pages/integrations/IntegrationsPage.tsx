@@ -1,0 +1,383 @@
+/**
+ * Integrations Page
+ *
+ * Manage connector integrations for bank feeds, accounting software, and ATO.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge, IntegrationStatusBadge } from '@/components/ui/Badge';
+import {
+  useConnectors,
+  useIntegrations,
+  useCreateIntegration,
+  useAuthorizeIntegration,
+  useSyncIntegration,
+  useDisconnectIntegration,
+} from '@/api/hooks/useIntegrations';
+import { useApiClient } from '@/api/context';
+import { useToast } from '@/components/shared';
+import type { ConnectorInfo, Integration } from '@/api/client';
+import { AccountMappingModal } from './AccountMappingModal';
+
+/**
+ * Category labels for connector types
+ */
+const categoryLabels: Record<string, string> = {
+  BANK_FEED: 'Bank Feeds',
+  ACCOUNTING_SOFTWARE: 'Accounting Software',
+  PAYROLL_SYSTEM: 'Payroll Systems',
+  ATO_PORTAL: 'ATO Services',
+};
+
+/**
+ * Category badge variant mapping
+ */
+const categoryVariants: Record<string, 'default' | 'secondary' | 'success' | 'warning'> = {
+  BANK_FEED: 'default',
+  ACCOUNTING_SOFTWARE: 'secondary',
+  PAYROLL_SYSTEM: 'warning',
+  ATO_PORTAL: 'success',
+};
+
+export function IntegrationsPage() {
+  const client = useApiClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { success: showSuccess, error: showError } = useToast();
+  const [selectedConnector, setSelectedConnector] = useState<ConnectorInfo | null>(null);
+  const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
+
+  const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
+  const { data: integrationsData, isLoading: loadingIntegrations, refetch } = useIntegrations(client);
+
+  // Handle OAuth callback success/error from URL params
+  useEffect(() => {
+    const successParam = searchParams.get('success');
+    const errorParam = searchParams.get('error');
+
+    if (successParam === 'true') {
+      showSuccess('Integration Connected', 'Your integration has been successfully connected.');
+      // Clear the success param and refetch integrations
+      setSearchParams({});
+      refetch();
+    } else if (errorParam) {
+      showError('Connection Failed', decodeURIComponent(errorParam));
+      // Clear the error param
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams, showSuccess, showError, refetch]);
+
+  const createIntegration = useCreateIntegration(client);
+  const authorizeIntegration = useAuthorizeIntegration(client);
+  const syncIntegration = useSyncIntegration(client);
+  const disconnectIntegration = useDisconnectIntegration(client);
+
+  const connectors = connectorsData?.connectors || [];
+  const integrations = integrationsData?.integrations || [];
+
+  // Group connectors by category
+  const connectorsByCategory = connectors.reduce(
+    (acc, connector) => {
+      const category = connector.category;
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(connector);
+      return acc;
+    },
+    {} as Record<string, ConnectorInfo[]>
+  );
+
+  // Find integration for a connector type
+  const getIntegrationForConnector = (connectorType: string): Integration | undefined => {
+    return integrations.find((i) => i.connectorType === connectorType);
+  };
+
+  // Handle connecting a new integration
+  const handleConnect = async (connector: ConnectorInfo) => {
+    try {
+      // Create the integration
+      const result = await createIntegration.mutateAsync({
+        connectorType: connector.type,
+        displayName: connector.name,
+      });
+
+      // If OAuth, start authorization flow
+      if (connector.authMethod === 'OAUTH2') {
+        const authResult = await authorizeIntegration.mutateAsync({
+          integrationId: result.integration.id,
+          redirectUri: `${window.location.origin}/integrations/callback`,
+        });
+
+        if (authResult.authorizationUrl) {
+          window.location.href = authResult.authorizationUrl;
+        }
+      }
+    } catch (error) {
+      console.error('Failed to connect integration:', error);
+    }
+  };
+
+  // Handle syncing an integration
+  const handleSync = async (integration: Integration) => {
+    try {
+      await syncIntegration.mutateAsync({
+        integrationId: integration.id,
+      });
+    } catch (error) {
+      console.error('Failed to sync integration:', error);
+    }
+  };
+
+  // Handle disconnecting an integration
+  const handleDisconnect = async (integration: Integration) => {
+    if (confirm('Are you sure you want to disconnect this integration?')) {
+      try {
+        await disconnectIntegration.mutateAsync(integration.id);
+      } catch (error) {
+        console.error('Failed to disconnect integration:', error);
+      }
+    }
+  };
+
+  const isLoading = loadingConnectors || loadingIntegrations;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Integrations</h1>
+          <p className="text-muted-foreground">
+            Connect your accounting software, bank feeds, and ATO services.
+          </p>
+        </div>
+      </div>
+
+      {/* Connected Integrations */}
+      {integrations.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Connected Integrations</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {integrations.map((integration) => (
+                <div
+                  key={integration.id}
+                  className="rounded-lg border p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="font-medium">{integration.displayName}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {integration.connectorType}
+                      </p>
+                    </div>
+                    <IntegrationStatusBadge status={integration.status} />
+                  </div>
+
+                  <div className="text-sm text-muted-foreground">
+                    {integration.lastSyncAt ? (
+                      <span>
+                        Last synced:{' '}
+                        {new Date(integration.lastSyncAt).toLocaleDateString()}
+                      </span>
+                    ) : (
+                      <span>Never synced</span>
+                    )}
+                    {integration.syncCount > 0 && (
+                      <span className="ml-2">({integration.syncCount} syncs)</span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {integration.status === 'CONNECTED' && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => handleSync(integration)}
+                          disabled={syncIntegration.isPending}
+                        >
+                          {syncIntegration.isPending ? 'Syncing...' : 'Sync Now'}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setMappingIntegration(integration)}
+                        >
+                          Mappings
+                        </Button>
+                      </>
+                    )}
+                    {integration.status === 'PENDING_AUTHORIZATION' && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          const connector = connectors.find(
+                            (c) => c.type === integration.connectorType
+                          );
+                          if (connector) {
+                            authorizeIntegration.mutate({
+                              integrationId: integration.id,
+                              redirectUri: `${window.location.origin}/integrations/callback`,
+                            });
+                          }
+                        }}
+                      >
+                        Authorize
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDisconnect(integration)}
+                      disabled={disconnectIntegration.isPending}
+                    >
+                      Disconnect
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Available Connectors */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Available Connectors</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-muted-foreground">Loading connectors...</p>
+          ) : connectors.length === 0 ? (
+            <p className="text-muted-foreground">No connectors available.</p>
+          ) : (
+            <div className="space-y-8">
+              {Object.entries(connectorsByCategory).map(([category, categoryConnectors]) => (
+                <div key={category} className="space-y-4">
+                  <h3 className="text-lg font-medium">
+                    {categoryLabels[category] || category}
+                  </h3>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {categoryConnectors.map((connector) => {
+                      const existingIntegration = getIntegrationForConnector(connector.type);
+                      const isConnected = existingIntegration?.status === 'CONNECTED';
+
+                      return (
+                        <div
+                          key={connector.type}
+                          className="rounded-lg border p-4 space-y-3"
+                        >
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <h4 className="font-medium">{connector.name}</h4>
+                              <p className="text-sm text-muted-foreground">
+                                {connector.description}
+                              </p>
+                            </div>
+                            <Badge variant={categoryVariants[category] || 'default'}>
+                              v{connector.version}
+                            </Badge>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1">
+                            {connector.capabilities.canFetchTransactions && (
+                              <Badge variant="outline" className="text-xs">
+                                Transactions
+                              </Badge>
+                            )}
+                            {connector.capabilities.canFetchAccounts && (
+                              <Badge variant="outline" className="text-xs">
+                                Accounts
+                              </Badge>
+                            )}
+                            {connector.capabilities.canPushEntries && (
+                              <Badge variant="outline" className="text-xs">
+                                Push
+                              </Badge>
+                            )}
+                            {connector.capabilities.supportsRealTimeSync && (
+                              <Badge variant="outline" className="text-xs">
+                                Real-time
+                              </Badge>
+                            )}
+                          </div>
+
+                          <div className="flex gap-2">
+                            {isConnected ? (
+                              <Button size="sm" variant="secondary" disabled>
+                                Connected
+                              </Button>
+                            ) : existingIntegration ? (
+                              <Button
+                                size="sm"
+                                onClick={() => handleConnect(connector)}
+                                disabled={createIntegration.isPending}
+                              >
+                                Resume Setup
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                onClick={() => handleConnect(connector)}
+                                disabled={createIntegration.isPending}
+                              >
+                                Connect
+                              </Button>
+                            )}
+                            {connector.documentationUrl && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  window.open(connector.documentationUrl, '_blank')
+                                }
+                              >
+                                Docs
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Connector Details Modal */}
+      {selectedConnector && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+          <Card className="max-w-lg w-full mx-4">
+            <CardHeader>
+              <CardTitle>{selectedConnector.name}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p>{selectedConnector.description}</p>
+              <div className="flex gap-2">
+                <Button onClick={() => setSelectedConnector(null)}>Close</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Account Mapping Modal */}
+      {mappingIntegration && (
+        <AccountMappingModal
+          integration={mappingIntegration}
+          onClose={() => setMappingIntegration(null)}
+        />
+      )}
+    </div>
+  );
+}

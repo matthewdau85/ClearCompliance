@@ -76,3 +76,30 @@ export function VarianceStatusBadge({
 
   return <Badge variant={variants[status]}>{status}</Badge>;
 }
+
+/**
+ * Status badge for integration status
+ */
+export function IntegrationStatusBadge({
+  status,
+}: {
+  status: 'PENDING_AUTHORIZATION' | 'CONNECTED' | 'ERROR' | 'EXPIRED' | 'DISCONNECTED';
+}) {
+  const variants: Record<string, 'success' | 'destructive' | 'warning' | 'secondary'> = {
+    CONNECTED: 'success',
+    PENDING_AUTHORIZATION: 'warning',
+    ERROR: 'destructive',
+    EXPIRED: 'destructive',
+    DISCONNECTED: 'secondary',
+  };
+
+  const labels: Record<string, string> = {
+    CONNECTED: 'Connected',
+    PENDING_AUTHORIZATION: 'Pending',
+    ERROR: 'Error',
+    EXPIRED: 'Expired',
+    DISCONNECTED: 'Disconnected',
+  };
+
+  return <Badge variant={variants[status]}>{labels[status]}</Badge>;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@clearcompliance/connectors",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clearcompliance/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "1.6.1",
+    "typescript": "5.9.3"
+  }
+}
