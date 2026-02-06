@@ -93,7 +93,7 @@ describe('Tax Types', () => {
         netAmountCents: 81000,
         effectiveRate: 0.19,
         pluginId: 'au-2024',
-        tableId: 'PAYGW_WEEKLY_SCALE2_2024',
+        tableId: 'SCALE2_2024',
         calculatedAt: '2024-08-15T10:00:00.000Z',
         deterministic: true,
       };
@@ -181,14 +181,14 @@ describe('Tax Types', () => {
         taxCents: 19000,
         netCents: 81000,
         effectiveRate: 0.19,
-        tableId: 'PAYGW_WEEKLY_SCALE2_2024',
-        bracketIndex: 2,
+        tableId: 'SCALE2_2024',
+        coefficientIndex: 2,
       };
 
       expect(result.grossCents).toBe(100000);
       expect(result.taxCents).toBe(19000);
       expect(result.netCents).toBe(81000);
-      expect(result.bracketIndex).toBe(2);
+      expect(result.coefficientIndex).toBe(2);
     });
   });
 

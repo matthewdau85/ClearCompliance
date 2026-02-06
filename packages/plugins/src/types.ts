@@ -2,7 +2,8 @@
  * Plugin System Types
  *
  * Plugins provide versioned regulatory knowledge including:
- * - Tax tables (PAYGW brackets, rates)
+ * - Tax coefficient tables (ATO NAT 1004)
+ * - STSL component rates (Schedule 8)
  * - GST rules (rate, thresholds)
  * - Super guarantee rates
  * - Statutory dates and deadlines
@@ -50,30 +51,26 @@ export interface PluginManifest {
 }
 
 /**
- * Tax bracket for PAYGW withholding calculation
- *
- * Formula: tax = fixedCents + ((grossCents - minCents) * rate)
+ * ATO coefficient for PAYGW withholding (NAT 1004).
+ * Formula: y = ax - b
  */
-export interface TaxBracket {
-  /** Minimum gross amount in cents (inclusive) */
-  minCents: number;
-  /** Maximum gross amount in cents (exclusive), or null for no upper limit */
-  maxCents: number | null;
-  /** Tax rate as decimal (0.19 = 19%) */
-  rate: number;
-  /** Fixed tax amount in cents to add */
-  fixedCents: number;
-  /** Optional formula description for documentation */
-  formula?: string;
+export interface TaxCoefficient {
+  /** Weekly earnings upper bound in dollars (exclusive). null = no limit. */
+  maxWeeklyDollars: number | null;
+  /** Coefficient 'a' in y = ax - b */
+  a: number;
+  /** Coefficient 'b' in y = ax - b */
+  b: number;
 }
 
 /**
- * Tax table containing brackets for a specific pay period and scale
+ * Coefficient table for a specific scale (weekly earnings only).
+ * Period conversion is handled by the calculator.
  */
-export interface TaxTable {
+export interface CoefficientTable {
   /** Tax type this table applies to */
   taxType: TaxType;
-  /** Unique table identifier, e.g., "PAYGW_WEEKLY_SCALE2_2024" */
+  /** Unique table identifier, e.g., "SCALE2_2024" */
   tableId: string;
   /** Human-readable description */
   description: string;
@@ -81,10 +78,19 @@ export interface TaxTable {
   effectiveFrom: string;
   /** ISO date when table expires, or null if current */
   effectiveTo: string | null;
-  /** Pay period this table applies to */
-  payPeriod?: PayPeriod;
-  /** Tax brackets ordered by minCents ascending */
-  brackets: TaxBracket[];
+  /** Coefficients ordered by maxWeeklyDollars ascending */
+  coefficients: TaxCoefficient[];
+}
+
+/**
+ * Schedule 8 STSL (Study and Training Support Loans) component rate.
+ * Formula: stsl = rate × x (weekly earnings)
+ */
+export interface StslComponentRate {
+  /** Weekly earnings upper bound in dollars (exclusive). null = no limit. */
+  maxWeeklyDollars: number | null;
+  /** Component rate as decimal (e.g. 0.01 = 1%) */
+  rate: number;
 }
 
 /**
@@ -142,11 +148,9 @@ export interface StatutoryDate {
 }
 
 /**
- * Complete plugin containing all regulatory knowledge for a tax year
- */
-/**
- * HELP/SFSS debt repayment rate bracket.
+ * HELP/SFSS debt repayment rate bracket (annual).
  * Rate applies to entire gross when annualised income exceeds threshold.
+ * Since 2019, HELP and SFSS use the same thresholds.
  */
 export interface DebtRepaymentBracket {
   /** Annual income threshold in cents (inclusive) */
@@ -155,19 +159,24 @@ export interface DebtRepaymentBracket {
   rate: number;
 }
 
+/**
+ * Complete plugin containing all regulatory knowledge for a tax year
+ */
 export interface Plugin {
   /** Plugin metadata with integrity checksums */
   manifest: PluginManifest;
-  /** PAYGW tax tables for different pay periods and scales */
-  paygwTables: TaxTable[];
+  /** PAYGW coefficient tables for different scales (weekly earnings only) */
+  coefficientTables: CoefficientTable[];
+  /** Schedule 8 STSL component rates — tax-free threshold claimed */
+  stslRatesTft: StslComponentRate[];
+  /** Schedule 8 STSL component rates — no tax-free threshold */
+  stslRatesNoTft: StslComponentRate[];
   /** GST configuration */
   gstConfig: GstConfig;
   /** Superannuation Guarantee configuration */
   superConfig: SuperConfig;
   /** Statutory dates and deadlines */
   statutoryDates: StatutoryDate[];
-  /** HELP/HECS-HELP debt repayment rate brackets (optional) */
+  /** HELP/SFSS debt repayment rate brackets (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
-  /** SFSS debt repayment rate brackets (optional) */
-  sfssRepaymentBrackets?: DebtRepaymentBracket[];
 }

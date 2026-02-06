@@ -146,8 +146,8 @@ export interface PaygwCalculationResult {
   effectiveRate: number;
   /** Tax table ID used */
   tableId: string;
-  /** Bracket index applied */
-  bracketIndex: number;
+  /** Coefficient index applied */
+  coefficientIndex: number;
 }
 
 /**
