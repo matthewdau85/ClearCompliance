@@ -77,6 +77,11 @@ export const Action = {
   // Incident actions
   INCIDENT_READ: 'incident:read',
   INCIDENT_RESOLVE: 'incident:resolve',
+
+  // BAS actions
+  BAS_PREPARE: 'bas:prepare',
+  BAS_LODGE: 'bas:lodge',
+  BAS_READ: 'bas:read',
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
@@ -159,6 +164,10 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All incident actions
     Action.INCIDENT_READ,
     Action.INCIDENT_RESOLVE,
+    // All BAS actions
+    Action.BAS_PREPARE,
+    Action.BAS_LODGE,
+    Action.BAS_READ,
   ]),
 
   [Role.ADMIN]: new Set([
@@ -208,6 +217,10 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All incident actions
     Action.INCIDENT_READ,
     Action.INCIDENT_RESOLVE,
+    // All BAS actions
+    Action.BAS_PREPARE,
+    Action.BAS_LODGE,
+    Action.BAS_READ,
   ]),
 
   [Role.MEMBER]: new Set([
@@ -242,6 +255,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.ALERT_READ,
     // Incident read only
     Action.INCIDENT_READ,
+    // BAS read only
+    Action.BAS_READ,
   ]),
 
   [Role.REGULATOR_READONLY]: new Set([
@@ -259,6 +274,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.ALERT_READ,
     // Incident read only
     Action.INCIDENT_READ,
+    // BAS read only
+    Action.BAS_READ,
   ]),
 
   [Role.SYSTEM]: new Set([

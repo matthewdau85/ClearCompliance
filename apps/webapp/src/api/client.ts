@@ -694,5 +694,5 @@ export interface IncidentItem {
  * Create an API client with demo credentials
  */
 export function createDemoClient(): ApiClient {
-  return new ApiClient('demo_org', 'demo_user');
+  return new ApiClient('demo_org_clearcompliance_v1', 'demo_user_admin');
 }

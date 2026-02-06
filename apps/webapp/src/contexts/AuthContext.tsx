@@ -75,19 +75,19 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 // Demo user for development
 const DEMO_USER: User = {
-  id: 'demo-user-1',
-  email: 'demo@clearcompliance.com',
+  id: 'demo_user_admin',
+  email: 'admin@demo.clearcompliance.local',
   role: 'ADMIN',
-  organisationId: 'demo-org-1',
+  organisationId: 'demo_org_clearcompliance_v1',
 };
 
 const DEMO_ORGANISATION: Organisation = {
-  id: 'demo-org-1',
-  name: 'Demo Organisation Pty Ltd',
+  id: 'demo_org_clearcompliance_v1',
+  name: 'ClearCompliance Demo Pty Ltd',
 };
 
 const DEMO_TENANT: Tenant = {
-  id: 'demo-tenant-1',
+  id: 'demo_org_clearcompliance_v1',
   name: 'ClearCompliance Demo',
 };
 

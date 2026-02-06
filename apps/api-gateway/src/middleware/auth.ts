@@ -36,8 +36,8 @@ export async function mockAuthMiddleware(
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> {
-  // Skip auth for health check
-  if (request.url === '/health') {
+  // Skip auth for health check and CORS preflight
+  if (request.url === '/health' || request.method === 'OPTIONS') {
     return;
   }
 

@@ -30,6 +30,7 @@ import { searchRoutes } from './routes/search';
 import { obligationsRoutes } from './routes/obligations';
 import { alertsRoutes } from './routes/alerts';
 import { incidentsRoutes } from './routes/incidents';
+import { basRoutes } from './routes/bas';
 import { parseCorsOrigin } from './utils/cors';
 
 // Load and validate configuration (fail-fast on invalid config)
@@ -78,6 +79,7 @@ async function main() {
         { name: 'connectors', description: 'Data connector integrations' },
         { name: 'regulator', description: 'Regulator read-only access' },
         { name: 'search', description: 'Global search' },
+        { name: 'bas', description: 'BAS preparation, lodgement & auto-payment' },
         { name: 'actions', description: 'Next compliance actions' },
       ],
       components: {
@@ -135,6 +137,7 @@ async function main() {
       await v1.register(obligationsRoutes);
       await v1.register(alertsRoutes);
       await v1.register(incidentsRoutes);
+      await v1.register(basRoutes);
     },
     { prefix: '/v1' },
   );

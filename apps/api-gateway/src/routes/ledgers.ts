@@ -90,6 +90,25 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   /**
+   * List entries for period (query-based alias)
+   * GET /ledger/entries?periodId=xxx
+   */
+  fastify.get('/ledger/entries', async (request) => {
+    const auth = requireAuth(request);
+    const periodId = (request.query as any).periodId as string;
+    if (!periodId) {
+      return { entries: [] };
+    }
+    const service = new LedgerService(fastify.prisma);
+
+    const entries = await service.listEntries(auth.organisationId, periodId);
+
+    // Validate response
+    const response = EntryListResponseSchema.parse({ entries });
+    return response;
+  });
+
+  /**
    * Recompute balances for period
    * POST /periods/:periodId/recompute
    *

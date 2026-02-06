@@ -1,0 +1,917 @@
+/**
+ * BAS Service Tests
+ *
+ * Tests for BAS preparation, lodgement, auto-payment, and field mapping.
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import { describe, it, expect, vi } from 'vitest';
+import { BasService } from './basService.js';
+import type { PrismaClient } from '@prisma/client';
+
+// Mock data
+const mockOrganisationId = 'org_test_bas';
+const mockPeriodId = 'period_locked_001';
+const mockUserId = 'user_owner_001';
+
+const mockLockedPeriod = {
+  id: mockPeriodId,
+  organisationId: mockOrganisationId,
+  periodType: 'QUARTERLY',
+  startDate: new Date('2025-10-01T00:00:00.000Z'),
+  endDate: new Date('2025-12-31T23:59:59.999Z'),
+  status: 'LOCKED',
+  version: 2,
+  lockedAt: new Date('2026-01-05T00:00:00.000Z'),
+  lockedByUserId: mockUserId,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockOpenPeriod = {
+  ...mockLockedPeriod,
+  id: 'period_open_001',
+  status: 'OPEN',
+  lockedAt: null,
+  lockedByUserId: null,
+};
+
+const mockPaygwAccount = {
+  id: 'acc_paygw_bas',
+  organisationId: mockOrganisationId,
+  code: 'TAX-PAYGW',
+  name: 'PAYGW Holding',
+  accountType: 'TAX_OBLIGATION',
+  isDesignatedTaxAccount: true,
+  deletedAt: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockGstAccount = {
+  id: 'acc_gst_bas',
+  organisationId: mockOrganisationId,
+  code: 'TAX-GST',
+  name: 'GST Holding',
+  accountType: 'TAX_OBLIGATION',
+  isDesignatedTaxAccount: true,
+  deletedAt: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockOperatingAccount = {
+  id: 'acc_operating_bas',
+  organisationId: mockOrganisationId,
+  code: 'OPERATING-CASH',
+  name: 'Operating',
+  accountType: 'OPERATING',
+  isDesignatedTaxAccount: false,
+  deletedAt: null,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+// Mock ledger entries for a period
+const mockPayrollEntry1 = {
+  id: 'entry_payroll_001',
+  organisationId: mockOrganisationId,
+  accountId: mockOperatingAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYROLL_GROSS',
+  amountCents: 270000, // $2,700
+  description: 'Oct payroll',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-10-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockPayrollEntry2 = {
+  id: 'entry_payroll_002',
+  organisationId: mockOrganisationId,
+  accountId: mockOperatingAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYROLL_GROSS',
+  amountCents: 270000, // $2,700
+  description: 'Nov payroll',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-11-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockPayrollEntry3 = {
+  id: 'entry_payroll_003',
+  organisationId: mockOrganisationId,
+  accountId: mockOperatingAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYROLL_GROSS',
+  amountCents: 270000, // $2,700
+  description: 'Dec payroll',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-12-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockPaygwEntry1 = {
+  id: 'entry_paygw_001',
+  organisationId: mockOrganisationId,
+  accountId: mockPaygwAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYGW_WITHHELD',
+  amountCents: 13500, // $135
+  description: 'Oct PAYGW',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-10-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockPaygwEntry2 = {
+  id: 'entry_paygw_002',
+  organisationId: mockOrganisationId,
+  accountId: mockPaygwAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYGW_WITHHELD',
+  amountCents: 13500,
+  description: 'Nov PAYGW',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-11-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockPaygwEntry3 = {
+  id: 'entry_paygw_003',
+  organisationId: mockOrganisationId,
+  accountId: mockPaygwAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'PAYGW_WITHHELD',
+  amountCents: 13500,
+  description: 'Dec PAYGW',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-12-15'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockGstCollectedEntry1 = {
+  id: 'entry_gst_coll_001',
+  organisationId: mockOrganisationId,
+  accountId: mockGstAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'GST_COLLECTED',
+  amountCents: 13000, // $130
+  description: 'GST on sales Oct',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-10-20'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockGstCollectedEntry2 = {
+  id: 'entry_gst_coll_002',
+  organisationId: mockOrganisationId,
+  accountId: mockGstAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'GST_COLLECTED',
+  amountCents: 13000,
+  description: 'GST on sales Nov',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-11-20'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const mockGstCollectedEntry3 = {
+  id: 'entry_gst_coll_003',
+  organisationId: mockOrganisationId,
+  accountId: mockGstAccount.id,
+  periodId: mockPeriodId,
+  entryType: 'GST_COLLECTED',
+  amountCents: 13000,
+  description: 'GST on sales Dec',
+  metadata: null,
+  idempotencyKey: null,
+  postedAt: new Date('2025-12-20'),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+const allMockEntries = [
+  mockPayrollEntry1,
+  mockPayrollEntry2,
+  mockPayrollEntry3,
+  mockPaygwEntry1,
+  mockPaygwEntry2,
+  mockPaygwEntry3,
+  mockGstCollectedEntry1,
+  mockGstCollectedEntry2,
+  mockGstCollectedEntry3,
+];
+
+// Create mock Prisma client
+function createMockPrisma(overrides?: {
+  period?: { findFirst?: ReturnType<typeof vi.fn> };
+  ledgerEntry?: {
+    findMany?: ReturnType<typeof vi.fn>;
+    create?: ReturnType<typeof vi.fn>;
+  };
+  account?: {
+    findMany?: ReturnType<typeof vi.fn>;
+    findFirst?: ReturnType<typeof vi.fn>;
+  };
+  auditLog?: {
+    findFirst?: ReturnType<typeof vi.fn>;
+    findMany?: ReturnType<typeof vi.fn>;
+    create?: ReturnType<typeof vi.fn>;
+  };
+  basReturn?: {
+    create?: ReturnType<typeof vi.fn>;
+    findFirst?: ReturnType<typeof vi.fn>;
+    findMany?: ReturnType<typeof vi.fn>;
+    update?: ReturnType<typeof vi.fn>;
+  };
+  $transaction?: ReturnType<typeof vi.fn>;
+}): PrismaClient {
+  const basReturnCreateMock =
+    overrides?.basReturn?.create ??
+    vi.fn().mockImplementation((args) => ({
+      id: 'bas_return_001',
+      ...args.data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+
+  const basReturnUpdateMock =
+    overrides?.basReturn?.update ??
+    vi.fn().mockImplementation((args) => ({
+      id: args.where.id,
+      organisationId: mockOrganisationId,
+      periodId: mockPeriodId,
+      ...args.data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+
+  let entryCounter = 0;
+  const ledgerCreateMock =
+    overrides?.ledgerEntry?.create ??
+    vi.fn().mockImplementation((args) => ({
+      id: `payment_entry_${++entryCounter}`,
+      ...args.data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+
+  const prisma = {
+    period: {
+      findFirst: overrides?.period?.findFirst ?? vi.fn().mockResolvedValue(mockLockedPeriod),
+    },
+    ledgerEntry: {
+      findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue(allMockEntries),
+      create: ledgerCreateMock,
+    },
+    account: {
+      findMany:
+        overrides?.account?.findMany ??
+        vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount]),
+      findFirst: overrides?.account?.findFirst ?? vi.fn().mockResolvedValue(null),
+    },
+    auditLog: {
+      findFirst: overrides?.auditLog?.findFirst ?? vi.fn().mockResolvedValue(null),
+      findMany: overrides?.auditLog?.findMany ?? vi.fn().mockResolvedValue([]),
+      create: overrides?.auditLog?.create ?? vi.fn().mockResolvedValue({ id: 'audit_001' }),
+    },
+    basReturn: {
+      create: basReturnCreateMock,
+      findFirst:
+        overrides?.basReturn?.findFirst ??
+        vi.fn().mockResolvedValue({
+          id: 'bas_return_001',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          w2AmountWithheldCents: 40500,
+          gstPayableCents: 39000,
+          totalPayableCents: 79500,
+          autoPayOnLodge: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }),
+      findMany: overrides?.basReturn?.findMany ?? vi.fn().mockResolvedValue([]),
+      update: basReturnUpdateMock,
+    },
+    $transaction:
+      overrides?.$transaction ??
+      vi
+        .fn()
+        .mockImplementation(async (fn: (tx: PrismaClient) => Promise<unknown>) =>
+          fn(prisma as unknown as PrismaClient),
+        ),
+  } as unknown as PrismaClient;
+
+  return prisma;
+}
+
+describe('BasService', () => {
+  describe('prepareBas', () => {
+    it('should aggregate ledger entries into BAS fields correctly', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      // W1 = sum of PAYROLL_GROSS (3 x $2,700 = $8,100)
+      expect(result.w1TotalSalaryWagesCents).toBe(810000);
+      // W2 = sum of PAYGW_WITHHELD (3 x $135 = $405)
+      expect(result.w2AmountWithheldCents).toBe(40500);
+      // W4 = W2
+      expect(result.w4TotalPAYGWCents).toBe(40500);
+      // 1A = sum of GST_COLLECTED (3 x $130 = $390)
+      expect(result.label1AGSTOnSalesCents).toBe(39000);
+      // 1B = sum of GST_PAID (none)
+      expect(result.label1BGSTPurchasesCents).toBe(0);
+      // GST payable = 1A - 1B = $390
+      expect(result.gstPayableCents).toBe(39000);
+      // Label 9 = GST payable + W4 = $390 + $405 = $795
+      expect(result.totalPayableCents).toBe(79500);
+    });
+
+    it('should build fieldMapping with correct source entry IDs', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      const mapping = result.fieldMapping as any;
+      expect(mapping).toBeDefined();
+
+      // W1 should reference payroll entries
+      expect(mapping.w1.sourceEntryIds).toEqual([
+        mockPayrollEntry1.id,
+        mockPayrollEntry2.id,
+        mockPayrollEntry3.id,
+      ]);
+
+      // W2 should reference PAYGW entries
+      expect(mapping.w2.sourceEntryIds).toEqual([
+        mockPaygwEntry1.id,
+        mockPaygwEntry2.id,
+        mockPaygwEntry3.id,
+      ]);
+
+      // 1A should reference GST_COLLECTED entries
+      expect(mapping.label1A.sourceEntryIds).toEqual([
+        mockGstCollectedEntry1.id,
+        mockGstCollectedEntry2.id,
+        mockGstCollectedEntry3.id,
+      ]);
+
+      // 1B should be empty (no GST_PAID entries)
+      expect(mapping.label1B.sourceEntryIds).toEqual([]);
+
+      // Calculated fields should have formulas
+      expect(mapping.gstPayable.formula).toBe('label1A - label1B');
+      expect(mapping.label9.formula).toBe('gstPayable + w4');
+    });
+
+    it('should require LOCKED period', async () => {
+      const prisma = createMockPrisma({
+        period: { findFirst: vi.fn().mockResolvedValue(mockOpenPeriod) },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.prepareBas(mockOrganisationId, 'period_open_001', mockUserId),
+      ).rejects.toThrow('BAS can only be prepared from a LOCKED period');
+    });
+
+    it('should throw error for non-existent period', async () => {
+      const prisma = createMockPrisma({
+        period: { findFirst: vi.fn().mockResolvedValue(null) },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.prepareBas(mockOrganisationId, 'nonexistent', mockUserId),
+      ).rejects.toThrow('Period not found');
+    });
+
+    it('should create record with DRAFT status', async () => {
+      const createMock = vi.fn().mockImplementation((args) => ({
+        id: 'bas_return_draft',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { create: createMock },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      expect(result.status).toBe('DRAFT');
+      expect(createMock).toHaveBeenCalledTimes(1);
+      expect(createMock.mock.calls[0][0].data.status).toBe('DRAFT');
+    });
+
+    it('should set autoPayOnLodge from parameter', async () => {
+      const createMock = vi.fn().mockImplementation((args) => ({
+        id: 'bas_return_nopay',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { create: createMock },
+      });
+      const service = new BasService(prisma);
+
+      await service.prepareBas(
+        mockOrganisationId,
+        mockPeriodId,
+        mockUserId,
+        false, // autoPayOnLodge = false
+      );
+
+      expect(createMock.mock.calls[0][0].data.autoPayOnLodge).toBe(false);
+    });
+
+    it('should handle period with no entries (zero BAS)', async () => {
+      const prisma = createMockPrisma({
+        ledgerEntry: { findMany: vi.fn().mockResolvedValue([]) },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      expect(result.w1TotalSalaryWagesCents).toBe(0);
+      expect(result.w2AmountWithheldCents).toBe(0);
+      expect(result.label1AGSTOnSalesCents).toBe(0);
+      expect(result.totalPayableCents).toBe(0);
+    });
+
+    it('should emit audit event on preparation', async () => {
+      const auditCreateMock = vi.fn().mockResolvedValue({ id: 'audit_bas_001' });
+      const prisma = createMockPrisma({
+        auditLog: {
+          findFirst: vi.fn().mockResolvedValue(null),
+          findMany: vi.fn().mockResolvedValue([]),
+          create: auditCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      expect(auditCreateMock).toHaveBeenCalledTimes(1);
+      const auditCall = auditCreateMock.mock.calls[0][0].data;
+      expect(auditCall.entityType).toBe('BasReturn');
+      expect(auditCall.action).toBe('CREATE');
+    });
+
+    it('should allow duplicate preparation for same period (re-preparation)', async () => {
+      const createMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          id: 'bas_return_v1',
+          organisationId: mockOrganisationId,
+          status: 'DRAFT',
+          w1TotalSalaryWagesCents: 810000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .mockResolvedValueOnce({
+          id: 'bas_return_v2',
+          organisationId: mockOrganisationId,
+          status: 'DRAFT',
+          w1TotalSalaryWagesCents: 810000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+
+      const prisma = createMockPrisma({
+        basReturn: { create: createMock },
+      });
+      const service = new BasService(prisma);
+
+      const result1 = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+      const result2 = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      expect(result1.id).not.toBe(result2.id);
+      expect(createMock).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('lodgeAndPay', () => {
+    it('should create BAS_PAYMENT entries on correct tax accounts', async () => {
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${args.data.accountId}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue(allMockEntries),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
+
+      // Should create 2 payment entries: PAYGW + GST
+      expect(ledgerCreateMock).toHaveBeenCalledTimes(2);
+
+      // First call: PAYGW payment
+      const paygwCall = ledgerCreateMock.mock.calls[0][0].data;
+      expect(paygwCall.accountId).toBe(mockPaygwAccount.id);
+      expect(paygwCall.entryType).toBe('BAS_PAYMENT');
+      expect(paygwCall.amountCents).toBe(-40500); // Negative = withdrawal
+
+      // Second call: GST payment
+      const gstCall = ledgerCreateMock.mock.calls[1][0].data;
+      expect(gstCall.accountId).toBe(mockGstAccount.id);
+      expect(gstCall.entryType).toBe('BAS_PAYMENT');
+      expect(gstCall.amountCents).toBe(-39000); // Negative = withdrawal
+    });
+
+    it('should create correct negative amounts matching BAS fields', async () => {
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${Date.now()}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'bas_return_custom',
+            organisationId: mockOrganisationId,
+            periodId: mockPeriodId,
+            status: 'DRAFT',
+            w2AmountWithheldCents: 12345,
+            gstPayableCents: 67890,
+            totalPayableCents: 80235,
+            autoPayOnLodge: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_custom', mockUserId);
+
+      const paygwPayment = ledgerCreateMock.mock.calls[0][0].data;
+      expect(paygwPayment.amountCents).toBe(-12345);
+
+      const gstPayment = ledgerCreateMock.mock.calls[1][0].data;
+      expect(gstPayment.amountCents).toBe(-67890);
+    });
+
+    it('should store payment entry IDs on BasReturn', async () => {
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        id: args.where.id,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { update: updateMock },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
+
+      // Should have called update at least twice (LODGED, then PAID)
+      expect(updateMock).toHaveBeenCalled();
+
+      // Last update should contain paymentEntryIds
+      const lastCall = updateMock.mock.calls[updateMock.mock.calls.length - 1][0];
+      expect(lastCall.data.paymentEntryIds).toBeDefined();
+      expect(lastCall.data.status).toBe('PAID');
+      expect(lastCall.data.paidAt).toBeDefined();
+    });
+
+    it('should require DRAFT status', async () => {
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'bas_return_lodged',
+            organisationId: mockOrganisationId,
+            status: 'LODGED',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.lodgeAndPay(mockOrganisationId, 'bas_return_lodged', mockUserId),
+      ).rejects.toThrow('Only DRAFT BAS returns can be lodged');
+    });
+
+    it('should throw error for non-existent BAS return', async () => {
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue(null),
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.lodgeAndPay(mockOrganisationId, 'nonexistent', mockUserId),
+      ).rejects.toThrow('BAS return not found');
+    });
+
+    it('should set status to LODGED only when autoPayOnLodge is false', async () => {
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        id: args.where.id,
+        organisationId: mockOrganisationId,
+        periodId: mockPeriodId,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const findFirstMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          id: 'bas_return_nopay',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          w2AmountWithheldCents: 40500,
+          gstPayableCents: 39000,
+          totalPayableCents: 79500,
+          autoPayOnLodge: false, // Auto-pay disabled
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .mockResolvedValue({
+          id: 'bas_return_nopay',
+          organisationId: mockOrganisationId,
+          status: 'LODGED',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+
+      const ledgerCreateMock = vi.fn();
+
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: findFirstMock, update: updateMock },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_nopay', mockUserId);
+
+      // Should update to LODGED only
+      expect(updateMock.mock.calls[0][0].data.status).toBe('LODGED');
+      // Should NOT create payment entries
+      expect(ledgerCreateMock).not.toHaveBeenCalled();
+    });
+
+    it('should override autoPayOnLodge when parameter is provided', async () => {
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        id: args.where.id,
+        organisationId: mockOrganisationId,
+        periodId: mockPeriodId,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const findFirstMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          id: 'bas_return_override',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          w2AmountWithheldCents: 40500,
+          gstPayableCents: 39000,
+          totalPayableCents: 79500,
+          autoPayOnLodge: true, // Set to auto-pay
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .mockResolvedValue({
+          id: 'bas_return_override',
+          organisationId: mockOrganisationId,
+          status: 'LODGED',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+
+      const ledgerCreateMock = vi.fn();
+
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: findFirstMock, update: updateMock },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      // Override to false at lodge time
+      await service.lodgeAndPay(
+        mockOrganisationId,
+        'bas_return_override',
+        mockUserId,
+        false, // override autoPayOnLodge
+      );
+
+      // Should update to LODGED only, NOT create payments
+      expect(updateMock.mock.calls[0][0].data.status).toBe('LODGED');
+      expect(ledgerCreateMock).not.toHaveBeenCalled();
+    });
+
+    it('should include BAS reference in payment descriptions', async () => {
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${Date.now()}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
+
+      const paygwDesc = ledgerCreateMock.mock.calls[0][0].data.description;
+      expect(paygwDesc).toContain('BAS payment');
+      expect(paygwDesc).toContain('PAYGW W2');
+      expect(paygwDesc).toContain('Ref:');
+
+      const gstDesc = ledgerCreateMock.mock.calls[1][0].data.description;
+      expect(gstDesc).toContain('BAS payment');
+      expect(gstDesc).toContain('GST 1A-1B');
+    });
+
+    it('should skip PAYGW payment when W2 is zero', async () => {
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${Date.now()}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'bas_return_gst_only',
+            organisationId: mockOrganisationId,
+            periodId: mockPeriodId,
+            status: 'DRAFT',
+            w2AmountWithheldCents: 0, // No PAYGW
+            gstPayableCents: 39000,
+            totalPayableCents: 39000,
+            autoPayOnLodge: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_gst_only', mockUserId);
+
+      // Only GST payment should be created
+      expect(ledgerCreateMock).toHaveBeenCalledTimes(1);
+      expect(ledgerCreateMock.mock.calls[0][0].data.accountId).toBe(mockGstAccount.id);
+    });
+
+    it('should skip GST payment when gstPayable is zero', async () => {
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${Date.now()}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'bas_return_paygw_only',
+            organisationId: mockOrganisationId,
+            periodId: mockPeriodId,
+            status: 'DRAFT',
+            w2AmountWithheldCents: 40500,
+            gstPayableCents: 0, // No GST
+            totalPayableCents: 40500,
+            autoPayOnLodge: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          }),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_paygw_only', mockUserId);
+
+      // Only PAYGW payment should be created
+      expect(ledgerCreateMock).toHaveBeenCalledTimes(1);
+      expect(ledgerCreateMock.mock.calls[0][0].data.accountId).toBe(mockPaygwAccount.id);
+    });
+  });
+
+  describe('getBasReturn', () => {
+    it('should return BAS return by ID', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      const result = await service.getBasReturn(mockOrganisationId, 'bas_return_001');
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe('bas_return_001');
+    });
+
+    it('should throw for non-existent BAS return', async () => {
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      });
+      const service = new BasService(prisma);
+
+      await expect(service.getBasReturn(mockOrganisationId, 'nonexistent')).rejects.toThrow(
+        'BAS return not found',
+      );
+    });
+  });
+
+  describe('listBasReturns', () => {
+    it('should list BAS returns for organisation', async () => {
+      const mockReturns = [
+        { id: 'bas_1', status: 'DRAFT' },
+        { id: 'bas_2', status: 'PAID' },
+      ];
+      const prisma = createMockPrisma({
+        basReturn: { findMany: vi.fn().mockResolvedValue(mockReturns) },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.listBasReturns(mockOrganisationId);
+
+      expect(result).toHaveLength(2);
+    });
+
+    it('should filter by periodId when provided', async () => {
+      const findManyMock = vi.fn().mockResolvedValue([]);
+      const prisma = createMockPrisma({
+        basReturn: { findMany: findManyMock },
+      });
+      const service = new BasService(prisma);
+
+      await service.listBasReturns(mockOrganisationId, mockPeriodId);
+
+      expect(findManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organisationId: mockOrganisationId, periodId: mockPeriodId },
+        }),
+      );
+    });
+  });
+});

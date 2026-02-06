@@ -6,15 +6,15 @@
 -- ============================================================================
 
 -- Composite index for period listing by org + status (common dashboard query)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_periods_org_status_start
+CREATE INDEX IF NOT EXISTS idx_periods_org_status_start
     ON periods("organisationId", status, "startDate" DESC);
 
 -- Index for finding periods by date range
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_periods_org_dates
+CREATE INDEX IF NOT EXISTS idx_periods_org_dates
     ON periods("organisationId", "startDate", "endDate");
 
 -- Partial index for open periods only (frequently queried)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_periods_open_only
+CREATE INDEX IF NOT EXISTS idx_periods_open_only
     ON periods("organisationId", "startDate" DESC)
     WHERE status = 'OPEN';
 
@@ -23,20 +23,20 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_periods_open_only
 -- ============================================================================
 
 -- Composite index for ledger queries by period (with entry type filter)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ledger_period_type_posted
+CREATE INDEX IF NOT EXISTS idx_ledger_period_type_posted
     ON ledger_entries("periodId", "entryType", "postedAt" DESC);
 
 -- Index for account balance calculations
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ledger_account_period
+CREATE INDEX IF NOT EXISTS idx_ledger_account_period
     ON ledger_entries("accountId", "periodId", "amountCents");
 
 -- Index for organisation-wide ledger queries
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ledger_org_posted
+CREATE INDEX IF NOT EXISTS idx_ledger_org_posted
     ON ledger_entries("organisationId", "postedAt" DESC);
 
 -- Partial index for recent entries (last 90 days - adjust as needed)
 -- Note: This requires periodic recreation or use of partitioning in production
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ledger_recent
+CREATE INDEX IF NOT EXISTS idx_ledger_recent
     ON ledger_entries("organisationId", "periodId", "postedAt" DESC)
     WHERE "postedAt" > CURRENT_TIMESTAMP - INTERVAL '90 days';
 
@@ -45,11 +45,11 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ledger_recent
 -- ============================================================================
 
 -- Composite index for account lookups by type
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_accounts_org_type
+CREATE INDEX IF NOT EXISTS idx_accounts_org_type
     ON accounts("organisationId", "accountType");
 
 -- Index for tax account queries
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_accounts_tax_designated
+CREATE INDEX IF NOT EXISTS idx_accounts_tax_designated
     ON accounts("organisationId", "isDesignatedTaxAccount")
     WHERE "isDesignatedTaxAccount" = true;
 
@@ -58,11 +58,11 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_accounts_tax_designated
 -- ============================================================================
 
 -- Composite index for audit log queries
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_audit_org_entity_created
+CREATE INDEX IF NOT EXISTS idx_audit_org_entity_created
     ON audit_logs("organisationId", "entityType", "createdAt" DESC);
 
 -- Index for hash chain verification
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_audit_previous_hash
+CREATE INDEX IF NOT EXISTS idx_audit_previous_hash
     ON audit_logs("previousHash")
     WHERE "previousHash" IS NOT NULL;
 
@@ -71,7 +71,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_audit_previous_hash
 -- ============================================================================
 
 -- Index for snapshot lookups
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_snapshots_period_created
+CREATE INDEX IF NOT EXISTS idx_snapshots_period_created
     ON period_snapshots("periodId", "createdAt" DESC);
 
 -- ============================================================================
@@ -79,7 +79,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_snapshots_period_created
 -- ============================================================================
 
 -- Composite index for active credential lookups
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_credentials_org_type_active
+CREATE INDEX IF NOT EXISTS idx_credentials_org_type_active
     ON connector_credentials("organisationId", "connectorType", "isActive")
     WHERE "isActive" = true;
 
@@ -88,7 +88,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_credentials_org_type_active
 -- ============================================================================
 
 -- Index for valid (non-revoked, non-expired) token lookups
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_regulator_tokens_valid
+CREATE INDEX IF NOT EXISTS idx_regulator_tokens_valid
     ON regulator_tokens("organisationId", "expiresAt")
     WHERE "revokedAt" IS NULL;
 
