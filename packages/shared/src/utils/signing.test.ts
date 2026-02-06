@@ -57,14 +57,18 @@ describe('verifySignature', () => {
     const data = 'hello world';
     const sig = signData(data, privateKey);
 
-    expect(verifySignature(data, sig)).toBe(true);
+    const result = verifySignature(data, sig);
+    expect(result.valid).toBe(true);
+    expect(result.reason).toBeUndefined();
   });
 
-  it('should reject tampered data', () => {
+  it('should reject tampered data with reason', () => {
     const { privateKey } = generateSigningKeyPair();
     const sig = signData('original data', privateKey);
 
-    expect(verifySignature('tampered data', sig)).toBe(false);
+    const result = verifySignature('tampered data', sig);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toContain('Signature does not match');
   });
 
   it('should reject signature with wrong key', () => {
@@ -78,46 +82,54 @@ describe('verifySignature', () => {
       publicKey: kp2.publicKey,
     };
 
-    expect(verifySignature('hello', tamperedSig)).toBe(false);
+    const result = verifySignature('hello', tamperedSig);
+    expect(result.valid).toBe(false);
   });
 
-  it('should return true for algorithm NONE', () => {
+  it('should return valid for algorithm NONE', () => {
     const sig: EvidenceSignature = {
       algorithm: 'NONE',
       publicKey: null,
       signature: '',
     };
 
-    expect(verifySignature('anything', sig)).toBe(true);
+    const result = verifySignature('anything', sig);
+    expect(result.valid).toBe(true);
   });
 
-  it('should return false for unsupported algorithm', () => {
+  it('should return invalid with reason for unsupported algorithm', () => {
     const sig: EvidenceSignature = {
       algorithm: 'RSA-SHA256',
       publicKey: 'abc',
       signature: 'def',
     };
 
-    expect(verifySignature('data', sig)).toBe(false);
+    const result = verifySignature('data', sig);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toContain('Unsupported algorithm');
   });
 
-  it('should return false for missing publicKey', () => {
+  it('should return invalid with reason for missing publicKey', () => {
     const sig: EvidenceSignature = {
       algorithm: 'ED25519',
       publicKey: null,
       signature: 'abc',
     };
 
-    expect(verifySignature('data', sig)).toBe(false);
+    const result = verifySignature('data', sig);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toContain('Missing publicKey');
   });
 
-  it('should return false for invalid Base64 key', () => {
+  it('should return invalid with crypto error for malformed key', () => {
     const sig: EvidenceSignature = {
       algorithm: 'ED25519',
       publicKey: 'not-valid-base64!!!',
       signature: 'not-valid-base64!!!',
     };
 
-    expect(verifySignature('data', sig)).toBe(false);
+    const result = verifySignature('data', sig);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toContain('Crypto error');
   });
 });

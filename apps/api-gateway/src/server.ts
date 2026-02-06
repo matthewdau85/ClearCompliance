@@ -117,6 +117,16 @@ async function main() {
 
   app.get('/health', async () => ({ ok: true }));
 
+  // Deep health check — verifies DB connectivity
+  app.get('/health/ready', async (request, reply) => {
+    try {
+      await request.server.prisma.$queryRaw`SELECT 1`;
+      return { ok: true, db: 'connected' };
+    } catch {
+      return reply.status(503).send({ ok: false, db: 'disconnected' });
+    }
+  });
+
   // API v1 routes — all business endpoints under /v1/ prefix (M2)
   await app.register(
     async function v1Routes(v1) {
