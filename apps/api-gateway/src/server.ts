@@ -62,8 +62,8 @@ async function main() {
       openapi: '3.1.0',
       info: {
         title: 'ClearCompliance APGMS API',
-        description: 'Automated PAYGW & GST Management System — Compliance Control Plane',
-        version: '1.0.0',
+        description: 'Tax obligations. Clearly handled. — Automated PAYGW & GST Management System',
+        version: '1.1.0',
       },
       servers: [{ url: '/v1', description: 'API v1' }],
       tags: [
