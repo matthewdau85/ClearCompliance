@@ -8,7 +8,7 @@ We take security seriously at ClearCompliance. If you discover a security vulner
 
 **DO NOT** create a public GitHub issue for security vulnerabilities.
 
-Instead, please email security issues to: **security@clearcompliance.com.au**
+Instead, please email security issues to: **<your-security-contact@example.com>**
 
 Include the following in your report:
 - Description of the vulnerability
