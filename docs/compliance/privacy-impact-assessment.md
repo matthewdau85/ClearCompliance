@@ -78,10 +78,37 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for managing Au
 
 ## 7. Sign-off
 
-- [ ] Privacy Officer review
-- [ ] Security team review
-- [ ] Legal review
-- [ ] Executive sign-off
+| Reviewer | Role | Status | Date | Signature |
+|----------|------|--------|------|-----------|
+| — | Privacy Officer | Pending Review | — | — |
+| — | Security Lead / CISO | Pending Review | — | — |
+| — | Legal Counsel | Pending Review | — | — |
+| — | CEO / Executive Sponsor | Pending Approval | — | — |
+
+### Sign-off Criteria
+- **Privacy Officer:** Confirms data inventory is complete, APP mapping is accurate, and residual risks are acceptable
+- **Security Lead:** Confirms technical controls (encryption, RBAC, tenant isolation, audit logging) adequately mitigate identified privacy risks
+- **Legal Counsel:** Confirms compliance with Privacy Act 1988, APP obligations, and NDB scheme readiness
+- **Executive Sponsor:** Accepts residual privacy risk and approves system operation
+
+### Review Schedule
+This PIA must be reviewed:
+- Annually (next review: 2027-02-06)
+- When new categories of personal information are collected
+- When new data processors or recipients are added
+- When a privacy incident occurs
+- When relevant legislation changes
+
+## 8. Related Documents
+
+| Document | Reference |
+|----------|-----------|
+| Privacy Policy | PP-001 (`docs/governance/privacy-policy.md`) |
+| Information Security Policy | ISP-001 (`docs/governance/information-security-policy.md`) |
+| Data Retention & Destruction Policy | DRP-001 (`docs/governance/data-retention-policy.md`) |
+| Incident Response Runbook | `docs/runbooks/incident-response.md` |
+| Customer Data Segregation | `docs/compliance/customer-data-segregation.md` |
 
 ---
 *Privacy Impact Assessment v1.0 — ClearCompliance APGMS*
+*Document ID: PIA-001*
