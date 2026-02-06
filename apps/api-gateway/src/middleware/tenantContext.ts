@@ -1,28 +1,29 @@
 /**
  * Tenant Context Middleware
  *
- * Sets the PostgreSQL session variable for Row-Level Security (RLS).
- * This must run AFTER authentication middleware sets request.auth.
+ * Sets the request-scoped tenant context for both:
+ * 1. Prisma middleware (via AsyncLocalStorage in tenantIsolation.ts)
+ * 2. PostgreSQL RLS session variable (defense-in-depth)
  *
- * The session variable 'app.current_org' is used by RLS policies
- * to enforce multi-tenant data isolation at the database level.
+ * This must run AFTER authentication middleware sets request.auth.
  */
 
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { Prisma } from '@prisma/client';
+import { setTenantContext as setIsolationContext } from './tenantIsolation.js';
 
 /**
- * Sets the tenant context for RLS policies
+ * Sets the tenant context for the current request.
  *
- * This middleware executes a raw SQL command to set the session variable
- * that PostgreSQL RLS policies use to filter data by organisation.
+ * Sets AsyncLocalStorage for Prisma middleware tenant isolation,
+ * and the PostgreSQL session variable for RLS policies.
+ * Failure is fatal — returns 503 to prevent cross-tenant data leaks.
  */
 export async function tenantContextMiddleware(
   request: FastifyRequest,
-  _reply: FastifyReply,
+  reply: FastifyReply,
 ): Promise<void> {
   // Skip for health check and unauthenticated routes
-  if (request.url === '/health' || !request.auth) {
+  if (request.url === '/health' || request.url === '/health/ready' || !request.auth) {
     return;
   }
 
@@ -32,46 +33,21 @@ export async function tenantContextMiddleware(
     return;
   }
 
+  // Set the Prisma middleware tenant context (AsyncLocalStorage)
+  setIsolationContext(organisationId);
+
   try {
-    // Set the session variable for RLS
+    // Set the PostgreSQL session variable for RLS (defense-in-depth)
     // Using SET LOCAL ensures it's scoped to the current transaction
     await request.server.prisma.$executeRaw`
       SELECT set_config('app.current_org', ${organisationId}, true)
     `;
   } catch (error) {
-    // Log but don't fail - RLS is defense-in-depth
-    // Application-level checks are the primary control
-    request.log.warn({ error, organisationId }, 'Failed to set tenant context for RLS');
+    // Tenant context failure is fatal — continuing without it risks cross-tenant data leaks
+    request.log.error({ error, organisationId }, 'Failed to set tenant context for RLS');
+    return reply.status(503).send({
+      error: 'Service Unavailable',
+      message: 'Failed to establish tenant context',
+    });
   }
-}
-
-/**
- * Utility to manually set tenant context (for use in services)
- *
- * Use this when executing queries outside of the request context,
- * such as background jobs or scheduled tasks.
- */
-export async function setTenantContext(
-  prisma: {
-    $executeRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<number>;
-  },
-  organisationId: string,
-): Promise<void> {
-  await prisma.$executeRaw`
-    SELECT set_config('app.current_org', ${organisationId}, true)
-  `;
-}
-
-/**
- * Utility to clear tenant context
- *
- * Use this when you need to perform cross-tenant operations
- * (e.g., admin tasks, migrations).
- */
-export async function clearTenantContext(prisma: {
-  $executeRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<number>;
-}): Promise<void> {
-  await prisma.$executeRaw`
-    SELECT set_config('app.current_org', '', true)
-  `;
 }
