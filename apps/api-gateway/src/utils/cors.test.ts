@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCorsOrigin } from '../server.js';
+import { parseCorsOrigin } from './cors.js';
 
 describe('parseCorsOrigin', () => {
   it('should return true for "true"', () => {
