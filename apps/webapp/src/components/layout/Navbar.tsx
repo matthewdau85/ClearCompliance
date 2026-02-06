@@ -44,11 +44,11 @@ export function Navbar() {
   return (
     <nav className="border-b bg-card">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-20 items-center justify-between">
           {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2">
-              <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-12" />
+              <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-14" />
             </Link>
           </div>
 
