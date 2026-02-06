@@ -97,9 +97,6 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: apps/webapp
 
-      - name: Build webapp
-        run: pnpm --filter @clearcompliance/webapp build
-
       - name: Run E2E tests
         run: pnpm --filter @clearcompliance/webapp test:e2e
         env:
@@ -231,9 +228,6 @@ jobs:
           done
           echo "API failed to start"
           exit 1
-
-      - name: Install Playwright
-        run: npx playwright install
 
       - name: Run API E2E tests
         run: pnpm test:e2e
