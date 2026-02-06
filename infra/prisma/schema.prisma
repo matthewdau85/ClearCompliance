@@ -24,6 +24,7 @@ enum PeriodType {
 enum PeriodStatus {
   OPEN
   LOCKED
+  ARCHIVED
 }
 
 // ============================================================================
@@ -142,6 +143,7 @@ model Account {
   name                   String
   accountType            AccountType
   isDesignatedTaxAccount Boolean     @default(false)
+  deletedAt              DateTime?   @db.Timestamptz
   createdAt              DateTime    @default(now()) @db.Timestamptz
   updatedAt              DateTime    @updatedAt @db.Timestamptz
 
@@ -455,6 +457,7 @@ model Obligation {
   satisfiedByUserId String?
   evidencePackId    String?          // Link to evidence proving satisfaction
   notes             String?
+  deletedAt         DateTime?        @db.Timestamptz
   createdAt         DateTime         @default(now()) @db.Timestamptz
   updatedAt         DateTime         @updatedAt @db.Timestamptz
 
@@ -501,6 +504,7 @@ model Alert {
   acknowledgedAt        DateTime?     @db.Timestamptz
   acknowledgedByUserId  String?
   acknowledgementReason String?
+  deletedAt             DateTime?     @db.Timestamptz
   createdAt             DateTime      @default(now()) @db.Timestamptz
 
   organisation Organisation @relation(fields: [organisationId], references: [id])
@@ -543,6 +547,7 @@ model Incident {
   resolution       String?
   resolvedAt       DateTime?        @db.Timestamptz
   resolvedByUserId String?
+  deletedAt        DateTime?        @db.Timestamptz
   createdAt        DateTime         @default(now()) @db.Timestamptz
   updatedAt        DateTime         @updatedAt @db.Timestamptz
 

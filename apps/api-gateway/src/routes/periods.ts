@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from "fastify";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { PeriodService } from "../services/periodService";
 import { ReconciliationService } from "../services/reconciliationService";
+import { AuditLogService } from "../services/auditLogService";
 import {
   Action,
   CreatePeriodRequestSchema,
@@ -160,6 +161,54 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       period: reopened,
       reopenReason: body.reason,
     });
+    return response;
+  });
+
+  fastify.post("/periods/:id/archive", async (request, _reply) => {
+    const auth = requireRole(request, Action.PERIOD_ARCHIVE);
+    const id = (request.params as any).id as string;
+
+    const period = await fastify.prisma.period.findFirst({
+      where: { id, organisationId: auth.organisationId },
+    });
+
+    if (!period) {
+      _reply.status(404);
+      return { error: "Not Found", message: "Period not found" };
+    }
+
+    if (period.status === "OPEN") {
+      _reply.status(400);
+      return { error: "Bad Request", message: "Cannot archive an OPEN period. Lock it first." };
+    }
+
+    if (period.status === "ARCHIVED") {
+      _reply.status(400);
+      return { error: "Bad Request", message: "Period is already ARCHIVED" };
+    }
+
+    const archived = await fastify.prisma.period.update({
+      where: { id, organisationId: auth.organisationId },
+      data: {
+        status: "ARCHIVED",
+      },
+    });
+
+    // Emit audit log entry
+    const auditService = new AuditLogService(fastify.prisma as any);
+    await auditService.emitAuditEvent({
+      organisationId: auth.organisationId,
+      entityType: "Period",
+      entityId: id,
+      action: "UPDATE",
+      actorUserId: auth.userId,
+      changes: {
+        status: { old: period.status, new: "ARCHIVED" },
+      },
+    });
+
+    // Validate response
+    const response = PeriodResponseSchema.parse({ period: archived });
     return response;
   });
 };

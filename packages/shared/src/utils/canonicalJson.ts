@@ -77,6 +77,8 @@ function canonicalize(value: unknown): unknown {
   // Object (plain object or class instance)
   if (typeof value === 'object') {
     const obj: Record<string, unknown> = {};
+    // DETERMINISM: Lexicographic key sort ensures identical output regardless
+    // of insertion order. This is critical for hash reproducibility.
     const keys = Object.keys(value as Record<string, unknown>).sort();
 
     for (const key of keys) {

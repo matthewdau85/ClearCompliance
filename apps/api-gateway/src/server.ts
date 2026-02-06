@@ -1,6 +1,8 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import compress from "@fastify/compress";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
 import { loadConfigOrExit } from "@clearcompliance/shared";
 
 import prismaPlugin from "./plugins/prisma";
@@ -62,6 +64,42 @@ async function main() {
     encodings: ["gzip", "deflate"],
   });
 
+  // OpenAPI spec generation (M1)
+  await app.register(swagger, {
+    openapi: {
+      openapi: '3.1.0',
+      info: {
+        title: 'ClearCompliance APGMS API',
+        description: 'Automated PAYGW & GST Management System — Compliance Control Plane',
+        version: '1.0.0',
+      },
+      servers: [{ url: '/v1', description: 'API v1' }],
+      tags: [
+        { name: 'periods', description: 'Period lifecycle management' },
+        { name: 'accounts', description: 'Chart of accounts' },
+        { name: 'ledgers', description: 'Append-only ledger entries' },
+        { name: 'tax', description: 'PAYGW, GST, Super calculations' },
+        { name: 'allocations', description: 'Tax allocation engine' },
+        { name: 'reconciliation', description: 'Expected vs actual reconciliation' },
+        { name: 'evidence', description: 'Evidence pack generation & verification' },
+        { name: 'obligations', description: 'Compliance obligation tracking' },
+        { name: 'alerts', description: 'Compliance alerts' },
+        { name: 'incidents', description: 'Security incidents' },
+        { name: 'audit', description: 'Audit log queries' },
+        { name: 'connectors', description: 'Data connector integrations' },
+        { name: 'regulator', description: 'Regulator read-only access' },
+        { name: 'search', description: 'Global search' },
+        { name: 'actions', description: 'Next compliance actions' },
+      ],
+      components: {
+        securitySchemes: {
+          bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        },
+      },
+    },
+  });
+  await app.register(swaggerUi, { routePrefix: '/docs' });
+
   await app.register(prismaPlugin);
 
   app.addHook("preHandler", requestIdMiddleware);
@@ -73,22 +111,26 @@ async function main() {
   app.addHook("onResponse", requestLoggerMiddleware);
 
   app.get("/health", async () => ({ ok: true }));
-  await app.register(periodsRoutes);
-  await app.register(accountsRoutes);
-  await app.register(ledgersRoutes);
-  await app.register(connectorRoutes);
-  await app.register(auditRoutes);
-  await app.register(evidenceRoutes);
-  await app.register(regulatorTokenRoutes);
-  await app.register(regulatorRoutes);
-  await app.register(taxRoutes);
-  await app.register(allocationRoutes);
-  await app.register(reconciliationRoutes);
-  await app.register(actionsRoutes);
-  await app.register(searchRoutes);
-  await app.register(obligationsRoutes);
-  await app.register(alertsRoutes);
-  await app.register(incidentsRoutes);
+
+  // API v1 routes — all business endpoints under /v1/ prefix (M2)
+  await app.register(async function v1Routes(v1) {
+    await v1.register(periodsRoutes);
+    await v1.register(accountsRoutes);
+    await v1.register(ledgersRoutes);
+    await v1.register(connectorRoutes);
+    await v1.register(auditRoutes);
+    await v1.register(evidenceRoutes);
+    await v1.register(regulatorTokenRoutes);
+    await v1.register(regulatorRoutes);
+    await v1.register(taxRoutes);
+    await v1.register(allocationRoutes);
+    await v1.register(reconciliationRoutes);
+    await v1.register(actionsRoutes);
+    await v1.register(searchRoutes);
+    await v1.register(obligationsRoutes);
+    await v1.register(alertsRoutes);
+    await v1.register(incidentsRoutes);
+  }, { prefix: '/v1' });
 
   app.setErrorHandler(errorHandler);
 

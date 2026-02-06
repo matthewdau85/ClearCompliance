@@ -21,6 +21,12 @@ vi.mock('../services/reconciliationService.js', () => ({
   })),
 }));
 
+vi.mock('../services/auditLogService.js', () => ({
+  AuditLogService: vi.fn().mockImplementation(() => ({
+    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+  })),
+}));
+
 import { PeriodService } from '../services/periodService.js';
 import { ReconciliationService } from '../services/reconciliationService.js';
 
@@ -241,6 +247,43 @@ describe('Period Routes', () => {
         payload: { reason: 'Test' },
       });
       expect(res.statusCode).toBe(400);
+    });
+  });
+
+  describe('POST /periods/:id/archive', () => {
+    it('should archive a LOCKED period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED' }));
+      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'ARCHIVED' }));
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/archive',
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.period.status).toBe('ARCHIVED');
+    });
+
+    it('should reject archiving an OPEN period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/archive',
+      });
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body).message).toContain('OPEN');
+    });
+
+    it('should reject archiving an already ARCHIVED period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'ARCHIVED' }));
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/archive',
+      });
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body).message).toContain('ARCHIVED');
     });
   });
 });

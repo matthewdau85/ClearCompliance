@@ -15,6 +15,7 @@ export const Action = {
   PERIOD_LOCK: 'period:lock',
   PERIOD_REOPEN: 'period:reopen',
   PERIOD_DELETE: 'period:delete',
+  PERIOD_ARCHIVE: 'period:archive',
 
   // Account actions
   ACCOUNT_CREATE: 'account:create',
@@ -111,6 +112,7 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.PERIOD_LOCK,
     Action.PERIOD_REOPEN,
     Action.PERIOD_DELETE,
+    Action.PERIOD_ARCHIVE,
     // All account actions
     Action.ACCOUNT_CREATE,
     Action.ACCOUNT_READ,
@@ -160,10 +162,11 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
   ]),
 
   [Role.ADMIN]: new Set([
-    // Period actions (no reopen - OWNER only)
+    // Period actions (no reopen/delete - OWNER only)
     Action.PERIOD_CREATE,
     Action.PERIOD_READ,
     Action.PERIOD_LOCK,
+    Action.PERIOD_ARCHIVE,
     // All account actions
     Action.ACCOUNT_CREATE,
     Action.ACCOUNT_READ,
