@@ -1,9 +1,9 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-805%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-882%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
-[![Compliance](https://img.shields.io/badge/Spec%20Alignment-98%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
+[![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
 
 Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs.
@@ -38,7 +38,9 @@ ClearCompliance/
 │   ├── api-gateway/     # Fastify REST API (port 3000)
 │   └── webapp/          # React + Vite frontend (port 5173)
 ├── packages/
-│   └── shared/          # Shared types, contracts, tax calculators
+│   ├── shared/          # Shared types, contracts, tax calculators
+│   ├── plugins/         # Tax jurisdiction plugins (au-2024)
+│   └── connectors/      # External system connectors
 ├── infra/
 │   └── prisma/          # Database schema and migrations
 ├── scripts/             # Operational scripts
@@ -54,9 +56,9 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.0.0-rc1 — Sprint 10 Complete (98% spec alignment)
+**Current:** v1.0.0 GA — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 805 tests passing (438 api-gateway, 245 shared, 59 plugins, 63 webapp)
+**Test Coverage:** 882 tests passing (460 api-gateway, 265 shared, 79 plugins, 63 webapp, 15 connectors)
 
 ### Core Platform
 - Period management with locking, archival, and audit trail
@@ -67,15 +69,16 @@ ClearCompliance/
 - OpenAPI 3.1 spec generation via @fastify/swagger
 
 ### Tax Calculations
-- PAYGW withholding Scale 1 + Scale 2 (ATO 2024/25 tables)
+- PAYGW withholding Scale 1 + Scale 2 (ATO NAT 1004 coefficient calculator)
 - GST calculations (inclusive/exclusive with exemptions)
-- Superannuation Guarantee (12% SG rate with capping)
+- Superannuation Guarantee (11.5% SG rate with capping)
+- FBT calculator (47% rate, Type 1/Type 2 gross-up)
 - HELP/SFSS debt loading with annualisation
 - TaxFacade unified entry point + plugin system with SemVer
 
 ### Security & Compliance
 - ED25519 cryptographically signed evidence packs
-- RBAC with capability-based authorization (6 roles)
+- RBAC with capability-based authorization (5 roles)
 - Rate limiting per route category
 - Structured error codes (11 ErrorCode values)
 - Request logging middleware with auth context
@@ -139,8 +142,9 @@ docker compose up
 # Database
 DATABASE_URL="postgresql://user:password@localhost:5432/clearcompliance"
 
-# Encryption (32 bytes, base64 encoded)
-ENCRYPTION_KEY="your-encryption-key-here"
+# Connector credential encryption (32-byte hex, 64 chars)
+# Generate with: pnpm generate-key
+CONNECTOR_SECRET_KEY="your-64-char-hex-key-here"
 
 # API (optional)
 PORT=3000
@@ -149,7 +153,7 @@ HOST=0.0.0.0
 
 ## Notes
 
-- This repository is **MVP-first** with production patterns
+- This repository is **compliance-first** with production patterns
 - Multi-tenant with server-enforced org scoping
 - All tax calculations are deterministic and testable
 - See [MVP_ROADMAP.md](docs/apgms/MVP_ROADMAP.md) for full phase plan

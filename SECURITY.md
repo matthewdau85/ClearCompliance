@@ -8,7 +8,7 @@ We take security seriously at ClearCompliance. If you discover a security vulner
 
 **DO NOT** create a public GitHub issue for security vulnerabilities.
 
-Instead, please email security issues to: **security@clearcompliance.example.com**
+Instead, please email security issues to: **security@clearcompliance.com.au**
 
 Include the following in your report:
 - Description of the vulnerability
@@ -40,7 +40,7 @@ We appreciate responsible disclosure and will acknowledge your contribution in o
 
 - **RBAC Model:** Role-Based Access Control with capability mapping
 - **Roles:** OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM
-- **Tenant Isolation:** Organisation-scoped data with Row-Level Security (RLS)
+- **Tenant Isolation:** Organisation-scoped data via Prisma middleware (AsyncLocalStorage, default-deny on 16 models)
 
 ### Data Protection
 
@@ -80,11 +80,12 @@ All API responses include:
 
 ### Database Security
 
-#### Row-Level Security (RLS)
-PostgreSQL RLS policies enforce tenant isolation at the database level:
-- All multi-tenant tables have RLS enabled
-- Policies filter by `organisationId` from session variable
-- Defense-in-depth: supplements application-level checks
+#### Tenant Isolation Middleware
+Prisma middleware enforces tenant isolation at the database query level:
+- All 16 multi-tenant models are scoped by `organisationId` via AsyncLocalStorage
+- Default-deny: queries on tenant-scoped models without context are rejected
+- Create/createMany operations auto-set or validate `organisationId` from tenant context
+- Defense-in-depth: supplements route-level auth checks
 
 #### Audit Logging
 Two audit log systems:
@@ -115,7 +116,7 @@ Two audit log systems:
 | Rate Limiting | ✅ | Per-endpoint limits |
 | Input Validation | ✅ | Zod schemas + sanitization |
 | Security Headers | ✅ | OWASP recommended headers |
-| Row-Level Security | ✅ | PostgreSQL RLS policies |
+| Tenant Isolation | ✅ | Prisma middleware (16 models, default-deny) |
 | Audit Logging | ✅ | Business + Security logs |
 | Encryption (Transit) | ✅ | TLS 1.3 |
 | Encryption (Rest) | ✅ | AES-256 for credentials |
@@ -140,7 +141,7 @@ ClearCompliance is designed for ATO APGMS compliance:
 
 | Risk | Mitigation |
 |------|------------|
-| A01 Broken Access Control | RBAC, RLS, tenant isolation |
+| A01 Broken Access Control | RBAC, Prisma tenant middleware, OCC |
 | A02 Cryptographic Failures | AES-256, TLS 1.3, secure key management |
 | A03 Injection | Parameterized queries, input validation |
 | A04 Insecure Design | Threat modeling, security reviews |
@@ -197,3 +198,4 @@ ClearCompliance is designed for ATO APGMS compliance:
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-02-05 | Initial security policy (Phase Z) |
+| 1.1 | 2026-02-07 | P0 hardening: tenant create enforcement, OCC, CORS default closed |
