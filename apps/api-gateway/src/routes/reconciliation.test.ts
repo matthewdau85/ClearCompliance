@@ -24,9 +24,17 @@ declare module 'fastify' {
   }
 }
 
+const mockOrganisationFindUnique = vi.fn();
+const mockOrganisationUpdate = vi.fn();
+
 function createApp(): FastifyInstance {
   const app = Fastify();
-  app.decorate('prisma', {});
+  app.decorate('prisma', {
+    organisation: {
+      findUnique: mockOrganisationFindUnique,
+      update: mockOrganisationUpdate,
+    },
+  });
   app.addHook('preHandler', async (request) => {
     request.auth = { organisationId: 'org-1', userId: 'user-1', role: 'ADMIN' };
   });
@@ -62,6 +70,7 @@ describe('Reconciliation Routes', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockOrganisationFindUnique.mockResolvedValue({ reconciliationThresholdPercent: 0.01 });
     app = createApp();
     await app.ready();
   });
@@ -169,6 +178,49 @@ describe('Reconciliation Routes', () => {
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.config.thresholdPercent).toBe(1);
+    });
+  });
+
+  describe('PUT /reconciliation/config', () => {
+    it('updates reconciliation threshold for organisation', async () => {
+      mockOrganisationUpdate.mockResolvedValue({ id: 'org-1', reconciliationThresholdPercent: 0.02 });
+
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/reconciliation/config',
+        payload: { varianceThresholdPercent: 0.02 },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.config.varianceThresholdPercent).toBe(0.02);
+      expect(mockOrganisationUpdate).toHaveBeenCalledWith({
+        where: { id: 'org-1' },
+        data: { reconciliationThresholdPercent: 0.02 },
+      });
+    });
+
+    it('rejects threshold outside valid range', async () => {
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/reconciliation/config',
+        payload: { varianceThresholdPercent: 1.5 },
+      });
+      expect(res.statusCode).toBe(500); // Zod validation error
+    });
+  });
+
+  describe('org-specific threshold', () => {
+    it('passes org threshold to ReconciliationService constructor', async () => {
+      mockOrganisationFindUnique.mockResolvedValue({ reconciliationThresholdPercent: 0.05 });
+      mockReconcilePeriod.mockResolvedValue(mockReconciliationResult);
+
+      const { ReconciliationService } = await import('../services/reconciliationService.js');
+
+      await app.inject({ method: 'GET', url: '/reconciliation/period-1' });
+      expect(ReconciliationService).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ varianceThresholdPercent: 0.05 })
+      );
     });
   });
 });

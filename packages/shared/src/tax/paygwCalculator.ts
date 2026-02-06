@@ -157,13 +157,8 @@ export class PaygwCalculator {
    * Get table for pay period and threshold claim
    */
   private getTable(payPeriod: PayPeriod, claimsTaxFreeThreshold: boolean): TaxTable | undefined {
-    // For now, only Scale 2 (with tax-free threshold) is implemented
-    if (!claimsTaxFreeThreshold) {
-      throw new PaygwCalculationError('Scale 1 (no tax-free threshold) not yet implemented');
-    }
-
-    // Build table ID based on plugin convention
-    const tableId = `PAYGW_${payPeriod}_SCALE2_2024`;
+    const scale = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
+    const tableId = `PAYGW_${payPeriod}_${scale}_2024`;
     return this.plugin.paygwTables.find((t) => t.tableId === tableId);
   }
 
