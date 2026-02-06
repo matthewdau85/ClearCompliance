@@ -146,34 +146,63 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Bad Request', message: 'Period is not LOCKED' };
     }
 
-    const reopened = await fastify.prisma.period.update({
-      where: { id, organisationId: auth.organisationId },
-      data: {
-        status: 'OPEN',
-        version: period.version + 1,
-        lockedAt: null,
-        lockedByUserId: null,
-      },
+    // Optimistic concurrency control: use version in WHERE clause inside a
+    // transaction. If updateMany returns count=0 the row was concurrently
+    // modified and we return 409 Conflict.
+    const result = await fastify.prisma.$transaction(async (tx: any) => {
+      const updated = await tx.period.updateMany({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+          version: period.version,
+          status: 'LOCKED',
+        },
+        data: {
+          status: 'OPEN',
+          version: period.version + 1,
+          lockedAt: null,
+          lockedByUserId: null,
+        },
+      });
+
+      if (updated.count === 0) {
+        return null; // Concurrent modification
+      }
+
+      // Fetch the updated row
+      const reopened = await tx.period.findFirst({
+        where: { id, organisationId: auth.organisationId },
+      });
+
+      // Emit audit log entry for reopen
+      const auditService = new AuditLogService(tx);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Period',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        changes: {
+          status: { old: 'LOCKED', new: 'OPEN' },
+          reason: body.reason,
+          version: { old: period.version, new: period.version + 1 },
+        },
+      });
+
+      return reopened;
     });
 
-    // Emit audit log entry for reopen
-    const auditService = new AuditLogService(fastify.prisma as any);
-    await auditService.emitAuditEvent({
-      organisationId: auth.organisationId,
-      entityType: 'Period',
-      entityId: id,
-      action: 'UPDATE',
-      actorUserId: auth.userId,
-      changes: {
-        status: { old: 'LOCKED', new: 'OPEN' },
-        reason: body.reason,
-        version: { old: period.version, new: period.version + 1 },
-      },
-    });
+    if (!result) {
+      _reply.status(409);
+      return {
+        error: 'Conflict',
+        message: 'Period was concurrently modified. Refresh and retry.',
+      };
+    }
 
     // Validate response
     const response = PeriodReopenResponseSchema.parse({
-      period: reopened,
+      period: result,
       reopenReason: body.reason,
     });
     return response;
@@ -202,28 +231,57 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Bad Request', message: 'Period is already ARCHIVED' };
     }
 
-    const archived = await fastify.prisma.period.update({
-      where: { id, organisationId: auth.organisationId },
-      data: {
-        status: 'ARCHIVED',
-      },
+    // Optimistic concurrency control: use version in WHERE clause inside a
+    // transaction to prevent concurrent reopen+archive races.
+    const result = await fastify.prisma.$transaction(async (tx: any) => {
+      const updated = await tx.period.updateMany({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+          version: period.version,
+          status: 'LOCKED',
+        },
+        data: {
+          status: 'ARCHIVED',
+          version: period.version + 1,
+        },
+      });
+
+      if (updated.count === 0) {
+        return null; // Concurrent modification
+      }
+
+      const archived = await tx.period.findFirst({
+        where: { id, organisationId: auth.organisationId },
+      });
+
+      // Emit audit log entry
+      const auditService = new AuditLogService(tx);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Period',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        changes: {
+          status: { old: period.status, new: 'ARCHIVED' },
+          version: { old: period.version, new: period.version + 1 },
+        },
+      });
+
+      return archived;
     });
 
-    // Emit audit log entry
-    const auditService = new AuditLogService(fastify.prisma as any);
-    await auditService.emitAuditEvent({
-      organisationId: auth.organisationId,
-      entityType: 'Period',
-      entityId: id,
-      action: 'UPDATE',
-      actorUserId: auth.userId,
-      changes: {
-        status: { old: period.status, new: 'ARCHIVED' },
-      },
-    });
+    if (!result) {
+      _reply.status(409);
+      return {
+        error: 'Conflict',
+        message: 'Period was concurrently modified. Refresh and retry.',
+      };
+    }
 
     // Validate response
-    const response = PeriodResponseSchema.parse({ period: archived });
+    const response = PeriodResponseSchema.parse({ period: result });
     return response;
   });
 };

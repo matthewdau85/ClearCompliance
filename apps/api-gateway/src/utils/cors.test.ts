@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { parseCorsOrigin } from './cors.js';
+import { CorsConfigSchema } from '@clearcompliance/shared';
 
 describe('parseCorsOrigin', () => {
+  it('should default to closed (same-origin) when CORS_ORIGIN not set', () => {
+    // CorsConfigSchema defaults origin to 'false' which parseCorsOrigin maps to false (same-origin)
+    const config = CorsConfigSchema.parse({});
+    expect(config.origin).toBe('false');
+    expect(parseCorsOrigin(config.origin)).toBe(false);
+  });
+
   it('should return true for "true"', () => {
     expect(parseCorsOrigin('true')).toBe(true);
   });

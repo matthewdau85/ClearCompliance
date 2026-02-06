@@ -70,6 +70,10 @@ export function getTenantContext(): string | null {
  * Default-deny: if no tenant context is set and the model IS tenant-scoped,
  * the query is rejected. Non-tenant-scoped models (User, Organisation) pass
  * through unfiltered.
+ *
+ * Create enforcement: on create/createMany, if organisationId is missing it is
+ * set from the tenant context. If present but does not match the context, the
+ * operation is rejected to prevent cross-tenant writes.
  */
 export function tenantIsolationMiddleware(
   params: Prisma.MiddlewareParams,
@@ -110,9 +114,42 @@ export function tenantIsolationMiddleware(
     return next(params);
   }
 
-  // For create operations, verify organisationId matches
-  if (params.action === 'create' || params.action === 'createMany') {
-    // Don't override - just ensure it's present
+  // Enforce organisationId on create operations
+  if (params.action === 'create') {
+    if (!params.args) params.args = {};
+    if (!params.args.data) params.args.data = {};
+
+    if (!params.args.data.organisationId) {
+      // Missing: auto-set from tenant context
+      params.args.data.organisationId = orgId;
+    } else if (params.args.data.organisationId !== orgId) {
+      // Mismatch: reject cross-tenant write
+      throw new Error(
+        `Tenant isolation violation on ${params.model}.create: ` +
+          `data.organisationId "${params.args.data.organisationId}" does not match ` +
+          `tenant context "${orgId}".`,
+      );
+    }
+    return next(params);
+  }
+
+  // Enforce organisationId on createMany operations
+  if (params.action === 'createMany') {
+    if (!params.args) params.args = {};
+    if (!params.args.data) params.args.data = [];
+
+    const records = Array.isArray(params.args.data) ? params.args.data : [params.args.data];
+    for (const record of records) {
+      if (!record.organisationId) {
+        record.organisationId = orgId;
+      } else if (record.organisationId !== orgId) {
+        throw new Error(
+          `Tenant isolation violation on ${params.model}.createMany: ` +
+            `data.organisationId "${record.organisationId}" does not match ` +
+            `tenant context "${orgId}".`,
+        );
+      }
+    }
     return next(params);
   }
 
