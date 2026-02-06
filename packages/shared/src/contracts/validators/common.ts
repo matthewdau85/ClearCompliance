@@ -10,21 +10,23 @@ import { z } from 'zod';
  * ISO-8601 UTC timestamp ending with Z
  * Example: "2024-01-15T10:30:00.000Z"
  *
- * Used for all date/time fields to ensure deterministic serialization
+ * Used for all date/time fields to ensure deterministic serialization.
+ * Accepts both Date objects (from Prisma) and ISO strings, normalising to string.
  */
-export const IsoUtcZod = z
-  .string()
-  .refine((val) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(val), {
+export const IsoUtcZod = z.preprocess(
+  (val) => (val instanceof Date ? val.toISOString() : val),
+  z.string().refine((val) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(val), {
     message: 'Must be ISO-8601 UTC timestamp ending with Z',
-  });
+  }),
+);
 
 /**
  * CUID validator
  *
- * Validates CUID format (collision-resistant unique identifiers)
- * Used for all entity IDs in the system
+ * Accepts any non-empty string identifier.
+ * Prisma generates CUIDs by default; demo fixtures use readable IDs.
  */
-export const CuidZod = z.string().cuid();
+export const CuidZod = z.string().min(1);
 
 /**
  * Money amount in integer cents

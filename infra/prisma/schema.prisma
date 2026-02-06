@@ -70,6 +70,7 @@ model Period {
   evidencePacks EvidencePack[]
   obligations   Obligation[]
   alerts        Alert[]
+  basReturns    BasReturn[]
 
   @@unique([organisationId, periodType, startDate], name: "period_unique_key")
   @@index([organisationId, status])
@@ -129,6 +130,7 @@ model Organisation {
   obligations   Obligation[]
   alerts        Alert[]
   incidents     Incident[]
+  basReturns    BasReturn[]
 
   @@map("organisations")
 }
@@ -557,4 +559,62 @@ model Incident {
   @@index([organisationId, severity])
   @@index([organisationId, resolvedAt])
   @@map("incidents")
+}
+
+// ============================================================================
+// BAS RETURN TRACKING
+// ============================================================================
+
+model BasReturn {
+  id               String   @id @default(cuid())
+  organisationId   String
+  periodId         String
+  status           String   @default("DRAFT") // DRAFT, LODGED, PAID, REJECTED
+  periodType       String   // MONTHLY, QUARTERLY
+  periodStart      DateTime @db.Timestamptz
+  periodEnd        DateTime @db.Timestamptz
+
+  // GST fields (all in cents)
+  g1TotalSalesCents           Int @default(0)
+  g2ExportSalesCents          Int @default(0)
+  g3OtherGSTFreeCents         Int @default(0)
+  g10CapitalPurchasesCents    Int @default(0)
+  g11NonCapitalPurchasesCents Int @default(0)
+  label1AGSTOnSalesCents      Int @default(0)
+  label1BGSTPurchasesCents    Int @default(0)
+
+  // PAYGW fields
+  w1TotalSalaryWagesCents     Int @default(0)
+  w2AmountWithheldCents       Int @default(0)
+  w4TotalPAYGWCents           Int @default(0)
+
+  // Calculated
+  gstPayableCents             Int @default(0)  // 1A - 1B
+  totalPayableCents           Int @default(0)  // Label 9
+
+  // Source mapping (JSON — links each field to source entry IDs)
+  fieldMapping     Json?    @db.JsonB
+
+  // Auto-pay option
+  autoPayOnLodge   Boolean  @default(true)
+
+  // Lodgement tracking
+  lodgedAt           DateTime? @db.Timestamptz
+  lodgedByUserId     String?
+  atoReferenceNumber String?
+  paymentDueDate     DateTime? @db.Timestamptz
+
+  // Payment tracking
+  paidAt           DateTime? @db.Timestamptz
+  paymentEntryIds  Json?     @db.JsonB // Array of BAS_PAYMENT ledger entry IDs
+
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  period           Period       @relation(fields: [periodId], references: [id])
+  organisation     Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId])
+  @@index([periodId])
+  @@map("bas_returns")
 }
