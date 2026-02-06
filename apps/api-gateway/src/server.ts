@@ -11,6 +11,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import { securityHeadersMiddleware } from "./middleware/securityHeaders";
 import { rateLimitMiddleware } from "./middleware/rateLimit";
 import { tenantContextMiddleware } from "./middleware/tenantContext";
+import { requestLoggerMiddleware } from "./middleware/requestLogger";
 import { periodsRoutes } from "./routes/periods";
 import { accountsRoutes } from "./routes/accounts";
 import { ledgersRoutes } from "./routes/ledgers";
@@ -69,6 +70,7 @@ async function main() {
   app.addHook("preHandler", tenantContextMiddleware);
   app.addHook("preHandler", idempotencyMiddleware);
   app.addHook("onSend", securityHeadersMiddleware);
+  app.addHook("onResponse", requestLoggerMiddleware);
 
   app.get("/health", async () => ({ ok: true }));
   await app.register(periodsRoutes);

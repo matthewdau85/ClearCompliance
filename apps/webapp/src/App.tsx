@@ -22,6 +22,7 @@ import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage';
 import { ObligationsPage } from '@/pages/obligations/ObligationsPage';
 import { AlertsPage } from '@/pages/alerts/AlertsPage';
 import { IncidentsPage } from '@/pages/incidents/IncidentsPage';
+import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -58,6 +59,7 @@ function App() {
                       <Route path="obligations" element={<ObligationsPage />} />
                       <Route path="alerts" element={<AlertsPage />} />
                       <Route path="incidents" element={<IncidentsPage />} />
+                      <Route path="regulator" element={<RegulatorPortalPage />} />
                       <Route path="*" element={<NotFound />} />
                     </Route>
                   </Routes>

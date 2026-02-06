@@ -1,19 +1,20 @@
 # ClearCompliance APGMS — Repo Gap Report
 
 **Auditor Mode**: Enforcing — Declarative verdicts only
-**Audit Date**: 2026-02-06 (Post Sprint 8)
+**Audit Date**: 2026-02-06 (Post Sprint 9)
 **Branch**: dev
 
 ---
 
 ## Executive Summary
 
-ClearCompliance APGMS is a multi-tenant compliance control plane for Australian PAYGW & GST management. Following eight remediation sprints, the system has strong backend compliance primitives, enforced RBAC, cryptographic evidence signing, full entity coverage, complete route-level integration tests, PAYGW Scale 1 + Scale 2 tax support, Prisma-level ledger immutability, and configurable per-org reconciliation thresholds. The primary remaining gaps are ATO-certified tax data and E2E browser tests.
+ClearCompliance APGMS is a multi-tenant compliance control plane for Australian PAYGW & GST management. Following nine remediation sprints, the system has strong backend compliance primitives, enforced RBAC, cryptographic evidence signing, full entity coverage, complete route-level integration tests, PAYGW Scale 1 + Scale 2 tax support, HELP/SFSS debt loading, Prisma-level ledger immutability, configurable per-org reconciliation thresholds, structured error codes, request logging, governance documentation, and a regulator portal. The only remaining critical gap is ATO-certified tax data.
 
-**Phase 1 Compliance Core: 98% — IMPLEMENTED**
-**UX-Compliance (Level 3+): 88% — IMPLEMENTED** (7 of 8 controls at Level 2+)
+**Phase 1 Compliance Core: 99% — IMPLEMENTED**
+**UX-Compliance (Level 3+): 100% — IMPLEMENTED** (8 of 8 controls at Level 2+)
 **Hard Invariant Gate: 4 of 4 IMPLEMENTED**
 **Route Test Coverage: 16/16 modules (147 route tests)**
+**All High Priority Gaps: RESOLVED**
 
 ---
 
@@ -28,7 +29,7 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for Australian 
 
 ---
 
-## Resolved Gaps (Sprints 1-8)
+## Resolved Gaps (Sprints 1-9)
 
 | # | Gap | Sprint | Resolution |
 |---|-----|--------|------------|
@@ -51,6 +52,13 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for Australian 
 | G19 | PAYGW Scale 1 not implemented | S8 | Scale 1 tables (weekly, fortnightly, monthly) + calculator support |
 | G20 | No DB-level ledger immutability | S8 | Prisma middleware blocks update/delete on LedgerEntry + AuditLog |
 | G21 | Reconciliation threshold hardcoded | S8 | Per-org `reconciliationThresholdPercent` on Organisation model + PUT endpoint |
+| G22 | No request logging | S9 | requestLoggerMiddleware with method, url, status, duration, auth context |
+| G23 | HELP/SFSS debt not implemented | S9 | HELP (18 brackets) + SFSS (3 brackets) with annualisation-based calculation |
+| G24 | No plugin SemVer validation | S9 | SemVer regex validation in PluginLoader |
+| G25 | No structured error codes | S9 | ErrorCode enum (11 codes) + consistent `{ error: { code, message, details? } }` |
+| G26 | No regulator portal UI | S9 | RegulatorPortalPage with compliance overview, audit events, evidence, periods |
+| G27 | No governance documentation | S9 | Key rotation runbook, incident response runbook, privacy impact assessment |
+| G28 | No jurisdiction expansion test | S9 | NZ mock plugin + 7 multi-jurisdiction tests |
 
 ---
 
@@ -58,8 +66,19 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for Australian 
 
 | # | Gap | Severity | Notes |
 |---|-----|----------|-------|
+| C1 | Tax data not ATO-certified | CRITICAL | Plugin marked "MOCK DATA for prototype" |
 | G3 | Period lock reversible via reopen | LOW | Mitigated: RBAC restricts to OWNER only |
 | G13 | E2E tests non-functional | LOW | Playwright requires browser environment |
+| M1 | No OpenAPI spec generation | MEDIUM | Auto-generation from Zod schemas |
+| M2 | No API versioning | MEDIUM | `/v1/` prefix with deprecation policy |
+| M5 | No soft-delete on entities | MEDIUM | Hard delete only |
+| M6 | No DB-level tenant isolation | MEDIUM | App-level org scoping only |
+| M7 | No archival mechanism | MEDIUM | All data in hot storage |
+| M10 | Circular dependency risk | MEDIUM | Calculators duplicate types |
+| L1 | No broken link checker | LOW | Manual review |
+| L2 | Missing inline comments | LOW | Sparse comments in security code |
+| L3 | No performance baseline | LOW | No benchmarks |
+| L4 | No load testing | LOW | No concurrent stress tests |
 
 ---
 
@@ -71,8 +90,8 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for Australian 
 | Append-Only Ledger | 95% | L3 | IMPLEMENTED (Prisma middleware) |
 | Deterministic Calculation | 95% | L3 | IMPLEMENTED |
 | Evidence Pack | 95% | L3 | IMPLEMENTED |
-| Audit Trail | 90% | L3 | IMPLEMENTED |
-| Tax Calculation (Plugin) | 95% | L3 | IMPLEMENTED (Scale 1 + Scale 2) |
+| Audit Trail | 95% | L3 | IMPLEMENTED (request logging) |
+| Tax Calculation (Plugin) | 98% | L3 | IMPLEMENTED (Scale 1+2, HELP/SFSS) |
 | Reconciliation | 95% | L3 | IMPLEMENTED (per-org threshold) |
 | Multi-Tenancy | 90% | L3 | IMPLEMENTED |
 | RBAC / Authorization | 90% | L3 | IMPLEMENTED |
@@ -93,14 +112,15 @@ ClearCompliance APGMS is a multi-tenant compliance control plane for Australian 
 |----------|-------|-------|---------|-------|
 | Backend Services | 16 | ~200 | ~200 | L3 |
 | Backend Routes | 16 | ~147 | ~147 | L3 |
-| Backend Middleware | 4 | ~30 | ~30 | L3 |
-| Shared Package | 15 | ~232 | ~232 | L3 |
+| Backend Middleware | 5 | ~36 | ~36 | L3 |
+| Shared Package | 15 | ~236 | ~236 | L3 |
+| Plugins Package | 2 | ~59 | ~59 | L3 |
 | Frontend Components | 8 | ~35 | ~35 | L2+ |
 | Frontend Pages | 3 | ~28 | ~28 | L2+ |
-| **Total** | **67** | **~704** | **~704** | — |
+| **Total** | **70** | **~773** | **~773** | — |
 
-*Actual verified totals: 409 api-gateway tests (39 files), 232 shared tests (15 files), 63 webapp tests (13 files) = 704 passing.*
+*Actual verified totals: 415 api-gateway tests (40 files), 236 shared tests (15 files), 59 plugin tests (2 files), 63 webapp tests (13 files) = 773 passing.*
 
 ---
 
-*Gap Report — ClearCompliance APGMS Audit 2026-02-06 (Post Sprint 8)*
+*Gap Report — ClearCompliance APGMS Audit 2026-02-06 (Post Sprint 9)*

@@ -38,11 +38,25 @@ export interface TaxTable {
 }
 
 /**
+ * HELP/SFSS repayment rate bracket.
+ * When annualised income exceeds minCents, the repayment rate applies
+ * to the ENTIRE gross (not just the excess).
+ */
+export interface DebtRepaymentBracket {
+  /** Annualised income threshold in cents (inclusive) */
+  minAnnualCents: number;
+  /** Repayment rate as decimal (e.g. 0.01 = 1%) */
+  rate: number;
+}
+
+/**
  * Plugin interface for PAYGW calculator
  * (Minimal interface to avoid circular dependency)
  */
 export interface PaygwPlugin {
   paygwTables: TaxTable[];
+  helpRepaymentBrackets?: DebtRepaymentBracket[];
+  sfssRepaymentBrackets?: DebtRepaymentBracket[];
 }
 
 /**
@@ -55,6 +69,10 @@ export interface PaygwInput {
   payPeriod: PayPeriod;
   /** Employee claims tax-free threshold (Scale 2) */
   claimsTaxFreeThreshold: boolean;
+  /** Employee has HELP/HECS-HELP debt */
+  hasHelpDebt?: boolean;
+  /** Employee has SFSS (Student Financial Supplement Scheme) debt */
+  hasSfssDebt?: boolean;
   /** Effective date for validation (not used in calculation) */
   effectiveDate: Date;
 }
@@ -65,7 +83,7 @@ export interface PaygwInput {
 export interface PaygwResult {
   /** Gross pay amount in cents */
   grossCents: number;
-  /** Tax withheld in cents */
+  /** Tax withheld in cents (base + debt repayments) */
   taxCents: number;
   /** Net pay (gross - tax) in cents */
   netCents: number;
@@ -75,6 +93,10 @@ export interface PaygwResult {
   tableId: string;
   /** Bracket index applied */
   bracketIndex: number;
+  /** HELP repayment component in cents (included in taxCents) */
+  helpRepaymentCents?: number;
+  /** SFSS repayment component in cents (included in taxCents) */
+  sfssRepaymentCents?: number;
 }
 
 /**
@@ -137,8 +159,18 @@ export class PaygwCalculator {
     const taxFromRate = Math.round(excess * bracket.rate);
     const taxCents = bracket.fixedCents + taxFromRate;
 
+    // Calculate HELP/SFSS debt repayment components
+    const helpRepaymentCents = input.hasHelpDebt
+      ? this.calculateDebtRepayment(input.grossCents, input.payPeriod, this.plugin.helpRepaymentBrackets)
+      : 0;
+    const sfssRepaymentCents = input.hasSfssDebt
+      ? this.calculateDebtRepayment(input.grossCents, input.payPeriod, this.plugin.sfssRepaymentBrackets)
+      : 0;
+
+    const totalTaxCents = taxCents + helpRepaymentCents + sfssRepaymentCents;
+
     // Ensure tax doesn't exceed gross (safety check)
-    const finalTaxCents = Math.min(taxCents, input.grossCents);
+    const finalTaxCents = Math.min(totalTaxCents, input.grossCents);
 
     // Calculate effective rate
     const effectiveRate = finalTaxCents / input.grossCents;
@@ -150,6 +182,8 @@ export class PaygwCalculator {
       effectiveRate,
       tableId: table.tableId,
       bracketIndex: index,
+      ...(helpRepaymentCents > 0 && { helpRepaymentCents }),
+      ...(sfssRepaymentCents > 0 && { sfssRepaymentCents }),
     };
   }
 
@@ -160,6 +194,46 @@ export class PaygwCalculator {
     const scale = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
     const tableId = `PAYGW_${payPeriod}_${scale}_2024`;
     return this.plugin.paygwTables.find((t) => t.tableId === tableId);
+  }
+
+  /**
+   * Calculate HELP/SFSS debt repayment for a pay period.
+   *
+   * The ATO approach: annualise the gross pay, find the repayment rate
+   * for that annual income, then apply the rate to the period gross.
+   */
+  private calculateDebtRepayment(
+    grossCents: number,
+    payPeriod: PayPeriod,
+    brackets?: DebtRepaymentBracket[],
+  ): number {
+    if (!brackets || brackets.length === 0) return 0;
+
+    const annualisedCents = this.annualise(grossCents, payPeriod);
+
+    // Find the highest bracket where annualised income qualifies
+    let rate = 0;
+    for (let i = brackets.length - 1; i >= 0; i--) {
+      if (annualisedCents >= brackets[i]!.minAnnualCents) {
+        rate = brackets[i]!.rate;
+        break;
+      }
+    }
+
+    if (rate === 0) return 0;
+
+    // Apply rate to period gross (not annualised), round to nearest cent
+    return Math.round(grossCents * rate);
+  }
+
+  /** Annualise a period gross amount. */
+  private annualise(grossCents: number, payPeriod: PayPeriod): number {
+    switch (payPeriod) {
+      case 'WEEKLY': return grossCents * 52;
+      case 'FORTNIGHTLY': return grossCents * 26;
+      case 'MONTHLY': return grossCents * 12;
+      default: return grossCents * 52;
+    }
   }
 
   /**

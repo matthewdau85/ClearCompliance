@@ -236,6 +236,50 @@ const superConfig: SuperConfig = {
 };
 
 // =============================================================================
+// HELP / SFSS Debt Repayment Rates
+// =============================================================================
+
+/**
+ * HELP (Higher Education Loan Program) repayment rates 2024-25.
+ *
+ * Based on ATO repayment income thresholds.
+ * Rate applies to ENTIRE gross (not just excess over threshold).
+ *
+ * IMPORTANT: MOCK DATA for prototype demonstration.
+ */
+const helpRepaymentBrackets = [
+  { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
+  { minAnnualCents: 5924600, rate: 0.02 },   // $59,518 – 2%
+  { minAnnualCents: 6632200, rate: 0.025 },  // $66,738 – 2.5%
+  { minAnnualCents: 7026800, rate: 0.03 },   // $70,909 – 3%
+  { minAnnualCents: 7422800, rate: 0.035 },  // $75,076 – 3.5%
+  { minAnnualCents: 7833100, rate: 0.04 },   // $79,346 – 4%
+  { minAnnualCents: 8273700, rate: 0.045 },  // $84,000 – 4.5%
+  { minAnnualCents: 8734600, rate: 0.05 },   // $88,487 – 5%
+  { minAnnualCents: 9242800, rate: 0.055 },  // $93,730 – 5.5%
+  { minAnnualCents: 9784200, rate: 0.06 },   // $99,998 – 6%
+  { minAnnualCents: 10361600, rate: 0.065 }, // $105,996 – 6.5%
+  { minAnnualCents: 10983200, rate: 0.07 },  // $112,327 – 7%
+  { minAnnualCents: 11646600, rate: 0.075 }, // $119,070 – 7.5%
+  { minAnnualCents: 12363000, rate: 0.08 },  // $126,215 – 8%
+  { minAnnualCents: 13127400, rate: 0.085 }, // $134,518 – 8.5%
+  { minAnnualCents: 13951400, rate: 0.09 },  // $143,260 – 9%
+  { minAnnualCents: 14836600, rate: 0.095 }, // $151,200 – 9.5%
+  { minAnnualCents: 15800000, rate: 0.10 },  // $158,000+ – 10%
+];
+
+/**
+ * SFSS (Student Financial Supplement Scheme) repayment rates 2024-25.
+ *
+ * Simplified schedule — fewer thresholds than HELP.
+ */
+const sfssRepaymentBrackets = [
+  { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
+  { minAnnualCents: 6839600, rate: 0.015 },  // $68,396 – 1.5%
+  { minAnnualCents: 9107400, rate: 0.02 },   // $91,074 – 2%
+];
+
+// =============================================================================
 // Statutory Dates
 // =============================================================================
 
@@ -346,7 +390,9 @@ export const au2024Plugin: Plugin = {
   gstConfig,
   superConfig,
   statutoryDates,
+  helpRepaymentBrackets,
+  sfssRepaymentBrackets,
 };
 
 // Export individual components for testing
-export { paygwTables, gstConfig, superConfig, statutoryDates, checksums };
+export { paygwTables, gstConfig, superConfig, statutoryDates, checksums, helpRepaymentBrackets, sfssRepaymentBrackets };
