@@ -129,7 +129,8 @@ export class TaxCalculationService {
       calculatedAt,
       details: {
         tableId: result.tableId,
-        bracketIndex: result.bracketIndex,
+        coefficientIndex: result.coefficientIndex,
+        weeklyEquivalentDollars: result.weeklyEquivalentDollars,
         grossCents: result.grossCents,
         netCents: result.netCents,
       },

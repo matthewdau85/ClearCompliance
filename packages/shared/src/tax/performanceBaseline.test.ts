@@ -6,32 +6,40 @@
  */
 import { describe, it, expect } from 'vitest';
 import { PaygwCalculator } from './paygwCalculator.js';
-import type { TaxTable } from './types.js';
+import type { PaygwPlugin } from './paygwCalculator.js';
 
-// Minimal mock tables for performance testing
-const mockBrackets = [
-  { minCents: 0, maxCents: 35900, rate: 0, fixedCents: 0 },
-  { minCents: 35900, maxCents: 87500, rate: 0.19, fixedCents: 0 },
-  { minCents: 87500, maxCents: 180000, rate: 0.325, fixedCents: 9806 },
-  { minCents: 180000, maxCents: 350000, rate: 0.37, fixedCents: 39868 },
-  { minCents: 350000, maxCents: null, rate: 0.45, fixedCents: 102768 },
-];
-
-const mockTables: TaxTable[] = [
-  { tableId: 'PAYGW_WEEKLY_SCALE2_2024', payPeriod: 'WEEKLY', brackets: mockBrackets },
-  { tableId: 'PAYGW_FORTNIGHTLY_SCALE2_2024', payPeriod: 'FORTNIGHTLY', brackets: mockBrackets },
-  { tableId: 'PAYGW_MONTHLY_SCALE2_2024', payPeriod: 'MONTHLY', brackets: mockBrackets },
-  { tableId: 'PAYGW_WEEKLY_SCALE1_2024', payPeriod: 'WEEKLY', brackets: mockBrackets.slice(1) },
-  {
-    tableId: 'PAYGW_FORTNIGHTLY_SCALE1_2024',
-    payPeriod: 'FORTNIGHTLY',
-    brackets: mockBrackets.slice(1),
-  },
-  { tableId: 'PAYGW_MONTHLY_SCALE1_2024', payPeriod: 'MONTHLY', brackets: mockBrackets.slice(1) },
-];
+// Minimal coefficient-based mock plugin for performance testing
+const mockPlugin: PaygwPlugin = {
+  coefficientTables: [
+    {
+      tableId: 'SCALE1_PERF',
+      coefficients: [
+        { maxWeeklyDollars: 150, a: 0.16, b: 0.16 },
+        { maxWeeklyDollars: 371, a: 0.2117, b: 7.755 },
+        { maxWeeklyDollars: 515, a: 0.189, b: -0.6702 },
+        { maxWeeklyDollars: 932, a: 0.3227, b: 68.2367 },
+        { maxWeeklyDollars: null, a: 0.47, b: 487.2587 },
+      ],
+    },
+    {
+      tableId: 'SCALE2_PERF',
+      coefficients: [
+        { maxWeeklyDollars: 361, a: 0, b: 0 },
+        { maxWeeklyDollars: 500, a: 0.16, b: 57.8462 },
+        { maxWeeklyDollars: 625, a: 0.26, b: 107.8462 },
+        { maxWeeklyDollars: 721, a: 0.18, b: 57.8462 },
+        { maxWeeklyDollars: 865, a: 0.189, b: 64.3365 },
+        { maxWeeklyDollars: 1282, a: 0.3227, b: 180.0385 },
+        { maxWeeklyDollars: null, a: 0.47, b: 650.6154 },
+      ],
+    },
+  ],
+  stslRatesTft: [{ maxWeeklyDollars: null, rate: 0 }],
+  stslRatesNoTft: [{ maxWeeklyDollars: null, rate: 0 }],
+};
 
 describe('Tax Calculation Performance Baseline', () => {
-  const calculator = new PaygwCalculator({ paygwTables: mockTables });
+  const calculator = new PaygwCalculator(mockPlugin);
 
   it('should calculate single PAYGW within 1ms', () => {
     const start = performance.now();

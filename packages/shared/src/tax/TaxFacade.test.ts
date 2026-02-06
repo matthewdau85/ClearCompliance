@@ -7,16 +7,18 @@ import type { TaxFacadeConfig } from './TaxFacade.js';
 import type { PaygwPlugin } from './paygwCalculator.js';
 
 const testPlugin: PaygwPlugin = {
-  paygwTables: [
+  coefficientTables: [
     {
-      tableId: 'PAYGW_WEEKLY_SCALE2_2024',
-      brackets: [
-        { minCents: 0, maxCents: 35900, rate: 0, fixedCents: 0 },
-        { minCents: 35900, maxCents: 90000, rate: 0.19, fixedCents: 0 },
-        { minCents: 90000, maxCents: null, rate: 0.325, fixedCents: 10279 },
+      tableId: 'SCALE2_2024',
+      coefficients: [
+        { maxWeeklyDollars: 361, a: 0, b: 0 },
+        { maxWeeklyDollars: 500, a: 0.16, b: 57.8462 },
+        { maxWeeklyDollars: null, a: 0.3227, b: 180.0385 },
       ],
     },
   ],
+  stslRatesTft: [{ maxWeeklyDollars: null, rate: 0 }],
+  stslRatesNoTft: [{ maxWeeklyDollars: null, rate: 0 }],
 };
 
 const testConfig: TaxFacadeConfig = {
@@ -58,7 +60,7 @@ describe('TaxFacade', () => {
     expect(result.grossCents).toBe(50000);
     expect(result.taxCents).toBeGreaterThanOrEqual(0);
     expect(result.netCents).toBe(result.grossCents - result.taxCents);
-    expect(result.tableId).toBe('PAYGW_WEEKLY_SCALE2_2024');
+    expect(result.tableId).toBe('SCALE2_2024');
   });
 
   it('should calculate GST via facade', () => {

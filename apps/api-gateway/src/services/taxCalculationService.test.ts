@@ -29,7 +29,7 @@ describe('TaxCalculationService', () => {
       expect(result.taxAmountCents).toBeGreaterThan(0);
       expect(result.resultAmountCents).toBe(result.inputAmountCents - result.taxAmountCents);
       expect(result.pluginId).toBe('au-2024');
-      expect(result.details.tableId).toBe('PAYGW_WEEKLY_SCALE2_2024');
+      expect(result.details.tableId).toBe('SCALE2_2024');
     });
 
     it('should calculate PAYGW for fortnightly pay', async () => {
@@ -44,7 +44,7 @@ describe('TaxCalculationService', () => {
       });
 
       expect(result.taxType).toBe('PAYGW');
-      expect(result.details.tableId).toBe('PAYGW_FORTNIGHTLY_SCALE2_2024');
+      expect(result.details.tableId).toBe('SCALE2_2024');
     });
 
     it('should calculate PAYGW for monthly pay', async () => {
@@ -59,7 +59,7 @@ describe('TaxCalculationService', () => {
       });
 
       expect(result.taxType).toBe('PAYGW');
-      expect(result.details.tableId).toBe('PAYGW_MONTHLY_SCALE2_2024');
+      expect(result.details.tableId).toBe('SCALE2_2024');
     });
 
     it('should default to weekly and tax-free threshold', async () => {
@@ -69,7 +69,7 @@ describe('TaxCalculationService', () => {
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.details.tableId).toBe('PAYGW_WEEKLY_SCALE2_2024');
+      expect(result.details.tableId).toBe('SCALE2_2024');
     });
   });
 

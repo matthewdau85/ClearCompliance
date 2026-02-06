@@ -2,16 +2,20 @@
  * Australia 2024-25 Plugin Tests
  *
  * Tests for the AU 2024-25 tax year plugin data.
+ * Validates ATO-certified coefficient tables, STSL rates, and integrity checksums.
  */
 
 import { describe, it, expect } from 'vitest';
 import {
   au2024Plugin,
-  paygwTables,
+  coefficientTables,
+  stslRatesTft,
+  stslRatesNoTft,
   gstConfig,
   superConfig,
   statutoryDates,
   checksums,
+  helpRepaymentBrackets,
 } from './index.js';
 import { sha256, canonicalJson } from '@clearcompliance/shared';
 
@@ -41,65 +45,144 @@ describe('AU 2024-25 Plugin', () => {
       expect(au2024Plugin.manifest.checksums.gstConfig).toBeTruthy();
       expect(au2024Plugin.manifest.checksums.superConfig).toBeTruthy();
     });
+
+    it('should be version 2.0.0 (coefficient-based)', () => {
+      expect(au2024Plugin.manifest.version).toBe('2.0.0');
+    });
   });
 
-  describe('PAYGW tables', () => {
-    it('should have Scale 1 and Scale 2 tables for all pay periods', () => {
-      expect(paygwTables).toHaveLength(6); // 3 periods × 2 scales
-      const tableIds = paygwTables.map((t) => t.tableId);
-      expect(tableIds).toContain('PAYGW_WEEKLY_SCALE2_2024');
-      expect(tableIds).toContain('PAYGW_FORTNIGHTLY_SCALE2_2024');
-      expect(tableIds).toContain('PAYGW_MONTHLY_SCALE2_2024');
-      expect(tableIds).toContain('PAYGW_WEEKLY_SCALE1_2024');
-      expect(tableIds).toContain('PAYGW_FORTNIGHTLY_SCALE1_2024');
-      expect(tableIds).toContain('PAYGW_MONTHLY_SCALE1_2024');
+  describe('PAYGW coefficient tables', () => {
+    it('should have Scale 1 and Scale 2 tables', () => {
+      expect(coefficientTables).toHaveLength(2);
+      const tableIds = coefficientTables.map((t) => t.tableId);
+      expect(tableIds).toContain('SCALE1_2024');
+      expect(tableIds).toContain('SCALE2_2024');
     });
 
-    describe('Weekly Scale 2 table', () => {
-      const weeklyTable = paygwTables.find((t) => t.payPeriod === 'WEEKLY');
+    describe('Scale 2 — Tax-free threshold claimed', () => {
+      const scale2 = coefficientTables.find((t) => t.tableId === 'SCALE2_2024');
 
       it('should exist', () => {
-        expect(weeklyTable).toBeDefined();
+        expect(scale2).toBeDefined();
       });
 
       it('should have correct table ID', () => {
-        expect(weeklyTable?.tableId).toBe('PAYGW_WEEKLY_SCALE2_2024');
+        expect(scale2?.tableId).toBe('SCALE2_2024');
       });
 
-      it('should have brackets starting at 0', () => {
-        expect(weeklyTable?.brackets[0].minCents).toBe(0);
+      it('should have first range with zero tax (below threshold)', () => {
+        expect(scale2?.coefficients[0]?.a).toBe(0);
+        expect(scale2?.coefficients[0]?.b).toBe(0);
+        expect(scale2?.coefficients[0]?.maxWeeklyDollars).toBe(361);
       });
 
-      it('should have first bracket with 0% tax (tax-free threshold)', () => {
-        expect(weeklyTable?.brackets[0].rate).toBe(0);
-        expect(weeklyTable?.brackets[0].fixedCents).toBe(0);
+      it('should have last coefficient with no upper limit', () => {
+        const last = scale2?.coefficients[scale2.coefficients.length - 1];
+        expect(last?.maxWeeklyDollars).toBeNull();
       });
 
-      it('should have last bracket with no upper limit', () => {
-        const lastBracket = weeklyTable?.brackets[weeklyTable.brackets.length - 1];
-        expect(lastBracket?.maxCents).toBeNull();
+      it('should have 47% top marginal coefficient', () => {
+        const last = scale2?.coefficients[scale2.coefficients.length - 1];
+        expect(last?.a).toBe(0.47);
       });
 
-      it('should have 45% top marginal rate', () => {
-        const lastBracket = weeklyTable?.brackets[weeklyTable.brackets.length - 1];
-        expect(lastBracket?.rate).toBe(0.45);
+      it('should have 9 coefficient entries', () => {
+        expect(scale2?.coefficients).toHaveLength(9);
       });
 
-      it('should have contiguous brackets', () => {
-        const brackets = weeklyTable?.brackets ?? [];
-        for (let i = 1; i < brackets.length; i++) {
-          expect(brackets[i].minCents).toBe(brackets[i - 1].maxCents);
+      it('should have ascending maxWeeklyDollars (except null)', () => {
+        const coeffs = scale2?.coefficients ?? [];
+        for (let i = 1; i < coeffs.length - 1; i++) {
+          expect(coeffs[i]!.maxWeeklyDollars).toBeGreaterThan(coeffs[i - 1]!.maxWeeklyDollars!);
         }
+      });
+    });
+
+    describe('Scale 1 — No tax-free threshold', () => {
+      const scale1 = coefficientTables.find((t) => t.tableId === 'SCALE1_2024');
+
+      it('should exist', () => {
+        expect(scale1).toBeDefined();
+      });
+
+      it('should have 7 coefficient entries', () => {
+        expect(scale1?.coefficients).toHaveLength(7);
+      });
+
+      it('should have tax from the first dollar (no zero-tax range)', () => {
+        expect(scale1?.coefficients[0]?.a).toBeGreaterThan(0);
+      });
+
+      it('should have last coefficient with null upper limit', () => {
+        const last = scale1?.coefficients[scale1.coefficients.length - 1];
+        expect(last?.maxWeeklyDollars).toBeNull();
+      });
+
+      it('should have 47% top marginal coefficient', () => {
+        const last = scale1?.coefficients[scale1.coefficients.length - 1];
+        expect(last?.a).toBe(0.47);
       });
     });
 
     describe('determinism', () => {
       it('should produce same checksum on multiple calculations', () => {
-        const hash1 = sha256(canonicalJson(paygwTables));
-        const hash2 = sha256(canonicalJson(paygwTables));
+        const hash1 = sha256(canonicalJson(coefficientTables));
+        const hash2 = sha256(canonicalJson(coefficientTables));
         expect(hash1).toBe(hash2);
         expect(hash1).toBe(checksums.paygwTables);
       });
+    });
+  });
+
+  describe('STSL component rates (Schedule 8)', () => {
+    it('should have 19 TFT rate entries', () => {
+      expect(stslRatesTft).toHaveLength(19);
+    });
+
+    it('should have 19 no-TFT rate entries', () => {
+      expect(stslRatesNoTft).toHaveLength(19);
+    });
+
+    it('should have zero rate below threshold (TFT)', () => {
+      expect(stslRatesTft[0]?.rate).toBe(0);
+      expect(stslRatesTft[0]?.maxWeeklyDollars).toBe(1046);
+    });
+
+    it('should have 10% maximum rate (TFT)', () => {
+      const last = stslRatesTft[stslRatesTft.length - 1];
+      expect(last?.rate).toBe(0.1);
+      expect(last?.maxWeeklyDollars).toBeNull();
+    });
+
+    it('should have lower threshold for no-TFT rates', () => {
+      expect(stslRatesNoTft[0]?.maxWeeklyDollars).toBe(696);
+      expect(stslRatesNoTft[0]?.maxWeeklyDollars).toBeLessThan(
+        stslRatesTft[0]!.maxWeeklyDollars as number,
+      );
+    });
+  });
+
+  describe('HELP repayment brackets', () => {
+    it('should have 18 brackets', () => {
+      expect(helpRepaymentBrackets).toHaveLength(18);
+    });
+
+    it('should start at $54,435 threshold', () => {
+      expect(helpRepaymentBrackets[0]?.minAnnualCents).toBe(5443500);
+      expect(helpRepaymentBrackets[0]?.rate).toBe(0.01);
+    });
+
+    it('should have 10% maximum rate', () => {
+      const last = helpRepaymentBrackets[helpRepaymentBrackets.length - 1];
+      expect(last?.rate).toBe(0.1);
+    });
+
+    it('should have ascending thresholds', () => {
+      for (let i = 1; i < helpRepaymentBrackets.length; i++) {
+        expect(helpRepaymentBrackets[i]!.minAnnualCents).toBeGreaterThan(
+          helpRepaymentBrackets[i - 1]!.minAnnualCents,
+        );
+      }
     });
   });
 
@@ -182,7 +265,9 @@ describe('AU 2024-25 Plugin', () => {
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2024Plugin.manifest).toBeDefined();
-      expect(au2024Plugin.paygwTables).toBeDefined();
+      expect(au2024Plugin.coefficientTables).toBeDefined();
+      expect(au2024Plugin.stslRatesTft).toBeDefined();
+      expect(au2024Plugin.stslRatesNoTft).toBeDefined();
       expect(au2024Plugin.gstConfig).toBeDefined();
       expect(au2024Plugin.superConfig).toBeDefined();
       expect(au2024Plugin.statutoryDates).toBeDefined();
@@ -190,7 +275,7 @@ describe('AU 2024-25 Plugin', () => {
 
     it('should have checksums matching actual data', () => {
       expect(au2024Plugin.manifest.checksums.paygwTables).toBe(
-        sha256(canonicalJson(au2024Plugin.paygwTables)),
+        sha256(canonicalJson(au2024Plugin.coefficientTables)),
       );
       expect(au2024Plugin.manifest.checksums.gstConfig).toBe(
         sha256(canonicalJson(au2024Plugin.gstConfig)),

@@ -190,8 +190,8 @@ export class PluginLoader {
    * Verify plugin data checksums for integrity
    */
   private verifyChecksums(plugin: Plugin): void {
-    // Verify PAYGW tables checksum
-    const paygwHash = sha256(canonicalJson(plugin.paygwTables));
+    // Verify PAYGW coefficient tables checksum
+    const paygwHash = sha256(canonicalJson(plugin.coefficientTables));
     if (plugin.manifest.checksums.paygwTables !== paygwHash) {
       throw new PluginLoadError(
         `PAYGW tables checksum mismatch. Expected: ${plugin.manifest.checksums.paygwTables}, Got: ${paygwHash}`,

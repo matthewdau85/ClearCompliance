@@ -3,11 +3,10 @@
  *
  * Effective: 1 July 2024 - 30 June 2025
  *
- * IMPORTANT: This is MOCK DATA for prototype demonstration.
- * Production systems must use ATO-published tables.
- *
- * Sources (for production):
- * - PAYGW: NAT 1004 Tax tables
+ * ATO-certified data sourced from:
+ * - PAYGW coefficients: NAT 1004 Schedule 1 (Statement of Formulas)
+ * - STSL component rates: Schedule 8 (2024-25)
+ * - HELP repayment thresholds: ATO Study and Training Support Loans
  * - GST: A New Tax System (Goods and Services Tax) Act 1999
  * - Super: Superannuation Guarantee (Administration) Act 1992
  *
@@ -15,265 +14,163 @@
  */
 
 import { sha256, canonicalJson } from '@clearcompliance/shared';
-import type { Plugin, TaxTable, GstConfig, SuperConfig, TaxType } from '../types.js';
+import type {
+  Plugin,
+  CoefficientTable,
+  StslComponentRate,
+  DebtRepaymentBracket,
+  GstConfig,
+  SuperConfig,
+  TaxType,
+} from '../types.js';
 
 // =============================================================================
-// PAYGW Tax Tables
+// PAYGW Coefficient Tables (ATO NAT 1004 Schedule 1)
+// Formula: y = ax - b (weekly withholding)
 // =============================================================================
 
 /**
- * PAYGW Weekly Tax Table - Scale 2 (with tax-free threshold)
+ * Scale 1 — No tax-free threshold claimed (without STSL)
  *
- * Simplified brackets for prototype demonstration.
- * Production tables should be sourced from ATO NAT 1004.
+ * Source: ATO NAT 1004, Schedule 1, Coefficients for weekly withholding
+ * https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld/coefficients-to-use-in-formulas-for-withholding-from-weekly-payments
  */
-const paygwWeeklyScale2: TaxTable = {
+const scale1Coefficients: CoefficientTable = {
   taxType: 'PAYGW',
-  tableId: 'PAYGW_WEEKLY_SCALE2_2024',
-  description: 'Weekly tax table - employees claiming tax-free threshold',
+  tableId: 'SCALE1_2024',
+  description: 'No tax-free threshold claimed — ATO NAT 1004 Schedule 1 (2024-25)',
   effectiveFrom: '2024-07-01',
   effectiveTo: '2025-06-30',
-  payPeriod: 'WEEKLY',
-  brackets: [
-    // $0 - $359 = no tax
-    { minCents: 0, maxCents: 35900, rate: 0, fixedCents: 0, formula: 'Nil' },
-    // $359 - $438 = 19% of excess over $359
-    {
-      minCents: 35900,
-      maxCents: 43800,
-      rate: 0.19,
-      fixedCents: 0,
-      formula: '0 + 19% of excess over $359',
-    },
-    // $438 - $548 = $15 + 29% of excess over $438
-    {
-      minCents: 43800,
-      maxCents: 54800,
-      rate: 0.29,
-      fixedCents: 1500,
-      formula: '$15 + 29% of excess over $438',
-    },
-    // $548 - $721 = $47 + 21% of excess over $548
-    {
-      minCents: 54800,
-      maxCents: 72100,
-      rate: 0.21,
-      fixedCents: 4700,
-      formula: '$47 + 21% of excess over $548',
-    },
-    // $721 - $865 = $83 + 29% of excess over $721
-    {
-      minCents: 72100,
-      maxCents: 86500,
-      rate: 0.29,
-      fixedCents: 8300,
-      formula: '$83 + 29% of excess over $721',
-    },
-    // $865 - $932 = $125 + 30% of excess over $865
-    {
-      minCents: 86500,
-      maxCents: 93200,
-      rate: 0.3,
-      fixedCents: 12500,
-      formula: '$125 + 30% of excess over $865',
-    },
-    // $932 - $1,200 = $145 + 32.5% of excess over $932
-    {
-      minCents: 93200,
-      maxCents: 120000,
-      rate: 0.325,
-      fixedCents: 14500,
-      formula: '$145 + 32.5% of excess over $932',
-    },
-    // $1,200 - $3,111 = $232 + 37% of excess over $1,200
-    {
-      minCents: 120000,
-      maxCents: 311100,
-      rate: 0.37,
-      fixedCents: 23200,
-      formula: '$232 + 37% of excess over $1,200',
-    },
-    // $3,111+ = $939 + 45% of excess over $3,111
-    {
-      minCents: 311100,
-      maxCents: null,
-      rate: 0.45,
-      fixedCents: 93900,
-      formula: '$939 + 45% of excess over $3,111',
-    },
+  coefficients: [
+    { maxWeeklyDollars: 150, a: 0.16, b: 0.16 },
+    { maxWeeklyDollars: 371, a: 0.2117, b: 7.755 },
+    { maxWeeklyDollars: 515, a: 0.189, b: -0.6702 },
+    { maxWeeklyDollars: 932, a: 0.3227, b: 68.2367 },
+    { maxWeeklyDollars: 2246, a: 0.32, b: 65.7202 },
+    { maxWeeklyDollars: 3303, a: 0.39, b: 222.951 },
+    { maxWeeklyDollars: null, a: 0.47, b: 487.2587 },
   ],
 };
 
 /**
- * PAYGW Fortnightly Tax Table - Scale 2 (with tax-free threshold)
+ * Scale 2 — Tax-free threshold claimed (without STSL)
+ *
+ * Source: ATO NAT 1004, Schedule 1, Coefficients for weekly withholding
+ * https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld/coefficients-to-use-in-formulas-for-withholding-from-weekly-payments
  */
-const paygwFortnightlyScale2: TaxTable = {
+const scale2Coefficients: CoefficientTable = {
   taxType: 'PAYGW',
-  tableId: 'PAYGW_FORTNIGHTLY_SCALE2_2024',
-  description: 'Fortnightly tax table - employees claiming tax-free threshold',
+  tableId: 'SCALE2_2024',
+  description: 'Tax-free threshold claimed — ATO NAT 1004 Schedule 1 (2024-25)',
   effectiveFrom: '2024-07-01',
   effectiveTo: '2025-06-30',
-  payPeriod: 'FORTNIGHTLY',
-  brackets: [
-    { minCents: 0, maxCents: 71800, rate: 0, fixedCents: 0 },
-    { minCents: 71800, maxCents: 87600, rate: 0.19, fixedCents: 0 },
-    { minCents: 87600, maxCents: 109600, rate: 0.29, fixedCents: 3000 },
-    { minCents: 109600, maxCents: 144200, rate: 0.21, fixedCents: 9400 },
-    { minCents: 144200, maxCents: 173000, rate: 0.29, fixedCents: 16600 },
-    { minCents: 173000, maxCents: 186400, rate: 0.3, fixedCents: 25000 },
-    { minCents: 186400, maxCents: 240000, rate: 0.325, fixedCents: 29000 },
-    { minCents: 240000, maxCents: 622200, rate: 0.37, fixedCents: 46400 },
-    { minCents: 622200, maxCents: null, rate: 0.45, fixedCents: 187800 },
+  coefficients: [
+    { maxWeeklyDollars: 361, a: 0, b: 0 },
+    { maxWeeklyDollars: 500, a: 0.16, b: 57.8462 },
+    { maxWeeklyDollars: 625, a: 0.26, b: 107.8462 },
+    { maxWeeklyDollars: 721, a: 0.18, b: 57.8462 },
+    { maxWeeklyDollars: 865, a: 0.189, b: 64.3365 },
+    { maxWeeklyDollars: 1282, a: 0.3227, b: 180.0385 },
+    { maxWeeklyDollars: 2596, a: 0.32, b: 176.5769 },
+    { maxWeeklyDollars: 3653, a: 0.39, b: 358.3077 },
+    { maxWeeklyDollars: null, a: 0.47, b: 650.6154 },
   ],
 };
 
-/**
- * PAYGW Monthly Tax Table - Scale 2 (with tax-free threshold)
- */
-const paygwMonthlyScale2: TaxTable = {
-  taxType: 'PAYGW',
-  tableId: 'PAYGW_MONTHLY_SCALE2_2024',
-  description: 'Monthly tax table - employees claiming tax-free threshold',
-  effectiveFrom: '2024-07-01',
-  effectiveTo: '2025-06-30',
-  payPeriod: 'MONTHLY',
-  brackets: [
-    { minCents: 0, maxCents: 155583, rate: 0, fixedCents: 0 },
-    { minCents: 155583, maxCents: 189800, rate: 0.19, fixedCents: 0 },
-    { minCents: 189800, maxCents: 237467, rate: 0.29, fixedCents: 6500 },
-    { minCents: 237467, maxCents: 312433, rate: 0.21, fixedCents: 20400 },
-    { minCents: 312433, maxCents: 374833, rate: 0.29, fixedCents: 36000 },
-    { minCents: 374833, maxCents: 403867, rate: 0.3, fixedCents: 54200 },
-    { minCents: 403867, maxCents: 520000, rate: 0.325, fixedCents: 62900 },
-    { minCents: 520000, maxCents: 1348100, rate: 0.37, fixedCents: 100600 },
-    { minCents: 1348100, maxCents: null, rate: 0.45, fixedCents: 407000 },
-  ],
-};
+const coefficientTables: CoefficientTable[] = [scale1Coefficients, scale2Coefficients];
 
 // =============================================================================
-// PAYGW Tax Tables — Scale 1 (no tax-free threshold)
+// Schedule 8 — STSL Component Rates (2024-25)
+// Formula: stsl = rate × x (weekly earnings)
 // =============================================================================
 
 /**
- * PAYGW Weekly Tax Table - Scale 1 (no tax-free threshold)
+ * STSL component rates — Tax-free threshold claimed
  *
- * Employees who have NOT claimed the tax-free threshold.
- * Tax applies from the first dollar of earnings.
- *
- * Simplified brackets for prototype demonstration.
- * Production tables should be sourced from ATO NAT 1004.
+ * Source: ATO Schedule 8, 2024-25
+ * https://www.ato.gov.au/tax-rates-and-codes/schedule-8-calculating-help-ssl-tsl-and-sfss-components-01-july-2024-to-30-june-2025
  */
-const paygwWeeklyScale1: TaxTable = {
-  taxType: 'PAYGW',
-  tableId: 'PAYGW_WEEKLY_SCALE1_2024',
-  description: 'Weekly tax table - employees NOT claiming tax-free threshold',
-  effectiveFrom: '2024-07-01',
-  effectiveTo: '2025-06-30',
-  payPeriod: 'WEEKLY',
-  brackets: [
-    // $0 - $88 = 19% from first dollar
-    { minCents: 0, maxCents: 8800, rate: 0.19, fixedCents: 0, formula: '19% of gross' },
-    // $88 - $371 = $17 + 23% of excess over $88
-    {
-      minCents: 8800,
-      maxCents: 37100,
-      rate: 0.23,
-      fixedCents: 1672,
-      formula: '$17 + 23% of excess over $88',
-    },
-    // $371 - $515 = $82 + 29% of excess over $371
-    {
-      minCents: 37100,
-      maxCents: 51500,
-      rate: 0.29,
-      fixedCents: 8178,
-      formula: '$82 + 29% of excess over $371',
-    },
-    // $515 - $865 = $124 + 32.5% of excess over $515
-    {
-      minCents: 51500,
-      maxCents: 86500,
-      rate: 0.325,
-      fixedCents: 12354,
-      formula: '$124 + 32.5% of excess over $515',
-    },
-    // $865 - $1,200 = $237 + 37% of excess over $865
-    {
-      minCents: 86500,
-      maxCents: 120000,
-      rate: 0.37,
-      fixedCents: 23729,
-      formula: '$237 + 37% of excess over $865',
-    },
-    // $1,200 - $3,111 = $361 + 39% of excess over $1,200
-    {
-      minCents: 120000,
-      maxCents: 311100,
-      rate: 0.39,
-      fixedCents: 36124,
-      formula: '$361 + 39% of excess over $1,200',
-    },
-    // $3,111+ = $1,106 + 47% of excess over $3,111
-    {
-      minCents: 311100,
-      maxCents: null,
-      rate: 0.47,
-      fixedCents: 110553,
-      formula: '$1,106 + 47% of excess over $3,111',
-    },
-  ],
-};
+const stslRatesTft: StslComponentRate[] = [
+  { maxWeeklyDollars: 1046, rate: 0 },
+  { maxWeeklyDollars: 1208, rate: 0.01 },
+  { maxWeeklyDollars: 1281, rate: 0.02 },
+  { maxWeeklyDollars: 1358, rate: 0.025 },
+  { maxWeeklyDollars: 1439, rate: 0.03 },
+  { maxWeeklyDollars: 1525, rate: 0.035 },
+  { maxWeeklyDollars: 1616, rate: 0.04 },
+  { maxWeeklyDollars: 1714, rate: 0.045 },
+  { maxWeeklyDollars: 1817, rate: 0.05 },
+  { maxWeeklyDollars: 1926, rate: 0.055 },
+  { maxWeeklyDollars: 2042, rate: 0.06 },
+  { maxWeeklyDollars: 2164, rate: 0.065 },
+  { maxWeeklyDollars: 2294, rate: 0.07 },
+  { maxWeeklyDollars: 2432, rate: 0.075 },
+  { maxWeeklyDollars: 2578, rate: 0.08 },
+  { maxWeeklyDollars: 2732, rate: 0.085 },
+  { maxWeeklyDollars: 2896, rate: 0.09 },
+  { maxWeeklyDollars: 3070, rate: 0.095 },
+  { maxWeeklyDollars: null, rate: 0.1 },
+];
 
 /**
- * PAYGW Fortnightly Tax Table - Scale 1 (no tax-free threshold)
+ * STSL component rates — No tax-free threshold claimed
+ *
+ * Source: ATO Schedule 8, 2024-25
  */
-const paygwFortnightlyScale1: TaxTable = {
-  taxType: 'PAYGW',
-  tableId: 'PAYGW_FORTNIGHTLY_SCALE1_2024',
-  description: 'Fortnightly tax table - employees NOT claiming tax-free threshold',
-  effectiveFrom: '2024-07-01',
-  effectiveTo: '2025-06-30',
-  payPeriod: 'FORTNIGHTLY',
-  brackets: [
-    { minCents: 0, maxCents: 17600, rate: 0.19, fixedCents: 0 },
-    { minCents: 17600, maxCents: 74200, rate: 0.23, fixedCents: 3344 },
-    { minCents: 74200, maxCents: 103000, rate: 0.29, fixedCents: 16362 },
-    { minCents: 103000, maxCents: 173000, rate: 0.325, fixedCents: 24714 },
-    { minCents: 173000, maxCents: 240000, rate: 0.37, fixedCents: 47464 },
-    { minCents: 240000, maxCents: 622200, rate: 0.39, fixedCents: 72254 },
-    { minCents: 622200, maxCents: null, rate: 0.47, fixedCents: 221312 },
-  ],
-};
+const stslRatesNoTft: StslComponentRate[] = [
+  { maxWeeklyDollars: 696, rate: 0 },
+  { maxWeeklyDollars: 858, rate: 0.01 },
+  { maxWeeklyDollars: 931, rate: 0.02 },
+  { maxWeeklyDollars: 1008, rate: 0.025 },
+  { maxWeeklyDollars: 1089, rate: 0.03 },
+  { maxWeeklyDollars: 1175, rate: 0.035 },
+  { maxWeeklyDollars: 1267, rate: 0.04 },
+  { maxWeeklyDollars: 1364, rate: 0.045 },
+  { maxWeeklyDollars: 1467, rate: 0.05 },
+  { maxWeeklyDollars: 1576, rate: 0.055 },
+  { maxWeeklyDollars: 1692, rate: 0.06 },
+  { maxWeeklyDollars: 1814, rate: 0.065 },
+  { maxWeeklyDollars: 1944, rate: 0.07 },
+  { maxWeeklyDollars: 2082, rate: 0.075 },
+  { maxWeeklyDollars: 2228, rate: 0.08 },
+  { maxWeeklyDollars: 2382, rate: 0.085 },
+  { maxWeeklyDollars: 2546, rate: 0.09 },
+  { maxWeeklyDollars: 2720, rate: 0.095 },
+  { maxWeeklyDollars: null, rate: 0.1 },
+];
+
+// =============================================================================
+// HELP/SFSS Annual Repayment Thresholds (2024-25)
+// Since 2019, all study and training support loans use the same thresholds.
+// =============================================================================
 
 /**
- * PAYGW Monthly Tax Table - Scale 1 (no tax-free threshold)
+ * HELP/SFSS repayment rate brackets — official ATO 2024-25.
+ *
+ * Rate applies to ENTIRE repayment income (not just excess over threshold).
+ * Minimum repayment threshold: $54,435.
+ *
+ * Source: https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds
  */
-const paygwMonthlyScale1: TaxTable = {
-  taxType: 'PAYGW',
-  tableId: 'PAYGW_MONTHLY_SCALE1_2024',
-  description: 'Monthly tax table - employees NOT claiming tax-free threshold',
-  effectiveFrom: '2024-07-01',
-  effectiveTo: '2025-06-30',
-  payPeriod: 'MONTHLY',
-  brackets: [
-    { minCents: 0, maxCents: 38133, rate: 0.19, fixedCents: 0 },
-    { minCents: 38133, maxCents: 160767, rate: 0.23, fixedCents: 7245 },
-    { minCents: 160767, maxCents: 223167, rate: 0.29, fixedCents: 35451 },
-    { minCents: 223167, maxCents: 374833, rate: 0.325, fixedCents: 53537 },
-    { minCents: 374833, maxCents: 520000, rate: 0.37, fixedCents: 102829 },
-    { minCents: 520000, maxCents: 1348100, rate: 0.39, fixedCents: 156541 },
-    { minCents: 1348100, maxCents: null, rate: 0.47, fixedCents: 479501 },
-  ],
-};
-
-// Aggregate all PAYGW tables
-const paygwTables: TaxTable[] = [
-  paygwWeeklyScale2,
-  paygwFortnightlyScale2,
-  paygwMonthlyScale2,
-  paygwWeeklyScale1,
-  paygwFortnightlyScale1,
-  paygwMonthlyScale1,
+const helpRepaymentBrackets: DebtRepaymentBracket[] = [
+  { minAnnualCents: 5443500, rate: 0.01 }, // $54,435 – 1%
+  { minAnnualCents: 6285100, rate: 0.02 }, // $62,851 – 2%
+  { minAnnualCents: 6662100, rate: 0.025 }, // $66,621 – 2.5%
+  { minAnnualCents: 7061900, rate: 0.03 }, // $70,619 – 3%
+  { minAnnualCents: 7485600, rate: 0.035 }, // $74,856 – 3.5%
+  { minAnnualCents: 7934700, rate: 0.04 }, // $79,347 – 4%
+  { minAnnualCents: 8410800, rate: 0.045 }, // $84,108 – 4.5%
+  { minAnnualCents: 8915500, rate: 0.05 }, // $89,155 – 5%
+  { minAnnualCents: 9450400, rate: 0.055 }, // $94,504 – 5.5%
+  { minAnnualCents: 10017500, rate: 0.06 }, // $100,175 – 6%
+  { minAnnualCents: 10618600, rate: 0.065 }, // $106,186 – 6.5%
+  { minAnnualCents: 11255700, rate: 0.07 }, // $112,557 – 7%
+  { minAnnualCents: 11931000, rate: 0.075 }, // $119,310 – 7.5%
+  { minAnnualCents: 12646800, rate: 0.08 }, // $126,468 – 8%
+  { minAnnualCents: 13405700, rate: 0.085 }, // $134,057 – 8.5%
+  { minAnnualCents: 14210100, rate: 0.09 }, // $142,101 – 9%
+  { minAnnualCents: 15062700, rate: 0.095 }, // $150,627 – 9.5%
+  { minAnnualCents: 15966400, rate: 0.1 }, // $159,664+ – 10%
 ];
 
 // =============================================================================
@@ -318,50 +215,6 @@ const superConfig: SuperConfig = {
   maxContributionBaseCents: 6209000, // $62,090 per quarter
   effectiveFrom: '2024-07-01',
 };
-
-// =============================================================================
-// HELP / SFSS Debt Repayment Rates
-// =============================================================================
-
-/**
- * HELP (Higher Education Loan Program) repayment rates 2024-25.
- *
- * Based on ATO repayment income thresholds.
- * Rate applies to ENTIRE gross (not just excess over threshold).
- *
- * IMPORTANT: MOCK DATA for prototype demonstration.
- */
-const helpRepaymentBrackets = [
-  { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
-  { minAnnualCents: 5924600, rate: 0.02 }, // $59,518 – 2%
-  { minAnnualCents: 6632200, rate: 0.025 }, // $66,738 – 2.5%
-  { minAnnualCents: 7026800, rate: 0.03 }, // $70,909 – 3%
-  { minAnnualCents: 7422800, rate: 0.035 }, // $75,076 – 3.5%
-  { minAnnualCents: 7833100, rate: 0.04 }, // $79,346 – 4%
-  { minAnnualCents: 8273700, rate: 0.045 }, // $84,000 – 4.5%
-  { minAnnualCents: 8734600, rate: 0.05 }, // $88,487 – 5%
-  { minAnnualCents: 9242800, rate: 0.055 }, // $93,730 – 5.5%
-  { minAnnualCents: 9784200, rate: 0.06 }, // $99,998 – 6%
-  { minAnnualCents: 10361600, rate: 0.065 }, // $105,996 – 6.5%
-  { minAnnualCents: 10983200, rate: 0.07 }, // $112,327 – 7%
-  { minAnnualCents: 11646600, rate: 0.075 }, // $119,070 – 7.5%
-  { minAnnualCents: 12363000, rate: 0.08 }, // $126,215 – 8%
-  { minAnnualCents: 13127400, rate: 0.085 }, // $134,518 – 8.5%
-  { minAnnualCents: 13951400, rate: 0.09 }, // $143,260 – 9%
-  { minAnnualCents: 14836600, rate: 0.095 }, // $151,200 – 9.5%
-  { minAnnualCents: 15800000, rate: 0.1 }, // $158,000+ – 10%
-];
-
-/**
- * SFSS (Student Financial Supplement Scheme) repayment rates 2024-25.
- *
- * Simplified schedule — fewer thresholds than HELP.
- */
-const sfssRepaymentBrackets = [
-  { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
-  { minAnnualCents: 6839600, rate: 0.015 }, // $68,396 – 1.5%
-  { minAnnualCents: 9107400, rate: 0.02 }, // $91,074 – 2%
-];
 
 // =============================================================================
 // Statutory Dates
@@ -445,7 +298,7 @@ const statutoryDates = [
  */
 function computeChecksums() {
   return {
-    paygwTables: sha256(canonicalJson(paygwTables)),
+    paygwTables: sha256(canonicalJson(coefficientTables)),
     gstConfig: sha256(canonicalJson(gstConfig)),
     superConfig: sha256(canonicalJson(superConfig)),
   };
@@ -458,33 +311,41 @@ const checksums = computeChecksums();
  *
  * Complete regulatory knowledge for Australian tax compliance
  * from 1 July 2024 to 30 June 2025.
+ *
+ * PAYGW: ATO NAT 1004 coefficient formula (y = ax - b)
+ * STSL: ATO Schedule 8 component rates
+ * HELP: Official 2024-25 repayment thresholds
+ * GST: 10% standard rate
+ * Super: 11.5% guarantee rate
  */
 export const au2024Plugin: Plugin = {
   manifest: {
     id: 'au-2024',
     name: 'Australia 2024-25 Tax Year',
-    version: '1.0.0',
+    version: '2.0.0',
     jurisdiction: 'AU',
     effectiveFrom: '2024-07-01',
     effectiveTo: '2025-06-30',
     taxTypes: ['PAYGW', 'GST', 'SUPER'],
     checksums,
   },
-  paygwTables,
+  coefficientTables,
+  stslRatesTft,
+  stslRatesNoTft,
   gstConfig,
   superConfig,
   statutoryDates,
   helpRepaymentBrackets,
-  sfssRepaymentBrackets,
 };
 
 // Export individual components for testing
 export {
-  paygwTables,
+  coefficientTables,
+  stslRatesTft,
+  stslRatesNoTft,
   gstConfig,
   superConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
-  sfssRepaymentBrackets,
 };

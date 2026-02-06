@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { PluginLoader, PluginLoadError } from './loader.js';
 import { au2024Plugin } from './au-2024/index.js';
-import type { Plugin, PluginManifest } from './types.js';
+import type { Plugin } from './types.js';
 import { sha256, canonicalJson } from '@clearcompliance/shared';
 
 describe('PluginLoader', () => {
@@ -186,9 +186,8 @@ describe('PluginLoader', () => {
   });
 
   describe('checksum verification', () => {
-    it('should verify PAYGW tables checksum', () => {
-      // Verify the checksum matches the canonical JSON hash
-      const expectedHash = sha256(canonicalJson(au2024Plugin.paygwTables));
+    it('should verify PAYGW coefficient tables checksum', () => {
+      const expectedHash = sha256(canonicalJson(au2024Plugin.coefficientTables));
       expect(au2024Plugin.manifest.checksums.paygwTables).toBe(expectedHash);
     });
 
@@ -204,28 +203,29 @@ describe('PluginLoader', () => {
   });
 
   describe('multi-jurisdiction support', () => {
-    // Build a minimal mock NZ plugin with valid checksums
-    const nzPaygwTables = [
+    // Build a minimal mock NZ plugin with coefficient-based format and valid checksums
+    const nzCoefficientTables = [
       {
         taxType: 'PAYGW' as const,
-        tableId: 'PAYE_WEEKLY_M_2024',
-        description: 'NZ PAYE weekly tax table - M rate',
+        tableId: 'NZ_SCALE_M_2024',
+        description: 'NZ PAYE M rate — weekly coefficients',
         effectiveFrom: '2024-04-01',
         effectiveTo: '2025-03-31',
-        payPeriod: 'WEEKLY' as const,
-        brackets: [
-          { minCents: 0, maxCents: 27000, rate: 0.105, fixedCents: 0 },
-          { minCents: 27000, maxCents: 92300, rate: 0.175, fixedCents: 2835 },
-          { minCents: 92300, maxCents: 134600, rate: 0.3, fixedCents: 14263 },
-          { minCents: 134600, maxCents: 307700, rate: 0.33, fixedCents: 26953 },
-          { minCents: 307700, maxCents: null, rate: 0.39, fixedCents: 84075 },
+        coefficients: [
+          { maxWeeklyDollars: 270, a: 0.105, b: 0 },
+          { maxWeeklyDollars: 923, a: 0.175, b: 18.9 },
+          { maxWeeklyDollars: 1346, a: 0.3, b: 134.375 },
+          { maxWeeklyDollars: null, a: 0.39, b: 255.54 },
         ],
       },
     ];
 
+    const nzStslRatesTft = [{ maxWeeklyDollars: null as number | null, rate: 0 }];
+    const nzStslRatesNoTft = [{ maxWeeklyDollars: null as number | null, rate: 0 }];
+
     const nzGstConfig = {
       standardRate: 0.15,
-      reducedRates: [],
+      reducedRates: [] as { category: string; rate: number; description: string }[],
       exemptions: ['FINANCIAL_SERVICES', 'RESIDENTIAL_RENT', 'DONATED_GOODS'],
       registrationThresholdCents: 6000000, // NZ$60,000
     };
@@ -237,7 +237,7 @@ describe('PluginLoader', () => {
     };
 
     const nzChecksums = {
-      paygwTables: sha256(canonicalJson(nzPaygwTables)),
+      paygwTables: sha256(canonicalJson(nzCoefficientTables)),
       gstConfig: sha256(canonicalJson(nzGstConfig)),
       superConfig: sha256(canonicalJson(nzSuperConfig)),
     };
@@ -253,7 +253,9 @@ describe('PluginLoader', () => {
         taxTypes: ['PAYGW', 'GST'],
         checksums: nzChecksums,
       },
-      paygwTables: nzPaygwTables,
+      coefficientTables: nzCoefficientTables,
+      stslRatesTft: nzStslRatesTft,
+      stslRatesNoTft: nzStslRatesNoTft,
       gstConfig: nzGstConfig,
       superConfig: nzSuperConfig,
       statutoryDates: [
@@ -309,7 +311,6 @@ describe('PluginLoader', () => {
       loader.register(au2024Plugin);
       loader.register(nz2024Plugin);
 
-      // 2024-03-31 is before NZ effectiveFrom but also before AU effectiveFrom
       const nzPlugin = loader.getEffective('NZ', new Date('2024-03-31'));
       expect(nzPlugin).toBeUndefined();
     });
@@ -329,9 +330,8 @@ describe('PluginLoader', () => {
     });
 
     it('should verify NZ plugin checksums are valid', () => {
-      // Verify the checksums match the canonical JSON hashes
       expect(nz2024Plugin.manifest.checksums.paygwTables).toBe(
-        sha256(canonicalJson(nz2024Plugin.paygwTables)),
+        sha256(canonicalJson(nz2024Plugin.coefficientTables)),
       );
       expect(nz2024Plugin.manifest.checksums.gstConfig).toBe(
         sha256(canonicalJson(nz2024Plugin.gstConfig)),

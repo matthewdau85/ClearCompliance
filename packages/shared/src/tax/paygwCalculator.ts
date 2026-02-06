@@ -1,13 +1,16 @@
 /**
  * PAYGW (Pay As You Go Withholding) Calculator
  *
- * Calculates tax withholding from gross pay based on ATO tax tables.
+ * Calculates tax withholding from gross pay using the ATO's official
+ * coefficient formula from NAT 1004.
  *
- * Algorithm:
- * 1. Look up applicable tax table from plugin
- * 2. Find bracket for gross amount
- * 3. Apply formula: tax = fixedCents + (excess * rate)
- * 4. Round to nearest cent (half up)
+ * Algorithm (ATO NAT 1004):
+ * 1. Convert gross to weekly equivalent dollars
+ * 2. Prepare x = floor(weeklyDollars) + 0.99
+ * 3. Look up coefficients (a, b) for earnings range
+ * 4. Apply formula: y = ax - b
+ * 5. Add STSL component if applicable (Schedule 8): stsl = rate × x
+ * 6. Convert back to pay period, round to nearest dollar (50c up)
  *
  * MUST be deterministic: same inputs → same outputs
  *
@@ -17,46 +20,65 @@
 import type { PayPeriod } from './types.js';
 
 /**
- * Tax bracket for PAYGW calculation
- * (Duplicated from plugins to avoid circular dependency)
+ * ATO coefficient for PAYGW withholding (NAT 1004).
+ * Formula: y = ax - b
  */
-export interface TaxBracket {
-  minCents: number;
-  maxCents: number | null;
-  rate: number;
-  fixedCents: number;
+export interface TaxCoefficient {
+  /** Weekly earnings upper bound in dollars (exclusive). null = no limit. */
+  maxWeeklyDollars: number | null;
+  /** Coefficient 'a' in y = ax - b */
+  a: number;
+  /** Coefficient 'b' in y = ax - b */
+  b: number;
 }
 
 /**
- * Tax table structure
- * (Duplicated from plugins to avoid circular dependency)
+ * Coefficient table for a specific scale (weekly earnings only).
+ * Period conversion is handled by the calculator.
  */
-export interface TaxTable {
+export interface CoefficientTable {
+  /** Unique table identifier, e.g., "SCALE2_2024" */
   tableId: string;
-  payPeriod?: PayPeriod;
-  brackets: TaxBracket[];
+  /** Coefficients ordered by maxWeeklyDollars ascending */
+  coefficients: TaxCoefficient[];
 }
 
 /**
- * HELP/SFSS repayment rate bracket.
- * When annualised income exceeds minCents, the repayment rate applies
- * to the ENTIRE gross (not just the excess).
+ * Schedule 8 STSL (Study and Training Support Loans) component rate.
+ * Formula: stsl = rate × x (weekly earnings)
+ */
+export interface StslComponentRate {
+  /** Weekly earnings upper bound in dollars (exclusive). null = no limit. */
+  maxWeeklyDollars: number | null;
+  /** Component rate as decimal (e.g. 0.01 = 1%) */
+  rate: number;
+}
+
+/**
+ * HELP/SFSS repayment rate bracket (annual).
+ * Rate applies to entire gross when annualised income exceeds threshold.
+ * Since 2019, HELP and SFSS use the same thresholds.
  */
 export interface DebtRepaymentBracket {
-  /** Annualised income threshold in cents (inclusive) */
+  /** Annual income threshold in cents (inclusive) */
   minAnnualCents: number;
   /** Repayment rate as decimal (e.g. 0.01 = 1%) */
   rate: number;
 }
 
 /**
- * Plugin interface for PAYGW calculator
- * (Minimal interface to avoid circular dependency)
+ * Plugin interface for PAYGW calculator.
+ * Provides ATO-certified coefficient tables and STSL rates.
  */
 export interface PaygwPlugin {
-  paygwTables: TaxTable[];
+  /** Coefficient tables for tax withholding (weekly earnings only) */
+  coefficientTables: CoefficientTable[];
+  /** Schedule 8 STSL component rates — tax-free threshold claimed */
+  stslRatesTft: StslComponentRate[];
+  /** Schedule 8 STSL component rates — no tax-free threshold */
+  stslRatesNoTft: StslComponentRate[];
+  /** HELP/SFSS annual repayment thresholds (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
-  sfssRepaymentBrackets?: DebtRepaymentBracket[];
 }
 
 /**
@@ -83,20 +105,20 @@ export interface PaygwInput {
 export interface PaygwResult {
   /** Gross pay amount in cents */
   grossCents: number;
-  /** Tax withheld in cents (base + debt repayments) */
+  /** Tax withheld in cents (base + STSL component) */
   taxCents: number;
   /** Net pay (gross - tax) in cents */
   netCents: number;
   /** Effective tax rate (tax / gross) */
   effectiveRate: number;
-  /** Tax table ID used */
+  /** Coefficient table ID used */
   tableId: string;
-  /** Bracket index applied */
-  bracketIndex: number;
-  /** HELP repayment component in cents (included in taxCents) */
-  helpRepaymentCents?: number;
-  /** SFSS repayment component in cents (included in taxCents) */
-  sfssRepaymentCents?: number;
+  /** Coefficient index applied */
+  coefficientIndex: number;
+  /** Weekly equivalent of gross in dollars (for transparency) */
+  weeklyEquivalentDollars: number;
+  /** STSL repayment component in cents (included in taxCents) */
+  studyLoanRepaymentCents?: number;
 }
 
 /**
@@ -112,7 +134,8 @@ export class PaygwCalculationError extends Error {
 /**
  * PAYGW Calculator
  *
- * Calculates tax withholding using ATO tax tables from a plugin.
+ * Calculates tax withholding using ATO NAT 1004 coefficient formula.
+ * All calculations use weekly coefficients with period conversion.
  */
 export class PaygwCalculator {
   constructor(private plugin: PaygwPlugin) {}
@@ -125,12 +148,10 @@ export class PaygwCalculator {
    * @throws PaygwCalculationError if no matching table found
    */
   calculate(input: PaygwInput): PaygwResult {
-    // Validate input
     if (input.grossCents < 0) {
       throw new PaygwCalculationError('Gross amount cannot be negative');
     }
 
-    // Handle zero gross
     if (input.grossCents === 0) {
       return {
         grossCents: 0,
@@ -138,49 +159,56 @@ export class PaygwCalculator {
         netCents: 0,
         effectiveRate: 0,
         tableId: 'N/A',
-        bracketIndex: -1,
+        coefficientIndex: -1,
+        weeklyEquivalentDollars: 0,
       };
     }
 
-    // Get appropriate table
-    const table = this.getTable(input.payPeriod, input.claimsTaxFreeThreshold);
+    // Step 1-2: Convert to weekly equivalent and prepare x
+    const x = this.toWeeklyX(input.grossCents, input.payPeriod);
+
+    // Step 3: Look up coefficient table
+    const table = this.getTable(input.claimsTaxFreeThreshold);
     if (!table) {
       throw new PaygwCalculationError(
-        `No PAYGW table found for ${input.payPeriod} with ` +
-          `taxFreeThreshold=${input.claimsTaxFreeThreshold}`,
+        `No coefficient table found for ` + `taxFreeThreshold=${input.claimsTaxFreeThreshold}`,
       );
     }
 
-    // Find applicable bracket
-    const { bracket, index } = this.findBracket(table, input.grossCents);
+    // Step 4: Find coefficient and calculate base weekly tax: y = ax - b
+    const { coefficient, index } = this.findCoefficient(table, x);
+    const weeklyBaseTax = Math.max(0, coefficient.a * x - coefficient.b);
 
-    // Calculate tax using formula: tax = fixedCents + (excess * rate)
-    const excess = input.grossCents - bracket.minCents;
-    const taxFromRate = Math.round(excess * bracket.rate);
-    const taxCents = bracket.fixedCents + taxFromRate;
+    // Step 5: Calculate STSL component if applicable (Schedule 8)
+    let weeklyStsl = 0;
+    if (input.hasHelpDebt || input.hasSfssDebt) {
+      const stslRates = input.claimsTaxFreeThreshold
+        ? this.plugin.stslRatesTft
+        : this.plugin.stslRatesNoTft;
+      const stslRate = this.findStslRate(stslRates, x);
+      weeklyStsl = stslRate * x;
+    }
 
-    // Calculate HELP/SFSS debt repayment components
-    const helpRepaymentCents = input.hasHelpDebt
-      ? this.calculateDebtRepayment(
-          input.grossCents,
-          input.payPeriod,
-          this.plugin.helpRepaymentBrackets,
-        )
-      : 0;
-    const sfssRepaymentCents = input.hasSfssDebt
-      ? this.calculateDebtRepayment(
-          input.grossCents,
-          input.payPeriod,
-          this.plugin.sfssRepaymentBrackets,
-        )
-      : 0;
+    // Step 6: Weekly total
+    const weeklyTotal = weeklyBaseTax + weeklyStsl;
 
-    const totalTaxCents = taxCents + helpRepaymentCents + sfssRepaymentCents;
+    // Step 7: Convert back to pay period
+    const periodTaxDollars = this.toPeriodDollars(weeklyTotal, input.payPeriod);
 
-    // Ensure tax doesn't exceed gross (safety check)
-    const finalTaxCents = Math.min(totalTaxCents, input.grossCents);
+    // Step 8: Round to nearest dollar (50c rounds up)
+    const taxDollars = Math.round(periodTaxDollars);
+    const taxCents = taxDollars * 100;
 
-    // Calculate effective rate
+    // Safety: tax cannot exceed gross
+    const finalTaxCents = Math.min(taxCents, input.grossCents);
+
+    // STSL component (for breakdown reporting)
+    let studyLoanRepaymentCents: number | undefined;
+    if (weeklyStsl > 0) {
+      const stslPeriodDollars = this.toPeriodDollars(weeklyStsl, input.payPeriod);
+      studyLoanRepaymentCents = Math.round(stslPeriodDollars) * 100;
+    }
+
     const effectiveRate = finalTaxCents / input.grossCents;
 
     return {
@@ -189,81 +217,94 @@ export class PaygwCalculator {
       netCents: input.grossCents - finalTaxCents,
       effectiveRate,
       tableId: table.tableId,
-      bracketIndex: index,
-      ...(helpRepaymentCents > 0 && { helpRepaymentCents }),
-      ...(sfssRepaymentCents > 0 && { sfssRepaymentCents }),
+      coefficientIndex: index,
+      weeklyEquivalentDollars: x,
+      ...(studyLoanRepaymentCents !== undefined &&
+        studyLoanRepaymentCents > 0 && { studyLoanRepaymentCents }),
     };
   }
 
   /**
-   * Get table for pay period and threshold claim
+   * Convert gross cents to weekly equivalent x value.
+   * ATO rule: floor to whole dollars, add $0.99
    */
-  private getTable(payPeriod: PayPeriod, claimsTaxFreeThreshold: boolean): TaxTable | undefined {
-    const scale = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
-    const tableId = `PAYGW_${payPeriod}_${scale}_2024`;
-    return this.plugin.paygwTables.find((t) => t.tableId === tableId);
-  }
+  private toWeeklyX(grossCents: number, payPeriod: PayPeriod): number {
+    const grossDollars = grossCents / 100;
 
-  /**
-   * Calculate HELP/SFSS debt repayment for a pay period.
-   *
-   * The ATO approach: annualise the gross pay, find the repayment rate
-   * for that annual income, then apply the rate to the period gross.
-   */
-  private calculateDebtRepayment(
-    grossCents: number,
-    payPeriod: PayPeriod,
-    brackets?: DebtRepaymentBracket[],
-  ): number {
-    if (!brackets || brackets.length === 0) return 0;
-
-    const annualisedCents = this.annualise(grossCents, payPeriod);
-
-    // Find the highest bracket where annualised income qualifies
-    let rate = 0;
-    for (let i = brackets.length - 1; i >= 0; i--) {
-      if (annualisedCents >= brackets[i]!.minAnnualCents) {
-        rate = brackets[i]!.rate;
-        break;
-      }
-    }
-
-    if (rate === 0) return 0;
-
-    // Apply rate to period gross (not annualised), round to nearest cent
-    return Math.round(grossCents * rate);
-  }
-
-  /** Annualise a period gross amount. */
-  private annualise(grossCents: number, payPeriod: PayPeriod): number {
+    let weeklyDollars: number;
     switch (payPeriod) {
       case 'WEEKLY':
-        return grossCents * 52;
+        weeklyDollars = grossDollars;
+        break;
       case 'FORTNIGHTLY':
-        return grossCents * 26;
+        weeklyDollars = grossDollars / 2;
+        break;
       case 'MONTHLY':
-        return grossCents * 12;
+        weeklyDollars = (grossDollars * 3) / 13;
+        break;
       default:
-        return grossCents * 52;
+        weeklyDollars = grossDollars;
     }
+
+    // "ignore cents, add $0.99"
+    return Math.floor(weeklyDollars) + 0.99;
   }
 
   /**
-   * Find the applicable tax bracket for a gross amount
-   *
-   * Searches from highest bracket down to find the first bracket
-   * where grossCents >= minCents.
+   * Get coefficient table for scale.
+   * Scale 2 = tax-free threshold claimed, Scale 1 = not claimed.
    */
-  private findBracket(table: TaxTable, grossCents: number): { bracket: TaxBracket; index: number } {
-    // Search from highest bracket down
-    for (let i = table.brackets.length - 1; i >= 0; i--) {
-      const bracket = table.brackets[i]!;
-      if (grossCents >= bracket.minCents) {
-        return { bracket, index: i };
+  private getTable(claimsTaxFreeThreshold: boolean): CoefficientTable | undefined {
+    const scaleId = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
+    return this.plugin.coefficientTables.find((t) => t.tableId.includes(scaleId));
+  }
+
+  /**
+   * Find the applicable coefficient for weekly earnings x.
+   * Iterates forward through coefficients ordered by maxWeeklyDollars ascending.
+   * Returns first coefficient where x < maxWeeklyDollars (or maxWeeklyDollars is null).
+   */
+  private findCoefficient(
+    table: CoefficientTable,
+    x: number,
+  ): { coefficient: TaxCoefficient; index: number } {
+    for (let i = 0; i < table.coefficients.length; i++) {
+      const coeff = table.coefficients[i]!;
+      if (coeff.maxWeeklyDollars === null || x < coeff.maxWeeklyDollars) {
+        return { coefficient: coeff, index: i };
       }
     }
+    // Fallback to last coefficient (should have maxWeeklyDollars: null)
+    const lastIndex = table.coefficients.length - 1;
+    return { coefficient: table.coefficients[lastIndex]!, index: lastIndex };
+  }
 
-    // Default to first bracket (should always match with minCents: 0)
-    return { bracket: table.brackets[0]!, index: 0 };
+  /**
+   * Find the STSL component rate for weekly earnings x (Schedule 8).
+   */
+  private findStslRate(rates: StslComponentRate[], x: number): number {
+    for (const entry of rates) {
+      if (entry.maxWeeklyDollars === null || x < entry.maxWeeklyDollars) {
+        return entry.rate;
+      }
+    }
+    // Fallback to last rate
+    return rates[rates.length - 1]?.rate ?? 0;
+  }
+
+  /**
+   * Convert weekly dollar amount back to pay period amount.
+   */
+  private toPeriodDollars(weeklyDollars: number, payPeriod: PayPeriod): number {
+    switch (payPeriod) {
+      case 'WEEKLY':
+        return weeklyDollars;
+      case 'FORTNIGHTLY':
+        return weeklyDollars * 2;
+      case 'MONTHLY':
+        return (weeklyDollars * 13) / 3;
+      default:
+        return weeklyDollars;
+    }
   }
 }

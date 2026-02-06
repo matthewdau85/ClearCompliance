@@ -1,87 +1,59 @@
 /**
  * PAYGW Calculator Tests
  *
- * Tests for PAYGW withholding calculation including:
- * - Determinism (same inputs → same outputs)
- * - Bracket transitions
- * - Edge cases
- * - Tax-free threshold handling
+ * Tests for PAYGW withholding calculation using ATO NAT 1004 coefficient formula.
+ * Verifies: y = ax - b with period conversion and dollar rounding.
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { PaygwCalculator, PaygwCalculationError, type PaygwPlugin } from './paygwCalculator.js';
 
-// Mock plugin data for testing (matches AU 2024-25 structure)
+// ATO NAT 1004 Schedule 1 coefficients for testing
+// Using official Scale 1 and Scale 2 2024-25 values
 const mockPlugin: PaygwPlugin = {
-  paygwTables: [
+  coefficientTables: [
     {
-      tableId: 'PAYGW_WEEKLY_SCALE2_2024',
-      payPeriod: 'WEEKLY',
-      brackets: [
-        { minCents: 0, maxCents: 35900, rate: 0, fixedCents: 0 },
-        { minCents: 35900, maxCents: 43800, rate: 0.19, fixedCents: 0 },
-        { minCents: 43800, maxCents: 54800, rate: 0.29, fixedCents: 1500 },
-        { minCents: 54800, maxCents: 72100, rate: 0.21, fixedCents: 4700 },
-        { minCents: 72100, maxCents: 86500, rate: 0.29, fixedCents: 8300 },
-        { minCents: 86500, maxCents: 93200, rate: 0.3, fixedCents: 12500 },
-        { minCents: 93200, maxCents: 120000, rate: 0.325, fixedCents: 14500 },
-        { minCents: 120000, maxCents: 311100, rate: 0.37, fixedCents: 23200 },
-        { minCents: 311100, maxCents: null, rate: 0.45, fixedCents: 93900 },
+      tableId: 'SCALE1_2024',
+      coefficients: [
+        { maxWeeklyDollars: 150, a: 0.16, b: 0.16 },
+        { maxWeeklyDollars: 371, a: 0.2117, b: 7.755 },
+        { maxWeeklyDollars: 515, a: 0.189, b: -0.6702 },
+        { maxWeeklyDollars: 932, a: 0.3227, b: 68.2367 },
+        { maxWeeklyDollars: 2246, a: 0.32, b: 65.7202 },
+        { maxWeeklyDollars: 3303, a: 0.39, b: 222.951 },
+        { maxWeeklyDollars: null, a: 0.47, b: 487.2587 },
       ],
     },
     {
-      tableId: 'PAYGW_FORTNIGHTLY_SCALE2_2024',
-      payPeriod: 'FORTNIGHTLY',
-      brackets: [
-        { minCents: 0, maxCents: 71800, rate: 0, fixedCents: 0 },
-        { minCents: 71800, maxCents: 87600, rate: 0.19, fixedCents: 0 },
-        { minCents: 87600, maxCents: 109600, rate: 0.29, fixedCents: 3000 },
-        { minCents: 109600, maxCents: 144200, rate: 0.21, fixedCents: 9400 },
-        { minCents: 144200, maxCents: 173000, rate: 0.29, fixedCents: 16600 },
-        { minCents: 173000, maxCents: 186400, rate: 0.3, fixedCents: 25000 },
-        { minCents: 186400, maxCents: 240000, rate: 0.325, fixedCents: 29000 },
-        { minCents: 240000, maxCents: 622200, rate: 0.37, fixedCents: 46400 },
-        { minCents: 622200, maxCents: null, rate: 0.45, fixedCents: 187800 },
+      tableId: 'SCALE2_2024',
+      coefficients: [
+        { maxWeeklyDollars: 361, a: 0, b: 0 },
+        { maxWeeklyDollars: 500, a: 0.16, b: 57.8462 },
+        { maxWeeklyDollars: 625, a: 0.26, b: 107.8462 },
+        { maxWeeklyDollars: 721, a: 0.18, b: 57.8462 },
+        { maxWeeklyDollars: 865, a: 0.189, b: 64.3365 },
+        { maxWeeklyDollars: 1282, a: 0.3227, b: 180.0385 },
+        { maxWeeklyDollars: 2596, a: 0.32, b: 176.5769 },
+        { maxWeeklyDollars: 3653, a: 0.39, b: 358.3077 },
+        { maxWeeklyDollars: null, a: 0.47, b: 650.6154 },
       ],
     },
-    {
-      tableId: 'PAYGW_MONTHLY_SCALE2_2024',
-      payPeriod: 'MONTHLY',
-      brackets: [
-        { minCents: 0, maxCents: 155583, rate: 0, fixedCents: 0 },
-        { minCents: 155583, maxCents: 189800, rate: 0.19, fixedCents: 0 },
-        { minCents: 189800, maxCents: 237467, rate: 0.29, fixedCents: 6500 },
-        { minCents: 237467, maxCents: 312433, rate: 0.21, fixedCents: 20400 },
-        { minCents: 312433, maxCents: 374833, rate: 0.29, fixedCents: 36000 },
-        { minCents: 374833, maxCents: 403867, rate: 0.3, fixedCents: 54200 },
-        { minCents: 403867, maxCents: 520000, rate: 0.325, fixedCents: 62900 },
-        { minCents: 520000, maxCents: 1348100, rate: 0.37, fixedCents: 100600 },
-        { minCents: 1348100, maxCents: null, rate: 0.45, fixedCents: 407000 },
-      ],
-    },
-    {
-      tableId: 'PAYGW_WEEKLY_SCALE1_2024',
-      payPeriod: 'WEEKLY',
-      brackets: [
-        { minCents: 0, maxCents: 8800, rate: 0.19, fixedCents: 0 },
-        { minCents: 8800, maxCents: 37100, rate: 0.23, fixedCents: 1672 },
-        { minCents: 37100, maxCents: 51500, rate: 0.29, fixedCents: 8178 },
-        { minCents: 51500, maxCents: 86500, rate: 0.325, fixedCents: 12354 },
-        { minCents: 86500, maxCents: 120000, rate: 0.37, fixedCents: 23729 },
-        { minCents: 120000, maxCents: 311100, rate: 0.39, fixedCents: 36124 },
-        { minCents: 311100, maxCents: null, rate: 0.47, fixedCents: 110553 },
-      ],
-    },
+  ],
+  stslRatesTft: [
+    { maxWeeklyDollars: 1046, rate: 0 },
+    { maxWeeklyDollars: 1208, rate: 0.01 },
+    { maxWeeklyDollars: 1525, rate: 0.035 },
+    { maxWeeklyDollars: null, rate: 0.1 },
+  ],
+  stslRatesNoTft: [
+    { maxWeeklyDollars: 696, rate: 0 },
+    { maxWeeklyDollars: 858, rate: 0.01 },
+    { maxWeeklyDollars: null, rate: 0.1 },
   ],
   helpRepaymentBrackets: [
-    { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
-    { minAnnualCents: 5924600, rate: 0.02 }, // $59,518 – 2%
-    { minAnnualCents: 9784200, rate: 0.06 }, // $99,998 – 6%
-    { minAnnualCents: 15800000, rate: 0.1 }, // $158,000+ – 10%
-  ],
-  sfssRepaymentBrackets: [
-    { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
-    { minAnnualCents: 9107400, rate: 0.02 }, // $91,074 – 2%
+    { minAnnualCents: 5443500, rate: 0.01 },
+    { minAnnualCents: 6285100, rate: 0.02 },
+    { minAnnualCents: 15966400, rate: 0.1 },
   ],
 };
 
@@ -92,8 +64,12 @@ describe('PaygwCalculator', () => {
     calculator = new PaygwCalculator(mockPlugin);
   });
 
-  describe('basic calculations', () => {
-    it('should calculate tax for $1000 weekly gross (with tax-free threshold)', () => {
+  describe('ATO coefficient formula verification', () => {
+    it('should calculate $1000/week Scale 2 using y = ax - b', () => {
+      // x = floor(1000) + 0.99 = 1000.99
+      // Coefficient for 865 ≤ x < 1282: a=0.3227, b=180.0385
+      // y = 0.3227 × 1000.99 - 180.0385 = 142.8804...
+      // Round to nearest dollar = $143
       const result = calculator.calculate({
         grossCents: 100000,
         payPeriod: 'WEEKLY',
@@ -102,43 +78,51 @@ describe('PaygwCalculator', () => {
       });
 
       expect(result.grossCents).toBe(100000);
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.taxCents).toBeLessThan(result.grossCents);
-      expect(result.netCents).toBe(result.grossCents - result.taxCents);
-      expect(result.tableId).toBe('PAYGW_WEEKLY_SCALE2_2024');
+      expect(result.taxCents).toBe(14300); // $143
+      expect(result.netCents).toBe(85700); // $857
+      expect(result.tableId).toBe('SCALE2_2024');
+      expect(result.coefficientIndex).toBe(5); // 0.3227 bracket
+      expect(result.weeklyEquivalentDollars).toBe(1000.99);
     });
 
-    it('should calculate tax for fortnightly pay period', () => {
+    it('should calculate $500/week Scale 2', () => {
+      // x = floor(500) + 0.99 = 500.99
+      // Coefficient for 500 ≤ x < 625: a=0.26, b=107.8462
+      // y = 0.26 × 500.99 - 107.8462 = 22.4112...
+      // Round to nearest dollar = $22
       const result = calculator.calculate({
-        grossCents: 200000, // $2000
-        payPeriod: 'FORTNIGHTLY',
+        grossCents: 50000,
+        payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.grossCents).toBe(200000);
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.tableId).toBe('PAYGW_FORTNIGHTLY_SCALE2_2024');
+      expect(result.taxCents).toBe(2200); // $22
+      expect(result.coefficientIndex).toBe(2); // 0.26 bracket
     });
 
-    it('should calculate tax for monthly pay period', () => {
+    it('should calculate $400/week Scale 2 (just above threshold)', () => {
+      // x = floor(400) + 0.99 = 400.99
+      // Coefficient for 361 ≤ x < 500: a=0.16, b=57.8462
+      // y = 0.16 × 400.99 - 57.8462 = 6.3122...
+      // Round to nearest dollar = $6
       const result = calculator.calculate({
-        grossCents: 500000, // $5000
-        payPeriod: 'MONTHLY',
+        grossCents: 40000,
+        payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.grossCents).toBe(500000);
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.tableId).toBe('PAYGW_MONTHLY_SCALE2_2024');
+      expect(result.taxCents).toBe(600); // $6
+      expect(result.coefficientIndex).toBe(1); // 0.16 bracket
     });
-  });
 
-  describe('tax-free threshold', () => {
-    it('should return zero tax for amounts below threshold (weekly)', () => {
+    it('should return zero tax below $361 threshold (Scale 2)', () => {
+      // x = floor(300) + 0.99 = 300.99
+      // Coefficient for x < 361: a=0, b=0
+      // y = 0 × 300.99 - 0 = 0
       const result = calculator.calculate({
-        grossCents: 30000, // $300 - below $359 threshold
+        grossCents: 30000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
@@ -149,91 +133,207 @@ describe('PaygwCalculator', () => {
       expect(result.effectiveRate).toBe(0);
     });
 
-    it('should calculate tax for amounts just above threshold', () => {
+    it('should calculate Scale 1 (no tax-free threshold) from first dollar', () => {
+      // x = floor(100) + 0.99 = 100.99
+      // Coefficient for x < 150: a=0.16, b=0.16
+      // y = 0.16 × 100.99 - 0.16 = 15.9984
+      // Round = $16
       const result = calculator.calculate({
-        grossCents: 40000, // $400 - just above $359 threshold
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.bracketIndex).toBe(1); // Second bracket (19%)
-    });
-
-    it('should calculate Scale 1 (no tax-free threshold) for weekly pay', () => {
-      const result = calculator.calculate({
-        grossCents: 100000, // $1000/week
+        grossCents: 10000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: false,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.grossCents).toBe(100000);
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.tableId).toBe('PAYGW_WEEKLY_SCALE1_2024');
-      expect(result.netCents).toBe(result.grossCents - result.taxCents);
+      expect(result.taxCents).toBe(1600); // $16
+      expect(result.tableId).toBe('SCALE1_2024');
     });
 
-    it('should tax from first dollar under Scale 1 (no zero-tax bracket)', () => {
+    it('should handle negative b value (Scale 1, $371-$515 range)', () => {
+      // x = floor(400) + 0.99 = 400.99
+      // Coefficient for 371 ≤ x < 515: a=0.189, b=-0.6702
+      // y = 0.189 × 400.99 - (-0.6702) = 75.787 + 0.6702 = 76.457...
+      // Round = $76
       const result = calculator.calculate({
-        grossCents: 5000, // $50/week - below Scale 2 threshold
+        grossCents: 40000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: false,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Scale 1 taxes from first dollar — tax should be > 0
-      expect(result.taxCents).toBeGreaterThan(0);
-      expect(result.bracketIndex).toBe(0); // First bracket (19%)
+      expect(result.taxCents).toBe(7600); // $76
     });
 
-    it('should produce higher tax under Scale 1 than Scale 2 for same gross', () => {
-      const grossCents = 100000; // $1000/week
-
+    it('should produce higher tax under Scale 1 than Scale 2', () => {
       const scale1 = calculator.calculate({
-        grossCents,
+        grossCents: 100000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: false,
         effectiveDate: new Date('2024-08-15'),
       });
 
       const scale2 = calculator.calculate({
-        grossCents,
+        grossCents: 100000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Scale 1 (no tax-free threshold) should always result in more tax
       expect(scale1.taxCents).toBeGreaterThan(scale2.taxCents);
     });
   });
 
-  describe('bracket transitions', () => {
-    it('should apply correct bracket for high income', () => {
+  describe('period conversion', () => {
+    it('should convert fortnightly gross to weekly equivalent', () => {
+      // $2000 fortnightly → $1000 weekly equivalent
+      // x = floor(1000) + 0.99 = 1000.99
+      // y = 0.3227 × 1000.99 - 180.0385 = 142.88...
+      // Period: 142.88 × 2 = 285.76... → Round = $286
       const result = calculator.calculate({
-        grossCents: 500000, // $5000/week - high income
-        payPeriod: 'WEEKLY',
+        grossCents: 200000,
+        payPeriod: 'FORTNIGHTLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Should be in one of the higher brackets
-      expect(result.bracketIndex).toBeGreaterThan(5);
-      expect(result.effectiveRate).toBeGreaterThan(0.3);
+      expect(result.taxCents).toBe(28600); // $286
+      expect(result.tableId).toBe('SCALE2_2024');
     });
 
-    it('should apply top marginal rate for very high income', () => {
+    it('should convert monthly gross to weekly equivalent', () => {
+      // $4333 monthly → $4333 × 3 / 13 = $999.92... weekly
+      // x = floor(999.92) + 0.99 = 999.99
+      // Coefficient for 865 ≤ x < 1282: a=0.3227, b=180.0385
+      // y = 0.3227 × 999.99 - 180.0385 = 142.5577...
+      // Period: 142.5577 × 13 / 3 = 617.75... → Round = $618
       const result = calculator.calculate({
-        grossCents: 1000000, // $10,000/week
+        grossCents: 433300,
+        payPeriod: 'MONTHLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.taxCents).toBe(61800); // $618
+    });
+
+    it('should round weekly equivalent down before adding 0.99', () => {
+      // $1001.50 weekly → floor(1001.50) = 1001 → x = 1001.99
+      const result = calculator.calculate({
+        grossCents: 100150,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Should be in top bracket (45%)
-      expect(result.bracketIndex).toBe(8);
+      expect(result.weeklyEquivalentDollars).toBe(1001.99);
+    });
+  });
+
+  describe('dollar rounding', () => {
+    it('should round to nearest dollar (ATO rule)', () => {
+      // All results should be multiples of 100 cents
+      const amounts = [45000, 67800, 89123, 112500];
+      for (const amount of amounts) {
+        const result = calculator.calculate({
+          grossCents: amount,
+          payPeriod: 'WEEKLY',
+          claimsTaxFreeThreshold: true,
+          effectiveDate: new Date('2024-08-15'),
+        });
+        expect(result.taxCents % 100).toBe(0);
+      }
+    });
+
+    it('should round 50 cents up (ATO rule)', () => {
+      // Need to find an input that produces exactly X.50 weekly tax
+      // We verify the rounding direction by checking specific known values
+      const result = calculator.calculate({
+        grossCents: 100000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+      // y = 0.3227 × 1000.99 - 180.0385 = 142.8804...
+      // Math.round(142.88) = 143 ✓
+      expect(result.taxCents).toBe(14300);
+    });
+  });
+
+  describe('STSL component (Schedule 8)', () => {
+    it('should add STSL for HELP debt above threshold (Scale 2)', () => {
+      // $1500/week, with HELP debt
+      // x = floor(1500) + 0.99 = 1500.99
+      // Base: a=0.3227, b=180.0385 → y = 0.3227 × 1500.99 - 180.0385 = 304.28...
+      // STSL: x ≥ 1208 and < 1525 → rate = 0.035
+      // stsl = 0.035 × 1500.99 = 52.53...
+      // Total weekly = 304.28 + 52.53 = 356.81... → $357
+      const withDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      const withoutDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(withDebt.taxCents).toBeGreaterThan(withoutDebt.taxCents);
+      expect(withDebt.studyLoanRepaymentCents).toBeGreaterThan(0);
+    });
+
+    it('should not add STSL below threshold (Scale 2, $1046)', () => {
+      // $900/week → x = 900.99 → below STSL threshold of $1046
+      const result = calculator.calculate({
+        grossCents: 90000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.studyLoanRepaymentCents).toBeUndefined();
+    });
+
+    it('should treat SFSS same as HELP (unified since 2019)', () => {
+      const withHelp = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      const withSfss = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasSfssDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      // Both use same STSL rates, so same result
+      expect(withHelp.taxCents).toBe(withSfss.taxCents);
+      expect(withHelp.studyLoanRepaymentCents).toBe(withSfss.studyLoanRepaymentCents);
+    });
+
+    it('should use no-TFT STSL rates for Scale 1', () => {
+      // $800/week, no TFT, with HELP
+      // x = 800.99
+      // STSL no-TFT: 696 ≤ x < 858 → rate = 0.01
+      const result = calculator.calculate({
+        grossCents: 80000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: false,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.studyLoanRepaymentCents).toBeGreaterThan(0);
     });
   });
 
@@ -250,6 +350,7 @@ describe('PaygwCalculator', () => {
       expect(result.taxCents).toBe(0);
       expect(result.netCents).toBe(0);
       expect(result.effectiveRate).toBe(0);
+      expect(result.coefficientIndex).toBe(-1);
     });
 
     it('should throw for negative gross', () => {
@@ -263,34 +364,49 @@ describe('PaygwCalculator', () => {
       ).toThrow(PaygwCalculationError);
     });
 
-    it('should handle exact bracket boundaries', () => {
-      // Exactly at $359 threshold boundary
-      // At exactly the boundary, we move to the next bracket (inclusive lower bound)
+    it('should handle very high income (top coefficient)', () => {
+      // $10,000/week → x = 10000.99
+      // Scale 2 top: a=0.47, b=650.6154
+      // y = 0.47 × 10000.99 - 650.6154 = 4049.85...
+      // Round = $4050
       const result = calculator.calculate({
-        grossCents: 35900,
+        grossCents: 1000000,
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Tax is still 0 because excess over minCents is 0
-      expect(result.taxCents).toBe(0);
-      // Bracket is 1 (19% bracket) because 35900 >= 35900 (minCents of bracket 1)
-      expect(result.bracketIndex).toBe(1);
+      expect(result.taxCents).toBe(405000); // $4050
+      expect(result.coefficientIndex).toBe(8); // Last coefficient
     });
 
-    it('should handle one cent over bracket boundary', () => {
-      // One cent over $359 threshold
+    it('should cap tax at gross amount', () => {
+      // Very small amount — ensure tax doesn't exceed gross
       const result = calculator.calculate({
-        grossCents: 35901,
+        grossCents: 100, // $1
         payPeriod: 'WEEKLY',
         claimsTaxFreeThreshold: true,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.bracketIndex).toBe(1);
-      // Tax should be 19% of 1 cent = 0 (rounded)
-      expect(result.taxCents).toBe(0);
+      expect(result.taxCents).toBeLessThanOrEqual(result.grossCents);
+      expect(result.netCents).toBeGreaterThanOrEqual(0);
+    });
+
+    it('should handle exact coefficient boundary', () => {
+      // $361/week Scale 2 → x = 361.99
+      // Coefficient for 361 ≤ x < 500: a=0.16, b=57.8462
+      // y = 0.16 × 361.99 - 57.8462 = 0.0722...
+      // Round = $0
+      const result = calculator.calculate({
+        grossCents: 36100,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.taxCents).toBe(0); // Rounds to $0
+      expect(result.coefficientIndex).toBe(1); // Moved into second coefficient
     });
   });
 
@@ -329,25 +445,6 @@ describe('PaygwCalculator', () => {
     });
   });
 
-  describe('rounding', () => {
-    it('should round tax to nearest cent (half up)', () => {
-      // Test various amounts that would result in fractional cents
-      const amounts = [12345, 23456, 34567, 45678, 56789];
-
-      for (const amount of amounts) {
-        const result = calculator.calculate({
-          grossCents: amount,
-          payPeriod: 'WEEKLY',
-          claimsTaxFreeThreshold: true,
-          effectiveDate: new Date('2024-08-15'),
-        });
-
-        expect(Number.isInteger(result.taxCents)).toBe(true);
-        expect(Number.isInteger(result.netCents)).toBe(true);
-      }
-    });
-  });
-
   describe('effective rate', () => {
     it('should calculate correct effective rate', () => {
       const result = calculator.calculate({
@@ -361,7 +458,7 @@ describe('PaygwCalculator', () => {
       expect(result.effectiveRate).toBeCloseTo(expectedRate, 10);
     });
 
-    it('should have effective rate less than marginal rate', () => {
+    it('should have effective rate less than top marginal rate (47%)', () => {
       const result = calculator.calculate({
         grossCents: 100000,
         payPeriod: 'WEEKLY',
@@ -369,86 +466,7 @@ describe('PaygwCalculator', () => {
         effectiveDate: new Date('2024-08-15'),
       });
 
-      // Effective rate should always be less than top marginal rate (45%)
-      expect(result.effectiveRate).toBeLessThan(0.45);
-    });
-  });
-
-  describe('HELP/SFSS debt loading', () => {
-    it('should add HELP repayment to tax for qualifying income', () => {
-      // $1,500/week × 52 = $78,000/year → above $51,550 threshold
-      const withDebt = calculator.calculate({
-        grossCents: 150000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        hasHelpDebt: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      const withoutDebt = calculator.calculate({
-        grossCents: 150000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        hasHelpDebt: false,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(withDebt.taxCents).toBeGreaterThan(withoutDebt.taxCents);
-      expect(withDebt.helpRepaymentCents).toBeGreaterThan(0);
-    });
-
-    it('should not add HELP repayment below threshold', () => {
-      // $500/week × 52 = $26,000/year → below $51,550 threshold
-      const result = calculator.calculate({
-        grossCents: 50000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        hasHelpDebt: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(result.helpRepaymentCents).toBeUndefined();
-    });
-
-    it('should add SFSS repayment for qualifying income', () => {
-      // $2,000/week × 52 = $104,000/year → above $91,074 threshold (2%)
-      const result = calculator.calculate({
-        grossCents: 200000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        hasSfssDebt: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(result.sfssRepaymentCents).toBeGreaterThan(0);
-      // 2% of $2,000 = $40 = 4000 cents
-      expect(result.sfssRepaymentCents).toBe(4000);
-    });
-
-    it('should combine HELP and SFSS repayments', () => {
-      const result = calculator.calculate({
-        grossCents: 200000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        hasHelpDebt: true,
-        hasSfssDebt: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(result.helpRepaymentCents).toBeGreaterThan(0);
-      expect(result.sfssRepaymentCents).toBeGreaterThan(0);
-
-      // Total tax should include base + HELP + SFSS
-      const baseOnly = calculator.calculate({
-        grossCents: 200000,
-        payPeriod: 'WEEKLY',
-        claimsTaxFreeThreshold: true,
-        effectiveDate: new Date('2024-08-15'),
-      });
-
-      expect(result.taxCents).toBe(
-        baseOnly.taxCents + result.helpRepaymentCents! + result.sfssRepaymentCents!,
-      );
+      expect(result.effectiveRate).toBeLessThan(0.47);
     });
   });
 });

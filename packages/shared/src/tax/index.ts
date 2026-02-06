@@ -30,8 +30,10 @@ export {
   type PaygwInput,
   type PaygwResult,
   type PaygwPlugin,
-  type TaxTable,
-  type TaxBracket,
+  type CoefficientTable,
+  type TaxCoefficient,
+  type StslComponentRate,
+  type DebtRepaymentBracket,
 } from './paygwCalculator.js';
 
 export {
