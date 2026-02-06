@@ -156,6 +156,21 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       },
     });
 
+    // Emit audit log entry for reopen
+    const auditService = new AuditLogService(fastify.prisma as any);
+    await auditService.emitAuditEvent({
+      organisationId: auth.organisationId,
+      entityType: 'Period',
+      entityId: id,
+      action: 'UPDATE',
+      actorUserId: auth.userId,
+      changes: {
+        status: { old: 'LOCKED', new: 'OPEN' },
+        reason: body.reason,
+        version: { old: period.version, new: period.version + 1 },
+      },
+    });
+
     // Validate response
     const response = PeriodReopenResponseSchema.parse({
       period: reopened,

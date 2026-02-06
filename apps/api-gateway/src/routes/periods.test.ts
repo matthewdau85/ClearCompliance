@@ -30,6 +30,7 @@ vi.mock('../services/auditLogService.js', () => ({
 
 import { PeriodService } from '../services/periodService.js';
 import { ReconciliationService } from '../services/reconciliationService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -257,6 +258,32 @@ describe('Period Routes', () => {
         payload: { reason: 'Test' },
       });
       expect(res.statusCode).toBe(400);
+    });
+
+    it('emits audit event on reopen', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED', version: 1 }));
+      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'OPEN', version: 2 }));
+
+      const res = await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/reopen',
+        payload: { reason: 'Correction needed' },
+      });
+      expect(res.statusCode).toBe(200);
+
+      // Verify AuditLogService.emitAuditEvent was called
+      const mockInstance = vi.mocked(AuditLogService).mock.results[0]?.value;
+      expect(mockInstance.emitAuditEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          entityType: 'Period',
+          entityId: 'cperiod0000000000001',
+          action: 'UPDATE',
+          changes: expect.objectContaining({
+            status: { old: 'LOCKED', new: 'OPEN' },
+            reason: 'Correction needed',
+          }),
+        }),
+      );
     });
   });
 
