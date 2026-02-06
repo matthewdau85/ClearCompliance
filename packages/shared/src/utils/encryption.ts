@@ -25,6 +25,7 @@ export function encryptSecret(plaintext: string, keyHex: string): string {
   }
 
   const key = Buffer.from(keyHex, 'hex');
+  // SECURITY: Fresh random IV per encryption — never reuse IVs with GCM.
   const iv = randomBytes(IV_LENGTH);
 
   const cipher = createCipheriv(ALGORITHM, key, iv);

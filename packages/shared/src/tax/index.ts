@@ -49,3 +49,10 @@ export {
   type SuperResult,
   type SuperConfig,
 } from './superCalculator.js';
+
+// Tax Facade (M10)
+export {
+  TaxFacade,
+  type TaxCalculationSuite,
+  type TaxFacadeConfig,
+} from './TaxFacade.js';

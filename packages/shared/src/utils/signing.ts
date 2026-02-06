@@ -59,6 +59,8 @@ export function signData(
   const publicKeyObj = createPublicKey(privateKeyObj);
   const publicKeyDer = publicKeyObj.export({ type: 'spki', format: 'der' });
 
+  // SECURITY: Ed25519 uses null algorithm parameter — the algorithm is
+  // inferred from the key type. Do not pass 'ed25519' as the algorithm.
   const signature = sign(null, Buffer.from(data, 'utf-8'), privateKeyObj);
 
   return {

@@ -22,8 +22,9 @@ export type PeriodType = z.infer<typeof PeriodTypeZod>;
  *
  * - OPEN: Period accepts new ledger entries
  * - LOCKED: Period is immutable, snapshot created
+ * - ARCHIVED: Period is archived (read-only, hidden from active views)
  */
-export const PeriodStatusZod = z.enum(['OPEN', 'LOCKED']);
+export const PeriodStatusZod = z.enum(['OPEN', 'LOCKED', 'ARCHIVED']);
 export type PeriodStatus = z.infer<typeof PeriodStatusZod>;
 
 /**

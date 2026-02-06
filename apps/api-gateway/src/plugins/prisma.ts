@@ -1,6 +1,8 @@
 import fp from "fastify-plugin";
 import { PrismaClient } from "@prisma/client";
 import type { FastifyPluginAsync } from "fastify";
+import { softDeleteMiddleware } from "../middleware/softDelete.js";
+import { tenantIsolationMiddleware } from "../middleware/tenantIsolation.js";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -34,6 +36,12 @@ const prismaPlugin: FastifyPluginAsync = async (fastify) => {
     }
     return next(params);
   });
+
+  // Soft delete middleware (M5) — converts hard deletes to soft deletes
+  prisma.$use(softDeleteMiddleware);
+
+  // Tenant isolation middleware (M6) — auto-injects organisationId on queries
+  prisma.$use(tenantIsolationMiddleware);
 
   fastify.decorate("prisma", prisma);
 
