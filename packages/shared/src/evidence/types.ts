@@ -98,12 +98,13 @@ export interface VerificationResult {
     totalChecks: number;
     passedChecks: number;
     failedChecks: number;
+    warnChecks: number;
   };
 }
 
 export interface VerificationCheck {
   name: string;
-  status: 'PASS' | 'FAIL' | 'SKIP';
+  status: 'PASS' | 'FAIL' | 'WARN' | 'SKIP';
   message: string;
   details?: Record<string, unknown>;
 }

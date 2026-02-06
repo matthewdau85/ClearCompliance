@@ -207,14 +207,18 @@ describe('Evidence Verifier', () => {
       expect(check?.status).toBe('FAIL');
     });
 
-    it('should pass audit chain check for empty chain', () => {
+    it('should WARN for empty audit chain (pack still valid)', () => {
       const pack = createValidPack();
       pack.auditChain.events = [];
 
       const result = verifyEvidencePack(pack, '/test/evidence.zip');
 
       const check = result.checks.find((c) => c.name === 'audit_chain');
-      expect(check?.status).toBe('PASS');
+      expect(check?.status).toBe('WARN');
+      expect(check?.message).toContain('no events');
+      // WARN should not block overall validity
+      expect(result.valid).toBe(true);
+      expect(result.summary.warnChecks).toBe(1);
     });
 
     it('should verify audit chain with events', () => {

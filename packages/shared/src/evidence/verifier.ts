@@ -69,9 +69,10 @@ export function verifyEvidencePack(
   // Check 7: Signature valid
   checks.push(checkSignature(contents.manifest));
 
-  // Calculate summary
+  // Calculate summary — WARN does not block validity
   const passedChecks = checks.filter((c) => c.status === 'PASS').length;
   const failedChecks = checks.filter((c) => c.status === 'FAIL').length;
+  const warnChecks = checks.filter((c) => c.status === 'WARN').length;
 
   return {
     valid: failedChecks === 0,
@@ -82,6 +83,7 @@ export function verifyEvidencePack(
       totalChecks: checks.length,
       passedChecks,
       failedChecks,
+      warnChecks,
     },
   };
 }
@@ -269,8 +271,8 @@ function checkAuditChain(auditChain: EvidenceAuditChain): VerificationCheck {
   if (auditChain.events.length === 0) {
     return {
       name: 'audit_chain',
-      status: 'PASS',
-      message: 'Audit chain empty (no events to verify)',
+      status: 'WARN',
+      message: 'Audit chain contains no events — evidence pack may be incomplete',
     };
   }
 
@@ -350,13 +352,13 @@ function checkSignature(manifest: EvidenceManifest): VerificationCheck {
   const { signature: _sig, ...manifestWithoutSignature } = manifest;
   const dataToSign = sha256(canonicalJson(manifestWithoutSignature));
 
-  const valid = verifySignature(dataToSign, manifest.signature);
+  const result = verifySignature(dataToSign, manifest.signature);
 
-  if (!valid) {
+  if (!result.valid) {
     return {
       name: 'signature',
       status: 'FAIL',
-      message: 'ED25519 signature verification failed',
+      message: `ED25519 signature verification failed: ${result.reason}`,
     };
   }
 
@@ -385,7 +387,13 @@ export function formatVerificationSummary(result: VerificationResult): string {
   lines.push('─'.repeat(60));
 
   for (const check of result.checks) {
-    const icon = check.status === 'PASS' ? '[PASS]' : check.status === 'FAIL' ? '[FAIL]' : '[SKIP]';
+    const icons: Record<string, string> = {
+      PASS: '[PASS]',
+      FAIL: '[FAIL]',
+      WARN: '[WARN]',
+      SKIP: '[SKIP]',
+    };
+    const icon = icons[check.status] ?? '[????]';
     lines.push(`${icon} ${check.name}: ${check.message}`);
   }
 
@@ -396,6 +404,9 @@ export function formatVerificationSummary(result: VerificationResult): string {
   lines.push(`Total: ${result.summary.totalChecks}`);
   lines.push(`Passed: ${result.summary.passedChecks}`);
   lines.push(`Failed: ${result.summary.failedChecks}`);
+  if (result.summary.warnChecks > 0) {
+    lines.push(`Warnings: ${result.summary.warnChecks}`);
+  }
   lines.push('');
   lines.push('═'.repeat(60));
   lines.push(result.valid ? 'RESULT: VALID' : 'RESULT: INVALID');

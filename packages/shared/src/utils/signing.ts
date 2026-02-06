@@ -61,28 +61,33 @@ export function signData(data: string, privateKeyBase64: string): EvidenceSignat
   };
 }
 
+export interface SignatureVerificationResult {
+  valid: boolean;
+  reason?: string;
+}
+
 /**
  * Verify an Ed25519 signature.
  *
- * - algorithm='NONE' → returns true (unsigned packs are accepted but unverified)
+ * - algorithm='NONE' → valid (unsigned packs are accepted but unverified)
  * - algorithm='ED25519' → cryptographically verifies the signature
- * - Other algorithms → returns false
+ * - Other algorithms → invalid with reason
  *
  * @param data - The string data that was signed
  * @param sig - The EvidenceSignature to verify
- * @returns true if signature is valid or NONE, false otherwise
+ * @returns Object with `valid` boolean and optional `reason` when invalid
  */
-export function verifySignature(data: string, sig: EvidenceSignature): boolean {
+export function verifySignature(data: string, sig: EvidenceSignature): SignatureVerificationResult {
   if (sig.algorithm === 'NONE') {
-    return true;
+    return { valid: true };
   }
 
   if (sig.algorithm !== 'ED25519') {
-    return false;
+    return { valid: false, reason: `Unsupported algorithm: ${sig.algorithm}` };
   }
 
   if (!sig.publicKey || !sig.signature) {
-    return false;
+    return { valid: false, reason: 'Missing publicKey or signature' };
   }
 
   try {
@@ -93,13 +98,16 @@ export function verifySignature(data: string, sig: EvidenceSignature): boolean {
       type: 'spki',
     });
 
-    return verify(
+    const isValid = verify(
       null,
       Buffer.from(data, 'utf-8'),
       publicKeyObj,
       Buffer.from(sig.signature, 'base64'),
     );
-  } catch {
-    return false;
+
+    return isValid ? { valid: true } : { valid: false, reason: 'Signature does not match data' };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { valid: false, reason: `Crypto error: ${message}` };
   }
 }
