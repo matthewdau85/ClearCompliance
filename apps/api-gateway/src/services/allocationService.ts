@@ -13,6 +13,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { sha256 } from '@clearcompliance/shared';
 import { TaxCalculationService } from './taxCalculationService.js';
 import { AuditLogService } from './auditLogService.js';
 
@@ -296,7 +297,7 @@ export class AllocationService {
       }
 
       // Determine entry type based on tax type
-      let entryType: 'PAYGW_WITHHELD' | 'GST_COLLECTED';
+      let entryType: 'PAYGW_WITHHELD' | 'GST_COLLECTED' | 'SUPER_CONTRIBUTED';
       switch (allocation.taxType) {
         case 'PAYGW':
           entryType = 'PAYGW_WITHHELD';
@@ -304,14 +305,17 @@ export class AllocationService {
         case 'GST':
           entryType = 'GST_COLLECTED';
           break;
+        case 'SUPER':
+          entryType = 'SUPER_CONTRIBUTED';
+          break;
         default:
-          // For SUPER and others, use GST_COLLECTED as a placeholder
-          // until we add a proper SUPER_CONTRIBUTED entry type
-          entryType = 'GST_COLLECTED';
+          throw new Error(`Unknown tax type: ${allocation.taxType}`);
       }
 
-      // Create allocation entry with idempotency key
-      const idempotencyKey = `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${Date.now()}`;
+      // Deterministic idempotency key — same inputs always produce the same key
+      const idempotencyKey = sha256(
+        `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}`,
+      );
 
       const entry = await this.prisma.ledgerEntry.create({
         data: {

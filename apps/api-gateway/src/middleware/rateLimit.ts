@@ -62,8 +62,26 @@ function cleanup(): void {
   }
 }
 
-// Run cleanup every minute
-setInterval(cleanup, 60000);
+// Cleanup timer — managed lifecycle for clean shutdown
+let cleanupTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Start periodic cleanup of expired rate limit entries */
+export function startRateLimitCleanup(): void {
+  if (!cleanupTimer) {
+    cleanupTimer = setInterval(cleanup, 60000);
+  }
+}
+
+/** Stop periodic cleanup — call on server shutdown to prevent process hang */
+export function stopRateLimitCleanup(): void {
+  if (cleanupTimer) {
+    clearInterval(cleanupTimer);
+    cleanupTimer = null;
+  }
+}
+
+// Auto-start cleanup on module load
+startRateLimitCleanup();
 
 /**
  * Rate limit middleware

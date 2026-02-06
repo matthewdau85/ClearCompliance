@@ -75,13 +75,14 @@ describe('AccountTypeZod', () => {
 });
 
 describe('LedgerEntryTypeZod', () => {
-  it('should accept all 8 entry types', () => {
+  it('should accept all 9 entry types', () => {
     const validTypes = [
       'FUNDING_ALLOCATED',
       'PAYROLL_GROSS',
       'PAYGW_WITHHELD',
       'GST_COLLECTED',
       'GST_PAID',
+      'SUPER_CONTRIBUTED',
       'BAS_PAYMENT',
       'ADJUSTMENT',
       'REVERSAL',

@@ -57,6 +57,7 @@ export type AccountType = z.infer<typeof AccountTypeZod>;
  * - PAYGW_WITHHELD: PAYG withholding tax deduction
  * - GST_COLLECTED: GST collected on sales
  * - GST_PAID: GST paid on purchases
+ * - SUPER_CONTRIBUTED: Superannuation guarantee contribution
  * - BAS_PAYMENT: BAS payment to ATO
  * - ADJUSTMENT: Manual adjustment entry
  * - REVERSAL: Reverses a prior entry (requires metadata.reversesEntryId)
@@ -67,6 +68,7 @@ export const LedgerEntryTypeZod = z.enum([
   'PAYGW_WITHHELD',
   'GST_COLLECTED',
   'GST_PAID',
+  'SUPER_CONTRIBUTED',
   'BAS_PAYMENT',
   'ADJUSTMENT',
   'REVERSAL',

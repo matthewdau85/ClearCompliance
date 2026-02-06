@@ -60,9 +60,15 @@ export class EvidenceService {
       balanceMap.set(entry.accountId, current + entry.amountCents);
     }
 
-    // Fetch audit events for the period's entity
+    // Fetch audit events scoped to the period's date range
     const auditEvents = await this.prisma.auditLog.findMany({
-      where: { organisationId },
+      where: {
+        organisationId,
+        createdAt: {
+          gte: period.startDate,
+          lte: period.endDate,
+        },
+      },
       orderBy: { createdAt: 'asc' },
     });
 
