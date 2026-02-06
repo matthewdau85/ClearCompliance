@@ -1,7 +1,7 @@
 # Deployment Guide
 
-**Document Version:** 1.0
-**Last Updated:** 2026-02-03
+**Document Version:** 1.1
+**Last Updated:** 2026-02-07
 **Classification:** Operations
 
 ---
@@ -43,8 +43,8 @@ Edit `.env` with your configuration:
 # Database
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/clearcompliance"
 
-# Encryption (generate with: openssl rand -hex 32)
-ENCRYPTION_KEY="your-256-bit-hex-key"
+# Connector credential encryption (generate with: openssl rand -hex 32)
+CONNECTOR_SECRET_KEY="your-64-char-hex-key"
 
 # API Configuration
 PORT=3000
@@ -90,7 +90,7 @@ curl http://localhost:3000/health
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
-| `ENCRYPTION_KEY` | 256-bit hex key for credential encryption | `64 hex characters` |
+| `CONNECTOR_SECRET_KEY` | 32-byte hex key for AES-256-GCM credential encryption | `64 hex characters` |
 | `NODE_ENV` | Environment mode | `production` |
 | `PORT` | API server port | `3000` |
 
@@ -101,7 +101,7 @@ curl http://localhost:3000/health
 | `LOG_LEVEL` | Logging verbosity | `info` |
 | `RATE_LIMIT_MAX` | Max requests per window | `100` |
 | `RATE_LIMIT_WINDOW_MS` | Rate limit window | `60000` |
-| `CORS_ORIGIN` | Allowed CORS origins | `*` |
+| `CORS_ORIGIN` | Allowed CORS origins (`false`, `true`, or URLs) | `false` (same-origin) |
 
 ### Webapp Environment Variables
 
@@ -141,7 +141,7 @@ services:
       dockerfile: apps/api-gateway/Dockerfile
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/clearcompliance
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY}
       NODE_ENV: production
       PORT: 3000
     ports:
@@ -235,7 +235,7 @@ metadata:
 type: Opaque
 stringData:
   DATABASE_URL: "postgresql://user:pass@postgres:5432/clearcompliance"
-  ENCRYPTION_KEY: "your-encryption-key"
+  CONNECTOR_SECRET_KEY: "your-64-char-hex-key"
 ```
 
 #### API Gateway Deployment
@@ -510,7 +510,7 @@ Logs are output in JSON format:
 | Issue | Solution |
 |-------|----------|
 | Database connection refused | Check DATABASE_URL and postgres container |
-| Encryption key error | Ensure ENCRYPTION_KEY is 64 hex characters |
+| Encryption key error | Ensure CONNECTOR_SECRET_KEY is 64 hex characters |
 | CORS errors | Configure CORS_ORIGIN environment variable |
 | 502 Bad Gateway | Check api-gateway container health |
 

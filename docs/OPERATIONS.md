@@ -4,15 +4,15 @@ This guide covers deployment, monitoring, and maintenance of ClearCompliance.
 
 ## Quick Reference
 
-| Task | Command |
-|------|---------|
-| Start dev database | `make docker-db-up` |
-| Run migrations | `make migrate` |
-| Start API server | `make dev` |
-| Start webapp | `make dev-webapp` |
-| Run tests | `make test` |
-| Build all | `make build` |
-| Health check | `pnpm health` |
+| Task | Command (pnpm) | Command (make) |
+|------|----------------|----------------|
+| Start dev database | `docker run ...` | `make docker-db-up` |
+| Run migrations | `pnpm prisma:migrate` | `make migrate` |
+| Start API server | `pnpm dev` | `make dev` |
+| Start webapp | `pnpm dev:webapp` | `make dev-webapp` |
+| Run tests | `pnpm test` | `make test` |
+| Build all | `pnpm build` | `make build` |
+| Health check | `pnpm health` | — |
 
 ## Development Setup
 
@@ -57,7 +57,7 @@ cp .env.example .env
 
 # Generate encryption key
 pnpm generate-key
-# Copy the output to CONNECTOR_SECRET_KEY in .env
+# Copy the output to CONNECTOR_SECRET_KEY in your .env
 ```
 
 ## Docker Deployment

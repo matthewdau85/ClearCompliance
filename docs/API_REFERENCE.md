@@ -1,14 +1,14 @@
 # API Reference
 
-**Document Version:** 1.0
-**Last Updated:** 2026-02-03
-**Base URL:** `http://localhost:3000/api`
+**Document Version:** 1.1
+**Last Updated:** 2026-02-07
+**Base URL:** `http://localhost:3000/v1`
 
 ---
 
 ## Overview
 
-The ClearCompliance API provides programmatic access to all system functionality. All endpoints require authentication via HTTP headers.
+The ClearCompliance API provides programmatic access to all system functionality. All business endpoints are under the `/v1/` prefix. A live OpenAPI spec is available at `/docs` when the server is running. All endpoints require authentication via HTTP headers.
 
 ### Authentication
 
@@ -78,7 +78,7 @@ GET /health
 ### List Periods
 
 ```
-GET /api/periods
+GET /v1/periods
 ```
 
 **Response:**
@@ -103,7 +103,7 @@ GET /api/periods
 ### Get Period
 
 ```
-GET /api/periods/:periodId
+GET /v1/periods/:periodId
 ```
 
 **Response:**
@@ -127,7 +127,7 @@ GET /api/periods/:periodId
 ### Create Period
 
 ```
-POST /api/periods
+POST /v1/periods
 ```
 
 **Request:**
@@ -156,7 +156,7 @@ POST /api/periods
 ### Lock Period
 
 ```
-POST /api/periods/:periodId/lock
+POST /v1/periods/:periodId/lock
 ```
 
 **Query Parameters:**
@@ -188,7 +188,7 @@ POST /api/periods/:periodId/lock
 ### Reopen Period
 
 ```
-POST /api/periods/:periodId/reopen
+POST /v1/periods/:periodId/reopen
 ```
 
 **Request:**
@@ -217,7 +217,7 @@ POST /api/periods/:periodId/reopen
 ### List Entries
 
 ```
-GET /api/periods/:periodId/ledger/entries
+GET /v1/periods/:periodId/ledger/entries
 ```
 
 **Query Parameters:**
@@ -251,7 +251,7 @@ GET /api/periods/:periodId/ledger/entries
 ### Post Entry
 
 ```
-POST /api/periods/:periodId/ledger/entries
+POST /v1/periods/:periodId/ledger/entries
 ```
 
 **Request:**
@@ -300,7 +300,7 @@ POST /api/periods/:periodId/ledger/entries
 ### List Accounts
 
 ```
-GET /api/accounts
+GET /v1/accounts
 ```
 
 **Response:**
@@ -325,7 +325,7 @@ GET /api/accounts
 ### Calculate Allocations
 
 ```
-POST /api/allocations/calculate
+POST /v1/allocations/calculate
 ```
 
 **Request:**
@@ -363,7 +363,7 @@ POST /api/allocations/calculate
 ### Execute Allocations
 
 ```
-POST /api/allocations/execute
+POST /v1/allocations/execute
 ```
 
 **Request:**
@@ -391,7 +391,7 @@ POST /api/allocations/execute
 ### Get Tax Account Balances
 
 ```
-GET /api/allocations/balances
+GET /v1/allocations/balances
 ```
 
 **Response:**
@@ -419,7 +419,7 @@ GET /api/allocations/balances
 ### Reconcile Period
 
 ```
-POST /api/reconciliation/reconcile
+POST /v1/reconciliation/reconcile
 ```
 
 **Request:**
@@ -460,7 +460,7 @@ POST /api/reconciliation/reconcile
 ### Get Reconciliation Status
 
 ```
-GET /api/reconciliation/:periodId
+GET /v1/reconciliation/:periodId
 ```
 
 **Response:** Same as reconcile response
@@ -468,7 +468,7 @@ GET /api/reconciliation/:periodId
 ### Check Lock Eligibility
 
 ```
-GET /api/reconciliation/:periodId/can-lock
+GET /v1/reconciliation/:periodId/can-lock
 ```
 
 **Response:**
@@ -493,7 +493,7 @@ Or if not eligible:
 ### Calculate Tax
 
 ```
-POST /api/tax/calculate
+POST /v1/tax/calculate
 ```
 
 **Request:**
@@ -550,7 +550,7 @@ POST /api/tax/calculate
 ### Generate Evidence Pack
 
 ```
-POST /api/evidence/generate
+POST /v1/evidence/generate
 ```
 
 **Request:**
@@ -591,7 +591,7 @@ POST /api/evidence/generate
 ### Query Audit Logs
 
 ```
-GET /api/audit/logs
+GET /v1/audit/logs
 ```
 
 **Query Parameters:**
@@ -629,7 +629,7 @@ GET /api/audit/logs
 ### Verify Audit Chain
 
 ```
-GET /api/audit/verify
+GET /v1/audit/verify
 ```
 
 **Response:**
@@ -706,17 +706,17 @@ const { evidence } = await client.generateEvidence('period_123');
 
 ```bash
 # List periods
-curl -X GET http://localhost:3000/api/periods \
+curl -X GET http://localhost:3000/v1/periods \
   -H "X-Organisation-Id: org_123" \
   -H "X-User-Id: user_456"
 
 # Lock period
-curl -X POST http://localhost:3000/api/periods/period_123/lock \
+curl -X POST http://localhost:3000/v1/periods/period_123/lock \
   -H "X-Organisation-Id: org_123" \
   -H "X-User-Id: user_456"
 
 # Calculate tax
-curl -X POST http://localhost:3000/api/tax/calculate \
+curl -X POST http://localhost:3000/v1/tax/calculate \
   -H "X-Organisation-Id: org_123" \
   -H "X-User-Id: user_456" \
   -H "Content-Type: application/json" \
@@ -730,6 +730,15 @@ curl -X POST http://localhost:3000/api/tax/calculate \
 ---
 
 ## Changelog
+
+### v1.0.0 (2026-02-07)
+- All routes under /v1/ prefix
+- Optimistic concurrency control on period reopen/archive (409 Conflict on stale version)
+- Tenant isolation create/createMany enforcement
+- CORS default closed (same-origin)
+- FBT calculator added
+- ATO NAT 1004 coefficient calculator
+- 882 tests passing
 
 ### v0.2.5 (2026-02-03)
 - Added reconciliation endpoints

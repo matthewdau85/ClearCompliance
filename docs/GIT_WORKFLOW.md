@@ -1,13 +1,13 @@
 # Git Workflow & Tagging Strategy
 
-## Branching Strategy (Option A)
+## Branching Strategy
 
 ### Branch Roles
 
-**`main` - Stable Milestones**
-- Contains only vetted, milestone releases
-- Merges from `dev` at phase group completions
-- Protected branch (when collaboration starts)
+**`main` - Stable Releases**
+- Contains only vetted, production-ready releases
+- Merges from `dev` at milestone completions
+- Protected branch (requires PR reviews when collaborating)
 - Always deployable/stable
 
 **`dev` - Active Development**
@@ -19,80 +19,89 @@
 ### Workflow
 
 ```
-Solo MVP Development (Current):
-  dev ← work directly on dev
+Solo Development (Current):
+  dev <- work directly on dev
 
 When Collaboration Starts:
-  feature/phase-x ← create branch from dev
-  feature/phase-x → dev (via PR)
+  feature/description <- create branch from dev
+  feature/description -> dev (via PR)
 
 Milestone Releases:
-  dev → main (merge at phase group completions)
-  main ← tag with version
+  dev -> main (merge at milestone completions)
+  main <- tag with version
 ```
 
 ## Tagging Strategy
 
-### Tag Format
+### Strict SemVer
 
-**Individual Phases:** `v0.MINOR.PATCH-phase-LETTER`
-- Example: `v0.1.3-phase-d`
-- Increment PATCH for each phase (A, B, C, D...)
-- Tagging is optional for individual phases (use for important checkpoints)
+All tags from v1.0.0 onward use **strict Semantic Versioning**:
 
-**Phase Groups (Milestones):** `v0.MAJOR.0-phaseGROUP`
-- Example: `v0.2.0-phase1`
-- Increment MINOR for each phase group completion
-- These are merged to `main`
+```
+vMAJOR.MINOR.PATCH[-prerelease]
 
-**Production Releases:** `v1.0.0`, `v1.1.0`, etc.
-- Standard semantic versioning
-- Only created when production-ready
-- Tagged on `main` branch only
+Examples:
+  v1.0.0        GA release
+  v1.0.1        Patch fix
+  v1.1.0        New feature
+  v2.0.0        Breaking change
+  v1.1.0-rc1    Release candidate
+  v1.1.0-beta.1 Beta pre-release
+```
+
+### Rules
+
+1. **Always use annotated tags** (with `-a` and `-m`):
+   ```bash
+   git tag -a v1.0.1 -m "v1.0.1: P0 security hardening"
+   ```
+
+2. **Tag message format:** `vX.Y.Z: <short summary>`
+
+3. **Version bumps:**
+   - **Patch** for bug fixes and hardening
+   - **Minor** for new features
+   - **Major** for breaking changes
+
+4. **Pre-release candidates:** `v1.1.0-rc1`, `v1.1.0-rc2`, etc.
+
+5. **Push tags explicitly:**
+   ```bash
+   git push origin v1.0.1
+   ```
+
+6. **Do not backfill** missed historical tags — tag current state and move forward
 
 ### Current Tags
 
 ```
-v0.1.0-phase-a  Phase A: Periods + Snapshots
-v0.1.1-phase-b  Phase B: Ledger with deterministic recompute
-v0.1.2-phase-c  Phase C: Global idempotency + dedup
-v0.1.3-phase-d  Phase D: Shared Zod contracts + validation
-v0.2.0-phase1   Phase 1 Complete: Core skeleton + Ledger + Periods + Idempotency + Contracts
+v0.1.0-phase-a   Phase A: Periods + Snapshots (legacy scheme)
+v0.1.1-phase-b   Phase B: Ledger (legacy scheme)
+...
+v0.2.0-phase1    Phase 1 Complete (legacy scheme)
+v1.0.0-rc1       First release candidate (Sprint 10 complete)
+v1.0.0-rc2       Second release candidate (post-sprint hardening)
+v1.0.0           GA release
 ```
 
-### Tagging Best Practices
+> **Note:** Tags prior to v1.0.0-rc1 use a legacy `v0.MINOR.PATCH-phase-LETTER` scheme.
+> Do not extend that scheme. All new tags use strict SemVer.
 
-1. **Tag individual phases** for important checkpoints:
-   ```bash
-   git tag v0.1.X-phase-LETTER COMMIT_SHA -m "Phase LETTER: Brief description"
-   ```
+### Release Pipeline
 
-2. **Tag phase groups** when milestone complete:
-   ```bash
-   git tag v0.MAJOR.0-phaseGROUP -m "Phase GROUP Complete: Summary of features"
-   ```
-
-3. **Always push tags** after creating:
-   ```bash
-   git push origin --tags
-   ```
-
-4. **Use annotated tags** (with `-m`) for better git history:
-   - Includes tagger name, date, message
-   - Treated as full objects in git
-   - Better for releases
+**WARNING:** `.github/workflows/release.yml` triggers on `v*` tag push.
+This creates a GitHub Release and builds Docker images. The workflow includes
+a `test-gate` job that must pass before publishing.
 
 ## Merge Strategy
 
-### When to Merge `dev` → `main`
+### When to Merge `dev` -> `main`
 
-**Phase Group Completions:**
-- Phase 1 (A-D): Core skeleton ✅ **DONE**
-- Phase 2 (Phases related to evidence packs)
-- Phase 3 (Phases related to regulator portal)
-- Phase 6 (Final MVP hardening)
+- GA releases (v1.0.0, v1.1.0, etc.)
+- Critical security patches
+- After full test suite passes (882 tests)
 
-**How to Merge:**
+### How to Merge
 
 ```bash
 # 1. Ensure dev is clean and tested
@@ -100,27 +109,24 @@ git checkout dev
 pnpm test
 pnpm typecheck
 
-# 2. Tag the phase group on dev
-git tag v0.MAJOR.0-phaseGROUP -m "Phase GROUP Complete: Summary"
-
-# 3. Switch to main and merge
+# 2. Switch to main and merge
 git checkout main
-git merge dev --ff-only  # Fast-forward if possible
+git merge dev --no-edit
 
-# 4. If fast-forward not possible (diverged histories)
-git reset --hard dev  # Use with caution - only for solo dev
+# 3. Tag the release
+git tag -a v1.0.1 -m "v1.0.1: description"
 
-# 5. Push main and tags
+# 4. Push main and tag
 git push origin main
-git push origin --tags
+git push origin v1.0.1
 
-# 6. Back to dev
+# 5. Back to dev
 git checkout dev
 ```
 
 ### When NOT to Merge
 
-- Individual phase completions (stay on dev)
+- Individual feature completions (stay on dev)
 - Experimental work
 - Work-in-progress features
 - Before tests pass
@@ -133,19 +139,14 @@ git checkout dev
 # 1. Create feature branch from dev
 git checkout dev
 git pull origin dev
-git checkout -b feature/phase-e-encryption
+git checkout -b feature/add-new-calculator
 
-# 2. Work on feature
-# ... make changes, commit ...
+# 2. Work on feature, commit, push
+git push origin feature/add-new-calculator
 
-# 3. Push feature branch
-git push origin feature/phase-e-encryption
-
-# 4. Create PR: feature/phase-e-encryption → dev
-# 5. After review/approval, merge PR
-# 6. Delete feature branch
-
-# 7. At phase group completion, merge dev → main
+# 3. Create PR: feature/add-new-calculator -> dev
+# 4. After review/approval, merge PR
+# 5. Delete feature branch
 ```
 
 ### Branch Protection (Future)
@@ -153,46 +154,9 @@ git push origin feature/phase-e-encryption
 When collaboration starts, enable on `main`:
 - Require PR reviews
 - Require status checks (CI)
-- No force pushes (except initial setup)
+- No force pushes
 - No direct commits
-
-## Version Number Guide
-
-### Current (MVP Development)
-
-```
-v0.MINOR.PATCH-phase-LETTER
- │   │      │         │
- │   │      │         └─ Phase letter (a, b, c, d, e...)
- │   │      └─────────── Patch for individual phases
- │   └────────────────── Minor for phase groups
- └────────────────────── Major = 0 (pre-production)
-
-v0.MAJOR.0-phaseGROUP
- │   │         │
- │   │         └─ Phase group number (1, 2, 3...)
- │   └─────────── Major for groups (increments: 2, 3, 4...)
- └─────────────── Still pre-production
-```
-
-### Post-MVP (Production)
-
-```
-v1.0.0  - First production release
-v1.1.0  - Minor feature additions
-v1.1.1  - Patch/bug fixes
-v2.0.0  - Breaking changes
-```
-
-## Summary
-
-- **Work on `dev`** for all development
-- **Tag individual phases** for checkpoints
-- **Merge to `main`** at phase group completions
-- **Tag milestones** on `main` after merge
-- **Keep `main` stable** and deployable
-- **Use semantic versioning** for production releases
 
 ---
 
-**Last Updated:** 2026-01-29 (Phase 1 Complete)
+**Last Updated:** 2026-02-07 (v1.0.0 GA)
