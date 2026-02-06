@@ -50,9 +50,7 @@ export class ConnectorIntegrationService {
   constructor(private readonly prisma: PrismaClient) {
     const key = process.env.CONNECTOR_SECRET_KEY;
     if (!validateEncryptionKey(key)) {
-      throw new Error(
-        'CONNECTOR_SECRET_KEY must be 64-character hex string (32 bytes)'
-      );
+      throw new Error('CONNECTOR_SECRET_KEY must be 64-character hex string (32 bytes)');
     }
     this.encryptionKey = key!;
   }
@@ -63,7 +61,7 @@ export class ConnectorIntegrationService {
   async createIntegration(
     organisationId: string,
     actorUserId: string,
-    input: CreateIntegrationInput
+    input: CreateIntegrationInput,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const integration = await tx.connectorIntegration.create({
@@ -122,7 +120,7 @@ export class ConnectorIntegrationService {
       connectorType?: string;
       status?: IntegrationStatus;
       isActive?: boolean;
-    }
+    },
   ) {
     return this.prisma.connectorIntegration.findMany({
       where: {
@@ -158,7 +156,7 @@ export class ConnectorIntegrationService {
     organisationId: string,
     integrationId: string,
     status: IntegrationStatus,
-    actorUserId: string
+    actorUserId: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const integration = await tx.connectorIntegration.update({
@@ -184,11 +182,7 @@ export class ConnectorIntegrationService {
   /**
    * Store OAuth tokens (encrypted)
    */
-  async updateTokens(
-    _organisationId: string,
-    integrationId: string,
-    tokens: UpdateTokensInput
-  ) {
+  async updateTokens(_organisationId: string, integrationId: string, tokens: UpdateTokensInput) {
     // organisationId available for future tenant isolation validation
     const tokensJson = JSON.stringify({
       accessToken: tokens.accessToken,
@@ -212,7 +206,7 @@ export class ConnectorIntegrationService {
    */
   async getDecryptedTokens(
     _organisationId: string,
-    integrationId: string
+    integrationId: string,
   ): Promise<{ accessToken: string; refreshToken?: string } | null> {
     const integration = await this.prisma.connectorIntegration.findFirst({
       where: { id: integrationId, organisationId: _organisationId },
@@ -233,7 +227,7 @@ export class ConnectorIntegrationService {
     _organisationId: string,
     integrationId: string,
     externalUserId?: string,
-    externalTenantId?: string
+    externalTenantId?: string,
   ) {
     // organisationId available for future tenant isolation validation
     return this.prisma.connectorIntegration.update({
@@ -248,11 +242,7 @@ export class ConnectorIntegrationService {
   /**
    * Record sync result
    */
-  async recordSyncResult(
-    organisationId: string,
-    integrationId: string,
-    result: SyncResultInput
-  ) {
+  async recordSyncResult(organisationId: string, integrationId: string, result: SyncResultInput) {
     return this.prisma.$transaction(async (tx) => {
       // Create sync log
       const syncLog = await tx.connectorSyncLog.create({
@@ -290,11 +280,7 @@ export class ConnectorIntegrationService {
   /**
    * Get sync history for integration
    */
-  async getSyncHistory(
-    organisationId: string,
-    integrationId: string,
-    limit = 20
-  ) {
+  async getSyncHistory(organisationId: string, integrationId: string, limit = 20) {
     return this.prisma.connectorSyncLog.findMany({
       where: { integrationId, organisationId },
       orderBy: { startedAt: 'desc' },
@@ -308,7 +294,7 @@ export class ConnectorIntegrationService {
   async addAccountMapping(
     organisationId: string,
     integrationId: string,
-    mapping: AccountMappingInput
+    mapping: AccountMappingInput,
   ) {
     return this.prisma.connectorAccountMapping.create({
       data: {
@@ -342,7 +328,7 @@ export class ConnectorIntegrationService {
   async updateAccountMapping(
     _organisationId: string,
     mappingId: string,
-    internalAccountId: string
+    internalAccountId: string,
   ) {
     // organisationId available for future tenant isolation validation
     return this.prisma.connectorAccountMapping.update({
@@ -365,11 +351,7 @@ export class ConnectorIntegrationService {
   /**
    * Disconnect integration (soft delete)
    */
-  async disconnectIntegration(
-    organisationId: string,
-    integrationId: string,
-    actorUserId: string
-  ) {
+  async disconnectIntegration(organisationId: string, integrationId: string, actorUserId: string) {
     return this.prisma.$transaction(async (tx) => {
       const integration = await tx.connectorIntegration.update({
         where: { id: integrationId },

@@ -23,7 +23,7 @@ const mockPlugin: PaygwPlugin = {
         { minCents: 43800, maxCents: 54800, rate: 0.29, fixedCents: 1500 },
         { minCents: 54800, maxCents: 72100, rate: 0.21, fixedCents: 4700 },
         { minCents: 72100, maxCents: 86500, rate: 0.29, fixedCents: 8300 },
-        { minCents: 86500, maxCents: 93200, rate: 0.30, fixedCents: 12500 },
+        { minCents: 86500, maxCents: 93200, rate: 0.3, fixedCents: 12500 },
         { minCents: 93200, maxCents: 120000, rate: 0.325, fixedCents: 14500 },
         { minCents: 120000, maxCents: 311100, rate: 0.37, fixedCents: 23200 },
         { minCents: 311100, maxCents: null, rate: 0.45, fixedCents: 93900 },
@@ -38,7 +38,7 @@ const mockPlugin: PaygwPlugin = {
         { minCents: 87600, maxCents: 109600, rate: 0.29, fixedCents: 3000 },
         { minCents: 109600, maxCents: 144200, rate: 0.21, fixedCents: 9400 },
         { minCents: 144200, maxCents: 173000, rate: 0.29, fixedCents: 16600 },
-        { minCents: 173000, maxCents: 186400, rate: 0.30, fixedCents: 25000 },
+        { minCents: 173000, maxCents: 186400, rate: 0.3, fixedCents: 25000 },
         { minCents: 186400, maxCents: 240000, rate: 0.325, fixedCents: 29000 },
         { minCents: 240000, maxCents: 622200, rate: 0.37, fixedCents: 46400 },
         { minCents: 622200, maxCents: null, rate: 0.45, fixedCents: 187800 },
@@ -53,7 +53,7 @@ const mockPlugin: PaygwPlugin = {
         { minCents: 189800, maxCents: 237467, rate: 0.29, fixedCents: 6500 },
         { minCents: 237467, maxCents: 312433, rate: 0.21, fixedCents: 20400 },
         { minCents: 312433, maxCents: 374833, rate: 0.29, fixedCents: 36000 },
-        { minCents: 374833, maxCents: 403867, rate: 0.30, fixedCents: 54200 },
+        { minCents: 374833, maxCents: 403867, rate: 0.3, fixedCents: 54200 },
         { minCents: 403867, maxCents: 520000, rate: 0.325, fixedCents: 62900 },
         { minCents: 520000, maxCents: 1348100, rate: 0.37, fixedCents: 100600 },
         { minCents: 1348100, maxCents: null, rate: 0.45, fixedCents: 407000 },
@@ -74,14 +74,14 @@ const mockPlugin: PaygwPlugin = {
     },
   ],
   helpRepaymentBrackets: [
-    { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
-    { minAnnualCents: 5924600, rate: 0.02 },   // $59,518 – 2%
-    { minAnnualCents: 9784200, rate: 0.06 },   // $99,998 – 6%
-    { minAnnualCents: 15800000, rate: 0.10 },  // $158,000+ – 10%
+    { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
+    { minAnnualCents: 5924600, rate: 0.02 }, // $59,518 – 2%
+    { minAnnualCents: 9784200, rate: 0.06 }, // $99,998 – 6%
+    { minAnnualCents: 15800000, rate: 0.1 }, // $158,000+ – 10%
   ],
   sfssRepaymentBrackets: [
-    { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
-    { minAnnualCents: 9107400, rate: 0.02 },   // $91,074 – 2%
+    { minAnnualCents: 5139900, rate: 0.01 }, // $51,550 – 1%
+    { minAnnualCents: 9107400, rate: 0.02 }, // $91,074 – 2%
   ],
 };
 
@@ -221,7 +221,7 @@ describe('PaygwCalculator', () => {
 
       // Should be in one of the higher brackets
       expect(result.bracketIndex).toBeGreaterThan(5);
-      expect(result.effectiveRate).toBeGreaterThan(0.30);
+      expect(result.effectiveRate).toBeGreaterThan(0.3);
     });
 
     it('should apply top marginal rate for very high income', () => {
@@ -259,7 +259,7 @@ describe('PaygwCalculator', () => {
           payPeriod: 'WEEKLY',
           claimsTaxFreeThreshold: true,
           effectiveDate: new Date('2024-08-15'),
-        })
+        }),
       ).toThrow(PaygwCalculationError);
     });
 
@@ -447,7 +447,7 @@ describe('PaygwCalculator', () => {
       });
 
       expect(result.taxCents).toBe(
-        baseOnly.taxCents + result.helpRepaymentCents! + result.sfssRepaymentCents!
+        baseOnly.taxCents + result.helpRepaymentCents! + result.sfssRepaymentCents!,
       );
     });
   });

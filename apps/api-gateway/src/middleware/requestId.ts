@@ -16,11 +16,10 @@ declare module 'fastify' {
  */
 export async function requestIdMiddleware(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Use client-provided ID or generate new one
-  const requestId =
-    (request.headers['x-request-id'] as string) || randomUUID();
+  const requestId = (request.headers['x-request-id'] as string) || randomUUID();
 
   // Attach to request object for use in handlers
   request.requestId = requestId;

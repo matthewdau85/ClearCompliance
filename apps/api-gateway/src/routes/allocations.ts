@@ -26,7 +26,7 @@ const ExecuteAllocationsRequestSchema = z.object({
         taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
         amountCents: z.number().int().positive(),
         targetAccountId: z.string().min(1),
-      })
+      }),
     )
     .min(1)
     .max(10),
@@ -79,10 +79,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
     const body = CalculateAllocationsRequestSchema.parse(request.body);
 
     const service = new AllocationService(fastify.prisma);
-    const result = await service.calculateAllocations(
-      auth.organisationId,
-      body.periodId
-    );
+    const result = await service.calculateAllocations(auth.organisationId, body.periodId);
 
     // Validate response
     const response = AllocationResultSchema.parse(result);
@@ -151,10 +148,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const service = new AllocationService(fastify.prisma);
-    const history = await service.getAllocationHistory(
-      auth.organisationId,
-      params.periodId
-    );
+    const history = await service.getAllocationHistory(auth.organisationId, params.periodId);
 
     return { history };
   });
@@ -181,7 +175,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
       auth.organisationId,
       body.accountId,
       body.amountCents,
-      body.entryType
+      body.entryType,
     );
 
     return result;

@@ -136,9 +136,9 @@ describe('ReconciliationService', () => {
       });
       const service = new ReconciliationService(prisma);
 
-      await expect(
-        service.reconcilePeriod(mockOrganisationId, 'non_existent')
-      ).rejects.toThrow('Period not found');
+      await expect(service.reconcilePeriod(mockOrganisationId, 'non_existent')).rejects.toThrow(
+        'Period not found',
+      );
     });
 
     it('should detect under-allocation and block locking', async () => {
@@ -367,7 +367,7 @@ describe('ReconciliationService', () => {
         mockPeriodId,
         result,
         mockUserId,
-        'req_123'
+        'req_123',
       );
 
       expect(auditCreateMock).toHaveBeenCalled();
@@ -398,10 +398,7 @@ describe('ReconciliationService', () => {
       });
       const service = new ReconciliationService(prisma);
 
-      const history = await service.getReconciliationHistory(
-        mockOrganisationId,
-        mockPeriodId
-      );
+      const history = await service.getReconciliationHistory(mockOrganisationId, mockPeriodId);
 
       expect(history).toHaveLength(1);
       expect(history[0].id).toBe('audit_1');
@@ -417,10 +414,7 @@ describe('ReconciliationService', () => {
       });
       const service = new ReconciliationService(prisma);
 
-      const history = await service.getReconciliationHistory(
-        mockOrganisationId,
-        mockPeriodId
-      );
+      const history = await service.getReconciliationHistory(mockOrganisationId, mockPeriodId);
 
       expect(history).toEqual([]);
     });

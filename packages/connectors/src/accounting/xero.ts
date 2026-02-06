@@ -199,10 +199,7 @@ export class XeroConnector extends OAuthConnector {
     await super.onInitialize();
 
     if (!this.config?.credentials.clientId || !this.config?.credentials.clientSecret) {
-      throw this.createError(
-        'Client ID and Client Secret are required',
-        'INVALID_CONFIG'
-      );
+      throw this.createError('Client ID and Client Secret are required', 'INVALID_CONFIG');
     }
 
     this.clientId = this.config.credentials.clientId as string;
@@ -274,7 +271,7 @@ export class XeroConnector extends OAuthConnector {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`,
+        Authorization: `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`,
       },
       body: new URLSearchParams({
         grant_type: 'authorization_code',
@@ -316,7 +313,7 @@ export class XeroConnector extends OAuthConnector {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`,
+        Authorization: `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`,
       },
       body: new URLSearchParams({
         grant_type: 'refresh_token',
@@ -359,7 +356,7 @@ export class XeroConnector extends OAuthConnector {
       }
 
       const response = await this.apiRequest<XeroResponse<XeroBankTransaction>>(
-        `${this.apiUrl}/BankTransactions?${params}`
+        `${this.apiUrl}/BankTransactions?${params}`,
       );
 
       const bankTransactions = response.BankTransactions as XeroBankTransaction[] | undefined;
@@ -378,7 +375,7 @@ export class XeroConnector extends OAuthConnector {
       this.log('error', 'Failed to fetch transactions', { error });
       throw this.createError(
         `Failed to fetch transactions: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        'API_ERROR'
+        'API_ERROR',
       );
     }
   }
@@ -414,7 +411,7 @@ export class XeroConnector extends OAuthConnector {
         {
           method: 'POST',
           body: JSON.stringify({ ManualJournals: [journal] }),
-        }
+        },
       );
 
       const journals = journalResponse.ManualJournals as XeroManualJournal[] | undefined;
@@ -447,9 +444,7 @@ export class XeroConnector extends OAuthConnector {
     this.ensureTenant();
 
     try {
-      const response = await this.apiRequest<XeroResponse<XeroAccount>>(
-        `${this.apiUrl}/Accounts`
-      );
+      const response = await this.apiRequest<XeroResponse<XeroAccount>>(`${this.apiUrl}/Accounts`);
 
       const accounts = response.Accounts as XeroAccount[] | undefined;
 
@@ -487,9 +482,7 @@ export class XeroConnector extends OAuthConnector {
       await this.ensureValidToken();
 
       // Try to fetch organization info (validates connection)
-      await this.apiRequest<XeroResponse<unknown>>(
-        `${this.apiUrl}/Organisation`
-      );
+      await this.apiRequest<XeroResponse<unknown>>(`${this.apiUrl}/Organisation`);
 
       return {
         status: 'healthy',
@@ -553,7 +546,7 @@ export class XeroConnector extends OAuthConnector {
     if (!this.tenantId) {
       throw this.createError(
         'No tenant selected. Call setTenant() with a valid tenant ID.',
-        'INVALID_CONFIG'
+        'INVALID_CONFIG',
       );
     }
   }

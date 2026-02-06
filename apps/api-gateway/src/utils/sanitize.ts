@@ -9,14 +9,14 @@
  * HTML entity encoding map
  */
 const HTML_ENTITIES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#x27;",
-  "/": "&#x2F;",
-  "`": "&#x60;",
-  "=": "&#x3D;",
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#x27;',
+  '/': '&#x2F;',
+  '`': '&#x60;',
+  '=': '&#x3D;',
 };
 
 /**
@@ -32,10 +32,10 @@ export function escapeHtml(input: string): string {
  */
 export function sanitizeString(input: string): string {
   // Remove null bytes
-  let sanitized = input.replace(/\0/g, "");
+  let sanitized = input.replace(/\0/g, '');
 
   // Remove control characters except newlines and tabs
-  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 
   return sanitized.trim();
 }
@@ -48,19 +48,18 @@ export function sanitizeForSql(input: string): string {
   // Remove or escape SQL special characters
   return input
     .replace(/'/g, "''") // Escape single quotes
-    .replace(/\\/g, "\\\\") // Escape backslashes
-    .replace(/;/g, "") // Remove semicolons
-    .replace(/--/g, "") // Remove SQL comments
-    .replace(/\/\*/g, "") // Remove block comments start
-    .replace(/\*\//g, ""); // Remove block comments end
+    .replace(/\\/g, '\\\\') // Escape backslashes
+    .replace(/;/g, '') // Remove semicolons
+    .replace(/--/g, '') // Remove SQL comments
+    .replace(/\/\*/g, '') // Remove block comments start
+    .replace(/\*\//g, ''); // Remove block comments end
 }
 
 /**
  * Validate and sanitize a UUID
  */
 export function sanitizeUuid(input: string): string | null {
-  const uuidRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const cleaned = input.trim().toLowerCase();
   return uuidRegex.test(cleaned) ? cleaned : null;
 }
@@ -80,9 +79,9 @@ export function sanitizeEmail(input: string): string | null {
 export function sanitizeInt(
   input: string | number,
   min = Number.MIN_SAFE_INTEGER,
-  max = Number.MAX_SAFE_INTEGER
+  max = Number.MAX_SAFE_INTEGER,
 ): number | null {
-  const num = typeof input === "string" ? parseInt(input, 10) : input;
+  const num = typeof input === 'string' ? parseInt(input, 10) : input;
   if (isNaN(num) || num < min || num > max) {
     return null;
   }
@@ -94,7 +93,7 @@ export function sanitizeInt(
  */
 export function sanitizePagination(
   page?: string | number,
-  limit?: string | number
+  limit?: string | number,
 ): { page: number; limit: number } {
   const sanitizedPage = sanitizeInt(page ?? 1, 1, 10000) ?? 1;
   const sanitizedLimit = sanitizeInt(limit ?? 50, 1, 100) ?? 50;
@@ -105,7 +104,7 @@ export function sanitizePagination(
  * Strip potentially dangerous object keys (prototype pollution prevention)
  */
 export function sanitizeObject<T extends object>(obj: T): T {
-  const dangerous = ["__proto__", "constructor", "prototype"];
+  const dangerous = ['__proto__', 'constructor', 'prototype'];
   const sanitized = { ...obj };
 
   for (const key of Object.keys(sanitized)) {
@@ -120,11 +119,7 @@ export function sanitizeObject<T extends object>(obj: T): T {
 /**
  * Validate and constrain string length
  */
-export function constrainLength(
-  input: string,
-  maxLength: number,
-  truncate = true
-): string {
+export function constrainLength(input: string, maxLength: number, truncate = true): string {
   if (input.length <= maxLength) {
     return input;
   }

@@ -100,7 +100,7 @@ export async function regulatorRoutes(fastify: FastifyInstance) {
       const pack = await service.generateEvidencePack(
         auth.organisationId,
         periodId,
-        null // Regulator access, no user ID
+        null, // Regulator access, no user ID
       );
 
       // Convert files to parsed JSON objects

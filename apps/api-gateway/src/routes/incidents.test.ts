@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { incidentsRoutes } from './incidents.js';
 
 // Extend FastifyRequest for auth
@@ -94,7 +95,7 @@ describe('Incident Routes', () => {
       expect(prismaMock.incident.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
-        })
+        }),
       );
     });
 
@@ -104,7 +105,7 @@ describe('Incident Routes', () => {
       expect(prismaMock.incident.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ severity: 'HIGH' }),
-        })
+        }),
       );
     });
 
@@ -116,17 +117,20 @@ describe('Incident Routes', () => {
       expect(prismaMock.incident.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ resolvedAt: { not: null } }),
-        })
+        }),
       );
     });
 
     it('filters by incident type', async () => {
-      const res = await app.inject({ method: 'GET', url: '/incidents?incidentType=SECURITY_EVENT' });
+      const res = await app.inject({
+        method: 'GET',
+        url: '/incidents?incidentType=SECURITY_EVENT',
+      });
       expect(res.statusCode).toBe(200);
       expect(prismaMock.incident.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ incidentType: 'SECURITY_EVENT' }),
-        })
+        }),
       );
     });
   });

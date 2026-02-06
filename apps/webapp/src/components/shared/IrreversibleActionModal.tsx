@@ -11,13 +11,7 @@
 import { useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle, ExternalLink, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 
 export interface ActionScope {
@@ -209,9 +203,7 @@ export function IrreversibleActionModal({
           {deltaPreview && (
             <div>
               <h4 className="text-sm font-medium mb-3">Changes Preview</h4>
-              <div className="p-3 bg-muted rounded-lg max-h-48 overflow-y-auto">
-                {deltaPreview}
-              </div>
+              <div className="p-3 bg-muted rounded-lg max-h-48 overflow-y-auto">{deltaPreview}</div>
             </div>
           )}
 
@@ -221,20 +213,20 @@ export function IrreversibleActionModal({
               'p-4 rounded-lg border flex items-start gap-3',
               warningLevel === 'critical'
                 ? 'bg-red-50 border-red-200'
-                : 'bg-amber-50 border-amber-200'
+                : 'bg-amber-50 border-amber-200',
             )}
           >
             <AlertTriangle
               className={cn(
                 'h-5 w-5 mt-0.5 flex-shrink-0',
-                warningLevel === 'critical' ? 'text-red-600' : 'text-amber-600'
+                warningLevel === 'critical' ? 'text-red-600' : 'text-amber-600',
               )}
             />
             <div>
               <p
                 className={cn(
                   'font-medium',
-                  warningLevel === 'critical' ? 'text-red-800' : 'text-amber-800'
+                  warningLevel === 'critical' ? 'text-red-800' : 'text-amber-800',
                 )}
               >
                 {warningLevel === 'critical' ? 'Critical Warning' : 'Warning'}
@@ -242,7 +234,7 @@ export function IrreversibleActionModal({
               <p
                 className={cn(
                   'text-sm mt-1',
-                  warningLevel === 'critical' ? 'text-red-700' : 'text-amber-700'
+                  warningLevel === 'critical' ? 'text-red-700' : 'text-amber-700',
                 )}
               >
                 {warningMessage}

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { obligationsRoutes } from './obligations.js';
 
 // Extend FastifyRequest for auth
@@ -91,7 +92,7 @@ describe('Obligation Routes', () => {
       expect(prismaMock.obligation.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ periodId: 'period-1' }),
-        })
+        }),
       );
     });
 
@@ -101,7 +102,7 @@ describe('Obligation Routes', () => {
       expect(prismaMock.obligation.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ status: 'PENDING' }),
-        })
+        }),
       );
     });
   });

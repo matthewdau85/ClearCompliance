@@ -48,7 +48,8 @@ export function RegulatorPortalPage() {
       <div className="rounded-lg border bg-card p-6">
         <h2 className="text-xl font-semibold mb-4">Recent Audit Events</h2>
         <p className="text-muted-foreground text-sm">
-          Connect to the API to view real-time audit events. Use regulator tokens for authenticated access.
+          Connect to the API to view real-time audit events. Use regulator tokens for authenticated
+          access.
         </p>
       </div>
 
@@ -56,7 +57,8 @@ export function RegulatorPortalPage() {
       <div className="rounded-lg border bg-card p-6">
         <h2 className="text-xl font-semibold mb-4">Evidence Packs</h2>
         <p className="text-muted-foreground text-sm">
-          Cryptographically signed evidence packs for locked periods are available for download and independent verification.
+          Cryptographically signed evidence packs for locked periods are available for download and
+          independent verification.
         </p>
       </div>
 

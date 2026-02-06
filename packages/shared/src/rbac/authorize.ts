@@ -32,7 +32,7 @@ export class AuthorizationError extends Error {
   constructor(
     message: string,
     public readonly statusCode: number,
-    public readonly code: string
+    public readonly code: string,
   ) {
     super(message);
     this.name = 'AuthorizationError';
@@ -46,16 +46,12 @@ export class AuthorizationError extends Error {
     return new AuthorizationError(
       `Role ${role} is not authorized to perform action: ${action}`,
       403,
-      'FORBIDDEN'
+      'FORBIDDEN',
     );
   }
 
   static invalidRole(role: string): AuthorizationError {
-    return new AuthorizationError(
-      `Invalid role: ${role}`,
-      403,
-      'INVALID_ROLE'
-    );
+    return new AuthorizationError(`Invalid role: ${role}`, 403, 'INVALID_ROLE');
   }
 }
 
@@ -66,10 +62,7 @@ export class AuthorizationError extends Error {
  * @param action - Action to perform
  * @returns AuthorizeResult with allowed status
  */
-export function authorize(
-  auth: AuthContext | undefined,
-  action: Action
-): AuthorizeResult {
+export function authorize(auth: AuthContext | undefined, action: Action): AuthorizeResult {
   // Check authentication
   if (!auth) {
     return {
@@ -109,7 +102,7 @@ export function authorize(
  */
 export function authorizeOrThrow(
   auth: AuthContext | undefined,
-  action: Action
+  action: Action,
 ): asserts auth is AuthContext {
   if (!auth) {
     throw AuthorizationError.unauthenticated();

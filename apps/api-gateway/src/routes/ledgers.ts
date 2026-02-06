@@ -45,7 +45,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
         body.amountCents,
         body.description ?? null,
         body.metadata ?? null,
-        idempotencyKey ?? null
+        idempotencyKey ?? null,
       );
 
       // Handle response with status code (may be cached response)
@@ -100,10 +100,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
     const periodId = (request.params as any).periodId as string;
     const service = new LedgerService(fastify.prisma);
 
-    const balances = await service.recomputePeriodBalances(
-      auth.organisationId,
-      periodId
-    );
+    const balances = await service.recomputePeriodBalances(auth.organisationId, periodId);
 
     // Validate response
     const response = BalanceListResponseSchema.parse({ balances });

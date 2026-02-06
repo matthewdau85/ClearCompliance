@@ -23,7 +23,7 @@ export class ConnectorError extends Error {
   constructor(
     message: string,
     public readonly connectorType: string,
-    public readonly code: ConnectorErrorCode = 'UNKNOWN'
+    public readonly code: ConnectorErrorCode = 'UNKNOWN',
   ) {
     super(`Connector "${connectorType}": ${message}`);
     this.name = 'ConnectorError';
@@ -82,11 +82,7 @@ export class ConnectorRegistry {
    */
   register(type: string, factory: ConnectorFactory, info: ConnectorInfo): void {
     if (this.connectors.has(type)) {
-      throw new ConnectorError(
-        'Connector type already registered',
-        type,
-        'ALREADY_REGISTERED'
-      );
+      throw new ConnectorError('Connector type already registered', type, 'ALREADY_REGISTERED');
     }
 
     this.connectors.set(type, { factory, info });
@@ -113,11 +109,7 @@ export class ConnectorRegistry {
   create(type: string, config: ConnectorConfig): Connector {
     const entry = this.connectors.get(type);
     if (!entry) {
-      throw new ConnectorError(
-        `Unknown connector type: ${type}`,
-        type,
-        'NOT_REGISTERED'
-      );
+      throw new ConnectorError(`Unknown connector type: ${type}`, type, 'NOT_REGISTERED');
     }
 
     return entry.factory(config);

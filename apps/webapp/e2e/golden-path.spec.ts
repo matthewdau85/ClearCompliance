@@ -22,7 +22,7 @@ test.describe('Golden Path: Dashboard to Period Detail', () => {
 
     // Click on first period if available
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
 
       // Should show period detail
@@ -48,7 +48,7 @@ test.describe('Golden Path: Period Workflow', () => {
     await page.waitForLoadState('networkidle');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
@@ -65,13 +65,13 @@ test.describe('Golden Path: Period Workflow', () => {
     await page.waitForLoadState('networkidle');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
       // Should show either Lock or Reopen button
-      const hasLockButton = await page.getByRole('button', { name: /Lock Period/i }).count() > 0;
-      const hasReopenSection = await page.getByText(/Reopen Period/i).count() > 0;
+      const hasLockButton = (await page.getByRole('button', { name: /Lock Period/i }).count()) > 0;
+      const hasReopenSection = (await page.getByText(/Reopen Period/i).count()) > 0;
 
       expect(hasLockButton || hasReopenSection).toBeTruthy();
     }
@@ -83,8 +83,11 @@ test.describe('Golden Path: Ledger Workflow', () => {
     await page.goto('/ledger');
 
     // Select a period
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
 
       // Should show summary cards
@@ -99,19 +102,22 @@ test.describe('Golden Path: Ledger Workflow', () => {
   test('should filter entries by type', async ({ page }) => {
     await page.goto('/ledger');
 
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
       await page.waitForLoadState('networkidle');
 
       // Should have All Types button
       const allTypesButton = page.getByRole('button', { name: 'All Types' });
-      if (await allTypesButton.count() > 0) {
+      if ((await allTypesButton.count()) > 0) {
         await expect(allTypesButton).toBeVisible();
 
         // Click a specific type filter if available
         const typeButtons = page.locator('button').filter({ hasText: /PAYGW|GST|PAYROLL/i });
-        if (await typeButtons.count() > 0) {
+        if ((await typeButtons.count()) > 0) {
           await typeButtons.first().click();
 
           // Table should still be visible
@@ -124,8 +130,11 @@ test.describe('Golden Path: Ledger Workflow', () => {
   test('should sort entries by different columns', async ({ page }) => {
     await page.goto('/ledger');
 
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
       await page.waitForSelector('table');
 
@@ -154,7 +163,7 @@ test.describe('Golden Path: Evidence Workflow', () => {
 
     // Check for locked period selector
     const lockedPeriodButtons = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i });
-    if (await lockedPeriodButtons.count() > 0) {
+    if ((await lockedPeriodButtons.count()) > 0) {
       await lockedPeriodButtons.first().click();
 
       // Generate button should appear
@@ -194,9 +203,12 @@ test.describe('Golden Path: Full Navigation Flow', () => {
   test('should maintain state when navigating', async ({ page }) => {
     // Select period in ledger
     await page.goto('/ledger');
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
 
-    if (await periodButton.count() > 0) {
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
 
       // Get period ID from URL
@@ -220,7 +232,7 @@ test.describe('Golden Path: Period Lock Flow', () => {
 
     // Find an OPEN period
     const openRow = page.locator('tr').filter({ hasText: 'OPEN' }).first();
-    if (await openRow.count() > 0) {
+    if ((await openRow.count()) > 0) {
       const link = openRow.locator('a[href^="/periods/"]').first();
       await link.click();
       await page.waitForLoadState('networkidle');
@@ -236,7 +248,7 @@ test.describe('Golden Path: Period Lock Flow', () => {
 
     // Find a LOCKED period
     const lockedRow = page.locator('tr').filter({ hasText: 'LOCKED' }).first();
-    if (await lockedRow.count() > 0) {
+    if ((await lockedRow.count()) > 0) {
       const link = lockedRow.locator('a[href^="/periods/"]').first();
       await link.click();
       await page.waitForLoadState('networkidle');
@@ -253,7 +265,7 @@ test.describe('Golden Path: Reconciliation Display', () => {
     await page.waitForLoadState('networkidle');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
@@ -272,7 +284,7 @@ test.describe('Golden Path: Reconciliation Display', () => {
     await page.waitForLoadState('networkidle');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 

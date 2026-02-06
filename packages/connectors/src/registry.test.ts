@@ -3,10 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  ConnectorRegistry,
-  ConnectorError,
-} from './registry.js';
+import { ConnectorRegistry, ConnectorError } from './registry.js';
 import type {
   Connector,
   ConnectorConfig,
@@ -237,11 +234,7 @@ describe('ConnectorError', () => {
   });
 
   it('should include error code', () => {
-    const error = new ConnectorError(
-      'Auth failed',
-      'test-connector',
-      'AUTHENTICATION_FAILED'
-    );
+    const error = new ConnectorError('Auth failed', 'test-connector', 'AUTHENTICATION_FAILED');
 
     expect(error.code).toBe('AUTHENTICATION_FAILED');
   });

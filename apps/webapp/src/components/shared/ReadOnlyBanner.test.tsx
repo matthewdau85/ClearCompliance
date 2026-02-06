@@ -44,9 +44,7 @@ describe('ReadOnlyBanner', () => {
     const view = within(container);
     expect(view.getByText('Read-Only Mode')).toBeInTheDocument();
     expect(
-      view.getByText(
-        'You are viewing in read-only mode. Modification actions are disabled.'
-      )
+      view.getByText('You are viewing in read-only mode. Modification actions are disabled.'),
     ).toBeInTheDocument();
   });
 });

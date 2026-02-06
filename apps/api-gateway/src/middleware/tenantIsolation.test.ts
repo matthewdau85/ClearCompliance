@@ -5,11 +5,7 @@ import { tenantIsolationMiddleware, setTenantContext } from './tenantIsolation.j
  * Helper to build Prisma.MiddlewareParams-like objects for testing.
  * We cast to any since we're constructing minimal test fixtures.
  */
-function makeParams(overrides: {
-  model?: string;
-  action?: string;
-  args?: Record<string, any>;
-}) {
+function makeParams(overrides: { model?: string; action?: string; args?: Record<string, any> }) {
   return {
     model: overrides.model ?? 'Period',
     action: overrides.action ?? 'findMany',

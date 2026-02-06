@@ -1,35 +1,35 @@
-import Fastify from "fastify";
-import cors from "@fastify/cors";
-import compress from "@fastify/compress";
-import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
-import { loadConfigOrExit } from "@clearcompliance/shared";
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import compress from '@fastify/compress';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import { loadConfigOrExit } from '@clearcompliance/shared';
 
-import prismaPlugin from "./plugins/prisma";
-import { mockAuthMiddleware } from "./middleware/auth";
-import { idempotencyMiddleware } from "./middleware/idempotency";
-import { requestIdMiddleware } from "./middleware/requestId";
-import { errorHandler } from "./middleware/errorHandler";
-import { securityHeadersMiddleware } from "./middleware/securityHeaders";
-import { rateLimitMiddleware } from "./middleware/rateLimit";
-import { tenantContextMiddleware } from "./middleware/tenantContext";
-import { requestLoggerMiddleware } from "./middleware/requestLogger";
-import { periodsRoutes } from "./routes/periods";
-import { accountsRoutes } from "./routes/accounts";
-import { ledgersRoutes } from "./routes/ledgers";
-import { connectorRoutes } from "./routes/connectors";
-import { auditRoutes } from "./routes/audit";
-import { evidenceRoutes } from "./routes/evidence";
-import { regulatorTokenRoutes } from "./routes/regulatorTokens";
-import { regulatorRoutes } from "./routes/regulator";
-import { taxRoutes } from "./routes/tax";
-import { allocationRoutes } from "./routes/allocations";
-import { reconciliationRoutes } from "./routes/reconciliation";
-import { actionsRoutes } from "./routes/actions";
-import { searchRoutes } from "./routes/search";
-import { obligationsRoutes } from "./routes/obligations";
-import { alertsRoutes } from "./routes/alerts";
-import { incidentsRoutes } from "./routes/incidents";
+import prismaPlugin from './plugins/prisma';
+import { mockAuthMiddleware } from './middleware/auth';
+import { idempotencyMiddleware } from './middleware/idempotency';
+import { requestIdMiddleware } from './middleware/requestId';
+import { errorHandler } from './middleware/errorHandler';
+import { securityHeadersMiddleware } from './middleware/securityHeaders';
+import { rateLimitMiddleware } from './middleware/rateLimit';
+import { tenantContextMiddleware } from './middleware/tenantContext';
+import { requestLoggerMiddleware } from './middleware/requestLogger';
+import { periodsRoutes } from './routes/periods';
+import { accountsRoutes } from './routes/accounts';
+import { ledgersRoutes } from './routes/ledgers';
+import { connectorRoutes } from './routes/connectors';
+import { auditRoutes } from './routes/audit';
+import { evidenceRoutes } from './routes/evidence';
+import { regulatorTokenRoutes } from './routes/regulatorTokens';
+import { regulatorRoutes } from './routes/regulator';
+import { taxRoutes } from './routes/tax';
+import { allocationRoutes } from './routes/allocations';
+import { reconciliationRoutes } from './routes/reconciliation';
+import { actionsRoutes } from './routes/actions';
+import { searchRoutes } from './routes/search';
+import { obligationsRoutes } from './routes/obligations';
+import { alertsRoutes } from './routes/alerts';
+import { incidentsRoutes } from './routes/incidents';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -61,7 +61,7 @@ async function main() {
   await app.register(compress, {
     global: true,
     threshold: 1024, // Only compress responses > 1KB
-    encodings: ["gzip", "deflate"],
+    encodings: ['gzip', 'deflate'],
   });
 
   // OpenAPI spec generation (M1)
@@ -102,35 +102,38 @@ async function main() {
 
   await app.register(prismaPlugin);
 
-  app.addHook("preHandler", requestIdMiddleware);
-  app.addHook("preHandler", rateLimitMiddleware);
-  app.addHook("preHandler", mockAuthMiddleware);
-  app.addHook("preHandler", tenantContextMiddleware);
-  app.addHook("preHandler", idempotencyMiddleware);
-  app.addHook("onSend", securityHeadersMiddleware);
-  app.addHook("onResponse", requestLoggerMiddleware);
+  app.addHook('preHandler', requestIdMiddleware);
+  app.addHook('preHandler', rateLimitMiddleware);
+  app.addHook('preHandler', mockAuthMiddleware);
+  app.addHook('preHandler', tenantContextMiddleware);
+  app.addHook('preHandler', idempotencyMiddleware);
+  app.addHook('onSend', securityHeadersMiddleware);
+  app.addHook('onResponse', requestLoggerMiddleware);
 
-  app.get("/health", async () => ({ ok: true }));
+  app.get('/health', async () => ({ ok: true }));
 
   // API v1 routes — all business endpoints under /v1/ prefix (M2)
-  await app.register(async function v1Routes(v1) {
-    await v1.register(periodsRoutes);
-    await v1.register(accountsRoutes);
-    await v1.register(ledgersRoutes);
-    await v1.register(connectorRoutes);
-    await v1.register(auditRoutes);
-    await v1.register(evidenceRoutes);
-    await v1.register(regulatorTokenRoutes);
-    await v1.register(regulatorRoutes);
-    await v1.register(taxRoutes);
-    await v1.register(allocationRoutes);
-    await v1.register(reconciliationRoutes);
-    await v1.register(actionsRoutes);
-    await v1.register(searchRoutes);
-    await v1.register(obligationsRoutes);
-    await v1.register(alertsRoutes);
-    await v1.register(incidentsRoutes);
-  }, { prefix: '/v1' });
+  await app.register(
+    async function v1Routes(v1) {
+      await v1.register(periodsRoutes);
+      await v1.register(accountsRoutes);
+      await v1.register(ledgersRoutes);
+      await v1.register(connectorRoutes);
+      await v1.register(auditRoutes);
+      await v1.register(evidenceRoutes);
+      await v1.register(regulatorTokenRoutes);
+      await v1.register(regulatorRoutes);
+      await v1.register(taxRoutes);
+      await v1.register(allocationRoutes);
+      await v1.register(reconciliationRoutes);
+      await v1.register(actionsRoutes);
+      await v1.register(searchRoutes);
+      await v1.register(obligationsRoutes);
+      await v1.register(alertsRoutes);
+      await v1.register(incidentsRoutes);
+    },
+    { prefix: '/v1' },
+  );
 
   app.setErrorHandler(errorHandler);
 
@@ -142,8 +145,8 @@ async function main() {
     }
   };
 
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 
   await app.listen({ host: config.server.host, port: config.server.port });
 }

@@ -121,14 +121,11 @@ test.describe('Regulator Token Flow', () => {
   });
 
   test('use token to access regulator evidence', async ({ request }) => {
-    const response = await request.get(
-      '/regulator/periods/demo_period_2025_q4/evidence',
-      {
-        headers: {
-          Authorization: `Bearer ${tokenValue}`,
-        },
-      }
-    );
+    const response = await request.get('/regulator/periods/demo_period_2025_q4/evidence', {
+      headers: {
+        Authorization: `Bearer ${tokenValue}`,
+      },
+    });
 
     expect(response.ok()).toBe(true);
     const body = await response.json();

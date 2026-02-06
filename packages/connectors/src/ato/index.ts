@@ -40,12 +40,7 @@ export type STPEventType = 'PAYROLL' | 'UPDATE' | 'FINALISATION';
 /**
  * STP Event Status
  */
-export type STPEventStatus =
-  | 'PENDING'
-  | 'SUBMITTED'
-  | 'ACCEPTED'
-  | 'REJECTED'
-  | 'ERROR';
+export type STPEventStatus = 'PENDING' | 'SUBMITTED' | 'ACCEPTED' | 'REJECTED' | 'ERROR';
 
 /**
  * BAS Period Type
@@ -55,13 +50,7 @@ export type BASPeriodType = 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 /**
  * BAS Lodgement Status
  */
-export type BASStatus =
-  | 'DRAFT'
-  | 'READY'
-  | 'SUBMITTED'
-  | 'ACCEPTED'
-  | 'REJECTED'
-  | 'AMENDED';
+export type BASStatus = 'DRAFT' | 'READY' | 'SUBMITTED' | 'ACCEPTED' | 'REJECTED' | 'AMENDED';
 
 /**
  * Employee payroll data for STP
@@ -278,7 +267,7 @@ export class STPConnector extends BaseConnector {
   private abnRegistered: string | null = null;
 
   // ATO SBR endpoints (would be actual endpoints in production)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   private readonly _sbrEndpoint = 'https://sbr.ato.gov.au/sbr';
 
   static readonly info: ConnectorInfo = {
@@ -310,7 +299,7 @@ export class STPConnector extends BaseConnector {
     if (!this.config?.credentials.apiKey) {
       throw this.createError(
         'DSP Software ID is required for ATO STP integration',
-        'INVALID_CONFIG'
+        'INVALID_CONFIG',
       );
     }
 
@@ -422,10 +411,7 @@ export class STPConnector extends BaseConnector {
 
     for (const payment of event.payments) {
       if (!payment.employee.tfn && !payment.employee.abn) {
-        throw this.createError(
-          'Employee must have TFN or ABN',
-          'INVALID_CONFIG'
-        );
+        throw this.createError('Employee must have TFN or ABN', 'INVALID_CONFIG');
       }
     }
   }
@@ -537,7 +523,7 @@ export class BASConnector extends BaseConnector {
       gstPaidCents: number;
       totalSalaryWagesCents: number;
       paygwWithheldCents: number;
-    }
+    },
   ): Promise<BASData> {
     // Calculate GST payable/refundable
     const gstPayable = data.gstCollectedCents - data.gstPaidCents;
@@ -600,7 +586,9 @@ export class BASConnector extends BaseConnector {
       status: 'DRAFT',
       lodgedAt: new Date(),
       amountOwingCents: isRefund ? 0 : basData.calculated.label9TotalPayableOrRefundCents,
-      amountRefundableCents: isRefund ? Math.abs(basData.calculated.label9TotalPayableOrRefundCents) : 0,
+      amountRefundableCents: isRefund
+        ? Math.abs(basData.calculated.label9TotalPayableOrRefundCents)
+        : 0,
       errors: [
         'This is a framework implementation. Production lodgement requires DSP registration with ATO.',
       ],

@@ -11,7 +11,15 @@
  */
 
 import { useState } from 'react';
-import { AlertTriangle, AlertCircle, Info, XCircle, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  AlertTriangle,
+  AlertCircle,
+  Info,
+  XCircle,
+  CheckCircle,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
@@ -45,13 +53,16 @@ export interface ComplianceAlertProps {
   acknowledgedReason?: string;
 }
 
-const severityConfig: Record<AlertSeverity, {
-  icon: typeof AlertTriangle;
-  bgClass: string;
-  borderClass: string;
-  titleClass: string;
-  textClass: string;
-}> = {
+const severityConfig: Record<
+  AlertSeverity,
+  {
+    icon: typeof AlertTriangle;
+    bgClass: string;
+    borderClass: string;
+    titleClass: string;
+    textClass: string;
+  }
+> = {
   info: {
     icon: Info,
     bgClass: 'bg-blue-50',
@@ -116,13 +127,7 @@ export function ComplianceAlert({
   };
 
   return (
-    <div
-      className={cn(
-        'rounded-lg border p-4',
-        config.bgClass,
-        config.borderClass
-      )}
-    >
+    <div className={cn('rounded-lg border p-4', config.bgClass, config.borderClass)}>
       {/* Header */}
       <div className="flex items-start gap-3">
         <Icon className={cn('h-5 w-5 mt-0.5 flex-shrink-0', config.titleClass)} />
@@ -169,18 +174,11 @@ export function ComplianceAlert({
         <div className="mt-4 pt-4 border-t border-black/10 space-y-4">
           {/* Evidence */}
           <div>
-            <h4 className={cn('text-sm font-medium mb-2', config.titleClass)}>
-              Evidence
-            </h4>
+            <h4 className={cn('text-sm font-medium mb-2', config.titleClass)}>Evidence</h4>
             <div className="space-y-2">
               {evidence.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white/50 rounded p-3 text-sm space-y-1"
-                >
-                  <p className={cn('font-medium', config.titleClass)}>
-                    {item.label}
-                  </p>
+                <div key={idx} className="bg-white/50 rounded p-3 text-sm space-y-1">
+                  <p className={cn('font-medium', config.titleClass)}>{item.label}</p>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     {item.expected && (
                       <div>
@@ -223,57 +221,47 @@ export function ComplianceAlert({
           {/* Acknowledgement Section */}
           {acknowledged ? (
             <div className="bg-green-50 border border-green-200 rounded p-3">
-              <h4 className="text-sm font-medium text-green-800 mb-1">
-                Acknowledgement Recorded
-              </h4>
+              <h4 className="text-sm font-medium text-green-800 mb-1">Acknowledgement Recorded</h4>
               <p className="text-xs text-green-700">
                 Acknowledged by {acknowledgedBy || 'User'} on{' '}
                 {acknowledgedAt ? new Date(acknowledgedAt).toLocaleString() : 'N/A'}
               </p>
               {acknowledgedReason && (
-                <p className="text-sm text-green-700 mt-2 italic">
-                  "{acknowledgedReason}"
-                </p>
+                <p className="text-sm text-green-700 mt-2 italic">"{acknowledgedReason}"</p>
               )}
             </div>
-          ) : onAcknowledge && (
-            <div>
-              {showAckForm ? (
-                <div className="space-y-3">
-                  <textarea
-                    value={ackReason}
-                    onChange={(e) => setAckReason(e.target.value)}
-                    placeholder="Enter reason for acknowledgement (will be recorded in audit log)..."
-                    className="w-full p-2 text-sm border rounded resize-none"
-                    rows={2}
-                  />
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={handleAcknowledge}
-                      disabled={!ackReason.trim() || isSubmitting}
-                    >
-                      {isSubmitting ? 'Recording...' : 'Submit Acknowledgement'}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setShowAckForm(false)}
-                    >
-                      Cancel
-                    </Button>
+          ) : (
+            onAcknowledge && (
+              <div>
+                {showAckForm ? (
+                  <div className="space-y-3">
+                    <textarea
+                      value={ackReason}
+                      onChange={(e) => setAckReason(e.target.value)}
+                      placeholder="Enter reason for acknowledgement (will be recorded in audit log)..."
+                      className="w-full p-2 text-sm border rounded resize-none"
+                      rows={2}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={handleAcknowledge}
+                        disabled={!ackReason.trim() || isSubmitting}
+                      >
+                        {isSubmitting ? 'Recording...' : 'Submit Acknowledgement'}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => setShowAckForm(false)}>
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowAckForm(true)}
-                >
-                  Acknowledge Alert
-                </Button>
-              )}
-            </div>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => setShowAckForm(true)}>
+                    Acknowledge Alert
+                  </Button>
+                )}
+              </div>
+            )
           )}
         </div>
       )}
@@ -289,11 +277,7 @@ export interface ComplianceAlertListProps {
 
 export function ComplianceAlertList({ alerts, onAcknowledge }: ComplianceAlertListProps) {
   if (alerts.length === 0) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        No compliance alerts
-      </div>
-    );
+    return <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>;
   }
 
   return (
@@ -303,9 +287,7 @@ export function ComplianceAlertList({ alerts, onAcknowledge }: ComplianceAlertLi
           key={`${alert.rule.id}-${idx}`}
           {...alert}
           onAcknowledge={
-            onAcknowledge
-              ? (reason) => onAcknowledge(alert.rule.id, reason)
-              : undefined
+            onAcknowledge ? (reason) => onAcknowledge(alert.rule.id, reason) : undefined
           }
         />
       ))}

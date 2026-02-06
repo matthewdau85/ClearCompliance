@@ -14,7 +14,7 @@ export class AccountService {
     code: string,
     name: string,
     accountType: string,
-    isDesignatedTaxAccount: boolean
+    isDesignatedTaxAccount: boolean,
   ) {
     return this.prisma.account.create({
       data: {

@@ -42,11 +42,7 @@ export const incidentsRoutes: FastifyPluginAsync = async (fastify) => {
     const query = ListIncidentsQuerySchema.parse(request.query);
 
     const resolved =
-      typeof query.resolved === 'boolean'
-        ? query.resolved
-          ? { not: null }
-          : null
-        : undefined;
+      typeof query.resolved === 'boolean' ? (query.resolved ? { not: null } : null) : undefined;
 
     const incidents = await fastify.prisma.incident.findMany({
       where: {

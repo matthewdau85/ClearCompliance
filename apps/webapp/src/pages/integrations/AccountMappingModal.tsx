@@ -32,11 +32,11 @@ export function AccountMappingModal({ integration, onClose }: AccountMappingModa
 
   const { data: externalData, isLoading: loadingExternal } = useExternalAccounts(
     client,
-    integration.id
+    integration.id,
   );
   const { data: mappingsData, isLoading: loadingMappings } = useAccountMappings(
     client,
-    integration.id
+    integration.id,
   );
   const { data: accountsData, isLoading: loadingAccounts } = useAccounts(client);
 
@@ -52,15 +52,13 @@ export function AccountMappingModal({ integration, onClose }: AccountMappingModa
 
   // Filter unmapped external accounts
   const unmappedExternalAccounts = externalAccounts.filter(
-    (a) => !mappedExternalIds.has(a.externalAccountId)
+    (a) => !mappedExternalIds.has(a.externalAccountId),
   );
 
   const handleAddMapping = async () => {
     if (!selectedExternal || !selectedInternal) return;
 
-    const externalAccount = externalAccounts.find(
-      (a) => a.externalAccountId === selectedExternal
-    );
+    const externalAccount = externalAccounts.find((a) => a.externalAccountId === selectedExternal);
 
     try {
       await addMapping.mutateAsync({

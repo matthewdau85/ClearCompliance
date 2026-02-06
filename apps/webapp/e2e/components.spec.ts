@@ -16,8 +16,11 @@ test.describe('UI Components', () => {
     await page.waitForLoadState('networkidle');
 
     // Status badges should be visible
-    const badge = page.locator('span').filter({ hasText: /OPEN|LOCKED/i }).first();
-    if (await badge.count() > 0) {
+    const badge = page
+      .locator('span')
+      .filter({ hasText: /OPEN|LOCKED/i })
+      .first();
+    if ((await badge.count()) > 0) {
       await expect(badge).toBeVisible();
     }
   });

@@ -26,9 +26,7 @@ describe('GlobalSearch', () => {
     await user.click(getTriggerButton());
 
     // The modal contains a text input with the search placeholder
-    expect(
-      screen.getByPlaceholderText('Search periods, entries, evidence...'),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search periods, entries, evidence...')).toBeInTheDocument();
   });
 
   it('should close modal on Escape key', async () => {
@@ -38,9 +36,7 @@ describe('GlobalSearch', () => {
 
     // Open the modal
     await user.click(getTriggerButton());
-    expect(
-      screen.getByPlaceholderText('Search periods, entries, evidence...'),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search periods, entries, evidence...')).toBeInTheDocument();
 
     // Press Escape to close
     await user.keyboard('{Escape}');

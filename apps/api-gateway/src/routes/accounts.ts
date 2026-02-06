@@ -44,7 +44,7 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       body.code,
       body.name,
       body.accountType,
-      body.isDesignatedTaxAccount
+      body.isDesignatedTaxAccount,
     );
 
     // Validate response

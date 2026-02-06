@@ -1,9 +1,10 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-373%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-805%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
-[![Phase Progress](https://img.shields.io/badge/MVP%20Progress-Phase%20X%20Complete-success.svg)](docs/apgms/MVP_ROADMAP.md)
+[![Compliance](https://img.shields.io/badge/Spec%20Alignment-98%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
+[![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
 
 Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs.
 
@@ -53,81 +54,43 @@ ClearCompliance/
 
 ## Status
 
-**Current Phase:** Phase X Complete (Operations + Documentation)
+**Current:** v1.0.0-rc1 — Sprint 10 Complete (98% spec alignment)
 
-**Implemented Features:**
+**Test Coverage:** 805 tests passing (438 api-gateway, 245 shared, 59 plugins, 63 webapp)
 
 ### Core Platform
-- Period management with locking/reopening and audit trail
-- Double-entry ledger with hash-chained entries
+- Period management with locking, archival, and audit trail
+- Double-entry ledger with hash-chained entries and Prisma-enforced immutability
 - Deterministic balance recompute with golden fixtures
 - Global idempotency with SHA-256 fingerprinting
-- Transaction-based duplicate detection
+- DB-level tenant isolation (16 models) and soft delete (4 models)
+- OpenAPI 3.1 spec generation via @fastify/swagger
 
 ### Tax Calculations
-- PAYGW withholding (ATO 2024/25 tax tables)
-- GST calculations (inclusive/exclusive)
-- Superannuation Guarantee (12% SG rate)
-- Plugin system for tax calculation providers
+- PAYGW withholding Scale 1 + Scale 2 (ATO 2024/25 tables)
+- GST calculations (inclusive/exclusive with exemptions)
+- Superannuation Guarantee (12% SG rate with capping)
+- HELP/SFSS debt loading with annualisation
+- TaxFacade unified entry point + plugin system with SemVer
 
-### Allocation Engine
-- Calculate expected tax obligations from payroll
-- One-way tax account enforcement (deposits allowed, only BAS_PAYMENT can withdraw)
-- Execute allocations with full audit trail
-
-### Reconciliation Engine
-- Compare expected vs actual allocations
-- Variance threshold checking (default 1%)
-- Block period locking if under-allocated
-- Force lock with audit trail
-
-### Evidence & Audit
-- Cryptographically signed evidence packs
-- Hash-chained audit logs
-- Immutable period snapshots
-- Encrypted connector credentials
+### Security & Compliance
+- ED25519 cryptographically signed evidence packs
+- RBAC with capability-based authorization (6 roles)
+- Rate limiting per route category
+- Structured error codes (11 ErrorCode values)
+- Request logging middleware with auth context
 
 ### Webapp
 - React 18 + Vite 5 + TailwindCSS
-- Dashboard with stats and quick actions
-- Period management with lock/reopen
-- Ledger viewer with filtering
-- Evidence pack generation and download
-- Toast notifications and error boundaries
-
-**Test Coverage:** 373 tests passing (174 in api-gateway, 199 in shared)
+- UX-Compliance controls: ContextBar, GlobalSearch, HelpPanel, PeriodStateMachine
+- IrreversibleActionModal, ComplianceAlert, NextActionsWidget, ReadOnlyBanner
+- Regulator portal (read-only) with compliance overview
 
 ## API Endpoints
 
-### Health & Auth
-- `GET /health` - Service health check
+All business routes are under the `/v1/` prefix. See `/docs` for the full OpenAPI spec.
 
-### Periods
-- `GET /periods` - List periods
-- `GET /periods/:id` - Get period details
-- `POST /periods` - Create period
-- `POST /periods/:id/lock` - Lock period (validates reconciliation)
-- `POST /periods/:id/reopen` - Reopen period (requires reason)
-
-### Ledger
-- `GET /ledger/entries?periodId=` - List entries for period
-- `POST /ledger/entries` - Post entry (validates tax account rules)
-
-### Allocations
-- `POST /allocations/calculate` - Calculate expected allocations
-- `POST /allocations/execute` - Execute allocation entries
-- `GET /allocations/balances` - Tax account balances
-
-### Reconciliation
-- `POST /reconciliation/reconcile` - Run reconciliation
-- `GET /reconciliation/:periodId` - Get reconciliation status
-- `GET /reconciliation/:periodId/can-lock` - Check lock eligibility
-
-### Evidence
-- `POST /evidence/generate` - Generate evidence pack
-
-### Tax Calculations
-- `POST /tax/calculate` - Calculate PAYGW/GST/Super
+**16 route modules:** Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, Audit, Regulator Tokens, Regulator, Search, Next Actions
 
 ## Key Concepts
 
@@ -156,14 +119,18 @@ Cryptographically signed bundles for auditors:
 # Run all tests
 pnpm test
 
-# Run E2E tests
-pnpm test:e2e
+# Lint and format
+pnpm lint
+pnpm format:check
 
 # Type check all packages
 pnpm typecheck
 
-# Build webapp
-cd apps/webapp && pnpm build
+# Run E2E tests
+pnpm test:e2e
+
+# Docker compose (full stack)
+docker compose up
 ```
 
 ## Environment Variables

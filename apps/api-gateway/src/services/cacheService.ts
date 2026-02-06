@@ -8,8 +8,8 @@
  *   const data = await cache.getOrSet('key', fetchFn, { ttl: 300 });
  */
 
-import Redis from "ioredis";
-import { createHash } from "crypto";
+import Redis from 'ioredis';
+import { createHash } from 'crypto';
 
 // Cache configuration
 export interface CacheConfig {
@@ -24,13 +24,13 @@ export interface CacheConfig {
 
 // Default configuration
 const defaultConfig: CacheConfig = {
-  host: process.env.REDIS_HOST || "localhost",
-  port: parseInt(process.env.REDIS_PORT || "6379", 10),
+  host: process.env.REDIS_HOST || 'localhost',
+  port: parseInt(process.env.REDIS_PORT || '6379', 10),
   password: process.env.REDIS_PASSWORD,
-  db: parseInt(process.env.REDIS_DB || "0", 10),
-  keyPrefix: "cc:",
+  db: parseInt(process.env.REDIS_DB || '0', 10),
+  keyPrefix: 'cc:',
   defaultTtl: 300, // 5 minutes
-  enabled: process.env.CACHE_ENABLED !== "false",
+  enabled: process.env.CACHE_ENABLED !== 'false',
 };
 
 // Cache options for individual operations
@@ -56,7 +56,7 @@ export class CacheService {
    */
   async connect(): Promise<void> {
     if (!this.config.enabled) {
-      console.log("Cache disabled by configuration");
+      console.log('Cache disabled by configuration');
       return;
     }
 
@@ -74,9 +74,9 @@ export class CacheService {
 
       await this.client.connect();
       this.connected = true;
-      console.log("Cache connected to Redis");
+      console.log('Cache connected to Redis');
     } catch (error) {
-      console.warn("Cache connection failed, running without cache:", error);
+      console.warn('Cache connection failed, running without cache:', error);
       this.client = null;
       this.connected = false;
     }
@@ -119,11 +119,7 @@ export class CacheService {
   /**
    * Set value in cache
    */
-  async set<T>(
-    key: string,
-    value: T,
-    options: CacheOptions = {}
-  ): Promise<void> {
+  async set<T>(key: string, value: T, options: CacheOptions = {}): Promise<void> {
     if (!this.isAvailable()) return;
 
     const ttl = options.ttl ?? this.config.defaultTtl!;
@@ -150,7 +146,7 @@ export class CacheService {
   async getOrSet<T>(
     key: string,
     fetchFn: () => Promise<T>,
-    options: CacheOptions = {}
+    options: CacheOptions = {},
   ): Promise<T> {
     // Try to get from cache
     const cached = await this.get<T>(key);
@@ -207,9 +203,7 @@ export class CacheService {
       const keys = await this.client!.keys(pattern);
       if (keys.length > 0) {
         // Remove prefix from keys since del expects prefixed keys
-        const unprefixedKeys = keys.map((k) =>
-          k.replace(this.config.keyPrefix!, "")
-        );
+        const unprefixedKeys = keys.map((k) => k.replace(this.config.keyPrefix!, ''));
         await this.client!.del(...unprefixedKeys);
       }
     } catch (error) {
@@ -221,17 +215,14 @@ export class CacheService {
    * Generate a cache key from multiple parts
    */
   static key(...parts: (string | number | undefined)[]): string {
-    return parts.filter((p) => p !== undefined).join(":");
+    return parts.filter((p) => p !== undefined).join(':');
   }
 
   /**
    * Generate a hash-based cache key for complex objects
    */
   static hashKey(prefix: string, data: unknown): string {
-    const hash = createHash("sha256")
-      .update(JSON.stringify(data))
-      .digest("hex")
-      .substring(0, 16);
+    const hash = createHash('sha256').update(JSON.stringify(data)).digest('hex').substring(0, 16);
     return `${prefix}:${hash}`;
   }
 }
@@ -266,24 +257,21 @@ export async function initializeCache(): Promise<CacheService> {
  * Cache keys for different domains
  */
 export const CacheKeys = {
-  period: (orgId: string, periodId: string) =>
-    CacheService.key("period", orgId, periodId),
+  period: (orgId: string, periodId: string) => CacheService.key('period', orgId, periodId),
 
-  periodList: (orgId: string) => CacheService.key("periods", orgId),
+  periodList: (orgId: string) => CacheService.key('periods', orgId),
 
   periodSummary: (orgId: string, periodId: string) =>
-    CacheService.key("period-summary", orgId, periodId),
+    CacheService.key('period-summary', orgId, periodId),
 
-  accountList: (orgId: string) => CacheService.key("accounts", orgId),
+  accountList: (orgId: string) => CacheService.key('accounts', orgId),
 
   accountBalance: (orgId: string, accountId: string, periodId: string) =>
-    CacheService.key("balance", orgId, accountId, periodId),
+    CacheService.key('balance', orgId, accountId, periodId),
 
-  taxCalculation: (input: unknown) =>
-    CacheService.hashKey("tax", input),
+  taxCalculation: (input: unknown) => CacheService.hashKey('tax', input),
 
-  reconciliation: (orgId: string, periodId: string) =>
-    CacheService.key("recon", orgId, periodId),
+  reconciliation: (orgId: string, periodId: string) => CacheService.key('recon', orgId, periodId),
 };
 
 /**

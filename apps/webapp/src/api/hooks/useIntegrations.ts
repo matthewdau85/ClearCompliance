@@ -5,7 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 /**
  * Hook to list available connectors
@@ -122,8 +122,7 @@ export function useDisconnectIntegration(client: ApiClient) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (integrationId: string) =>
-      client.disconnectIntegration(integrationId),
+    mutationFn: (integrationId: string) => client.disconnectIntegration(integrationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['integrations'] });
     },
@@ -193,13 +192,8 @@ export function useDeleteAccountMapping(client: ApiClient) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      integrationId,
-      mappingId,
-    }: {
-      integrationId: string;
-      mappingId: string;
-    }) => client.deleteAccountMapping(integrationId, mappingId),
+    mutationFn: ({ integrationId, mappingId }: { integrationId: string; mappingId: string }) =>
+      client.deleteAccountMapping(integrationId, mappingId),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['accountMappings', variables.integrationId],

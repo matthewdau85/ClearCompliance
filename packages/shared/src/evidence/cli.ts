@@ -44,7 +44,7 @@ async function extractZip(zipPath: string, destDir: string): Promise<void> {
       await execAsync(`7z x "${zipPath}" -o"${destDir}" -y`);
     } catch {
       throw new Error(
-        `Failed to extract ZIP. Ensure 'unzip' or '7z' is installed. Original error: ${error}`
+        `Failed to extract ZIP. Ensure 'unzip' or '7z' is installed. Original error: ${error}`,
       );
     }
   }
@@ -88,7 +88,17 @@ async function loadEvidencePack(zipPath: string): Promise<EvidencePackContents> 
     const periodContent = rawFiles.get('period.json');
     const period: EvidencePeriod = periodContent
       ? JSON.parse(periodContent.toString('utf-8'))
-      : { id: '', organisationId: '', periodType: '', startDate: '', endDate: '', status: 'OPEN', version: 0, lockedAt: null, lockedByUserId: null };
+      : {
+          id: '',
+          organisationId: '',
+          periodType: '',
+          startDate: '',
+          endDate: '',
+          status: 'OPEN',
+          version: 0,
+          lockedAt: null,
+          lockedByUserId: null,
+        };
 
     const ledgerContent = rawFiles.get('ledger_snapshot.json');
     const ledgerSnapshot: EvidenceLedgerSnapshot = ledgerContent
@@ -98,12 +108,25 @@ async function loadEvidencePack(zipPath: string): Promise<EvidencePackContents> 
     const auditContent = rawFiles.get('audit_chain.json');
     const auditChain: EvidenceAuditChain = auditContent
       ? JSON.parse(auditContent.toString('utf-8'))
-      : { organisationId: '', exportedAt: '', totalEvents: 0, firstHash: null, lastHash: null, events: [] };
+      : {
+          organisationId: '',
+          exportedAt: '',
+          totalEvents: 0,
+          firstHash: null,
+          lastHash: null,
+          events: [],
+        };
 
     const runMetadataContent = rawFiles.get('run_metadata.json');
     const runMetadata: EvidenceRunMetadata = runMetadataContent
       ? JSON.parse(runMetadataContent.toString('utf-8'))
-      : { generatorVersion: '', generatedAt: '', generatedBy: null, environment: '', checksumAlgorithm: 'SHA-256' };
+      : {
+          generatorVersion: '',
+          generatedAt: '',
+          generatedBy: null,
+          environment: '',
+          checksumAlgorithm: 'SHA-256',
+        };
 
     return {
       manifest,

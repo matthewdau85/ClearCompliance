@@ -25,7 +25,7 @@ export class EvidenceService {
   async generateEvidencePack(
     organisationId: string,
     periodId: string,
-    generatedBy: string | null
+    generatedBy: string | null,
   ): Promise<GeneratedEvidencePack> {
     // Fetch period
     const period = await this.prisma.period.findFirst({
@@ -173,10 +173,26 @@ export class EvidenceService {
 
     // Build manifest with file checksums
     const fileEntries: EvidenceFileEntry[] = [
-      { path: 'period.json', sha256: sha256(periodJson), sizeBytes: Buffer.byteLength(periodJson, 'utf-8') },
-      { path: 'ledger_snapshot.json', sha256: sha256(ledgerJson), sizeBytes: Buffer.byteLength(ledgerJson, 'utf-8') },
-      { path: 'audit_chain.json', sha256: sha256(auditJson), sizeBytes: Buffer.byteLength(auditJson, 'utf-8') },
-      { path: 'run_metadata.json', sha256: sha256(runMetadataJson), sizeBytes: Buffer.byteLength(runMetadataJson, 'utf-8') },
+      {
+        path: 'period.json',
+        sha256: sha256(periodJson),
+        sizeBytes: Buffer.byteLength(periodJson, 'utf-8'),
+      },
+      {
+        path: 'ledger_snapshot.json',
+        sha256: sha256(ledgerJson),
+        sizeBytes: Buffer.byteLength(ledgerJson, 'utf-8'),
+      },
+      {
+        path: 'audit_chain.json',
+        sha256: sha256(auditJson),
+        sizeBytes: Buffer.byteLength(auditJson, 'utf-8'),
+      },
+      {
+        path: 'run_metadata.json',
+        sha256: sha256(runMetadataJson),
+        sizeBytes: Buffer.byteLength(runMetadataJson, 'utf-8'),
+      },
     ];
 
     // Build manifest — initially unsigned

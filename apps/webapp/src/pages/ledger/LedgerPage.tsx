@@ -41,19 +41,14 @@ export function LedgerPage() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(
-    client,
-    selectedPeriodId
-  );
+  const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(client, selectedPeriodId);
 
   const periods = periodsData?.periods || [];
   const entries = ledgerData?.entries || [];
 
   // Filter and sort entries
   const filteredEntries = useMemo(() => {
-    let result = filterType
-      ? entries.filter((e) => e.entryType === filterType)
-      : [...entries];
+    let result = filterType ? entries.filter((e) => e.entryType === filterType) : [...entries];
 
     // Sort entries
     result.sort((a, b) => {
@@ -67,7 +62,7 @@ export function LedgerPage() {
           break;
         case 'account':
           comparison = (a.account?.code || a.accountId).localeCompare(
-            b.account?.code || b.accountId
+            b.account?.code || b.accountId,
           );
           break;
         case 'amount':
@@ -130,9 +125,7 @@ export function LedgerPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>
-        <p className="text-muted-foreground">
-          View and manage ledger entries across all accounts.
-        </p>
+        <p className="text-muted-foreground">View and manage ledger entries across all accounts.</p>
       </div>
 
       {/* Period Selector */}
@@ -266,27 +259,19 @@ export function LedgerPage() {
                     <tbody>
                       {filteredEntries.map((entry) => (
                         <tr key={entry.id} className="border-b">
-                          <td className="py-3 text-sm">
-                            {formatDate(entry.postedAt)}
-                          </td>
+                          <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
                           <td className="py-3">
-                            <Badge
-                              variant={entryTypeColors[entry.entryType] || 'default'}
-                            >
+                            <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
                               {entry.entryType}
                             </Badge>
                           </td>
-                          <td className="py-3">
-                            {entry.account?.code || entry.accountId}
-                          </td>
+                          <td className="py-3">{entry.account?.code || entry.accountId}</td>
                           <td className="py-3 text-sm text-muted-foreground">
                             {entry.description || '-'}
                           </td>
                           <td
                             className={`py-3 text-right font-medium ${
-                              entry.amountCents >= 0
-                                ? 'text-green-600'
-                                : 'text-red-600'
+                              entry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
                             }`}
                           >
                             {formatCurrency(entry.amountCents)}

@@ -32,7 +32,6 @@ async function main() {
     console.log('═'.repeat(60));
     console.log('CLEANUP COMPLETE');
     console.log('═'.repeat(60));
-
   } catch (error) {
     console.error('Cleanup failed:', error);
     process.exit(1);

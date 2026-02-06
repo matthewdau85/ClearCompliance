@@ -39,7 +39,9 @@ test.describe('Compliance Flow', () => {
     const firstPeriod = page.locator('[data-testid="period-row"], tr, a').first();
     if (await firstPeriod.isVisible()) {
       await firstPeriod.click();
-      await expect(page.locator('[data-testid="period-state-machine"], .period-state')).toBeVisible();
+      await expect(
+        page.locator('[data-testid="period-state-machine"], .period-state'),
+      ).toBeVisible();
     }
   });
 
@@ -51,8 +53,10 @@ test.describe('Compliance Flow', () => {
   test('should open global search with keyboard shortcut', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Meta+k');
-    await expect(page.locator('[data-testid="search-dialog"], [role="dialog"], .search-modal')).toBeVisible({ timeout: 3000 }).catch(() => {
-      // Search may use different trigger
-    });
+    await expect(page.locator('[data-testid="search-dialog"], [role="dialog"], .search-modal'))
+      .toBeVisible({ timeout: 3000 })
+      .catch(() => {
+        // Search may use different trigger
+      });
   });
 });

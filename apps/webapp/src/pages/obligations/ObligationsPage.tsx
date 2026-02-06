@@ -12,11 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { HelpPanel, useToast } from '@/components/shared';
-import {
-  useObligations,
-  useSatisfyObligation,
-  useWaiveObligation,
-} from '@/api/hooks';
+import { useObligations, useSatisfyObligation, useWaiveObligation } from '@/api/hooks';
 import { createDemoClient, type ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatDate } from '@/lib/utils';
@@ -25,9 +21,7 @@ const client = createDemoClient();
 
 const STATUS_OPTIONS = ['ALL', 'PENDING', 'OVERDUE', 'SATISFIED', 'WAIVED'] as const;
 
-function statusVariant(
-  status: string
-): 'destructive' | 'warning' | 'success' | 'secondary' {
+function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 'secondary' {
   switch (status) {
     case 'OVERDUE':
       return 'destructive';
@@ -88,12 +82,8 @@ export function ObligationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Tax Obligations
-          </h1>
-          <p className="text-muted-foreground">
-            Track and manage PAYGW, GST, and BAS obligations
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Tax Obligations</h1>
+          <p className="text-muted-foreground">Track and manage PAYGW, GST, and BAS obligations</p>
         </div>
         <HelpPanel pageId="obligations" />
       </div>
@@ -123,20 +113,14 @@ export function ObligationsPage() {
           <CardTitle className="flex items-center gap-2">
             <ClipboardCheck className="h-5 w-5" />
             Obligations
-            {obligations.length > 0 && (
-              <Badge variant="secondary">{obligations.length}</Badge>
-            )}
+            {obligations.length > 0 && <Badge variant="secondary">{obligations.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4">
-              Loading obligations...
-            </p>
+            <p className="text-sm text-muted-foreground py-4">Loading obligations...</p>
           ) : obligations.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No obligations found
-            </div>
+            <div className="text-center py-8 text-muted-foreground">No obligations found</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -148,19 +132,13 @@ export function ObligationsPage() {
                     <th className="text-left py-3 px-2 font-medium">Due Date</th>
                     <th className="text-left py-3 px-2 font-medium">Status</th>
                     <th className="text-left py-3 px-2 font-medium">Notes</th>
-                    {!isReadOnly && (
-                      <th className="text-right py-3 px-2 font-medium">
-                        Actions
-                      </th>
-                    )}
+                    {!isReadOnly && <th className="text-right py-3 px-2 font-medium">Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {obligations.map((obl) => (
                     <tr key={obl.id} className="border-b last:border-0">
-                      <td className="py-3 px-2">
-                        {obl.obligationType.replace(/_/g, ' ')}
-                      </td>
+                      <td className="py-3 px-2">{obl.obligationType.replace(/_/g, ' ')}</td>
                       <td className="py-3 px-2 text-muted-foreground">
                         {obl.period
                           ? `${obl.period.periodType} ${formatDate(obl.period.startDate)}`
@@ -171,9 +149,7 @@ export function ObligationsPage() {
                       </td>
                       <td className="py-3 px-2">{formatDate(obl.dueDate)}</td>
                       <td className="py-3 px-2">
-                        <Badge variant={statusVariant(obl.status)}>
-                          {obl.status}
-                        </Badge>
+                        <Badge variant={statusVariant(obl.status)}>{obl.status}</Badge>
                       </td>
                       <td className="py-3 px-2 text-muted-foreground max-w-[200px] truncate">
                         {obl.notes || '—'}
@@ -241,9 +217,7 @@ export function ObligationsPage() {
                 </Button>
                 <Button
                   onClick={handleWaive}
-                  disabled={
-                    !waiveReason.trim() || waiveMutation.isPending
-                  }
+                  disabled={!waiveReason.trim() || waiveMutation.isPending}
                 >
                   Confirm Waiver
                 </Button>

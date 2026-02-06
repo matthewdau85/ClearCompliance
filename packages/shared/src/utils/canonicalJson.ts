@@ -44,9 +44,7 @@ function canonicalize(value: unknown): unknown {
   // Number
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) {
-      throw new CanonicalJsonError(
-        `Cannot canonicalize non-finite number: ${value}`
-      );
+      throw new CanonicalJsonError(`Cannot canonicalize non-finite number: ${value}`);
     }
     return value;
   }

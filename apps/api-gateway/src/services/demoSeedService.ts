@@ -49,16 +49,16 @@ export class DemoSeedService {
   async seed(fixturesPath: string): Promise<SeedResult> {
     // Load fixtures
     const orgFixture = await this.loadFixture<{ id: string; name: string }>(
-      join(fixturesPath, 'organisation.json')
+      join(fixturesPath, 'organisation.json'),
     );
     const usersFixture = await this.loadFixture<{ users: UserFixture[] }>(
-      join(fixturesPath, 'users.json')
+      join(fixturesPath, 'users.json'),
     );
     const accountsFixture = await this.loadFixture<{ accounts: AccountFixture[] }>(
-      join(fixturesPath, 'accounts.json')
+      join(fixturesPath, 'accounts.json'),
     );
     const periodsFixture = await this.loadFixture<{ periods: PeriodFixture[] }>(
-      join(fixturesPath, 'periods.json')
+      join(fixturesPath, 'periods.json'),
     );
 
     // Validate all IDs have demo_ prefix
@@ -96,8 +96,8 @@ export class DemoSeedService {
               email: u.email,
               role: u.role,
             },
-          })
-        )
+          }),
+        ),
       );
 
       // 3. Upsert accounts
@@ -119,8 +119,8 @@ export class DemoSeedService {
               accountType: a.accountType,
               isDesignatedTaxAccount: a.isDesignatedTaxAccount,
             },
-          })
-        )
+          }),
+        ),
       );
 
       // 4. Upsert periods
@@ -148,8 +148,8 @@ export class DemoSeedService {
               lockedAt: p.lockedAt ? new Date(p.lockedAt) : null,
               lockedByUserId: p.lockedByUserId,
             },
-          })
-        )
+          }),
+        ),
       );
 
       return { org, users, accounts, periods };
@@ -159,7 +159,11 @@ export class DemoSeedService {
       organisation: { id: result.org.id, name: result.org.name },
       users: result.users.map((u) => ({ id: u.id, email: u.email, role: u.role })),
       accounts: result.accounts.map((a) => ({ id: a.id, code: a.code, name: a.name })),
-      periods: result.periods.map((p) => ({ id: p.id, periodType: p.periodType, status: p.status })),
+      periods: result.periods.map((p) => ({
+        id: p.id,
+        periodType: p.periodType,
+        status: p.status,
+      })),
     };
   }
 
@@ -208,7 +212,7 @@ export class DemoSeedService {
   private validateDemoPrefix(id: string, entityType: string): void {
     if (!id.startsWith(DEMO_ORG_PREFIX)) {
       throw new Error(
-        `${entityType} ID "${id}" must start with "${DEMO_ORG_PREFIX}" to prevent production data contamination`
+        `${entityType} ID "${id}" must start with "${DEMO_ORG_PREFIX}" to prevent production data contamination`,
       );
     }
   }

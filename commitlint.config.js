@@ -13,17 +13,17 @@ module.exports = {
       2,
       'always',
       [
-        'feat',     // New feature
-        'fix',      // Bug fix
-        'docs',     // Documentation only
-        'style',    // Code style (formatting, semicolons, etc.)
+        'feat', // New feature
+        'fix', // Bug fix
+        'docs', // Documentation only
+        'style', // Code style (formatting, semicolons, etc.)
         'refactor', // Code change that neither fixes a bug nor adds a feature
-        'perf',     // Performance improvement
-        'test',     // Adding or updating tests
-        'build',    // Build system or external dependencies
-        'ci',       // CI configuration
-        'chore',    // Other changes that don't modify src or test files
-        'revert',   // Reverts a previous commit
+        'perf', // Performance improvement
+        'test', // Adding or updating tests
+        'build', // Build system or external dependencies
+        'ci', // CI configuration
+        'chore', // Other changes that don't modify src or test files
+        'revert', // Reverts a previous commit
       ],
     ],
     // Scope must be one of the allowed values
@@ -31,16 +31,16 @@ module.exports = {
       2,
       'always',
       [
-        'api',        // API gateway changes
-        'webapp',     // Webapp changes
-        'shared',     // Shared package changes
-        'plugins',    // Plugins package changes
-        'db',         // Database/Prisma changes
-        'docs',       // Documentation changes
-        'ci',         // CI/CD changes
-        'deps',       // Dependency updates
-        'config',     // Configuration changes
-        'release',    // Release-related changes
+        'api', // API gateway changes
+        'webapp', // Webapp changes
+        'shared', // Shared package changes
+        'plugins', // Plugins package changes
+        'db', // Database/Prisma changes
+        'docs', // Documentation changes
+        'ci', // CI/CD changes
+        'deps', // Dependency updates
+        'config', // Configuration changes
+        'release', // Release-related changes
       ],
     ],
     // Scope is optional but encouraged

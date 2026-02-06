@@ -23,12 +23,11 @@ const badgeVariants = cva(
     defaultVariants: {
       variant: 'default',
     },
-  }
+  },
 );
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
@@ -38,36 +37,20 @@ export function Badge({ className, variant, ...props }: BadgeProps) {
  * Status badge for period status
  */
 export function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' }) {
-  return (
-    <Badge variant={status === 'LOCKED' ? 'success' : 'warning'}>
-      {status}
-    </Badge>
-  );
+  return <Badge variant={status === 'LOCKED' ? 'success' : 'warning'}>{status}</Badge>;
 }
 
 /**
  * Status badge for reconciliation status
  */
-export function ReconciliationStatusBadge({
-  status,
-}: {
-  status: 'BALANCED' | 'UNBALANCED';
-}) {
-  return (
-    <Badge variant={status === 'BALANCED' ? 'success' : 'destructive'}>
-      {status}
-    </Badge>
-  );
+export function ReconciliationStatusBadge({ status }: { status: 'BALANCED' | 'UNBALANCED' }) {
+  return <Badge variant={status === 'BALANCED' ? 'success' : 'destructive'}>{status}</Badge>;
 }
 
 /**
  * Status badge for variance status
  */
-export function VarianceStatusBadge({
-  status,
-}: {
-  status: 'MATCHED' | 'UNDER' | 'OVER';
-}) {
+export function VarianceStatusBadge({ status }: { status: 'MATCHED' | 'UNDER' | 'OVER' }) {
   const variants: Record<string, 'success' | 'destructive' | 'warning'> = {
     MATCHED: 'success',
     UNDER: 'destructive',

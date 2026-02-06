@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { reconciliationRoutes } from './reconciliation.js';
 
 const mockReconcilePeriod = vi.fn();
@@ -183,7 +184,10 @@ describe('Reconciliation Routes', () => {
 
   describe('PUT /reconciliation/config', () => {
     it('updates reconciliation threshold for organisation', async () => {
-      mockOrganisationUpdate.mockResolvedValue({ id: 'org-1', reconciliationThresholdPercent: 0.02 });
+      mockOrganisationUpdate.mockResolvedValue({
+        id: 'org-1',
+        reconciliationThresholdPercent: 0.02,
+      });
 
       const res = await app.inject({
         method: 'PUT',
@@ -219,7 +223,7 @@ describe('Reconciliation Routes', () => {
       await app.inject({ method: 'GET', url: '/reconciliation/period-1' });
       expect(ReconciliationService).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ varianceThresholdPercent: 0.05 })
+        expect.objectContaining({ varianceThresholdPercent: 0.05 }),
       );
     });
   });

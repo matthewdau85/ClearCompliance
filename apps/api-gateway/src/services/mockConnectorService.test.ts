@@ -69,10 +69,7 @@ describe('MockConnectorService', () => {
         ],
       };
 
-      await writeFile(
-        join(tempDir, 'scenarios', 'test.json'),
-        JSON.stringify(scenario)
-      );
+      await writeFile(join(tempDir, 'scenarios', 'test.json'), JSON.stringify(scenario));
 
       // Mock period
       prisma.period.findFirst.mockResolvedValue({
@@ -135,7 +132,7 @@ describe('MockConnectorService', () => {
       const result = await service.processScenario(
         'org-1',
         join(tempDir, 'scenarios', 'test.json'),
-        'user-1'
+        'user-1',
       );
 
       expect(result.eventsProcessed).toBe(1);
@@ -165,10 +162,7 @@ describe('MockConnectorService', () => {
         ],
       };
 
-      await writeFile(
-        join(tempDir, 'scenarios', 'test.json'),
-        JSON.stringify(scenario)
-      );
+      await writeFile(join(tempDir, 'scenarios', 'test.json'), JSON.stringify(scenario));
 
       prisma.period.findFirst.mockResolvedValue({
         id: 'period-1',
@@ -216,7 +210,7 @@ describe('MockConnectorService', () => {
       const result = await service.processScenario(
         'org-1',
         join(tempDir, 'scenarios', 'test.json'),
-        'user-1'
+        'user-1',
       );
 
       expect(result.eventsProcessed).toBe(1);
@@ -232,10 +226,7 @@ describe('MockConnectorService', () => {
         events: [],
       };
 
-      await writeFile(
-        join(tempDir, 'scenarios', 'test.json'),
-        JSON.stringify(scenario)
-      );
+      await writeFile(join(tempDir, 'scenarios', 'test.json'), JSON.stringify(scenario));
 
       prisma.period.findFirst.mockResolvedValue({
         id: 'period-1',
@@ -254,7 +245,7 @@ describe('MockConnectorService', () => {
       const result = await service.processScenario(
         'org-1',
         join(tempDir, 'scenarios', 'test.json'),
-        'user-1'
+        'user-1',
       );
 
       expect(result.errors).toContain('Period period-1 is not open');

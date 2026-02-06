@@ -19,8 +19,9 @@ describe('ConnectorCredentialService', () => {
 
   it('should fail if CONNECTOR_SECRET_KEY is missing', () => {
     delete process.env.CONNECTOR_SECRET_KEY;
-    expect(() => new ConnectorCredentialService(prisma as any))
-      .toThrow('CONNECTOR_SECRET_KEY must be 64-character hex string');
+    expect(() => new ConnectorCredentialService(prisma as any)).toThrow(
+      'CONNECTOR_SECRET_KEY must be 64-character hex string',
+    );
   });
 
   it('should encrypt secret before storing', async () => {
@@ -55,7 +56,7 @@ describe('ConnectorCredentialService', () => {
       'Test Bank',
       'BANK',
       plaintext,
-      null
+      null,
     );
 
     // Verify the secret was encrypted (not plaintext)

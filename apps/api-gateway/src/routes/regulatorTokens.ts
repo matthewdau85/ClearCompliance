@@ -27,7 +27,7 @@ export async function regulatorTokenRoutes(fastify: FastifyInstance) {
       auth.userId,
       body.name,
       body.expiryDays,
-      request.requestId
+      request.requestId,
     );
 
     // Return with warning that plaintext is only shown once
@@ -79,12 +79,7 @@ export async function regulatorTokenRoutes(fastify: FastifyInstance) {
 
     const service = new RegulatorTokenService(fastify.prisma);
 
-    await service.revokeToken(
-      auth.organisationId,
-      tokenId,
-      auth.userId,
-      request.requestId
-    );
+    await service.revokeToken(auth.organisationId, tokenId, auth.userId, request.requestId);
 
     return reply.status(204).send();
   });

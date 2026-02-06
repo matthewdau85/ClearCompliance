@@ -57,9 +57,7 @@ describe('EvidenceStorageService', () => {
       generatedAt: new Date().toISOString(),
       organisationId: 'org-1',
       periodId: 'period-1',
-      files: [
-        { path: 'period.json', sha256: 'abc123', sizeBytes: 100 },
-      ],
+      files: [{ path: 'period.json', sha256: 'abc123', sizeBytes: 100 }],
       signature: {
         algorithm: 'NONE',
         publicKey: null,
@@ -78,13 +76,7 @@ describe('EvidenceStorageService', () => {
     it('should store evidence pack and return metadata', async () => {
       const pack = createMockPack();
 
-      const result = await service.storeEvidencePack(
-        pack,
-        'org-1',
-        'period-1',
-        'user-1',
-        'req-1'
-      );
+      const result = await service.storeEvidencePack(pack, 'org-1', 'period-1', 'user-1', 'req-1');
 
       expect(result.organisationId).toBe('org-1');
       expect(result.periodId).toBe('period-1');
@@ -127,12 +119,7 @@ describe('EvidenceStorageService', () => {
 
   describe('deleteEvidencePack', () => {
     it('should return false for non-existent pack', async () => {
-      const result = await service.deleteEvidencePack(
-        'org-1',
-        'period-1',
-        'pack-999',
-        'user-1'
-      );
+      const result = await service.deleteEvidencePack('org-1', 'period-1', 'pack-999', 'user-1');
       expect(result).toBe(false);
     });
 
@@ -140,12 +127,7 @@ describe('EvidenceStorageService', () => {
       const pack = createMockPack();
       const stored = await service.storeEvidencePack(pack, 'org-1', 'period-1', 'user-1');
 
-      const result = await service.deleteEvidencePack(
-        'org-1',
-        'period-1',
-        stored.packId,
-        'user-1'
-      );
+      const result = await service.deleteEvidencePack('org-1', 'period-1', stored.packId, 'user-1');
 
       expect(result).toBe(true);
 

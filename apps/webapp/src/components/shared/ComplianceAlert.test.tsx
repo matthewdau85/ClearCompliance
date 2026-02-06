@@ -44,12 +44,12 @@ describe('ComplianceAlert', () => {
           {...baseAlert}
           severity={severity}
           rule={{ id: `RULE-${severity}`, name: `Alert ${severity}` }}
-        />
+        />,
       );
 
       const view = within(container);
       expect(view.getByText(`Alert ${severity}`)).toBeInTheDocument();
-    }
+    },
   );
 
   it('should expand to show evidence on click', async () => {

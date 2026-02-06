@@ -64,7 +64,7 @@ export const actionsRoutes: FastifyPluginAsync = async (fastify) => {
       try {
         const reconciliation = await reconciliationService.reconcilePeriod(
           auth.organisationId,
-          period.id
+          period.id,
         );
 
         if (!reconciliation.canLock) {
@@ -76,9 +76,11 @@ export const actionsRoutes: FastifyPluginAsync = async (fastify) => {
             id: `reconcile-${period.id}`,
             priority: 'high',
             title: `Resolve ${period.periodType} ${formatDate(period.startDate)} reconciliation`,
-            description: totalGap > 0
-              ? `Under-allocated by ${formatCents(totalGap)}. ${reconciliation.lockBlockReason ?? 'Reconciliation issues must be resolved before locking.'}`
-              : reconciliation.lockBlockReason ?? 'Reconciliation issues must be resolved before locking.',
+            description:
+              totalGap > 0
+                ? `Under-allocated by ${formatCents(totalGap)}. ${reconciliation.lockBlockReason ?? 'Reconciliation issues must be resolved before locking.'}`
+                : (reconciliation.lockBlockReason ??
+                  'Reconciliation issues must be resolved before locking.'),
             targetPath: `/periods/${period.id}`,
           });
         }

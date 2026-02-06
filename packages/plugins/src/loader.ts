@@ -22,7 +22,7 @@ import type { Plugin, PluginManifest } from './types.js';
 export class PluginLoadError extends Error {
   constructor(
     message: string,
-    public readonly pluginId: string
+    public readonly pluginId: string,
   ) {
     super(`Plugin "${pluginId}": ${message}`);
     this.name = 'PluginLoadError';
@@ -52,10 +52,7 @@ export class PluginLoader {
 
     // Check for duplicate ID
     if (this.plugins.has(plugin.manifest.id)) {
-      throw new PluginLoadError(
-        'Plugin already registered',
-        plugin.manifest.id
-      );
+      throw new PluginLoadError('Plugin already registered', plugin.manifest.id);
     }
 
     this.plugins.set(plugin.manifest.id, plugin);
@@ -162,7 +159,7 @@ export class PluginLoader {
     if (!dateRegex.test(manifest.effectiveFrom)) {
       throw new PluginLoadError(
         `Invalid effectiveFrom date format: ${manifest.effectiveFrom}`,
-        manifest.id
+        manifest.id,
       );
     }
 
@@ -170,16 +167,13 @@ export class PluginLoader {
       if (typeof manifest.effectiveTo !== 'string' || !dateRegex.test(manifest.effectiveTo)) {
         throw new PluginLoadError(
           `Invalid effectiveTo date format: ${manifest.effectiveTo}`,
-          manifest.id
+          manifest.id,
         );
       }
 
       // Ensure effectiveTo is after effectiveFrom
       if (manifest.effectiveTo < manifest.effectiveFrom) {
-        throw new PluginLoadError(
-          'effectiveTo must be after effectiveFrom',
-          manifest.id
-        );
+        throw new PluginLoadError('effectiveTo must be after effectiveFrom', manifest.id);
       }
     }
 
@@ -201,7 +195,7 @@ export class PluginLoader {
     if (plugin.manifest.checksums.paygwTables !== paygwHash) {
       throw new PluginLoadError(
         `PAYGW tables checksum mismatch. Expected: ${plugin.manifest.checksums.paygwTables}, Got: ${paygwHash}`,
-        plugin.manifest.id
+        plugin.manifest.id,
       );
     }
 
@@ -210,7 +204,7 @@ export class PluginLoader {
     if (plugin.manifest.checksums.gstConfig !== gstHash) {
       throw new PluginLoadError(
         `GST config checksum mismatch. Expected: ${plugin.manifest.checksums.gstConfig}, Got: ${gstHash}`,
-        plugin.manifest.id
+        plugin.manifest.id,
       );
     }
 
@@ -219,7 +213,7 @@ export class PluginLoader {
     if (plugin.manifest.checksums.superConfig !== superHash) {
       throw new PluginLoadError(
         `Super config checksum mismatch. Expected: ${plugin.manifest.checksums.superConfig}, Got: ${superHash}`,
-        plugin.manifest.id
+        plugin.manifest.id,
       );
     }
   }

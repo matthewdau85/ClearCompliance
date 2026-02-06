@@ -22,9 +22,9 @@ spec:
             severity: critical
             service: api-gateway
           annotations:
-            summary: "API Gateway is down"
-            description: "API Gateway has been unreachable for more than 1 minute."
-            runbook_url: "https://docs.clearcompliance.io/runbooks/api-gateway-down"
+            summary: 'API Gateway is down'
+            description: 'API Gateway has been unreachable for more than 1 minute.'
+            runbook_url: 'https://docs.clearcompliance.io/runbooks/api-gateway-down'
 
         - alert: APIGatewayHighErrorRate
           expr: |
@@ -37,9 +37,9 @@ spec:
             severity: critical
             service: api-gateway
           annotations:
-            summary: "High error rate on API Gateway"
-            description: "API Gateway error rate is {{ $value | humanizePercentage }} (threshold: 5%)"
-            runbook_url: "https://docs.clearcompliance.io/runbooks/high-error-rate"
+            summary: 'High error rate on API Gateway'
+            description: 'API Gateway error rate is {{ $value | humanizePercentage }} (threshold: 5%)'
+            runbook_url: 'https://docs.clearcompliance.io/runbooks/high-error-rate'
 
         - alert: WebappDown
           expr: |
@@ -49,8 +49,8 @@ spec:
             severity: critical
             service: webapp
           annotations:
-            summary: "Webapp is down"
-            description: "Webapp has been unreachable for more than 1 minute."
+            summary: 'Webapp is down'
+            description: 'Webapp has been unreachable for more than 1 minute.'
 
     # ==========================================================================
     # Latency Alerts
@@ -67,9 +67,9 @@ spec:
             severity: warning
             service: api-gateway
           annotations:
-            summary: "High API Gateway latency"
-            description: "95th percentile latency is {{ $value | humanizeDuration }} (threshold: 2s)"
-            runbook_url: "https://docs.clearcompliance.io/runbooks/high-latency"
+            summary: 'High API Gateway latency'
+            description: '95th percentile latency is {{ $value | humanizeDuration }} (threshold: 2s)'
+            runbook_url: 'https://docs.clearcompliance.io/runbooks/high-latency'
 
         - alert: APIGatewayVeryHighLatency
           expr: |
@@ -81,8 +81,8 @@ spec:
             severity: critical
             service: api-gateway
           annotations:
-            summary: "Very high API Gateway latency"
-            description: "95th percentile latency is {{ $value | humanizeDuration }} (threshold: 5s)"
+            summary: 'Very high API Gateway latency'
+            description: '95th percentile latency is {{ $value | humanizeDuration }} (threshold: 5s)'
 
     # ==========================================================================
     # Resource Alerts
@@ -100,8 +100,8 @@ spec:
             severity: warning
             service: api-gateway
           annotations:
-            summary: "High CPU usage on API Gateway"
-            description: "API Gateway CPU usage is {{ $value | humanizePercentage }} of limit"
+            summary: 'High CPU usage on API Gateway'
+            description: 'API Gateway CPU usage is {{ $value | humanizePercentage }} of limit'
 
         - alert: APIGatewayHighMemory
           expr: |
@@ -114,8 +114,8 @@ spec:
             severity: warning
             service: api-gateway
           annotations:
-            summary: "High memory usage on API Gateway"
-            description: "API Gateway memory usage is {{ $value | humanizePercentage }} of limit"
+            summary: 'High memory usage on API Gateway'
+            description: 'API Gateway memory usage is {{ $value | humanizePercentage }} of limit'
 
         - alert: APIGatewayCriticalMemory
           expr: |
@@ -128,8 +128,8 @@ spec:
             severity: critical
             service: api-gateway
           annotations:
-            summary: "Critical memory usage on API Gateway"
-            description: "API Gateway memory usage is {{ $value | humanizePercentage }} - OOM risk!"
+            summary: 'Critical memory usage on API Gateway'
+            description: 'API Gateway memory usage is {{ $value | humanizePercentage }} - OOM risk!'
 
     # ==========================================================================
     # Database Alerts
@@ -147,8 +147,8 @@ spec:
             severity: warning
             service: database
           annotations:
-            summary: "Database connection pool near exhaustion"
-            description: "{{ $value | humanizePercentage }} of database connections are busy"
+            summary: 'Database connection pool near exhaustion'
+            description: '{{ $value | humanizePercentage }} of database connections are busy'
 
         - alert: DatabaseSlowQueries
           expr: |
@@ -160,8 +160,8 @@ spec:
             severity: warning
             service: database
           annotations:
-            summary: "Slow database queries detected"
-            description: "95th percentile query duration is {{ $value | humanizeDuration }}"
+            summary: 'Slow database queries detected'
+            description: '95th percentile query duration is {{ $value | humanizeDuration }}'
 
     # ==========================================================================
     # Cache Alerts
@@ -176,8 +176,8 @@ spec:
             severity: critical
             service: redis
           annotations:
-            summary: "Redis is down"
-            description: "Redis cache is unreachable"
+            summary: 'Redis is down'
+            description: 'Redis cache is unreachable'
 
         - alert: LowCacheHitRate
           expr: |
@@ -190,8 +190,8 @@ spec:
             severity: warning
             service: redis
           annotations:
-            summary: "Low cache hit rate"
-            description: "Cache hit rate is {{ $value | humanizePercentage }} (threshold: 70%)"
+            summary: 'Low cache hit rate'
+            description: 'Cache hit rate is {{ $value | humanizePercentage }} (threshold: 70%)'
 
     # ==========================================================================
     # Business Alerts
@@ -209,8 +209,8 @@ spec:
             severity: warning
             service: reconciliation
           annotations:
-            summary: "High reconciliation failure rate"
-            description: "{{ $value | humanizePercentage }} of reconciliations are failing"
+            summary: 'High reconciliation failure rate'
+            description: '{{ $value | humanizePercentage }} of reconciliations are failing'
 
         - alert: NoReconciationsProcessed
           expr: |
@@ -220,5 +220,5 @@ spec:
             severity: warning
             service: reconciliation
           annotations:
-            summary: "No reconciliations processed"
-            description: "No reconciliations have been processed in the last 2 hours"
+            summary: 'No reconciliations processed'
+            description: 'No reconciliations have been processed in the last 2 hours'

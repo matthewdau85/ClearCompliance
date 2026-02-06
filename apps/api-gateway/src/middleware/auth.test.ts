@@ -84,7 +84,11 @@ describe('mockAuthMiddleware', () => {
       headers: { 'x-organisation-id': 'org-missing', 'x-user-id': 'user-1' },
       server: {
         prisma: {
-          user: { findUnique: vi.fn().mockResolvedValue({ id: 'user-1', role: 'ADMIN', organisationId: 'org-1' }) },
+          user: {
+            findUnique: vi
+              .fn()
+              .mockResolvedValue({ id: 'user-1', role: 'ADMIN', organisationId: 'org-1' }),
+          },
           organisation: { findUnique: vi.fn().mockResolvedValue(null) },
         },
       },
@@ -100,7 +104,11 @@ describe('mockAuthMiddleware', () => {
       headers: { 'x-organisation-id': 'org-2', 'x-user-id': 'user-1' },
       server: {
         prisma: {
-          user: { findUnique: vi.fn().mockResolvedValue({ id: 'user-1', role: 'ADMIN', organisationId: 'org-1' }) },
+          user: {
+            findUnique: vi
+              .fn()
+              .mockResolvedValue({ id: 'user-1', role: 'ADMIN', organisationId: 'org-1' }),
+          },
           organisation: { findUnique: vi.fn().mockResolvedValue({ id: 'org-2' }) },
         },
       },
@@ -116,7 +124,11 @@ describe('mockAuthMiddleware', () => {
       headers: { 'x-organisation-id': 'org-1', 'x-user-id': 'user-1' },
       server: {
         prisma: {
-          user: { findUnique: vi.fn().mockResolvedValue({ id: 'user-1', role: 'MEMBER', organisationId: 'org-1' }) },
+          user: {
+            findUnique: vi
+              .fn()
+              .mockResolvedValue({ id: 'user-1', role: 'MEMBER', organisationId: 'org-1' }),
+          },
           organisation: { findUnique: vi.fn().mockResolvedValue({ id: 'org-1' }) },
         },
       },

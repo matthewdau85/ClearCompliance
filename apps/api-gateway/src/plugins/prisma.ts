@@ -1,10 +1,10 @@
-import fp from "fastify-plugin";
-import { PrismaClient } from "@prisma/client";
-import type { FastifyPluginAsync } from "fastify";
-import { softDeleteMiddleware } from "../middleware/softDelete.js";
-import { tenantIsolationMiddleware } from "../middleware/tenantIsolation.js";
+import fp from 'fastify-plugin';
+import { PrismaClient } from '@prisma/client';
+import type { FastifyPluginAsync } from 'fastify';
+import { softDeleteMiddleware } from '../middleware/softDelete.js';
+import { tenantIsolationMiddleware } from '../middleware/tenantIsolation.js';
 
-declare module "fastify" {
+declare module 'fastify' {
   interface FastifyInstance {
     prisma: PrismaClient;
   }
@@ -14,7 +14,7 @@ declare module "fastify" {
  * Immutable models — update and delete operations are blocked at the
  * Prisma middleware layer to enforce append-only semantics.
  */
-const IMMUTABLE_MODELS = ["LedgerEntry", "AuditLog"];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
 
 const prismaPlugin: FastifyPluginAsync = async (fastify) => {
   const prisma = new PrismaClient();
@@ -27,11 +27,11 @@ const prismaPlugin: FastifyPluginAsync = async (fastify) => {
     if (
       params.model &&
       IMMUTABLE_MODELS.includes(params.model) &&
-      ["update", "updateMany", "delete", "deleteMany", "upsert"].includes(params.action)
+      ['update', 'updateMany', 'delete', 'deleteMany', 'upsert'].includes(params.action)
     ) {
       throw new Error(
         `Immutability violation: ${params.action} is not allowed on ${params.model}. ` +
-        `${params.model} records are append-only.`
+          `${params.model} records are append-only.`,
       );
     }
     return next(params);
@@ -43,11 +43,11 @@ const prismaPlugin: FastifyPluginAsync = async (fastify) => {
   // Tenant isolation middleware (M6) — auto-injects organisationId on queries
   prisma.$use(tenantIsolationMiddleware);
 
-  fastify.decorate("prisma", prisma);
+  fastify.decorate('prisma', prisma);
 
-  fastify.addHook("onClose", async () => {
+  fastify.addHook('onClose', async () => {
     await prisma.$disconnect();
   });
 };
 
-export default fp(prismaPlugin, { name: "prisma" });
+export default fp(prismaPlugin, { name: 'prisma' });

@@ -10,7 +10,7 @@
  * - default: 100/min
  */
 
-import { FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 
 interface RateLimitEntry {
   count: number;
@@ -22,10 +22,10 @@ const store = new Map<string, RateLimitEntry>();
 
 // Rate limit configurations
 export const RATE_LIMITS = {
-  auth: { requests: 20, windowMs: 60000 },      // 20/min
+  auth: { requests: 20, windowMs: 60000 }, // 20/min
   regulator: { requests: 60, windowMs: 60000 }, // 60/min
-  evidence: { requests: 30, windowMs: 60000 },  // 30/min
-  default: { requests: 100, windowMs: 60000 },  // 100/min
+  evidence: { requests: 30, windowMs: 60000 }, // 30/min
+  default: { requests: 100, windowMs: 60000 }, // 100/min
 } as const;
 
 type RateLimitCategory = keyof typeof RATE_LIMITS;
@@ -73,7 +73,7 @@ setInterval(cleanup, 60000);
  */
 export async function rateLimitMiddleware(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Skip rate limiting for health checks
   if (request.url === '/health') {

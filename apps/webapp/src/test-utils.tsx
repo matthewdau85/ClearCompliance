@@ -2,12 +2,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import { render, type RenderOptions } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import {
-  AuthProvider,
-  type User,
-  type Organisation,
-  type Tenant,
-} from '@/contexts/AuthContext';
+import { AuthProvider, type User, type Organisation, type Tenant } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/components/shared/Toast';
 
 const defaultUser: User = {
@@ -61,10 +56,9 @@ function createWrapper({
 
 export function renderWithProviders(
   ui: ReactElement,
-  options?: WrapperOptions & Omit<RenderOptions, 'wrapper'>
+  options?: WrapperOptions & Omit<RenderOptions, 'wrapper'>,
 ) {
-  const { user, organisation, tenant, initialEntries, ...renderOptions } =
-    options ?? {};
+  const { user, organisation, tenant, initialEntries, ...renderOptions } = options ?? {};
   return render(ui, {
     wrapper: createWrapper({ user, organisation, tenant, initialEntries }),
     ...renderOptions,

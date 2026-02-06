@@ -43,13 +43,13 @@ describe('RegulatorTokenService', () => {
     });
 
     it('should reject invalid expiry days', async () => {
-      await expect(
-        service.issueToken('org_1', 'user_1', 'Test', 0)
-      ).rejects.toThrow('Expiry must be between 1 and 30 days');
+      await expect(service.issueToken('org_1', 'user_1', 'Test', 0)).rejects.toThrow(
+        'Expiry must be between 1 and 30 days',
+      );
 
-      await expect(
-        service.issueToken('org_1', 'user_1', 'Test', 31)
-      ).rejects.toThrow('Expiry must be between 1 and 30 days');
+      await expect(service.issueToken('org_1', 'user_1', 'Test', 31)).rejects.toThrow(
+        'Expiry must be between 1 and 30 days',
+      );
     });
 
     it('should hash the token before storage', async () => {
@@ -171,9 +171,9 @@ describe('RegulatorTokenService', () => {
     it('should throw if token not found', async () => {
       prisma.regulatorToken.findFirst.mockResolvedValue(null);
 
-      await expect(
-        service.revokeToken('org_1', 'token_1', 'user_1')
-      ).rejects.toThrow('Token not found');
+      await expect(service.revokeToken('org_1', 'token_1', 'user_1')).rejects.toThrow(
+        'Token not found',
+      );
     });
 
     it('should throw if token already revoked', async () => {
@@ -191,9 +191,9 @@ describe('RegulatorTokenService', () => {
         useCount: 0,
       });
 
-      await expect(
-        service.revokeToken('org_1', 'token_1', 'user_1')
-      ).rejects.toThrow('Token is already revoked');
+      await expect(service.revokeToken('org_1', 'token_1', 'user_1')).rejects.toThrow(
+        'Token is already revoked',
+      );
     });
 
     it('should revoke a valid token', async () => {

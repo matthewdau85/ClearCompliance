@@ -53,9 +53,7 @@ export async function requestLoggerMiddleware(
   if (request.url === '/health') return;
 
   const durationMs = reply.elapsedTime ?? 0;
-  const auth = (request as any).auth as
-    | { organisationId?: string; userId?: string }
-    | undefined;
+  const auth = (request as any).auth as { organisationId?: string; userId?: string } | undefined;
 
   const entry: RequestLogEntry = {
     timestamp: new Date().toISOString(),

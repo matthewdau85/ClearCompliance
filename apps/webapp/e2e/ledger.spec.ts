@@ -19,8 +19,11 @@ test.describe('Ledger Page', () => {
 
   test('should display entries after selecting a period', async ({ page }) => {
     // Wait for periods to load
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    const hasPeriods = await periodButton.count() > 0;
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    const hasPeriods = (await periodButton.count()) > 0;
 
     if (hasPeriods) {
       await periodButton.click();
@@ -34,8 +37,11 @@ test.describe('Ledger Page', () => {
 
   test('should have sortable column headers', async ({ page }) => {
     // Select a period first
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    const hasPeriods = await periodButton.count() > 0;
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    const hasPeriods = (await periodButton.count()) > 0;
 
     if (hasPeriods) {
       await periodButton.click();
@@ -54,8 +60,11 @@ test.describe('Ledger Page', () => {
 
   test('should filter by entry type', async ({ page }) => {
     // Select a period first
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    const hasPeriods = await periodButton.count() > 0;
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    const hasPeriods = (await periodButton.count()) > 0;
 
     if (hasPeriods) {
       await periodButton.click();
@@ -71,8 +80,11 @@ test.describe('Ledger Sorting', () => {
   test('should sort by date when clicking date header', async ({ page }) => {
     await page.goto('/ledger');
 
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
 
       // Wait for entries to load
@@ -89,8 +101,11 @@ test.describe('Ledger Sorting', () => {
   test('should sort by amount when clicking amount header', async ({ page }) => {
     await page.goto('/ledger');
 
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
 
       await page.waitForSelector('table');
@@ -105,8 +120,11 @@ test.describe('Ledger Sorting', () => {
   test('should toggle sort direction on second click', async ({ page }) => {
     await page.goto('/ledger');
 
-    const periodButton = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i }).first();
-    if (await periodButton.count() > 0) {
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /QUARTERLY|MONTHLY/i })
+      .first();
+    if ((await periodButton.count()) > 0) {
       await periodButton.click();
 
       await page.waitForSelector('table');

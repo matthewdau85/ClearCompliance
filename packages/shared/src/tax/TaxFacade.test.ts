@@ -22,7 +22,7 @@ const testPlugin: PaygwPlugin = {
 const testConfig: TaxFacadeConfig = {
   paygwPlugin: testPlugin,
   gstConfig: {
-    standardRate: 0.10,
+    standardRate: 0.1,
     exemptions: ['health', 'education'],
   },
   superConfig: {

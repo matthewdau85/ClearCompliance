@@ -37,11 +37,7 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
 
     const service = new EvidenceService(fastify.prisma);
 
-    const pack = await service.generateEvidencePack(
-      auth.organisationId,
-      periodId,
-      auth.userId
-    );
+    const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
 
     // Calculate manifest hash for persistence
     const manifestJson = canonicalJson(pack.manifest);
@@ -75,10 +71,7 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
       const archive = archiver('zip', { zlib: { level: 9 } });
 
       reply.header('Content-Type', 'application/zip');
-      reply.header(
-        'Content-Disposition',
-        `attachment; filename="evidence-${periodId}.zip"`
-      );
+      reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.zip"`);
 
       // Add manifest.json
       archive.append(manifestJson, { name: 'manifest.json' });
@@ -110,20 +103,13 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
 
     const service = new EvidenceService(fastify.prisma);
 
-    const pack = await service.generateEvidencePack(
-      auth.organisationId,
-      periodId,
-      auth.userId
-    );
+    const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
 
     const manifestJson = canonicalJson(pack.manifest);
     const archive = archiver('zip', { zlib: { level: 9 } });
 
     reply.header('Content-Type', 'application/zip');
-    reply.header(
-      'Content-Disposition',
-      `attachment; filename="evidence-${periodId}.zip"`
-    );
+    reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.zip"`);
 
     archive.append(manifestJson, { name: 'manifest.json' });
     for (const [path, content] of pack.files) {
@@ -160,7 +146,12 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
     const files = body.files;
 
     // Check required files are present
-    const requiredFiles = ['period.json', 'ledger_snapshot.json', 'audit_chain.json', 'run_metadata.json'];
+    const requiredFiles = [
+      'period.json',
+      'ledger_snapshot.json',
+      'audit_chain.json',
+      'run_metadata.json',
+    ];
     const missingFiles = requiredFiles.filter((f) => !(f in files));
     if (missingFiles.length > 0) {
       return reply.status(400).send({

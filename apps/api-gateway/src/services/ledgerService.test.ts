@@ -58,7 +58,7 @@ describe('LedgerService', () => {
         100000,
         'Test entry',
         null,
-        null
+        null,
       );
 
       expect(result.statusCode).toBe(201);
@@ -82,8 +82,8 @@ describe('LedgerService', () => {
           100.5,
           null,
           null,
-          null
-        )
+          null,
+        ),
       ).rejects.toThrow('integer cents');
     });
 
@@ -92,16 +92,7 @@ describe('LedgerService', () => {
       vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
 
       await expect(
-        service.postEntry(
-          'org-1',
-          'acc-1',
-          'period-1',
-          'FUNDING_ALLOCATED',
-          0,
-          null,
-          null,
-          null
-        )
+        service.postEntry('org-1', 'acc-1', 'period-1', 'FUNDING_ALLOCATED', 0, null, null, null),
       ).rejects.toThrow('Amount cannot be zero');
     });
 
@@ -122,8 +113,8 @@ describe('LedgerService', () => {
           100000,
           null,
           null,
-          null
-        )
+          null,
+        ),
       ).rejects.toThrow('locked period');
     });
 
@@ -149,8 +140,8 @@ describe('LedgerService', () => {
           -1000,
           null,
           null,
-          null
-        )
+          null,
+        ),
       ).rejects.toThrow('BAS payments');
     });
 
@@ -181,7 +172,7 @@ describe('LedgerService', () => {
         -1000, // Negative = withdrawal
         'BAS Payment to ATO',
         null,
-        null
+        null,
       );
 
       expect(result.statusCode).toBe(201);
@@ -214,7 +205,7 @@ describe('LedgerService', () => {
         1000, // Positive = deposit
         'PAYGW withholding',
         null,
-        null
+        null,
       );
 
       expect(result.statusCode).toBe(201);
@@ -234,16 +225,7 @@ describe('LedgerService', () => {
       } as any);
 
       await expect(
-        service.postEntry(
-          'org-1',
-          'acc-1',
-          'period-1',
-          'REVERSAL',
-          -1000,
-          null,
-          null,
-          null
-        )
+        service.postEntry('org-1', 'acc-1', 'period-1', 'REVERSAL', -1000, null, null, null),
       ).rejects.toThrow('reversesEntryId');
     });
 
@@ -273,7 +255,7 @@ describe('LedgerService', () => {
         -1000,
         'Reversing entry-1',
         { reversesEntryId: 'entry-1' },
-        null
+        null,
       );
 
       expect(result.statusCode).toBe(201);
@@ -305,7 +287,7 @@ describe('LedgerService', () => {
         100000,
         'Test',
         null,
-        'idempotency-key-123'
+        'idempotency-key-123',
       );
 
       expect(result.statusCode).toBe(201);
@@ -344,7 +326,7 @@ describe('LedgerService', () => {
         100000,
         'Test',
         null,
-        'idempotency-key-456'
+        'idempotency-key-456',
       );
 
       // Should create entry
@@ -382,7 +364,7 @@ describe('LedgerService', () => {
         -1000,
         'Test',
         { reversesEntryId: 'entry-0' },
-        'idempotency-key-789'
+        'idempotency-key-789',
       );
 
       // Verify idempotencyRecord.create was called with redacted response
@@ -407,29 +389,21 @@ describe('LedgerService', () => {
         createdAt: new Date(e.postedAt),
       }));
 
-      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(
-        mockEntries as any
-      );
+      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(mockEntries as any);
 
       // Test each account
       for (const account of goldenFixture.accounts) {
-        const accountEntries = mockEntries.filter(
-          (e) => e.accountId === account.id
-        );
-        vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(
-          accountEntries as any
-        );
+        const accountEntries = mockEntries.filter((e) => e.accountId === account.id);
+        vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(accountEntries as any);
 
         const balance = await service.recomputeAccountBalanceCents(
           goldenFixture.organisationId,
           account.id,
-          goldenFixture.period.id
+          goldenFixture.period.id,
         );
 
         expect(balance).toBe(
-          goldenFixture.expectedBalances[
-            account.id as keyof typeof goldenFixture.expectedBalances
-          ]
+          goldenFixture.expectedBalances[account.id as keyof typeof goldenFixture.expectedBalances],
         );
       }
     });
@@ -441,20 +415,10 @@ describe('LedgerService', () => {
         { id: '3', amountCents: -50, createdAt: new Date('2024-01-03') },
       ];
 
-      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(
-        mockEntries as any
-      );
+      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(mockEntries as any);
 
-      const balance1 = await service.recomputeAccountBalanceCents(
-        'org-1',
-        'acc-1',
-        'period-1'
-      );
-      const balance2 = await service.recomputeAccountBalanceCents(
-        'org-1',
-        'acc-1',
-        'period-1'
-      );
+      const balance1 = await service.recomputeAccountBalanceCents('org-1', 'acc-1', 'period-1');
+      const balance2 = await service.recomputeAccountBalanceCents('org-1', 'acc-1', 'period-1');
 
       expect(balance1).toBe(250);
       expect(balance2).toBe(250);
@@ -463,11 +427,7 @@ describe('LedgerService', () => {
     it('should handle empty account (no entries)', async () => {
       vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue([]);
 
-      const balance = await service.recomputeAccountBalanceCents(
-        'org-1',
-        'acc-empty',
-        'period-1'
-      );
+      const balance = await service.recomputeAccountBalanceCents('org-1', 'acc-empty', 'period-1');
 
       expect(balance).toBe(0);
     });
@@ -478,15 +438,9 @@ describe('LedgerService', () => {
         { id: '2', amountCents: -200, createdAt: new Date('2024-01-02') },
       ];
 
-      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(
-        mockEntries as any
-      );
+      vi.mocked(mockPrisma.ledgerEntry.findMany).mockResolvedValue(mockEntries as any);
 
-      const balance = await service.recomputeAccountBalanceCents(
-        'org-1',
-        'acc-1',
-        'period-1'
-      );
+      const balance = await service.recomputeAccountBalanceCents('org-1', 'acc-1', 'period-1');
 
       expect(balance).toBe(-300);
     });
@@ -499,17 +453,11 @@ describe('LedgerService', () => {
         { id: 'acc-2', code: '2000' },
       ];
 
-      vi.mocked(mockPrisma.account.findMany).mockResolvedValue(
-        mockAccounts as any
-      );
+      vi.mocked(mockPrisma.account.findMany).mockResolvedValue(mockAccounts as any);
 
       vi.mocked(mockPrisma.ledgerEntry.findMany)
-        .mockResolvedValueOnce([
-          { id: '1', amountCents: 100, createdAt: new Date() },
-        ] as any)
-        .mockResolvedValueOnce([
-          { id: '2', amountCents: 200, createdAt: new Date() },
-        ] as any);
+        .mockResolvedValueOnce([{ id: '1', amountCents: 100, createdAt: new Date() }] as any)
+        .mockResolvedValueOnce([{ id: '2', amountCents: 200, createdAt: new Date() }] as any);
 
       const balances = await service.recomputePeriodBalances('org-1', 'period-1');
 

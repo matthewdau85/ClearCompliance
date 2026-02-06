@@ -1,9 +1,5 @@
-import { ZodError } from 'zod';
-import {
-  AppConfigSchema,
-  type AppConfig,
-  ENV_MAPPINGS,
-} from './schema.js';
+import type { ZodError } from 'zod';
+import { AppConfigSchema, type AppConfig, ENV_MAPPINGS } from './schema.js';
 
 /**
  * Configuration Loader
@@ -22,7 +18,7 @@ export interface ConfigValidationError {
 export class ConfigurationError extends Error {
   constructor(
     message: string,
-    public readonly errors: ConfigValidationError[]
+    public readonly errors: ConfigValidationError[],
   ) {
     super(message);
     this.name = 'ConfigurationError';
@@ -81,10 +77,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 
   if (!result.success) {
     const errors = formatZodErrors(result.error);
-    throw new ConfigurationError(
-      `Invalid configuration: ${errors.length} error(s)`,
-      errors
-    );
+    throw new ConfigurationError(`Invalid configuration: ${errors.length} error(s)`, errors);
   }
 
   return result.data;
@@ -146,15 +139,11 @@ export function loadConfigOrExit(env: Record<string, string | undefined> = proce
  *
  * Use this to validate feature-specific config at the point of use.
  */
-export function requireConfig<T>(
-  value: T | undefined,
-  featureName: string,
-  envVar: string
-): T {
+export function requireConfig<T>(value: T | undefined, featureName: string, envVar: string): T {
   if (value === undefined) {
     throw new Error(
       `${featureName} requires ${envVar} to be set. ` +
-        `Please configure this environment variable.`
+        `Please configure this environment variable.`,
     );
   }
   return value;

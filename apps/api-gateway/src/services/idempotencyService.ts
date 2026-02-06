@@ -6,10 +6,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
-import {
-  computeRequestFingerprint,
-  redactResponse,
-} from '../utils/idempotency.js';
+import { computeRequestFingerprint, redactResponse } from '../utils/idempotency.js';
 
 export interface CachedResponse {
   statusCode: number;
@@ -41,14 +38,9 @@ export class IdempotencyService {
     organisationId: string,
     method: string,
     path: string,
-    body: unknown
+    body: unknown,
   ): Promise<CachedResponse | null> {
-    const { fingerprint } = computeRequestFingerprint(
-      organisationId,
-      method,
-      path,
-      body
-    );
+    const { fingerprint } = computeRequestFingerprint(organisationId, method, path, body);
 
     const existing = await this.prisma.idempotencyRecord.findUnique({
       where: {
@@ -89,13 +81,13 @@ export class IdempotencyService {
     path: string,
     requestBody: unknown,
     responseStatusCode: number,
-    responseBody: unknown
+    responseBody: unknown,
   ): Promise<void> {
     const { fingerprint, endpoint } = computeRequestFingerprint(
       organisationId,
       method,
       path,
-      requestBody
+      requestBody,
     );
 
     const redacted = redactResponse(responseBody);

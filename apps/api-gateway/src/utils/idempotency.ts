@@ -35,7 +35,7 @@ export function computeRequestFingerprint(
   organisationId: string,
   method: string,
   path: string,
-  body: unknown
+  body: unknown,
 ): RequestFingerprint {
   const endpoint = `${method} ${path}`;
   const canonicalBody = canonicalJson(body);
@@ -67,11 +67,7 @@ export function redactResponse(responseBody: unknown): unknown {
   const redacted = { ...responseBody } as Record<string, unknown>;
 
   // Redact entry.metadata
-  if (
-    'entry' in redacted &&
-    typeof redacted.entry === 'object' &&
-    redacted.entry !== null
-  ) {
+  if ('entry' in redacted && typeof redacted.entry === 'object' && redacted.entry !== null) {
     const entry = { ...(redacted.entry as Record<string, unknown>) };
     if ('metadata' in entry) {
       entry.metadata = '[REDACTED]';

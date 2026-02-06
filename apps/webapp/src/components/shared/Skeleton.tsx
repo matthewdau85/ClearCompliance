@@ -13,14 +13,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return (
-    <div
-      className={cn(
-        'animate-pulse rounded-md bg-muted',
-        className
-      )}
-    />
-  );
+  return <div className={cn('animate-pulse rounded-md bg-muted', className)} />;
 }
 
 export function SkeletonText({ className, lines = 1 }: SkeletonProps & { lines?: number }) {
@@ -29,10 +22,7 @@ export function SkeletonText({ className, lines = 1 }: SkeletonProps & { lines?:
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
           key={i}
-          className={cn(
-            'h-4',
-            i === lines - 1 && lines > 1 ? 'w-3/4' : 'w-full'
-          )}
+          className={cn('h-4', i === lines - 1 && lines > 1 ? 'w-3/4' : 'w-full')}
         />
       ))}
     </div>

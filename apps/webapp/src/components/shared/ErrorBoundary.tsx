@@ -57,8 +57,8 @@ export class ErrorBoundary extends Component<Props, State> {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
-                An unexpected error occurred. Please try again or contact support
-                if the problem persists.
+                An unexpected error occurred. Please try again or contact support if the problem
+                persists.
               </p>
               {this.state.error && (
                 <pre className="p-3 bg-muted rounded-lg text-xs overflow-x-auto">

@@ -104,7 +104,7 @@ export abstract class BaseConnector implements Connector {
     if (!this.isInitialized || !this.config) {
       throw this.createError(
         'Connector not initialized. Call initialize() first.',
-        'INITIALIZATION_FAILED'
+        'INITIALIZATION_FAILED',
       );
     }
   }
@@ -115,10 +115,7 @@ export abstract class BaseConnector implements Connector {
   protected ensureConnected(): void {
     this.ensureInitialized();
     if (!this.isConnected) {
-      throw this.createError(
-        'Connector not connected. Call connect() first.',
-        'CONNECTION_FAILED'
-      );
+      throw this.createError('Connector not connected. Call connect() first.', 'CONNECTION_FAILED');
     }
   }
 
@@ -189,10 +186,7 @@ export abstract class BaseConnector implements Connector {
    */
   async handleWebhook(_payload: WebhookPayload): Promise<void> {
     if (!this.capabilities.canReceiveWebhooks) {
-      throw this.createError(
-        `${this.name} does not support webhooks`,
-        'UNKNOWN'
-      );
+      throw this.createError(`${this.name} does not support webhooks`, 'UNKNOWN');
     }
     // Subclasses should override
   }
@@ -218,17 +212,18 @@ export abstract class BaseConnector implements Connector {
   /**
    * Create a connector error
    */
-  protected createError(
-    message: string,
-    code: ConnectorErrorCode = 'UNKNOWN'
-  ): ConnectorError {
+  protected createError(message: string, code: ConnectorErrorCode = 'UNKNOWN'): ConnectorError {
     return new ConnectorError(message, this.id, code);
   }
 
   /**
    * Log debug message - can be overridden for custom logging
    */
-  protected log(level: 'debug' | 'info' | 'warn' | 'error', message: string, data?: Record<string, unknown>): void {
+  protected log(
+    level: 'debug' | 'info' | 'warn' | 'error',
+    message: string,
+    data?: Record<string, unknown>,
+  ): void {
     const logMessage = `[${this.id}] ${message}`;
     switch (level) {
       case 'debug':
@@ -319,7 +314,7 @@ export abstract class OAuthConnector extends BaseConnector {
     if (!this.hasTokens()) {
       throw this.createError(
         'No access token available. Complete OAuth flow first.',
-        'AUTHORIZATION_REQUIRED'
+        'AUTHORIZATION_REQUIRED',
       );
     }
 
@@ -327,7 +322,7 @@ export abstract class OAuthConnector extends BaseConnector {
       if (!this.refreshToken) {
         throw this.createError(
           'Access token expired and no refresh token available',
-          'TOKEN_EXPIRED'
+          'TOKEN_EXPIRED',
         );
       }
       await this.refreshTokens();

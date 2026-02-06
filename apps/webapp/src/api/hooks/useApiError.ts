@@ -79,9 +79,7 @@ export function useApiError(customMessages: ErrorMessages = {}) {
         // Include details if available
         if (error.details) {
           const details =
-            typeof error.details === 'string'
-              ? error.details
-              : JSON.stringify(error.details);
+            typeof error.details === 'string' ? error.details : JSON.stringify(error.details);
           message = `${message}\n\nDetails: ${details}`;
         }
       } else if (error instanceof Error) {
@@ -100,7 +98,7 @@ export function useApiError(customMessages: ErrorMessages = {}) {
       // Log error for debugging
       console.error(`[API Error] ${title}:`, error);
     },
-    [addToast, messages]
+    [addToast, messages],
   );
 
   const handleSuccess = useCallback(
@@ -111,7 +109,7 @@ export function useApiError(customMessages: ErrorMessages = {}) {
         message,
       });
     },
-    [addToast]
+    [addToast],
   );
 
   const handleWarning = useCallback(
@@ -122,7 +120,7 @@ export function useApiError(customMessages: ErrorMessages = {}) {
         message,
       });
     },
-    [addToast]
+    [addToast],
   );
 
   return {

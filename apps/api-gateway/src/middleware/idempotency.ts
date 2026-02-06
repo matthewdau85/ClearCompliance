@@ -10,7 +10,7 @@
  * 3. Attaches key to request context for downstream use
  */
 
-import { FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -31,16 +31,14 @@ const MUTATING_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
  */
 export async function idempotencyMiddleware(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Skip non-mutating requests (GET, HEAD, OPTIONS)
   if (!MUTATING_METHODS.includes(request.method)) {
     return;
   }
 
-  const idempotencyKey = request.headers['idempotency-key'] as
-    | string
-    | undefined;
+  const idempotencyKey = request.headers['idempotency-key'] as string | undefined;
 
   if (!idempotencyKey) {
     return reply.status(400).send({

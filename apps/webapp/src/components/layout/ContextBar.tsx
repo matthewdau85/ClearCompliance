@@ -30,9 +30,7 @@ function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' }) {
     <span
       className={cn(
         'ml-2 px-1.5 py-0.5 text-xs rounded font-medium',
-        status === 'OPEN'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : 'bg-amber-500/20 text-amber-300'
+        status === 'OPEN' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300',
       )}
     >
       {status}
@@ -88,17 +86,13 @@ export function ContextBar() {
                   ))}
                 </select>
               )}
-              {selectedPeriod && (
-                <PeriodStatusBadge status={selectedPeriod.status} />
-              )}
+              {selectedPeriod && <PeriodStatusBadge status={selectedPeriod.status} />}
             </div>
           </div>
 
           {/* Right side - could show version or other context info */}
           {selectedPeriod && (
-            <div className="text-slate-400 text-xs">
-              v{selectedPeriod.version}
-            </div>
+            <div className="text-slate-400 text-xs">v{selectedPeriod.version}</div>
           )}
         </div>
       </div>

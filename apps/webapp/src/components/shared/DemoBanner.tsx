@@ -23,8 +23,8 @@ export function DemoBanner() {
     <div className="bg-amber-500 text-amber-950 px-4 py-2 text-sm font-medium flex items-center justify-center gap-2 relative">
       <AlertTriangle className="h-4 w-4 flex-shrink-0" />
       <span>
-        <strong>Demo Mode</strong> — This is a prototype for demonstration purposes only.
-        Do not use with real financial data.
+        <strong>Demo Mode</strong> — This is a prototype for demonstration purposes only. Do not use
+        with real financial data.
       </span>
       <button
         onClick={() => setDismissed(true)}

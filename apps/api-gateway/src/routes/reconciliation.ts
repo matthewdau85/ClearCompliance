@@ -53,9 +53,10 @@ async function buildService(prisma: any, organisationId: string): Promise<Reconc
     select: { reconciliationThresholdPercent: true },
   });
 
-  const config = org?.reconciliationThresholdPercent != null
-    ? { varianceThresholdPercent: org.reconciliationThresholdPercent, allowOverAllocation: true }
-    : undefined;
+  const config =
+    org?.reconciliationThresholdPercent != null
+      ? { varianceThresholdPercent: org.reconciliationThresholdPercent, allowOverAllocation: true }
+      : undefined;
 
   return new ReconciliationService(prisma, config);
 }
@@ -85,7 +86,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
       body.periodId,
       result,
       auth.userId,
-      (request as any).requestId
+      (request as any).requestId,
     );
 
     // Validate response
@@ -155,10 +156,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const service = await buildService(fastify.prisma, auth.organisationId);
-    const history = await service.getReconciliationHistory(
-      auth.organisationId,
-      params.periodId
-    );
+    const history = await service.getReconciliationHistory(auth.organisationId, params.periodId);
 
     return { history };
   });

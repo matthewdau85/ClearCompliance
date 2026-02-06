@@ -12,15 +12,13 @@ import { z } from 'zod';
  * Handles: 'true', '1', 'yes' -> true
  *          'false', '0', 'no', '' -> false
  */
-const booleanFromString = z
-  .union([z.boolean(), z.string()])
-  .transform((val) => {
-    if (typeof val === 'boolean') return val;
-    const lower = val.toLowerCase().trim();
-    if (['true', '1', 'yes'].includes(lower)) return true;
-    if (['false', '0', 'no', ''].includes(lower)) return false;
-    return val === 'true'; // fallback
-  });
+const booleanFromString = z.union([z.boolean(), z.string()]).transform((val) => {
+  if (typeof val === 'boolean') return val;
+  const lower = val.toLowerCase().trim();
+  if (['true', '1', 'yes'].includes(lower)) return true;
+  if (['false', '0', 'no', ''].includes(lower)) return false;
+  return val === 'true'; // fallback
+});
 
 /**
  * Log level options (matches Fastify/Pino log levels)

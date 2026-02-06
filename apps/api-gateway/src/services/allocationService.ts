@@ -109,10 +109,7 @@ export class AllocationService {
    * @param periodId - Period ID
    * @returns Allocation recommendations
    */
-  async calculateAllocations(
-    organisationId: string,
-    periodId: string
-  ): Promise<AllocationResult> {
+  async calculateAllocations(organisationId: string, periodId: string): Promise<AllocationResult> {
     // Verify period exists
     const period = await this.prisma.period.findFirst({
       where: { id: periodId, organisationId },
@@ -194,9 +191,7 @@ export class AllocationService {
 
     // Current GST allocated is same as collected for designated tax accounts
     const currentGstAllocated = entries
-      .filter(
-        (e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount
-      )
+      .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
 
     if (gstAccount && expectedGst > 0) {
@@ -243,14 +238,8 @@ export class AllocationService {
       });
     }
 
-    const totalExpected = recommendations.reduce(
-      (sum, r) => sum + r.expectedAmountCents,
-      0
-    );
-    const totalAllocated = recommendations.reduce(
-      (sum, r) => sum + r.currentAllocatedCents,
-      0
-    );
+    const totalExpected = recommendations.reduce((sum, r) => sum + r.expectedAmountCents, 0);
+    const totalAllocated = recommendations.reduce((sum, r) => sum + r.currentAllocatedCents, 0);
 
     return {
       periodId,
@@ -275,7 +264,7 @@ export class AllocationService {
    */
   async executeAllocations(
     organisationId: string,
-    input: ExecuteAllocationInput
+    input: ExecuteAllocationInput,
   ): Promise<{ entriesCreated: number; entryIds: string[] }> {
     const period = await this.prisma.period.findFirst({
       where: { id: input.periodId, organisationId },
@@ -299,9 +288,7 @@ export class AllocationService {
       });
 
       if (!account?.isDesignatedTaxAccount) {
-        throw new Error(
-          `Account ${allocation.targetAccountId} is not a designated tax account`
-        );
+        throw new Error(`Account ${allocation.targetAccountId} is not a designated tax account`);
       }
 
       if (allocation.amountCents <= 0) {
@@ -378,7 +365,7 @@ export class AllocationService {
     organisationId: string,
     accountId: string,
     amountCents: number,
-    entryType: string
+    entryType: string,
   ): Promise<WithdrawalValidationResult> {
     const account = await this.prisma.account.findFirst({
       where: { id: accountId, organisationId },
@@ -437,7 +424,7 @@ export class AllocationService {
    * @returns Tax account balances
    */
   async getTaxAccountBalances(
-    organisationId: string
+    organisationId: string,
   ): Promise<Array<{ accountId: string; accountCode: string; balanceCents: number }>> {
     const taxAccounts = await this.prisma.account.findMany({
       where: { organisationId, isDesignatedTaxAccount: true },

@@ -13,9 +13,7 @@ describe('HelpPanel', () => {
   });
 
   it('should not render for invalid pageId', () => {
-    const { container } = renderWithProviders(
-      <HelpPanel pageId="nonexistent-page" />
-    );
+    const { container } = renderWithProviders(<HelpPanel pageId="nonexistent-page" />);
 
     expect(container.innerHTML).toBe('');
   });

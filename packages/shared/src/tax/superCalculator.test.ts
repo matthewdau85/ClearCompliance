@@ -126,7 +126,7 @@ describe('SuperCalculator', () => {
         calculator.calculate({
           oteCents: -10000,
           payPeriod: 'QUARTERLY',
-        })
+        }),
       ).toThrow(SuperCalculationError);
     });
 
@@ -211,10 +211,10 @@ describe('SuperCalculator', () => {
   describe('rate verification', () => {
     it('should apply 11.5% rate correctly', () => {
       const testCases = [
-        { ote: 1000000, expected: 115000 },   // $10,000 → $1,150
-        { ote: 2000000, expected: 230000 },   // $20,000 → $2,300
-        { ote: 5000000, expected: 575000 },   // $50,000 → $5,750
-        { ote: 6000000, expected: 690000 },   // $60,000 → $6,900
+        { ote: 1000000, expected: 115000 }, // $10,000 → $1,150
+        { ote: 2000000, expected: 230000 }, // $20,000 → $2,300
+        { ote: 5000000, expected: 575000 }, // $50,000 → $5,750
+        { ote: 6000000, expected: 690000 }, // $60,000 → $6,900
       ];
 
       for (const { ote, expected } of testCases) {

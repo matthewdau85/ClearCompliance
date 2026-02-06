@@ -5,10 +5,10 @@
  * { error: { code, message, details? } }
  */
 
-import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
-import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
-import { ZodError } from "zod";
-import { AuthorizationError } from "@clearcompliance/shared";
+import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { ZodError } from 'zod';
+import { AuthorizationError } from '@clearcompliance/shared';
 
 /**
  * Structured error codes for API responses.
@@ -30,7 +30,7 @@ export const ErrorCode = {
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
 } as const;
 
-export type ErrorCodeType = typeof ErrorCode[keyof typeof ErrorCode];
+export type ErrorCodeType = (typeof ErrorCode)[keyof typeof ErrorCode];
 
 /** Build a structured error response body. */
 function errorResponse(code: ErrorCodeType, message: string, details?: unknown) {
@@ -43,79 +43,74 @@ function errorResponse(code: ErrorCodeType, message: string, details?: unknown) 
   };
 }
 
-export function errorHandler(
-  error: unknown,
-  _request: FastifyRequest,
-  reply: FastifyReply
-): void {
+export function errorHandler(error: unknown, _request: FastifyRequest, reply: FastifyReply): void {
   // Authorization errors (RBAC)
   if (error instanceof AuthorizationError) {
-    reply.status(error.statusCode).send(
-      errorResponse(ErrorCode.AUTHORIZATION_ERROR, error.message)
-    );
+    reply
+      .status(error.statusCode)
+      .send(errorResponse(ErrorCode.AUTHORIZATION_ERROR, error.message));
     return;
   }
 
   // Zod validation errors
   if (error instanceof ZodError) {
-    reply.status(400).send(
-      errorResponse(ErrorCode.VALIDATION_ERROR, 'Request validation failed', error.errors)
-    );
+    reply
+      .status(400)
+      .send(errorResponse(ErrorCode.VALIDATION_ERROR, 'Request validation failed', error.errors));
     return;
   }
 
   // Prisma known errors
   if (error instanceof PrismaClientKnownRequestError) {
-    if (error.code === "P2002") {
-      reply.status(409).send(
-        errorResponse(ErrorCode.CONFLICT, 'Unique constraint violation', error.meta ?? undefined)
-      );
+    if (error.code === 'P2002') {
+      reply
+        .status(409)
+        .send(
+          errorResponse(ErrorCode.CONFLICT, 'Unique constraint violation', error.meta ?? undefined),
+        );
       return;
     }
 
     reply.status(400).send(
-      errorResponse(ErrorCode.DATABASE_ERROR, 'Database request error', { prismaCode: error.code })
+      errorResponse(ErrorCode.DATABASE_ERROR, 'Database request error', {
+        prismaCode: error.code,
+      }),
     );
     return;
   }
 
   // Immutability violation (from Prisma middleware)
   if (error instanceof Error && error.message.includes('Immutability violation')) {
-    reply.status(403).send(
-      errorResponse(ErrorCode.IMMUTABILITY_VIOLATION, error.message)
-    );
+    reply.status(403).send(errorResponse(ErrorCode.IMMUTABILITY_VIOLATION, error.message));
     return;
   }
 
   // Fastify-shaped errors (rate limit, not found, etc.)
   const isFastifyError =
-    typeof error === "object" &&
-    error !== null &&
-    "statusCode" in error &&
-    "message" in error;
+    typeof error === 'object' && error !== null && 'statusCode' in error && 'message' in error;
 
   if (isFastifyError) {
     const fe = error as FastifyError;
     const statusCode = fe.statusCode || 500;
-    const code = statusCode === 429 ? ErrorCode.RATE_LIMITED
-      : statusCode === 404 ? ErrorCode.NOT_FOUND
-      : statusCode < 500 ? ErrorCode.BAD_REQUEST
-      : ErrorCode.INTERNAL_ERROR;
-    reply.status(statusCode).send(
-      errorResponse(code, fe.message || 'Request failed')
-    );
+    const code =
+      statusCode === 429
+        ? ErrorCode.RATE_LIMITED
+        : statusCode === 404
+          ? ErrorCode.NOT_FOUND
+          : statusCode < 500
+            ? ErrorCode.BAD_REQUEST
+            : ErrorCode.INTERNAL_ERROR;
+    reply.status(statusCode).send(errorResponse(code, fe.message || 'Request failed'));
     return;
   }
 
   // Generic Error instances
   if (error instanceof Error) {
-    reply.status(500).send(
-      errorResponse(ErrorCode.INTERNAL_ERROR, error.message || 'Unexpected error')
-    );
+    reply
+      .status(500)
+      .send(errorResponse(ErrorCode.INTERNAL_ERROR, error.message || 'Unexpected error'));
     return;
   }
 
-  reply.status(500).send(
-    errorResponse(ErrorCode.INTERNAL_ERROR, 'Unexpected error')
-  );
+  reply.status(500).send(errorResponse(ErrorCode.INTERNAL_ERROR, 'Unexpected error'));
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { accountsRoutes } from './accounts.js';
 
 const mockListAccounts = vi.fn();
@@ -39,7 +40,11 @@ function createApp(): FastifyInstance {
   const app = Fastify();
   app.decorate('prisma', {});
   app.addHook('preHandler', async (request) => {
-    request.auth = { organisationId: 'corg00000000000000001', userId: 'cuser0000000000000001', role: 'ADMIN' };
+    request.auth = {
+      organisationId: 'corg00000000000000001',
+      userId: 'cuser0000000000000001',
+      role: 'ADMIN',
+    };
   });
   app.register(accountsRoutes);
   return app;
@@ -58,7 +63,13 @@ describe('Account Routes', () => {
     it('returns list of accounts', async () => {
       const accounts = [
         makeAccount(),
-        makeAccount({ id: 'caccount000000000002', code: 'OPERATING', name: 'Operating', accountType: 'OPERATING', isDesignatedTaxAccount: false }),
+        makeAccount({
+          id: 'caccount000000000002',
+          code: 'OPERATING',
+          name: 'Operating',
+          accountType: 'OPERATING',
+          isDesignatedTaxAccount: false,
+        }),
       ];
       mockListAccounts.mockResolvedValue(accounts);
 

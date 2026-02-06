@@ -69,7 +69,7 @@ export class MockConnectorService {
     organisationId: string,
     scenarioPath: string,
     actorUserId: string,
-    requestId?: string
+    requestId?: string,
   ): Promise<ScenarioResult> {
     // Load scenario
     const content = await readFile(scenarioPath, 'utf-8');
@@ -184,7 +184,7 @@ export class MockConnectorService {
    */
   private normalizeEvent(
     event: ConnectorEvent,
-    accountMap: Map<string, { id: string; code: string }>
+    accountMap: Map<string, { id: string; code: string }>,
   ): NormalizedEntry[] {
     switch (event.connectorType) {
       case 'PAYROLL':
@@ -203,7 +203,7 @@ export class MockConnectorService {
    */
   private normalizePayrollEvent(
     event: ConnectorEvent,
-    accountMap: Map<string, { id: string; code: string }>
+    accountMap: Map<string, { id: string; code: string }>,
   ): NormalizedEntry[] {
     const data = event.data as {
       payRunId: string;
@@ -251,7 +251,7 @@ export class MockConnectorService {
    */
   private normalizeSalesEvent(
     event: ConnectorEvent,
-    accountMap: Map<string, { id: string; code: string }>
+    accountMap: Map<string, { id: string; code: string }>,
   ): NormalizedEntry[] {
     const data = event.data as {
       salesId: string;
@@ -299,7 +299,7 @@ export class MockConnectorService {
    */
   private normalizeBankEvent(
     event: ConnectorEvent,
-    accountMap: Map<string, { id: string; code: string }>
+    accountMap: Map<string, { id: string; code: string }>,
   ): NormalizedEntry[] {
     const data = event.data as {
       transactionId: string;

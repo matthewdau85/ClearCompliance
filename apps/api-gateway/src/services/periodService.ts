@@ -1,14 +1,14 @@
-import type { PrismaClient } from "@prisma/client";
-import { canonicalJson } from "../../../../packages/shared/src/utils/canonicalJson";
-import { sha256 } from "../../../../packages/shared/src/utils/hash";
+import type { PrismaClient } from '@prisma/client';
+import { canonicalJson } from '../../../../packages/shared/src/utils/canonicalJson';
+import { sha256 } from '../../../../packages/shared/src/utils/hash';
 
 type PeriodRow = {
   id: string;
   organisationId: string;
-  periodType: "QUARTERLY" | "MONTHLY";
+  periodType: 'QUARTERLY' | 'MONTHLY';
   startDate: Date;
   endDate: Date;
-  status: "OPEN" | "LOCKED";
+  status: 'OPEN' | 'LOCKED';
   version: number;
   lockedAt: Date | null;
   lockedByUserId: string | null;
@@ -29,8 +29,8 @@ export class PeriodService {
       where: { id: periodId, organisationId },
     })) as unknown as PeriodRow | null;
 
-    if (!period) throw new Error("Period not found");
-    if (period.status !== "OPEN") throw new Error("Period must be OPEN to create snapshot");
+    if (!period) throw new Error('Period not found');
+    if (period.status !== 'OPEN') throw new Error('Period must be OPEN to create snapshot');
 
     const manifest = {
       periodId: period.id,
@@ -64,8 +64,8 @@ export class PeriodService {
       where: { id: periodId, organisationId },
     });
 
-    if (!period) throw new Error("Period not found");
-    if (period.status !== "OPEN") throw new Error("Period must be OPEN to lock");
+    if (!period) throw new Error('Period not found');
+    if (period.status !== 'OPEN') throw new Error('Period must be OPEN to lock');
 
     // No $transaction: tests mock prisma without it.
     const snapshot = await this.createPeriodSnapshot(periodId, userId, organisationId);
@@ -73,7 +73,7 @@ export class PeriodService {
     const locked = await this.prisma.period.update({
       where: { id: periodId, organisationId },
       data: {
-        status: "LOCKED",
+        status: 'LOCKED',
         lockedAt: new Date(),
         lockedByUserId: userId,
       },
@@ -87,14 +87,14 @@ export class PeriodService {
       where: { id: periodId, organisationId },
     });
 
-    if (!period) throw new Error("Period not found");
-    if (period.status !== "LOCKED") throw new Error("Period must be LOCKED to reopen");
+    if (!period) throw new Error('Period not found');
+    if (period.status !== 'LOCKED') throw new Error('Period must be LOCKED to reopen');
 
     // Return the period directly (tests expect result.status, result.version, etc.)
     return this.prisma.period.update({
       where: { id: periodId, organisationId },
       data: {
-        status: "OPEN",
+        status: 'OPEN',
         version: period.version + 1,
         lockedAt: null,
         lockedByUserId: null,

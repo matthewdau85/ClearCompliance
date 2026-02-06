@@ -6,7 +6,7 @@ test.describe('Reconciliation View', () => {
 
     // Find any period link
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    const hasPeriods = await periodLink.count() > 0;
+    const hasPeriods = (await periodLink.count()) > 0;
 
     if (hasPeriods) {
       await periodLink.click();
@@ -24,7 +24,7 @@ test.describe('Reconciliation View', () => {
     await page.goto('/periods');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    const hasPeriods = await periodLink.count() > 0;
+    const hasPeriods = (await periodLink.count()) > 0;
 
     if (hasPeriods) {
       await periodLink.click();
@@ -40,7 +40,7 @@ test.describe('Reconciliation View', () => {
     await page.goto('/periods');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
@@ -57,7 +57,7 @@ test.describe('Allocation View', () => {
     await page.goto('/periods');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
@@ -71,7 +71,7 @@ test.describe('Allocation View', () => {
     await page.goto('/periods');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
@@ -87,7 +87,7 @@ test.describe('Allocation View', () => {
     await page.goto('/periods');
 
     const periodLink = page.locator('a[href^="/periods/"]').first();
-    if (await periodLink.count() > 0) {
+    if ((await periodLink.count()) > 0) {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 

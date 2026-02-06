@@ -10,7 +10,7 @@ export class ConnectorCredentialService {
     if (!validateEncryptionKey(key)) {
       throw new Error(
         'CONNECTOR_SECRET_KEY must be 64-character hex string (32 bytes). ' +
-        'Generate via: node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"'
+          "Generate via: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
       );
     }
     this.encryptionKey = key!;
@@ -25,7 +25,7 @@ export class ConnectorCredentialService {
     name: string,
     connectorType: string,
     plaintextSecret: string,
-    metadata?: Record<string, unknown> | null
+    metadata?: Record<string, unknown> | null,
   ) {
     // Encrypt secret
     const encryptedSecret = encryptSecret(plaintextSecret, this.encryptionKey);
@@ -84,11 +84,7 @@ export class ConnectorCredentialService {
   /**
    * Delete (soft delete) credential
    */
-  async deleteCredential(
-    organisationId: string,
-    credentialId: string,
-    actorUserId: string
-  ) {
+  async deleteCredential(organisationId: string, credentialId: string, actorUserId: string) {
     return this.prisma.$transaction(async (tx) => {
       const credential = await tx.connectorCredential.findUnique({
         where: { id: credentialId },
@@ -122,10 +118,7 @@ export class ConnectorCredentialService {
   /**
    * Decrypt credential secret (internal use only, not exposed via API)
    */
-  async getDecryptedSecret(
-    organisationId: string,
-    credentialId: string
-  ): Promise<string> {
+  async getDecryptedSecret(organisationId: string, credentialId: string): Promise<string> {
     const credential = await this.prisma.connectorCredential.findUnique({
       where: { id: credentialId },
     });

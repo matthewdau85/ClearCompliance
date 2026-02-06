@@ -43,7 +43,7 @@ const REQUIRED_FILES = [
  */
 export function verifyEvidencePack(
   contents: EvidencePackContents,
-  packPath: string
+  packPath: string,
 ): VerificationResult {
   const checks: VerificationCheck[] = [];
   const verifiedAt = new Date().toISOString();
@@ -86,9 +86,7 @@ export function verifyEvidencePack(
   };
 }
 
-function checkRequiredFiles(
-  rawFiles: Map<string, Buffer>
-): VerificationCheck {
+function checkRequiredFiles(rawFiles: Map<string, Buffer>): VerificationCheck {
   const missing: string[] = [];
 
   for (const file of REQUIRED_FILES) {
@@ -158,7 +156,7 @@ function checkManifestSchema(manifest: EvidenceManifest): VerificationCheck {
 
 function checkFileChecksums(
   manifest: EvidenceManifest,
-  rawFiles: Map<string, Buffer>
+  rawFiles: Map<string, Buffer>,
 ): VerificationCheck[] {
   const checks: VerificationCheck[] = [];
 

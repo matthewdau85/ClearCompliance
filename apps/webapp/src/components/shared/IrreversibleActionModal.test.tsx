@@ -48,11 +48,7 @@ describe('IrreversibleActionModal', () => {
   });
 
   it('should disable confirm button when checkbox required but not checked', () => {
-    render(
-      <IrreversibleActionModal
-        {...buildProps({ requireCheckbox: true })}
-      />,
-    );
+    render(<IrreversibleActionModal {...buildProps({ requireCheckbox: true })} />);
 
     const confirmButton = screen.getByRole('button', { name: 'Confirm Lock' });
     expect(confirmButton).toBeDisabled();
@@ -62,9 +58,7 @@ describe('IrreversibleActionModal', () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn(async () => {});
 
-    render(
-      <IrreversibleActionModal {...buildProps({ onConfirm })} />,
-    );
+    render(<IrreversibleActionModal {...buildProps({ onConfirm })} />);
 
     const confirmButton = screen.getByRole('button', { name: 'Confirm Lock' });
     await user.click(confirmButton);

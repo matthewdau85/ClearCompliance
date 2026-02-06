@@ -21,11 +21,7 @@ interface ApiProviderProps {
   userId?: string;
 }
 
-export function ApiProvider({
-  children,
-  organisationId,
-  userId,
-}: ApiProviderProps) {
+export function ApiProvider({ children, organisationId, userId }: ApiProviderProps) {
   const client = useMemo(() => {
     // In production, these would come from auth context
     if (organisationId && userId) {
@@ -35,11 +31,7 @@ export function ApiProvider({
     return createDemoClient();
   }, [organisationId, userId]);
 
-  return (
-    <ApiContext.Provider value={{ client }}>
-      {children}
-    </ApiContext.Provider>
-  );
+  return <ApiContext.Provider value={{ client }}>{children}</ApiContext.Provider>;
 }
 
 export function useApiClient(): ApiClient {
