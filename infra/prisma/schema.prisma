@@ -120,6 +120,9 @@ model Organisation {
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz
 
+  /// Reconciliation variance threshold (e.g. 0.01 = 1%). Configurable per org.
+  reconciliationThresholdPercent Float @default(0.01)
+
   evidencePacks EvidencePack[]
   obligations   Obligation[]
   alerts        Alert[]

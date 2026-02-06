@@ -102,11 +102,94 @@ const paygwMonthlyScale2: TaxTable = {
   ],
 };
 
+// =============================================================================
+// PAYGW Tax Tables — Scale 1 (no tax-free threshold)
+// =============================================================================
+
+/**
+ * PAYGW Weekly Tax Table - Scale 1 (no tax-free threshold)
+ *
+ * Employees who have NOT claimed the tax-free threshold.
+ * Tax applies from the first dollar of earnings.
+ *
+ * Simplified brackets for prototype demonstration.
+ * Production tables should be sourced from ATO NAT 1004.
+ */
+const paygwWeeklyScale1: TaxTable = {
+  taxType: 'PAYGW',
+  tableId: 'PAYGW_WEEKLY_SCALE1_2024',
+  description: 'Weekly tax table - employees NOT claiming tax-free threshold',
+  effectiveFrom: '2024-07-01',
+  effectiveTo: '2025-06-30',
+  payPeriod: 'WEEKLY',
+  brackets: [
+    // $0 - $88 = 19% from first dollar
+    { minCents: 0, maxCents: 8800, rate: 0.19, fixedCents: 0, formula: '19% of gross' },
+    // $88 - $371 = $17 + 23% of excess over $88
+    { minCents: 8800, maxCents: 37100, rate: 0.23, fixedCents: 1672, formula: '$17 + 23% of excess over $88' },
+    // $371 - $515 = $82 + 29% of excess over $371
+    { minCents: 37100, maxCents: 51500, rate: 0.29, fixedCents: 8178, formula: '$82 + 29% of excess over $371' },
+    // $515 - $865 = $124 + 32.5% of excess over $515
+    { minCents: 51500, maxCents: 86500, rate: 0.325, fixedCents: 12354, formula: '$124 + 32.5% of excess over $515' },
+    // $865 - $1,200 = $237 + 37% of excess over $865
+    { minCents: 86500, maxCents: 120000, rate: 0.37, fixedCents: 23729, formula: '$237 + 37% of excess over $865' },
+    // $1,200 - $3,111 = $361 + 39% of excess over $1,200
+    { minCents: 120000, maxCents: 311100, rate: 0.39, fixedCents: 36124, formula: '$361 + 39% of excess over $1,200' },
+    // $3,111+ = $1,106 + 47% of excess over $3,111
+    { minCents: 311100, maxCents: null, rate: 0.47, fixedCents: 110553, formula: '$1,106 + 47% of excess over $3,111' },
+  ],
+};
+
+/**
+ * PAYGW Fortnightly Tax Table - Scale 1 (no tax-free threshold)
+ */
+const paygwFortnightlyScale1: TaxTable = {
+  taxType: 'PAYGW',
+  tableId: 'PAYGW_FORTNIGHTLY_SCALE1_2024',
+  description: 'Fortnightly tax table - employees NOT claiming tax-free threshold',
+  effectiveFrom: '2024-07-01',
+  effectiveTo: '2025-06-30',
+  payPeriod: 'FORTNIGHTLY',
+  brackets: [
+    { minCents: 0, maxCents: 17600, rate: 0.19, fixedCents: 0 },
+    { minCents: 17600, maxCents: 74200, rate: 0.23, fixedCents: 3344 },
+    { minCents: 74200, maxCents: 103000, rate: 0.29, fixedCents: 16362 },
+    { minCents: 103000, maxCents: 173000, rate: 0.325, fixedCents: 24714 },
+    { minCents: 173000, maxCents: 240000, rate: 0.37, fixedCents: 47464 },
+    { minCents: 240000, maxCents: 622200, rate: 0.39, fixedCents: 72254 },
+    { minCents: 622200, maxCents: null, rate: 0.47, fixedCents: 221312 },
+  ],
+};
+
+/**
+ * PAYGW Monthly Tax Table - Scale 1 (no tax-free threshold)
+ */
+const paygwMonthlyScale1: TaxTable = {
+  taxType: 'PAYGW',
+  tableId: 'PAYGW_MONTHLY_SCALE1_2024',
+  description: 'Monthly tax table - employees NOT claiming tax-free threshold',
+  effectiveFrom: '2024-07-01',
+  effectiveTo: '2025-06-30',
+  payPeriod: 'MONTHLY',
+  brackets: [
+    { minCents: 0, maxCents: 38133, rate: 0.19, fixedCents: 0 },
+    { minCents: 38133, maxCents: 160767, rate: 0.23, fixedCents: 7245 },
+    { minCents: 160767, maxCents: 223167, rate: 0.29, fixedCents: 35451 },
+    { minCents: 223167, maxCents: 374833, rate: 0.325, fixedCents: 53537 },
+    { minCents: 374833, maxCents: 520000, rate: 0.37, fixedCents: 102829 },
+    { minCents: 520000, maxCents: 1348100, rate: 0.39, fixedCents: 156541 },
+    { minCents: 1348100, maxCents: null, rate: 0.47, fixedCents: 479501 },
+  ],
+};
+
 // Aggregate all PAYGW tables
 const paygwTables: TaxTable[] = [
   paygwWeeklyScale2,
   paygwFortnightlyScale2,
   paygwMonthlyScale2,
+  paygwWeeklyScale1,
+  paygwFortnightlyScale1,
+  paygwMonthlyScale1,
 ];
 
 // =============================================================================

@@ -59,6 +59,19 @@ const mockPlugin: PaygwPlugin = {
         { minCents: 1348100, maxCents: null, rate: 0.45, fixedCents: 407000 },
       ],
     },
+    {
+      tableId: 'PAYGW_WEEKLY_SCALE1_2024',
+      payPeriod: 'WEEKLY',
+      brackets: [
+        { minCents: 0, maxCents: 8800, rate: 0.19, fixedCents: 0 },
+        { minCents: 8800, maxCents: 37100, rate: 0.23, fixedCents: 1672 },
+        { minCents: 37100, maxCents: 51500, rate: 0.29, fixedCents: 8178 },
+        { minCents: 51500, maxCents: 86500, rate: 0.325, fixedCents: 12354 },
+        { minCents: 86500, maxCents: 120000, rate: 0.37, fixedCents: 23729 },
+        { minCents: 120000, maxCents: 311100, rate: 0.39, fixedCents: 36124 },
+        { minCents: 311100, maxCents: null, rate: 0.47, fixedCents: 110553 },
+      ],
+    },
   ],
 };
 
@@ -138,23 +151,52 @@ describe('PaygwCalculator', () => {
       expect(result.bracketIndex).toBe(1); // Second bracket (19%)
     });
 
-    it('should throw for Scale 1 (no tax-free threshold)', () => {
-      expect(() =>
-        calculator.calculate({
-          grossCents: 100000,
-          payPeriod: 'WEEKLY',
-          claimsTaxFreeThreshold: false,
-          effectiveDate: new Date('2024-08-15'),
-        })
-      ).toThrow(PaygwCalculationError);
-      expect(() =>
-        calculator.calculate({
-          grossCents: 100000,
-          payPeriod: 'WEEKLY',
-          claimsTaxFreeThreshold: false,
-          effectiveDate: new Date('2024-08-15'),
-        })
-      ).toThrow('Scale 1');
+    it('should calculate Scale 1 (no tax-free threshold) for weekly pay', () => {
+      const result = calculator.calculate({
+        grossCents: 100000, // $1000/week
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: false,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.grossCents).toBe(100000);
+      expect(result.taxCents).toBeGreaterThan(0);
+      expect(result.tableId).toBe('PAYGW_WEEKLY_SCALE1_2024');
+      expect(result.netCents).toBe(result.grossCents - result.taxCents);
+    });
+
+    it('should tax from first dollar under Scale 1 (no zero-tax bracket)', () => {
+      const result = calculator.calculate({
+        grossCents: 5000, // $50/week - below Scale 2 threshold
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: false,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      // Scale 1 taxes from first dollar — tax should be > 0
+      expect(result.taxCents).toBeGreaterThan(0);
+      expect(result.bracketIndex).toBe(0); // First bracket (19%)
+    });
+
+    it('should produce higher tax under Scale 1 than Scale 2 for same gross', () => {
+      const grossCents = 100000; // $1000/week
+
+      const scale1 = calculator.calculate({
+        grossCents,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: false,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      const scale2 = calculator.calculate({
+        grossCents,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      // Scale 1 (no tax-free threshold) should always result in more tax
+      expect(scale1.taxCents).toBeGreaterThan(scale2.taxCents);
     });
   });
 

@@ -44,6 +44,22 @@ const CanLockResultSchema = z.object({
   reason: z.string().optional(),
 });
 
+/**
+ * Build a ReconciliationService using the organisation's stored threshold.
+ */
+async function buildService(prisma: any, organisationId: string): Promise<ReconciliationService> {
+  const org = await prisma.organisation.findUnique({
+    where: { id: organisationId },
+    select: { reconciliationThresholdPercent: true },
+  });
+
+  const config = org?.reconciliationThresholdPercent != null
+    ? { varianceThresholdPercent: org.reconciliationThresholdPercent, allowOverAllocation: true }
+    : undefined;
+
+  return new ReconciliationService(prisma, config);
+}
+
 export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
   /**
    * Reconcile a period
@@ -60,7 +76,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
 
     const body = BodySchema.parse(request.body);
 
-    const service = new ReconciliationService(fastify.prisma);
+    const service = await buildService(fastify.prisma, auth.organisationId);
     const result = await service.reconcilePeriod(auth.organisationId, body.periodId);
 
     // Record the reconciliation in audit log
@@ -92,7 +108,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Bad Request', message: 'periodId is required' };
     }
 
-    const service = new ReconciliationService(fastify.prisma);
+    const service = await buildService(fastify.prisma, auth.organisationId);
     const result = await service.reconcilePeriod(auth.organisationId, params.periodId);
 
     // Validate response
@@ -115,7 +131,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Bad Request', message: 'periodId is required' };
     }
 
-    const service = new ReconciliationService(fastify.prisma);
+    const service = await buildService(fastify.prisma, auth.organisationId);
     const result = await service.canLockPeriod(auth.organisationId, params.periodId);
 
     // Validate response
@@ -138,7 +154,7 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
       return { error: 'Bad Request', message: 'periodId is required' };
     }
 
-    const service = new ReconciliationService(fastify.prisma);
+    const service = await buildService(fastify.prisma, auth.organisationId);
     const history = await service.getReconciliationHistory(
       auth.organisationId,
       params.periodId
@@ -151,14 +167,43 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    * Get reconciliation configuration
    * GET /api/reconciliation/config
    *
-   * Returns the current reconciliation thresholds.
+   * Returns the current reconciliation thresholds for the caller's org.
    */
   fastify.get('/reconciliation/config', async (request) => {
-    requireAuth(request);
+    const auth = requireAuth(request);
 
-    const service = new ReconciliationService(fastify.prisma);
+    const service = await buildService(fastify.prisma, auth.organisationId);
     const config = service.getConfig();
 
     return { config };
+  });
+
+  /**
+   * Update reconciliation configuration
+   * PUT /api/reconciliation/config
+   *
+   * Allows OWNER to update variance threshold for their organisation.
+   */
+  fastify.put('/reconciliation/config', async (request, reply) => {
+    const auth = requireRole(request, Action.PERIOD_LOCK);
+
+    const BodySchema = z.object({
+      varianceThresholdPercent: z.number().min(0).max(1),
+    });
+
+    const body = BodySchema.parse(request.body);
+
+    await fastify.prisma.organisation.update({
+      where: { id: auth.organisationId },
+      data: { reconciliationThresholdPercent: body.varianceThresholdPercent },
+    });
+
+    reply.status(200);
+    return {
+      config: {
+        varianceThresholdPercent: body.varianceThresholdPercent,
+        allowOverAllocation: true,
+      },
+    };
   });
 };
