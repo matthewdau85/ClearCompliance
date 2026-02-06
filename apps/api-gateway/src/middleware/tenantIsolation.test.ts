@@ -208,4 +208,155 @@ describe('tenantIsolationMiddleware', () => {
     expect(TENANT_SCOPED_MODELS).toContain('AuditLog');
     expect(TENANT_SCOPED_MODELS).toContain('Incident');
   });
+
+  // ---------------------------------------------------------------
+  // P0 hardening: create path enforcement
+  // ---------------------------------------------------------------
+
+  describe('create enforcement', () => {
+    it('should auto-set organisationId from tenant context when missing on create', async () => {
+      setTenantContext('org-create-1');
+      const next = vi.fn().mockResolvedValue({ id: 'new-1', organisationId: 'org-create-1' });
+
+      const params = makeParams({
+        model: 'Period',
+        action: 'create',
+        args: { data: { periodType: 'QUARTERLY', status: 'OPEN' } },
+      });
+
+      await tenantIsolationMiddleware(params, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      const passedParams = next.mock.calls[0][0];
+      expect(passedParams.args.data.organisationId).toBe('org-create-1');
+      expect(passedParams.args.data.periodType).toBe('QUARTERLY');
+    });
+
+    it('should allow create when organisationId matches tenant context', async () => {
+      setTenantContext('org-create-2');
+      const next = vi.fn().mockResolvedValue({ id: 'new-2' });
+
+      const params = makeParams({
+        model: 'Account',
+        action: 'create',
+        args: { data: { organisationId: 'org-create-2', code: 'ACC-001' } },
+      });
+
+      await tenantIsolationMiddleware(params, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      const passedParams = next.mock.calls[0][0];
+      expect(passedParams.args.data.organisationId).toBe('org-create-2');
+    });
+
+    it('should throw when create organisationId does not match tenant context', () => {
+      setTenantContext('org-create-3');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'LedgerEntry',
+        action: 'create',
+        args: { data: { organisationId: 'org-attacker', amountCents: 100 } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+        'Tenant isolation violation on LedgerEntry.create',
+      );
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+        'does not match tenant context "org-create-3"',
+      );
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should throw when no tenant context is set for create on tenant-scoped model', () => {
+      setTenantContext(null);
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'Alert',
+        action: 'create',
+        args: { data: { severity: 'HIGH' } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+        'Tenant context required for Alert queries',
+      );
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should handle create with empty args gracefully', async () => {
+      setTenantContext('org-create-4');
+      const next = vi.fn().mockResolvedValue({ id: 'new-4' });
+
+      const params = makeParams({
+        model: 'Incident',
+        action: 'create',
+        args: {},
+      });
+
+      await tenantIsolationMiddleware(params, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      const passedParams = next.mock.calls[0][0];
+      expect(passedParams.args.data.organisationId).toBe('org-create-4');
+    });
+  });
+
+  describe('createMany enforcement', () => {
+    it('should auto-set organisationId on all records missing it in createMany', async () => {
+      setTenantContext('org-many-1');
+      const next = vi.fn().mockResolvedValue({ count: 2 });
+
+      const params = makeParams({
+        model: 'LedgerEntry',
+        action: 'createMany',
+        args: {
+          data: [{ amountCents: 100 }, { amountCents: 200, organisationId: 'org-many-1' }],
+        },
+      });
+
+      await tenantIsolationMiddleware(params, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      const passedParams = next.mock.calls[0][0];
+      expect(passedParams.args.data[0].organisationId).toBe('org-many-1');
+      expect(passedParams.args.data[1].organisationId).toBe('org-many-1');
+    });
+
+    it('should throw on createMany when any record has mismatched organisationId', () => {
+      setTenantContext('org-many-2');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'Alert',
+        action: 'createMany',
+        args: {
+          data: [
+            { organisationId: 'org-many-2', severity: 'LOW' },
+            { organisationId: 'org-attacker', severity: 'HIGH' },
+          ],
+        },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+        'Tenant isolation violation on Alert.createMany',
+      );
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should handle createMany with empty data array', async () => {
+      setTenantContext('org-many-3');
+      const next = vi.fn().mockResolvedValue({ count: 0 });
+
+      const params = makeParams({
+        model: 'Obligation',
+        action: 'createMany',
+        args: { data: [] },
+      });
+
+      await tenantIsolationMiddleware(params, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+  });
 });

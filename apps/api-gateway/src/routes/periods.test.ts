@@ -67,6 +67,7 @@ function createPrismaMock() {
       findFirst: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue(makePeriod()),
       update: vi.fn().mockResolvedValue(makePeriod()),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     $transaction: vi.fn(),
   };
@@ -226,8 +227,10 @@ describe('Period Routes', () => {
     });
 
     it('reopens a locked period', async () => {
-      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED', version: 1 }));
-      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'OPEN', version: 2 }));
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', version: 1 }))
+        .mockResolvedValueOnce(makePeriod({ status: 'OPEN', version: 2 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await ownerApp.inject({
         method: 'POST',
@@ -261,8 +264,10 @@ describe('Period Routes', () => {
     });
 
     it('emits audit event on reopen', async () => {
-      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED', version: 1 }));
-      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'OPEN', version: 2 }));
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', version: 1 }))
+        .mockResolvedValueOnce(makePeriod({ status: 'OPEN', version: 2 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await ownerApp.inject({
         method: 'POST',
@@ -285,12 +290,58 @@ describe('Period Routes', () => {
         }),
       );
     });
+
+    it('returns 409 Conflict when version is stale (concurrent modification)', async () => {
+      prismaMock.period.findFirst.mockResolvedValueOnce(
+        makePeriod({ status: 'LOCKED', version: 1 }),
+      );
+      // Simulate concurrent modification: updateMany matches 0 rows
+      prismaMock.period.updateMany.mockResolvedValue({ count: 0 });
+
+      const res = await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/reopen',
+        payload: { reason: 'Too late' },
+      });
+      expect(res.statusCode).toBe(409);
+      expect(JSON.parse(res.body).error).toBe('Conflict');
+      expect(JSON.parse(res.body).message).toContain('concurrently modified');
+    });
+
+    it('passes version in updateMany WHERE clause for optimistic locking', async () => {
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', version: 3 }))
+        .mockResolvedValueOnce(makePeriod({ status: 'OPEN', version: 4 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
+
+      await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/reopen',
+        payload: { reason: 'Test OCC' },
+      });
+
+      expect(prismaMock.period.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            id: 'cperiod0000000000001',
+            version: 3,
+            status: 'LOCKED',
+          }),
+          data: expect.objectContaining({
+            status: 'OPEN',
+            version: 4,
+          }),
+        }),
+      );
+    });
   });
 
   describe('POST /periods/:id/archive', () => {
     it('should archive a LOCKED period', async () => {
-      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED' }));
-      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'ARCHIVED' }));
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED' }))
+        .mockResolvedValueOnce(makePeriod({ status: 'ARCHIVED', version: 2 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({
         method: 'POST',
@@ -321,6 +372,46 @@ describe('Period Routes', () => {
       });
       expect(res.statusCode).toBe(400);
       expect(JSON.parse(res.body).message).toContain('ARCHIVED');
+    });
+
+    it('returns 409 Conflict when version is stale on archive', async () => {
+      prismaMock.period.findFirst.mockResolvedValueOnce(
+        makePeriod({ status: 'LOCKED', version: 2 }),
+      );
+      prismaMock.period.updateMany.mockResolvedValue({ count: 0 });
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/archive',
+      });
+      expect(res.statusCode).toBe(409);
+      expect(JSON.parse(res.body).error).toBe('Conflict');
+    });
+
+    it('passes version in updateMany WHERE clause for optimistic locking on archive', async () => {
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', version: 5 }))
+        .mockResolvedValueOnce(makePeriod({ status: 'ARCHIVED', version: 6 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
+
+      await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/archive',
+      });
+
+      expect(prismaMock.period.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            id: 'cperiod0000000000001',
+            version: 5,
+            status: 'LOCKED',
+          }),
+          data: expect.objectContaining({
+            status: 'ARCHIVED',
+            version: 6,
+          }),
+        }),
+      );
     });
   });
 });

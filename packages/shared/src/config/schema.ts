@@ -81,7 +81,7 @@ export const CorsConfigSchema = z.object({
   /**
    * Allowed origins: 'true' (all), 'false' (same-origin), or comma-separated URLs
    */
-  origin: z.string().default('true'),
+  origin: z.string().default('false'),
 });
 
 export type CorsConfig = z.infer<typeof CorsConfigSchema>;
