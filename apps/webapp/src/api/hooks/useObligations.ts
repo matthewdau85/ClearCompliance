@@ -1,0 +1,48 @@
+/**
+ * React Query hooks for Obligations API
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { ApiClient } from '../client';
+
+export type { ObligationItem } from '../client';
+
+export function useObligations(
+  client: ApiClient,
+  params?: { periodId?: string; status?: string }
+) {
+  return useQuery({
+    queryKey: ['obligations', params],
+    queryFn: () => client.listObligations(params),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useSatisfyObligation(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data?: { evidencePackId?: string; notes?: string };
+    }) => client.satisfyObligation(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+    },
+  });
+}
+
+export function useWaiveObligation(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      client.waiveObligation(id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+    },
+  });
+}

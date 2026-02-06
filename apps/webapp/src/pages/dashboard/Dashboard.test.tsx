@@ -8,13 +8,14 @@ vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
   useTaxAccountBalances: vi.fn(),
   useNextActions: vi.fn(),
+  useAlerts: vi.fn(),
 }));
 
 vi.mock('@/api/client', () => ({
   createDemoClient: vi.fn(() => ({})),
 }));
 
-import { usePeriods, useTaxAccountBalances, useNextActions } from '@/api/hooks';
+import { usePeriods, useTaxAccountBalances, useNextActions, useAlerts } from '@/api/hooks';
 
 describe('Dashboard', () => {
   beforeEach(() => {
@@ -42,6 +43,12 @@ describe('Dashboard', () => {
 
     vi.mocked(useNextActions).mockReturnValue({
       data: { actions: [] },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useAlerts).mockReturnValue({
+      data: { alerts: [] },
       isLoading: false,
       error: null,
     } as any);

@@ -15,6 +15,9 @@ import {
   FileCheck,
   Settings,
   Plug,
+  ClipboardCheck,
+  AlertTriangle,
+  ShieldAlert,
 } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 
@@ -30,6 +33,9 @@ const navItems: NavItem[] = [
   { label: 'Ledger', href: '/ledger', icon: BookOpen },
   { label: 'Evidence', href: '/evidence', icon: FileCheck },
   { label: 'Integrations', href: '/integrations', icon: Plug },
+  { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
+  { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
+  { label: 'Incidents', href: '/incidents', icon: ShieldAlert },
 ];
 
 export function Navbar() {

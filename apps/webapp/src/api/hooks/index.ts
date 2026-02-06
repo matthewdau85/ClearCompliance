@@ -12,6 +12,9 @@ export * from './useEvidence';
 export * from './useApiError';
 export * from './useIntegrations';
 export * from './useNextActions';
+export * from './useAlerts';
+export * from './useObligations';
+export * from './useIncidents';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';
