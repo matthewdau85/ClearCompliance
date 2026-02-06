@@ -1,0 +1,381 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: 'Docker image tag (defaults to commit SHA)'
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-aws-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+
+jobs:
+  # =========================================================================
+  # Build & Push to ECR
+  # =========================================================================
+  build:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine image tag
+        id: tag
+        run: |
+          if [[ -n "${{ github.event.inputs.image_tag }}" ]]; then
+            echo "tag=${{ github.event.inputs.image_tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=${{ github.sha }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push API Gateway
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/api-gateway/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.ecr-login.outputs.registry }}/${{ secrets.ECR_REPO_API }}:${{ steps.tag.outputs.tag }}
+            ${{ steps.ecr-login.outputs.registry }}/${{ secrets.ECR_REPO_API }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build webapp
+        run: |
+          cd apps/webapp
+          npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || '/api' }}
+
+      - name: Upload webapp build
+        uses: actions/upload-artifact@v4
+        with:
+          name: webapp-dist
+          path: apps/webapp/dist/
+          retention-days: 1
+
+  # =========================================================================
+  # Run Database Migrations
+  # =========================================================================
+  migrate:
+    name: Run Migrations
+    runs-on: ubuntu-latest
+    needs: [build]
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Run Prisma migrate via ECS run-task
+        run: |
+          ENVIRONMENT=${{ github.event.inputs.environment || 'staging' }}
+          CLUSTER="clearcompliance-${ENVIRONMENT}-cluster"
+          TASK_DEF="clearcompliance-${ENVIRONMENT}-api"
+
+          # Get subnets and security groups from the ECS service
+          SERVICE_NAME="clearcompliance-${ENVIRONMENT}-api"
+          NETWORK_CONFIG=$(aws ecs describe-services \
+            --cluster "$CLUSTER" \
+            --services "$SERVICE_NAME" \
+            --query 'services[0].networkConfiguration' \
+            --output json)
+
+          SUBNETS=$(echo "$NETWORK_CONFIG" | jq -r '.awsvpcConfiguration.subnets | join(",")')
+          SECURITY_GROUPS=$(echo "$NETWORK_CONFIG" | jq -r '.awsvpcConfiguration.securityGroups | join(",")')
+
+          # Run migration as a one-off task
+          TASK_ARN=$(aws ecs run-task \
+            --cluster "$CLUSTER" \
+            --task-definition "$TASK_DEF" \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SECURITY_GROUPS],assignPublicIp=DISABLED}" \
+            --overrides '{
+              "containerOverrides": [{
+                "name": "api-gateway",
+                "command": ["npx", "prisma", "migrate", "deploy", "--schema", "/app/infra/prisma/schema.prisma"]
+              }]
+            }' \
+            --query 'tasks[0].taskArn' \
+            --output text)
+
+          echo "Migration task: $TASK_ARN"
+
+          # Wait for task to complete
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$TASK_ARN"
+
+          # Check exit code
+          EXIT_CODE=$(aws ecs describe-tasks \
+            --cluster "$CLUSTER" \
+            --tasks "$TASK_ARN" \
+            --query 'tasks[0].containers[0].exitCode' \
+            --output text)
+
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "Migration failed with exit code: $EXIT_CODE"
+            exit 1
+          fi
+
+          echo "Migration completed successfully"
+
+  # =========================================================================
+  # Deploy API (ECS Fargate)
+  # =========================================================================
+  deploy-api:
+    name: Deploy API to ECS
+    runs-on: ubuntu-latest
+    needs: [build, migrate]
+    permissions:
+      id-token: write
+      contents: read
+    environment:
+      name: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Update ECS service
+        run: |
+          ENVIRONMENT=${{ github.event.inputs.environment || 'staging' }}
+          CLUSTER="clearcompliance-${ENVIRONMENT}-cluster"
+          SERVICE="clearcompliance-${ENVIRONMENT}-api"
+          IMAGE_TAG="${{ needs.build.outputs.image_tag }}"
+
+          # Get current task definition
+          TASK_DEF_ARN=$(aws ecs describe-services \
+            --cluster "$CLUSTER" \
+            --services "$SERVICE" \
+            --query 'services[0].taskDefinition' \
+            --output text)
+
+          TASK_DEF=$(aws ecs describe-task-definition \
+            --task-definition "$TASK_DEF_ARN" \
+            --query 'taskDefinition')
+
+          # Update image tag in task definition
+          NEW_IMAGE="${{ steps.ecr-login.outputs.registry }}/${{ secrets.ECR_REPO_API }}:${IMAGE_TAG}"
+          NEW_TASK_DEF=$(echo "$TASK_DEF" | jq \
+            --arg IMAGE "$NEW_IMAGE" \
+            '.containerDefinitions[0].image = $IMAGE |
+            del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
+
+          # Register new task definition
+          NEW_TASK_DEF_ARN=$(aws ecs register-task-definition \
+            --cli-input-json "$NEW_TASK_DEF" \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "New task definition: $NEW_TASK_DEF_ARN"
+
+          # Update service with new task definition
+          aws ecs update-service \
+            --cluster "$CLUSTER" \
+            --service "$SERVICE" \
+            --task-definition "$NEW_TASK_DEF_ARN" \
+            --force-new-deployment
+
+          echo "Waiting for deployment to stabilize..."
+          aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+
+          echo "Deployment complete"
+
+  # =========================================================================
+  # Deploy Webapp (S3 + CloudFront)
+  # =========================================================================
+  deploy-webapp:
+    name: Deploy Webapp to S3
+    runs-on: ubuntu-latest
+    needs: [build]
+    permissions:
+      id-token: write
+      contents: read
+    environment:
+      name: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Download webapp build
+        uses: actions/download-artifact@v4
+        with:
+          name: webapp-dist
+          path: dist/
+
+      - name: Sync to S3
+        run: |
+          ENVIRONMENT=${{ github.event.inputs.environment || 'staging' }}
+          BUCKET="clearcompliance-${ENVIRONMENT}-webapp"
+
+          # Sync static assets with long cache
+          aws s3 sync dist/ "s3://${BUCKET}/" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable" \
+            --exclude "*.html" \
+            --exclude "*.json"
+
+          # Sync HTML with short cache
+          aws s3 sync dist/ "s3://${BUCKET}/" \
+            --cache-control "public, max-age=300" \
+            --include "*.html" \
+            --include "*.json"
+
+          echo "S3 sync complete"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          ENVIRONMENT=${{ github.event.inputs.environment || 'staging' }}
+          DISTRIBUTION_ID="${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}"
+
+          if [ -n "$DISTRIBUTION_ID" ]; then
+            aws cloudfront create-invalidation \
+              --distribution-id "$DISTRIBUTION_ID" \
+              --paths "/index.html" "/manifest.json"
+            echo "CloudFront invalidation created"
+          else
+            echo "No CloudFront distribution ID configured, skipping invalidation"
+          fi
+
+  # =========================================================================
+  # Smoke Tests
+  # =========================================================================
+  smoke-test:
+    name: Smoke Tests
+    runs-on: ubuntu-latest
+    needs: [deploy-api, deploy-webapp]
+    steps:
+      - name: Wait for services
+        run: sleep 30
+
+      - name: API health check
+        run: |
+          ENVIRONMENT=${{ github.event.inputs.environment || 'staging' }}
+          API_URL="${{ vars.API_URL || '' }}"
+
+          if [ -n "$API_URL" ]; then
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "${API_URL}/health")
+            if [ "$HTTP_CODE" -ne 200 ]; then
+              echo "API health check failed: HTTP $HTTP_CODE"
+              exit 1
+            fi
+            echo "API health check passed: HTTP $HTTP_CODE"
+          else
+            echo "No API_URL configured, skipping health check"
+          fi
+
+      - name: Webapp health check
+        run: |
+          WEBAPP_URL="${{ vars.WEBAPP_URL || '' }}"
+
+          if [ -n "$WEBAPP_URL" ]; then
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$WEBAPP_URL")
+            if [ "$HTTP_CODE" -ne 200 ]; then
+              echo "Webapp health check failed: HTTP $HTTP_CODE"
+              exit 1
+            fi
+            echo "Webapp health check passed: HTTP $HTTP_CODE"
+          else
+            echo "No WEBAPP_URL configured, skipping health check"
+          fi
+
+  # =========================================================================
+  # Notify
+  # =========================================================================
+  notify:
+    name: Notify
+    runs-on: ubuntu-latest
+    needs: [smoke-test]
+    if: always()
+    steps:
+      - name: Notify success
+        if: needs.smoke-test.result == 'success'
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "Deployed to ${{ github.event.inputs.environment || 'staging' }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Deployment Successful*\n- Environment: `${{ github.event.inputs.environment || 'staging' }}`\n- Image: `${{ needs.build.outputs.image_tag || github.sha }}`\n- Actor: ${{ github.actor }}"
+                  }
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+      - name: Notify failure
+        if: needs.smoke-test.result == 'failure'
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "Deployment FAILED for ${{ github.event.inputs.environment || 'staging' }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Deployment Failed*\n- Environment: `${{ github.event.inputs.environment || 'staging' }}`\n- <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View logs>"
+                  }
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
