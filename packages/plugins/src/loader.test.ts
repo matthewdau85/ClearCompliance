@@ -200,4 +200,143 @@ describe('PluginLoader', () => {
       expect(au2024Plugin.manifest.checksums.superConfig).toBe(expectedHash);
     });
   });
+
+  describe('multi-jurisdiction support', () => {
+    // Build a minimal mock NZ plugin with valid checksums
+    const nzPaygwTables = [
+      {
+        taxType: 'PAYGW' as const,
+        tableId: 'PAYE_WEEKLY_M_2024',
+        description: 'NZ PAYE weekly tax table - M rate',
+        effectiveFrom: '2024-04-01',
+        effectiveTo: '2025-03-31',
+        payPeriod: 'WEEKLY' as const,
+        brackets: [
+          { minCents: 0, maxCents: 27000, rate: 0.105, fixedCents: 0 },
+          { minCents: 27000, maxCents: 92300, rate: 0.175, fixedCents: 2835 },
+          { minCents: 92300, maxCents: 134600, rate: 0.30, fixedCents: 14263 },
+          { minCents: 134600, maxCents: 307700, rate: 0.33, fixedCents: 26953 },
+          { minCents: 307700, maxCents: null, rate: 0.39, fixedCents: 84075 },
+        ],
+      },
+    ];
+
+    const nzGstConfig = {
+      standardRate: 0.15,
+      reducedRates: [],
+      exemptions: ['FINANCIAL_SERVICES', 'RESIDENTIAL_RENT', 'DONATED_GOODS'],
+      registrationThresholdCents: 6000000, // NZ$60,000
+    };
+
+    const nzSuperConfig = {
+      guaranteeRate: 0.03, // NZ KiwiSaver minimum 3%
+      maxContributionBaseCents: 0, // No cap in NZ KiwiSaver
+      effectiveFrom: '2024-04-01',
+    };
+
+    const nzChecksums = {
+      paygwTables: sha256(canonicalJson(nzPaygwTables)),
+      gstConfig: sha256(canonicalJson(nzGstConfig)),
+      superConfig: sha256(canonicalJson(nzSuperConfig)),
+    };
+
+    const nz2024Plugin: Plugin = {
+      manifest: {
+        id: 'nz-2024',
+        name: 'New Zealand 2024-25 Tax Year',
+        version: '1.0.0',
+        jurisdiction: 'NZ',
+        effectiveFrom: '2024-04-01',
+        effectiveTo: '2025-03-31',
+        taxTypes: ['PAYGW', 'GST'],
+        checksums: nzChecksums,
+      },
+      paygwTables: nzPaygwTables,
+      gstConfig: nzGstConfig,
+      superConfig: nzSuperConfig,
+      statutoryDates: [
+        {
+          id: 'GST_Q1_DUE_NZ',
+          name: 'NZ Q1 GST Due Date',
+          date: '2024-07-28',
+          taxType: 'GST' as const,
+          description: 'GST return for April-June quarter',
+        },
+      ],
+    };
+
+    it('should register NZ plugin alongside AU plugin without conflicts', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+      expect(loader.has('au-2024')).toBe(true);
+      expect(loader.has('nz-2024')).toBe(true);
+    });
+
+    it('should return AU plugin for AU jurisdiction', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+      const plugin = loader.getEffective('AU', new Date('2024-10-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2024');
+      expect(plugin?.manifest.jurisdiction).toBe('AU');
+    });
+
+    it('should return NZ plugin for NZ jurisdiction', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+      const plugin = loader.getEffective('NZ', new Date('2024-10-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('nz-2024');
+      expect(plugin?.manifest.jurisdiction).toBe('NZ');
+    });
+
+    it('should handle overlapping date ranges across jurisdictions', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+
+      // 2024-10-15 falls within both AU (Jul-Jun) and NZ (Apr-Mar) effective ranges
+      const auPlugin = loader.getEffective('AU', new Date('2024-10-15'));
+      const nzPlugin = loader.getEffective('NZ', new Date('2024-10-15'));
+      expect(auPlugin).toBeDefined();
+      expect(nzPlugin).toBeDefined();
+      expect(auPlugin?.manifest.id).toBe('au-2024');
+      expect(nzPlugin?.manifest.id).toBe('nz-2024');
+    });
+
+    it('should return undefined for NZ jurisdiction before NZ effective date', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+
+      // 2024-03-31 is before NZ effectiveFrom but also before AU effectiveFrom
+      const nzPlugin = loader.getEffective('NZ', new Date('2024-03-31'));
+      expect(nzPlugin).toBeUndefined();
+    });
+
+    it('should list manifests for all registered jurisdictions', () => {
+      loader.register(au2024Plugin);
+      loader.register(nz2024Plugin);
+
+      const manifests = loader.list();
+      expect(manifests).toHaveLength(2);
+
+      const ids = manifests.map((m) => m.id).sort();
+      expect(ids).toEqual(['au-2024', 'nz-2024']);
+
+      const jurisdictions = manifests.map((m) => m.jurisdiction).sort();
+      expect(jurisdictions).toEqual(['AU', 'NZ']);
+    });
+
+    it('should verify NZ plugin checksums are valid', () => {
+      // Verify the checksums match the canonical JSON hashes
+      expect(nz2024Plugin.manifest.checksums.paygwTables).toBe(
+        sha256(canonicalJson(nz2024Plugin.paygwTables)),
+      );
+      expect(nz2024Plugin.manifest.checksums.gstConfig).toBe(
+        sha256(canonicalJson(nz2024Plugin.gstConfig)),
+      );
+      expect(nz2024Plugin.manifest.checksums.superConfig).toBe(
+        sha256(canonicalJson(nz2024Plugin.superConfig)),
+      );
+    });
+  });
 });

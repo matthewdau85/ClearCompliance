@@ -140,6 +140,15 @@ export class PluginLoader {
       throw new PluginLoadError('Missing or invalid version', manifest.id);
     }
 
+    // Validate semantic version format (MAJOR.MINOR.PATCH with optional prerelease)
+    const semverRegex = /^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$/;
+    if (!semverRegex.test(manifest.version)) {
+      throw new PluginLoadError(
+        `Invalid semver version format: ${manifest.version} (expected MAJOR.MINOR.PATCH)`,
+        manifest.id,
+      );
+    }
+
     if (!manifest.jurisdiction || typeof manifest.jurisdiction !== 'string') {
       throw new PluginLoadError('Missing or invalid jurisdiction', manifest.id);
     }

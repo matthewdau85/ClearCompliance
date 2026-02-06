@@ -44,12 +44,15 @@ describe('AU 2024-25 Plugin', () => {
   });
 
   describe('PAYGW tables', () => {
-    it('should have weekly, fortnightly, and monthly tables', () => {
-      expect(paygwTables).toHaveLength(3);
-      const periods = paygwTables.map((t) => t.payPeriod);
-      expect(periods).toContain('WEEKLY');
-      expect(periods).toContain('FORTNIGHTLY');
-      expect(periods).toContain('MONTHLY');
+    it('should have Scale 1 and Scale 2 tables for all pay periods', () => {
+      expect(paygwTables).toHaveLength(6); // 3 periods × 2 scales
+      const tableIds = paygwTables.map((t) => t.tableId);
+      expect(tableIds).toContain('PAYGW_WEEKLY_SCALE2_2024');
+      expect(tableIds).toContain('PAYGW_FORTNIGHTLY_SCALE2_2024');
+      expect(tableIds).toContain('PAYGW_MONTHLY_SCALE2_2024');
+      expect(tableIds).toContain('PAYGW_WEEKLY_SCALE1_2024');
+      expect(tableIds).toContain('PAYGW_FORTNIGHTLY_SCALE1_2024');
+      expect(tableIds).toContain('PAYGW_MONTHLY_SCALE1_2024');
     });
 
     describe('Weekly Scale 2 table', () => {

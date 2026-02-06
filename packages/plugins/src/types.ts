@@ -144,6 +144,17 @@ export interface StatutoryDate {
 /**
  * Complete plugin containing all regulatory knowledge for a tax year
  */
+/**
+ * HELP/SFSS debt repayment rate bracket.
+ * Rate applies to entire gross when annualised income exceeds threshold.
+ */
+export interface DebtRepaymentBracket {
+  /** Annual income threshold in cents (inclusive) */
+  minAnnualCents: number;
+  /** Repayment rate as decimal (e.g. 0.01 = 1%) */
+  rate: number;
+}
+
 export interface Plugin {
   /** Plugin metadata with integrity checksums */
   manifest: PluginManifest;
@@ -155,4 +166,8 @@ export interface Plugin {
   superConfig: SuperConfig;
   /** Statutory dates and deadlines */
   statutoryDates: StatutoryDate[];
+  /** HELP/HECS-HELP debt repayment rate brackets (optional) */
+  helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** SFSS debt repayment rate brackets (optional) */
+  sfssRepaymentBrackets?: DebtRepaymentBracket[];
 }

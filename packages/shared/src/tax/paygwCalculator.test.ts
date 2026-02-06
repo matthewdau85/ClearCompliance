@@ -73,6 +73,16 @@ const mockPlugin: PaygwPlugin = {
       ],
     },
   ],
+  helpRepaymentBrackets: [
+    { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
+    { minAnnualCents: 5924600, rate: 0.02 },   // $59,518 – 2%
+    { minAnnualCents: 9784200, rate: 0.06 },   // $99,998 – 6%
+    { minAnnualCents: 15800000, rate: 0.10 },  // $158,000+ – 10%
+  ],
+  sfssRepaymentBrackets: [
+    { minAnnualCents: 5139900, rate: 0.01 },   // $51,550 – 1%
+    { minAnnualCents: 9107400, rate: 0.02 },   // $91,074 – 2%
+  ],
 };
 
 describe('PaygwCalculator', () => {
@@ -361,6 +371,84 @@ describe('PaygwCalculator', () => {
 
       // Effective rate should always be less than top marginal rate (45%)
       expect(result.effectiveRate).toBeLessThan(0.45);
+    });
+  });
+
+  describe('HELP/SFSS debt loading', () => {
+    it('should add HELP repayment to tax for qualifying income', () => {
+      // $1,500/week × 52 = $78,000/year → above $51,550 threshold
+      const withDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      const withoutDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: false,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(withDebt.taxCents).toBeGreaterThan(withoutDebt.taxCents);
+      expect(withDebt.helpRepaymentCents).toBeGreaterThan(0);
+    });
+
+    it('should not add HELP repayment below threshold', () => {
+      // $500/week × 52 = $26,000/year → below $51,550 threshold
+      const result = calculator.calculate({
+        grossCents: 50000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.helpRepaymentCents).toBeUndefined();
+    });
+
+    it('should add SFSS repayment for qualifying income', () => {
+      // $2,000/week × 52 = $104,000/year → above $91,074 threshold (2%)
+      const result = calculator.calculate({
+        grossCents: 200000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasSfssDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.sfssRepaymentCents).toBeGreaterThan(0);
+      // 2% of $2,000 = $40 = 4000 cents
+      expect(result.sfssRepaymentCents).toBe(4000);
+    });
+
+    it('should combine HELP and SFSS repayments', () => {
+      const result = calculator.calculate({
+        grossCents: 200000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        hasSfssDebt: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.helpRepaymentCents).toBeGreaterThan(0);
+      expect(result.sfssRepaymentCents).toBeGreaterThan(0);
+
+      // Total tax should include base + HELP + SFSS
+      const baseOnly = calculator.calculate({
+        grossCents: 200000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.taxCents).toBe(
+        baseOnly.taxCents + result.helpRepaymentCents! + result.sfssRepaymentCents!
+      );
     });
   });
 });
