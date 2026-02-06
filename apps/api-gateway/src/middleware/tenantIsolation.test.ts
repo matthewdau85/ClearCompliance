@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { tenantIsolationMiddleware, setTenantContext } from './tenantIsolation.js';
+import {
+  tenantIsolationMiddleware,
+  setTenantContext,
+  getTenantContext,
+  TENANT_SCOPED_MODELS,
+} from './tenantIsolation.js';
 
 /**
  * Helper to build Prisma.MiddlewareParams-like objects for testing.
@@ -116,8 +121,8 @@ describe('tenantIsolationMiddleware', () => {
     expect(passedParams.args.where.severity).toBe('CRITICAL');
   });
 
-  it('should pass through when no tenant context is set', async () => {
-    // setTenantContext(null) is already called in beforeEach
+  it('should throw when no tenant context is set for tenant-scoped models (default-deny)', () => {
+    setTenantContext(null);
     const next = vi.fn().mockResolvedValue([]);
 
     const params = makeParams({
@@ -126,13 +131,43 @@ describe('tenantIsolationMiddleware', () => {
       args: { where: { status: 'OPEN' } },
     });
 
+    expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+      'Tenant context required for Period queries',
+    );
+
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('should pass through for non-tenant-scoped models when no context is set', async () => {
+    setTenantContext(null);
+    const next = vi.fn().mockResolvedValue([]);
+
+    const params = makeParams({
+      model: 'User',
+      action: 'findMany',
+      args: { where: { role: 'ADMIN' } },
+    });
+
     await tenantIsolationMiddleware(params, next);
 
     expect(next).toHaveBeenCalledTimes(1);
-    const passedParams = next.mock.calls[0][0];
-    // organisationId should NOT be injected when no tenant context is set
-    expect(passedParams.args.where.organisationId).toBeUndefined();
-    expect(passedParams.args.where.status).toBe('OPEN');
+  });
+
+  it('should pass through for queries with no model name', async () => {
+    setTenantContext(null);
+    const next = vi.fn().mockResolvedValue([]);
+
+    const params = {
+      model: undefined,
+      action: 'findMany',
+      args: {},
+      dataPath: [],
+      runInTransaction: false,
+    } as any;
+
+    await tenantIsolationMiddleware(params, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
   });
 
   it('should handle count operations with tenant scoping', async () => {
@@ -151,5 +186,26 @@ describe('tenantIsolationMiddleware', () => {
     const passedParams = next.mock.calls[0][0];
     expect(passedParams.args.where.organisationId).toBe('org-tenant-6');
     expect(passedParams.args.where.status).toBe('PENDING');
+  });
+
+  it('should use AsyncLocalStorage for request-scoped context', () => {
+    setTenantContext('org-async-1');
+    expect(getTenantContext()).toBe('org-async-1');
+
+    setTenantContext('org-async-2');
+    expect(getTenantContext()).toBe('org-async-2');
+
+    setTenantContext(null);
+    expect(getTenantContext()).toBeNull();
+  });
+
+  it('should scope all 16 expected models', () => {
+    expect(TENANT_SCOPED_MODELS).toHaveLength(16);
+    expect(TENANT_SCOPED_MODELS).toContain('Period');
+    expect(TENANT_SCOPED_MODELS).toContain('Account');
+    expect(TENANT_SCOPED_MODELS).toContain('LedgerEntry');
+    expect(TENANT_SCOPED_MODELS).toContain('EvidencePack');
+    expect(TENANT_SCOPED_MODELS).toContain('AuditLog');
+    expect(TENANT_SCOPED_MODELS).toContain('Incident');
   });
 });

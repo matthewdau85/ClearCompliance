@@ -4,12 +4,16 @@
  * Automatically injects organisationId filter on all Prisma queries
  * for models that have an organisationId field. This prevents
  * cross-tenant data access at the database layer.
+ *
+ * Uses AsyncLocalStorage for request-scoped tenant context,
+ * ensuring concurrent requests cannot contaminate each other.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Prisma } from '@prisma/client';
 
 /** Models that have organisationId and require tenant scoping */
-const TENANT_SCOPED_MODELS = [
+export const TENANT_SCOPED_MODELS = [
   'Period',
   'Account',
   'LedgerEntry',
@@ -43,34 +47,47 @@ const READ_OPERATIONS = [
 /** Operations that mutate data and need scoping */
 const WRITE_OPERATIONS = ['update', 'updateMany', 'delete', 'deleteMany', 'upsert'];
 
-/** Thread-local storage for current tenant context */
-let _currentOrgId: string | null = null;
+/** Request-scoped tenant context via AsyncLocalStorage */
+const tenantStorage = new AsyncLocalStorage<string | null>();
 
 /** Set the current organisation context for subsequent Prisma operations */
 export function setTenantContext(organisationId: string | null): void {
-  _currentOrgId = organisationId;
+  tenantStorage.enterWith(organisationId);
 }
 
 /** Get the current organisation context */
 export function getTenantContext(): string | null {
-  return _currentOrgId;
+  return tenantStorage.getStore() ?? null;
 }
 
 /**
  * Prisma middleware that enforces tenant isolation at the DB query level.
  *
- * Must call setTenantContext() before any Prisma operations to set the
- * active tenant. Without a context set, queries pass through unmodified
- * (for system-level operations).
+ * Reads tenant context from AsyncLocalStorage (set by tenantContextMiddleware).
+ * When a tenant context exists, all queries on tenant-scoped models are
+ * automatically filtered by organisationId.
+ *
+ * Default-deny: if no tenant context is set and the model IS tenant-scoped,
+ * the query is rejected. Non-tenant-scoped models (User, Organisation) pass
+ * through unfiltered.
  */
 export function tenantIsolationMiddleware(
   params: Prisma.MiddlewareParams,
   next: (params: Prisma.MiddlewareParams) => Promise<any>,
 ): Promise<any> {
-  const orgId = _currentOrgId;
+  const orgId = tenantStorage.getStore() ?? null;
 
-  if (!orgId || !params.model || !TENANT_SCOPED_MODELS.includes(params.model)) {
+  // Non-tenant-scoped models always pass through
+  if (!params.model || !TENANT_SCOPED_MODELS.includes(params.model)) {
     return next(params);
+  }
+
+  // Default-deny: tenant-scoped models require a tenant context
+  if (!orgId) {
+    throw new Error(
+      `Tenant context required for ${params.model} queries. ` +
+        `Call setTenantContext() before accessing tenant-scoped data.`,
+    );
   }
 
   // Inject organisationId into read queries
