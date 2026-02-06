@@ -1,5 +1,5 @@
 # ClearCompliance Production Infrastructure
-# AWS Infrastructure using Terraform
+# AWS Infrastructure using Terraform — ECS Fargate + ALB + CloudFront/S3
 
 terraform {
   required_version = ">= 1.0"
@@ -15,7 +15,7 @@ terraform {
     }
   }
 
-  # Backend configuration - uncomment and configure for production
+  # Backend configuration — uncomment and configure for production
   # backend "s3" {
   #   bucket         = "clearcompliance-terraform-state"
   #   key            = "production/terraform.tfstate"
@@ -66,7 +66,7 @@ module "vpc" {
   vpc_cidr           = var.vpc_cidr
   availability_zones = local.azs
   enable_nat_gateway = true
-  single_nat_gateway = false  # HA NAT for production
+  single_nat_gateway = false # HA NAT for production
 
   tags = local.tags
 }
@@ -89,7 +89,99 @@ resource "aws_kms_alias" "main" {
 }
 
 # =============================================================================
-# RDS PostgreSQL
+# ECR Repositories
+# =============================================================================
+
+resource "aws_ecr_repository" "api" {
+  name                 = "${local.name}/api-gateway"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  tags = local.tags
+}
+
+resource "aws_ecr_lifecycle_policy" "api" {
+  repository = aws_ecr_repository.api.name
+
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep last 20 images"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = 20
+      }
+      action = {
+        type = "expire"
+      }
+    }]
+  })
+}
+
+# =============================================================================
+# ALB
+# =============================================================================
+
+module "alb" {
+  source = "../../modules/alb"
+
+  name              = local.name
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_ids = module.vpc.public_subnet_ids
+  certificate_arn   = var.certificate_arn
+
+  health_check_interval = 15
+  deregistration_delay  = 120
+  deletion_protection   = true
+
+  tags = local.tags
+}
+
+# =============================================================================
+# ECS Fargate (production: 1 vCPU, 2 GB, 2 tasks min)
+# =============================================================================
+
+module "ecs" {
+  source = "../../modules/ecs"
+
+  name               = local.name
+  aws_region         = var.aws_region
+  vpc_id             = module.vpc.vpc_id
+  private_subnet_ids = module.vpc.private_subnet_ids
+
+  alb_security_group_id = module.alb.security_group_id
+  target_group_arn      = module.alb.target_group_arn
+  ecr_repository_url    = aws_ecr_repository.api.repository_url
+  image_tag             = var.image_tag
+
+  cpu            = 1024
+  memory         = 2048
+  desired_count  = 2
+  min_count      = 2
+  max_count      = 6
+
+  enable_autoscaling = true
+  cpu_target_value   = 70
+  log_retention_days = 90
+  container_insights = true
+
+  redis_endpoint = aws_elasticache_replication_group.main.primary_endpoint_address
+  cors_origin    = var.cors_origin
+
+  rds_secret_arn = module.rds.secret_arn
+  app_secret_arn = aws_secretsmanager_secret.app.arn
+  secret_arns    = [module.rds.secret_arn, aws_secretsmanager_secret.app.arn]
+  kms_key_arn    = aws_kms_key.main.arn
+
+  tags = local.tags
+}
+
+# =============================================================================
+# RDS PostgreSQL (production: r6g.large, Multi-AZ)
 # =============================================================================
 
 module "rds" {
@@ -98,7 +190,7 @@ module "rds" {
   name                       = local.name
   vpc_id                     = module.vpc.vpc_id
   db_subnet_group_name       = module.vpc.db_subnet_group_name
-  allowed_security_group_ids = [aws_security_group.eks_nodes.id]
+  allowed_security_group_ids = [module.ecs.security_group_id]
 
   instance_class               = var.rds_instance_class
   allocated_storage            = var.rds_allocated_storage
@@ -114,7 +206,7 @@ module "rds" {
 }
 
 # =============================================================================
-# ElastiCache Redis
+# ElastiCache Redis (production: r6g.large, 2 nodes with failover)
 # =============================================================================
 
 resource "aws_security_group" "redis" {
@@ -123,11 +215,11 @@ resource "aws_security_group" "redis" {
   vpc_id      = module.vpc.vpc_id
 
   ingress {
-    description     = "Redis from EKS"
+    description     = "Redis from ECS"
     from_port       = 6379
     to_port         = 6379
     protocol        = "tcp"
-    security_groups = [aws_security_group.eks_nodes.id]
+    security_groups = [module.ecs.security_group_id]
   }
 
   egress {
@@ -170,24 +262,19 @@ resource "aws_elasticache_replication_group" "main" {
 }
 
 # =============================================================================
-# EKS Security Group (placeholder for EKS module)
+# CDN (S3 + CloudFront)
 # =============================================================================
 
-resource "aws_security_group" "eks_nodes" {
-  name_prefix = "${local.name}-eks-nodes-"
-  description = "Security group for EKS nodes"
-  vpc_id      = module.vpc.vpc_id
+module "cdn" {
+  source = "../../modules/cdn"
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  name            = local.name
+  bucket_name     = "${local.name}-webapp"
+  domain_names    = var.webapp_domain_names
+  certificate_arn = var.cloudfront_certificate_arn
+  api_domain_name = module.alb.alb_dns_name
 
-  tags = merge(local.tags, {
-    Name = "${local.name}-eks-nodes-sg"
-  })
+  tags = local.tags
 }
 
 # =============================================================================
