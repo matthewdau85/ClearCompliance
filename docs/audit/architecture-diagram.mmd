@@ -1,0 +1,112 @@
+%%{ init: { 'theme': 'base' } }%%
+graph TB
+    subgraph "Client Layer"
+        WebApp["React Webapp<br/>ContextBar, GlobalSearch,<br/>HelpPanel, PeriodStateMachine"]
+        RegPortal["Regulator Portal<br/>(Read-Only)"]
+    end
+
+    subgraph "API Gateway (Fastify /v1/)"
+        subgraph "Middleware Stack"
+            RequestId["Request ID"]
+            RateLimit["Rate Limiter"]
+            Auth["Auth + RBAC"]
+            TenantCtx["Tenant Context"]
+            Idempotency["Idempotency"]
+            SecHeaders["Security Headers"]
+            ReqLogger["Request Logger"]
+        end
+
+        subgraph "Route Modules (16)"
+            Periods["Periods<br/>(lock/archive)"]
+            Accounts["Accounts"]
+            Ledgers["Ledgers"]
+            Tax["Tax Calc"]
+            Allocations["Allocations"]
+            Reconciliation["Reconciliation"]
+            Evidence["Evidence"]
+            Obligations["Obligations"]
+            Alerts["Alerts"]
+            Incidents["Incidents"]
+            Connectors["Connectors"]
+            Audit["Audit Log"]
+            RegTokens["Regulator Tokens"]
+            Regulator["Regulator API"]
+            Search["Global Search"]
+            Actions["Next Actions"]
+        end
+
+        subgraph "Error Handler"
+            ErrorH["Structured Errors<br/>(11 ErrorCode values)"]
+        end
+
+        subgraph "Swagger"
+            OpenAPI["OpenAPI 3.1<br/>/docs"]
+        end
+    end
+
+    subgraph "Service Layer"
+        PeriodSvc["PeriodService"]
+        LedgerSvc["LedgerService"]
+        EvidenceSvc["EvidenceService"]
+        AllocSvc["AllocationService"]
+        ReconSvc["ReconciliationService"]
+        AuditSvc["AuditLogService"]
+        ConnSvc["ConnectorService"]
+        RegTokenSvc["RegulatorTokenService"]
+        SchedulerSvc["SchedulerService"]
+    end
+
+    subgraph "Prisma ORM + Middleware"
+        ImmutableMW["Immutability MW<br/>(LedgerEntry, AuditLog)"]
+        SoftDeleteMW["Soft Delete MW<br/>(Account, Obligation,<br/>Alert, Incident)"]
+        TenantIsoMW["Tenant Isolation MW<br/>(16 models)"]
+        PrismaClient["Prisma Client"]
+    end
+
+    subgraph "Database (PostgreSQL)"
+        DB[(18 Models<br/>10 Migrations<br/>Row-Level Security)]
+    end
+
+    subgraph "Shared Package"
+        CanonJSON["canonicalJson()"]
+        SHA256["sha256()"]
+        ED25519["signData() / verifySignature()"]
+        AES256["encryptSecret() / decryptSecret()"]
+        RBAC["authorizeOrThrow()"]
+        Contracts["Zod Schemas"]
+        TaxFacade["TaxFacade<br/>(PAYGW + GST + Super)"]
+    end
+
+    subgraph "Plugin Package"
+        PluginLoader["PluginLoader<br/>(SemVer, checksums)"]
+        AU2024["AU 2024-25 Plugin<br/>(Scale 1+2, HELP/SFSS)"]
+    end
+
+    WebApp --> RequestId
+    RegPortal --> RequestId
+    RequestId --> RateLimit --> Auth --> TenantCtx --> Idempotency
+    Idempotency --> Periods & Accounts & Ledgers & Tax & Allocations & Reconciliation
+    Idempotency --> Evidence & Obligations & Alerts & Incidents & Connectors
+    Idempotency --> Audit & RegTokens & Regulator & Search & Actions
+
+    Periods --> PeriodSvc
+    Ledgers --> LedgerSvc
+    Evidence --> EvidenceSvc
+    Tax --> TaxFacade
+    Allocations --> AllocSvc
+    Reconciliation --> ReconSvc
+
+    PeriodSvc --> PrismaClient
+    LedgerSvc --> PrismaClient
+    EvidenceSvc --> PrismaClient
+    EvidenceSvc --> ED25519
+    EvidenceSvc --> CanonJSON
+    EvidenceSvc --> SHA256
+
+    TaxFacade --> PluginLoader
+    PluginLoader --> AU2024
+
+    PrismaClient --> ImmutableMW --> SoftDeleteMW --> TenantIsoMW --> DB
+
+    Auth --> RBAC
+    ConnSvc --> AES256
