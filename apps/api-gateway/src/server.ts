@@ -11,7 +11,7 @@ import { idempotencyMiddleware } from './middleware/idempotency';
 import { requestIdMiddleware } from './middleware/requestId';
 import { errorHandler } from './middleware/errorHandler';
 import { securityHeadersMiddleware } from './middleware/securityHeaders';
-import { rateLimitMiddleware } from './middleware/rateLimit';
+import { rateLimitMiddleware, stopRateLimitCleanup } from './middleware/rateLimit';
 import { tenantContextMiddleware } from './middleware/tenantContext';
 import { requestLoggerMiddleware } from './middleware/requestLogger';
 import { periodsRoutes } from './routes/periods';
@@ -109,6 +109,11 @@ async function main() {
   app.addHook('preHandler', idempotencyMiddleware);
   app.addHook('onSend', securityHeadersMiddleware);
   app.addHook('onResponse', requestLoggerMiddleware);
+
+  // Clean up rate limiter timer on shutdown to prevent process hang
+  app.addHook('onClose', async () => {
+    stopRateLimitCleanup();
+  });
 
   app.get('/health', async () => ({ ok: true }));
 
