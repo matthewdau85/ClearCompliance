@@ -182,7 +182,7 @@ jobs:
           echo "License scan completed. See artifacts for full report." >> $GITHUB_STEP_SUMMARY
 
       - name: Upload license report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: license-report
           path: licenses.json
