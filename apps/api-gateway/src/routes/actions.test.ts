@@ -25,7 +25,7 @@ declare module 'fastify' {
 function createPrismaMock() {
   return {
     period: { findMany: vi.fn().mockResolvedValue([]) },
-    auditLog: { findFirst: vi.fn().mockResolvedValue(null) },
+    evidencePack: { findFirst: vi.fn().mockResolvedValue(null) },
   };
 }
 
@@ -132,7 +132,7 @@ describe('GET /next-actions', () => {
         },
       ]);
 
-    prismaMock.auditLog.findFirst.mockResolvedValue(null); // no evidence
+    prismaMock.evidencePack.findFirst.mockResolvedValue(null); // no evidence
 
     const res = await app.inject({ method: 'GET', url: '/next-actions' });
     expect(res.statusCode).toBe(200);
@@ -158,7 +158,7 @@ describe('GET /next-actions', () => {
         },
       ]);
 
-    prismaMock.auditLog.findFirst.mockResolvedValue({ id: 'audit-1' }); // evidence exists
+    prismaMock.evidencePack.findFirst.mockResolvedValue({ id: 'audit-1' }); // evidence exists
 
     const res = await app.inject({ method: 'GET', url: '/next-actions' });
     expect(res.statusCode).toBe(200);
@@ -189,7 +189,7 @@ describe('GET /next-actions', () => {
       lockBlockReason: 'Issues found',
     });
 
-    prismaMock.auditLog.findFirst.mockResolvedValue(null); // no evidence
+    prismaMock.evidencePack.findFirst.mockResolvedValue(null); // no evidence
 
     const res = await app.inject({ method: 'GET', url: '/next-actions' });
     expect(res.statusCode).toBe(200);

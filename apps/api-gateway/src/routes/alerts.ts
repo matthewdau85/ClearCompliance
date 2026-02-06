@@ -1,0 +1,131 @@
+/**
+ * Alert API Routes
+ *
+ * Tracks compliance alerts with severity and acknowledgement workflow.
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
+
+const ListAlertsQuerySchema = z.object({
+  severity: z.enum(['INFO', 'WARNING', 'ERROR', 'CRITICAL']).optional(),
+  acknowledged: z.coerce.boolean().optional(),
+  periodId: z.string().optional(),
+  limit: z.coerce.number().min(1).max(100).optional().default(50),
+});
+
+const AcknowledgeAlertBodySchema = z.object({
+  reason: z.string().min(1, 'Acknowledgement reason is required'),
+});
+
+export const alertsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /alerts
+   *
+   * List alerts for the current organisation
+   */
+  fastify.get('/alerts', async (request) => {
+    const auth = requireAuth(request);
+    const query = ListAlertsQuerySchema.parse(request.query);
+
+    const alerts = await fastify.prisma.alert.findMany({
+      where: {
+        organisationId: auth.organisationId,
+        ...(query.severity && { severity: query.severity }),
+        ...(typeof query.acknowledged === 'boolean' && {
+          acknowledged: query.acknowledged,
+        }),
+        ...(query.periodId && { periodId: query.periodId }),
+      },
+      include: {
+        period: {
+          select: { periodType: true, startDate: true, endDate: true },
+        },
+      },
+      orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
+      take: query.limit,
+    });
+
+    return { alerts };
+  });
+
+  /**
+   * GET /alerts/:id
+   *
+   * Get a single alert by ID
+   */
+  fastify.get('/alerts/:id', async (request, reply) => {
+    const auth = requireAuth(request);
+    const { id } = request.params as { id: string };
+
+    const alert = await fastify.prisma.alert.findFirst({
+      where: {
+        id,
+        organisationId: auth.organisationId,
+      },
+      include: {
+        period: true,
+      },
+    });
+
+    if (!alert) {
+      return reply.status(404).send({
+        error: 'Not Found',
+        message: 'Alert not found',
+      });
+    }
+
+    return { alert };
+  });
+
+  /**
+   * POST /alerts/:id/acknowledge
+   *
+   * Acknowledge an alert with a reason
+   */
+  fastify.post('/alerts/:id/acknowledge', async (request, reply) => {
+    const auth = requireRole(request, Action.ALERT_ACKNOWLEDGE);
+    const { id } = request.params as { id: string };
+    const body = AcknowledgeAlertBodySchema.parse(request.body);
+
+    const alert = await fastify.prisma.alert.findFirst({
+      where: {
+        id,
+        organisationId: auth.organisationId,
+      },
+    });
+
+    if (!alert) {
+      return reply.status(404).send({
+        error: 'Not Found',
+        message: 'Alert not found',
+      });
+    }
+
+    if (alert.acknowledged) {
+      return reply.status(400).send({
+        error: 'Bad Request',
+        message: 'Alert is already acknowledged',
+      });
+    }
+
+    const updated = await fastify.prisma.alert.update({
+      where: { id },
+      data: {
+        acknowledged: true,
+        acknowledgedAt: new Date(),
+        acknowledgedByUserId: auth.userId,
+        acknowledgementReason: body.reason,
+      },
+      include: {
+        period: true,
+      },
+    });
+
+    return { alert: updated };
+  });
+};
