@@ -189,11 +189,61 @@ describe('TaxCalculationService', () => {
     });
   });
 
+  describe('calculate FBT', () => {
+    it('should calculate FBT Type 1 (GST credits)', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 1000000, // $10,000
+        effectiveDate: new Date('2024-08-15'),
+        options: { grossUpType: 1 },
+      });
+
+      expect(result.taxType).toBe('FBT');
+      expect(result.inputAmountCents).toBe(1000000);
+      // grossedUp = 1000000 * 2.0802 = 2080200
+      expect(result.resultAmountCents).toBe(2080200);
+      // fbt = 2080200 * 0.47 = 977694
+      expect(result.taxAmountCents).toBe(977694);
+      expect(result.pluginId).toBe('au-2024');
+      expect(result.details.grossUpType).toBe(1);
+      expect(result.details.grossUpRate).toBe(2.0802);
+    });
+
+    it('should calculate FBT Type 2 (no GST credits)', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 1000000,
+        effectiveDate: new Date('2024-08-15'),
+        options: { grossUpType: 2 },
+      });
+
+      expect(result.taxType).toBe('FBT');
+      // grossedUp = 1000000 * 1.8868 = 1886800
+      expect(result.resultAmountCents).toBe(1886800);
+      // fbt = 1886800 * 0.47 = 886796
+      expect(result.taxAmountCents).toBe(886796);
+      expect(result.details.grossUpType).toBe(2);
+      expect(result.details.grossUpRate).toBe(1.8868);
+    });
+
+    it('should default to Type 2 gross-up when not specified', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 500000,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      expect(result.taxType).toBe('FBT');
+      expect(result.details.grossUpType).toBe(2);
+      expect(result.details.grossUpRate).toBe(1.8868);
+    });
+  });
+
   describe('error handling', () => {
     it('should throw for unsupported tax type', async () => {
       await expect(
         service.calculate({
-          taxType: 'FBT' as any,
+          taxType: 'PAYGI' as any,
           amountCents: 10000,
           effectiveDate: new Date('2024-08-15'),
         }),
@@ -254,6 +304,21 @@ describe('TaxCalculationService', () => {
       const result2 = await service.calculate(input);
 
       expect(result1.taxAmountCents).toBe(result2.taxAmountCents);
+    });
+
+    it('should produce identical FBT results', async () => {
+      const input = {
+        taxType: 'FBT' as const,
+        amountCents: 750000,
+        effectiveDate: new Date('2024-08-15'),
+        options: { grossUpType: 1 as const },
+      };
+
+      const result1 = await service.calculate(input);
+      const result2 = await service.calculate(input);
+
+      expect(result1.taxAmountCents).toBe(result2.taxAmountCents);
+      expect(result1.resultAmountCents).toBe(result2.resultAmountCents);
     });
   });
 });

@@ -13,6 +13,7 @@ import {
   stslRatesNoTft,
   gstConfig,
   superConfig,
+  fbtConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
@@ -38,6 +39,7 @@ describe('AU 2024-25 Plugin', () => {
       expect(au2024Plugin.manifest.taxTypes).toContain('PAYGW');
       expect(au2024Plugin.manifest.taxTypes).toContain('GST');
       expect(au2024Plugin.manifest.taxTypes).toContain('SUPER');
+      expect(au2024Plugin.manifest.taxTypes).toContain('FBT');
     });
 
     it('should have valid checksums', () => {
@@ -262,6 +264,29 @@ describe('AU 2024-25 Plugin', () => {
     });
   });
 
+  describe('FBT config', () => {
+    it('should have 47% FBT rate', () => {
+      expect(fbtConfig.rate).toBe(0.47);
+    });
+
+    it('should have Type 1 gross-up rate of 2.0802', () => {
+      expect(fbtConfig.type1GrossUpRate).toBe(2.0802);
+    });
+
+    it('should have Type 2 gross-up rate of 1.8868', () => {
+      expect(fbtConfig.type2GrossUpRate).toBe(1.8868);
+    });
+
+    describe('determinism', () => {
+      it('should produce same checksum on multiple calculations', () => {
+        const hash1 = sha256(canonicalJson(fbtConfig));
+        const hash2 = sha256(canonicalJson(fbtConfig));
+        expect(hash1).toBe(hash2);
+        expect(hash1).toBe(checksums.fbtConfig);
+      });
+    });
+  });
+
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2024Plugin.manifest).toBeDefined();
@@ -270,6 +295,7 @@ describe('AU 2024-25 Plugin', () => {
       expect(au2024Plugin.stslRatesNoTft).toBeDefined();
       expect(au2024Plugin.gstConfig).toBeDefined();
       expect(au2024Plugin.superConfig).toBeDefined();
+      expect(au2024Plugin.fbtConfig).toBeDefined();
       expect(au2024Plugin.statutoryDates).toBeDefined();
     });
 
@@ -282,6 +308,9 @@ describe('AU 2024-25 Plugin', () => {
       );
       expect(au2024Plugin.manifest.checksums.superConfig).toBe(
         sha256(canonicalJson(au2024Plugin.superConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.fbtConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.fbtConfig)),
       );
     });
   });

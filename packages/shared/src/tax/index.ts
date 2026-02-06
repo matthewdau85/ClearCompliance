@@ -52,5 +52,13 @@ export {
   type SuperConfig,
 } from './superCalculator.js';
 
+export {
+  FbtCalculator,
+  FbtCalculationError,
+  type FbtInput,
+  type FbtResult,
+  type FbtConfig,
+} from './fbtCalculator.js';
+
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';

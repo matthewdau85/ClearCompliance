@@ -3,6 +3,7 @@ import { TaxFacade } from './TaxFacade.js';
 import { PaygwCalculator } from './paygwCalculator.js';
 import { GstCalculator } from './gstCalculator.js';
 import { SuperCalculator } from './superCalculator.js';
+import { FbtCalculator } from './fbtCalculator.js';
 import type { TaxFacadeConfig } from './TaxFacade.js';
 import type { PaygwPlugin } from './paygwCalculator.js';
 
@@ -31,6 +32,11 @@ const testConfig: TaxFacadeConfig = {
     guaranteeRate: 0.115,
     maxContributionBaseCents: 6209000,
   },
+  fbtConfig: {
+    rate: 0.47,
+    type1GrossUpRate: 2.0802,
+    type2GrossUpRate: 1.8868,
+  },
 };
 
 describe('TaxFacade', () => {
@@ -47,6 +53,7 @@ describe('TaxFacade', () => {
     expect(calcs.paygw).toBeInstanceOf(PaygwCalculator);
     expect(calcs.gst).toBeInstanceOf(GstCalculator);
     expect(calcs.super).toBeInstanceOf(SuperCalculator);
+    expect(calcs.fbt).toBeInstanceOf(FbtCalculator);
   });
 
   it('should calculate PAYGW via facade', () => {
@@ -81,5 +88,31 @@ describe('TaxFacade', () => {
     });
     expect(result.superAmountCents).toBe(Math.round(500000 * 0.115));
     expect(result.rate).toBe(0.115);
+  });
+
+  it('should calculate FBT via facade', () => {
+    const facade = new TaxFacade(testConfig);
+    const result = facade.calculateFbt({
+      taxableValueCents: 1000000,
+      grossUpType: 1,
+    });
+    // 1000000 * 2.0802 = 2080200
+    expect(result.grossedUpValueCents).toBe(2080200);
+    // 2080200 * 0.47 = 977694
+    expect(result.fbtAmountCents).toBe(977694);
+    expect(result.fbtRate).toBe(0.47);
+    expect(result.grossUpRate).toBe(2.0802);
+  });
+
+  it('should throw when FBT not configured', () => {
+    const configWithoutFbt: TaxFacadeConfig = {
+      paygwPlugin: testPlugin,
+      gstConfig: { standardRate: 0.1, exemptions: [] },
+      superConfig: { guaranteeRate: 0.115, maxContributionBaseCents: 6209000 },
+    };
+    const facade = new TaxFacade(configWithoutFbt);
+    expect(() => facade.calculateFbt({ taxableValueCents: 1000000, grossUpType: 1 })).toThrow(
+      'FBT calculator not configured',
+    );
   });
 });

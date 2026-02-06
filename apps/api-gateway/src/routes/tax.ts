@@ -14,7 +14,7 @@ import { TaxCalculationService } from '../services/taxCalculationService.js';
 
 // Request schema for tax calculation
 const CalculateTaxRequestSchema = z.object({
-  taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
+  taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT']),
   amountCents: z.number().int().positive(),
   effectiveDate: z.string().datetime(),
   options: z
@@ -23,6 +23,7 @@ const CalculateTaxRequestSchema = z.object({
       claimsTaxFreeThreshold: z.boolean().optional(),
       isGstInclusive: z.boolean().optional(),
       gstCategory: z.string().optional(),
+      grossUpType: z.union([z.literal(1), z.literal(2)]).optional(),
     })
     .optional(),
 });

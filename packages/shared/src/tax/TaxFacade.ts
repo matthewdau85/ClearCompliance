@@ -11,17 +11,21 @@ import { GstCalculator } from './gstCalculator.js';
 import type { GstConfig, GstInput, GstResult } from './gstCalculator.js';
 import { SuperCalculator } from './superCalculator.js';
 import type { SuperConfig, SuperInput, SuperResult } from './superCalculator.js';
+import { FbtCalculator } from './fbtCalculator.js';
+import type { FbtConfig, FbtInput, FbtResult } from './fbtCalculator.js';
 
 export interface TaxCalculationSuite {
   paygw: PaygwCalculator;
   gst: GstCalculator;
   super: SuperCalculator;
+  fbt?: FbtCalculator;
 }
 
 export interface TaxFacadeConfig {
   paygwPlugin: PaygwPlugin;
   gstConfig: GstConfig;
   superConfig: SuperConfig;
+  fbtConfig?: FbtConfig;
 }
 
 /**
@@ -41,6 +45,7 @@ export class TaxFacade {
       paygw: new PaygwCalculator(config.paygwPlugin),
       gst: new GstCalculator(config.gstConfig),
       super: new SuperCalculator(config.superConfig),
+      ...(config.fbtConfig && { fbt: new FbtCalculator(config.fbtConfig) }),
     };
   }
 
@@ -57,6 +62,14 @@ export class TaxFacade {
   /** Calculate Superannuation Guarantee */
   calculateSuper(input: SuperInput): SuperResult {
     return this.calculators.super.calculate(input);
+  }
+
+  /** Calculate Fringe Benefits Tax */
+  calculateFbt(input: FbtInput): FbtResult {
+    if (!this.calculators.fbt) {
+      throw new Error('FBT calculator not configured');
+    }
+    return this.calculators.fbt.calculate(input);
   }
 
   /** Get individual calculator instances for advanced usage */

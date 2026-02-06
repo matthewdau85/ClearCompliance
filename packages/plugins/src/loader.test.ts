@@ -200,6 +200,11 @@ describe('PluginLoader', () => {
       const expectedHash = sha256(canonicalJson(au2024Plugin.superConfig));
       expect(au2024Plugin.manifest.checksums.superConfig).toBe(expectedHash);
     });
+
+    it('should verify FBT config checksum', () => {
+      const expectedHash = sha256(canonicalJson(au2024Plugin.fbtConfig));
+      expect(au2024Plugin.manifest.checksums.fbtConfig).toBe(expectedHash);
+    });
   });
 
   describe('multi-jurisdiction support', () => {

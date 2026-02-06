@@ -21,6 +21,7 @@ import type {
   DebtRepaymentBracket,
   GstConfig,
   SuperConfig,
+  FbtConfig,
   TaxType,
 } from '../types.js';
 
@@ -290,6 +291,26 @@ const statutoryDates = [
 ];
 
 // =============================================================================
+// Fringe Benefits Tax Configuration (2024-25)
+// FBT year: 1 April 2024 - 31 March 2025
+// =============================================================================
+
+/**
+ * Australian FBT configuration for 2024-25
+ *
+ * FBT rate: 47% (since 1 April 2017)
+ * Type 1 gross-up: 2.0802 (employer entitled to GST input tax credit)
+ * Type 2 gross-up: 1.8868 (employer NOT entitled to GST input tax credit)
+ *
+ * Source: https://www.ato.gov.au/tax-rates-and-codes/fringe-benefits-tax-rates-and-thresholds
+ */
+const fbtConfig: FbtConfig = {
+  rate: 0.47,
+  type1GrossUpRate: 2.0802,
+  type2GrossUpRate: 1.8868,
+};
+
+// =============================================================================
 // Build Plugin with Checksums
 // =============================================================================
 
@@ -301,6 +322,7 @@ function computeChecksums() {
     paygwTables: sha256(canonicalJson(coefficientTables)),
     gstConfig: sha256(canonicalJson(gstConfig)),
     superConfig: sha256(canonicalJson(superConfig)),
+    fbtConfig: sha256(canonicalJson(fbtConfig)),
   };
 }
 
@@ -317,6 +339,7 @@ const checksums = computeChecksums();
  * HELP: Official 2024-25 repayment thresholds
  * GST: 10% standard rate
  * Super: 11.5% guarantee rate
+ * FBT: 47% rate with Type 1/Type 2 gross-up
  */
 export const au2024Plugin: Plugin = {
   manifest: {
@@ -326,7 +349,7 @@ export const au2024Plugin: Plugin = {
     jurisdiction: 'AU',
     effectiveFrom: '2024-07-01',
     effectiveTo: '2025-06-30',
-    taxTypes: ['PAYGW', 'GST', 'SUPER'],
+    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT'],
     checksums,
   },
   coefficientTables,
@@ -334,6 +357,7 @@ export const au2024Plugin: Plugin = {
   stslRatesNoTft,
   gstConfig,
   superConfig,
+  fbtConfig,
   statutoryDates,
   helpRepaymentBrackets,
 };
@@ -345,6 +369,7 @@ export {
   stslRatesNoTft,
   gstConfig,
   superConfig,
+  fbtConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
