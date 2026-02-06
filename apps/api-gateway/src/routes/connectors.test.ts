@@ -1,0 +1,445 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import Fastify, { FastifyInstance } from 'fastify';
+import { connectorRoutes } from './connectors.js';
+
+const mockCreateCredential = vi.fn();
+const mockListCredentials = vi.fn();
+const mockDeleteCredential = vi.fn();
+
+const mockListIntegrations = vi.fn();
+const mockGetIntegration = vi.fn();
+const mockCreateIntegration = vi.fn();
+const mockDisconnectIntegration = vi.fn();
+const mockGetSyncHistory = vi.fn();
+const mockAddAccountMapping = vi.fn();
+const mockGetAccountMappings = vi.fn();
+const mockDeleteAccountMapping = vi.fn();
+
+const mockGetImportStats = vi.fn();
+
+vi.mock('../services/connectorCredentialService.js', () => ({
+  ConnectorCredentialService: vi.fn().mockImplementation(() => ({
+    createCredential: mockCreateCredential,
+    listCredentials: mockListCredentials,
+    deleteCredential: mockDeleteCredential,
+  })),
+}));
+
+vi.mock('../services/connectorIntegrationService.js', () => ({
+  ConnectorIntegrationService: vi.fn().mockImplementation(() => ({
+    listIntegrations: mockListIntegrations,
+    getIntegration: mockGetIntegration,
+    createIntegration: mockCreateIntegration,
+    disconnectIntegration: mockDisconnectIntegration,
+    getSyncHistory: mockGetSyncHistory,
+    addAccountMapping: mockAddAccountMapping,
+    getAccountMappings: mockGetAccountMappings,
+    deleteAccountMapping: mockDeleteAccountMapping,
+  })),
+}));
+
+vi.mock('../services/transactionImportService.js', () => ({
+  TransactionImportService: vi.fn().mockImplementation(() => ({
+    getImportStats: mockGetImportStats,
+  })),
+}));
+
+// Mock the connectors package
+vi.mock('@clearcompliance/connectors', () => {
+  const mockRegistry = {
+    _connectors: new Map<string, { info: any }>(),
+    register(type: string, _factory: any, info: any) {
+      this._connectors.set(type, { info });
+    },
+    has(type: string) {
+      return this._connectors.has(type);
+    },
+    list() {
+      return Array.from(this._connectors.entries()).map(([type, c]) => ({
+        type,
+        ...c.info,
+      }));
+    },
+    getInfo(type: string) {
+      const c = this._connectors.get(type);
+      return c ? { type, ...c.info } : null;
+    },
+    create(_type: string, _config: any) {
+      return {};
+    },
+  };
+
+  const connectorInfo = (name: string, category: string) => ({
+    info: { name, category, description: `${name} connector`, requiredCredentials: [] },
+    factory: () => ({}),
+  });
+
+  return {
+    connectorRegistry: mockRegistry,
+    BasiqConnector: connectorInfo('Basiq', 'BANKING'),
+    XeroConnector: connectorInfo('Xero', 'ACCOUNTING'),
+    MYOBConnector: connectorInfo('MYOB', 'ACCOUNTING'),
+    STPConnector: connectorInfo('ATO STP', 'TAX'),
+    BASConnector: connectorInfo('ATO BAS', 'TAX'),
+  };
+});
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    auth?: { organisationId: string; userId: string; role: string };
+  }
+}
+
+const ORG_ID = 'corg00000000000000001';
+const USER_ID = 'cuser0000000000000001';
+const MOCK_DATE = '2026-01-15T00:00:00.000Z';
+
+function makeCredential(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'ccred000000000000001',
+    organisationId: ORG_ID,
+    name: 'Basiq API Key',
+    connectorType: 'BANK',
+    keyVersion: 1,
+    lastRotatedAt: null,
+    isActive: true,
+    createdAt: MOCK_DATE,
+    updatedAt: MOCK_DATE,
+    ...overrides,
+  };
+}
+
+function makeIntegration(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'cinteg00000000000001',
+    organisationId: ORG_ID,
+    connectorType: 'XERO',
+    displayName: 'Xero Production',
+    status: 'CONNECTED',
+    credentialId: 'ccred000000000000001',
+    settings: '{}',
+    createdByUserId: USER_ID,
+    createdAt: MOCK_DATE,
+    updatedAt: MOCK_DATE,
+    isActive: true,
+    accountMappings: [],
+    ...overrides,
+  };
+}
+
+function createApp(role = 'ADMIN'): FastifyInstance {
+  const app = Fastify();
+  app.decorate('prisma', {});
+  app.addHook('preHandler', async (request) => {
+    request.auth = { organisationId: ORG_ID, userId: USER_ID, role };
+  });
+  app.register(connectorRoutes);
+  return app;
+}
+
+describe('Connector Routes', () => {
+  let app: FastifyInstance;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    app = createApp();
+    await app.ready();
+  });
+
+  // =========================================================================
+  // AVAILABLE CONNECTORS
+  // =========================================================================
+
+  describe('GET /connectors', () => {
+    it('returns list of available connector types', async () => {
+      const res = await app.inject({ method: 'GET', url: '/connectors' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.connectors).toBeDefined();
+      expect(Array.isArray(body.connectors)).toBe(true);
+      expect(body.connectors.length).toBeGreaterThanOrEqual(5);
+    });
+  });
+
+  describe('GET /connectors/:type', () => {
+    it('returns connector info for valid type', async () => {
+      const res = await app.inject({ method: 'GET', url: '/connectors/BASIQ' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.connector).toBeDefined();
+      expect(body.connector.name).toBe('Basiq');
+    });
+
+    it('returns 404 for unknown connector type', async () => {
+      const res = await app.inject({ method: 'GET', url: '/connectors/UNKNOWN' });
+      expect(res.statusCode).toBe(404);
+    });
+  });
+
+  // =========================================================================
+  // CREDENTIALS
+  // =========================================================================
+
+  describe('POST /connectors/credentials', () => {
+    it('creates a new credential', async () => {
+      const cred = makeCredential();
+      mockCreateCredential.mockResolvedValue({ ...cred, encryptedSecret: 'enc', metadata: null });
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/connectors/credentials',
+        payload: {
+          name: 'Bank API Key',
+          connectorType: 'BANK',
+          secret: 'sk_test_123',
+        },
+      });
+
+      expect(res.statusCode).toBe(201);
+      const body = JSON.parse(res.body);
+      expect(body.credential.name).toBe('Basiq API Key');
+      // Ensure secret is not in response
+      expect(body.credential.encryptedSecret).toBeUndefined();
+    });
+  });
+
+  describe('GET /connectors/credentials', () => {
+    it('returns list of credentials', async () => {
+      mockListCredentials.mockResolvedValue([makeCredential()]);
+
+      const res = await app.inject({ method: 'GET', url: '/connectors/credentials' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.credentials).toHaveLength(1);
+      expect(body.credentials[0].name).toBe('Basiq API Key');
+    });
+
+    it('returns empty list when no credentials', async () => {
+      mockListCredentials.mockResolvedValue([]);
+
+      const res = await app.inject({ method: 'GET', url: '/connectors/credentials' });
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).credentials).toEqual([]);
+    });
+  });
+
+  describe('DELETE /connectors/credentials/:credentialId', () => {
+    it('deletes a credential', async () => {
+      mockDeleteCredential.mockResolvedValue(undefined);
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/connectors/credentials/ccred000000000000001',
+      });
+
+      expect(res.statusCode).toBe(204);
+      expect(mockDeleteCredential).toHaveBeenCalledWith(ORG_ID, 'ccred000000000000001', USER_ID);
+    });
+  });
+
+  // =========================================================================
+  // INTEGRATIONS
+  // =========================================================================
+
+  describe('GET /connectors/integrations', () => {
+    it('returns list of integrations', async () => {
+      mockListIntegrations.mockResolvedValue([makeIntegration()]);
+
+      const res = await app.inject({ method: 'GET', url: '/connectors/integrations' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.integrations).toHaveLength(1);
+      expect(body.integrations[0].displayName).toBe('Xero Production');
+    });
+
+    it('returns empty list when no integrations', async () => {
+      mockListIntegrations.mockResolvedValue([]);
+
+      const res = await app.inject({ method: 'GET', url: '/connectors/integrations' });
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).integrations).toEqual([]);
+    });
+  });
+
+  describe('GET /connectors/integrations/:integrationId', () => {
+    it('returns integration details', async () => {
+      mockGetIntegration.mockResolvedValue(makeIntegration({ encryptedTokens: 'secret' }));
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.integration.displayName).toBe('Xero Production');
+      // Ensure tokens not exposed
+      expect(body.integration.encryptedTokens).toBeUndefined();
+    });
+
+    it('returns 404 when integration not found', async () => {
+      mockGetIntegration.mockResolvedValue(null);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/nonexistent',
+      });
+
+      expect(res.statusCode).toBe(404);
+    });
+  });
+
+  describe('POST /connectors/integrations', () => {
+    it('creates a new integration', async () => {
+      mockCreateIntegration.mockResolvedValue(makeIntegration());
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/connectors/integrations',
+        payload: {
+          connectorType: 'XERO',
+          displayName: 'Xero Production',
+        },
+      });
+
+      expect(res.statusCode).toBe(201);
+      const body = JSON.parse(res.body);
+      expect(body.integration.connectorType).toBe('XERO');
+    });
+
+    it('returns 400 for unknown connector type', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/connectors/integrations',
+        payload: {
+          connectorType: 'NONEXISTENT',
+          displayName: 'Bad Connector',
+        },
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+  });
+
+  describe('DELETE /connectors/integrations/:integrationId', () => {
+    it('disconnects an integration', async () => {
+      mockDisconnectIntegration.mockResolvedValue(undefined);
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/connectors/integrations/cinteg00000000000001',
+      });
+
+      expect(res.statusCode).toBe(204);
+      expect(mockDisconnectIntegration).toHaveBeenCalledWith(ORG_ID, 'cinteg00000000000001', USER_ID);
+    });
+  });
+
+  // =========================================================================
+  // SYNC HISTORY & IMPORT STATS
+  // =========================================================================
+
+  describe('GET /connectors/integrations/:integrationId/sync-history', () => {
+    it('returns sync history', async () => {
+      const history = [
+        { id: 'csync000000000000001', status: 'SUCCESS', importedCount: 50, createdAt: MOCK_DATE },
+      ];
+      mockGetSyncHistory.mockResolvedValue(history);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/sync-history',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.history).toHaveLength(1);
+      expect(body.history[0].status).toBe('SUCCESS');
+    });
+  });
+
+  describe('GET /connectors/integrations/:integrationId/import-stats', () => {
+    it('returns import statistics', async () => {
+      mockGetImportStats.mockResolvedValue({
+        totalImported: 150,
+        totalSkipped: 5,
+        totalFailed: 0,
+        lastSyncAt: MOCK_DATE,
+      });
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/import-stats',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.stats.totalImported).toBe(150);
+    });
+  });
+
+  // =========================================================================
+  // ACCOUNT MAPPINGS
+  // =========================================================================
+
+  describe('POST /connectors/integrations/:integrationId/mappings', () => {
+    it('adds an account mapping', async () => {
+      const mapping = {
+        id: 'cmap0000000000000001',
+        integrationId: 'cinteg00000000000001',
+        internalAccountId: 'caccount000000000001',
+        externalAccountId: 'ext-123',
+        externalAccountName: 'Checking Account',
+      };
+      mockAddAccountMapping.mockResolvedValue(mapping);
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/connectors/integrations/cinteg00000000000001/mappings',
+        payload: {
+          internalAccountId: 'caccount000000000001',
+          externalAccountId: 'ext-123',
+          externalAccountName: 'Checking Account',
+        },
+      });
+
+      expect(res.statusCode).toBe(201);
+      const body = JSON.parse(res.body);
+      expect(body.mapping.externalAccountId).toBe('ext-123');
+    });
+  });
+
+  describe('GET /connectors/integrations/:integrationId/mappings', () => {
+    it('returns account mappings', async () => {
+      mockGetAccountMappings.mockResolvedValue([
+        {
+          id: 'cmap0000000000000001',
+          internalAccountId: 'caccount000000000001',
+          externalAccountId: 'ext-123',
+        },
+      ]);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/mappings',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.mappings).toHaveLength(1);
+    });
+  });
+
+  describe('DELETE /connectors/integrations/:integrationId/mappings/:mappingId', () => {
+    it('deletes an account mapping', async () => {
+      mockDeleteAccountMapping.mockResolvedValue(undefined);
+
+      const res = await app.inject({
+        method: 'DELETE',
+        url: '/connectors/integrations/cinteg00000000000001/mappings/cmap0000000000000001',
+      });
+
+      expect(res.statusCode).toBe(204);
+    });
+  });
+});
