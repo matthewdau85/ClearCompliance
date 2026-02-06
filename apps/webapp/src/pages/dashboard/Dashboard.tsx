@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { HelpPanel, NextActionsWidget } from '@/components/shared';
-import { usePeriods, useTaxAccountBalances } from '@/api/hooks';
+import { usePeriods, useTaxAccountBalances, useAlerts } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
@@ -48,6 +48,7 @@ function StatCard({ title, value, description, icon: Icon }: StatCardProps) {
 export function Dashboard() {
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
+  const { data: alertsData } = useAlerts(client, { acknowledged: false });
 
   const periods = periodsData?.periods || [];
   const balances = balancesData?.balances || [];
@@ -55,6 +56,7 @@ export function Dashboard() {
   const openPeriods = periods.filter((p) => p.status === 'OPEN');
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
   const totalTaxHeld = balances.reduce((sum, b) => sum + b.balanceCents, 0);
+  const unacknowledgedAlerts = alertsData?.alerts?.length || 0;
 
   return (
     <div className="space-y-8">
@@ -91,8 +93,8 @@ export function Dashboard() {
         />
         <StatCard
           title="Alerts"
-          value={0}
-          description="Under-allocated periods"
+          value={unacknowledgedAlerts}
+          description="Unacknowledged alerts"
           icon={AlertTriangle}
         />
       </div>

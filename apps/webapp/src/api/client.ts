@@ -369,6 +369,98 @@ export class ApiClient {
   }
 
   // ============================================================================
+  // Alerts
+  // ============================================================================
+
+  async listAlerts(params?: {
+    severity?: string;
+    acknowledged?: boolean;
+    periodId?: string;
+  }): Promise<{ alerts: AlertItem[] }> {
+    const searchParams = new URLSearchParams();
+    if (params?.severity) searchParams.set('severity', params.severity);
+    if (params?.acknowledged !== undefined)
+      searchParams.set('acknowledged', String(params.acknowledged));
+    if (params?.periodId) searchParams.set('periodId', params.periodId);
+    const qs = searchParams.toString();
+    return this.request('GET', `/alerts${qs ? `?${qs}` : ''}`);
+  }
+
+  async getAlert(id: string): Promise<{ alert: AlertItem }> {
+    return this.request('GET', `/alerts/${id}`);
+  }
+
+  async acknowledgeAlert(
+    id: string,
+    reason: string
+  ): Promise<{ alert: AlertItem }> {
+    return this.request('POST', `/alerts/${id}/acknowledge`, { reason });
+  }
+
+  // ============================================================================
+  // Obligations
+  // ============================================================================
+
+  async listObligations(params?: {
+    periodId?: string;
+    status?: string;
+  }): Promise<{ obligations: ObligationItem[] }> {
+    const searchParams = new URLSearchParams();
+    if (params?.periodId) searchParams.set('periodId', params.periodId);
+    if (params?.status) searchParams.set('status', params.status);
+    const qs = searchParams.toString();
+    return this.request('GET', `/obligations${qs ? `?${qs}` : ''}`);
+  }
+
+  async getObligation(id: string): Promise<{ obligation: ObligationItem }> {
+    return this.request('GET', `/obligations/${id}`);
+  }
+
+  async satisfyObligation(
+    id: string,
+    data?: { evidencePackId?: string; notes?: string }
+  ): Promise<{ obligation: ObligationItem }> {
+    return this.request('POST', `/obligations/${id}/satisfy`, data || {});
+  }
+
+  async waiveObligation(
+    id: string,
+    reason: string
+  ): Promise<{ obligation: ObligationItem }> {
+    return this.request('POST', `/obligations/${id}/waive`, { reason });
+  }
+
+  // ============================================================================
+  // Incidents
+  // ============================================================================
+
+  async listIncidents(params?: {
+    severity?: string;
+    resolved?: boolean;
+    incidentType?: string;
+  }): Promise<{ incidents: IncidentItem[] }> {
+    const searchParams = new URLSearchParams();
+    if (params?.severity) searchParams.set('severity', params.severity);
+    if (params?.resolved !== undefined)
+      searchParams.set('resolved', String(params.resolved));
+    if (params?.incidentType)
+      searchParams.set('incidentType', params.incidentType);
+    const qs = searchParams.toString();
+    return this.request('GET', `/incidents${qs ? `?${qs}` : ''}`);
+  }
+
+  async getIncident(id: string): Promise<{ incident: IncidentItem }> {
+    return this.request('GET', `/incidents/${id}`);
+  }
+
+  async resolveIncident(
+    id: string,
+    data: { resolution: string; rootCause?: string }
+  ): Promise<{ incident: IncidentItem }> {
+    return this.request('POST', `/incidents/${id}/resolve`, data);
+  }
+
+  // ============================================================================
   // Connectors
   // ============================================================================
 
@@ -566,6 +658,58 @@ export interface NextAction {
   title: string;
   description: string;
   targetPath: string;
+}
+
+export interface AlertItem {
+  id: string;
+  organisationId: string;
+  periodId: string | null;
+  alertType: string;
+  severity: 'INFO' | 'WARNING' | 'ERROR' | 'CRITICAL';
+  title: string;
+  description: string;
+  ruleId: string | null;
+  evidence: Record<string, unknown> | null;
+  acknowledged: boolean;
+  acknowledgedAt: string | null;
+  acknowledgedByUserId: string | null;
+  acknowledgementReason: string | null;
+  createdAt: string;
+  period?: { periodType: string; startDate: string; endDate: string } | null;
+}
+
+export interface ObligationItem {
+  id: string;
+  organisationId: string;
+  periodId: string;
+  obligationType: string;
+  dueDate: string;
+  amountCents: number;
+  status: 'PENDING' | 'SATISFIED' | 'OVERDUE' | 'WAIVED';
+  satisfiedAt: string | null;
+  satisfiedByUserId: string | null;
+  evidencePackId: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  period?: { periodType: string; startDate: string; endDate: string } | null;
+  evidencePack?: { id: string; packId: string; generatedAt: string } | null;
+}
+
+export interface IncidentItem {
+  id: string;
+  organisationId: string;
+  incidentType: string;
+  severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  title: string;
+  description: string;
+  affectedEntities: Record<string, unknown>[] | null;
+  rootCause: string | null;
+  resolution: string | null;
+  resolvedAt: string | null;
+  resolvedByUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**

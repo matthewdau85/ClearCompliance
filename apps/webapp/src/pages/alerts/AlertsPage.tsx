@@ -1,0 +1,158 @@
+/**
+ * Alerts Page
+ *
+ * Displays compliance alerts with filtering and acknowledgement.
+ * Wires UX-C5 ComplianceAlert component to live backend data.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import {
+  ComplianceAlert,
+  type ComplianceAlertProps,
+  type AlertSeverity,
+  type AlertEvidence,
+} from '@/components/shared/ComplianceAlert';
+import { HelpPanel } from '@/components/shared';
+import { useAlerts, useAcknowledgeAlert } from '@/api/hooks';
+import { createDemoClient, type AlertItem } from '@/api/client';
+import { useIsReadOnly } from '@/contexts/AuthContext';
+
+const client = createDemoClient();
+
+const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'ERROR', 'WARNING', 'INFO'] as const;
+
+function mapAlertToProps(
+  alert: AlertItem,
+  isReadOnly: boolean,
+  onAcknowledge: (id: string, reason: string) => Promise<void>
+): ComplianceAlertProps {
+  const evidence: AlertEvidence[] = [];
+  if (alert.evidence && typeof alert.evidence === 'object') {
+    for (const [key, value] of Object.entries(alert.evidence)) {
+      evidence.push({
+        label: key,
+        actual: String(value),
+      });
+    }
+  }
+
+  return {
+    rule: {
+      id: alert.ruleId || alert.alertType,
+      name: alert.alertType.replace(/_/g, ' '),
+      description: alert.title,
+    },
+    severity: alert.severity.toLowerCase() as AlertSeverity,
+    evidence,
+    remediation: alert.description,
+    timestamp: alert.createdAt,
+    acknowledged: alert.acknowledged,
+    acknowledgedAt: alert.acknowledgedAt || undefined,
+    acknowledgedReason: alert.acknowledgementReason || undefined,
+    onAcknowledge:
+      !isReadOnly && !alert.acknowledged
+        ? (reason: string) => onAcknowledge(alert.id, reason)
+        : undefined,
+  };
+}
+
+export function AlertsPage() {
+  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
+  const [showAcknowledged, setShowAcknowledged] = useState(false);
+  const isReadOnly = useIsReadOnly();
+
+  const queryParams = {
+    ...(severityFilter !== 'ALL' && { severity: severityFilter }),
+    acknowledged: showAcknowledged ? undefined : false,
+  };
+
+  const { data, isLoading } = useAlerts(client, queryParams);
+  const acknowledgeMutation = useAcknowledgeAlert(client);
+
+  const alerts = data?.alerts || [];
+
+  const handleAcknowledge = async (id: string, reason: string) => {
+    await acknowledgeMutation.mutateAsync({ id, reason });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Compliance Alerts</h1>
+          <p className="text-muted-foreground">
+            Monitor and acknowledge compliance alerts
+          </p>
+        </div>
+        <HelpPanel pageId="alerts" />
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">Severity:</span>
+              {SEVERITY_OPTIONS.map((sev) => (
+                <Button
+                  key={sev}
+                  variant={severityFilter === sev ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setSeverityFilter(sev)}
+                >
+                  {sev}
+                </Button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant={showAcknowledged ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setShowAcknowledged(!showAcknowledged)}
+              >
+                {showAcknowledged ? 'Showing all' : 'Hide acknowledged'}
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Alert List */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Alerts
+            {alerts.length > 0 && (
+              <Badge variant="secondary">{alerts.length}</Badge>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground py-4">Loading alerts...</p>
+          ) : alerts.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No compliance alerts
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {alerts.map((alert) => (
+                <ComplianceAlert
+                  key={alert.id}
+                  {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)}
+                />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

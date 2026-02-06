@@ -157,6 +157,67 @@ const HELP_CONTENT: Record<string, HelpContent> = {
     ],
     acceptanceConditions: 'Integration is connected when OAuth is authorized and at least one successful sync completed.',
   },
+  obligations: {
+    title: 'Tax Obligations',
+    purpose: 'Track PAYGW, GST, and BAS obligations against each period. Satisfy obligations when payment is lodged or waive with documented reasoning.',
+    requiredInputs: [
+      { field: 'Period', description: 'The reporting period this obligation covers' },
+      { field: 'Amount', description: 'The dollar amount due for this obligation' },
+      { field: 'Due Date', description: 'The ATO deadline for this obligation' },
+    ],
+    definitions: {
+      'Obligation': 'A tax payment or lodgement requirement tied to a reporting period.',
+      'Satisfy': 'Mark an obligation as fulfilled — links to evidence pack when available.',
+      'Waive': 'Exempt an obligation with a documented reason (e.g. nil activity period).',
+      'Overdue': 'Obligation past its due date that has not been satisfied or waived.',
+    },
+    commonMistakes: [
+      'Satisfying an obligation without attaching supporting evidence',
+      'Missing ATO due dates — review overdue filter regularly',
+      'Waiving obligations without proper documentation',
+    ],
+    acceptanceConditions: 'All obligations for a period should be SATISFIED or WAIVED before archiving.',
+  },
+  alerts: {
+    title: 'Compliance Alerts',
+    purpose: 'Review compliance alerts triggered by reconciliation variances, overdue obligations, missing evidence, or unauthorized access attempts. Acknowledge alerts after review.',
+    requiredInputs: [
+      { field: 'Review', description: 'Examine the alert evidence and context' },
+      { field: 'Reason', description: 'Provide a reason when acknowledging an alert' },
+    ],
+    definitions: {
+      'Alert': 'An automated notification when a compliance rule is triggered.',
+      'Severity': 'Impact level: INFO, WARNING, ERROR, or CRITICAL.',
+      'Acknowledge': 'Confirm you have reviewed the alert and taken appropriate action.',
+      'Evidence': 'The data inputs that caused the alert to fire.',
+    },
+    commonMistakes: [
+      'Acknowledging alerts without investigating root cause',
+      'Ignoring WARNING-level alerts that could escalate',
+      'Not reviewing reconciliation variances that trigger alerts',
+    ],
+    acceptanceConditions: 'All CRITICAL and ERROR alerts should be acknowledged with documented action before period close.',
+  },
+  incidents: {
+    title: 'Security Incidents',
+    purpose: 'Track and resolve security events, data integrity issues, unauthorized access, and compliance breaches. Document root cause and resolution for audit trail.',
+    requiredInputs: [
+      { field: 'Resolution', description: 'Description of how the incident was resolved' },
+      { field: 'Root Cause', description: 'Optional analysis of what caused the incident' },
+    ],
+    definitions: {
+      'Incident': 'A security or compliance event requiring investigation and resolution.',
+      'Severity': 'Impact level: LOW, MEDIUM, HIGH, or CRITICAL.',
+      'Resolution': 'The corrective action taken to address the incident.',
+      'Root Cause': 'The underlying reason the incident occurred.',
+    },
+    commonMistakes: [
+      'Resolving incidents without identifying root cause',
+      'Not escalating CRITICAL severity incidents promptly',
+      'Closing incidents without verifying the fix is effective',
+    ],
+    acceptanceConditions: 'All incidents should be resolved with documented resolution before compliance reporting.',
+  },
 };
 
 interface HelpSectionProps {
