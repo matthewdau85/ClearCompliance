@@ -47,6 +47,7 @@ export interface PluginManifest {
     paygwTables: string;
     gstConfig: string;
     superConfig: string;
+    fbtConfig?: string;
   };
 }
 
@@ -132,6 +133,18 @@ export interface SuperConfig {
 }
 
 /**
+ * Fringe Benefits Tax configuration
+ */
+export interface FbtConfig {
+  /** FBT rate as decimal (0.47 = 47%) */
+  rate: number;
+  /** Type 1 gross-up rate (employer entitled to GST input tax credit) */
+  type1GrossUpRate: number;
+  /** Type 2 gross-up rate (employer NOT entitled to GST input tax credit) */
+  type2GrossUpRate: number;
+}
+
+/**
  * Statutory date for compliance deadlines
  */
 export interface StatutoryDate {
@@ -175,6 +188,8 @@ export interface Plugin {
   gstConfig: GstConfig;
   /** Superannuation Guarantee configuration */
   superConfig: SuperConfig;
+  /** Fringe Benefits Tax configuration (optional — not all jurisdictions have FBT) */
+  fbtConfig?: FbtConfig;
   /** Statutory dates and deadlines */
   statutoryDates: StatutoryDate[];
   /** HELP/SFSS debt repayment rate brackets (for reference) */

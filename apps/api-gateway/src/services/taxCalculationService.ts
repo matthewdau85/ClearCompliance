@@ -12,6 +12,7 @@ import {
   PaygwCalculator,
   GstCalculator,
   SuperCalculator,
+  FbtCalculator,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -41,6 +42,8 @@ export interface CalculateTaxInput {
     isGstInclusive?: boolean;
     /** GST category for exemptions */
     gstCategory?: string;
+    /** FBT gross-up type: 1 (GST credits) or 2 (no GST credits) */
+    grossUpType?: 1 | 2;
   };
 }
 
@@ -97,6 +100,9 @@ export class TaxCalculationService {
 
       case 'SUPER':
         return this.calculateSuper(plugin, input, calculatedAt);
+
+      case 'FBT':
+        return this.calculateFbt(plugin, input, calculatedAt);
 
       default:
         throw new Error(`Unsupported tax type: ${input.taxType}`);
@@ -193,6 +199,40 @@ export class TaxCalculationService {
       details: {
         wasCapped: result.wasCapped,
         cappedOteCents: result.cappedOteCents,
+      },
+    };
+  }
+
+  /**
+   * Calculate Fringe Benefits Tax
+   */
+  private calculateFbt(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.fbtConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support FBT`);
+    }
+    const calculator = new FbtCalculator(plugin.fbtConfig);
+    const result = calculator.calculate({
+      taxableValueCents: input.amountCents,
+      grossUpType: input.options?.grossUpType ?? 2,
+    });
+
+    return {
+      taxType: 'FBT',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.fbtAmountCents,
+      resultAmountCents: result.grossedUpValueCents,
+      effectiveRate: result.effectiveRate,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        grossUpType: input.options?.grossUpType ?? 2,
+        grossUpRate: result.grossUpRate,
+        grossedUpValueCents: result.grossedUpValueCents,
+        fbtRate: result.fbtRate,
       },
     };
   }

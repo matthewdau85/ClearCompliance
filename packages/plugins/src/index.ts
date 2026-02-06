@@ -37,6 +37,7 @@ export type {
   TaxCoefficient,
   StslComponentRate,
   DebtRepaymentBracket,
+  FbtConfig,
   GstConfig,
   GstReducedRate,
   SuperConfig,

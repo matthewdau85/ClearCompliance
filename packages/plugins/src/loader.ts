@@ -216,6 +216,17 @@ export class PluginLoader {
         plugin.manifest.id,
       );
     }
+
+    // Verify FBT config checksum (optional — not all plugins have FBT)
+    if (plugin.fbtConfig && plugin.manifest.checksums.fbtConfig) {
+      const fbtHash = sha256(canonicalJson(plugin.fbtConfig));
+      if (plugin.manifest.checksums.fbtConfig !== fbtHash) {
+        throw new PluginLoadError(
+          `FBT config checksum mismatch. Expected: ${plugin.manifest.checksums.fbtConfig}, Got: ${fbtHash}`,
+          plugin.manifest.id,
+        );
+      }
+    }
   }
 }
 

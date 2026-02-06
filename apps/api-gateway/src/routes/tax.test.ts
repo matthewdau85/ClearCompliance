@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { taxRoutes } from './tax.js';
 
 const mockCalculate = vi.fn();
@@ -68,6 +69,33 @@ describe('Tax Routes', () => {
       const body = JSON.parse(res.body);
       expect(body.calculation.taxType).toBe('PAYGW');
       expect(body.calculation.taxAmountCents).toBe(150000);
+    });
+
+    it('calculates FBT', async () => {
+      const fbtResult = {
+        ...mockCalculation,
+        taxType: 'FBT',
+        inputAmountCents: 1000000,
+        taxAmountCents: 977694,
+        resultAmountCents: 2080200,
+        effectiveRate: 0.977694,
+      };
+      mockCalculate.mockResolvedValue(fbtResult);
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/tax/calculate',
+        payload: {
+          taxType: 'FBT',
+          amountCents: 1000000,
+          effectiveDate: '2026-01-15T00:00:00.000Z',
+          options: { grossUpType: 1 },
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.calculation.taxType).toBe('FBT');
+      expect(body.calculation.taxAmountCents).toBe(977694);
     });
 
     it('calculates GST', async () => {
