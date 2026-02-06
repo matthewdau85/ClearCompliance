@@ -1,0 +1,246 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import Fastify, { FastifyInstance } from 'fastify';
+import { periodsRoutes } from './periods.js';
+
+vi.mock('../services/periodService.js', () => ({
+  PeriodService: vi.fn().mockImplementation(() => ({
+    createSnapshot: vi.fn().mockResolvedValue({
+      id: 'csnap000000000000001',
+      periodId: 'cperiod0000000000001',
+      version: 1,
+      canonicalJson: '{}',
+      rootHash: 'a'.repeat(64),
+      createdAt: new Date().toISOString(),
+    }),
+  })),
+}));
+
+vi.mock('../services/reconciliationService.js', () => ({
+  ReconciliationService: vi.fn().mockImplementation(() => ({
+    canLockPeriod: vi.fn().mockResolvedValue({ canLock: true }),
+  })),
+}));
+
+import { PeriodService } from '../services/periodService.js';
+import { ReconciliationService } from '../services/reconciliationService.js';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    auth?: {
+      organisationId: string;
+      userId: string;
+      role: string;
+    };
+  }
+}
+
+const MOCK_DATE = '2026-01-01T00:00:00.000Z';
+const MOCK_DATE_END = '2026-03-31T00:00:00.000Z';
+
+function makePeriod(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'cperiod0000000000001',
+    organisationId: 'corg00000000000000001',
+    periodType: 'QUARTERLY',
+    startDate: MOCK_DATE,
+    endDate: MOCK_DATE_END,
+    status: 'OPEN',
+    version: 1,
+    createdAt: MOCK_DATE,
+    updatedAt: MOCK_DATE,
+    ...overrides,
+  };
+}
+
+function createPrismaMock() {
+  const mock = {
+    period: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue(makePeriod()),
+      update: vi.fn().mockResolvedValue(makePeriod()),
+    },
+    $transaction: vi.fn(),
+  };
+  // $transaction calls its callback with the mock itself as tx
+  mock.$transaction.mockImplementation(async (cb: any) => cb(mock));
+  return mock;
+}
+
+function createApp(prismaMock: ReturnType<typeof createPrismaMock>, role = 'ADMIN'): FastifyInstance {
+  const app = Fastify();
+  app.decorate('prisma', prismaMock);
+  app.addHook('preHandler', async (request) => {
+    request.auth = {
+      organisationId: 'corg00000000000000001',
+      userId: 'cuser0000000000000001',
+      role,
+    };
+  });
+  app.register(periodsRoutes);
+  return app;
+}
+
+describe('Period Routes', () => {
+  let app: FastifyInstance;
+  let prismaMock: ReturnType<typeof createPrismaMock>;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    prismaMock = createPrismaMock();
+    app = createApp(prismaMock);
+    await app.ready();
+  });
+
+  describe('GET /periods', () => {
+    it('returns empty list when no periods', async () => {
+      prismaMock.period.findMany.mockResolvedValue([]);
+      const res = await app.inject({ method: 'GET', url: '/periods' });
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).periods).toEqual([]);
+    });
+
+    it('returns periods for the organisation', async () => {
+      prismaMock.period.findMany.mockResolvedValue([makePeriod()]);
+      const res = await app.inject({ method: 'GET', url: '/periods' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.periods).toHaveLength(1);
+      expect(body.periods[0].periodType).toBe('QUARTERLY');
+    });
+  });
+
+  describe('POST /periods', () => {
+    it('creates a new period', async () => {
+      prismaMock.period.create.mockResolvedValue(makePeriod());
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods',
+        payload: {
+          periodType: 'QUARTERLY',
+          startDate: MOCK_DATE,
+          endDate: MOCK_DATE_END,
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.period.status).toBe('OPEN');
+    });
+  });
+
+  describe('GET /periods/:id', () => {
+    it('returns a single period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ snapshots: [] }));
+      const res = await app.inject({ method: 'GET', url: '/periods/cperiod0000000000001' });
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).period.id).toBe('cperiod0000000000001');
+    });
+
+    it('returns 404 when not found', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(null);
+      const res = await app.inject({ method: 'GET', url: '/periods/nonexistent' });
+      expect(res.statusCode).toBe(404);
+    });
+  });
+
+  describe('POST /periods/:id/lock', () => {
+    it('locks an open period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+      const lockedPeriod = makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE });
+      prismaMock.period.update.mockResolvedValue(lockedPeriod);
+
+      const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.period.status).toBe('LOCKED');
+      expect(body.snapshot).toBeDefined();
+    });
+
+    it('returns 404 when period not found', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(null);
+      const res = await app.inject({ method: 'POST', url: '/periods/nonexistent/lock' });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('returns 400 when period is already locked', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED' }));
+      const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('returns 422 when reconciliation blocks lock', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+      vi.mocked(ReconciliationService).mockImplementation(() => ({
+        canLockPeriod: vi.fn().mockResolvedValue({
+          canLock: false,
+          reason: 'Under-allocated PAYGW',
+        }),
+      }) as any);
+
+      const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
+      expect(res.statusCode).toBe(422);
+      expect(JSON.parse(res.body).message).toContain('Under-allocated');
+    });
+
+    it('allows force lock when reconciliation fails', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+      vi.mocked(ReconciliationService).mockImplementation(() => ({
+        canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
+      }) as any);
+      const lockedPeriod = makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE });
+      prismaMock.period.update.mockResolvedValue(lockedPeriod);
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/lock?force=true',
+      });
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).period.status).toBe('LOCKED');
+    });
+  });
+
+  describe('POST /periods/:id/reopen', () => {
+    // PERIOD_REOPEN is OWNER-only
+    let ownerApp: FastifyInstance;
+
+    beforeEach(async () => {
+      ownerApp = createApp(prismaMock, 'OWNER');
+      await ownerApp.ready();
+    });
+
+    it('reopens a locked period', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'LOCKED', version: 1 }));
+      prismaMock.period.update.mockResolvedValue(makePeriod({ status: 'OPEN', version: 2 }));
+
+      const res = await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/reopen',
+        payload: { reason: 'Correction needed' },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.period.status).toBe('OPEN');
+      expect(body.reopenReason).toBe('Correction needed');
+    });
+
+    it('returns 404 when period not found', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(null);
+      const res = await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/nonexistent/reopen',
+        payload: { reason: 'Test' },
+      });
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('returns 400 when period is not locked', async () => {
+      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+      const res = await ownerApp.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/reopen',
+        payload: { reason: 'Test' },
+      });
+      expect(res.statusCode).toBe(400);
+    });
+  });
+});
