@@ -35,7 +35,7 @@ export function sha256CanonicalJson(value: unknown): string {
  */
 export function computeEventHash(
   eventFields: Record<string, unknown>,
-  prevHash: string | null
+  prevHash: string | null,
 ): string {
   const combined = {
     ...eventFields,

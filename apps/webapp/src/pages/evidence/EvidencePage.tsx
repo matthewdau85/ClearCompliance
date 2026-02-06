@@ -76,7 +76,7 @@ export function EvidencePage() {
     } catch (error) {
       toast.error(
         'Failed to generate evidence pack',
-        (error as Error).message || 'An unexpected error occurred.'
+        (error as Error).message || 'An unexpected error occurred.',
       );
     }
   };
@@ -108,8 +108,7 @@ export function EvidencePage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
           <p className="text-muted-foreground">
-            Generate and download cryptographically signed evidence packs for
-            compliance audits.
+            Generate and download cryptographically signed evidence packs for compliance audits.
           </p>
         </div>
         <HelpPanel pageId="evidence" />
@@ -167,12 +166,9 @@ export function EvidencePage() {
             <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
               <div>
-                <p className="font-medium text-blue-800">
-                  Cryptographically Signed
-                </p>
+                <p className="font-medium text-blue-800">Cryptographically Signed</p>
                 <p className="text-sm text-blue-700">
-                  The evidence pack includes hash chains and signatures for audit
-                  verification.
+                  The evidence pack includes hash chains and signatures for audit verification.
                 </p>
               </div>
             </div>
@@ -212,7 +208,8 @@ export function EvidencePage() {
               Evidence Pack Generated
             </CardTitle>
             <CardDescription>
-              Generated at {formatDate(generatedPack.manifest?.generatedAt || new Date().toISOString())}
+              Generated at{' '}
+              {formatDate(generatedPack.manifest?.generatedAt || new Date().toISOString())}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -226,9 +223,7 @@ export function EvidencePage() {
               </div>
               <div className="p-4 bg-muted rounded-lg">
                 <p className="text-sm text-muted-foreground">Entry Count</p>
-                <p className="text-lg font-semibold">
-                  {generatedPack.manifest?.entryCount || 0}
-                </p>
+                <p className="text-lg font-semibold">{generatedPack.manifest?.entryCount || 0}</p>
               </div>
               <div className="p-4 bg-muted rounded-lg">
                 <p className="text-sm text-muted-foreground">Snapshot Hash</p>
@@ -292,8 +287,8 @@ export function EvidencePage() {
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">
-            These packs can be provided to auditors as tamper-evident proof of your
-            compliance records.
+            These packs can be provided to auditors as tamper-evident proof of your compliance
+            records.
           </p>
         </CardContent>
       </Card>

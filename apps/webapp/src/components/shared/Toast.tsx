@@ -72,27 +72,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         setTimeout(() => removeToast(id), duration);
       }
     },
-    [removeToast]
+    [removeToast],
   );
 
   const success = useCallback(
     (title: string, message?: string) => addToast({ type: 'success', title, message }),
-    [addToast]
+    [addToast],
   );
 
   const error = useCallback(
-    (title: string, message?: string) => addToast({ type: 'error', title, message, duration: 8000 }),
-    [addToast]
+    (title: string, message?: string) =>
+      addToast({ type: 'error', title, message, duration: 8000 }),
+    [addToast],
   );
 
   const warning = useCallback(
     (title: string, message?: string) => addToast({ type: 'warning', title, message }),
-    [addToast]
+    [addToast],
   );
 
   const info = useCallback(
     (title: string, message?: string) => addToast({ type: 'info', title, message }),
-    [addToast]
+    [addToast],
   );
 
   return (
@@ -121,15 +122,13 @@ function ToastContainer({
             key={toast.id}
             className={cn(
               'flex items-start gap-3 p-4 rounded-lg border shadow-lg animate-in slide-in-from-right-full',
-              toastStyles[toast.type]
+              toastStyles[toast.type],
             )}
           >
             <Icon className={cn('h-5 w-5 flex-shrink-0 mt-0.5', iconStyles[toast.type])} />
             <div className="flex-1 min-w-0">
               <p className="font-medium">{toast.title}</p>
-              {toast.message && (
-                <p className="text-sm opacity-90 mt-1">{toast.message}</p>
-              )}
+              {toast.message && <p className="text-sm opacity-90 mt-1">{toast.message}</p>}
             </div>
             <button
               onClick={() => removeToast(toast.id)}

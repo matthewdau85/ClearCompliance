@@ -54,7 +54,7 @@ export class RegulatorTokenService {
     issuedByUserId: string,
     name: string,
     expiryDays: number = DEFAULT_EXPIRY_DAYS,
-    requestId?: string
+    requestId?: string,
   ): Promise<IssuedToken> {
     // Validate expiry
     if (expiryDays < 1 || expiryDays > MAX_EXPIRY_DAYS) {
@@ -171,7 +171,7 @@ export class RegulatorTokenService {
     organisationId: string,
     tokenId: string,
     revokedByUserId: string,
-    requestId?: string
+    requestId?: string,
   ): Promise<void> {
     const token = await this.prisma.regulatorToken.findFirst({
       where: { id: tokenId, organisationId },
@@ -240,7 +240,7 @@ export class RegulatorTokenService {
     tokenId: string,
     organisationId: string,
     accessedResource: string,
-    requestId?: string
+    requestId?: string,
   ): Promise<void> {
     const auditService = new AuditLogService(this.prisma);
     await auditService.emitAuditEvent({

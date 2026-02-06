@@ -66,7 +66,9 @@ describe('PluginLoader', () => {
         },
       };
       expect(() => loader.register(invalidPlugin)).toThrow(PluginLoadError);
-      expect(() => loader.register(invalidPlugin)).toThrow('effectiveTo must be after effectiveFrom');
+      expect(() => loader.register(invalidPlugin)).toThrow(
+        'effectiveTo must be after effectiveFrom',
+      );
     });
 
     it('should throw PluginLoadError for checksum mismatch', () => {
@@ -214,7 +216,7 @@ describe('PluginLoader', () => {
         brackets: [
           { minCents: 0, maxCents: 27000, rate: 0.105, fixedCents: 0 },
           { minCents: 27000, maxCents: 92300, rate: 0.175, fixedCents: 2835 },
-          { minCents: 92300, maxCents: 134600, rate: 0.30, fixedCents: 14263 },
+          { minCents: 92300, maxCents: 134600, rate: 0.3, fixedCents: 14263 },
           { minCents: 134600, maxCents: 307700, rate: 0.33, fixedCents: 26953 },
           { minCents: 307700, maxCents: null, rate: 0.39, fixedCents: 84075 },
         ],

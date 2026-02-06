@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { periodsRoutes } from './periods.js';
 
 vi.mock('../services/periodService.js', () => ({
@@ -73,7 +74,10 @@ function createPrismaMock() {
   return mock;
 }
 
-function createApp(prismaMock: ReturnType<typeof createPrismaMock>, role = 'ADMIN'): FastifyInstance {
+function createApp(
+  prismaMock: ReturnType<typeof createPrismaMock>,
+  role = 'ADMIN',
+): FastifyInstance {
   const app = Fastify();
   app.decorate('prisma', prismaMock);
   app.addHook('preHandler', async (request) => {
@@ -176,12 +180,15 @@ describe('Period Routes', () => {
 
     it('returns 422 when reconciliation blocks lock', async () => {
       prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
-      vi.mocked(ReconciliationService).mockImplementation(() => ({
-        canLockPeriod: vi.fn().mockResolvedValue({
-          canLock: false,
-          reason: 'Under-allocated PAYGW',
-        }),
-      }) as any);
+      vi.mocked(ReconciliationService).mockImplementation(
+        () =>
+          ({
+            canLockPeriod: vi.fn().mockResolvedValue({
+              canLock: false,
+              reason: 'Under-allocated PAYGW',
+            }),
+          }) as any,
+      );
 
       const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
       expect(res.statusCode).toBe(422);
@@ -190,9 +197,12 @@ describe('Period Routes', () => {
 
     it('allows force lock when reconciliation fails', async () => {
       prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
-      vi.mocked(ReconciliationService).mockImplementation(() => ({
-        canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
-      }) as any);
+      vi.mocked(ReconciliationService).mockImplementation(
+        () =>
+          ({
+            canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
+          }) as any,
+      );
       const lockedPeriod = makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE });
       prismaMock.period.update.mockResolvedValue(lockedPeriod);
 

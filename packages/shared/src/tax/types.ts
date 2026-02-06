@@ -83,7 +83,10 @@ export interface TaxCalculationResult {
 /**
  * GST-specific calculation result
  */
-export interface GstCalculationResult extends Omit<TaxCalculationResult, 'taxType' | 'netAmountCents'> {
+export interface GstCalculationResult extends Omit<
+  TaxCalculationResult,
+  'taxType' | 'netAmountCents'
+> {
   taxType: 'GST';
   /** GST amount in cents */
   gstAmountCents: number;

@@ -1,4 +1,4 @@
-import { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyRequest, FastifyReply } from 'fastify';
 
 /**
  * Security Headers Middleware
@@ -10,29 +10,26 @@ import { FastifyRequest, FastifyReply } from "fastify";
  */
 export async function securityHeadersMiddleware(
   _request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Prevent MIME type sniffing
-  reply.header("X-Content-Type-Options", "nosniff");
+  reply.header('X-Content-Type-Options', 'nosniff');
 
   // Prevent clickjacking
-  reply.header("X-Frame-Options", "DENY");
+  reply.header('X-Frame-Options', 'DENY');
 
   // XSS protection (legacy, but still useful for older browsers)
-  reply.header("X-XSS-Protection", "1; mode=block");
+  reply.header('X-XSS-Protection', '1; mode=block');
 
   // Enforce HTTPS (1 year, include subdomains)
   // Only set in production to avoid issues in development
-  if (process.env.NODE_ENV === "production") {
-    reply.header(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains; preload"
-    );
+  if (process.env.NODE_ENV === 'production') {
+    reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
 
   // Content Security Policy - restrictive default
   reply.header(
-    "Content-Security-Policy",
+    'Content-Security-Policy',
     [
       "default-src 'self'",
       "script-src 'self'",
@@ -43,34 +40,34 @@ export async function securityHeadersMiddleware(
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-    ].join("; ")
+    ].join('; '),
   );
 
   // Control referrer information
-  reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+  reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   // Disable unnecessary browser features
   reply.header(
-    "Permissions-Policy",
+    'Permissions-Policy',
     [
-      "geolocation=()",
-      "camera=()",
-      "microphone=()",
-      "payment=()",
-      "usb=()",
-      "magnetometer=()",
-      "gyroscope=()",
-      "accelerometer=()",
-    ].join(", ")
+      'geolocation=()',
+      'camera=()',
+      'microphone=()',
+      'payment=()',
+      'usb=()',
+      'magnetometer=()',
+      'gyroscope=()',
+      'accelerometer=()',
+    ].join(', '),
   );
 
   // Prevent caching of sensitive data
-  reply.header("Cache-Control", "no-store, no-cache, must-revalidate, private");
-  reply.header("Pragma", "no-cache");
-  reply.header("Expires", "0");
+  reply.header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  reply.header('Pragma', 'no-cache');
+  reply.header('Expires', '0');
 
   // Remove server identification
-  reply.removeHeader("X-Powered-By");
+  reply.removeHeader('X-Powered-By');
 }
 
 /**

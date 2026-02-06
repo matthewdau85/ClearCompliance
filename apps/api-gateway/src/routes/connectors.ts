@@ -127,7 +127,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       body.name,
       body.connectorType,
       body.secret,
-      body.metadata ?? null
+      body.metadata ?? null,
     );
 
     // Remove encryptedSecret from response
@@ -168,11 +168,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
     const service = new ConnectorCredentialService(fastify.prisma);
 
-    await service.deleteCredential(
-      auth.organisationId,
-      credentialId,
-      auth.userId
-    );
+    await service.deleteCredential(auth.organisationId, credentialId, auth.userId);
 
     return reply.status(204).send();
   });
@@ -197,7 +193,13 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
     const integrations = await service.listIntegrations(auth.organisationId, {
       connectorType: query.connectorType,
-      status: query.status as 'PENDING_AUTHORIZATION' | 'CONNECTED' | 'ERROR' | 'EXPIRED' | 'DISCONNECTED' | undefined,
+      status: query.status as
+        | 'PENDING_AUTHORIZATION'
+        | 'CONNECTED'
+        | 'ERROR'
+        | 'EXPIRED'
+        | 'DISCONNECTED'
+        | undefined,
       isActive: query.isActive === 'true' ? true : query.isActive === 'false' ? false : undefined,
     });
 
@@ -240,16 +242,12 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
     const service = new ConnectorIntegrationService(fastify.prisma);
 
-    const integration = await service.createIntegration(
-      auth.organisationId,
-      auth.userId,
-      {
-        connectorType: body.connectorType,
-        displayName: body.displayName,
-        credentialId: body.credentialId,
-        settings: body.settings,
-      }
-    );
+    const integration = await service.createIntegration(auth.organisationId, auth.userId, {
+      connectorType: body.connectorType,
+      displayName: body.displayName,
+      credentialId: body.credentialId,
+      settings: body.settings,
+    });
 
     return reply.status(201).send({ integration });
   });
@@ -274,7 +272,10 @@ export async function connectorRoutes(fastify: FastifyInstance) {
     let credentials: Record<string, unknown> = {};
     if (integration.credentialId) {
       const credService = new ConnectorCredentialService(fastify.prisma);
-      const secret = await credService.getDecryptedSecret(auth.organisationId, integration.credentialId);
+      const secret = await credService.getDecryptedSecret(
+        auth.organisationId,
+        integration.credentialId,
+      );
       try {
         credentials = JSON.parse(secret);
       } catch {
@@ -310,7 +311,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         auth.organisationId,
         integrationId,
         undefined,
-        result.state
+        result.state,
       );
 
       return {
@@ -325,7 +326,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         auth.organisationId,
         integrationId,
         'CONNECTED',
-        auth.userId
+        auth.userId,
       );
     }
 
@@ -370,7 +371,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         const credService = new ConnectorCredentialService(fastify.prisma);
         const secret = await credService.getDecryptedSecret(
           integration.organisationId,
-          integration.credentialId
+          integration.credentialId,
         );
         try {
           credentials = JSON.parse(secret);
@@ -396,18 +397,22 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
       // Store tokens if OAuth connector
       if ('getTokensForStorage' in connector) {
-        const tokens = (connector as { getTokensForStorage: () => { accessToken: string | null; refreshToken: string | null; tokenExpiresAt: Date | null } }).getTokensForStorage();
+        const tokens = (
+          connector as {
+            getTokensForStorage: () => {
+              accessToken: string | null;
+              refreshToken: string | null;
+              tokenExpiresAt: Date | null;
+            };
+          }
+        ).getTokensForStorage();
         if (tokens.accessToken) {
           const integrationService = new ConnectorIntegrationService(fastify.prisma);
-          await integrationService.updateTokens(
-            integration.organisationId,
-            integration.id,
-            {
-              accessToken: tokens.accessToken,
-              refreshToken: tokens.refreshToken ?? undefined,
-              tokenExpiresAt: tokens.tokenExpiresAt ?? undefined,
-            }
-          );
+          await integrationService.updateTokens(integration.organisationId, integration.id, {
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken ?? undefined,
+            tokenExpiresAt: tokens.tokenExpiresAt ?? undefined,
+          });
         }
       }
 
@@ -459,7 +464,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       const credService = new ConnectorCredentialService(fastify.prisma);
       const secret = await credService.getDecryptedSecret(
         auth.organisationId,
-        integration.credentialId
+        integration.credentialId,
       );
       try {
         const parsed = JSON.parse(secret);
@@ -482,7 +487,9 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
     // Fetch transactions
     const startTime = Date.now();
-    const fromDate = body.fromDate ? new Date(body.fromDate) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
+    const fromDate = body.fromDate
+      ? new Date(body.fromDate)
+      : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
     const toDate = body.toDate ? new Date(body.toDate) : new Date();
 
     try {
@@ -496,13 +503,16 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         {
           integrationId,
           transactions: result.transactions,
-        }
+        },
       );
 
       // Determine overall status
-      const status = importResult.failedCount > 0
-        ? (importResult.importedCount > 0 ? 'PARTIAL' : 'FAILED')
-        : 'SUCCESS';
+      const status =
+        importResult.failedCount > 0
+          ? importResult.importedCount > 0
+            ? 'PARTIAL'
+            : 'FAILED'
+          : 'SUCCESS';
 
       // Record sync result
       const syncLog = await integrationService.recordSyncResult(
@@ -517,7 +527,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           errors: importResult.errors.length > 0 ? importResult.errors : undefined,
           startedAt: new Date(startTime),
           durationMs: Date.now() - startTime,
-        }
+        },
       );
 
       return {
@@ -533,20 +543,16 @@ export async function connectorRoutes(fastify: FastifyInstance) {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sync failed';
 
-      await integrationService.recordSyncResult(
-        auth.organisationId,
-        integrationId,
-        {
-          status: 'FAILED',
-          fetchedCount: 0,
-          importedCount: 0,
-          skippedCount: 0,
-          failedCount: 1,
-          errors: [message],
-          startedAt: new Date(startTime),
-          durationMs: Date.now() - startTime,
-        }
-      );
+      await integrationService.recordSyncResult(auth.organisationId, integrationId, {
+        status: 'FAILED',
+        fetchedCount: 0,
+        importedCount: 0,
+        skippedCount: 0,
+        failedCount: 1,
+        errors: [message],
+        startedAt: new Date(startTime),
+        durationMs: Date.now() - startTime,
+      });
 
       return reply.status(500).send({ error: message });
     }
@@ -565,7 +571,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
     const history = await service.getSyncHistory(
       auth.organisationId,
       integrationId,
-      limit ? parseInt(limit, 10) : 20
+      limit ? parseInt(limit, 10) : 20,
     );
 
     return { history };
@@ -594,11 +600,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
     const { integrationId } = request.params as { integrationId: string };
 
     const service = new ConnectorIntegrationService(fastify.prisma);
-    await service.disconnectIntegration(
-      auth.organisationId,
-      integrationId,
-      auth.userId
-    );
+    await service.disconnectIntegration(auth.organisationId, integrationId, auth.userId);
 
     return reply.status(204).send();
   });
@@ -634,7 +636,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       const credService = new ConnectorCredentialService(fastify.prisma);
       const secret = await credService.getDecryptedSecret(
         auth.organisationId,
-        integration.credentialId
+        integration.credentialId,
       );
       try {
         credentials = { ...JSON.parse(secret), ...tokens };
@@ -673,15 +675,11 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
     const service = new ConnectorIntegrationService(fastify.prisma);
 
-    const mapping = await service.addAccountMapping(
-      auth.organisationId,
-      integrationId,
-      {
-        internalAccountId: body.internalAccountId,
-        externalAccountId: body.externalAccountId,
-        externalAccountName: body.externalAccountName,
-      }
-    );
+    const mapping = await service.addAccountMapping(auth.organisationId, integrationId, {
+      internalAccountId: body.internalAccountId,
+      externalAccountId: body.externalAccountId,
+      externalAccountName: body.externalAccountName,
+    });
 
     return reply.status(201).send({ mapping });
   });
@@ -704,13 +702,16 @@ export async function connectorRoutes(fastify: FastifyInstance) {
    * DELETE /connectors/integrations/:integrationId/mappings/:mappingId
    * Delete account mapping
    */
-  fastify.delete('/connectors/integrations/:integrationId/mappings/:mappingId', async (request, reply) => {
-    const auth = requireRole(request, Action.CONNECTOR_DELETE);
-    const { mappingId } = request.params as { mappingId: string };
+  fastify.delete(
+    '/connectors/integrations/:integrationId/mappings/:mappingId',
+    async (request, reply) => {
+      const auth = requireRole(request, Action.CONNECTOR_DELETE);
+      const { mappingId } = request.params as { mappingId: string };
 
-    const service = new ConnectorIntegrationService(fastify.prisma);
-    await service.deleteAccountMapping(auth.organisationId, mappingId);
+      const service = new ConnectorIntegrationService(fastify.prisma);
+      await service.deleteAccountMapping(auth.organisationId, mappingId);
 
-    return reply.status(204).send();
-  });
+      return reply.status(204).send();
+    },
+  );
 }

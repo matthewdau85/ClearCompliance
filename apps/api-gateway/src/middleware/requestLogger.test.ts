@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import Fastify from 'fastify';
-import {
-  requestLoggerMiddleware,
-  getRequestLog,
-  clearRequestLog,
-} from './requestLogger.js';
+import { requestLoggerMiddleware, getRequestLog, clearRequestLog } from './requestLogger.js';
 
 describe('requestLoggerMiddleware', () => {
   beforeEach(() => {

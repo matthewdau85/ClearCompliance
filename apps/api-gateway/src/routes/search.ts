@@ -10,7 +10,7 @@
  * @module @clearcompliance/api-gateway
  */
 
-import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { requireAuth } from '../middleware/auth.js';
 
 interface SearchQuery {
@@ -43,10 +43,7 @@ export async function searchRoutes(app: FastifyInstance) {
    */
   app.get(
     '/search',
-    async (
-      request: FastifyRequest<{ Querystring: SearchQuery }>,
-      reply: FastifyReply
-    ) => {
+    async (request: FastifyRequest<{ Querystring: SearchQuery }>, reply: FastifyReply) => {
       const auth = requireAuth(request);
       const { q, types, limit = 20 } = request.query;
 
@@ -65,8 +62,8 @@ export async function searchRoutes(app: FastifyInstance) {
       // Search Periods
       if (!typeFilter || typeFilter.includes('Period')) {
         // periodType is an enum - match exact values that contain the search term
-        const matchingPeriodTypes = (['QUARTERLY', 'MONTHLY'] as const).filter(
-          (t) => t.toLowerCase().includes(searchTerm)
+        const matchingPeriodTypes = (['QUARTERLY', 'MONTHLY'] as const).filter((t) =>
+          t.toLowerCase().includes(searchTerm),
         );
 
         const periods = await app.prisma.period.findMany({
@@ -104,10 +101,18 @@ export async function searchRoutes(app: FastifyInstance) {
       // Search Ledger Entries
       if (!typeFilter || typeFilter.includes('LedgerEntry')) {
         // entryType is an enum - match exact values that contain the search term
-        const matchingEntryTypes = ([
-          'FUNDING_ALLOCATED', 'PAYROLL_GROSS', 'PAYGW_WITHHELD',
-          'GST_COLLECTED', 'GST_PAID', 'BAS_PAYMENT', 'ADJUSTMENT', 'REVERSAL',
-        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+        const matchingEntryTypes = (
+          [
+            'FUNDING_ALLOCATED',
+            'PAYROLL_GROSS',
+            'PAYGW_WITHHELD',
+            'GST_COLLECTED',
+            'GST_PAID',
+            'BAS_PAYMENT',
+            'ADJUSTMENT',
+            'REVERSAL',
+          ] as const
+        ).filter((t) => t.toLowerCase().includes(searchTerm));
 
         const entries = await app.prisma.ledgerEntry.findMany({
           where: {
@@ -115,9 +120,7 @@ export async function searchRoutes(app: FastifyInstance) {
             OR: [
               { id: { contains: searchTerm, mode: 'insensitive' } },
               { description: { contains: searchTerm, mode: 'insensitive' } },
-              ...(matchingEntryTypes.length > 0
-                ? [{ entryType: { in: matchingEntryTypes } }]
-                : []),
+              ...(matchingEntryTypes.length > 0 ? [{ entryType: { in: matchingEntryTypes } }] : []),
             ],
           },
           include: { account: true, period: true },
@@ -143,8 +146,8 @@ export async function searchRoutes(app: FastifyInstance) {
 
       // Search Evidence Packs (locked periods with snapshots)
       if (!typeFilter || typeFilter.includes('EvidencePack')) {
-        const matchingEvidenceTypes = (['QUARTERLY', 'MONTHLY'] as const).filter(
-          (t) => t.toLowerCase().includes(searchTerm)
+        const matchingEvidenceTypes = (['QUARTERLY', 'MONTHLY'] as const).filter((t) =>
+          t.toLowerCase().includes(searchTerm),
         );
 
         const lockedPeriods = await app.prisma.period.findMany({
@@ -243,20 +246,19 @@ export async function searchRoutes(app: FastifyInstance) {
 
       // Search Obligations
       if (!typeFilter || typeFilter.includes('Obligation')) {
-        const matchingObligationTypes = ([
-          'PAYGW_MONTHLY',
-          'PAYGW_QUARTERLY',
-          'GST_MONTHLY',
-          'GST_QUARTERLY',
-          'BAS_ANNUAL',
-        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+        const matchingObligationTypes = (
+          [
+            'PAYGW_MONTHLY',
+            'PAYGW_QUARTERLY',
+            'GST_MONTHLY',
+            'GST_QUARTERLY',
+            'BAS_ANNUAL',
+          ] as const
+        ).filter((t) => t.toLowerCase().includes(searchTerm));
 
-        const matchingStatuses = ([
-          'PENDING',
-          'SATISFIED',
-          'OVERDUE',
-          'WAIVED',
-        ] as const).filter((s) => s.toLowerCase().includes(searchTerm));
+        const matchingStatuses = (['PENDING', 'SATISFIED', 'OVERDUE', 'WAIVED'] as const).filter(
+          (s) => s.toLowerCase().includes(searchTerm),
+        );
 
         const obligations = await app.prisma.obligation.findMany({
           where: {
@@ -266,9 +268,7 @@ export async function searchRoutes(app: FastifyInstance) {
               ...(matchingObligationTypes.length > 0
                 ? [{ obligationType: { in: matchingObligationTypes } }]
                 : []),
-              ...(matchingStatuses.length > 0
-                ? [{ status: { in: matchingStatuses } }]
-                : []),
+              ...(matchingStatuses.length > 0 ? [{ status: { in: matchingStatuses } }] : []),
             ],
           },
           include: { period: true },
@@ -296,16 +296,18 @@ export async function searchRoutes(app: FastifyInstance) {
 
       // Search Alerts
       if (!typeFilter || typeFilter.includes('Alert')) {
-        const matchingAlertTypes = ([
-          'RECONCILIATION_VARIANCE',
-          'OVERDUE_OBLIGATION',
-          'MISSING_EVIDENCE',
-          'PERIOD_UNLOCK_ATTEMPT',
-          'UNAUTHORIZED_ACCESS_ATTEMPT',
-        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+        const matchingAlertTypes = (
+          [
+            'RECONCILIATION_VARIANCE',
+            'OVERDUE_OBLIGATION',
+            'MISSING_EVIDENCE',
+            'PERIOD_UNLOCK_ATTEMPT',
+            'UNAUTHORIZED_ACCESS_ATTEMPT',
+          ] as const
+        ).filter((t) => t.toLowerCase().includes(searchTerm));
 
-        const matchingSeverities = (['INFO', 'WARNING', 'ERROR', 'CRITICAL'] as const).filter(
-          (s) => s.toLowerCase().includes(searchTerm)
+        const matchingSeverities = (['INFO', 'WARNING', 'ERROR', 'CRITICAL'] as const).filter((s) =>
+          s.toLowerCase().includes(searchTerm),
         );
 
         const alerts = await app.prisma.alert.findMany({
@@ -314,12 +316,8 @@ export async function searchRoutes(app: FastifyInstance) {
             OR: [
               { id: { contains: searchTerm, mode: 'insensitive' } },
               { title: { contains: searchTerm, mode: 'insensitive' } },
-              ...(matchingAlertTypes.length > 0
-                ? [{ alertType: { in: matchingAlertTypes } }]
-                : []),
-              ...(matchingSeverities.length > 0
-                ? [{ severity: { in: matchingSeverities } }]
-                : []),
+              ...(matchingAlertTypes.length > 0 ? [{ alertType: { in: matchingAlertTypes } }] : []),
+              ...(matchingSeverities.length > 0 ? [{ severity: { in: matchingSeverities } }] : []),
             ],
           },
           take: maxPerType,
@@ -344,16 +342,18 @@ export async function searchRoutes(app: FastifyInstance) {
 
       // Search Incidents
       if (!typeFilter || typeFilter.includes('Incident')) {
-        const matchingIncidentTypes = ([
-          'SECURITY_EVENT',
-          'DATA_INTEGRITY_ISSUE',
-          'UNAUTHORIZED_ACCESS',
-          'SYSTEM_ERROR',
-          'COMPLIANCE_BREACH',
-        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+        const matchingIncidentTypes = (
+          [
+            'SECURITY_EVENT',
+            'DATA_INTEGRITY_ISSUE',
+            'UNAUTHORIZED_ACCESS',
+            'SYSTEM_ERROR',
+            'COMPLIANCE_BREACH',
+          ] as const
+        ).filter((t) => t.toLowerCase().includes(searchTerm));
 
         const matchingIncidentSeverities = (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const).filter(
-          (s) => s.toLowerCase().includes(searchTerm)
+          (s) => s.toLowerCase().includes(searchTerm),
         );
 
         const incidents = await app.prisma.incident.findMany({
@@ -394,7 +394,7 @@ export async function searchRoutes(app: FastifyInstance) {
         results: results.slice(0, limit),
         totalResults: results.length,
       };
-    }
+    },
   );
 }
 

@@ -21,7 +21,7 @@ declare module 'fastify' {
  */
 export async function regulatorAuthMiddleware(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   const authHeader = request.headers.authorization;
 
@@ -72,7 +72,7 @@ export async function regulatorAuthMiddleware(
     result.token!.id,
     result.token!.organisationId,
     resource,
-    request.requestId
+    request.requestId,
   );
 }
 

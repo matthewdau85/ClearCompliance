@@ -105,7 +105,7 @@ describe('AU 2024-25 Plugin', () => {
 
   describe('GST config', () => {
     it('should have 10% standard rate', () => {
-      expect(gstConfig.standardRate).toBe(0.10);
+      expect(gstConfig.standardRate).toBe(0.1);
     });
 
     it('should have no reduced rates', () => {
@@ -190,13 +190,13 @@ describe('AU 2024-25 Plugin', () => {
 
     it('should have checksums matching actual data', () => {
       expect(au2024Plugin.manifest.checksums.paygwTables).toBe(
-        sha256(canonicalJson(au2024Plugin.paygwTables))
+        sha256(canonicalJson(au2024Plugin.paygwTables)),
       );
       expect(au2024Plugin.manifest.checksums.gstConfig).toBe(
-        sha256(canonicalJson(au2024Plugin.gstConfig))
+        sha256(canonicalJson(au2024Plugin.gstConfig)),
       );
       expect(au2024Plugin.manifest.checksums.superConfig).toBe(
-        sha256(canonicalJson(au2024Plugin.superConfig))
+        sha256(canonicalJson(au2024Plugin.superConfig)),
       );
     });
   });

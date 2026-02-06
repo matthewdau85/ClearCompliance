@@ -34,18 +34,8 @@ describe('computeRequestFingerprint', () => {
   });
 
   it('should produce different fingerprints for different orgs', () => {
-    const fp1 = computeRequestFingerprint(
-      'org-1',
-      'POST',
-      '/ledger/entries',
-      {}
-    );
-    const fp2 = computeRequestFingerprint(
-      'org-2',
-      'POST',
-      '/ledger/entries',
-      {}
-    );
+    const fp1 = computeRequestFingerprint('org-1', 'POST', '/ledger/entries', {});
+    const fp2 = computeRequestFingerprint('org-2', 'POST', '/ledger/entries', {});
     expect(fp1.fingerprint).not.toBe(fp2.fingerprint);
   });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { connectorRoutes } from './connectors.js';
 
 const mockCreateCredential = vi.fn();
@@ -331,7 +332,11 @@ describe('Connector Routes', () => {
       });
 
       expect(res.statusCode).toBe(204);
-      expect(mockDisconnectIntegration).toHaveBeenCalledWith(ORG_ID, 'cinteg00000000000001', USER_ID);
+      expect(mockDisconnectIntegration).toHaveBeenCalledWith(
+        ORG_ID,
+        'cinteg00000000000001',
+        USER_ID,
+      );
     });
   });
 

@@ -51,8 +51,4 @@ export {
 } from './superCalculator.js';
 
 // Tax Facade (M10)
-export {
-  TaxFacade,
-  type TaxCalculationSuite,
-  type TaxFacadeConfig,
-} from './TaxFacade.js';
+export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';

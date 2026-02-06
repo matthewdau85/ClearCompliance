@@ -104,7 +104,9 @@ describe('AccountCodeZod', () => {
 
   it('should reject lowercase letters', () => {
     const invalid = 'paygw-holding';
-    expect(() => AccountCodeZod.parse(invalid)).toThrow('Account code must be uppercase alphanumeric with hyphens');
+    expect(() => AccountCodeZod.parse(invalid)).toThrow(
+      'Account code must be uppercase alphanumeric with hyphens',
+    );
   });
 
   it('should reject spaces', () => {

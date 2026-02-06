@@ -147,13 +147,18 @@ describe('IntegrationsPage', () => {
     } as any);
 
     // Render with read-only user
-    const readOnlyUser = { id: 'u1', email: 'regulator@test.com', role: 'REGULATOR_READONLY' as const, organisationId: 'org-1' };
+    const readOnlyUser = {
+      id: 'u1',
+      email: 'regulator@test.com',
+      role: 'REGULATOR_READONLY' as const,
+      organisationId: 'org-1',
+    };
     renderWithProviders(<IntegrationsPage />, { user: readOnlyUser });
 
     // Get all Connect buttons and check they're all disabled
     const connectButtons = screen.getAllByRole('button', { name: 'Connect' });
     expect(connectButtons.length).toBeGreaterThan(0);
-    connectButtons.forEach(button => {
+    connectButtons.forEach((button) => {
       expect(button).toBeDisabled();
     });
   });

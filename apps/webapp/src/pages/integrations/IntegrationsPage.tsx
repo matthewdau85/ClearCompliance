@@ -54,7 +54,11 @@ export function IntegrationsPage() {
 
   const isReadOnly = useIsReadOnly();
   const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
-  const { data: integrationsData, isLoading: loadingIntegrations, refetch } = useIntegrations(client);
+  const {
+    data: integrationsData,
+    isLoading: loadingIntegrations,
+    refetch,
+  } = useIntegrations(client);
 
   // Handle OAuth callback success/error from URL params
   useEffect(() => {
@@ -91,7 +95,7 @@ export function IntegrationsPage() {
       acc[category].push(connector);
       return acc;
     },
-    {} as Record<string, ConnectorInfo[]>
+    {} as Record<string, ConnectorInfo[]>,
   );
 
   // Find integration for a connector type
@@ -168,16 +172,11 @@ export function IntegrationsPage() {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {integrations.map((integration) => (
-                <div
-                  key={integration.id}
-                  className="rounded-lg border p-4 space-y-3"
-                >
+                <div key={integration.id} className="rounded-lg border p-4 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="font-medium">{integration.displayName}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {integration.connectorType}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{integration.connectorType}</p>
                     </div>
                     <IntegrationStatusBadge status={integration.status} />
                   </div>
@@ -185,8 +184,7 @@ export function IntegrationsPage() {
                   <div className="text-sm text-muted-foreground">
                     {integration.lastSyncAt ? (
                       <span>
-                        Last synced:{' '}
-                        {new Date(integration.lastSyncAt).toLocaleDateString()}
+                        Last synced: {new Date(integration.lastSyncAt).toLocaleDateString()}
                       </span>
                     ) : (
                       <span>Never synced</span>
@@ -222,7 +220,7 @@ export function IntegrationsPage() {
                         disabled={isReadOnly}
                         onClick={() => {
                           const connector = connectors.find(
-                            (c) => c.type === integration.connectorType
+                            (c) => c.type === integration.connectorType,
                           );
                           if (connector) {
                             authorizeIntegration.mutate({
@@ -265,19 +263,14 @@ export function IntegrationsPage() {
             <div className="space-y-8">
               {Object.entries(connectorsByCategory).map(([category, categoryConnectors]) => (
                 <div key={category} className="space-y-4">
-                  <h3 className="text-lg font-medium">
-                    {categoryLabels[category] || category}
-                  </h3>
+                  <h3 className="text-lg font-medium">{categoryLabels[category] || category}</h3>
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {categoryConnectors.map((connector) => {
                       const existingIntegration = getIntegrationForConnector(connector.type);
                       const isConnected = existingIntegration?.status === 'CONNECTED';
 
                       return (
-                        <div
-                          key={connector.type}
-                          className="rounded-lg border p-4 space-y-3"
-                        >
+                        <div key={connector.type} className="rounded-lg border p-4 space-y-3">
                           <div className="flex items-start justify-between">
                             <div>
                               <h4 className="font-medium">{connector.name}</h4>
@@ -339,9 +332,7 @@ export function IntegrationsPage() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={() =>
-                                  window.open(connector.documentationUrl, '_blank')
-                                }
+                                onClick={() => window.open(connector.documentationUrl, '_blank')}
                               >
                                 Docs
                               </Button>

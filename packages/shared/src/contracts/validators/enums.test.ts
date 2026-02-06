@@ -3,12 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import {
-  PeriodTypeZod,
-  PeriodStatusZod,
-  AccountTypeZod,
-  LedgerEntryTypeZod,
-} from './enums.js';
+import { PeriodTypeZod, PeriodStatusZod, AccountTypeZod, LedgerEntryTypeZod } from './enums.js';
 
 describe('PeriodTypeZod', () => {
   it('should accept QUARTERLY', () => {
@@ -60,14 +55,7 @@ describe('PeriodStatusZod', () => {
 
 describe('AccountTypeZod', () => {
   it('should accept all 6 account types', () => {
-    const validTypes = [
-      'OPERATING',
-      'TAX_OBLIGATION',
-      'REVENUE',
-      'EXPENSE',
-      'ASSET',
-      'LIABILITY',
-    ];
+    const validTypes = ['OPERATING', 'TAX_OBLIGATION', 'REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY'];
 
     validTypes.forEach((type) => {
       expect(() => AccountTypeZod.parse(type)).not.toThrow();

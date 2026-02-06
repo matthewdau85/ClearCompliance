@@ -42,7 +42,7 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({
         CONNECTOR_SECRET_KEY: 'too-short',
-      })
+      }),
     ).toThrow(ConfigurationError);
   });
 
@@ -50,7 +50,7 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({
         PORT: '99999',
-      })
+      }),
     ).toThrow(ConfigurationError);
   });
 
@@ -58,7 +58,7 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({
         LOG_LEVEL: 'invalid-level',
-      })
+      }),
     ).toThrow(ConfigurationError);
   });
 
@@ -66,7 +66,7 @@ describe('loadConfig', () => {
     expect(() =>
       loadConfig({
         NODE_ENV: 'staging',
-      })
+      }),
     ).toThrow(ConfigurationError);
   });
 
@@ -129,8 +129,8 @@ describe('requireConfig', () => {
   });
 
   it('should throw when value is undefined', () => {
-    expect(() =>
-      requireConfig(undefined, 'Encryption', 'CONNECTOR_SECRET_KEY')
-    ).toThrow('Encryption requires CONNECTOR_SECRET_KEY to be set');
+    expect(() => requireConfig(undefined, 'Encryption', 'CONNECTOR_SECRET_KEY')).toThrow(
+      'Encryption requires CONNECTOR_SECRET_KEY to be set',
+    );
   });
 });

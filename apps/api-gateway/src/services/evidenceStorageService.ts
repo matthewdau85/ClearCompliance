@@ -53,7 +53,7 @@ export class EvidenceStorageService {
     organisationId: string,
     periodId: string,
     generatedBy: string | null,
-    requestId?: string
+    requestId?: string,
   ): Promise<StoredEvidencePack> {
     const packId = `pack_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     const packDir = join(this.storagePath, organisationId, periodId);
@@ -111,7 +111,7 @@ export class EvidenceStorageService {
    */
   async listEvidencePacks(
     organisationId: string,
-    periodId?: string
+    periodId?: string,
   ): Promise<EvidencePackMetadata[]> {
     const basePath = periodId
       ? join(this.storagePath, organisationId, periodId)
@@ -163,7 +163,7 @@ export class EvidenceStorageService {
   async getEvidencePack(
     organisationId: string,
     periodId: string,
-    packId: string
+    packId: string,
   ): Promise<{ metadata: EvidencePackMetadata; zipPath: string } | null> {
     const packDir = join(this.storagePath, organisationId, periodId);
     const metadataPath = join(packDir, `${packId}.meta.json`);
@@ -186,7 +186,7 @@ export class EvidenceStorageService {
     periodId: string,
     packId: string,
     deletedBy: string,
-    requestId?: string
+    requestId?: string,
   ): Promise<boolean> {
     const pack = await this.getEvidencePack(organisationId, periodId, packId);
     if (!pack) {
@@ -223,10 +223,7 @@ export class EvidenceStorageService {
   /**
    * Create ZIP archive from file map
    */
-  private async createZipArchive(
-    zipPath: string,
-    files: Map<string, string>
-  ): Promise<number> {
+  private async createZipArchive(zipPath: string, files: Map<string, string>): Promise<number> {
     return new Promise((resolve, reject) => {
       const output = createWriteStream(zipPath);
       const archive = archiver('zip', { zlib: { level: 9 } });

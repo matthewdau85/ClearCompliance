@@ -5,13 +5,13 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 export type { AlertItem } from '../client';
 
 export function useAlerts(
   client: ApiClient,
-  params?: { severity?: string; acknowledged?: boolean; periodId?: string }
+  params?: { severity?: string; acknowledged?: boolean; periodId?: string },
 ) {
   return useQuery({
     queryKey: ['alerts', params],

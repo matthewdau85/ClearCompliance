@@ -29,13 +29,14 @@ interface HelpContent {
 const HELP_CONTENT: Record<string, HelpContent> = {
   dashboard: {
     title: 'Dashboard',
-    purpose: 'Overview of your compliance status, tax obligations, and quick access to key actions. Monitor open periods, locked periods, tax holdings, and alerts that need attention.',
+    purpose:
+      'Overview of your compliance status, tax obligations, and quick access to key actions. Monitor open periods, locked periods, tax holdings, and alerts that need attention.',
     requiredInputs: undefined,
     definitions: {
       'Open Periods': 'Periods that are still accepting ledger entries and have not been sealed.',
       'Locked Periods': 'Periods that have been finalized with an immutable snapshot.',
       'Tax Holdings': 'Total balance in designated tax holding accounts.',
-      'Alerts': 'Compliance issues requiring attention, such as under-allocated tax accounts.',
+      Alerts: 'Compliance issues requiring attention, such as under-allocated tax accounts.',
     },
     commonMistakes: [
       'Ignoring alerts for extended periods',
@@ -46,17 +47,18 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   },
   periods: {
     title: 'Periods',
-    purpose: 'Manage accounting periods for tax compliance. Each period captures transactions and obligations for a specific date range (quarter or month).',
+    purpose:
+      'Manage accounting periods for tax compliance. Each period captures transactions and obligations for a specific date range (quarter or month).',
     requiredInputs: [
       { field: 'Period Type', description: 'QUARTERLY (3 months) or MONTHLY' },
       { field: 'Start Date', description: 'First day of the period (inclusive)' },
       { field: 'End Date', description: 'Last day of the period (inclusive)' },
     ],
     definitions: {
-      'OPEN': 'Period accepts new ledger entries and can be modified.',
-      'LOCKED': 'Period is sealed with an immutable cryptographic snapshot.',
-      'Snapshot': 'Cryptographic record of all period data at the time of locking.',
-      'Version': 'Increments each time a period is reopened, creating an audit trail.',
+      OPEN: 'Period accepts new ledger entries and can be modified.',
+      LOCKED: 'Period is sealed with an immutable cryptographic snapshot.',
+      Snapshot: 'Cryptographic record of all period data at the time of locking.',
+      Version: 'Increments each time a period is reopened, creating an audit trail.',
     },
     commonMistakes: [
       'Creating overlapping periods',
@@ -64,20 +66,27 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Force-locking periods with significant tax under-allocation',
       'Forgetting to generate evidence packs after locking',
     ],
-    acceptanceConditions: 'A period is ready to lock when all tax accounts are within the variance threshold (default 1%).',
+    acceptanceConditions:
+      'A period is ready to lock when all tax accounts are within the variance threshold (default 1%).',
   },
   'period-detail': {
     title: 'Period Details',
-    purpose: 'View detailed information about a specific period, including reconciliation status, and perform lock/reopen actions.',
+    purpose:
+      'View detailed information about a specific period, including reconciliation status, and perform lock/reopen actions.',
     requiredInputs: [
-      { field: 'Lock Action', description: 'Requires all reconciliation variances within threshold' },
+      {
+        field: 'Lock Action',
+        description: 'Requires all reconciliation variances within threshold',
+      },
       { field: 'Reopen Action', description: 'Requires documented reason for audit trail' },
     ],
     definitions: {
-      'Reconciliation': 'Comparison of expected tax obligations vs actual allocations.',
-      'Variance': 'Difference between expected and actual amounts (positive = over, negative = under).',
-      'Threshold': 'Maximum acceptable variance percentage (typically 1%).',
-      'Force Lock': 'Override reconciliation checks - should only be used with documented approval.',
+      Reconciliation: 'Comparison of expected tax obligations vs actual allocations.',
+      Variance:
+        'Difference between expected and actual amounts (positive = over, negative = under).',
+      Threshold: 'Maximum acceptable variance percentage (typically 1%).',
+      'Force Lock':
+        'Override reconciliation checks - should only be used with documented approval.',
     },
     commonMistakes: [
       'Force-locking without proper authorization',
@@ -85,26 +94,31 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Not reviewing variance details before locking',
       'Ignoring allocation recommendations',
     ],
-    acceptanceConditions: 'Period can be locked when status is BALANCED or all variances are within threshold. For force-lock, documented approval is required.',
+    acceptanceConditions:
+      'Period can be locked when status is BALANCED or all variances are within threshold. For force-lock, documented approval is required.',
   },
   ledger: {
     title: 'Ledger',
-    purpose: 'View and manage ledger entries for compliance tracking. All financial transactions affecting tax obligations are recorded here.',
+    purpose:
+      'View and manage ledger entries for compliance tracking. All financial transactions affecting tax obligations are recorded here.',
     requiredInputs: [
       { field: 'Account', description: 'The account this entry affects' },
       { field: 'Period', description: 'The period this entry belongs to' },
       { field: 'Entry Type', description: 'Classification of the transaction' },
-      { field: 'Amount', description: 'Value in cents (positive for debits, negative for credits)' },
+      {
+        field: 'Amount',
+        description: 'Value in cents (positive for debits, negative for credits)',
+      },
     ],
     definitions: {
-      'FUNDING_ALLOCATED': 'Initial capital allocated to the system.',
-      'PAYROLL_GROSS': 'Gross payroll amount before deductions.',
-      'PAYGW_WITHHELD': 'PAYG withholding tax deducted from employee wages.',
-      'GST_COLLECTED': 'GST collected on sales.',
-      'GST_PAID': 'GST paid on purchases (input credits).',
-      'BAS_PAYMENT': 'Payment to ATO for BAS obligations.',
-      'ADJUSTMENT': 'Manual adjustment with documented reason.',
-      'REVERSAL': 'Correction of a prior entry (must reference original).',
+      FUNDING_ALLOCATED: 'Initial capital allocated to the system.',
+      PAYROLL_GROSS: 'Gross payroll amount before deductions.',
+      PAYGW_WITHHELD: 'PAYG withholding tax deducted from employee wages.',
+      GST_COLLECTED: 'GST collected on sales.',
+      GST_PAID: 'GST paid on purchases (input credits).',
+      BAS_PAYMENT: 'Payment to ATO for BAS obligations.',
+      ADJUSTMENT: 'Manual adjustment with documented reason.',
+      REVERSAL: 'Correction of a prior entry (must reference original).',
       'Designated Tax Account': 'Account reserved for tax holdings - withdrawals restricted.',
     },
     commonMistakes: [
@@ -113,17 +127,17 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Not providing descriptions for adjustments',
       'Attempting to withdraw from tax accounts without BAS_PAYMENT type',
     ],
-    acceptanceConditions: 'Entries are valid when posted to an OPEN period with valid account, type, and non-zero amount.',
+    acceptanceConditions:
+      'Entries are valid when posted to an OPEN period with valid account, type, and non-zero amount.',
   },
   evidence: {
     title: 'Evidence Packs',
-    purpose: 'Generate and download cryptographically signed evidence packs for compliance audits. These provide tamper-evident proof of your compliance records.',
-    requiredInputs: [
-      { field: 'Period', description: 'Must be LOCKED to generate evidence' },
-    ],
+    purpose:
+      'Generate and download cryptographically signed evidence packs for compliance audits. These provide tamper-evident proof of your compliance records.',
+    requiredInputs: [{ field: 'Period', description: 'Must be LOCKED to generate evidence' }],
     definitions: {
       'Evidence Pack': 'Bundle of files containing period data with cryptographic verification.',
-      'Manifest': 'Index file listing all pack contents with SHA-256 checksums.',
+      Manifest: 'Index file listing all pack contents with SHA-256 checksums.',
       'Root Hash': 'Cryptographic fingerprint of all ledger entries and balances.',
       'Audit Chain': 'Hash-linked sequence of audit events proving data integrity.',
     },
@@ -133,21 +147,23 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Modifying evidence pack files (invalidates checksums)',
       'Deleting evidence packs without backup',
     ],
-    acceptanceConditions: 'Evidence pack is valid when all checksums match and audit chain is intact.',
+    acceptanceConditions:
+      'Evidence pack is valid when all checksums match and audit chain is intact.',
   },
   integrations: {
     title: 'Integrations',
-    purpose: 'Connect external systems (banks, accounting software, ATO) to automatically import transactions and streamline compliance workflows.',
+    purpose:
+      'Connect external systems (banks, accounting software, ATO) to automatically import transactions and streamline compliance workflows.',
     requiredInputs: [
       { field: 'Connector Type', description: 'The external system to connect' },
       { field: 'Credentials', description: 'OAuth or API credentials for authentication' },
       { field: 'Account Mapping', description: 'Map external accounts to internal accounts' },
     ],
     definitions: {
-      'Connector': 'Integration adapter for an external system.',
-      'Sync': 'Process of fetching and importing data from external system.',
+      Connector: 'Integration adapter for an external system.',
+      Sync: 'Process of fetching and importing data from external system.',
       'Account Mapping': 'Links external account IDs to internal ClearCompliance accounts.',
-      'OAuth': 'Secure authorization protocol for third-party access.',
+      OAuth: 'Secure authorization protocol for third-party access.',
     },
     commonMistakes: [
       'Incorrect account mappings causing wrong categorization',
@@ -155,60 +171,66 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Syncing without reviewing imported transactions',
       'Disconnecting integrations without data backup',
     ],
-    acceptanceConditions: 'Integration is connected when OAuth is authorized and at least one successful sync completed.',
+    acceptanceConditions:
+      'Integration is connected when OAuth is authorized and at least one successful sync completed.',
   },
   obligations: {
     title: 'Tax Obligations',
-    purpose: 'Track PAYGW, GST, and BAS obligations against each period. Satisfy obligations when payment is lodged or waive with documented reasoning.',
+    purpose:
+      'Track PAYGW, GST, and BAS obligations against each period. Satisfy obligations when payment is lodged or waive with documented reasoning.',
     requiredInputs: [
       { field: 'Period', description: 'The reporting period this obligation covers' },
       { field: 'Amount', description: 'The dollar amount due for this obligation' },
       { field: 'Due Date', description: 'The ATO deadline for this obligation' },
     ],
     definitions: {
-      'Obligation': 'A tax payment or lodgement requirement tied to a reporting period.',
-      'Satisfy': 'Mark an obligation as fulfilled — links to evidence pack when available.',
-      'Waive': 'Exempt an obligation with a documented reason (e.g. nil activity period).',
-      'Overdue': 'Obligation past its due date that has not been satisfied or waived.',
+      Obligation: 'A tax payment or lodgement requirement tied to a reporting period.',
+      Satisfy: 'Mark an obligation as fulfilled — links to evidence pack when available.',
+      Waive: 'Exempt an obligation with a documented reason (e.g. nil activity period).',
+      Overdue: 'Obligation past its due date that has not been satisfied or waived.',
     },
     commonMistakes: [
       'Satisfying an obligation without attaching supporting evidence',
       'Missing ATO due dates — review overdue filter regularly',
       'Waiving obligations without proper documentation',
     ],
-    acceptanceConditions: 'All obligations for a period should be SATISFIED or WAIVED before archiving.',
+    acceptanceConditions:
+      'All obligations for a period should be SATISFIED or WAIVED before archiving.',
   },
   alerts: {
     title: 'Compliance Alerts',
-    purpose: 'Review compliance alerts triggered by reconciliation variances, overdue obligations, missing evidence, or unauthorized access attempts. Acknowledge alerts after review.',
+    purpose:
+      'Review compliance alerts triggered by reconciliation variances, overdue obligations, missing evidence, or unauthorized access attempts. Acknowledge alerts after review.',
     requiredInputs: [
       { field: 'Review', description: 'Examine the alert evidence and context' },
       { field: 'Reason', description: 'Provide a reason when acknowledging an alert' },
     ],
     definitions: {
-      'Alert': 'An automated notification when a compliance rule is triggered.',
-      'Severity': 'Impact level: INFO, WARNING, ERROR, or CRITICAL.',
-      'Acknowledge': 'Confirm you have reviewed the alert and taken appropriate action.',
-      'Evidence': 'The data inputs that caused the alert to fire.',
+      Alert: 'An automated notification when a compliance rule is triggered.',
+      Severity: 'Impact level: INFO, WARNING, ERROR, or CRITICAL.',
+      Acknowledge: 'Confirm you have reviewed the alert and taken appropriate action.',
+      Evidence: 'The data inputs that caused the alert to fire.',
     },
     commonMistakes: [
       'Acknowledging alerts without investigating root cause',
       'Ignoring WARNING-level alerts that could escalate',
       'Not reviewing reconciliation variances that trigger alerts',
     ],
-    acceptanceConditions: 'All CRITICAL and ERROR alerts should be acknowledged with documented action before period close.',
+    acceptanceConditions:
+      'All CRITICAL and ERROR alerts should be acknowledged with documented action before period close.',
   },
   incidents: {
     title: 'Security Incidents',
-    purpose: 'Track and resolve security events, data integrity issues, unauthorized access, and compliance breaches. Document root cause and resolution for audit trail.',
+    purpose:
+      'Track and resolve security events, data integrity issues, unauthorized access, and compliance breaches. Document root cause and resolution for audit trail.',
     requiredInputs: [
       { field: 'Resolution', description: 'Description of how the incident was resolved' },
       { field: 'Root Cause', description: 'Optional analysis of what caused the incident' },
     ],
     definitions: {
-      'Incident': 'A security or compliance event requiring investigation and resolution.',
-      'Severity': 'Impact level: LOW, MEDIUM, HIGH, or CRITICAL.',
-      'Resolution': 'The corrective action taken to address the incident.',
+      Incident: 'A security or compliance event requiring investigation and resolution.',
+      Severity: 'Impact level: LOW, MEDIUM, HIGH, or CRITICAL.',
+      Resolution: 'The corrective action taken to address the incident.',
       'Root Cause': 'The underlying reason the incident occurred.',
     },
     commonMistakes: [
@@ -216,7 +238,8 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Not escalating CRITICAL severity incidents promptly',
       'Closing incidents without verifying the fix is effective',
     ],
-    acceptanceConditions: 'All incidents should be resolved with documented resolution before compliance reporting.',
+    acceptanceConditions:
+      'All incidents should be resolved with documented resolution before compliance reporting.',
   },
 };
 
@@ -233,9 +256,7 @@ function HelpSection({ title, icon: Icon, children }: HelpSectionProps) {
         <Icon className="h-4 w-4 text-muted-foreground" />
         {title}
       </h4>
-      <div className="text-sm text-muted-foreground pl-6">
-        {children}
-      </div>
+      <div className="text-sm text-muted-foreground pl-6">{children}</div>
     </div>
   );
 }
@@ -270,10 +291,7 @@ export function HelpPanel({ pageId, className }: HelpPanelProps) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/20"
-            onClick={() => setIsOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/20" onClick={() => setIsOpen(false)} />
 
           {/* Panel */}
           <div className="relative w-full max-w-md bg-background border-l shadow-xl overflow-y-auto">
@@ -301,8 +319,7 @@ export function HelpPanel({ pageId, className }: HelpPanelProps) {
                   <ul className="space-y-2">
                     {content.requiredInputs.map((input) => (
                       <li key={input.field}>
-                        <span className="font-medium">{input.field}:</span>{' '}
-                        {input.description}
+                        <span className="font-medium">{input.field}:</span> {input.description}
                       </li>
                     ))}
                   </ul>

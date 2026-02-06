@@ -15,8 +15,14 @@ test.describe('Evidence Page', () => {
 
   test('should show locked periods only message or period selector', async ({ page }) => {
     // Either shows locked periods selector or a message about no locked periods
-    const hasSelector = await page.getByText('Select Locked Period').isVisible().catch(() => false);
-    const hasMessage = await page.getByText(/locked periods/i).isVisible().catch(() => false);
+    const hasSelector = await page
+      .getByText('Select Locked Period')
+      .isVisible()
+      .catch(() => false);
+    const hasMessage = await page
+      .getByText(/locked periods/i)
+      .isVisible()
+      .catch(() => false);
 
     expect(hasSelector || hasMessage).toBeTruthy();
   });
@@ -35,13 +41,16 @@ test.describe('Evidence Generation', () => {
     await page.goto('/evidence');
 
     // Find and click a locked period button
-    const lockedPeriodButton = page.locator('button').filter({ hasText: /LOCKED|QUARTERLY|MONTHLY/i }).first();
-    const hasLockedPeriod = await lockedPeriodButton.count() > 0;
+    const lockedPeriodButton = page
+      .locator('button')
+      .filter({ hasText: /LOCKED|QUARTERLY|MONTHLY/i })
+      .first();
+    const hasLockedPeriod = (await lockedPeriodButton.count()) > 0;
 
     if (hasLockedPeriod) {
       // First check if it's actually a period selector
       const periodButtons = page.locator('button').filter({ hasText: /QUARTERLY|MONTHLY/i });
-      if (await periodButtons.count() > 0) {
+      if ((await periodButtons.count()) > 0) {
         await periodButtons.first().click();
 
         // Generate button should appear

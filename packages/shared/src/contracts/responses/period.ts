@@ -71,9 +71,7 @@ export const PeriodWithSnapshotResponseSchema = z.object({
   period: PeriodSchema,
   snapshot: PeriodSnapshotSchema,
 });
-export type PeriodWithSnapshotResponse = z.infer<
-  typeof PeriodWithSnapshotResponseSchema
->;
+export type PeriodWithSnapshotResponse = z.infer<typeof PeriodWithSnapshotResponseSchema>;
 
 /**
  * Period reopen response

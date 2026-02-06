@@ -5,13 +5,13 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 export type { IncidentItem } from '../client';
 
 export function useIncidents(
   client: ApiClient,
-  params?: { severity?: string; resolved?: boolean; incidentType?: string }
+  params?: { severity?: string; resolved?: boolean; incidentType?: string },
 ) {
   return useQuery({
     queryKey: ['incidents', params],
@@ -23,13 +23,8 @@ export function useIncidents(
 export function useResolveIncident(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: { resolution: string; rootCause?: string };
-    }) => client.resolveIncident(id, data),
+    mutationFn: ({ id, data }: { id: string; data: { resolution: string; rootCause?: string } }) =>
+      client.resolveIncident(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
     },

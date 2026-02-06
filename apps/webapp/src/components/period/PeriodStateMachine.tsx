@@ -10,12 +10,7 @@
  */
 
 import { ArrowRight, Circle, Lock, Unlock, AlertTriangle, CheckCircle } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatCurrency } from '@/lib/utils';
 
@@ -57,7 +52,7 @@ function StateNode({
         'flex flex-col items-center gap-2 rounded-lg border-2 px-6 py-4 transition-colors',
         isCurrent
           ? 'border-primary bg-primary/5 text-primary'
-          : 'border-muted bg-muted/30 text-muted-foreground'
+          : 'border-muted bg-muted/30 text-muted-foreground',
       )}
     >
       <Icon className={cn('h-6 w-6', isCurrent && 'text-primary')} />
@@ -75,14 +70,9 @@ function TransitionArrow({ blocked }: { blocked: boolean }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <ArrowRight
-        className={cn(
-          'h-5 w-5',
-          blocked ? 'text-muted-foreground opacity-40' : 'text-primary'
-        )}
+        className={cn('h-5 w-5', blocked ? 'text-muted-foreground opacity-40' : 'text-primary')}
       />
-      {blocked && (
-        <AlertTriangle className="h-3 w-3 text-yellow-500" />
-      )}
+      {blocked && <AlertTriangle className="h-3 w-3 text-yellow-500" />}
     </div>
   );
 }
@@ -103,25 +93,15 @@ export function PeriodStateMachine({
         <CardTitle className="text-lg flex items-center gap-2">
           <Circle className="h-4 w-4" />
           Period State
-          <span className="text-sm font-normal text-muted-foreground ml-auto">
-            v{version}
-          </span>
+          <span className="text-sm font-normal text-muted-foreground ml-auto">v{version}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* State Diagram */}
         <div className="flex items-center justify-center gap-6">
-          <StateNode
-            state="OPEN"
-            isCurrent={currentState === 'OPEN'}
-            icon={Unlock}
-          />
+          <StateNode state="OPEN" isCurrent={currentState === 'OPEN'} icon={Unlock} />
           <TransitionArrow blocked={currentState === 'OPEN' && isLockBlocked} />
-          <StateNode
-            state="LOCKED"
-            isCurrent={currentState === 'LOCKED'}
-            icon={Lock}
-          />
+          <StateNode state="LOCKED" isCurrent={currentState === 'LOCKED'} icon={Lock} />
         </div>
 
         {/* Blocking Conditions */}
@@ -166,7 +146,7 @@ export function PeriodStateMachine({
                   'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm',
                   t.blocked
                     ? 'border-muted bg-muted/30 text-muted-foreground'
-                    : 'border-primary/30 bg-primary/5 text-primary'
+                    : 'border-primary/30 bg-primary/5 text-primary',
                 )}
               >
                 {t.targetState === 'LOCKED' ? (
@@ -175,12 +155,8 @@ export function PeriodStateMachine({
                   <Unlock className="h-3.5 w-3.5" />
                 )}
                 <span className="font-medium">{t.targetState}</span>
-                {t.blocked && t.reason && (
-                  <span className="text-xs opacity-70">({t.reason})</span>
-                )}
-                {!t.blocked && (
-                  <CheckCircle className="h-3 w-3 text-green-600" />
-                )}
+                {t.blocked && t.reason && <span className="text-xs opacity-70">({t.reason})</span>}
+                {!t.blocked && <CheckCircle className="h-3 w-3 text-green-600" />}
               </div>
             ))}
             {canTransitionTo.length === 0 && (

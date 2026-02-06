@@ -39,9 +39,7 @@ test.describe('Smoke Tests', () => {
     expect(Array.isArray(body.data)).toBe(true);
 
     // Should have at least the demo periods
-    const demoperiods = body.data.filter((p: { id: string }) =>
-      p.id.startsWith('demo_')
-    );
+    const demoperiods = body.data.filter((p: { id: string }) => p.id.startsWith('demo_'));
     expect(demoperiods.length).toBeGreaterThanOrEqual(2);
   });
 
@@ -54,9 +52,7 @@ test.describe('Smoke Tests', () => {
     expect(Array.isArray(body.data)).toBe(true);
 
     // Should have the demo accounts
-    const demoAccounts = body.data.filter((a: { id: string }) =>
-      a.id.startsWith('demo_')
-    );
+    const demoAccounts = body.data.filter((a: { id: string }) => a.id.startsWith('demo_'));
     expect(demoAccounts.length).toBeGreaterThanOrEqual(5);
   });
 

@@ -37,9 +37,7 @@ function StatCard({ title, value, description, icon: Icon }: StatCardProps) {
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardContent>
     </Card>
   );
@@ -121,9 +119,7 @@ export function Dashboard() {
                     className="flex items-center justify-between border-b pb-2 last:border-0"
                   >
                     <div>
-                      <p className="font-medium">
-                        {period.periodType} Period
-                      </p>
+                      <p className="font-medium">{period.periodType} Period</p>
                       <p className="text-sm text-muted-foreground">
                         {formatDate(period.startDate)} - {formatDate(period.endDate)}
                       </p>
@@ -152,9 +148,7 @@ export function Dashboard() {
             {balancesLoading ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : balances.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No tax accounts found.
-              </p>
+              <p className="text-sm text-muted-foreground">No tax accounts found.</p>
             ) : (
               <div className="space-y-4">
                 {balances.map((balance) => (
@@ -164,13 +158,9 @@ export function Dashboard() {
                   >
                     <div>
                       <p className="font-medium">{balance.accountCode}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Designated Tax Account
-                      </p>
+                      <p className="text-sm text-muted-foreground">Designated Tax Account</p>
                     </div>
-                    <span className="font-semibold">
-                      {formatCurrency(balance.balanceCents)}
-                    </span>
+                    <span className="font-semibold">{formatCurrency(balance.balanceCents)}</span>
                   </div>
                 ))}
               </div>

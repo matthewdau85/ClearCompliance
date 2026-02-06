@@ -8,9 +8,7 @@ import { sha256, sha256CanonicalJson, computeEventHash } from './hash.js';
 describe('sha256', () => {
   it('should compute SHA-256 hash of string', () => {
     const hash = sha256('hello');
-    expect(hash).toBe(
-      '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
-    );
+    expect(hash).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
   });
 
   it('should produce consistent hashes', () => {
@@ -27,9 +25,7 @@ describe('sha256', () => {
 
   it('should handle empty string', () => {
     const hash = sha256('');
-    expect(hash).toBe(
-      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    );
+    expect(hash).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
   });
 
   it('should handle UTF-8', () => {
@@ -69,8 +65,7 @@ describe('sha256CanonicalJson', () => {
 describe('computeEventHash', () => {
   it('should compute event hash with prevHash', () => {
     const eventFields = { action: 'PERIOD_LOCKED', resourceId: '123' };
-    const prevHash =
-      'abc123def456abc123def456abc123def456abc123def456abc123def456abc1';
+    const prevHash = 'abc123def456abc123def456abc123def456abc123def456abc123def456abc1';
     const hash = computeEventHash(eventFields, prevHash);
     expect(hash).toBeTruthy();
     expect(hash).toHaveLength(64);

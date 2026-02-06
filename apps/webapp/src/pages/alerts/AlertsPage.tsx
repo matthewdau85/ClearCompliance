@@ -30,7 +30,7 @@ const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'ERROR', 'WARNING', 'INFO'] as cons
 function mapAlertToProps(
   alert: AlertItem,
   isReadOnly: boolean,
-  onAcknowledge: (id: string, reason: string) => Promise<void>
+  onAcknowledge: (id: string, reason: string) => Promise<void>,
 ): ComplianceAlertProps {
   const evidence: AlertEvidence[] = [];
   if (alert.evidence && typeof alert.evidence === 'object') {
@@ -86,9 +86,7 @@ export function AlertsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Compliance Alerts</h1>
-          <p className="text-muted-foreground">
-            Monitor and acknowledge compliance alerts
-          </p>
+          <p className="text-muted-foreground">Monitor and acknowledge compliance alerts</p>
         </div>
         <HelpPanel pageId="alerts" />
       </div>
@@ -129,18 +127,14 @@ export function AlertsPage() {
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
             Alerts
-            {alerts.length > 0 && (
-              <Badge variant="secondary">{alerts.length}</Badge>
-            )}
+            {alerts.length > 0 && <Badge variant="secondary">{alerts.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <p className="text-sm text-muted-foreground py-4">Loading alerts...</p>
           ) : alerts.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No compliance alerts
-            </div>
+            <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>
           ) : (
             <div className="space-y-3">
               {alerts.map((alert) => (

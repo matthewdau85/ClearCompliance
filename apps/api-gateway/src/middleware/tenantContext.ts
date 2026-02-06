@@ -8,8 +8,8 @@
  * to enforce multi-tenant data isolation at the database level.
  */
 
-import { FastifyRequest, FastifyReply } from "fastify";
-import { Prisma } from "@prisma/client";
+import type { FastifyRequest, FastifyReply } from 'fastify';
+import { Prisma } from '@prisma/client';
 
 /**
  * Sets the tenant context for RLS policies
@@ -19,10 +19,10 @@ import { Prisma } from "@prisma/client";
  */
 export async function tenantContextMiddleware(
   request: FastifyRequest,
-  _reply: FastifyReply
+  _reply: FastifyReply,
 ): Promise<void> {
   // Skip for health check and unauthenticated routes
-  if (request.url === "/health" || !request.auth) {
+  if (request.url === '/health' || !request.auth) {
     return;
   }
 
@@ -41,10 +41,7 @@ export async function tenantContextMiddleware(
   } catch (error) {
     // Log but don't fail - RLS is defense-in-depth
     // Application-level checks are the primary control
-    request.log.warn(
-      { error, organisationId },
-      "Failed to set tenant context for RLS"
-    );
+    request.log.warn({ error, organisationId }, 'Failed to set tenant context for RLS');
   }
 }
 
@@ -56,12 +53,9 @@ export async function tenantContextMiddleware(
  */
 export async function setTenantContext(
   prisma: {
-    $executeRaw: (
-      query: TemplateStringsArray,
-      ...values: unknown[]
-    ) => Promise<number>;
+    $executeRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<number>;
   },
-  organisationId: string
+  organisationId: string,
 ): Promise<void> {
   await prisma.$executeRaw`
     SELECT set_config('app.current_org', ${organisationId}, true)
@@ -75,10 +69,7 @@ export async function setTenantContext(
  * (e.g., admin tasks, migrations).
  */
 export async function clearTenantContext(prisma: {
-  $executeRaw: (
-    query: TemplateStringsArray,
-    ...values: unknown[]
-  ) => Promise<number>;
+  $executeRaw: (query: TemplateStringsArray, ...values: unknown[]) => Promise<number>;
 }): Promise<void> {
   await prisma.$executeRaw`
     SELECT set_config('app.current_org', '', true)

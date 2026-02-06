@@ -10,14 +10,15 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Lock, Unlock, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useToast, IrreversibleActionModal, HelpPanel, PeriodStateMachine, type ActionScope, type StateTransition } from '@/components/shared';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/Card';
+  useToast,
+  IrreversibleActionModal,
+  HelpPanel,
+  PeriodStateMachine,
+  type ActionScope,
+  type StateTransition,
+} from '@/components/shared';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import {
   PeriodStatusBadge,
@@ -47,12 +48,11 @@ export function PeriodDetailPage() {
   const toast = useToast();
   const isReadOnly = useIsReadOnly();
 
-  const { data: periodData, isLoading: periodLoading } = usePeriod(
+  const { data: periodData, isLoading: periodLoading } = usePeriod(client, periodId || '');
+  const { data: reconciliationData, isLoading: reconciliationLoading } = useReconciliation(
     client,
-    periodId || ''
+    periodId || '',
   );
-  const { data: reconciliationData, isLoading: reconciliationLoading } =
-    useReconciliation(client, periodId || '');
   const { data: allocationData } = useCalculateAllocations(client, periodId || '');
   const { data: ledgerData } = useLedgerEntries(client, periodId || '');
 
@@ -67,11 +67,19 @@ export function PeriodDetailPage() {
   // Calculate scope for lock modal
   const lockScope: ActionScope = {
     periodId: period?.id,
-    periodLabel: period ? `${period.periodType} ${formatDate(period.startDate)} - ${formatDate(period.endDate)}` : '',
+    periodLabel: period
+      ? `${period.periodType} ${formatDate(period.startDate)} - ${formatDate(period.endDate)}`
+      : '',
     entriesCount: ledgerEntries.length,
     accountsCount: new Set(ledgerEntries.map((e: { accountId: string }) => e.accountId)).size,
-    totalDebitsCents: ledgerEntries.filter((e: { amountCents: number }) => e.amountCents > 0).reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0),
-    totalCreditsCents: Math.abs(ledgerEntries.filter((e: { amountCents: number }) => e.amountCents < 0).reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0)),
+    totalDebitsCents: ledgerEntries
+      .filter((e: { amountCents: number }) => e.amountCents > 0)
+      .reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0),
+    totalCreditsCents: Math.abs(
+      ledgerEntries
+        .filter((e: { amountCents: number }) => e.amountCents < 0)
+        .reduce((sum: number, e: { amountCents: number }) => sum + e.amountCents, 0),
+    ),
   };
 
   if (periodLoading) {
@@ -85,7 +93,10 @@ export function PeriodDetailPage() {
   if (!period) {
     return (
       <div className="space-y-4">
-        <Link to="/periods" className="flex items-center text-muted-foreground hover:text-foreground">
+        <Link
+          to="/periods"
+          className="flex items-center text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Periods
         </Link>
@@ -102,7 +113,9 @@ export function PeriodDetailPage() {
     const result = await lockPeriod.mutateAsync({ periodId: period.id, force });
     toast.success(
       'Period locked',
-      force ? 'Period was force-locked despite reconciliation issues.' : 'Period has been locked successfully.'
+      force
+        ? 'Period was force-locked despite reconciliation issues.'
+        : 'Period has been locked successfully.',
     );
     setShowLockModal(false);
     setShowForceLockModal(false);
@@ -120,7 +133,7 @@ export function PeriodDetailPage() {
     } catch (error) {
       toast.error(
         'Failed to reopen period',
-        (error as Error).message || 'An unexpected error occurred.'
+        (error as Error).message || 'An unexpected error occurred.',
       );
     }
   };
@@ -128,10 +141,7 @@ export function PeriodDetailPage() {
   return (
     <div className="space-y-8">
       {/* Back Link */}
-      <Link
-        to="/periods"
-        className="flex items-center text-muted-foreground hover:text-foreground"
-      >
+      <Link to="/periods" className="flex items-center text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back to Periods
       </Link>
@@ -139,9 +149,7 @@ export function PeriodDetailPage() {
       {/* Period Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {period.periodType} Period
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight">{period.periodType} Period</h1>
           <p className="text-muted-foreground">
             {formatDate(period.startDate)} - {formatDate(period.endDate)}
           </p>
@@ -165,12 +173,8 @@ export function PeriodDetailPage() {
                 <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
                   <div>
-                    <p className="font-medium text-yellow-800">
-                      Period cannot be locked
-                    </p>
-                    <p className="text-sm text-yellow-700">
-                      {reconciliation.lockBlockReason}
-                    </p>
+                    <p className="font-medium text-yellow-800">Period cannot be locked</p>
+                    <p className="text-sm text-yellow-700">{reconciliation.lockBlockReason}</p>
                   </div>
                 </div>
               )}
@@ -246,18 +250,24 @@ export function PeriodDetailPage() {
 
       {/* Period State Machine (UX-C2) */}
       {(() => {
-        const blockers = reconciliation?.variances.filter(v => v.status === 'UNDER') ?? [];
-        const transitions: StateTransition[] = period.status === 'OPEN'
-          ? [{
-              targetState: 'LOCKED' as const,
-              blocked: reconciliation ? !reconciliation.canLock : true,
-              reason: reconciliation && !reconciliation.canLock ? 'Reconciliation issues' : undefined,
-            }]
-          : [{
-              targetState: 'OPEN' as const,
-              blocked: false,
-              reason: 'Requires reason',
-            }];
+        const blockers = reconciliation?.variances.filter((v) => v.status === 'UNDER') ?? [];
+        const transitions: StateTransition[] =
+          period.status === 'OPEN'
+            ? [
+                {
+                  targetState: 'LOCKED' as const,
+                  blocked: reconciliation ? !reconciliation.canLock : true,
+                  reason:
+                    reconciliation && !reconciliation.canLock ? 'Reconciliation issues' : undefined,
+                },
+              ]
+            : [
+                {
+                  targetState: 'OPEN' as const,
+                  blocked: false,
+                  reason: 'Requires reason',
+                },
+              ];
 
         return (
           <PeriodStateMachine
@@ -357,15 +367,9 @@ export function PeriodDetailPage() {
                         <tr key={idx} className="border-b">
                           <td className="py-2">{v.taxType}</td>
                           <td className="py-2">{v.accountCode}</td>
-                          <td className="py-2 text-right">
-                            {formatCurrency(v.expectedCents)}
-                          </td>
-                          <td className="py-2 text-right">
-                            {formatCurrency(v.actualCents)}
-                          </td>
-                          <td className="py-2 text-right">
-                            {formatCurrency(v.varianceCents)}
-                          </td>
+                          <td className="py-2 text-right">{formatCurrency(v.expectedCents)}</td>
+                          <td className="py-2 text-right">{formatCurrency(v.actualCents)}</td>
+                          <td className="py-2 text-right">{formatCurrency(v.varianceCents)}</td>
                           <td className="py-2">
                             <VarianceStatusBadge status={v.status} />
                           </td>
@@ -387,9 +391,7 @@ export function PeriodDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Allocation Recommendations</CardTitle>
-            <CardDescription>
-              Suggested allocations to close the gap
-            </CardDescription>
+            <CardDescription>Suggested allocations to close the gap</CardDescription>
           </CardHeader>
           <CardContent>
             <table className="w-full">
@@ -407,12 +409,8 @@ export function PeriodDetailPage() {
                   <tr key={idx} className="border-b">
                     <td className="py-2">{r.taxType}</td>
                     <td className="py-2">{r.targetAccountCode}</td>
-                    <td className="py-2 text-right">
-                      {formatCurrency(r.expectedAmountCents)}
-                    </td>
-                    <td className="py-2 text-right">
-                      {formatCurrency(r.currentAllocatedCents)}
-                    </td>
+                    <td className="py-2 text-right">{formatCurrency(r.expectedAmountCents)}</td>
+                    <td className="py-2 text-right">{formatCurrency(r.currentAllocatedCents)}</td>
                     <td className="py-2 text-right font-medium">
                       {formatCurrency(r.recommendedAllocationCents)}
                     </td>
@@ -423,9 +421,7 @@ export function PeriodDetailPage() {
             <div className="mt-4 pt-4 border-t">
               <div className="flex justify-between text-sm">
                 <span>Total Gap:</span>
-                <span className="font-semibold">
-                  {formatCurrency(allocation.totalGapCents)}
-                </span>
+                <span className="font-semibold">{formatCurrency(allocation.totalGapCents)}</span>
               </div>
             </div>
           </CardContent>

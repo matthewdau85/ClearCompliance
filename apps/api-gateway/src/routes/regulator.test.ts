@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { regulatorRoutes } from './regulator.js';
 
 const mockGenerateEvidencePack = vi.fn();
@@ -102,7 +103,10 @@ describe('Regulator Routes', () => {
     it('returns a locked period by id', async () => {
       prismaMock.period.findFirst.mockResolvedValue(makePeriod());
 
-      const res = await app.inject({ method: 'GET', url: '/regulator/periods/cperiod0000000000001' });
+      const res = await app.inject({
+        method: 'GET',
+        url: '/regulator/periods/cperiod0000000000001',
+      });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.period.id).toBe('cperiod0000000000001');
@@ -153,7 +157,7 @@ describe('Regulator Routes', () => {
 
     it('returns 400 when period is not locked', async () => {
       mockGenerateEvidencePack.mockRejectedValue(
-        new Error('Period must be locked to generate evidence pack')
+        new Error('Period must be locked to generate evidence pack'),
       );
 
       const res = await app.inject({

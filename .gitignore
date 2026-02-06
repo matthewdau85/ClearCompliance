@@ -22,8 +22,9 @@ coverage/
 ._backup_docs_nav/
 **/*.tsbuildinfo
 
-# Figma/design assets (not for git - will use later for UX wireup)
+# Design assets and prompts (local only)
 _design_extract/
+_prompts/
 
 # Windows metadata
 *.Zone.Identifier

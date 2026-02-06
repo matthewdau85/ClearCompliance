@@ -21,9 +21,7 @@ const client = createDemoClient();
 
 const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
 
-function severityVariant(
-  severity: string
-): 'destructive' | 'warning' | 'default' | 'secondary' {
+function severityVariant(severity: string): 'destructive' | 'warning' | 'default' | 'secondary' {
   switch (severity) {
     case 'CRITICAL':
     case 'HIGH':
@@ -77,9 +75,7 @@ export function IncidentsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Security Incidents
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">Security Incidents</h1>
           <p className="text-muted-foreground">
             Track and resolve security and compliance incidents
           </p>
@@ -121,20 +117,14 @@ export function IncidentsPage() {
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5" />
             Incidents
-            {incidents.length > 0 && (
-              <Badge variant="secondary">{incidents.length}</Badge>
-            )}
+            {incidents.length > 0 && <Badge variant="secondary">{incidents.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4">
-              Loading incidents...
-            </p>
+            <p className="text-sm text-muted-foreground py-4">Loading incidents...</p>
           ) : incidents.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              No incidents found
-            </div>
+            <div className="text-center py-8 text-muted-foreground">No incidents found</div>
           ) : (
             <div className="space-y-4">
               {incidents.map((incident) => (
@@ -171,9 +161,7 @@ export function IncidentsPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">
-                  Root Cause (optional)
-                </label>
+                <label className="text-sm font-medium">Root Cause (optional)</label>
                 <textarea
                   className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
                   rows={2}
@@ -195,9 +183,7 @@ export function IncidentsPage() {
                 </Button>
                 <Button
                   onClick={handleResolve}
-                  disabled={
-                    !resolution.trim() || resolveMutation.isPending
-                  }
+                  disabled={!resolution.trim() || resolveMutation.isPending}
                 >
                   Confirm Resolution
                 </Button>
@@ -225,29 +211,23 @@ function IncidentCard({
     <div className="rounded-lg border p-4 space-y-2">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
-          <Badge variant={severityVariant(incident.severity)}>
-            {incident.severity}
-          </Badge>
+          <Badge variant={severityVariant(incident.severity)}>{incident.severity}</Badge>
           <span className="text-xs text-muted-foreground">
             {incident.incidentType.replace(/_/g, ' ')}
           </span>
         </div>
-        <span className="text-xs text-muted-foreground">
-          {formatDate(incident.createdAt)}
-        </span>
+        <span className="text-xs text-muted-foreground">{formatDate(incident.createdAt)}</span>
       </div>
       <h3 className="font-medium">{incident.title}</h3>
       <p className="text-sm text-muted-foreground">{incident.description}</p>
       {isResolved ? (
         <div className="rounded bg-muted p-3 space-y-1 text-sm">
           <p>
-            <span className="font-medium">Resolution:</span>{' '}
-            {incident.resolution}
+            <span className="font-medium">Resolution:</span> {incident.resolution}
           </p>
           {incident.rootCause && (
             <p>
-              <span className="font-medium">Root cause:</span>{' '}
-              {incident.rootCause}
+              <span className="font-medium">Root cause:</span> {incident.rootCause}
             </p>
           )}
           <p className="text-xs text-muted-foreground">

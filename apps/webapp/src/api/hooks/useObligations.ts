@@ -5,14 +5,11 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 export type { ObligationItem } from '../client';
 
-export function useObligations(
-  client: ApiClient,
-  params?: { periodId?: string; status?: string }
-) {
+export function useObligations(client: ApiClient, params?: { periodId?: string; status?: string }) {
   return useQuery({
     queryKey: ['obligations', params],
     queryFn: () => client.listObligations(params),

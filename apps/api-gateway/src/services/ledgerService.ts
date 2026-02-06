@@ -42,7 +42,7 @@ export class LedgerService {
     amountCents: number,
     description: string | null,
     metadata: Record<string, unknown> | null,
-    idempotencyKey: string | null
+    idempotencyKey: string | null,
   ): Promise<{ statusCode: number; body: unknown }> {
     // Wrap in transaction for atomicity
     return this.prisma.$transaction(async (tx) => {
@@ -61,7 +61,7 @@ export class LedgerService {
         organisationId,
         'POST',
         '/ledger/entries',
-        requestBody
+        requestBody,
       );
 
       if (cached) {
@@ -105,7 +105,7 @@ export class LedgerService {
         organisationId,
         accountId,
         amountCents,
-        entryType
+        entryType,
       );
 
       if (!withdrawalValidation.allowed) {
@@ -114,9 +114,7 @@ export class LedgerService {
 
       // REVERSAL validation
       if (entryType === 'REVERSAL' && !metadata?.reversesEntryId) {
-        throw new Error(
-          'REVERSAL must reference prior entry in metadata.reversesEntryId'
-        );
+        throw new Error('REVERSAL must reference prior entry in metadata.reversesEntryId');
       }
 
       // 3. Create ledger entry
@@ -141,7 +139,7 @@ export class LedgerService {
         '/ledger/entries',
         requestBody,
         201,
-        responseBody
+        responseBody,
       );
 
       return { statusCode: 201, body: responseBody };
@@ -162,7 +160,7 @@ export class LedgerService {
   async recomputeAccountBalanceCents(
     organisationId: string,
     accountId: string,
-    periodId: string
+    periodId: string,
   ): Promise<number> {
     const entries = await this.prisma.ledgerEntry.findMany({
       where: {
@@ -173,10 +171,7 @@ export class LedgerService {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], // Deterministic order
     });
 
-    const balance = entries.reduce(
-      (sum: number, entry) => sum + entry.amountCents,
-      0
-    );
+    const balance = entries.reduce((sum: number, entry) => sum + entry.amountCents, 0);
     return balance;
   }
 
@@ -187,7 +182,7 @@ export class LedgerService {
    */
   async recomputePeriodBalances(
     organisationId: string,
-    periodId: string
+    periodId: string,
   ): Promise<Record<string, number>> {
     // Get all unique accounts with entries in this period
     const accounts = await this.prisma.account.findMany({
@@ -206,7 +201,7 @@ export class LedgerService {
       balances[account.id] = await this.recomputeAccountBalanceCents(
         organisationId,
         account.id,
-        periodId
+        periodId,
       );
     }
 

@@ -64,7 +64,7 @@ export class TransactionImportService {
   async importTransactions(
     organisationId: string,
     actorUserId: string,
-    input: ImportTransactionsInput
+    input: ImportTransactionsInput,
   ): Promise<SyncResult> {
     const startTime = Date.now();
     const results: TransactionProcessResult[] = [];
@@ -124,7 +124,7 @@ export class TransactionImportService {
               input.integrationId,
               transaction,
               mappingLookup,
-              defaultAccount?.id
+              defaultAccount?.id,
             );
             batchProcessResults.push(result);
           } catch (err) {
@@ -155,17 +155,17 @@ export class TransactionImportService {
       metadata: {
         operation: 'transaction_import',
         fetchedCount: input.transactions.length,
-        importedCount: results.filter(r => r.status === 'imported').length,
-        skippedCount: results.filter(r => r.status === 'skipped').length,
-        failedCount: results.filter(r => r.status === 'failed').length,
+        importedCount: results.filter((r) => r.status === 'imported').length,
+        skippedCount: results.filter((r) => r.status === 'skipped').length,
+        failedCount: results.filter((r) => r.status === 'failed').length,
       },
     });
 
     return {
       fetchedCount: input.transactions.length,
-      importedCount: results.filter(r => r.status === 'imported').length,
-      skippedCount: results.filter(r => r.status === 'skipped').length,
-      failedCount: results.filter(r => r.status === 'failed').length,
+      importedCount: results.filter((r) => r.status === 'imported').length,
+      skippedCount: results.filter((r) => r.status === 'skipped').length,
+      failedCount: results.filter((r) => r.status === 'failed').length,
       errors,
       syncedAt: new Date(),
       durationMs: Date.now() - startTime,
@@ -182,7 +182,7 @@ export class TransactionImportService {
     integrationId: string,
     transaction: Transaction,
     mappingLookup: Map<string, string>,
-    defaultAccountId?: string
+    defaultAccountId?: string,
   ): Promise<TransactionProcessResult> {
     // Build idempotency key
     const idempotencyKey = `connector:${integrationId}:${transaction.externalId}`;

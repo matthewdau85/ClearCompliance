@@ -1,8 +1,8 @@
-import type { FastifyPluginAsync } from "fastify";
-import { requireAuth, requireRole } from "../middleware/auth";
-import { PeriodService } from "../services/periodService";
-import { ReconciliationService } from "../services/reconciliationService";
-import { AuditLogService } from "../services/auditLogService";
+import type { FastifyPluginAsync } from 'fastify';
+import { requireAuth, requireRole } from '../middleware/auth';
+import { PeriodService } from '../services/periodService';
+import { ReconciliationService } from '../services/reconciliationService';
+import { AuditLogService } from '../services/auditLogService';
 import {
   Action,
   CreatePeriodRequestSchema,
@@ -11,14 +11,14 @@ import {
   PeriodListResponseSchema,
   PeriodWithSnapshotResponseSchema,
   PeriodReopenResponseSchema,
-} from "@clearcompliance/shared";
+} from '@clearcompliance/shared';
 
 export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
-  fastify.get("/periods", async (request) => {
+  fastify.get('/periods', async (request) => {
     const auth = requireAuth(request);
     const rows = await fastify.prisma.period.findMany({
       where: { organisationId: auth.organisationId },
-      orderBy: [{ startDate: "desc" }],
+      orderBy: [{ startDate: 'desc' }],
     });
 
     // Validate response
@@ -26,7 +26,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     return response;
   });
 
-  fastify.post("/periods", async (request, _reply) => {
+  fastify.post('/periods', async (request, _reply) => {
     const auth = requireRole(request, Action.PERIOD_CREATE);
     const body = CreatePeriodRequestSchema.parse(request.body);
 
@@ -37,7 +37,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
           periodType: body.periodType,
           startDate: new Date(body.startDate),
           endDate: new Date(body.endDate),
-          status: "OPEN",
+          status: 'OPEN',
           version: 1,
         },
       });
@@ -51,7 +51,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
-  fastify.get("/periods/:id", async (request, _reply) => {
+  fastify.get('/periods/:id', async (request, _reply) => {
     const auth = requireAuth(request);
     const id = (request.params as any).id as string;
 
@@ -62,7 +62,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (!row) {
       _reply.status(404);
-      return { error: "Not Found", message: "Period not found" };
+      return { error: 'Not Found', message: 'Period not found' };
     }
 
     // Validate response
@@ -70,7 +70,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     return response;
   });
 
-  fastify.post("/periods/:id/lock", async (request, _reply) => {
+  fastify.post('/periods/:id/lock', async (request, _reply) => {
     const auth = requireRole(request, Action.PERIOD_LOCK);
     const id = (request.params as any).id as string;
     const query = request.query as { force?: string };
@@ -82,12 +82,12 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (!period) {
       _reply.status(404);
-      return { error: "Not Found", message: "Period not found" };
+      return { error: 'Not Found', message: 'Period not found' };
     }
 
-    if (period.status !== "OPEN") {
+    if (period.status !== 'OPEN') {
       _reply.status(400);
-      return { error: "Bad Request", message: "Period is not OPEN" };
+      return { error: 'Bad Request', message: 'Period is not OPEN' };
     }
 
     // Phase T: Check reconciliation before locking
@@ -97,9 +97,9 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!canLock.canLock && !forceParam) {
       _reply.status(422);
       return {
-        error: "Unprocessable Entity",
+        error: 'Unprocessable Entity',
         message: canLock.reason,
-        hint: "Add ?force=true to lock anyway (not recommended)",
+        hint: 'Add ?force=true to lock anyway (not recommended)',
       };
     }
 
@@ -110,7 +110,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       const locked = await tx.period.update({
         where: { id, organisationId: auth.organisationId },
         data: {
-          status: "LOCKED",
+          status: 'LOCKED',
           lockedAt: new Date(),
           lockedByUserId: auth.userId,
         },
@@ -127,7 +127,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     return response;
   });
 
-  fastify.post("/periods/:id/reopen", async (request, _reply) => {
+  fastify.post('/periods/:id/reopen', async (request, _reply) => {
     const auth = requireRole(request, Action.PERIOD_REOPEN);
     const id = (request.params as any).id as string;
     const body = ReopenPeriodRequestSchema.parse(request.body);
@@ -138,18 +138,18 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (!period) {
       _reply.status(404);
-      return { error: "Not Found", message: "Period not found" };
+      return { error: 'Not Found', message: 'Period not found' };
     }
 
-    if (period.status !== "LOCKED") {
+    if (period.status !== 'LOCKED') {
       _reply.status(400);
-      return { error: "Bad Request", message: "Period is not LOCKED" };
+      return { error: 'Bad Request', message: 'Period is not LOCKED' };
     }
 
     const reopened = await fastify.prisma.period.update({
       where: { id, organisationId: auth.organisationId },
       data: {
-        status: "OPEN",
+        status: 'OPEN',
         version: period.version + 1,
         lockedAt: null,
         lockedByUserId: null,
@@ -164,7 +164,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     return response;
   });
 
-  fastify.post("/periods/:id/archive", async (request, _reply) => {
+  fastify.post('/periods/:id/archive', async (request, _reply) => {
     const auth = requireRole(request, Action.PERIOD_ARCHIVE);
     const id = (request.params as any).id as string;
 
@@ -174,23 +174,23 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (!period) {
       _reply.status(404);
-      return { error: "Not Found", message: "Period not found" };
+      return { error: 'Not Found', message: 'Period not found' };
     }
 
-    if (period.status === "OPEN") {
+    if (period.status === 'OPEN') {
       _reply.status(400);
-      return { error: "Bad Request", message: "Cannot archive an OPEN period. Lock it first." };
+      return { error: 'Bad Request', message: 'Cannot archive an OPEN period. Lock it first.' };
     }
 
-    if (period.status === "ARCHIVED") {
+    if (period.status === 'ARCHIVED') {
       _reply.status(400);
-      return { error: "Bad Request", message: "Period is already ARCHIVED" };
+      return { error: 'Bad Request', message: 'Period is already ARCHIVED' };
     }
 
     const archived = await fastify.prisma.period.update({
       where: { id, organisationId: auth.organisationId },
       data: {
-        status: "ARCHIVED",
+        status: 'ARCHIVED',
       },
     });
 
@@ -198,12 +198,12 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
     const auditService = new AuditLogService(fastify.prisma as any);
     await auditService.emitAuditEvent({
       organisationId: auth.organisationId,
-      entityType: "Period",
+      entityType: 'Period',
       entityId: id,
-      action: "UPDATE",
+      action: 'UPDATE',
       actorUserId: auth.userId,
       changes: {
-        status: { old: period.status, new: "ARCHIVED" },
+        status: { old: period.status, new: 'ARCHIVED' },
       },
     });
 

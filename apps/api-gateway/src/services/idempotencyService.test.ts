@@ -23,16 +23,11 @@ describe('IdempotencyService', () => {
 
   describe('checkDuplicate', () => {
     it('should return null if no duplicate found', async () => {
-      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(
-        null
-      );
+      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(null);
 
-      const result = await service.checkDuplicate(
-        'org-1',
-        'POST',
-        '/ledger/entries',
-        { accountId: 'acc-1' }
-      );
+      const result = await service.checkDuplicate('org-1', 'POST', '/ledger/entries', {
+        accountId: 'acc-1',
+      });
 
       expect(result).toBeNull();
       expect(mockPrisma.idempotencyRecord.findUnique).toHaveBeenCalledWith({
@@ -59,16 +54,11 @@ describe('IdempotencyService', () => {
         expiresAt: new Date(),
       };
 
-      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(
-        cachedRecord as any
-      );
+      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(cachedRecord as any);
 
-      const result = await service.checkDuplicate(
-        'org-1',
-        'POST',
-        '/ledger/entries',
-        { accountId: 'acc-1' }
-      );
+      const result = await service.checkDuplicate('org-1', 'POST', '/ledger/entries', {
+        accountId: 'acc-1',
+      });
 
       expect(result).toBeDefined();
       expect(result?.statusCode).toBe(201);
@@ -86,16 +76,11 @@ describe('IdempotencyService', () => {
         }),
       };
 
-      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(
-        cachedRecord as any
-      );
+      vi.mocked(mockPrisma.idempotencyRecord.findUnique).mockResolvedValue(cachedRecord as any);
 
-      const result = await service.checkDuplicate(
-        'org-1',
-        'POST',
-        '/ledger/entries',
-        { accountId: 'acc-1' }
-      );
+      const result = await service.checkDuplicate('org-1', 'POST', '/ledger/entries', {
+        accountId: 'acc-1',
+      });
 
       expect(result?.statusCode).toBe(422);
       expect((result?.body as any).error).toBe('Validation Error');
@@ -115,9 +100,7 @@ describe('IdempotencyService', () => {
         expiresAt: new Date(),
       };
 
-      vi.mocked(mockPrisma.idempotencyRecord.create).mockResolvedValue(
-        createdRecord as any
-      );
+      vi.mocked(mockPrisma.idempotencyRecord.create).mockResolvedValue(createdRecord as any);
 
       await service.storeResponse(
         'org-1',
@@ -125,7 +108,7 @@ describe('IdempotencyService', () => {
         '/ledger/entries',
         { accountId: 'acc-1', amountCents: 100 },
         201,
-        { entry: { id: 'entry-1', metadata: 'sensitive data' } }
+        { entry: { id: 'entry-1', metadata: 'sensitive data' } },
       );
 
       expect(mockPrisma.idempotencyRecord.create).toHaveBeenCalledWith({
@@ -146,19 +129,10 @@ describe('IdempotencyService', () => {
       } as any);
 
       const beforeStore = new Date();
-      await service.storeResponse(
-        'org-1',
-        'POST',
-        '/ledger/entries',
-        {},
-        201,
-        { success: true }
-      );
+      await service.storeResponse('org-1', 'POST', '/ledger/entries', {}, 201, { success: true });
       const afterStore = new Date();
 
-      const createCall = vi.mocked(
-        mockPrisma.idempotencyRecord.create
-      ).mock.calls[0][0];
+      const createCall = vi.mocked(mockPrisma.idempotencyRecord.create).mock.calls[0][0];
       const expiresAt = createCall.data.expiresAt as Date;
 
       // Verify expiresAt is ~24 hours from now
@@ -174,19 +148,12 @@ describe('IdempotencyService', () => {
         id: 'idem-1',
       } as any);
 
-      await service.storeResponse(
-        'org-1',
-        'POST',
-        '/ledger/entries',
-        { accountId: 'acc-1' },
-        201,
-        { entry: { id: 'entry-new' } }
-      );
+      await service.storeResponse('org-1', 'POST', '/ledger/entries', { accountId: 'acc-1' }, 201, {
+        entry: { id: 'entry-new' },
+      });
 
       expect(mockPrisma.idempotencyRecord.create).toHaveBeenCalled();
-      const createCall = vi.mocked(
-        mockPrisma.idempotencyRecord.create
-      ).mock.calls[0][0];
+      const createCall = vi.mocked(mockPrisma.idempotencyRecord.create).mock.calls[0][0];
 
       expect(createCall.data.responseStatusCode).toBe(201);
       const responseJson = JSON.parse(createCall.data.responseBodyJson as string);

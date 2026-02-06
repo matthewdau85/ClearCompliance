@@ -65,12 +65,15 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const selectPeriodById = useCallback((periodId: string) => {
-    const period = periods.find((p: Period) => p.id === periodId);
-    if (period) {
-      setSelectedPeriod(period);
-    }
-  }, [periods, setSelectedPeriod]);
+  const selectPeriodById = useCallback(
+    (periodId: string) => {
+      const period = periods.find((p: Period) => p.id === periodId);
+      if (period) {
+        setSelectedPeriod(period);
+      }
+    },
+    [periods, setSelectedPeriod],
+  );
 
   return (
     <PeriodContext.Provider

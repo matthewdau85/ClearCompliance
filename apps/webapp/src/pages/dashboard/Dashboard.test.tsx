@@ -24,7 +24,13 @@ describe('Dashboard', () => {
     vi.mocked(usePeriods).mockReturnValue({
       data: {
         periods: [
-          { id: 'p1', periodType: 'QUARTERLY', status: 'OPEN', startDate: '2026-01-01', endDate: '2026-03-31' },
+          {
+            id: 'p1',
+            periodType: 'QUARTERLY',
+            status: 'OPEN',
+            startDate: '2026-01-01',
+            endDate: '2026-03-31',
+          },
         ],
       },
       isLoading: false,
@@ -34,7 +40,12 @@ describe('Dashboard', () => {
     vi.mocked(useTaxAccountBalances).mockReturnValue({
       data: {
         balances: [
-          { accountId: 'acc-1', accountCode: 'PAYGW', accountName: 'PAYGW Holding', balanceCents: 50000 },
+          {
+            accountId: 'acc-1',
+            accountCode: 'PAYGW',
+            accountName: 'PAYGW Holding',
+            balanceCents: 50000,
+          },
         ],
       },
       isLoading: false,
@@ -80,7 +91,12 @@ describe('Dashboard', () => {
   it('works in read-only mode (dashboard is read-only by nature)', () => {
     // Dashboard has no mutations, so it should render the same for read-only users
     renderWithProviders(<Dashboard />, {
-      user: { id: 'u1', email: 'regulator@test.com', role: 'REGULATOR_READONLY', organisationId: 'org-1' },
+      user: {
+        id: 'u1',
+        email: 'regulator@test.com',
+        role: 'REGULATOR_READONLY',
+        organisationId: 'org-1',
+      },
     });
 
     // Multiple headings may exist

@@ -56,7 +56,7 @@ test.describe('Period Detail Page', () => {
 
     // Find an OPEN period link
     const openPeriodRow = page.locator('tr').filter({ hasText: 'OPEN' }).first();
-    const hasOpenPeriod = await openPeriodRow.count() > 0;
+    const hasOpenPeriod = (await openPeriodRow.count()) > 0;
 
     if (hasOpenPeriod) {
       const link = openPeriodRow.locator('a[href^="/periods/"]').first();
@@ -71,7 +71,7 @@ test.describe('Period Detail Page', () => {
 
     // Find a LOCKED period link
     const lockedPeriodRow = page.locator('tr').filter({ hasText: 'LOCKED' }).first();
-    const hasLockedPeriod = await lockedPeriodRow.count() > 0;
+    const hasLockedPeriod = (await lockedPeriodRow.count()) > 0;
 
     if (hasLockedPeriod) {
       const link = lockedPeriodRow.locator('a[href^="/periods/"]').first();

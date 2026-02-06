@@ -9,35 +9,35 @@
  *   k6 run --out json=results.json tests/load/load-test.js
  */
 
-import http from "k6/http";
-import { check, sleep, group } from "k6";
-import { Rate, Trend, Counter } from "k6/metrics";
-import { config, getHeaders, targets } from "./config.js";
+import http from 'k6/http';
+import { check, sleep, group } from 'k6';
+import { Rate, Trend, Counter } from 'k6/metrics';
+import { config, getHeaders, targets } from './config.js';
 
 // Custom metrics
-const errorRate = new Rate("errors");
-const periodsOps = new Counter("periods_operations");
-const ledgerOps = new Counter("ledger_operations");
-const taxOps = new Counter("tax_operations");
+const errorRate = new Rate('errors');
+const periodsOps = new Counter('periods_operations');
+const ledgerOps = new Counter('ledger_operations');
+const taxOps = new Counter('tax_operations');
 
 // Latency trends by endpoint
 const latencyTrends = {
-  periods: new Trend("latency_periods"),
-  ledger: new Trend("latency_ledger"),
-  accounts: new Trend("latency_accounts"),
-  tax: new Trend("latency_tax"),
-  reconciliation: new Trend("latency_reconciliation"),
+  periods: new Trend('latency_periods'),
+  ledger: new Trend('latency_ledger'),
+  accounts: new Trend('latency_accounts'),
+  tax: new Trend('latency_tax'),
+  reconciliation: new Trend('latency_reconciliation'),
 };
 
 // Load test configuration - gradual ramp up
 export const options = {
   stages: [
-    { duration: "1m", target: 20 }, // Ramp up to 20 users
-    { duration: "3m", target: 50 }, // Ramp up to 50 users
-    { duration: "5m", target: 50 }, // Stay at 50 users
-    { duration: "2m", target: 100 }, // Ramp up to 100 users
-    { duration: "5m", target: 100 }, // Stay at 100 users
-    { duration: "2m", target: 0 }, // Ramp down
+    { duration: '1m', target: 20 }, // Ramp up to 20 users
+    { duration: '3m', target: 50 }, // Ramp up to 50 users
+    { duration: '5m', target: 50 }, // Stay at 50 users
+    { duration: '2m', target: 100 }, // Ramp up to 100 users
+    { duration: '5m', target: 100 }, // Stay at 100 users
+    { duration: '2m', target: 0 }, // Ramp down
   ],
   thresholds: {
     http_req_duration: [
@@ -46,7 +46,7 @@ export const options = {
       `p(99)<${targets.api.p99}`,
     ],
     http_req_failed: [`rate<${targets.errorRate.max}`],
-    errors: ["rate<0.01"],
+    errors: ['rate<0.01'],
   },
 };
 
@@ -78,7 +78,7 @@ export default function () {
 }
 
 function listPeriods() {
-  group("List Periods", function () {
+  group('List Periods', function () {
     const res = http.get(`${config.baseUrl}/periods`, {
       headers: getHeaders(),
     });
@@ -87,9 +87,9 @@ function listPeriods() {
     periodsOps.add(1);
 
     const success = check(res, {
-      "periods status 200": (r) => r.status === 200,
-      "periods has data": (r) => Array.isArray(r.json()),
-      "periods latency ok": (r) => r.timings.duration < targets.api.p95,
+      'periods status 200': (r) => r.status === 200,
+      'periods has data': (r) => Array.isArray(r.json()),
+      'periods latency ok': (r) => r.timings.duration < targets.api.p95,
     });
 
     if (!success) errorRate.add(1);
@@ -97,7 +97,7 @@ function listPeriods() {
 }
 
 function getLedgerEntries() {
-  group("Get Ledger Entries", function () {
+  group('Get Ledger Entries', function () {
     // First get periods to find a valid periodId
     const periodsRes = http.get(`${config.baseUrl}/periods`, {
       headers: getHeaders(),
@@ -110,17 +110,16 @@ function getLedgerEntries() {
 
     const periodId = periods[Math.floor(Math.random() * periods.length)].id;
 
-    const res = http.get(
-      `${config.baseUrl}/ledger/entries?periodId=${periodId}`,
-      { headers: getHeaders() }
-    );
+    const res = http.get(`${config.baseUrl}/ledger/entries?periodId=${periodId}`, {
+      headers: getHeaders(),
+    });
 
     latencyTrends.ledger.add(res.timings.duration);
     ledgerOps.add(1);
 
     const success = check(res, {
-      "ledger status 200": (r) => r.status === 200,
-      "ledger latency ok": (r) => r.timings.duration < targets.api.p95,
+      'ledger status 200': (r) => r.status === 200,
+      'ledger latency ok': (r) => r.timings.duration < targets.api.p95,
     });
 
     if (!success) errorRate.add(1);
@@ -128,7 +127,7 @@ function getLedgerEntries() {
 }
 
 function getAccounts() {
-  group("Get Accounts", function () {
+  group('Get Accounts', function () {
     const res = http.get(`${config.baseUrl}/accounts`, {
       headers: getHeaders(),
     });
@@ -136,8 +135,8 @@ function getAccounts() {
     latencyTrends.accounts.add(res.timings.duration);
 
     const success = check(res, {
-      "accounts status 200": (r) => r.status === 200,
-      "accounts has data": (r) => Array.isArray(r.json()),
+      'accounts status 200': (r) => r.status === 200,
+      'accounts has data': (r) => Array.isArray(r.json()),
     });
 
     if (!success) errorRate.add(1);
@@ -145,11 +144,11 @@ function getAccounts() {
 }
 
 function calculateTax() {
-  group("Calculate Tax", function () {
+  group('Calculate Tax', function () {
     // PAYGW calculation
     const payload = JSON.stringify({
       grossIncome: 75000 + Math.random() * 100000,
-      taxYear: "2024-25",
+      taxYear: '2024-25',
     });
 
     const res = http.post(`${config.baseUrl}/tax/paygw/calculate`, payload, {
@@ -160,8 +159,8 @@ function calculateTax() {
     taxOps.add(1);
 
     const success = check(res, {
-      "tax calc status 200": (r) => r.status === 200,
-      "tax has result": (r) => r.json().taxWithheld !== undefined,
+      'tax calc status 200': (r) => r.status === 200,
+      'tax has result': (r) => r.json().taxWithheld !== undefined,
     });
 
     if (!success) errorRate.add(1);
@@ -169,7 +168,7 @@ function calculateTax() {
 }
 
 function getReconciliation() {
-  group("Get Reconciliation", function () {
+  group('Get Reconciliation', function () {
     const periodsRes = http.get(`${config.baseUrl}/periods`, {
       headers: getHeaders(),
     });
@@ -188,14 +187,13 @@ function getReconciliation() {
     latencyTrends.reconciliation.add(res.timings.duration);
 
     check(res, {
-      "reconciliation status ok": (r) =>
-        r.status === 200 || r.status === 404,
+      'reconciliation status ok': (r) => r.status === 200 || r.status === 404,
     }) || errorRate.add(1);
   });
 }
 
 function getAllocations() {
-  group("Get Allocations", function () {
+  group('Get Allocations', function () {
     const periodsRes = http.get(`${config.baseUrl}/periods`, {
       headers: getHeaders(),
     });
@@ -212,7 +210,7 @@ function getAllocations() {
     });
 
     check(res, {
-      "allocations status ok": (r) => r.status === 200 || r.status === 404,
+      'allocations status ok': (r) => r.status === 200 || r.status === 404,
     }) || errorRate.add(1);
   });
 }
@@ -220,7 +218,7 @@ function getAllocations() {
 export function handleSummary(data) {
   return {
     stdout: generateLoadReport(data),
-    "tests/load/results/load-test-summary.json": JSON.stringify(data, null, 2),
+    'tests/load/results/load-test-summary.json': JSON.stringify(data, null, 2),
   };
 }
 
@@ -247,13 +245,13 @@ Results Summary:
 Response Time (ms):
 -------------------
   Target p50:         < ${targets.api.p50}ms
-  Actual p50:         ${(m.http_req_duration?.values?.["p(50)"] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.["p(50)"] < targets.api.p50 ? "✓" : "✗"}
+  Actual p50:         ${(m.http_req_duration?.values?.['p(50)'] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.['p(50)'] < targets.api.p50 ? '✓' : '✗'}
 
   Target p95:         < ${targets.api.p95}ms
-  Actual p95:         ${(m.http_req_duration?.values?.["p(95)"] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.["p(95)"] < targets.api.p95 ? "✓" : "✗"}
+  Actual p95:         ${(m.http_req_duration?.values?.['p(95)'] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.['p(95)'] < targets.api.p95 ? '✓' : '✗'}
 
   Target p99:         < ${targets.api.p99}ms
-  Actual p99:         ${(m.http_req_duration?.values?.["p(99)"] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.["p(99)"] < targets.api.p99 ? "✓" : "✗"}
+  Actual p99:         ${(m.http_req_duration?.values?.['p(99)'] || 0).toFixed(2)}ms ${m.http_req_duration?.values?.['p(99)'] < targets.api.p99 ? '✓' : '✗'}
 
 Endpoint Latency (avg ms):
 --------------------------
@@ -271,10 +269,10 @@ Operations Count:
 
 Threshold Results:
 ------------------
-  p(50) < ${targets.api.p50}ms:      ${m.http_req_duration?.values?.["p(50)"] < targets.api.p50 ? "✓ PASS" : "✗ FAIL"}
-  p(95) < ${targets.api.p95}ms:     ${m.http_req_duration?.values?.["p(95)"] < targets.api.p95 ? "✓ PASS" : "✗ FAIL"}
-  p(99) < ${targets.api.p99}ms:    ${m.http_req_duration?.values?.["p(99)"] < targets.api.p99 ? "✓ PASS" : "✗ FAIL"}
-  Error Rate < 0.1%:   ${(m.http_req_failed?.values?.rate || 0) < 0.001 ? "✓ PASS" : "✗ FAIL"}
+  p(50) < ${targets.api.p50}ms:      ${m.http_req_duration?.values?.['p(50)'] < targets.api.p50 ? '✓ PASS' : '✗ FAIL'}
+  p(95) < ${targets.api.p95}ms:     ${m.http_req_duration?.values?.['p(95)'] < targets.api.p95 ? '✓ PASS' : '✗ FAIL'}
+  p(99) < ${targets.api.p99}ms:    ${m.http_req_duration?.values?.['p(99)'] < targets.api.p99 ? '✓ PASS' : '✗ FAIL'}
+  Error Rate < 0.1%:   ${(m.http_req_failed?.values?.rate || 0) < 0.001 ? '✓ PASS' : '✗ FAIL'}
 
 ================================================================================
 `;

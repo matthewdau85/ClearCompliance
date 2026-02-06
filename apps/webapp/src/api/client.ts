@@ -101,7 +101,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public statusCode: number,
-    public details?: unknown
+    public details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -119,7 +119,7 @@ export class ApiClient {
   constructor(
     private organisationId: string,
     private userId: string,
-    baseUrl?: string
+    baseUrl?: string,
   ) {
     this.baseUrl = baseUrl || import.meta.env.VITE_API_URL || '';
   }
@@ -127,11 +127,7 @@ export class ApiClient {
   /**
    * Make an authenticated API request
    */
-  private async request<T>(
-    method: string,
-    path: string,
-    body?: unknown
-  ): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const url = `${this.baseUrl}${path}`;
 
     const response = await fetch(url, {
@@ -207,7 +203,7 @@ export class ApiClient {
    */
   async lockPeriod(
     periodId: string,
-    force?: boolean
+    force?: boolean,
   ): Promise<{ period: Period; snapshot: unknown }> {
     const query = force ? '?force=true' : '';
     return this.request('POST', `/periods/${periodId}/lock${query}`);
@@ -218,7 +214,7 @@ export class ApiClient {
    */
   async reopenPeriod(
     periodId: string,
-    reason: string
+    reason: string,
   ): Promise<{ period: Period; reopenReason: string }> {
     return this.request('POST', `/periods/${periodId}/reopen`, { reason });
   }
@@ -266,9 +262,7 @@ export class ApiClient {
   /**
    * Calculate allocation recommendations
    */
-  async calculateAllocations(
-    periodId: string
-  ): Promise<{ allocation: AllocationResult }> {
+  async calculateAllocations(periodId: string): Promise<{ allocation: AllocationResult }> {
     return this.request('POST', '/allocations/calculate', { periodId });
   }
 
@@ -300,27 +294,21 @@ export class ApiClient {
   /**
    * Reconcile a period
    */
-  async reconcilePeriod(
-    periodId: string
-  ): Promise<{ reconciliation: ReconciliationResult }> {
+  async reconcilePeriod(periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
     return this.request('POST', '/reconciliation/reconcile', { periodId });
   }
 
   /**
    * Get reconciliation status
    */
-  async getReconciliation(
-    periodId: string
-  ): Promise<{ reconciliation: ReconciliationResult }> {
+  async getReconciliation(periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
     return this.request('GET', `/reconciliation/${periodId}`);
   }
 
   /**
    * Check if period can be locked
    */
-  async canLockPeriod(
-    periodId: string
-  ): Promise<{ canLock: boolean; reason?: string }> {
+  async canLockPeriod(periodId: string): Promise<{ canLock: boolean; reason?: string }> {
     return this.request('GET', `/reconciliation/${periodId}/can-lock`);
   }
 
@@ -331,9 +319,7 @@ export class ApiClient {
   /**
    * Generate evidence pack
    */
-  async generateEvidence(
-    periodId: string
-  ): Promise<{ pack: unknown; manifest: unknown }> {
+  async generateEvidence(periodId: string): Promise<{ pack: unknown; manifest: unknown }> {
     return this.request('POST', '/evidence/generate', { periodId });
   }
 
@@ -390,10 +376,7 @@ export class ApiClient {
     return this.request('GET', `/alerts/${id}`);
   }
 
-  async acknowledgeAlert(
-    id: string,
-    reason: string
-  ): Promise<{ alert: AlertItem }> {
+  async acknowledgeAlert(id: string, reason: string): Promise<{ alert: AlertItem }> {
     return this.request('POST', `/alerts/${id}/acknowledge`, { reason });
   }
 
@@ -418,15 +401,12 @@ export class ApiClient {
 
   async satisfyObligation(
     id: string,
-    data?: { evidencePackId?: string; notes?: string }
+    data?: { evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
     return this.request('POST', `/obligations/${id}/satisfy`, data || {});
   }
 
-  async waiveObligation(
-    id: string,
-    reason: string
-  ): Promise<{ obligation: ObligationItem }> {
+  async waiveObligation(id: string, reason: string): Promise<{ obligation: ObligationItem }> {
     return this.request('POST', `/obligations/${id}/waive`, { reason });
   }
 
@@ -441,10 +421,8 @@ export class ApiClient {
   }): Promise<{ incidents: IncidentItem[] }> {
     const searchParams = new URLSearchParams();
     if (params?.severity) searchParams.set('severity', params.severity);
-    if (params?.resolved !== undefined)
-      searchParams.set('resolved', String(params.resolved));
-    if (params?.incidentType)
-      searchParams.set('incidentType', params.incidentType);
+    if (params?.resolved !== undefined) searchParams.set('resolved', String(params.resolved));
+    if (params?.incidentType) searchParams.set('incidentType', params.incidentType);
     const qs = searchParams.toString();
     return this.request('GET', `/incidents${qs ? `?${qs}` : ''}`);
   }
@@ -455,7 +433,7 @@ export class ApiClient {
 
   async resolveIncident(
     id: string,
-    data: { resolution: string; rootCause?: string }
+    data: { resolution: string; rootCause?: string },
   ): Promise<{ incident: IncidentItem }> {
     return this.request('POST', `/incidents/${id}/resolve`, data);
   }
@@ -502,7 +480,7 @@ export class ApiClient {
    */
   async authorizeIntegration(
     integrationId: string,
-    data: { redirectUri: string; settings?: Record<string, unknown> }
+    data: { redirectUri: string; settings?: Record<string, unknown> },
   ): Promise<{ status: string; authorizationUrl?: string; state?: string }> {
     return this.request('POST', `/connectors/integrations/${integrationId}/authorize`, data);
   }
@@ -512,7 +490,7 @@ export class ApiClient {
    */
   async syncIntegration(
     integrationId: string,
-    data?: { fromDate?: string; toDate?: string; periodId?: string }
+    data?: { fromDate?: string; toDate?: string; periodId?: string },
   ): Promise<{ syncId: string; status: string; fetchedCount: number; transactions: unknown[] }> {
     return this.request('POST', `/connectors/integrations/${integrationId}/sync`, data || {});
   }
@@ -535,7 +513,7 @@ export class ApiClient {
    * Get external accounts from integration
    */
   async getExternalAccounts(
-    integrationId: string
+    integrationId: string,
   ): Promise<{ externalAccounts: ExternalAccount[]; mappings: AccountMapping[] }> {
     return this.request('GET', `/connectors/integrations/${integrationId}/accounts`);
   }
@@ -552,7 +530,7 @@ export class ApiClient {
    */
   async addAccountMapping(
     integrationId: string,
-    data: { internalAccountId: string; externalAccountId: string; externalAccountName?: string }
+    data: { internalAccountId: string; externalAccountId: string; externalAccountName?: string },
   ): Promise<{ mapping: AccountMapping }> {
     return this.request('POST', `/connectors/integrations/${integrationId}/mappings`, data);
   }

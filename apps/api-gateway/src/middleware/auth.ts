@@ -11,7 +11,7 @@
  * The middleware looks up the user from the database to get the actual role.
  */
 
-import { FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { type Role, type Action, authorizeOrThrow } from '@clearcompliance/shared';
 
 export interface AuthContext {
@@ -34,7 +34,7 @@ declare module 'fastify' {
  */
 export async function mockAuthMiddleware(
   request: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
 ): Promise<void> {
   // Skip auth for health check
   if (request.url === '/health') {
@@ -46,8 +46,7 @@ export async function mockAuthMiddleware(
     (request.headers['x-organisation-id'] as string) ||
     (request.headers['x-test-org-id'] as string);
   const userId =
-    (request.headers['x-user-id'] as string) ||
-    (request.headers['x-test-user-id'] as string);
+    (request.headers['x-user-id'] as string) || (request.headers['x-test-user-id'] as string);
 
   if (!orgId || !userId) {
     return reply.status(401).send({

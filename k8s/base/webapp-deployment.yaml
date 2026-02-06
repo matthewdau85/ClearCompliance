@@ -21,7 +21,7 @@ spec:
       serviceAccountName: clearcompliance
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101  # nginx user
+        runAsUser: 101 # nginx user
         runAsGroup: 101
         fsGroup: 101
       containers:
@@ -34,11 +34,11 @@ spec:
               protocol: TCP
           resources:
             requests:
-              cpu: "50m"
-              memory: "64Mi"
+              cpu: '50m'
+              memory: '64Mi'
             limits:
-              cpu: "200m"
-              memory: "128Mi"
+              cpu: '200m'
+              memory: '128Mi'
           livenessProbe:
             httpGet:
               path: /health

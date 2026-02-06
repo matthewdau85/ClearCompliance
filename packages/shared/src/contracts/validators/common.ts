@@ -34,9 +34,7 @@ export const CuidZod = z.string().cuid();
  *
  * Example: 100000 = $1,000.00
  */
-export const MoneyAmountZod = z
-  .number()
-  .int({ message: 'Amount must be integer cents' });
+export const MoneyAmountZod = z.number().int({ message: 'Amount must be integer cents' });
 
 /**
  * Account code validator
@@ -46,8 +44,6 @@ export const MoneyAmountZod = z
  *
  * Examples: "PAYGW-HOLDING", "GST-COLLECTED", "OPERATING-CASH"
  */
-export const AccountCodeZod = z
-  .string()
-  .regex(/^[A-Z0-9-]+$/, {
-    message: 'Account code must be uppercase alphanumeric with hyphens',
-  });
+export const AccountCodeZod = z.string().regex(/^[A-Z0-9-]+$/, {
+  message: 'Account code must be uppercase alphanumeric with hyphens',
+});

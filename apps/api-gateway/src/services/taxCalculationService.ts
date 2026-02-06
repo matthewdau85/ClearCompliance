@@ -7,11 +7,7 @@
  * @module @clearcompliance/api-gateway
  */
 
-import {
-  pluginLoader,
-  au2024Plugin,
-  type Plugin,
-} from '@clearcompliance/plugins';
+import { pluginLoader, au2024Plugin, type Plugin } from '@clearcompliance/plugins';
 import {
   PaygwCalculator,
   GstCalculator,
@@ -87,9 +83,7 @@ export class TaxCalculationService {
     // Get effective plugin
     const plugin = pluginLoader.getEffective('AU', input.effectiveDate);
     if (!plugin) {
-      throw new Error(
-        `No plugin found for date ${input.effectiveDate.toISOString()}`
-      );
+      throw new Error(`No plugin found for date ${input.effectiveDate.toISOString()}`);
     }
 
     const calculatedAt = new Date().toISOString();
@@ -115,7 +109,7 @@ export class TaxCalculationService {
   private calculatePaygw(
     plugin: Plugin,
     input: CalculateTaxInput,
-    calculatedAt: string
+    calculatedAt: string,
   ): CalculateTaxResult {
     const calculator = new PaygwCalculator(plugin);
     const result = calculator.calculate({
@@ -148,7 +142,7 @@ export class TaxCalculationService {
   private calculateGst(
     plugin: Plugin,
     input: CalculateTaxInput,
-    calculatedAt: string
+    calculatedAt: string,
   ): CalculateTaxResult {
     const calculator = new GstCalculator(plugin.gstConfig);
     const result = calculator.calculate({
@@ -179,7 +173,7 @@ export class TaxCalculationService {
   private calculateSuper(
     plugin: Plugin,
     input: CalculateTaxInput,
-    calculatedAt: string
+    calculatedAt: string,
   ): CalculateTaxResult {
     const calculator = new SuperCalculator(plugin.superConfig);
     const result = calculator.calculate({

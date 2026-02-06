@@ -50,7 +50,7 @@ describe('ApiClient', () => {
             'X-Organisation-Id': 'org_123',
             'X-User-Id': 'user_456',
           }),
-        })
+        }),
       );
     });
   });
@@ -70,10 +70,7 @@ describe('ApiClient', () => {
       const result = await client.listPeriods();
 
       expect(result.periods).toHaveLength(2);
-      expect(mockFetch).toHaveBeenCalledWith(
-        'http://localhost:3000/periods',
-        expect.any(Object)
-      );
+      expect(mockFetch).toHaveBeenCalledWith('http://localhost:3000/periods', expect.any(Object));
     });
   });
 
@@ -116,7 +113,7 @@ describe('ApiClient', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(
         'http://localhost:3000/periods/p1/lock',
-        expect.any(Object)
+        expect.any(Object),
       );
     });
 
@@ -130,7 +127,7 @@ describe('ApiClient', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(
         'http://localhost:3000/periods/p1/lock?force=true',
-        expect.any(Object)
+        expect.any(Object),
       );
     });
   });
@@ -154,7 +151,7 @@ describe('ApiClient', () => {
         expect.objectContaining({
           method: 'POST',
           body: expect.stringContaining('PAYGW'),
-        })
+        }),
       );
     });
   });

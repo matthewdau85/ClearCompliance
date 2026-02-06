@@ -66,7 +66,7 @@ async function main() {
       const result = await connectorService.processScenario(
         DEMO_ORG_ID,
         scenarioPath,
-        DEMO_USER_ID
+        DEMO_USER_ID,
       );
 
       console.log(`  Events processed: ${result.eventsProcessed}`);

@@ -52,7 +52,7 @@ const PluginsListResponseSchema = z.object({
       effectiveFrom: z.string(),
       effectiveTo: z.string().nullable(),
       taxTypes: z.array(z.string()),
-    })
+    }),
   ),
 });
 
@@ -157,8 +157,8 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
           amountCents: calc.amountCents,
           effectiveDate: new Date(calc.effectiveDate),
           options: calc.options,
-        })
-      )
+        }),
+      ),
     );
 
     return { calculations: results };

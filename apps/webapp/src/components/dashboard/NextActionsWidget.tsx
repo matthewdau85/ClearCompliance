@@ -12,13 +12,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { Target, ArrowRight, AlertTriangle, FileCheck, Calculator } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
 import { useNextActions, type NextAction } from '@/api/hooks';
@@ -26,7 +20,10 @@ import { createDemoClient } from '@/api/client';
 
 const client = createDemoClient();
 
-const priorityStyles: Record<string, { badge: 'destructive' | 'warning' | 'secondary'; bg: string }> = {
+const priorityStyles: Record<
+  string,
+  { badge: 'destructive' | 'warning' | 'secondary'; bg: string }
+> = {
   high: { badge: 'destructive', bg: 'border-l-red-500' },
   medium: { badge: 'warning', bg: 'border-l-yellow-500' },
   low: { badge: 'secondary', bg: 'border-l-slate-300' },
@@ -53,7 +50,7 @@ function NextActionItem({ action }: { action: NextAction }) {
     <div
       className={cn(
         'flex items-start gap-3 rounded-lg border border-l-4 p-3 transition-colors hover:bg-accent/50 cursor-pointer',
-        styles.bg
+        styles.bg,
       )}
       onClick={() => navigate(action.targetPath)}
       role="button"
@@ -73,9 +70,7 @@ function NextActionItem({ action }: { action: NextAction }) {
             {action.priority}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2">
-          {action.description}
-        </p>
+        <p className="text-xs text-muted-foreground line-clamp-2">{action.description}</p>
       </div>
       <ArrowRight className="h-4 w-4 text-muted-foreground mt-1 flex-shrink-0" />
     </div>
@@ -93,9 +88,7 @@ export function NextActionsWidget() {
           <Target className="h-5 w-5" />
           Next Actions
         </CardTitle>
-        <CardDescription>
-          Prioritized compliance actions requiring attention
-        </CardDescription>
+        <CardDescription>Prioritized compliance actions requiring attention</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (

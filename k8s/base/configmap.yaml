@@ -7,14 +7,14 @@ metadata:
     app.kubernetes.io/part-of: clearcompliance
 data:
   # Redis configuration
-  redis-host: "redis"
-  redis-port: "6379"
+  redis-host: 'redis'
+  redis-port: '6379'
 
   # Application settings
-  log-level: "info"
+  log-level: 'info'
 
   # Rate limiting
-  rate-limit-enabled: "true"
+  rate-limit-enabled: 'true'
 
   # Cache settings
-  cache-default-ttl: "300"
+  cache-default-ttl: '300'

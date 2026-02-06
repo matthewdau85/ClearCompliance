@@ -18,9 +18,9 @@ spec:
         app: api-gateway
         app.kubernetes.io/name: api-gateway
       annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "3000"
-        prometheus.io/path: "/metrics"
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '3000'
+        prometheus.io/path: '/metrics'
     spec:
       serviceAccountName: clearcompliance
       securityContext:
@@ -38,11 +38,11 @@ spec:
               protocol: TCP
           env:
             - name: NODE_ENV
-              value: "production"
+              value: 'production'
             - name: PORT
-              value: "3000"
+              value: '3000'
             - name: HOST
-              value: "0.0.0.0"
+              value: '0.0.0.0'
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
@@ -64,14 +64,14 @@ spec:
                   name: clearcompliance-config
                   key: redis-port
             - name: CACHE_ENABLED
-              value: "true"
+              value: 'true'
           resources:
             requests:
-              cpu: "100m"
-              memory: "256Mi"
+              cpu: '100m'
+              memory: '256Mi'
             limits:
-              cpu: "500m"
-              memory: "512Mi"
+              cpu: '500m'
+              memory: '512Mi'
           livenessProbe:
             httpGet:
               path: /health

@@ -24,13 +24,9 @@ const lockTransitionBlocked: StateTransition[] = [
   { targetState: 'LOCKED', blocked: true, reason: 'Reconciliation under threshold' },
 ];
 
-const lockTransitionAvailable: StateTransition[] = [
-  { targetState: 'LOCKED', blocked: false },
-];
+const lockTransitionAvailable: StateTransition[] = [{ targetState: 'LOCKED', blocked: false }];
 
-const reopenTransition: StateTransition[] = [
-  { targetState: 'OPEN', blocked: false },
-];
+const reopenTransition: StateTransition[] = [{ targetState: 'OPEN', blocked: false }];
 
 describe('PeriodStateMachine', () => {
   it('should highlight OPEN as current state', () => {
@@ -40,7 +36,7 @@ describe('PeriodStateMachine', () => {
         version={1}
         blockers={noBlockers}
         canTransitionTo={lockTransitionAvailable}
-      />
+      />,
     );
 
     const view = within(container);
@@ -55,7 +51,7 @@ describe('PeriodStateMachine', () => {
         version={2}
         blockers={noBlockers}
         canTransitionTo={reopenTransition}
-      />
+      />,
     );
 
     const view = within(container);
@@ -70,7 +66,7 @@ describe('PeriodStateMachine', () => {
         version={1}
         blockers={underBlockers}
         canTransitionTo={lockTransitionBlocked}
-      />
+      />,
     );
 
     const view = within(container);
@@ -85,12 +81,12 @@ describe('PeriodStateMachine', () => {
         version={1}
         blockers={noBlockers}
         canTransitionTo={lockTransitionAvailable}
-      />
+      />,
     );
 
     const view = within(container);
     expect(
-      view.getByText(/No blocking conditions\. Period is ready to lock\./)
+      view.getByText(/No blocking conditions\. Period is ready to lock\./),
     ).toBeInTheDocument();
   });
 
@@ -101,7 +97,7 @@ describe('PeriodStateMachine', () => {
         version={3}
         blockers={noBlockers}
         canTransitionTo={lockTransitionAvailable}
-      />
+      />,
     );
 
     const view = within(container);

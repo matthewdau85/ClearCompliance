@@ -6,19 +6,39 @@
  * cross-tenant data access at the database layer.
  */
 
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 /** Models that have organisationId and require tenant scoping */
 const TENANT_SCOPED_MODELS = [
-  'Period', 'Account', 'LedgerEntry', 'PeriodSnapshot',
-  'ConnectorCredential', 'ConnectorIntegration', 'ConnectorSyncLog',
-  'ConnectorAccountMapping', 'RegulatorToken', 'AuditLog',
-  'SecurityAuditLog', 'IdempotencyRecord', 'EvidencePack',
-  'Obligation', 'Alert', 'Incident',
+  'Period',
+  'Account',
+  'LedgerEntry',
+  'PeriodSnapshot',
+  'ConnectorCredential',
+  'ConnectorIntegration',
+  'ConnectorSyncLog',
+  'ConnectorAccountMapping',
+  'RegulatorToken',
+  'AuditLog',
+  'SecurityAuditLog',
+  'IdempotencyRecord',
+  'EvidencePack',
+  'Obligation',
+  'Alert',
+  'Incident',
 ];
 
 /** Operations that read data and need filtering */
-const READ_OPERATIONS = ['findFirst', 'findMany', 'findUnique', 'findFirstOrThrow', 'findUniqueOrThrow', 'count', 'aggregate', 'groupBy'];
+const READ_OPERATIONS = [
+  'findFirst',
+  'findMany',
+  'findUnique',
+  'findFirstOrThrow',
+  'findUniqueOrThrow',
+  'count',
+  'aggregate',
+  'groupBy',
+];
 
 /** Operations that mutate data and need scoping */
 const WRITE_OPERATIONS = ['update', 'updateMany', 'delete', 'deleteMany', 'upsert'];
@@ -43,7 +63,10 @@ export function getTenantContext(): string | null {
  * active tenant. Without a context set, queries pass through unmodified
  * (for system-level operations).
  */
-export function tenantIsolationMiddleware(params: Prisma.MiddlewareParams, next: (params: Prisma.MiddlewareParams) => Promise<any>): Promise<any> {
+export function tenantIsolationMiddleware(
+  params: Prisma.MiddlewareParams,
+  next: (params: Prisma.MiddlewareParams) => Promise<any>,
+): Promise<any> {
   const orgId = _currentOrgId;
 
   if (!orgId || !params.model || !TENANT_SCOPED_MODELS.includes(params.model)) {

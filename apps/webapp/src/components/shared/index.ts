@@ -17,7 +17,11 @@ export {
 } from './Skeleton';
 export { DemoBanner, DemoWatermark, isDemoMode } from './DemoBanner';
 export { ReadOnlyBanner } from './ReadOnlyBanner';
-export { IrreversibleActionModal, type ActionScope, type IrreversibleActionModalProps } from './IrreversibleActionModal';
+export {
+  IrreversibleActionModal,
+  type ActionScope,
+  type IrreversibleActionModalProps,
+} from './IrreversibleActionModal';
 export { HelpPanel, HELP_CONTENT, type HelpContent } from './HelpPanel';
 export {
   ComplianceAlert,

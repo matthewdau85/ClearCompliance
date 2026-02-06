@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { ledgersRoutes } from './ledgers.js';
 
 const mockPostEntry = vi.fn();
@@ -27,7 +28,11 @@ function createApp(): FastifyInstance {
   const app = Fastify();
   app.decorate('prisma', {});
   app.addHook('preHandler', async (request) => {
-    request.auth = { organisationId: 'corg00000000000000001', userId: 'cuser0000000000000001', role: 'ADMIN' };
+    request.auth = {
+      organisationId: 'corg00000000000000001',
+      userId: 'cuser0000000000000001',
+      role: 'ADMIN',
+    };
   });
   app.register(ledgersRoutes);
   return app;
@@ -114,11 +119,18 @@ describe('Ledger Routes', () => {
   describe('GET /periods/:periodId/ledger/entries', () => {
     it('returns entries for a period', async () => {
       mockListEntries.mockResolvedValue([
-        makeEntry({ id: 'centry000000000000001', entryType: 'FUNDING_ALLOCATED', amountCents: 50000 }),
+        makeEntry({
+          id: 'centry000000000000001',
+          entryType: 'FUNDING_ALLOCATED',
+          amountCents: 50000,
+        }),
         makeEntry({ id: 'centry000000000000002', entryType: 'ADJUSTMENT', amountCents: 20000 }),
       ]);
 
-      const res = await app.inject({ method: 'GET', url: '/periods/cperiod0000000000001/ledger/entries' });
+      const res = await app.inject({
+        method: 'GET',
+        url: '/periods/cperiod0000000000001/ledger/entries',
+      });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.entries).toHaveLength(2);
@@ -127,7 +139,10 @@ describe('Ledger Routes', () => {
     it('returns empty list when no entries', async () => {
       mockListEntries.mockResolvedValue([]);
 
-      const res = await app.inject({ method: 'GET', url: '/periods/cperiod0000000000001/ledger/entries' });
+      const res = await app.inject({
+        method: 'GET',
+        url: '/periods/cperiod0000000000001/ledger/entries',
+      });
       expect(res.statusCode).toBe(200);
       expect(JSON.parse(res.body).entries).toEqual([]);
     });
@@ -137,11 +152,14 @@ describe('Ledger Routes', () => {
     it('recomputes period balances', async () => {
       // BalanceListResponseSchema expects z.record(string, MoneyAmountZod)
       mockRecomputeBalances.mockResolvedValue({
-        'caccount000000000001': 50000,
-        'caccount000000000002': 30000,
+        caccount000000000001: 50000,
+        caccount000000000002: 30000,
       });
 
-      const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/recompute' });
+      const res = await app.inject({
+        method: 'POST',
+        url: '/periods/cperiod0000000000001/recompute',
+      });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.balances).toBeDefined();

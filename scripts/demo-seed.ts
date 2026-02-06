@@ -79,7 +79,6 @@ async function main() {
     console.log('═'.repeat(60));
     console.log('SEED COMPLETE');
     console.log('═'.repeat(60));
-
   } catch (error) {
     console.error('Seed failed:', error);
     process.exit(1);

@@ -13,7 +13,7 @@ import { GstCalculator, GstCalculationError, type GstConfig } from './gstCalcula
 
 // Mock GST config (matches AU 2024-25 structure)
 const mockGstConfig: GstConfig = {
-  standardRate: 0.10,
+  standardRate: 0.1,
   exemptions: [
     'HEALTH_SERVICES',
     'EDUCATION',
@@ -44,7 +44,7 @@ describe('GstCalculator', () => {
       expect(result.gstAmountCents).toBe(1000); // 10% of 10000
       expect(result.gstExclusiveAmountCents).toBe(10000);
       expect(result.gstInclusiveAmountCents).toBe(11000);
-      expect(result.rate).toBe(0.10);
+      expect(result.rate).toBe(0.1);
       expect(result.isExempt).toBe(false);
     });
 
@@ -77,7 +77,7 @@ describe('GstCalculator', () => {
       expect(result.gstAmountCents).toBe(1000); // 11000 / 11
       expect(result.gstExclusiveAmountCents).toBe(10000);
       expect(result.gstInclusiveAmountCents).toBe(11000);
-      expect(result.rate).toBe(0.10);
+      expect(result.rate).toBe(0.1);
     });
 
     it('should calculate GST on $1100 inclusive', () => {
@@ -174,7 +174,7 @@ describe('GstCalculator', () => {
         calculator.calculate({
           amountCents: -10000,
           isGstInclusive: false,
-        })
+        }),
       ).toThrow(GstCalculationError);
     });
 

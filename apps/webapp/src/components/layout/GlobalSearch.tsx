@@ -113,7 +113,7 @@ export function GlobalSearch() {
               'X-Organisation-Id': 'demo-org-1',
               'X-User-Id': 'demo-user-1',
             },
-          }
+          },
         );
 
         if (response.ok) {
@@ -165,7 +165,7 @@ export function GlobalSearch() {
         handleSelect(results[selectedIndex]);
       }
     },
-    [results, selectedIndex]
+    [results, selectedIndex],
   );
 
   const handleSelect = (result: SearchResult) => {
@@ -203,10 +203,7 @@ export function GlobalSearch() {
       {isOpen && (
         <div className="fixed inset-0 z-50">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={handleClose}
-          />
+          <div className="absolute inset-0 bg-black/50" onClick={handleClose} />
 
           {/* Search Panel */}
           <div className="relative mx-auto mt-20 w-full max-w-xl px-4">
@@ -253,23 +250,23 @@ export function GlobalSearch() {
                           onClick={() => handleSelect(result)}
                           className={cn(
                             'w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-muted transition-colors',
-                            index === selectedIndex && 'bg-muted'
+                            index === selectedIndex && 'bg-muted',
                           )}
                         >
                           <div className={cn('p-1.5 rounded', typeColors[result.type])}>
                             <Icon className="h-4 w-4" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">
-                              {result.title}
-                            </p>
+                            <p className="font-medium text-sm truncate">{result.title}</p>
                             {result.subtitle && (
                               <p className="text-xs text-muted-foreground truncate">
                                 {result.subtitle}
                               </p>
                             )}
                           </div>
-                          <span className={cn('text-xs px-2 py-0.5 rounded', typeColors[result.type])}>
+                          <span
+                            className={cn('text-xs px-2 py-0.5 rounded', typeColors[result.type])}
+                          >
                             {result.type}
                           </span>
                         </button>
@@ -284,17 +281,15 @@ export function GlobalSearch() {
                 <div className="flex items-center gap-4">
                   <span>
                     <kbd className="px-1 py-0.5 rounded bg-background border">↑</kbd>
-                    <kbd className="px-1 py-0.5 rounded bg-background border ml-1">↓</kbd>
-                    {' '}to navigate
+                    <kbd className="px-1 py-0.5 rounded bg-background border ml-1">↓</kbd> to
+                    navigate
                   </span>
                   <span>
-                    <kbd className="px-1 py-0.5 rounded bg-background border">↵</kbd>
-                    {' '}to select
+                    <kbd className="px-1 py-0.5 rounded bg-background border">↵</kbd> to select
                   </span>
                 </div>
                 <span>
-                  <kbd className="px-1 py-0.5 rounded bg-background border">esc</kbd>
-                  {' '}to close
+                  <kbd className="px-1 py-0.5 rounded bg-background border">esc</kbd> to close
                 </span>
               </div>
             </div>

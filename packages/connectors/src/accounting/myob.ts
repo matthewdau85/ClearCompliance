@@ -214,10 +214,7 @@ export class MYOBConnector extends OAuthConnector {
     await super.onInitialize();
 
     if (!this.config?.credentials.clientId || !this.config?.credentials.clientSecret) {
-      throw this.createError(
-        'Client ID and Client Secret are required',
-        'INVALID_CONFIG'
-      );
+      throw this.createError('Client ID and Client Secret are required', 'INVALID_CONFIG');
     }
 
     this.clientId = this.config.credentials.clientId as string;
@@ -369,7 +366,7 @@ export class MYOBConnector extends OAuthConnector {
 
       // Fetch receive money transactions
       const receiveResponse = await this.apiRequest<MYOBListResponse<MYOBBankingTransaction>>(
-        `${this.companyFileUri}/Banking/ReceiveMoneyTxn?${params}`
+        `${this.companyFileUri}/Banking/ReceiveMoneyTxn?${params}`,
       );
 
       for (const txn of receiveResponse.Items) {
@@ -378,7 +375,7 @@ export class MYOBConnector extends OAuthConnector {
 
       // Fetch spend money transactions
       const spendResponse = await this.apiRequest<MYOBListResponse<MYOBBankingTransaction>>(
-        `${this.companyFileUri}/Banking/SpendMoneyTxn?${params}`
+        `${this.companyFileUri}/Banking/SpendMoneyTxn?${params}`,
       );
 
       for (const txn of spendResponse.Items) {
@@ -393,7 +390,7 @@ export class MYOBConnector extends OAuthConnector {
       this.log('error', 'Failed to fetch transactions', { error });
       throw this.createError(
         `Failed to fetch transactions: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        'API_ERROR'
+        'API_ERROR',
       );
     }
   }
@@ -439,7 +436,7 @@ export class MYOBConnector extends OAuthConnector {
         {
           method: 'POST',
           body: JSON.stringify(journal),
-        }
+        },
       );
 
       return {
@@ -524,7 +521,10 @@ export class MYOBConnector extends OAuthConnector {
   /**
    * Set active company file
    */
-  setCompanyFile(companyFileId: string, credentials?: { username: string; password: string }): void {
+  setCompanyFile(
+    companyFileId: string,
+    credentials?: { username: string; password: string },
+  ): void {
     const file = this.companyFiles.find((f) => f.Id === companyFileId);
     if (!file) {
       throw this.createError(`Company file ${companyFileId} not found`, 'INVALID_CONFIG');
@@ -566,7 +566,7 @@ export class MYOBConnector extends OAuthConnector {
     if (!this.companyFileId || !this.companyFileUri) {
       throw this.createError(
         'No company file selected. Call setCompanyFile() with a valid company file ID.',
-        'INVALID_CONFIG'
+        'INVALID_CONFIG',
       );
     }
   }
@@ -576,7 +576,9 @@ export class MYOBConnector extends OAuthConnector {
       // Default empty credentials for online company files
       return Buffer.from(':').toString('base64');
     }
-    return Buffer.from(`${this.cfCredentials.username}:${this.cfCredentials.password}`).toString('base64');
+    return Buffer.from(`${this.cfCredentials.username}:${this.cfCredentials.password}`).toString(
+      'base64',
+    );
   }
 
   private async apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
@@ -610,15 +612,12 @@ export class MYOBConnector extends OAuthConnector {
 
   private async getAccountsInternal(): Promise<MYOBAccount[]> {
     const response = await this.apiRequest<MYOBListResponse<MYOBAccount>>(
-      `${this.companyFileUri}/GeneralLedger/Account`
+      `${this.companyFileUri}/GeneralLedger/Account`,
     );
     return response.Items;
   }
 
-  private mapTransaction(
-    myobTxn: MYOBBankingTransaction,
-    type: 'RECEIVE' | 'SPEND'
-  ): Transaction {
+  private mapTransaction(myobTxn: MYOBBankingTransaction, type: 'RECEIVE' | 'SPEND'): Transaction {
     const amountCents = Math.round(myobTxn.Amount * 100);
     const signedAmount = type === 'RECEIVE' ? amountCents : -amountCents;
 

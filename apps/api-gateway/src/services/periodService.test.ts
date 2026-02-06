@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { PeriodService } from './periodService.js';
 
 // Mock Prisma Client
@@ -52,15 +52,9 @@ describe('PeriodService', () => {
       };
 
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockPeriod);
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue(
-        mockSnapshot
-      );
+      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue(mockSnapshot);
 
-      const result = await service.createPeriodSnapshot(
-        'period-1',
-        'user-1',
-        'org-1'
-      );
+      const result = await service.createPeriodSnapshot('period-1', 'user-1', 'org-1');
 
       expect(result).toBeDefined();
       expect(mockPrisma.period.findFirst).toHaveBeenCalledWith({
@@ -75,9 +69,9 @@ describe('PeriodService', () => {
     it('should throw if period not found', async () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(null);
 
-      await expect(
-        service.createPeriodSnapshot('period-1', 'user-1', 'org-1')
-      ).rejects.toThrow('Period not found');
+      await expect(service.createPeriodSnapshot('period-1', 'user-1', 'org-1')).rejects.toThrow(
+        'Period not found',
+      );
     });
 
     it('should throw if period is not OPEN', async () => {
@@ -97,9 +91,9 @@ describe('PeriodService', () => {
 
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockPeriod);
 
-      await expect(
-        service.createPeriodSnapshot('period-1', 'user-1', 'org-1')
-      ).rejects.toThrow('Period must be OPEN to create snapshot');
+      await expect(service.createPeriodSnapshot('period-1', 'user-1', 'org-1')).rejects.toThrow(
+        'Period must be OPEN to create snapshot',
+      );
     });
 
     it('should produce same rootHash for same period state', async () => {
@@ -123,16 +117,14 @@ describe('PeriodService', () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockPeriod);
 
       const createdSnapshots: any[] = [];
-      vi.mocked(mockPrisma.periodSnapshot.create).mockImplementation(
-        (args: any) => {
-          createdSnapshots.push(args.data);
-          return Promise.resolve({
-            id: 'snapshot-1',
-            ...args.data,
-            createdAt: new Date(),
-          });
-        }
-      );
+      vi.mocked(mockPrisma.periodSnapshot.create).mockImplementation((args: any) => {
+        createdSnapshots.push(args.data);
+        return Promise.resolve({
+          id: 'snapshot-1',
+          ...args.data,
+          createdAt: new Date(),
+        });
+      });
 
       // Create two snapshots of the same period
       await service.createPeriodSnapshot('period-1', 'user-1', 'org-1');
@@ -174,9 +166,7 @@ describe('PeriodService', () => {
         lockedAt: null,
         lockedByUserId: null,
       });
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue(
-        mockSnapshot
-      );
+      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue(mockSnapshot);
       vi.mocked(mockPrisma.period.update).mockResolvedValue(mockPeriod);
 
       const result = await service.lockPeriod('period-1', 'user-1', 'org-1');
@@ -220,18 +210,10 @@ describe('PeriodService', () => {
         lockedByUserId: null,
       };
 
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(
-        mockLockedPeriod
-      );
-      vi.mocked(mockPrisma.period.update).mockResolvedValue(
-        mockReopenedPeriod
-      );
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockLockedPeriod);
+      vi.mocked(mockPrisma.period.update).mockResolvedValue(mockReopenedPeriod);
 
-      const result = await service.reopenPeriod(
-        'period-1',
-        'org-1',
-        'Testing reopen'
-      );
+      const result = await service.reopenPeriod('period-1', 'org-1', 'Testing reopen');
 
       expect(result.status).toBe('OPEN');
       expect(result.version).toBe(2);
@@ -253,9 +235,9 @@ describe('PeriodService', () => {
     it('should throw if period not found', async () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(null);
 
-      await expect(
-        service.reopenPeriod('period-1', 'org-1', 'Testing')
-      ).rejects.toThrow('Period not found');
+      await expect(service.reopenPeriod('period-1', 'org-1', 'Testing')).rejects.toThrow(
+        'Period not found',
+      );
     });
 
     it('should throw if period is not LOCKED', async () => {
@@ -275,9 +257,9 @@ describe('PeriodService', () => {
 
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
 
-      await expect(
-        service.reopenPeriod('period-1', 'org-1', 'Testing')
-      ).rejects.toThrow('Period must be LOCKED to reopen');
+      await expect(service.reopenPeriod('period-1', 'org-1', 'Testing')).rejects.toThrow(
+        'Period must be LOCKED to reopen',
+      );
     });
   });
 });

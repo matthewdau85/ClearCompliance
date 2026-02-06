@@ -79,14 +79,14 @@ describe('Period Lock Stress Test', () => {
       app.inject({
         method: 'POST',
         url: `/periods/${periodId}/lock`,
-      })
+      }),
     );
 
     const results = await Promise.all(requests);
 
     // At least one should succeed, rest may fail with conflict/already locked
-    const successes = results.filter(r => r.statusCode === 200);
-    const failures = results.filter(r => r.statusCode !== 200);
+    const successes = results.filter((r) => r.statusCode === 200);
+    const failures = results.filter((r) => r.statusCode !== 200);
 
     expect(successes.length + failures.length).toBe(10);
     // All responses should be valid HTTP responses (no crashes)

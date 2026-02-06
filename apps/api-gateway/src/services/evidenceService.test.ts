@@ -17,9 +17,9 @@ describe('EvidenceService', () => {
     it('should throw if period not found', async () => {
       prisma.period.findFirst.mockResolvedValue(null);
 
-      await expect(
-        service.generateEvidencePack('org_1', 'period_1', 'user_1')
-      ).rejects.toThrow('Period not found');
+      await expect(service.generateEvidencePack('org_1', 'period_1', 'user_1')).rejects.toThrow(
+        'Period not found',
+      );
     });
 
     it('should throw if period is not locked', async () => {
@@ -37,9 +37,9 @@ describe('EvidenceService', () => {
         updatedAt: new Date(),
       });
 
-      await expect(
-        service.generateEvidencePack('org_1', 'period_1', 'user_1')
-      ).rejects.toThrow('Period must be locked');
+      await expect(service.generateEvidencePack('org_1', 'period_1', 'user_1')).rejects.toThrow(
+        'Period must be locked',
+      );
     });
 
     it('should generate evidence pack for locked period', async () => {

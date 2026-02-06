@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { searchRoutes } from './search.js';
 
 // Extend FastifyRequest for auth
@@ -195,10 +196,23 @@ describe('GET /search', () => {
 
   it('filters by types param', async () => {
     prismaMock.period.findMany.mockResolvedValue([
-      { id: 'period-1', periodType: 'QUARTERLY', status: 'OPEN', version: 1, startDate: new Date(), endDate: new Date() },
+      {
+        id: 'period-1',
+        periodType: 'QUARTERLY',
+        status: 'OPEN',
+        version: 1,
+        startDate: new Date(),
+        endDate: new Date(),
+      },
     ]);
     prismaMock.account.findMany.mockResolvedValue([
-      { id: 'acc-1', code: 'TEST', name: 'Test Account', accountType: 'ASSET', isDesignatedTaxAccount: false },
+      {
+        id: 'acc-1',
+        code: 'TEST',
+        name: 'Test Account',
+        accountType: 'ASSET',
+        isDesignatedTaxAccount: false,
+      },
     ]);
 
     const res = await app.inject({ method: 'GET', url: '/search?q=test&types=Period,Account' });
@@ -226,7 +240,7 @@ describe('GET /search', () => {
           version: 1,
           startDate: new Date(),
           endDate: new Date(),
-        }))
+        })),
       )
       .mockResolvedValueOnce([]); // evidence packs
 

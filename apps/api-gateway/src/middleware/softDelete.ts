@@ -5,13 +5,22 @@
  * Auto-filters deleted records on read queries.
  */
 
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 /** Models that support soft delete (have deletedAt field) */
 const SOFT_DELETE_MODELS = ['Account', 'Obligation', 'Alert', 'Incident'];
 
 /** Read operations that should filter out soft-deleted records */
-const READ_OPERATIONS = ['findFirst', 'findMany', 'findUnique', 'findFirstOrThrow', 'findUniqueOrThrow', 'count', 'aggregate', 'groupBy'];
+const READ_OPERATIONS = [
+  'findFirst',
+  'findMany',
+  'findUnique',
+  'findFirstOrThrow',
+  'findUniqueOrThrow',
+  'count',
+  'aggregate',
+  'groupBy',
+];
 
 /** Delete operations to intercept */
 const DELETE_OPERATIONS = ['delete', 'deleteMany'];

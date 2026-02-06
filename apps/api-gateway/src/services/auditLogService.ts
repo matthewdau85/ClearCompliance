@@ -100,7 +100,7 @@ export class AuditLogService {
       entityId?: string;
       limit?: number;
       offset?: number;
-    }
+    },
   ): Promise<AuditLogEntry[]> {
     const where: Record<string, unknown> = { organisationId };
 
@@ -196,10 +196,7 @@ export class AuditLogService {
   /**
    * Get a single audit log by ID (for detailed inspection)
    */
-  async getAuditLog(
-    organisationId: string,
-    auditLogId: string
-  ): Promise<AuditLogEntry | null> {
+  async getAuditLog(organisationId: string, auditLogId: string): Promise<AuditLogEntry | null> {
     return this.prisma.auditLog.findFirst({
       where: { id: auditLogId, organisationId },
     });

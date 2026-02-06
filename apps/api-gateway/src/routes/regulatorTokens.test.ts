@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { regulatorTokenRoutes } from './regulatorTokens.js';
 
 const mockIssueToken = vi.fn();
@@ -125,7 +126,12 @@ describe('Regulator Token Routes', () => {
     it('returns list of tokens', async () => {
       mockListTokens.mockResolvedValue([
         makeToken(),
-        makeToken({ id: 'cregtoken000000000002', name: 'Backup Token', isValid: false, revokedAt: MOCK_DATE }),
+        makeToken({
+          id: 'cregtoken000000000002',
+          name: 'Backup Token',
+          isValid: false,
+          revokedAt: MOCK_DATE,
+        }),
       ]);
 
       const res = await app.inject({ method: 'GET', url: '/regulator-tokens' });

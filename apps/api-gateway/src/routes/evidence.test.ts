@@ -70,7 +70,11 @@ function buildValidEvidencePack() {
     balanceCents: b.balanceCents,
   }));
   ledgerSnapshot.rootHash = sha256(
-    canonicalJson({ periodId: ledgerSnapshot.periodId, entries: entriesForHash, balances: balancesForHash })
+    canonicalJson({
+      periodId: ledgerSnapshot.periodId,
+      entries: entriesForHash,
+      balances: balancesForHash,
+    }),
   );
 
   const auditChain: EvidenceAuditChain = {

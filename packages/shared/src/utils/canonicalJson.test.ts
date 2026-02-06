@@ -3,11 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import {
-  canonicalJson,
-  parseCanonicalJson,
-  CanonicalJsonError,
-} from './canonicalJson.js';
+import { canonicalJson, parseCanonicalJson, CanonicalJsonError } from './canonicalJson.js';
 
 describe('canonicalJson', () => {
   it('should serialize primitives', () => {
@@ -38,9 +34,7 @@ describe('canonicalJson', () => {
       zebra: { z: 1, a: 2 },
       apple: { m: 3, b: 4 },
     };
-    expect(canonicalJson(nested)).toBe(
-      '{"apple":{"b":4,"m":3},"zebra":{"a":2,"z":1}}'
-    );
+    expect(canonicalJson(nested)).toBe('{"apple":{"b":4,"m":3},"zebra":{"a":2,"z":1}}');
   });
 
   it('should serialize Dates as ISO-8601 UTC strings', () => {
@@ -53,16 +47,12 @@ describe('canonicalJson', () => {
       timestamp: new Date('2024-01-15T10:30:00.000Z'),
       name: 'test',
     };
-    expect(canonicalJson(obj)).toBe(
-      '{"name":"test","timestamp":"2024-01-15T10:30:00.000Z"}'
-    );
+    expect(canonicalJson(obj)).toBe('{"name":"test","timestamp":"2024-01-15T10:30:00.000Z"}');
   });
 
   it('should throw on NaN', () => {
     expect(() => canonicalJson(NaN)).toThrow(CanonicalJsonError);
-    expect(() => canonicalJson(NaN)).toThrow(
-      'Cannot canonicalize non-finite number'
-    );
+    expect(() => canonicalJson(NaN)).toThrow('Cannot canonicalize non-finite number');
   });
 
   it('should throw on Infinity', () => {
@@ -73,9 +63,7 @@ describe('canonicalJson', () => {
   it('should throw on invalid Date', () => {
     const invalidDate = new Date('invalid');
     expect(() => canonicalJson(invalidDate)).toThrow(CanonicalJsonError);
-    expect(() => canonicalJson(invalidDate)).toThrow(
-      'Cannot canonicalize invalid Date'
-    );
+    expect(() => canonicalJson(invalidDate)).toThrow('Cannot canonicalize invalid Date');
   });
 
   it('should skip undefined values in objects', () => {
@@ -115,7 +103,7 @@ describe('canonicalJson', () => {
       },
     };
     expect(canonicalJson(complex)).toBe(
-      '{"metadata":{"timestamp":"2024-01-15T00:00:00.000Z","version":1},"users":[{"age":30,"name":"Alice"},{"age":25,"name":"Bob"}]}'
+      '{"metadata":{"timestamp":"2024-01-15T00:00:00.000Z","version":1},"users":[{"age":30,"name":"Alice"},{"age":25,"name":"Bob"}]}',
     );
   });
 });

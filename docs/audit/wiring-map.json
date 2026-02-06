@@ -110,10 +110,7 @@
       "path": "/allocations/calculate",
       "method": "POST",
       "handler": "allocationsRoute.calculate",
-      "services": [
-        "AllocationService.calculateAllocations",
-        "TaxCalculationService.calculate"
-      ],
+      "services": ["AllocationService.calculateAllocations", "TaxCalculationService.calculate"],
       "entities": ["LedgerEntry", "Account", "Period"],
       "uiComponents": ["PeriodDetailPage.allocationRecommendations"],
       "authentication": true,
@@ -217,10 +214,7 @@
       "path": "/connectors/credentials",
       "method": "POST",
       "handler": "connectorsRoute.createCredential",
-      "services": [
-        "ConnectorCredentialService.create",
-        "AuditLogService.log"
-      ],
+      "services": ["ConnectorCredentialService.create", "AuditLogService.log"],
       "entities": ["ConnectorCredential", "AuditLog"],
       "uiComponents": [],
       "authentication": true,
@@ -240,10 +234,7 @@
       "path": "/connectors/credentials/:id",
       "method": "DELETE",
       "handler": "connectorsRoute.deleteCredential",
-      "services": [
-        "ConnectorCredentialService.delete",
-        "AuditLogService.log"
-      ],
+      "services": ["ConnectorCredentialService.delete", "AuditLogService.log"],
       "entities": ["ConnectorCredential", "AuditLog"],
       "uiComponents": [],
       "authentication": true,
@@ -253,10 +244,7 @@
       "path": "/regulator/tokens",
       "method": "POST",
       "handler": "regulatorRoute.createToken",
-      "services": [
-        "RegulatorTokenService.create",
-        "AuditLogService.log"
-      ],
+      "services": ["RegulatorTokenService.create", "AuditLogService.log"],
       "entities": ["RegulatorToken", "AuditLog"],
       "uiComponents": [],
       "authentication": true,
@@ -345,7 +333,16 @@
 
   "entityRelationships": {
     "Organisation": {
-      "hasMany": ["Period", "Account", "LedgerEntry", "AuditLog", "ConnectorCredential", "RegulatorToken", "User", "IdempotencyRecord"]
+      "hasMany": [
+        "Period",
+        "Account",
+        "LedgerEntry",
+        "AuditLog",
+        "ConnectorCredential",
+        "RegulatorToken",
+        "User",
+        "IdempotencyRecord"
+      ]
     },
     "Period": {
       "hasMany": ["PeriodSnapshot", "LedgerEntry"],

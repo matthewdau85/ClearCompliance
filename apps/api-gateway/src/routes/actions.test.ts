@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { actionsRoutes } from './actions.js';
 
 // Mock ReconciliationService before importing
@@ -59,9 +60,12 @@ describe('GET /next-actions', () => {
 
     // Setup default reconciliation mock
     mockReconcilePeriod = vi.fn().mockResolvedValue({ canLock: true, variances: [] });
-    vi.mocked(ReconciliationService).mockImplementation(() => ({
-      reconcilePeriod: mockReconcilePeriod,
-    }) as any);
+    vi.mocked(ReconciliationService).mockImplementation(
+      () =>
+        ({
+          reconcilePeriod: mockReconcilePeriod,
+        }) as any,
+    );
 
     await app.ready();
   });
@@ -78,7 +82,12 @@ describe('GET /next-actions', () => {
   it('returns high-priority action for open period that cannot lock', async () => {
     prismaMock.period.findMany
       .mockResolvedValueOnce([
-        { id: 'period-1', periodType: 'QUARTERLY', status: 'OPEN', startDate: new Date('2026-01-01') },
+        {
+          id: 'period-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: new Date('2026-01-01'),
+        },
       ])
       .mockResolvedValueOnce([]); // locked periods
 
@@ -105,7 +114,12 @@ describe('GET /next-actions', () => {
   it('skips open period when reconciliation succeeds', async () => {
     prismaMock.period.findMany
       .mockResolvedValueOnce([
-        { id: 'period-1', periodType: 'QUARTERLY', status: 'OPEN', startDate: new Date('2026-01-01') },
+        {
+          id: 'period-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: new Date('2026-01-01'),
+        },
       ])
       .mockResolvedValueOnce([]); // locked periods
 
@@ -170,7 +184,12 @@ describe('GET /next-actions', () => {
   it('sorts high-priority before medium-priority actions', async () => {
     prismaMock.period.findMany
       .mockResolvedValueOnce([
-        { id: 'period-open', periodType: 'QUARTERLY', status: 'OPEN', startDate: new Date('2026-01-01') },
+        {
+          id: 'period-open',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: new Date('2026-01-01'),
+        },
       ])
       .mockResolvedValueOnce([
         {
@@ -203,7 +222,12 @@ describe('GET /next-actions', () => {
   it('handles reconciliation errors gracefully', async () => {
     prismaMock.period.findMany
       .mockResolvedValueOnce([
-        { id: 'period-1', periodType: 'QUARTERLY', status: 'OPEN', startDate: new Date('2026-01-01') },
+        {
+          id: 'period-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: new Date('2026-01-01'),
+        },
       ])
       .mockResolvedValueOnce([]); // locked periods
 
@@ -220,7 +244,12 @@ describe('GET /next-actions', () => {
   it('calculates totalGap from multiple UNDER variances only', async () => {
     prismaMock.period.findMany
       .mockResolvedValueOnce([
-        { id: 'period-1', periodType: 'QUARTERLY', status: 'OPEN', startDate: new Date('2026-01-01') },
+        {
+          id: 'period-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: new Date('2026-01-01'),
+        },
       ])
       .mockResolvedValueOnce([]); // locked periods
 

@@ -76,8 +76,20 @@ describe('EvidencePage', () => {
     vi.mocked(usePeriods).mockReturnValue({
       data: {
         periods: [
-          { id: 'p1', status: 'LOCKED', periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
-          { id: 'p2', status: 'OPEN', periodType: 'MONTHLY', startDate: '2026-04-01', endDate: '2026-04-30' },
+          {
+            id: 'p1',
+            status: 'LOCKED',
+            periodType: 'QUARTERLY',
+            startDate: '2026-01-01',
+            endDate: '2026-03-31',
+          },
+          {
+            id: 'p2',
+            status: 'OPEN',
+            periodType: 'MONTHLY',
+            startDate: '2026-04-01',
+            endDate: '2026-04-30',
+          },
         ],
       },
       isLoading: false,
@@ -95,7 +107,13 @@ describe('EvidencePage', () => {
     vi.mocked(usePeriods).mockReturnValue({
       data: {
         periods: [
-          { id: 'p1', status: 'LOCKED', periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
+          {
+            id: 'p1',
+            status: 'LOCKED',
+            periodType: 'QUARTERLY',
+            startDate: '2026-01-01',
+            endDate: '2026-03-31',
+          },
         ],
       },
       isLoading: false,
@@ -104,7 +122,12 @@ describe('EvidencePage', () => {
 
     // Render with read-only user
     renderWithProviders(<EvidencePage />, {
-      user: { id: 'u1', email: 'regulator@test.com', role: 'REGULATOR_READONLY', organisationId: 'org-1' },
+      user: {
+        id: 'u1',
+        email: 'regulator@test.com',
+        role: 'REGULATOR_READONLY',
+        organisationId: 'org-1',
+      },
       initialEntries: ['/?periodId=p1'],
     });
 

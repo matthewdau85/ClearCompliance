@@ -111,7 +111,7 @@ describe('Tax Types', () => {
         taxType: 'GST',
         grossAmountCents: 11000,
         taxAmountCents: 1000,
-        effectiveRate: 0.10,
+        effectiveRate: 0.1,
         pluginId: 'au-2024',
         calculatedAt: '2024-08-15T10:00:00.000Z',
         deterministic: true,
@@ -212,12 +212,12 @@ describe('Tax Types', () => {
         gstAmountCents: 1000,
         gstExclusiveAmountCents: 10000,
         gstInclusiveAmountCents: 11000,
-        rate: 0.10,
+        rate: 0.1,
         isExempt: false,
       };
 
       expect(breakdown.gstAmountCents).toBe(1000);
-      expect(breakdown.rate).toBe(0.10);
+      expect(breakdown.rate).toBe(0.1);
     });
   });
 

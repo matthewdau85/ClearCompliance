@@ -108,7 +108,11 @@ function createValidPack(): EvidencePackContents {
       { path: 'period.json', sha256: sha256(periodJson), sizeBytes: periodJson.length },
       { path: 'ledger_snapshot.json', sha256: sha256(ledgerJson), sizeBytes: ledgerJson.length },
       { path: 'audit_chain.json', sha256: sha256(auditJson), sizeBytes: auditJson.length },
-      { path: 'run_metadata.json', sha256: sha256(runMetadataJson), sizeBytes: runMetadataJson.length },
+      {
+        path: 'run_metadata.json',
+        sha256: sha256(runMetadataJson),
+        sizeBytes: runMetadataJson.length,
+      },
     ],
     signature: {
       algorithm: 'NONE',

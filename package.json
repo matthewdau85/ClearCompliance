@@ -21,16 +21,40 @@
     "demo:cleanup": "pnpm exec tsx scripts/demo-cleanup.ts",
     "demo:scenario": "pnpm exec tsx scripts/demo-scenario.ts",
     "health": "pnpm exec tsx scripts/health-check.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "test:integration": "pnpm --filter @clearcompliance/api-gateway test",
     "clean": "rm -rf apps/*/dist packages/*/dist",
-    "generate-key": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+    "generate-key": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.4.1",
+    "@commitlint/config-conventional": "^20.4.1",
     "@playwright/test": "1.58.0",
+    "@types/node": "20.19.30",
+    "@typescript-eslint/eslint-plugin": "^8.54.0",
+    "@typescript-eslint/parser": "^8.54.0",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "prettier": "^3.8.1",
     "prisma": "5.22.0",
     "tsx": "4.19.4",
     "typescript": "5.9.3",
-    "vitest": "1.6.1",
-    "@types/node": "20.19.30"
+    "vitest": "1.6.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml,css,scss,html}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "@prisma/client": "5.22.0"

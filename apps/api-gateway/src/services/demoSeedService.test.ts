@@ -23,15 +23,13 @@ describe('DemoSeedService', () => {
   async function writeFixtures() {
     await writeFile(
       join(tempDir, 'organisation.json'),
-      JSON.stringify({ id: 'demo_org_test', name: 'Test Org' })
+      JSON.stringify({ id: 'demo_org_test', name: 'Test Org' }),
     );
     await writeFile(
       join(tempDir, 'users.json'),
       JSON.stringify({
-        users: [
-          { id: 'demo_user_test', email: 'test@test.local', role: 'ADMIN', name: 'Test' },
-        ],
-      })
+        users: [{ id: 'demo_user_test', email: 'test@test.local', role: 'ADMIN', name: 'Test' }],
+      }),
     );
     await writeFile(
       join(tempDir, 'accounts.json'),
@@ -45,7 +43,7 @@ describe('DemoSeedService', () => {
             isDesignatedTaxAccount: false,
           },
         ],
-      })
+      }),
     );
     await writeFile(
       join(tempDir, 'periods.json'),
@@ -62,7 +60,7 @@ describe('DemoSeedService', () => {
             lockedByUserId: null,
           },
         ],
-      })
+      }),
     );
   }
 
@@ -70,10 +68,44 @@ describe('DemoSeedService', () => {
     it('should seed all entities', async () => {
       await writeFixtures();
 
-      const mockOrg = { id: 'demo_org_test', name: 'Test Org', createdAt: new Date(), updatedAt: new Date() };
-      const mockUser = { id: 'demo_user_test', email: 'test@test.local', role: 'ADMIN', organisationId: 'demo_org_test', passwordHash: null, createdAt: new Date(), updatedAt: new Date() };
-      const mockAccount = { id: 'demo_acc_test', organisationId: 'demo_org_test', code: 'TEST-001', name: 'Test Account', accountType: 'OPERATING', isDesignatedTaxAccount: false, createdAt: new Date(), updatedAt: new Date() };
-      const mockPeriod = { id: 'demo_period_test', organisationId: 'demo_org_test', periodType: 'QUARTERLY', startDate: new Date('2026-01-01'), endDate: new Date('2026-03-31'), status: 'OPEN', version: 1, lockedAt: null, lockedByUserId: null, createdAt: new Date(), updatedAt: new Date() };
+      const mockOrg = {
+        id: 'demo_org_test',
+        name: 'Test Org',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const mockUser = {
+        id: 'demo_user_test',
+        email: 'test@test.local',
+        role: 'ADMIN',
+        organisationId: 'demo_org_test',
+        passwordHash: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const mockAccount = {
+        id: 'demo_acc_test',
+        organisationId: 'demo_org_test',
+        code: 'TEST-001',
+        name: 'Test Account',
+        accountType: 'OPERATING',
+        isDesignatedTaxAccount: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const mockPeriod = {
+        id: 'demo_period_test',
+        organisationId: 'demo_org_test',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-03-31'),
+        status: 'OPEN',
+        version: 1,
+        lockedAt: null,
+        lockedByUserId: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
 
       prisma.$transaction.mockImplementation(async (callback: any) => {
         const txPrisma = mockDeep<PrismaClient>();
@@ -96,14 +128,14 @@ describe('DemoSeedService', () => {
       // Write fixture with non-demo ID
       await writeFile(
         join(tempDir, 'organisation.json'),
-        JSON.stringify({ id: 'prod_org_test', name: 'Prod Org' })
+        JSON.stringify({ id: 'prod_org_test', name: 'Prod Org' }),
       );
       await writeFile(join(tempDir, 'users.json'), JSON.stringify({ users: [] }));
       await writeFile(join(tempDir, 'accounts.json'), JSON.stringify({ accounts: [] }));
       await writeFile(join(tempDir, 'periods.json'), JSON.stringify({ periods: [] }));
 
       await expect(service.seed(tempDir)).rejects.toThrow(
-        'organisation ID "prod_org_test" must start with "demo_"'
+        'organisation ID "prod_org_test" must start with "demo_"',
       );
     });
   });

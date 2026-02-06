@@ -147,7 +147,7 @@ export class PaygwCalculator {
     if (!table) {
       throw new PaygwCalculationError(
         `No PAYGW table found for ${input.payPeriod} with ` +
-        `taxFreeThreshold=${input.claimsTaxFreeThreshold}`
+          `taxFreeThreshold=${input.claimsTaxFreeThreshold}`,
       );
     }
 
@@ -161,10 +161,18 @@ export class PaygwCalculator {
 
     // Calculate HELP/SFSS debt repayment components
     const helpRepaymentCents = input.hasHelpDebt
-      ? this.calculateDebtRepayment(input.grossCents, input.payPeriod, this.plugin.helpRepaymentBrackets)
+      ? this.calculateDebtRepayment(
+          input.grossCents,
+          input.payPeriod,
+          this.plugin.helpRepaymentBrackets,
+        )
       : 0;
     const sfssRepaymentCents = input.hasSfssDebt
-      ? this.calculateDebtRepayment(input.grossCents, input.payPeriod, this.plugin.sfssRepaymentBrackets)
+      ? this.calculateDebtRepayment(
+          input.grossCents,
+          input.payPeriod,
+          this.plugin.sfssRepaymentBrackets,
+        )
       : 0;
 
     const totalTaxCents = taxCents + helpRepaymentCents + sfssRepaymentCents;
@@ -229,10 +237,14 @@ export class PaygwCalculator {
   /** Annualise a period gross amount. */
   private annualise(grossCents: number, payPeriod: PayPeriod): number {
     switch (payPeriod) {
-      case 'WEEKLY': return grossCents * 52;
-      case 'FORTNIGHTLY': return grossCents * 26;
-      case 'MONTHLY': return grossCents * 12;
-      default: return grossCents * 52;
+      case 'WEEKLY':
+        return grossCents * 52;
+      case 'FORTNIGHTLY':
+        return grossCents * 26;
+      case 'MONTHLY':
+        return grossCents * 12;
+      default:
+        return grossCents * 52;
     }
   }
 

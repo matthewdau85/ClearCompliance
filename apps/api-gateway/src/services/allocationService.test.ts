@@ -108,31 +108,37 @@ const mockGstEntry = {
 };
 
 // Create mock Prisma client
-function createMockPrisma(overrides?: Partial<{
-  period: { findFirst: ReturnType<typeof vi.fn> };
-  ledgerEntry: { findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
-  account: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
-  auditLog: { findFirst: ReturnType<typeof vi.fn>; findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
-}>): PrismaClient {
+function createMockPrisma(
+  overrides?: Partial<{
+    period: { findFirst: ReturnType<typeof vi.fn> };
+    ledgerEntry: { findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
+    account: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
+    auditLog: {
+      findFirst: ReturnType<typeof vi.fn>;
+      findMany: ReturnType<typeof vi.fn>;
+      create: ReturnType<typeof vi.fn>;
+    };
+  }>,
+): PrismaClient {
   return {
     period: {
       findFirst: overrides?.period?.findFirst ?? vi.fn().mockResolvedValue(mockPeriod),
     },
     ledgerEntry: {
       findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue([]),
-      create: overrides?.ledgerEntry?.create ?? vi.fn().mockImplementation((data) => ({
-        id: 'entry_new_001',
-        ...data.data,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      })),
+      create:
+        overrides?.ledgerEntry?.create ??
+        vi.fn().mockImplementation((data) => ({
+          id: 'entry_new_001',
+          ...data.data,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })),
     },
     account: {
-      findMany: overrides?.account?.findMany ?? vi.fn().mockResolvedValue([
-        mockPaygwAccount,
-        mockGstAccount,
-        mockSuperAccount,
-      ]),
+      findMany:
+        overrides?.account?.findMany ??
+        vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
       findFirst: overrides?.account?.findFirst ?? vi.fn().mockResolvedValue(mockPaygwAccount),
     },
     auditLog: {
@@ -165,7 +171,7 @@ describe('AllocationService', () => {
       const service = new AllocationService(prisma);
 
       await expect(
-        service.calculateAllocations(mockOrganisationId, 'non_existent_period')
+        service.calculateAllocations(mockOrganisationId, 'non_existent_period'),
       ).rejects.toThrow('Period not found');
     });
 
@@ -255,7 +261,7 @@ describe('AllocationService', () => {
       const paygwRec = result.recommendations.find((r) => r.taxType === 'PAYGW');
       expect(paygwRec?.currentAllocatedCents).toBe(50000);
       expect(paygwRec?.recommendedAllocationCents).toBe(
-        Math.max(0, (paygwRec?.expectedAmountCents ?? 0) - 50000)
+        Math.max(0, (paygwRec?.expectedAmountCents ?? 0) - 50000),
       );
     });
 
@@ -324,7 +330,7 @@ describe('AllocationService', () => {
             },
           ],
           actorUserId: mockUserId,
-        })
+        }),
       ).rejects.toThrow('Period not found');
     });
 
@@ -347,7 +353,7 @@ describe('AllocationService', () => {
             },
           ],
           actorUserId: mockUserId,
-        })
+        }),
       ).rejects.toThrow('Cannot allocate to locked period');
     });
 
@@ -371,7 +377,7 @@ describe('AllocationService', () => {
             },
           ],
           actorUserId: mockUserId,
-        })
+        }),
       ).rejects.toThrow('is not a designated tax account');
     });
 
@@ -390,7 +396,7 @@ describe('AllocationService', () => {
             },
           ],
           actorUserId: mockUserId,
-        })
+        }),
       ).rejects.toThrow('Allocation amount must be positive');
 
       await expect(
@@ -404,7 +410,7 @@ describe('AllocationService', () => {
             },
           ],
           actorUserId: mockUserId,
-        })
+        }),
       ).rejects.toThrow('Allocation amount must be positive');
     });
 
@@ -481,7 +487,7 @@ describe('AllocationService', () => {
         mockOrganisationId,
         mockPaygwAccount.id,
         100000, // positive = deposit
-        'PAYGW_WITHHELD'
+        'PAYGW_WITHHELD',
       );
 
       expect(result.allowed).toBe(true);
@@ -495,7 +501,7 @@ describe('AllocationService', () => {
         mockOrganisationId,
         mockPaygwAccount.id,
         -100000, // negative = withdrawal
-        'ADJUSTMENT'
+        'ADJUSTMENT',
       );
 
       expect(result.allowed).toBe(false);
@@ -510,7 +516,7 @@ describe('AllocationService', () => {
         mockOrganisationId,
         mockPaygwAccount.id,
         -100000, // negative = withdrawal
-        'BAS_PAYMENT'
+        'BAS_PAYMENT',
       );
 
       expect(result.allowed).toBe(true);
@@ -530,7 +536,7 @@ describe('AllocationService', () => {
         mockOrganisationId,
         mockOperatingAccount.id,
         -100000,
-        'ADJUSTMENT'
+        'ADJUSTMENT',
       );
 
       expect(result.allowed).toBe(true);
@@ -544,7 +550,7 @@ describe('AllocationService', () => {
         mockOrganisationId,
         mockPaygwAccount.id,
         0,
-        'ADJUSTMENT'
+        'ADJUSTMENT',
       );
 
       expect(result.allowed).toBe(true);

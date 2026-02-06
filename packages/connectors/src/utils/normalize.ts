@@ -101,14 +101,14 @@ export interface NormalizationOptions {
  */
 export function normalizeTransaction(
   transaction: Transaction,
-  options: NormalizationOptions
+  options: NormalizationOptions,
 ): NormalizedEntry[] {
   const entries: NormalizedEntry[] = [];
   const {
     connectorType,
     accountMap,
     extractGst = false,
-    gstRate = 0.10,
+    gstRate = 0.1,
     idempotencyPrefix = '',
   } = options;
 
@@ -138,7 +138,7 @@ export function normalizeTransaction(
     // If extracting GST and this is income (positive amount)
     if (extractGst && transaction.amountCents > 0) {
       // Calculate GST component (GST inclusive)
-      const gstCents = Math.round(transaction.amountCents * gstRate / (1 + gstRate));
+      const gstCents = Math.round((transaction.amountCents * gstRate) / (1 + gstRate));
       const netCents = transaction.amountCents - gstCents;
 
       // Adjust primary to net amount
@@ -165,7 +165,7 @@ export function normalizeTransaction(
       }
     } else if (extractGst && transaction.amountCents < 0) {
       // For expenses, extract GST paid
-      const gstCents = Math.round(Math.abs(transaction.amountCents) * gstRate / (1 + gstRate));
+      const gstCents = Math.round((Math.abs(transaction.amountCents) * gstRate) / (1 + gstRate));
       const netCents = transaction.amountCents + gstCents; // Add back because amount is negative
 
       primaryEntry.amountCents = netCents;
@@ -208,7 +208,7 @@ export function normalizeTransaction(
 export function mapToLedgerEntry(
   entry: NormalizedEntry,
   organisationId: string,
-  periodId: string
+  periodId: string,
 ): {
   organisationId: string;
   accountId: string;
@@ -287,11 +287,7 @@ export function detectCategory(description: string): string {
   }
 
   // Bank fees
-  if (
-    lower.includes('fee') ||
-    lower.includes('charge') ||
-    lower.includes('interest')
-  ) {
+  if (lower.includes('fee') || lower.includes('charge') || lower.includes('interest')) {
     return 'BANK_FEES';
   }
 
@@ -317,7 +313,7 @@ export function detectCategory(description: string): string {
 export function generateIdempotencyKey(
   connectorType: string,
   externalId: string,
-  suffix?: string
+  suffix?: string,
 ): string {
   const base = `${connectorType}_${externalId}`;
   return suffix ? `${base}_${suffix}` : base;

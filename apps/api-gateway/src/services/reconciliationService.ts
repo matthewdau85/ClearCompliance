@@ -96,7 +96,7 @@ export class ReconciliationService {
 
   constructor(
     private prisma: PrismaClient,
-    private config: ReconciliationConfig = DEFAULT_CONFIG
+    private config: ReconciliationConfig = DEFAULT_CONFIG,
   ) {
     this.allocationService = new AllocationService(prisma);
     this.ledgerService = new LedgerService(prisma);
@@ -113,10 +113,7 @@ export class ReconciliationService {
    * @param periodId - Period ID
    * @returns Reconciliation result
    */
-  async reconcilePeriod(
-    organisationId: string,
-    periodId: string
-  ): Promise<ReconciliationResult> {
+  async reconcilePeriod(organisationId: string, periodId: string): Promise<ReconciliationResult> {
     // Verify period exists
     const period = await this.prisma.period.findFirst({
       where: { id: periodId, organisationId },
@@ -127,10 +124,7 @@ export class ReconciliationService {
     }
 
     // Get expected allocations
-    const allocations = await this.allocationService.calculateAllocations(
-      organisationId,
-      periodId
-    );
+    const allocations = await this.allocationService.calculateAllocations(organisationId, periodId);
 
     const variances: ReconciliationVariance[] = [];
     let totalExpected = 0;
@@ -141,7 +135,7 @@ export class ReconciliationService {
       const actualBalance = await this.ledgerService.recomputeAccountBalanceCents(
         organisationId,
         recommendation.targetAccountId,
-        periodId
+        periodId,
       );
 
       const varianceCents = actualBalance - recommendation.expectedAmountCents;
@@ -229,7 +223,7 @@ export class ReconciliationService {
    */
   async canLockPeriod(
     organisationId: string,
-    periodId: string
+    periodId: string,
   ): Promise<{ canLock: boolean; reason?: string }> {
     const result = await this.reconcilePeriod(organisationId, periodId);
 
@@ -282,7 +276,7 @@ export class ReconciliationService {
     periodId: string,
     result: ReconciliationResult,
     actorUserId: string,
-    requestId?: string
+    requestId?: string,
   ): Promise<void> {
     await this.auditService.emitAuditEvent({
       organisationId,

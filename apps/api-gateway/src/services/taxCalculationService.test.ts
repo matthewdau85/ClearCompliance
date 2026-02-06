@@ -88,7 +88,7 @@ describe('TaxCalculationService', () => {
       expect(result.inputAmountCents).toBe(10000);
       expect(result.taxAmountCents).toBe(1000); // 10%
       expect(result.resultAmountCents).toBe(11000);
-      expect(result.effectiveRate).toBe(0.10);
+      expect(result.effectiveRate).toBe(0.1);
       expect(result.details.isExempt).toBe(false);
     });
 
@@ -196,7 +196,7 @@ describe('TaxCalculationService', () => {
           taxType: 'FBT' as any,
           amountCents: 10000,
           effectiveDate: new Date('2024-08-15'),
-        })
+        }),
       ).rejects.toThrow('Unsupported tax type');
     });
 
@@ -206,7 +206,7 @@ describe('TaxCalculationService', () => {
           taxType: 'PAYGW',
           amountCents: 10000,
           effectiveDate: new Date('2020-01-01'),
-        })
+        }),
       ).rejects.toThrow('No plugin found');
     });
   });

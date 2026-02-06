@@ -7,29 +7,29 @@
 // Environment configuration
 export const config = {
   // Base URL (can be overridden via K6_BASE_URL env var)
-  baseUrl: __ENV.K6_BASE_URL || "http://localhost:3000",
+  baseUrl: __ENV.K6_BASE_URL || 'http://localhost:3000',
 
   // Test organisation and user IDs
-  organisationId: __ENV.K6_ORG_ID || "test-org-perf",
-  userId: __ENV.K6_USER_ID || "test-user-perf",
+  organisationId: __ENV.K6_ORG_ID || 'test-org-perf',
+  userId: __ENV.K6_USER_ID || 'test-user-perf',
 
   // Thresholds
   thresholds: {
     // Response time targets
-    http_req_duration: ["p(50)<100", "p(95)<500", "p(99)<1000"],
+    http_req_duration: ['p(50)<100', 'p(95)<500', 'p(99)<1000'],
     // Error rate target
-    http_req_failed: ["rate<0.01"],
+    http_req_failed: ['rate<0.01'],
     // Throughput (requests per second)
-    http_reqs: ["rate>50"],
+    http_reqs: ['rate>50'],
   },
 };
 
 // Common headers for authenticated requests
 export function getHeaders() {
   return {
-    "Content-Type": "application/json",
-    "X-Organisation-Id": config.organisationId,
-    "X-User-Id": config.userId,
+    'Content-Type': 'application/json',
+    'X-Organisation-Id': config.organisationId,
+    'X-User-Id': config.userId,
   };
 }
 

@@ -205,10 +205,7 @@ export class BasiqConnector extends OAuthConnector {
       if (!this.basiqUserId) {
         const settings = this.config!.settings as BasiqConfig;
         if (!settings?.userEmail) {
-          throw this.createError(
-            'userEmail is required to create Basiq user',
-            'INVALID_CONFIG'
-          );
+          throw this.createError('userEmail is required to create Basiq user', 'INVALID_CONFIG');
         }
 
         const user = await this.createUser(settings.userEmail, settings.userMobile);
@@ -287,7 +284,7 @@ export class BasiqConnector extends OAuthConnector {
       this.log('error', 'Failed to fetch transactions', { error });
       throw this.createError(
         `Failed to fetch transactions: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        'API_ERROR'
+        'API_ERROR',
       );
     }
   }
@@ -365,7 +362,7 @@ export class BasiqConnector extends OAuthConnector {
     const response = await fetch(`${this.baseUrl}/token`, {
       method: 'POST',
       headers: {
-        'Authorization': `Basic ${this.apiKey}`,
+        Authorization: `Basic ${this.apiKey}`,
         'Content-Type': 'application/x-www-form-urlencoded',
         'basiq-version': '3.0',
       },
@@ -375,7 +372,7 @@ export class BasiqConnector extends OAuthConnector {
     if (!response.ok) {
       throw this.createError(
         `Failed to get access token: ${response.status}`,
-        'AUTHENTICATION_FAILED'
+        'AUTHENTICATION_FAILED',
       );
     }
 
@@ -396,7 +393,7 @@ export class BasiqConnector extends OAuthConnector {
     const response = await fetch(`${this.baseUrl}/users`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
+        Authorization: `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
         'basiq-version': '3.0',
       },
@@ -434,7 +431,7 @@ export class BasiqConnector extends OAuthConnector {
     const response = await fetch(url, {
       ...options,
       headers: {
-        'Authorization': `Bearer ${this.accessToken}`,
+        Authorization: `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
         'basiq-version': '3.0',
         ...options?.headers,
@@ -448,10 +445,7 @@ export class BasiqConnector extends OAuthConnector {
       if (response.status === 429) {
         throw this.createError('Rate limited', 'RATE_LIMITED');
       }
-      throw this.createError(
-        `API request failed: ${response.status}`,
-        'API_ERROR'
-      );
+      throw this.createError(`API request failed: ${response.status}`, 'API_ERROR');
     }
 
     return response.json() as Promise<T>;

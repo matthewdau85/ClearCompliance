@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { alertsRoutes } from './alerts.js';
 
 // Extend FastifyRequest for auth
@@ -92,7 +93,7 @@ describe('Alert Routes', () => {
       expect(prismaMock.alert.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ severity: 'CRITICAL' }),
-        })
+        }),
       );
     });
 
@@ -102,7 +103,7 @@ describe('Alert Routes', () => {
       expect(prismaMock.alert.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ acknowledged: true }),
-        })
+        }),
       );
     });
 
@@ -112,7 +113,7 @@ describe('Alert Routes', () => {
       expect(prismaMock.alert.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ periodId: 'period-1' }),
-        })
+        }),
       );
     });
   });

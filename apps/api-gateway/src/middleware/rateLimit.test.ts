@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { FastifyRequest, FastifyReply } from 'fastify';
-import {
-  rateLimitMiddleware,
-  RATE_LIMITS,
-  clearRateLimitStore,
-} from './rateLimit.js';
+import type { FastifyRequest, FastifyReply } from 'fastify';
+import { rateLimitMiddleware, RATE_LIMITS, clearRateLimitStore } from './rateLimit.js';
 
 describe('rateLimitMiddleware', () => {
   let mockRequest: Partial<FastifyRequest>;
@@ -42,10 +38,7 @@ describe('rateLimitMiddleware', () => {
   });
 
   it('should allow requests under the limit', async () => {
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.default.requests);
     expect(headers['X-RateLimit-Remaining']).toBe(RATE_LIMITS.default.requests - 1);
@@ -55,10 +48,7 @@ describe('rateLimitMiddleware', () => {
   it('should block requests over the limit', async () => {
     // Make requests up to and over the limit
     for (let i = 0; i <= RATE_LIMITS.default.requests; i++) {
-      await rateLimitMiddleware(
-        mockRequest as FastifyRequest,
-        mockReply as FastifyReply
-      );
+      await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
     }
 
     expect(statusCode).toBe(429);
@@ -70,10 +60,7 @@ describe('rateLimitMiddleware', () => {
   it('should use different limits for regulator endpoints', async () => {
     mockRequest.url = '/regulator/periods';
 
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.regulator.requests);
   });
@@ -81,10 +68,7 @@ describe('rateLimitMiddleware', () => {
   it('should use different limits for evidence endpoints', async () => {
     mockRequest.url = '/periods/123/evidence';
 
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.evidence.requests);
   });
@@ -92,10 +76,7 @@ describe('rateLimitMiddleware', () => {
   it('should skip rate limiting for health check', async () => {
     mockRequest.url = '/health';
 
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     expect(mockReply.header).not.toHaveBeenCalled();
   });
@@ -103,19 +84,13 @@ describe('rateLimitMiddleware', () => {
   it('should track requests per IP', async () => {
     // First IP
     mockRequest.ip = '1.1.1.1';
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     const remainingIp1 = headers['X-RateLimit-Remaining'];
 
     // Second IP - should have fresh limit
     mockRequest.ip = '2.2.2.2';
-    await rateLimitMiddleware(
-      mockRequest as FastifyRequest,
-      mockReply as FastifyReply
-    );
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
 
     expect(headers['X-RateLimit-Remaining']).toBe(RATE_LIMITS.default.requests - 1);
   });
