@@ -48,10 +48,7 @@ export function Navbar() {
           {/* Logo */}
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm">CC</span>
-              </div>
-              <span className="font-semibold text-lg">ClearCompliance</span>
+              <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-8" />
             </Link>
           </div>
 
