@@ -20,7 +20,15 @@ interface SearchQuery {
 }
 
 interface SearchResult {
-  type: 'Period' | 'LedgerEntry' | 'EvidencePack' | 'AuditLog' | 'Account';
+  type:
+    | 'Period'
+    | 'LedgerEntry'
+    | 'EvidencePack'
+    | 'AuditLog'
+    | 'Account'
+    | 'Obligation'
+    | 'Alert'
+    | 'Incident';
   id: string;
   title: string;
   subtitle?: string;
@@ -228,6 +236,154 @@ export async function searchRoutes(app: FastifyInstance) {
             metadata: {
               accountType: account.accountType,
               isDesignatedTaxAccount: account.isDesignatedTaxAccount,
+            },
+          });
+        }
+      }
+
+      // Search Obligations
+      if (!typeFilter || typeFilter.includes('Obligation')) {
+        const matchingObligationTypes = ([
+          'PAYGW_MONTHLY',
+          'PAYGW_QUARTERLY',
+          'GST_MONTHLY',
+          'GST_QUARTERLY',
+          'BAS_ANNUAL',
+        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+
+        const matchingStatuses = ([
+          'PENDING',
+          'SATISFIED',
+          'OVERDUE',
+          'WAIVED',
+        ] as const).filter((s) => s.toLowerCase().includes(searchTerm));
+
+        const obligations = await app.prisma.obligation.findMany({
+          where: {
+            organisationId: auth.organisationId,
+            OR: [
+              { id: { contains: searchTerm, mode: 'insensitive' } },
+              ...(matchingObligationTypes.length > 0
+                ? [{ obligationType: { in: matchingObligationTypes } }]
+                : []),
+              ...(matchingStatuses.length > 0
+                ? [{ status: { in: matchingStatuses } }]
+                : []),
+            ],
+          },
+          include: { period: true },
+          take: maxPerType,
+          orderBy: { dueDate: 'asc' },
+        });
+
+        for (const obligation of obligations) {
+          const dueDate = new Date(obligation.dueDate).toLocaleDateString('en-AU');
+          results.push({
+            type: 'Obligation',
+            id: obligation.id,
+            title: `${obligation.obligationType}: ${formatCents(obligation.amountCents)}`,
+            subtitle: `Due ${dueDate} - ${obligation.status}`,
+            metadata: {
+              obligationType: obligation.obligationType,
+              status: obligation.status,
+              amountCents: obligation.amountCents,
+              dueDate: obligation.dueDate,
+              periodId: obligation.periodId,
+            },
+          });
+        }
+      }
+
+      // Search Alerts
+      if (!typeFilter || typeFilter.includes('Alert')) {
+        const matchingAlertTypes = ([
+          'RECONCILIATION_VARIANCE',
+          'OVERDUE_OBLIGATION',
+          'MISSING_EVIDENCE',
+          'PERIOD_UNLOCK_ATTEMPT',
+          'UNAUTHORIZED_ACCESS_ATTEMPT',
+        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+
+        const matchingSeverities = (['INFO', 'WARNING', 'ERROR', 'CRITICAL'] as const).filter(
+          (s) => s.toLowerCase().includes(searchTerm)
+        );
+
+        const alerts = await app.prisma.alert.findMany({
+          where: {
+            organisationId: auth.organisationId,
+            OR: [
+              { id: { contains: searchTerm, mode: 'insensitive' } },
+              { title: { contains: searchTerm, mode: 'insensitive' } },
+              ...(matchingAlertTypes.length > 0
+                ? [{ alertType: { in: matchingAlertTypes } }]
+                : []),
+              ...(matchingSeverities.length > 0
+                ? [{ severity: { in: matchingSeverities } }]
+                : []),
+            ],
+          },
+          take: maxPerType,
+          orderBy: { createdAt: 'desc' },
+        });
+
+        for (const alert of alerts) {
+          results.push({
+            type: 'Alert',
+            id: alert.id,
+            title: `[${alert.severity}] ${alert.title}`,
+            subtitle: `${alert.alertType} - ${alert.acknowledged ? 'Acknowledged' : 'Unacknowledged'}`,
+            metadata: {
+              alertType: alert.alertType,
+              severity: alert.severity,
+              acknowledged: alert.acknowledged,
+              periodId: alert.periodId,
+            },
+          });
+        }
+      }
+
+      // Search Incidents
+      if (!typeFilter || typeFilter.includes('Incident')) {
+        const matchingIncidentTypes = ([
+          'SECURITY_EVENT',
+          'DATA_INTEGRITY_ISSUE',
+          'UNAUTHORIZED_ACCESS',
+          'SYSTEM_ERROR',
+          'COMPLIANCE_BREACH',
+        ] as const).filter((t) => t.toLowerCase().includes(searchTerm));
+
+        const matchingIncidentSeverities = (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const).filter(
+          (s) => s.toLowerCase().includes(searchTerm)
+        );
+
+        const incidents = await app.prisma.incident.findMany({
+          where: {
+            organisationId: auth.organisationId,
+            OR: [
+              { id: { contains: searchTerm, mode: 'insensitive' } },
+              { title: { contains: searchTerm, mode: 'insensitive' } },
+              ...(matchingIncidentTypes.length > 0
+                ? [{ incidentType: { in: matchingIncidentTypes } }]
+                : []),
+              ...(matchingIncidentSeverities.length > 0
+                ? [{ severity: { in: matchingIncidentSeverities } }]
+                : []),
+            ],
+          },
+          take: maxPerType,
+          orderBy: { createdAt: 'desc' },
+        });
+
+        for (const incident of incidents) {
+          results.push({
+            type: 'Incident',
+            id: incident.id,
+            title: `[${incident.severity}] ${incident.title}`,
+            subtitle: `${incident.incidentType} - ${incident.resolvedAt ? 'Resolved' : 'Open'}`,
+            metadata: {
+              incidentType: incident.incidentType,
+              severity: incident.severity,
+              resolved: !!incident.resolvedAt,
             },
           });
         }

@@ -1,4 +1,6 @@
 import type { FastifyInstance } from 'fastify';
+import { createHash, randomUUID } from 'crypto';
+import archiver from 'archiver';
 import { requireRole } from '../middleware/auth.js';
 import {
   Action,
@@ -41,36 +43,95 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
       auth.userId
     );
 
+    // Calculate manifest hash for persistence
+    const manifestJson = canonicalJson(pack.manifest);
+    const manifestHash = createHash('sha256').update(manifestJson).digest('hex');
+
+    // Build files object for JSON response
+    const filesObject: Record<string, unknown> = {};
+    let totalSizeBytes = manifestJson.length;
+    for (const [path, content] of pack.files) {
+      filesObject[path] = JSON.parse(content);
+      totalSizeBytes += content.length;
+    }
+
+    // Persist EvidencePack record
+    const packId = randomUUID();
+    await fastify.prisma.evidencePack.create({
+      data: {
+        organisationId: auth.organisationId,
+        periodId,
+        packId,
+        format: query.format.toUpperCase(),
+        manifestHash,
+        fileCount: pack.manifest.files.length,
+        sizeBytes: totalSizeBytes,
+        generatedAt: new Date(),
+        generatedByUserId: auth.userId,
+      },
+    });
+
     if (query.format === 'zip') {
-      // For ZIP format, we'd need to use a ZIP library
-      // For MVP, return JSON with instructions
-      return reply.status(501).send({
-        error: 'Not Implemented',
-        message: 'ZIP format not yet implemented. Use format=json',
-      });
+      const archive = archiver('zip', { zlib: { level: 9 } });
+
+      reply.header('Content-Type', 'application/zip');
+      reply.header(
+        'Content-Disposition',
+        `attachment; filename="evidence-${periodId}.zip"`
+      );
+
+      // Add manifest.json
+      archive.append(manifestJson, { name: 'manifest.json' });
+
+      // Add each file to archive
+      for (const [path, content] of pack.files) {
+        archive.append(content, { name: path });
+      }
+
+      archive.finalize();
+      return reply.send(archive);
     }
 
     // JSON format: return manifest and file contents
-    const filesObject: Record<string, unknown> = {};
-    for (const [path, content] of pack.files) {
-      filesObject[path] = JSON.parse(content);
-    }
-
     return {
       manifest: pack.manifest,
       files: filesObject,
+      packId,
     };
   });
 
   /**
    * GET /periods/:periodId/evidence/download
-   * Download evidence pack as ZIP (future implementation)
+   * Download evidence pack as ZIP
    */
-  fastify.get('/periods/:periodId/evidence/download', async (_request, reply) => {
-    return reply.status(501).send({
-      error: 'Not Implemented',
-      message: 'ZIP download not yet implemented. Use GET /periods/:periodId/evidence for JSON format.',
-    });
+  fastify.get('/periods/:periodId/evidence/download', async (request, reply) => {
+    const auth = requireRole(request, Action.EVIDENCE_GENERATE);
+    const { periodId } = request.params as { periodId: string };
+
+    const service = new EvidenceService(fastify.prisma);
+
+    const pack = await service.generateEvidencePack(
+      auth.organisationId,
+      periodId,
+      auth.userId
+    );
+
+    const manifestJson = canonicalJson(pack.manifest);
+    const archive = archiver('zip', { zlib: { level: 9 } });
+
+    reply.header('Content-Type', 'application/zip');
+    reply.header(
+      'Content-Disposition',
+      `attachment; filename="evidence-${periodId}.zip"`
+    );
+
+    archive.append(manifestJson, { name: 'manifest.json' });
+    for (const [path, content] of pack.files) {
+      archive.append(content, { name: path });
+    }
+
+    archive.finalize();
+    return reply.send(archive);
   });
 
   /**

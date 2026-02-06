@@ -24,6 +24,9 @@ import { allocationRoutes } from "./routes/allocations";
 import { reconciliationRoutes } from "./routes/reconciliation";
 import { actionsRoutes } from "./routes/actions";
 import { searchRoutes } from "./routes/search";
+import { obligationsRoutes } from "./routes/obligations";
+import { alertsRoutes } from "./routes/alerts";
+import { incidentsRoutes } from "./routes/incidents";
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -81,6 +84,9 @@ async function main() {
   await app.register(reconciliationRoutes);
   await app.register(actionsRoutes);
   await app.register(searchRoutes);
+  await app.register(obligationsRoutes);
+  await app.register(alertsRoutes);
+  await app.register(incidentsRoutes);
 
   app.setErrorHandler(errorHandler);
 

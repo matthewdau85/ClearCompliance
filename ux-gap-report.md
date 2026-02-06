@@ -1,492 +1,198 @@
-# UX-Compliance Gap Report
+# UX-Compliance Gap Report (Post-Implementation Audit)
 
 **System**: ClearCompliance APGMS
-
-**Audit Date**: 2026-02-05
+**Audit Date**: 2026-02-05 (Post UX-C1–C8 Implementation)
+**Branch**: dev (commit f2484c6)
+**Auditor Mode**: Enforcing — Level 3+ required for IMPLEMENTED
 
 ---
 
 ## Executive Summary
 
-The UX layer does not meet compliance control surface requirements. Overall score: **35%**.
+All 8 UX-Compliance controls now have code implementations. However, applying the Evidence Strength Level mandate (Level 3+ = IMPLEMENTED), **0 of 8 controls qualify as IMPLEMENTED**. All controls are at Level 1 (code exists) with the exception of UX-C3 which reaches Level 2 (partial backend test coverage).
 
-Key findings:
-- No global search capability
-- No contextual help system
-- Incomplete context persistence
-- Read-only mode not visually indicated
+**Prior Score**: 35% (pre-implementation)
+**Current Score (Level 1)**: 100% (code exists for all controls)
+**Current Score (Level 3+)**: 0% (no control has tests + deterministic replay)
 
 ---
 
 ## UX-C1: Context Lock Control
 
-### Requirement
-Every screen MUST display: Tenant, Organisation, Period.
-All mutations MUST be bound to selected period.
+**Status**: PARTIAL (Level 1)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Tenant displayed | ContextBar.tsx:65-67 | IMPLEMENTED (L1) |
+| Organisation displayed | ContextBar.tsx:69-71 | IMPLEMENTED (L1) |
+| Period displayed | ContextBar.tsx:75-100 | IMPLEMENTED (L1) |
+| Period persists navigation | PeriodContext.tsx:48-65 | IMPLEMENTED (L1) |
+| Mutations bound to period | PeriodDetailPage.tsx:42 | PARTIAL — not all pages use PeriodContext |
+| Component tests | — | NOT IMPLEMENTED |
+| Deterministic replay | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Component | Tenant Display | Organisation Display | Period Display | Mutations Bound |
-|-----------|---------------|---------------------|----------------|-----------------|
-| Layout.tsx | NO | NO | NO | N/A |
-| Dashboard.tsx | NO | NO | Shows list | N/A |
-| PeriodDetailPage.tsx | NO | NO | YES | YES |
-| LedgerPage.tsx | NO | NO | Filter only | YES |
-| EvidencePage.tsx | NO | NO | Selector | YES |
-
-### Gap Details
-
-1. **No global context bar** - User cannot see which tenant/org they are operating in
-2. **Period context not persistent** - Navigating away loses period selection
-3. **No context switching UI** - Cannot switch organisations without logout
-
-### Remediation
-
-```tsx
-// Add to Layout.tsx
-<ContextBar
-  tenant={currentTenant}
-  organisation={currentOrganisation}
-  period={selectedPeriod}
-  onPeriodChange={handlePeriodChange}
-/>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am logged in as user "auditor@example.com"
-When I navigate to any page
-Then I see the context bar displaying:
-  | Field        | Value              |
-  | Tenant       | "Acme Corp"        |
-  | Organisation | "Acme Pty Ltd"     |
-  | Period       | "Q1 2026 (OPEN)"   |
-And the context bar is fixed at the top of the viewport
-```
+**Gaps**:
+- Ledger page does not consume PeriodContext for mutation binding
+- No component or E2E tests for ContextBar
+- localStorage persistence not tested
 
 ---
 
 ## UX-C2: Finite State Machine Visibility
 
-### Requirement
-Every compliance object MUST display: Current state, Blocking conditions, Next valid transitions.
+**Status**: PARTIAL (Level 1)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Current state shown | PeriodStateMachine.tsx:113-125 | IMPLEMENTED (L1) |
+| Blocking conditions | PeriodStateMachine.tsx:128-146 | IMPLEMENTED (L1) |
+| Valid transitions | PeriodStateMachine.tsx:158-190 | IMPLEMENTED (L1) |
+| Integrated on PeriodDetail | PeriodDetailPage.tsx:247-270 | IMPLEMENTED (L1) |
+| Other compliance objects | — | NOT IMPLEMENTED (only Period has FSM) |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Object | Current State | Blocking Conditions | Next Transitions |
-|--------|--------------|---------------------|------------------|
-| Period | YES (badge) | YES (reconciliation) | NO |
-| Ledger Entry | Type shown | N/A | N/A |
-| Evidence Pack | Generated status | N/A | N/A |
-| Integration | Status shown | Partial (error msg) | NO |
-
-### Gap Details
-
-1. **Period transitions not shown** - User sees OPEN/LOCKED but not "Can transition to: LOCKED (if reconciled)"
-2. **No visual FSM diagram** - Complex state machines not visualized
-3. **Blocking conditions incomplete** - Shows reason but not all blockers
-
-### Remediation
-
-```tsx
-// PeriodDetailPage.tsx - Add state machine panel
-<PeriodStateMachine
-  currentState={period.status}
-  blockers={reconciliation?.variances.filter(v => v.status === 'UNDER')}
-  validTransitions={getValidTransitions(period.status, reconciliation)}
-/>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am viewing a Period with status "OPEN"
-And the reconciliation shows under-allocation of PAYGW
-When I view the state machine panel
-Then I see:
-  | Current State | OPEN                    |
-  | Blockers      | "PAYGW under by $500"   |
-  | Can Lock      | NO                      |
-  | Can Reopen    | N/A (already OPEN)      |
-```
+**Gaps**:
+- Only Period has FSM visualization — LedgerEntry, EvidencePack, Integration do not
+- No tests for state machine rendering or transition display
 
 ---
 
 ## UX-C3: Irreversible Action Guardrail
 
-### Requirement
-For irreversible actions (seal, lodge, publish, generate evidence pack):
-- Object scope
-- Deterministic delta preview
-- "Cannot be undone" statement
-- Post-action immutable event record link
+**Status**: PARTIAL (Level 2)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Object scope | IrreversibleActionModal.tsx:56-97 | IMPLEMENTED (L1) |
+| Delta preview | IrreversibleActionModal.tsx:209-216 | PARTIAL — slot exists, not populated with actual data |
+| "Cannot be undone" | IrreversibleActionModal.tsx:219-251 | IMPLEMENTED (L1) |
+| Post-action event link | IrreversibleActionModal.tsx:148-188 | IMPLEMENTED (L1) |
+| Checkbox for critical | IrreversibleActionModal.tsx:254-264 | IMPLEMENTED (L1) |
+| Backend audit hash test | auditLogService.test.ts:80-113 | IMPLEMENTED (L3) |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Action | Object Scope | Delta Preview | Warning | Event Link |
-|--------|-------------|---------------|---------|------------|
-| Lock Period | Partial | NO | Partial | NO |
-| Force Lock | YES | NO | YES | NO |
-| Generate Evidence | YES | NO | NO | NO |
-| Reopen Period | YES | NO | NO (requires reason) | NO |
-
-### Gap Details
-
-1. **No delta preview** - User doesn't see what will be captured in snapshot
-2. **"Cannot be undone" not explicit** - Lock warning exists but not standard format
-3. **No event record link** - After action, no link to audit log entry
-
-### Remediation
-
-```tsx
-// Lock confirmation modal
-<IrreversibleActionModal
-  title="Lock Period Q1 2026"
-  scope={{
-    periodId: period.id,
-    entriesCount: 47,
-    totalDebits: formatCurrency(totalDebits),
-    totalCredits: formatCurrency(totalCredits)
-  }}
-  deltaPreview={<SnapshotPreview period={period} entries={entries} />}
-  warning="This action cannot be undone. The period snapshot will be permanently sealed."
-  onConfirm={async () => {
-    const result = await lockPeriod(period.id);
-    setAuditEventLink(`/audit/${result.auditEventId}`);
-  }}
-  postActionLink={auditEventLink}
-/>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am about to lock Period "Q1 2026"
-When I click "Lock Period"
-Then I see a confirmation modal with:
-  | Field           | Value                                    |
-  | Title           | "Lock Period Q1 2026"                    |
-  | Entries         | "47 ledger entries"                      |
-  | Snapshot Hash   | "abc123..." (preview)                    |
-  | Warning         | "This action cannot be undone..."        |
-And after confirming, I see a link to the audit event record
-```
+**Gaps**:
+- Delta preview is a ReactNode slot but is not populated with actual snapshot content
+- No UI-level tests for the confirmation flow
+- Force-lock checkbox not tested
 
 ---
 
 ## UX-C4: Guidance-as-Control
 
-### Requirement
-Each page MUST include contextual help defining: Purpose, Required inputs, Definitions, Common mistakes, Acceptance conditions.
+**Status**: PARTIAL (Level 1)
 
-### Status: NOT IMPLEMENTED
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Purpose | HelpPanel.tsx:233-235 | IMPLEMENTED (L1) |
+| Required inputs | HelpPanel.tsx:238-249 | IMPLEMENTED (L1) |
+| Definitions | HelpPanel.tsx:252-263 | IMPLEMENTED (L1) |
+| Common mistakes | HelpPanel.tsx:266-277 | IMPLEMENTED (L1) |
+| Acceptance conditions | HelpPanel.tsx:280-284 | IMPLEMENTED (L1) |
+| Integrated all pages | Dashboard, PeriodDetail, Evidence only | PARTIAL |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Page | Help Panel | Purpose | Definitions | Mistakes | Conditions |
-|------|-----------|---------|-------------|----------|------------|
-| Dashboard | NO | NO | NO | NO | NO |
-| Periods | NO | NO | NO | NO | NO |
-| PeriodDetail | NO | NO | NO | NO | NO |
-| Ledger | NO | NO | NO | NO | NO |
-| Evidence | Partial | YES | Partial | NO | NO |
-| Integrations | NO | NO | NO | NO | NO |
-
-### Gap Details
-
-1. **No systematic help system** - Only EvidencePage has any contextual information
-2. **No glossary integration** - Terms like "Snapshot", "Reconciliation" not defined
-3. **No common mistakes section** - Users not warned about pitfalls
-
-### Remediation
-
-```tsx
-// Create HelpPanel component
-<HelpPanel page="periods">
-  <HelpSection title="Purpose">
-    Manage accounting periods for tax compliance. Each period captures
-    transactions and obligations for a specific date range.
-  </HelpSection>
-  <HelpSection title="Required Inputs">
-    <ul>
-      <li>Period Type: QUARTERLY or MONTHLY</li>
-      <li>Start Date: First day of period</li>
-      <li>End Date: Last day of period</li>
-    </ul>
-  </HelpSection>
-  <HelpSection title="Definitions">
-    <dl>
-      <dt>OPEN</dt><dd>Period accepts new ledger entries</dd>
-      <dt>LOCKED</dt><dd>Period is sealed with immutable snapshot</dd>
-    </dl>
-  </HelpSection>
-  <HelpSection title="Common Mistakes">
-    <ul>
-      <li>Locking before reconciliation is complete</li>
-      <li>Force-locking with under-allocated tax accounts</li>
-    </ul>
-  </HelpSection>
-</HelpPanel>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am on the Periods page
-When I click the help icon
-Then I see a help panel with:
-  | Section          | Content Present |
-  | Purpose          | YES             |
-  | Required Inputs  | YES             |
-  | Definitions      | YES             |
-  | Common Mistakes  | YES             |
-  | Acceptance       | YES             |
-```
+**Gaps**:
+- Not integrated on Ledger page or Integrations page
+- No inline tooltip definitions for glossary terms
+- No tests for help panel open/close or content accuracy
 
 ---
 
 ## UX-C5: Explainable Alerts
 
-### Requirement
-Each alert MUST display: Rule violated, Evidence inputs, Required remediation, Acknowledgement recorded as event.
+**Status**: PARTIAL (Level 1)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Rule violated | ComplianceAlert.tsx:127-134 | IMPLEMENTED (L1) |
+| Evidence inputs | ComplianceAlert.tsx:171-213 | IMPLEMENTED (L1) |
+| Remediation | ComplianceAlert.tsx:215-221 | IMPLEMENTED (L1) |
+| Acknowledgement as event | ComplianceAlert.tsx:223-277 | PARTIAL — callback exists, not wired to audit service |
+| Integrated in pages | — | PARTIAL — component exists, not wired to reconciliation data |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Alert Type | Rule Shown | Evidence | Remediation | Acknowledgement |
-|------------|-----------|----------|-------------|-----------------|
-| Lock blocked | Partial | NO | NO | NO |
-| Reconciliation variance | Partial | Partial | NO | NO |
-| API error | NO | NO | NO | NO |
-| Integration error | Partial | Partial | NO | NO |
-
-### Gap Details
-
-1. **Rule not explicitly named** - Says "under-allocated" but not which rule
-2. **Evidence inputs not shown** - Doesn't show calculation inputs
-3. **No acknowledgement flow** - User cannot acknowledge and record
-
-### Remediation
-
-```tsx
-<ComplianceAlert
-  rule="TAX-001: Minimum Tax Holding Balance"
-  severity="error"
-  evidence={{
-    expected: formatCurrency(expected),
-    actual: formatCurrency(actual),
-    variance: formatCurrency(variance),
-    threshold: "1%"
-  }}
-  remediation="Allocate additional funds to the PAYGW tax holding account"
-  onAcknowledge={(reason) => recordAlertAcknowledgement(alertId, reason)}
-/>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I see an alert for "PAYGW under-allocated"
-When I view the alert details
-Then I see:
-  | Field        | Value                              |
-  | Rule         | "TAX-001: Minimum Tax Holding"     |
-  | Expected     | "$10,000.00"                       |
-  | Actual       | "$9,200.00"                        |
-  | Variance     | "-$800.00 (8%)"                    |
-  | Remediation  | "Allocate additional $800..."      |
-And I can click "Acknowledge" to record my response
-```
+**Gaps**:
+- ComplianceAlert not rendered anywhere with live reconciliation data
+- Acknowledgement callback not connected to audit log creation
+- No tests for alert display, acknowledgement, or severity styling
 
 ---
 
 ## UX-C6: Next-Action Routing
 
-### Requirement
-From any page, user MUST navigate to next required compliance action in one interaction.
+**Status**: PARTIAL (Level 1)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| One-click navigation | NextActionsWidget.tsx:58 | IMPLEMENTED (L1) |
+| Priority ordering | actions.ts:128 | IMPLEMENTED (L1) |
+| Backend computation | actions.ts:53-128 | IMPLEMENTED (L1) |
+| Dashboard integration | Dashboard.tsx | IMPLEMENTED (L1) |
+| Backend route tests | — | NOT IMPLEMENTED |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Page | Next Action Button | One-Click | Contextual |
-|------|-------------------|-----------|------------|
-| Dashboard | Quick Actions (generic) | NO | NO |
-| PeriodDetail | Related links | NO | NO |
-| Ledger | NO | N/A | N/A |
-| Evidence | NO | N/A | N/A |
-
-### Gap Details
-
-1. **No "What's Next?" widget** - User must manually determine next action
-2. **Quick actions not contextual** - Dashboard shows generic actions, not urgent ones
-3. **No compliance task queue** - No prioritized list of required actions
-
-### Remediation
-
-```tsx
-// Add to Dashboard
-<NextActionWidget>
-  <NextAction
-    priority="high"
-    title="Reconcile Q1 2026"
-    description="Period has $800 under-allocated in PAYGW"
-    action={() => navigate(`/periods/${periodId}`)}
-  />
-  <NextAction
-    priority="medium"
-    title="Generate Evidence Pack"
-    description="Q4 2025 locked but no evidence pack generated"
-    action={() => navigate(`/evidence?periodId=${periodId}`)}
-  />
-</NextActionWidget>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am on the Dashboard
-And Period "Q1 2026" has reconciliation variance > 1%
-When I look at the "Next Actions" widget
-Then I see "Reconcile Q1 2026" as the top action
-And clicking it takes me directly to that period's detail page
-```
+**Gaps**:
+- No backend unit tests for action computation logic
+- No component tests for widget rendering or navigation
 
 ---
 
 ## UX-C7: Search as Control Plane
 
-### Requirement
-Global search MUST index: Obligations, Evidence packs, Incidents, Alerts, Periods.
+**Status**: PARTIAL (Level 1)
 
-### Status: NOT IMPLEMENTED
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Periods indexed | search.ts:58-94 | IMPLEMENTED (L1) |
+| LedgerEntry indexed | search.ts:96-134 | IMPLEMENTED (L1) |
+| Evidence indexed | search.ts:136-175 | IMPLEMENTED (L1) |
+| AuditLog indexed | search.ts:177-206 | IMPLEMENTED (L1) |
+| Account indexed | search.ts:208-234 | IMPLEMENTED (L1) |
+| Obligations indexed | — | NOT IMPLEMENTED (no model) |
+| Incidents indexed | — | NOT IMPLEMENTED (no model) |
+| Alerts indexed | — | NOT IMPLEMENTED (no model) |
+| Backend tests | — | NOT IMPLEMENTED |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-No search component found in:
-- `Layout.tsx`
-- `Navbar.tsx`
-- Any page component
-
-### Gap Details
-
-1. **No search bar** - Global search entirely missing from UI
-2. **No search backend** - No search endpoint in API
-3. **No indexing** - No mechanism to index compliance objects
-
-### Remediation
-
-```tsx
-// Navbar.tsx
-<GlobalSearch
-  placeholder="Search periods, entries, evidence..."
-  onSearch={async (query) => {
-    const results = await searchApi.search(query);
-    return results;
-  }}
-  resultTypes={['Period', 'LedgerEntry', 'EvidencePack', 'Alert', 'AuditLog']}
-/>
-```
-
-Backend:
-```typescript
-// routes/search.ts
-app.get('/search', async (req, reply) => {
-  const { q, types } = req.query;
-  const results = await searchService.search(q, types);
-  return results;
-});
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am logged in
-When I type "Q1 2026" in the global search
-Then I see results including:
-  | Type         | Result                    |
-  | Period       | "Q1 2026 (OPEN)"          |
-  | LedgerEntry  | "PAYGW allocation Q1..."  |
-  | EvidencePack | "Evidence Q1 2026 v1"     |
-And I can click any result to navigate directly to it
-```
+**Gaps**:
+- Missing indexing for Obligations, Incidents, Alerts (models do not exist)
+- No backend tests for search query logic
+- No component tests for keyboard navigation or result display
 
 ---
 
 ## UX-C8: Read-Only Enforcement
 
-### Requirement
-Read-only role MUST: Disable all mutation controls, Visibly indicate read-only mode.
+**Status**: PARTIAL (Level 1)
 
-### Status: PARTIAL
+| Requirement | File:Line | Verdict |
+|-------------|-----------|---------|
+| Banner displayed | ReadOnlyBanner.tsx:20-32, Layout.tsx:18 | IMPLEMENTED (L1) |
+| Buttons disabled | PeriodDetailPage.tsx:180,190,222,236 | PARTIAL — only PeriodDetail |
+| Backend enforcement | — | NOT IMPLEMENTED (RBAC gap G1) |
+| All pages covered | — | PARTIAL — Ledger, Evidence, Integrations not enforced |
+| Component tests | — | NOT IMPLEMENTED |
 
-### Evidence
-
-| Layer | Enforcement | Visual Indicator |
-|-------|-------------|------------------|
-| Backend | YES (RBAC) | N/A |
-| Frontend | NO | NO |
-
-### Gap Details
-
-1. **Frontend doesn't check role** - Buttons rendered regardless of role
-2. **No read-only banner** - User not informed they are in read-only mode
-3. **Mutations may fail silently** - Backend rejects but UI doesn't prevent
-
-### Remediation
-
-```tsx
-// Add to Layout.tsx
-{user.role === 'REGULATOR_READONLY' && (
-  <ReadOnlyBanner>
-    You are viewing in read-only mode. Modification actions are disabled.
-  </ReadOnlyBanner>
-)}
-
-// Button component
-<Button
-  disabled={isReadOnly || ...}
-  title={isReadOnly ? "Read-only mode" : undefined}
->
-  {children}
-</Button>
-```
-
-### Acceptance Test
-
-```gherkin
-Given I am logged in as a REGULATOR_READONLY user
-When I view any page
-Then I see a "Read-Only Mode" banner at the top
-And all "Lock", "Reopen", "Post Entry" buttons are disabled
-And hovering over disabled buttons shows "Read-only mode" tooltip
-```
+**Gaps**:
+- Read-only enforcement only on PeriodDetailPage — Ledger, Evidence, Integrations pages still show mutation buttons to read-only users
+- No backend RBAC prevents read-only users from calling mutation endpoints
+- No tests for banner visibility or button disable state
 
 ---
 
-## Summary Remediation Effort
+## Remediation Priority
 
-| Control | Effort Estimate | Priority |
-|---------|-----------------|----------|
-| UX-C1 Context Lock | Medium (1 sprint) | High |
-| UX-C2 FSM Visibility | Medium (1 sprint) | Medium |
-| UX-C3 Irreversible Guardrail | Small (0.5 sprint) | High |
-| UX-C4 Guidance-as-Control | Large (2 sprints) | High |
-| UX-C5 Explainable Alerts | Medium (1 sprint) | Medium |
-| UX-C6 Next-Action Routing | Medium (1 sprint) | Medium |
-| UX-C7 Search as Control Plane | Large (2 sprints) | High |
-| UX-C8 Read-Only Enforcement | Small (0.5 sprint) | Medium |
-
-**Total Estimated Effort**: 9 sprints
+| Priority | Control | Action Required |
+|----------|---------|----------------|
+| 1 | UX-C8 | Wire backend RBAC (requires G1 fix first) |
+| 2 | UX-C5 | Wire ComplianceAlert to reconciliation data |
+| 3 | UX-C4 | Add HelpPanel to Ledger and Integrations pages |
+| 4 | UX-C3 | Populate delta preview with snapshot data |
+| 5 | UX-C1 | Bind mutations to PeriodContext on all pages |
+| 6 | ALL | Add component tests (Vitest + React Testing Library) |
+| 7 | ALL | Add deterministic UI replay tests (Playwright traces) |
 
 ---
 
-*UX-Compliance Audit Report - ClearCompliance APGMS*
+*UX-Compliance Gap Report (Post-Implementation) — ClearCompliance APGMS 2026-02-05*

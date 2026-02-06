@@ -64,6 +64,18 @@ export const Action = {
   // Organisation admin actions
   ORG_USERS_MANAGE: 'org:users:manage',
   ORG_SETTINGS_MANAGE: 'org:settings:manage',
+
+  // Obligation actions
+  OBLIGATION_READ: 'obligation:read',
+  OBLIGATION_UPDATE: 'obligation:update',
+
+  // Alert actions
+  ALERT_READ: 'alert:read',
+  ALERT_ACKNOWLEDGE: 'alert:acknowledge',
+
+  // Incident actions
+  INCIDENT_READ: 'incident:read',
+  INCIDENT_RESOLVE: 'incident:resolve',
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
@@ -136,6 +148,15 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All org admin actions
     Action.ORG_USERS_MANAGE,
     Action.ORG_SETTINGS_MANAGE,
+    // All obligation actions
+    Action.OBLIGATION_READ,
+    Action.OBLIGATION_UPDATE,
+    // All alert actions
+    Action.ALERT_READ,
+    Action.ALERT_ACKNOWLEDGE,
+    // All incident actions
+    Action.INCIDENT_READ,
+    Action.INCIDENT_RESOLVE,
   ]),
 
   [Role.ADMIN]: new Set([
@@ -175,6 +196,15 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.TAX_READ,
     // Regulator token list only (issue/revoke is OWNER only)
     Action.REGULATOR_TOKEN_LIST,
+    // All obligation actions
+    Action.OBLIGATION_READ,
+    Action.OBLIGATION_UPDATE,
+    // All alert actions
+    Action.ALERT_READ,
+    Action.ALERT_ACKNOWLEDGE,
+    // All incident actions
+    Action.INCIDENT_READ,
+    Action.INCIDENT_RESOLVE,
   ]),
 
   [Role.MEMBER]: new Set([
@@ -203,6 +233,12 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // Tax actions
     Action.TAX_CALCULATE,
     Action.TAX_READ,
+    // Obligation read only
+    Action.OBLIGATION_READ,
+    // Alert read only
+    Action.ALERT_READ,
+    // Incident read only
+    Action.INCIDENT_READ,
   ]),
 
   [Role.REGULATOR_READONLY]: new Set([
@@ -214,6 +250,12 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.PERIOD_READ,
     Action.ALLOCATION_READ,
     Action.RECONCILIATION_READ,
+    // Obligation read only
+    Action.OBLIGATION_READ,
+    // Alert read only
+    Action.ALERT_READ,
+    // Incident read only
+    Action.INCIDENT_READ,
   ]),
 
   [Role.SYSTEM]: new Set([

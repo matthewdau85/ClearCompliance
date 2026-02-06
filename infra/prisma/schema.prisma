@@ -65,6 +65,9 @@ model Period {
 
   snapshots     PeriodSnapshot[]
   ledgerEntries LedgerEntry[]
+  evidencePacks EvidencePack[]
+  obligations   Obligation[]
+  alerts        Alert[]
 
   @@unique([organisationId, periodType, startDate], name: "period_unique_key")
   @@index([organisationId, status])
@@ -116,6 +119,11 @@ model Organisation {
   name      String
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz
+
+  evidencePacks EvidencePack[]
+  obligations   Obligation[]
+  alerts        Alert[]
+  incidents     Incident[]
 
   @@map("organisations")
 }
@@ -383,4 +391,161 @@ model SecurityAuditLog {
   @@index([organisationId, createdAt(sort: Desc)])
   @@index([requestId])
   @@map("security_audit_log")
+}
+
+// ============================================================================
+// PHASE S4: EVIDENCE PACK PERSISTENCE
+// ============================================================================
+
+model EvidencePack {
+  id                String   @id @default(cuid())
+  organisationId    String
+  periodId          String
+  packId            String   // UUID from storage service
+  format            String   @default("JSON") // JSON or ZIP
+  manifestHash      String   // SHA-256 of manifest.json
+  fileCount         Int
+  sizeBytes         Int
+  storagePath       String?  // ./var/evidence/... (null for in-memory JSON)
+  generatedAt       DateTime @db.Timestamptz
+  generatedByUserId String?
+  createdAt         DateTime @default(now()) @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period       @relation(fields: [periodId], references: [id])
+  obligations  Obligation[]
+
+  @@unique([organisationId, periodId, packId])
+  @@index([organisationId, periodId])
+  @@index([organisationId, generatedAt])
+  @@map("evidence_packs")
+}
+
+// ============================================================================
+// PHASE S4: OBLIGATION TRACKING
+// ============================================================================
+
+enum ObligationType {
+  PAYGW_MONTHLY
+  PAYGW_QUARTERLY
+  GST_MONTHLY
+  GST_QUARTERLY
+  BAS_ANNUAL
+}
+
+enum ObligationStatus {
+  PENDING
+  SATISFIED
+  OVERDUE
+  WAIVED
+}
+
+model Obligation {
+  id                String           @id @default(cuid())
+  organisationId    String
+  periodId          String
+  obligationType    ObligationType
+  dueDate           DateTime         @db.Timestamptz
+  amountCents       Int
+  status            ObligationStatus @default(PENDING)
+  satisfiedAt       DateTime?        @db.Timestamptz
+  satisfiedByUserId String?
+  evidencePackId    String?          // Link to evidence proving satisfaction
+  notes             String?
+  createdAt         DateTime         @default(now()) @db.Timestamptz
+  updatedAt         DateTime         @updatedAt @db.Timestamptz
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  period       Period        @relation(fields: [periodId], references: [id])
+  evidencePack EvidencePack? @relation(fields: [evidencePackId], references: [id])
+
+  @@unique([organisationId, periodId, obligationType])
+  @@index([organisationId, status])
+  @@index([organisationId, dueDate])
+  @@map("obligations")
+}
+
+// ============================================================================
+// PHASE S4: COMPLIANCE ALERTS
+// ============================================================================
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum AlertType {
+  RECONCILIATION_VARIANCE
+  OVERDUE_OBLIGATION
+  MISSING_EVIDENCE
+  PERIOD_UNLOCK_ATTEMPT
+  UNAUTHORIZED_ACCESS_ATTEMPT
+}
+
+model Alert {
+  id                    String        @id @default(cuid())
+  organisationId        String
+  periodId              String?       // Optional - may span periods
+  alertType             AlertType
+  severity              AlertSeverity
+  title                 String
+  description           String
+  ruleId                String?       // Identifies violated rule
+  evidence              Json?         @db.JsonB // { expected, actual, variance }
+  acknowledged          Boolean       @default(false)
+  acknowledgedAt        DateTime?     @db.Timestamptz
+  acknowledgedByUserId  String?
+  acknowledgementReason String?
+  createdAt             DateTime      @default(now()) @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period?      @relation(fields: [periodId], references: [id])
+
+  @@index([organisationId, acknowledged])
+  @@index([organisationId, severity])
+  @@index([organisationId, createdAt])
+  @@map("alerts")
+}
+
+// ============================================================================
+// PHASE S4: SECURITY INCIDENTS
+// ============================================================================
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentType {
+  SECURITY_EVENT
+  DATA_INTEGRITY_ISSUE
+  UNAUTHORIZED_ACCESS
+  SYSTEM_ERROR
+  COMPLIANCE_BREACH
+}
+
+model Incident {
+  id               String           @id @default(cuid())
+  organisationId   String
+  incidentType     IncidentType
+  severity         IncidentSeverity
+  title            String
+  description      String
+  affectedEntities Json?            @db.JsonB // [{ entityType, entityId }]
+  rootCause        String?
+  resolution       String?
+  resolvedAt       DateTime?        @db.Timestamptz
+  resolvedByUserId String?
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId, severity])
+  @@index([organisationId, resolvedAt])
+  @@map("incidents")
 }

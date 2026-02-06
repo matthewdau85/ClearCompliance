@@ -1,194 +1,145 @@
 {
-  "version": "1.0",
-  "generatedAt": "2026-02-05T00:00:00.000Z",
+  "version": "2.0",
+  "generatedAt": "2026-02-05T06:30:00.000Z",
+  "auditCommit": "f2484c6",
   "entities": {
     "Tenant": {
-      "implementation": "Organisation",
-      "location": "infra/prisma/schema.prisma:114-121",
-      "status": "IMPLEMENTED"
+      "schemaModel": "Organisation",
+      "status": "IMPLEMENTED",
+      "routes": [],
+      "services": [],
+      "tests": []
     },
     "Period": {
-      "implementation": "Period",
-      "location": "infra/prisma/schema.prisma:53-73",
-      "relations": ["PeriodSnapshot", "LedgerEntry"],
-      "status": "IMPLEMENTED"
+      "schemaModel": "Period",
+      "status": "IMPLEMENTED",
+      "routes": ["routes/periods.ts"],
+      "services": ["services/periodService.ts"],
+      "tests": ["services/periodService.test.ts"],
+      "uxControls": ["ContextBar.tsx", "PeriodStateMachine.tsx"]
     },
     "Snapshot": {
-      "implementation": "PeriodSnapshot",
-      "location": "infra/prisma/schema.prisma:75-87",
-      "relations": ["Period"],
-      "status": "IMPLEMENTED"
+      "schemaModel": "PeriodSnapshot",
+      "status": "PARTIAL",
+      "routes": ["routes/periods.ts:71-126"],
+      "services": ["services/periodService.ts:27-60"],
+      "tests": ["services/periodService.test.ts:30-144"],
+      "gaps": ["Cascade deletes with period", "No immutability constraint"]
     },
     "LedgerEntry": {
-      "implementation": "LedgerEntry",
-      "location": "infra/prisma/schema.prisma:150-171",
-      "relations": ["Account", "Period"],
-      "status": "IMPLEMENTED"
+      "schemaModel": "LedgerEntry",
+      "status": "IMPLEMENTED",
+      "routes": ["routes/ledgers.ts"],
+      "services": ["services/ledgerService.ts"],
+      "tests": ["services/ledgerService.test.ts"],
+      "gaps": ["No DB triggers preventing UPDATE/DELETE"]
     },
     "Obligation": {
-      "implementation": "AllocationRecommendation (calculated)",
-      "location": "apps/api-gateway/src/services/allocationService.ts:22-37",
-      "status": "PARTIAL",
-      "note": "Not persisted as entity"
+      "schemaModel": null,
+      "status": "NOT_IMPLEMENTED",
+      "notes": "Computed value from tax calculation, not persisted"
     },
     "Allocation": {
-      "implementation": "AllocationResult (calculated)",
-      "location": "apps/api-gateway/src/services/allocationService.ts:42-57",
-      "status": "PARTIAL",
-      "note": "Not persisted as entity"
+      "schemaModel": "Allocation",
+      "status": "IMPLEMENTED",
+      "routes": ["routes/allocations.ts"],
+      "services": ["services/allocationService.ts"],
+      "tests": ["services/allocationService.test.ts"]
     },
     "EvidencePack": {
-      "implementation": "GeneratedEvidencePack",
-      "location": "apps/api-gateway/src/services/evidenceService.ts:13-16",
-      "status": "IMPLEMENTED"
+      "schemaModel": null,
+      "status": "PARTIAL",
+      "routes": ["routes/evidence.ts"],
+      "services": ["services/evidenceService.ts"],
+      "tests": ["services/evidenceService.test.ts"],
+      "gaps": ["Not persisted", "No verification endpoint", "No signatures"]
     },
     "Plugin": {
-      "implementation": "packages/plugins/src/",
-      "location": "packages/plugins/src/types.ts",
-      "status": "IMPLEMENTED"
+      "schemaModel": null,
+      "status": "IMPLEMENTED",
+      "package": "packages/plugins",
+      "services": ["services/taxCalculationService.ts"],
+      "tests": ["services/taxCalculationService.test.ts"],
+      "notes": "Runtime module, not database entity"
     },
     "ConnectorEvent": {
-      "implementation": "ConnectorSyncLog",
-      "location": "infra/prisma/schema.prisma:261-282",
-      "status": "IMPLEMENTED"
+      "schemaModel": "ConnectorSyncLog",
+      "status": "IMPLEMENTED",
+      "routes": ["routes/connectors.ts"],
+      "services": ["services/connectorIntegrationService.ts"],
+      "tests": ["services/mockConnectorService.test.ts"]
     }
   },
-  "services": {
-    "periodService": {
-      "location": "apps/api-gateway/src/services/periodService.ts",
-      "operations": ["createSnapshot", "lockPeriod", "reopenPeriod"],
-      "dependencies": ["prisma", "canonicalJson", "sha256"]
+  "uxControls": {
+    "UX-C1": {
+      "name": "Context Lock Control",
+      "files": ["components/layout/ContextBar.tsx", "contexts/PeriodContext.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "ledgerService": {
-      "location": "apps/api-gateway/src/services/ledgerService.ts",
-      "operations": ["postEntry", "recomputeAccountBalanceCents", "recomputePeriodBalances", "listEntries"],
-      "dependencies": ["prisma", "idempotencyService", "allocationService"]
+    "UX-C2": {
+      "name": "FSM Visibility",
+      "files": ["components/period/PeriodStateMachine.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "allocationService": {
-      "location": "apps/api-gateway/src/services/allocationService.ts",
-      "operations": ["calculateAllocations", "executeAllocations", "validateTaxAccountWithdrawal", "getTaxAccountBalances"],
-      "dependencies": ["prisma", "taxCalculationService", "auditLogService"]
+    "UX-C3": {
+      "name": "Irreversible Action Guardrail",
+      "files": ["components/shared/IrreversibleActionModal.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 2,
+      "tests": []
     },
-    "reconciliationService": {
-      "location": "apps/api-gateway/src/services/reconciliationService.ts",
-      "operations": ["reconcilePeriod", "canLockPeriod", "recordReconciliation"],
-      "dependencies": ["prisma", "allocationService", "ledgerService", "auditLogService"]
+    "UX-C4": {
+      "name": "Guidance-as-Control",
+      "files": ["components/shared/HelpPanel.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "evidenceService": {
-      "location": "apps/api-gateway/src/services/evidenceService.ts",
-      "operations": ["generateEvidencePack"],
-      "dependencies": ["prisma", "canonicalJson", "sha256"]
+    "UX-C5": {
+      "name": "Explainable Alerts",
+      "files": ["components/shared/ComplianceAlert.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "auditLogService": {
-      "location": "apps/api-gateway/src/services/auditLogService.ts",
-      "operations": ["emitAuditEvent", "listAuditLogs", "verifyChain"],
-      "dependencies": ["prisma", "canonicalJson", "sha256"]
+    "UX-C6": {
+      "name": "Next-Action Routing",
+      "files": ["components/dashboard/NextActionsWidget.tsx", "routes/actions.ts"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "taxCalculationService": {
-      "location": "apps/api-gateway/src/services/taxCalculationService.ts",
-      "operations": ["calculate"],
-      "dependencies": ["plugins"]
+    "UX-C7": {
+      "name": "Search as Control Plane",
+      "files": ["components/layout/GlobalSearch.tsx", "routes/search.ts"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     },
-    "idempotencyService": {
-      "location": "apps/api-gateway/src/services/idempotencyService.ts",
-      "operations": ["checkDuplicate", "storeResponse"],
-      "dependencies": ["prisma", "sha256"]
+    "UX-C8": {
+      "name": "Read-Only Enforcement",
+      "files": ["components/shared/ReadOnlyBanner.tsx", "contexts/AuthContext.tsx"],
+      "status": "PARTIAL",
+      "evidenceLevel": 1,
+      "tests": []
     }
   },
-  "routes": {
-    "/periods": {
-      "file": "apps/api-gateway/src/routes/periods.ts",
-      "methods": ["GET", "POST"],
-      "service": "periodService"
-    },
-    "/periods/:id/lock": {
-      "file": "apps/api-gateway/src/routes/periods.ts",
-      "methods": ["POST"],
-      "service": "periodService"
-    },
-    "/periods/:id/reopen": {
-      "file": "apps/api-gateway/src/routes/periods.ts",
-      "methods": ["POST"],
-      "service": "periodService"
-    },
-    "/ledger/entries": {
-      "file": "apps/api-gateway/src/routes/ledgers.ts",
-      "methods": ["GET", "POST"],
-      "service": "ledgerService"
-    },
-    "/allocations": {
-      "file": "apps/api-gateway/src/routes/allocations.ts",
-      "methods": ["GET", "POST"],
-      "service": "allocationService"
-    },
-    "/reconciliation/:periodId": {
-      "file": "apps/api-gateway/src/routes/reconciliation.ts",
-      "methods": ["GET"],
-      "service": "reconciliationService"
-    },
-    "/evidence/pack/:periodId": {
-      "file": "apps/api-gateway/src/routes/evidence.ts",
-      "methods": ["GET"],
-      "service": "evidenceService"
-    },
-    "/audit-logs": {
-      "file": "apps/api-gateway/src/routes/audit.ts",
-      "methods": ["GET"],
-      "service": "auditLogService"
-    }
+  "invariants": {
+    "periodSealing": { "status": "PARTIAL", "level": 2 },
+    "appendOnlyLedger": { "status": "PARTIAL", "level": 2 },
+    "deterministicCalcHash": { "status": "IMPLEMENTED", "level": 3 },
+    "evidencePack": { "status": "PARTIAL", "level": 2 }
   },
-  "middleware": {
-    "auth": {
-      "location": "apps/api-gateway/src/middleware/auth.ts",
-      "purpose": "Authentication and user context extraction"
-    },
-    "tenantContext": {
-      "location": "apps/api-gateway/src/middleware/tenantContext.ts",
-      "purpose": "Multi-tenant isolation enforcement"
-    },
-    "idempotency": {
-      "location": "apps/api-gateway/src/middleware/idempotency.ts",
-      "purpose": "Idempotency-Key header processing"
-    },
-    "rateLimit": {
-      "location": "apps/api-gateway/src/middleware/rateLimit.ts",
-      "purpose": "Rate limiting per tenant/IP"
-    },
-    "securityHeaders": {
-      "location": "apps/api-gateway/src/middleware/securityHeaders.ts",
-      "purpose": "Security HTTP headers (CSP, HSTS, etc.)"
-    },
-    "errorHandler": {
-      "location": "apps/api-gateway/src/middleware/errorHandler.ts",
-      "purpose": "Global error handling"
-    }
-  },
-  "cryptography": {
-    "sha256": {
-      "location": "packages/shared/src/utils/hash.ts",
-      "usage": ["Snapshot rootHash", "Audit event hash", "Evidence checksums", "Idempotency fingerprint"]
-    },
-    "canonicalJson": {
-      "location": "packages/shared/src/utils/canonicalJson.ts",
-      "usage": ["Pre-hash serialization", "Evidence files", "Audit events"]
-    },
-    "aes256gcm": {
-      "location": "packages/shared/src/utils/encryption.ts",
-      "usage": ["Connector credentials", "OAuth tokens"]
-    }
-  },
-  "ui": {
-    "pages": {
-      "Dashboard": "apps/webapp/src/pages/dashboard/Dashboard.tsx",
-      "PeriodsPage": "apps/webapp/src/pages/periods/PeriodsPage.tsx",
-      "PeriodDetailPage": "apps/webapp/src/pages/periods/PeriodDetailPage.tsx",
-      "LedgerPage": "apps/webapp/src/pages/ledger/LedgerPage.tsx",
-      "EvidencePage": "apps/webapp/src/pages/evidence/EvidencePage.tsx",
-      "IntegrationsPage": "apps/webapp/src/pages/integrations/IntegrationsPage.tsx"
-    },
-    "hooks": {
-      "location": "apps/webapp/src/api/hooks/",
-      "items": ["usePeriods", "useLedger", "useAllocations", "useReconciliation", "useEvidence", "useIntegrations"]
-    }
+  "testSummary": {
+    "unitTests": 526,
+    "unitTestsPassing": 526,
+    "e2eTests": 40,
+    "e2eTestsPassing": 0,
+    "componentTests": 0,
+    "totalTestFiles": 30
   }
 }

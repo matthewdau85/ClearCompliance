@@ -103,17 +103,15 @@ export const actionsRoutes: FastifyPluginAsync = async (fastify) => {
     });
 
     for (const period of lockedPeriods) {
-      // Check if evidence pack has been generated (by looking for audit log entries)
-      const evidenceGenerated = await fastify.prisma.auditLog.findFirst({
+      // Check if evidence pack has been generated (using EvidencePack model)
+      const evidencePack = await fastify.prisma.evidencePack.findFirst({
         where: {
           organisationId: auth.organisationId,
-          entityType: 'EvidencePack',
-          entityId: period.id,
-          action: 'GENERATE',
+          periodId: period.id,
         },
       });
 
-      if (!evidenceGenerated) {
+      if (!evidencePack) {
         actions.push({
           id: `evidence-${period.id}`,
           priority: 'medium',

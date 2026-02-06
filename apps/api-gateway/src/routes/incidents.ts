@@ -1,0 +1,134 @@
+/**
+ * Incident API Routes
+ *
+ * Tracks security and compliance incidents with resolution workflow.
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import type { FastifyPluginAsync } from 'fastify';
+import { z } from 'zod';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { Action } from '@clearcompliance/shared';
+
+const ListIncidentsQuerySchema = z.object({
+  severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
+  resolved: z.coerce.boolean().optional(),
+  incidentType: z
+    .enum([
+      'SECURITY_EVENT',
+      'DATA_INTEGRITY_ISSUE',
+      'UNAUTHORIZED_ACCESS',
+      'SYSTEM_ERROR',
+      'COMPLIANCE_BREACH',
+    ])
+    .optional(),
+  limit: z.coerce.number().min(1).max(100).optional().default(50),
+});
+
+const ResolveIncidentBodySchema = z.object({
+  resolution: z.string().min(1, 'Resolution description is required'),
+  rootCause: z.string().optional(),
+});
+
+export const incidentsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /incidents
+   *
+   * List incidents for the current organisation
+   */
+  fastify.get('/incidents', async (request) => {
+    const auth = requireAuth(request);
+    const query = ListIncidentsQuerySchema.parse(request.query);
+
+    const resolved =
+      typeof query.resolved === 'boolean'
+        ? query.resolved
+          ? { not: null }
+          : null
+        : undefined;
+
+    const incidents = await fastify.prisma.incident.findMany({
+      where: {
+        organisationId: auth.organisationId,
+        ...(query.severity && { severity: query.severity }),
+        ...(query.incidentType && { incidentType: query.incidentType }),
+        ...(resolved !== undefined && { resolvedAt: resolved }),
+      },
+      orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
+      take: query.limit,
+    });
+
+    return { incidents };
+  });
+
+  /**
+   * GET /incidents/:id
+   *
+   * Get a single incident by ID
+   */
+  fastify.get('/incidents/:id', async (request, reply) => {
+    const auth = requireAuth(request);
+    const { id } = request.params as { id: string };
+
+    const incident = await fastify.prisma.incident.findFirst({
+      where: {
+        id,
+        organisationId: auth.organisationId,
+      },
+    });
+
+    if (!incident) {
+      return reply.status(404).send({
+        error: 'Not Found',
+        message: 'Incident not found',
+      });
+    }
+
+    return { incident };
+  });
+
+  /**
+   * POST /incidents/:id/resolve
+   *
+   * Resolve an incident with resolution details
+   */
+  fastify.post('/incidents/:id/resolve', async (request, reply) => {
+    const auth = requireRole(request, Action.INCIDENT_RESOLVE);
+    const { id } = request.params as { id: string };
+    const body = ResolveIncidentBodySchema.parse(request.body);
+
+    const incident = await fastify.prisma.incident.findFirst({
+      where: {
+        id,
+        organisationId: auth.organisationId,
+      },
+    });
+
+    if (!incident) {
+      return reply.status(404).send({
+        error: 'Not Found',
+        message: 'Incident not found',
+      });
+    }
+
+    if (incident.resolvedAt) {
+      return reply.status(400).send({
+        error: 'Bad Request',
+        message: 'Incident is already resolved',
+      });
+    }
+
+    const updated = await fastify.prisma.incident.update({
+      where: { id },
+      data: {
+        resolution: body.resolution,
+        rootCause: body.rootCause,
+        resolvedAt: new Date(),
+        resolvedByUserId: auth.userId,
+      },
+    });
+
+    return { incident: updated };
+  });
+};

@@ -19,6 +19,9 @@ function createPrismaMock() {
     ledgerEntry: { findMany: vi.fn().mockResolvedValue([]) },
     auditLog: { findMany: vi.fn().mockResolvedValue([]) },
     account: { findMany: vi.fn().mockResolvedValue([]) },
+    obligation: { findMany: vi.fn().mockResolvedValue([]) },
+    alert: { findMany: vi.fn().mockResolvedValue([]) },
+    incident: { findMany: vi.fn().mockResolvedValue([]) },
   };
 }
 
