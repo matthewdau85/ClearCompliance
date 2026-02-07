@@ -42,6 +42,9 @@ export type {
   GstReducedRate,
   SuperConfig,
   StatutoryDate,
+  MedicareLevyConfig,
+  MedicareSurchargeThreshold,
+  PaygiConfig,
 } from './types.js';
 
 // Plugin loader
@@ -49,3 +52,4 @@ export { PluginLoader, PluginLoadError, pluginLoader } from './loader.js';
 
 // Plugins
 export { au2024Plugin } from './au-2024/index.js';
+export { au2025Plugin } from './au-2025/index.js';

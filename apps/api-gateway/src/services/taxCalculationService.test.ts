@@ -165,8 +165,8 @@ describe('TaxCalculationService', () => {
     it('should list available plugins', () => {
       const plugins = service.listPlugins();
 
-      expect(plugins).toHaveLength(1);
-      expect(plugins[0].id).toBe('au-2024');
+      expect(plugins.length).toBeGreaterThanOrEqual(1);
+      expect(plugins.map((p: { id: string }) => p.id)).toContain('au-2024');
     });
 
     it('should get effective plugin for date', () => {
@@ -243,7 +243,7 @@ describe('TaxCalculationService', () => {
     it('should throw for unsupported tax type', async () => {
       await expect(
         service.calculate({
-          taxType: 'PAYGI' as any,
+          taxType: 'INVALID' as any,
           amountCents: 10000,
           effectiveDate: new Date('2024-08-15'),
         }),

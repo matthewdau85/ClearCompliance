@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { PluginLoader, PluginLoadError } from './loader.js';
 import { au2024Plugin } from './au-2024/index.js';
+import { au2025Plugin } from './au-2025/index.js';
 import type { Plugin } from './types.js';
 import { sha256, canonicalJson } from '@clearcompliance/shared';
 
@@ -344,6 +345,142 @@ describe('PluginLoader', () => {
       expect(nz2024Plugin.manifest.checksums.superConfig).toBe(
         sha256(canonicalJson(nz2024Plugin.superConfig)),
       );
+    });
+  });
+
+  describe('au-2024 + au-2025 coexistence', () => {
+    it('should register both plugins without conflict', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      expect(loader.has('au-2024')).toBe(true);
+      expect(loader.has('au-2025')).toBe(true);
+    });
+
+    it('should return au-2024 for date 2025-03-15 (within 2024-25 range)', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const plugin = loader.getEffective('AU', new Date('2025-03-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2024');
+    });
+
+    it('should return au-2025 for date 2025-10-15 (within 2025-26 range)', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const plugin = loader.getEffective('AU', new Date('2025-10-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2025');
+    });
+
+    it('should return au-2024 on boundary date 2025-06-30', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const plugin = loader.getEffective('AU', new Date('2025-06-30'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2024');
+    });
+
+    it('should return au-2025 on boundary date 2025-07-01', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const plugin = loader.getEffective('AU', new Date('2025-07-01'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2025');
+    });
+
+    it('should have no gap: 2025-06-30 returns au-2024, 2025-07-01 returns au-2025', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const lastDay = loader.getEffective('AU', new Date('2025-06-30'));
+      const firstDay = loader.getEffective('AU', new Date('2025-07-01'));
+      expect(lastDay).toBeDefined();
+      expect(firstDay).toBeDefined();
+      expect(lastDay?.manifest.id).toBe('au-2024');
+      expect(firstDay?.manifest.id).toBe('au-2025');
+    });
+
+    it('should return 2 manifests when both registered', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      const manifests = loader.list();
+      expect(manifests).toHaveLength(2);
+      const ids = manifests.map((m) => m.id).sort();
+      expect(ids).toEqual(['au-2024', 'au-2025']);
+    });
+  });
+
+  describe('getExpiryWarnings', () => {
+    it('should return empty array when no plugins registered', () => {
+      const warnings = loader.getExpiryWarnings(30, new Date('2025-06-01'));
+      expect(warnings).toEqual([]);
+    });
+
+    it('should return warning for au-2024 plugin (expired 2025-06-30) with reference date 2025-06-01 and daysAhead=30', () => {
+      loader.register(au2024Plugin);
+      const warnings = loader.getExpiryWarnings(30, new Date('2025-06-01'));
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0].pluginId).toBe('au-2024');
+      expect(warnings[0].expiresOn).toBe('2025-06-30');
+      expect(warnings[0].daysRemaining).toBeGreaterThan(0);
+      expect(warnings[0].daysRemaining).toBeLessThanOrEqual(30);
+    });
+
+    it('should return no warning for au-2024 with reference date 2024-08-01 and daysAhead=30 (not yet expiring)', () => {
+      loader.register(au2024Plugin);
+      const warnings = loader.getExpiryWarnings(30, new Date('2024-08-01'));
+      expect(warnings).toHaveLength(0);
+    });
+
+    it('should return warning with daysRemaining=0 for already-expired plugin', () => {
+      loader.register(au2024Plugin);
+      // Well past expiry of 2025-06-30
+      const warnings = loader.getExpiryWarnings(30, new Date('2025-08-15'));
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0].pluginId).toBe('au-2024');
+      expect(warnings[0].daysRemaining).toBe(0);
+    });
+
+    it('should return warnings for both plugins when both are near expiry', () => {
+      loader.register(au2024Plugin);
+      loader.register(au2025Plugin);
+      // Use a date far in the future so both plugins have expired
+      const warnings = loader.getExpiryWarnings(9999, new Date('2026-07-01'));
+      expect(warnings).toHaveLength(2);
+      const ids = warnings.map((w) => w.pluginId).sort();
+      expect(ids).toEqual(['au-2024', 'au-2025']);
+    });
+  });
+
+  describe('new checksum verification', () => {
+    it('should verify STSL tables checksum for au-2025', () => {
+      const expectedHash = sha256(canonicalJson(au2025Plugin.stslCoefficientTables));
+      expect(au2025Plugin.manifest.checksums.stslTables).toBe(expectedHash);
+    });
+
+    it('should verify Medicare Levy config checksum for au-2025', () => {
+      const expectedHash = sha256(canonicalJson(au2025Plugin.medicareLevyConfig));
+      expect(au2025Plugin.manifest.checksums.medicareLevyConfig).toBe(expectedHash);
+    });
+
+    it('should verify PAYGI config checksum for au-2025', () => {
+      const expectedHash = sha256(canonicalJson(au2025Plugin.paygiConfig));
+      expect(au2025Plugin.manifest.checksums.paygiConfig).toBe(expectedHash);
+    });
+
+    it('should reject au-2025 plugin with tampered STSL checksum', () => {
+      const tamperedPlugin: Plugin = {
+        ...au2025Plugin,
+        manifest: {
+          ...au2025Plugin.manifest,
+          id: 'au-2025-tampered',
+          checksums: {
+            ...au2025Plugin.manifest.checksums,
+            stslTables: 'tampered_checksum_value',
+          },
+        },
+      };
+      expect(() => loader.register(tamperedPlugin)).toThrow(PluginLoadError);
+      expect(() => loader.register(tamperedPlugin)).toThrow('STSL tables checksum mismatch');
     });
   });
 });

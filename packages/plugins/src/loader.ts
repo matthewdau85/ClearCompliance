@@ -122,6 +122,37 @@ export class PluginLoader {
   }
 
   /**
+   * Get expiry warnings for plugins expiring within daysAhead of the reference date.
+   * Returns list of { pluginId, expiresOn, daysRemaining } for expiring plugins.
+   */
+  getExpiryWarnings(
+    daysAhead: number = 30,
+    referenceDate: Date = new Date(),
+  ): Array<{ pluginId: string; expiresOn: string; daysRemaining: number }> {
+    const warnings: Array<{ pluginId: string; expiresOn: string; daysRemaining: number }> = [];
+    const refMs = referenceDate.getTime();
+
+    for (const plugin of this.plugins.values()) {
+      const to = plugin.manifest.effectiveTo;
+      if (to === null) continue;
+
+      const expiryMs = new Date(to + 'T23:59:59Z').getTime();
+      const diffMs = expiryMs - refMs;
+      const daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      if (daysRemaining <= daysAhead) {
+        warnings.push({
+          pluginId: plugin.manifest.id,
+          expiresOn: to,
+          daysRemaining: Math.max(0, daysRemaining),
+        });
+      }
+    }
+
+    return warnings;
+  }
+
+  /**
    * Validate plugin manifest
    */
   private validateManifest(manifest: PluginManifest): void {
@@ -223,6 +254,39 @@ export class PluginLoader {
       if (plugin.manifest.checksums.fbtConfig !== fbtHash) {
         throw new PluginLoadError(
           `FBT config checksum mismatch. Expected: ${plugin.manifest.checksums.fbtConfig}, Got: ${fbtHash}`,
+          plugin.manifest.id,
+        );
+      }
+    }
+
+    // Verify STSL coefficient tables checksum (optional — 2025-26+ plugins)
+    if (plugin.stslCoefficientTables && plugin.manifest.checksums.stslTables) {
+      const stslHash = sha256(canonicalJson(plugin.stslCoefficientTables));
+      if (plugin.manifest.checksums.stslTables !== stslHash) {
+        throw new PluginLoadError(
+          `STSL tables checksum mismatch. Expected: ${plugin.manifest.checksums.stslTables}, Got: ${stslHash}`,
+          plugin.manifest.id,
+        );
+      }
+    }
+
+    // Verify Medicare Levy config checksum (optional)
+    if (plugin.medicareLevyConfig && plugin.manifest.checksums.medicareLevyConfig) {
+      const mlHash = sha256(canonicalJson(plugin.medicareLevyConfig));
+      if (plugin.manifest.checksums.medicareLevyConfig !== mlHash) {
+        throw new PluginLoadError(
+          `Medicare Levy config checksum mismatch. Expected: ${plugin.manifest.checksums.medicareLevyConfig}, Got: ${mlHash}`,
+          plugin.manifest.id,
+        );
+      }
+    }
+
+    // Verify PAYGI config checksum (optional)
+    if (plugin.paygiConfig && plugin.manifest.checksums.paygiConfig) {
+      const paygiHash = sha256(canonicalJson(plugin.paygiConfig));
+      if (plugin.manifest.checksums.paygiConfig !== paygiHash) {
+        throw new PluginLoadError(
+          `PAYGI config checksum mismatch. Expected: ${plugin.manifest.checksums.paygiConfig}, Got: ${paygiHash}`,
           plugin.manifest.id,
         );
       }
