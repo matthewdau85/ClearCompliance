@@ -97,7 +97,7 @@ jobs:
 
       - name: Notify success
         if: success()
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
@@ -118,7 +118,7 @@ jobs:
 
       - name: Notify failure
         if: failure()
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
@@ -218,7 +218,7 @@ jobs:
 
       - name: Notify success
         if: success()
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
@@ -239,7 +239,7 @@ jobs:
 
       - name: Notify failure
         if: failure()
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
@@ -277,7 +277,7 @@ jobs:
           echo "Rollback complete"
 
       - name: Notify rollback
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
