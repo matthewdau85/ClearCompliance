@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { canonicalJson } from '../../../../packages/shared/src/utils/canonicalJson';
-import { sha256 } from '../../../../packages/shared/src/utils/hash';
+import { canonicalJson, sha256 } from '@clearcompliance/shared';
 
 type PeriodRow = {
   id: string;
