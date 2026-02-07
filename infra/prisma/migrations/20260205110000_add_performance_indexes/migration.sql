@@ -36,9 +36,10 @@ CREATE INDEX IF NOT EXISTS idx_ledger_org_posted
 
 -- Partial index for recent entries (last 90 days - adjust as needed)
 -- Note: This requires periodic recreation or use of partitioning in production
+-- Index to support "recent entries" queries without non-IMMUTABLE predicates.
+-- Keep the time filter in the query; the planner can still use this index efficiently.
 CREATE INDEX IF NOT EXISTS idx_ledger_recent
-    ON ledger_entries("organisationId", "periodId", "postedAt" DESC)
-    WHERE "postedAt" > CURRENT_TIMESTAMP - INTERVAL '90 days';
+    ON ledger_entries("organisationId", "periodId", "postedAt" DESC);
 
 -- ============================================================================
 -- ACCOUNTS TABLE INDEXES

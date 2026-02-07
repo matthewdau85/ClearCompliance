@@ -25,12 +25,16 @@ function formatPeriodLabel(period: Period): string {
   return `${monthName} ${year}`;
 }
 
-function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' }) {
+function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' | 'ARCHIVED' }) {
   return (
     <span
       className={cn(
         'ml-2 px-1.5 py-0.5 text-xs rounded font-medium',
-        status === 'OPEN' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300',
+        status === 'OPEN'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : status === 'ARCHIVED'
+            ? 'bg-slate-500/20 text-slate-400'
+            : 'bg-amber-500/20 text-amber-300',
       )}
     >
       {status}

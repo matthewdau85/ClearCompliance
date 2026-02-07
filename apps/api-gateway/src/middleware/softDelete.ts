@@ -22,9 +22,6 @@ const READ_OPERATIONS = [
   'groupBy',
 ];
 
-/** Delete operations to intercept */
-const DELETE_OPERATIONS = ['delete', 'deleteMany'];
-
 /**
  * Prisma middleware that enables soft delete behavior.
  *

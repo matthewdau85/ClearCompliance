@@ -25,13 +25,13 @@ export interface ReconciliationVariance {
 }
 
 export interface StateTransition {
-  targetState: 'OPEN' | 'LOCKED';
+  targetState: 'OPEN' | 'LOCKED' | 'ARCHIVED';
   blocked: boolean;
   reason?: string;
 }
 
 export interface PeriodStateMachineProps {
-  currentState: 'OPEN' | 'LOCKED';
+  currentState: 'OPEN' | 'LOCKED' | 'ARCHIVED';
   version: number;
   blockers: ReconciliationVariance[];
   canTransitionTo: StateTransition[];
