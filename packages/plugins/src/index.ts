@@ -51,5 +51,8 @@ export type {
 export { PluginLoader, PluginLoadError, pluginLoader } from './loader.js';
 
 // Plugins
+export { au2021Plugin } from './au-2021/index.js';
+export { au2022Plugin } from './au-2022/index.js';
+export { au2023Plugin } from './au-2023/index.js';
 export { au2024Plugin } from './au-2024/index.js';
 export { au2025Plugin } from './au-2025/index.js';

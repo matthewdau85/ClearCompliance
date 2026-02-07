@@ -156,8 +156,8 @@ describe('TaxCalculationService', () => {
       });
 
       expect(result.details.wasCapped).toBe(true);
-      expect(result.details.cappedOteCents).toBe(6209000);
-      expect(result.taxAmountCents).toBe(714035); // 11.5% of $62,090
+      expect(result.details.cappedOteCents).toBe(6507000);
+      expect(result.taxAmountCents).toBe(748305); // 11.5% of $65,070
     });
   });
 
