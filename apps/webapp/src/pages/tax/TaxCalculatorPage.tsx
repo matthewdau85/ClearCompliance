@@ -93,9 +93,9 @@ export function TaxCalculatorPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Tax Type */}
-            <div>
-              <label className="block text-sm font-medium mb-2">Tax Type</label>
-              <div className="flex gap-2">
+            <fieldset>
+              <legend className="block text-sm font-medium mb-2">Tax Type</legend>
+              <div className="flex gap-2" role="group" aria-label="Tax type selection">
                 {(['PAYGW', 'GST', 'SUPER'] as TaxType[]).map((t) => (
                   <Button
                     key={t}
@@ -110,11 +110,11 @@ export function TaxCalculatorPage() {
                   </Button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             {/* Amount */}
             <div>
-              <label className="block text-sm font-medium mb-1">
+              <label htmlFor="calc-amount" className="block text-sm font-medium mb-1">
                 {taxType === 'PAYGW'
                   ? 'Gross Pay ($)'
                   : taxType === 'GST'
@@ -122,12 +122,14 @@ export function TaxCalculatorPage() {
                     : 'Base Salary ($)'}
               </label>
               <input
+                id="calc-amount"
                 type="number"
                 step="0.01"
                 value={amountDollars}
                 onChange={(e) => setAmountDollars(e.target.value)}
                 placeholder="e.g. 5000.00"
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                aria-required="true"
               />
             </div>
 
@@ -135,8 +137,11 @@ export function TaxCalculatorPage() {
             {taxType === 'PAYGW' && (
               <>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Pay Period</label>
+                  <label htmlFor="pay-period" className="block text-sm font-medium mb-1">
+                    Pay Period
+                  </label>
                   <select
+                    id="pay-period"
                     value={payPeriod}
                     onChange={(e) => setPayPeriod(e.target.value as typeof payPeriod)}
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
@@ -172,7 +177,11 @@ export function TaxCalculatorPage() {
               </label>
             )}
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && (
+              <p className="text-sm text-destructive" role="alert">
+                {error}
+              </p>
+            )}
 
             <Button
               onClick={handleCalculate}
@@ -226,7 +235,10 @@ export function TaxCalculatorPage() {
         </Card>
       </div>
 
-      <div className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4">
+      <div
+        className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4"
+        role="note"
+      >
         <p className="text-sm text-blue-800 dark:text-blue-300">
           Calculations use ATO-certified rates (NAT 1004 Schedule 1 for PAYGW, 10% for GST, 11.5%
           for Super Guarantee). Results are for estimation only — consult your tax agent for

@@ -8,6 +8,7 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { ZodError } from 'zod';
+import * as Sentry from '@sentry/node';
 import { AuthorizationError } from '@clearcompliance/shared';
 
 /**
@@ -106,11 +107,13 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
 
   // Generic Error instances
   if (error instanceof Error) {
+    Sentry.captureException(error);
     reply
       .status(500)
       .send(errorResponse(ErrorCode.INTERNAL_ERROR, error.message || 'Unexpected error'));
     return;
   }
 
+  Sentry.captureException(error);
   reply.status(500).send(errorResponse(ErrorCode.INTERNAL_ERROR, 'Unexpected error'));
 }

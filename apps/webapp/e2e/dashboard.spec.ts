@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Dashboard Page', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
   });
 
   test('should display dashboard title', async ({ page }) => {
@@ -10,10 +11,12 @@ test.describe('Dashboard Page', () => {
   });
 
   test('should display stat cards', async ({ page }) => {
-    await expect(page.getByText('Open Periods')).toBeVisible();
-    await expect(page.getByText('Locked Periods')).toBeVisible();
-    await expect(page.getByText('Tax Holdings')).toBeVisible();
-    await expect(page.getByText('Alerts')).toBeVisible();
+    const main = page.locator('main');
+    await expect(main.getByText('Open Periods')).toBeVisible();
+    await expect(main.getByText('Locked Periods')).toBeVisible();
+    await expect(main.getByText('Tax Holdings')).toBeVisible();
+    // 'Alerts' appears both in sidebar nav and stat card; scope to main
+    await expect(main.getByText('Alerts').first()).toBeVisible();
   });
 
   test('should display recent periods section', async ({ page }) => {
@@ -22,12 +25,12 @@ test.describe('Dashboard Page', () => {
 
   test('should display quick actions', async ({ page }) => {
     await expect(page.getByText('Quick Actions')).toBeVisible();
-    await expect(page.getByRole('link', { name: /View Periods/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Manage Periods/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /View Ledger/i })).toBeVisible();
   });
 
   test('should navigate to periods from quick actions', async ({ page }) => {
-    await page.getByRole('link', { name: /View Periods/i }).click();
+    await page.getByRole('link', { name: /Manage Periods/i }).click();
     await expect(page).toHaveURL(/\/periods/);
   });
 });

@@ -44,7 +44,10 @@ export function AiPage() {
       </div>
 
       {/* Advisory Disclaimer */}
-      <div className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4">
+      <div
+        className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4"
+        role="note"
+      >
         <p className="text-sm text-blue-800 dark:text-blue-300">
           <span className="font-semibold">Advisory only.</span> AI features provide automated
           analysis based on your data. They do not constitute tax, financial, or legal advice.
@@ -54,13 +57,16 @@ export function AiPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b pb-2">
+      <div className="flex gap-2 border-b pb-2" role="tablist" aria-label="AI features">
         {(['chatbot', 'anomalies', 'forecast'] as Tab[]).map((tab) => (
           <Button
             key={tab}
             variant={activeTab === tab ? 'default' : 'ghost'}
             size="sm"
             onClick={() => setActiveTab(tab)}
+            role="tab"
+            aria-selected={activeTab === tab}
+            aria-controls={`tabpanel-${tab}`}
           >
             {tab === 'chatbot'
               ? 'Chatbot'
@@ -72,10 +78,20 @@ export function AiPage() {
       </div>
 
       {activeTab === 'chatbot' && (
-        <ChatbotSection client={client} showError={showError} isReadOnly={isReadOnly} />
+        <div role="tabpanel" id="tabpanel-chatbot" aria-label="Chatbot">
+          <ChatbotSection client={client} showError={showError} isReadOnly={isReadOnly} />
+        </div>
       )}
-      {activeTab === 'anomalies' && <AnomalySection client={client} />}
-      {activeTab === 'forecast' && <ForecastSection client={client} />}
+      {activeTab === 'anomalies' && (
+        <div role="tabpanel" id="tabpanel-anomalies" aria-label="Anomaly Detection">
+          <AnomalySection client={client} />
+        </div>
+      )}
+      {activeTab === 'forecast' && (
+        <div role="tabpanel" id="tabpanel-forecast" aria-label="BAS Forecast">
+          <ForecastSection client={client} />
+        </div>
+      )}
     </div>
   );
 }
@@ -134,8 +150,8 @@ function ChatbotSection({
         <CardTitle>Data Analysis Chatbot</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="border rounded-lg h-96 flex flex-col">
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="border rounded-lg h-96 flex flex-col" role="log" aria-label="Chat messages">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4" aria-live="polite">
             {messages.length === 0 && (
               <p className="text-center text-muted-foreground text-sm mt-8">
                 Ask questions about your tax compliance position, BAS status, or obligations.
@@ -168,6 +184,7 @@ function ChatbotSection({
               }
               className="flex-1 rounded-md border px-3 py-2 text-sm bg-background"
               disabled={isReadOnly}
+              aria-label="Chat message input"
             />
             <Button
               onClick={handleSend}
@@ -229,7 +246,9 @@ function AnomalySection({ client }: { client: ReturnType<typeof useApiClient> })
             These are statistical flags, not compliance failures.
           </p>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading anomalies...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading anomalies...
+            </p>
           ) : anomalies.length === 0 ? (
             <p className="text-muted-foreground">No anomalies detected. Run a scan to check.</p>
           ) : (
@@ -287,7 +306,9 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-muted-foreground">Generating forecast...</p>
+          <p className="text-muted-foreground" role="status" aria-busy="true">
+            Generating forecast...
+          </p>
         ) : data?.message ? (
           <p className="text-muted-foreground">{data.message}</p>
         ) : data?.forecast ? (
@@ -326,7 +347,7 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
                   Historical Data ({data.historical.length} periods)
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm" aria-label="Historical BAS data">
                     <thead>
                       <tr className="border-b">
                         <th className="py-2 text-left font-medium">Period</th>

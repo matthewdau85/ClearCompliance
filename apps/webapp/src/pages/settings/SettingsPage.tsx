@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -122,7 +122,7 @@ export function SettingsPage() {
           <CardTitle>Organisation</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Organisation details">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Name</dt>
               <dd className="mt-1 text-sm">{organisation.name}</dd>
@@ -145,7 +145,7 @@ export function SettingsPage() {
           <CardTitle>User Profile</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="User profile details">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Email</dt>
               <dd className="mt-1 text-sm">{user.email}</dd>
@@ -207,9 +207,9 @@ export function SettingsPage() {
           <CardTitle>Appearance</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-muted-foreground">Theme</label>
-            <div className="flex gap-2">
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-muted-foreground">Theme</legend>
+            <div className="flex gap-2" role="group" aria-label="Theme selection">
               {(['light', 'dark', 'system'] as Theme[]).map((t) => (
                 <Button
                   key={t}
@@ -221,7 +221,7 @@ export function SettingsPage() {
                 </Button>
               ))}
             </div>
-          </div>
+          </fieldset>
         </CardContent>
       </Card>
 
@@ -231,7 +231,7 @@ export function SettingsPage() {
           <CardTitle>Application</CardTitle>
         </CardHeader>
         <CardContent>
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Application details">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Version</dt>
               <dd className="mt-1 text-sm">1.2.0</dd>
@@ -274,6 +274,8 @@ export function SettingsPage() {
                     ? 'border-primary bg-primary/5 shadow-sm'
                     : 'border-transparent bg-muted/30 hover:bg-muted/60'
                 }`}
+                aria-label={`Select dataset: ${ds.name}`}
+                aria-pressed={selectedDataset === ds.id}
               >
                 <h4 className="font-semibold text-sm">{ds.name}</h4>
                 <p className="text-xs text-muted-foreground mt-1 mb-3">{ds.description}</p>

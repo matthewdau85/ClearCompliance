@@ -141,20 +141,22 @@ export function ObligationsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5" />
+            <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
             Obligations
             {obligations.length > 0 && <Badge variant="secondary">{obligations.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4">Loading obligations...</p>
+            <p className="text-sm text-muted-foreground py-4" role="status" aria-busy="true">
+              Loading obligations...
+            </p>
           ) : obligations.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No obligations found</div>
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm" aria-label="Tax obligations">
                   <thead>
                     <tr className="border-b">
                       <th className="text-left py-3 px-2 font-medium">Type</th>
@@ -225,7 +227,12 @@ export function ObligationsPage() {
 
       {/* Waive Dialog */}
       {waiveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Waive Obligation"
+        >
           <Card className="w-full max-w-md">
             <CardHeader>
               <CardTitle>Waive Obligation</CardTitle>
@@ -241,6 +248,8 @@ export function ObligationsPage() {
                   value={waiveReason}
                   onChange={(e) => setWaiveReason(e.target.value)}
                   placeholder="Provide a reason for waiving this obligation..."
+                  aria-label="Reason for waiver"
+                  aria-required="true"
                 />
               </div>
               <div className="flex justify-end gap-2">
