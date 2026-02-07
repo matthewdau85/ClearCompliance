@@ -559,7 +559,8 @@ ${JSON.stringify(context, null, 2)}
 - Be concise and actionable
 - Format monetary amounts as AUD (e.g., $1,234.56)
 - Convert cents to dollars for readability (divide by 100)
-- If the user asks about calculations, explain the ATO formula used`;
+- If the user asks about calculations, explain the ATO formula used
+- IMPORTANT: Always end your response with a new paragraph: "Note: This is automated analysis only and does not constitute tax or financial advice. Please consult a registered tax agent or accountant before acting on these insights."`;
 
     const messages = [
       ...history.map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content })),

@@ -70,6 +70,20 @@ export const SecurityConfigSchema = z.object({
    * If not set, evidence packs are unsigned (algorithm: NONE).
    */
   evidenceSigningKey: z.string().optional(),
+  /**
+   * JWT secret key for signing access tokens.
+   * Must be at least 32 characters. Generate with: openssl rand -base64 48
+   * If not set, only header-based (demo) auth is available.
+   */
+  jwtSecret: z.string().min(32).optional(),
+  /**
+   * Access token expiry (e.g. '15m', '1h'). Default: 15 minutes.
+   */
+  jwtExpiresIn: z.string().default('15m'),
+  /**
+   * Refresh token expiry (e.g. '7d', '30d'). Default: 7 days.
+   */
+  jwtRefreshExpiresIn: z.string().default('7d'),
 });
 
 export type SecurityConfig = z.infer<typeof SecurityConfigSchema>;
@@ -123,6 +137,9 @@ export const ENV_MAPPINGS = {
   'database.url': 'DATABASE_URL',
   'security.connectorSecretKey': 'CONNECTOR_SECRET_KEY',
   'security.evidenceSigningKey': 'EVIDENCE_SIGNING_KEY',
+  'security.jwtSecret': 'JWT_SECRET',
+  'security.jwtExpiresIn': 'JWT_EXPIRES_IN',
+  'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',
   'features.demoMode': 'DEMO_MODE',
 } as const;

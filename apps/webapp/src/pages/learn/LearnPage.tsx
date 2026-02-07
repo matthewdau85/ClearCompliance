@@ -20,6 +20,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useToast, HelpPanel } from '@/components/shared';
+import { QuizPanel } from '@/components/learn/QuizPanel';
 import type { LearnLesson } from '@/api/client';
 
 const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
@@ -43,7 +44,7 @@ export function LearnPage() {
 
   const courses = coursesData?.courses || [];
   const course = courseData?.course;
-  const progress = progressData?.progress || [];
+  const lessonProgress = progressData?.progress?.lessonProgress || [];
   const certificates = certsData?.certificates || [];
 
   const handleSeed = async () => {
@@ -55,13 +56,14 @@ export function LearnPage() {
     }
   };
 
-  const handleCompleteLesson = async (lesson: LearnLesson) => {
+  const handleCompleteLesson = async (lesson: LearnLesson, quizScore?: number) => {
     if (!course) return;
     try {
       const result = await updateProgress.mutateAsync({
         courseId: course.id,
         lessonId: lesson.id,
         status: 'COMPLETED',
+        quizScore,
       });
       showSuccess('Lesson Completed', `"${lesson.title}" marked as complete.`);
       if (result.certificate) {
@@ -73,7 +75,7 @@ export function LearnPage() {
   };
 
   const isLessonCompleted = (lessonId: string) =>
-    progress.some((p) => p.lessonId === lessonId && p.status === 'COMPLETED');
+    lessonProgress.some((p) => p.lessonId === lessonId && p.status === 'COMPLETED');
 
   const hasCertificate = (courseId: string) => certificates.some((c) => c.courseId === courseId);
 
@@ -114,9 +116,13 @@ export function LearnPage() {
                     ✓
                   </div>
                   <div>
-                    <p className="font-medium text-sm">{cert.course?.title || cert.courseId}</p>
+                    <p className="font-medium text-sm">{cert.courseId}</p>
                     <p className="text-xs text-muted-foreground">
-                      Score: {cert.averageScore}% — {new Date(cert.issuedAt).toLocaleDateString()}
+                      Score: {cert.averageQuizScore}% —{' '}
+                      {new Date(cert.issuedAt).toLocaleDateString()}
+                    </p>
+                    <p className="text-[10px] font-mono text-muted-foreground">
+                      {cert.certificateNumber}
                     </p>
                   </div>
                 </div>
@@ -142,24 +148,24 @@ export function LearnPage() {
                 </Button>
                 <CardTitle>{selectedLesson.title}</CardTitle>
               </div>
-              {!isLessonCompleted(selectedLesson.id) && (
-                <Button
-                  onClick={() => handleCompleteLesson(selectedLesson)}
-                  disabled={updateProgress.isPending}
-                  loading={updateProgress.isPending}
-                >
-                  Mark Complete
-                </Button>
-              )}
-              {isLessonCompleted(selectedLesson.id) && <Badge variant="success">Completed</Badge>}
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">~{selectedLesson.estimatedMinutes} min</Badge>
+                {isLessonCompleted(selectedLesson.id) && <Badge variant="success">Completed</Badge>}
+              </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-0">
             <div className="prose prose-sm max-w-none">
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
                 {selectedLesson.content}
               </div>
             </div>
+            <QuizPanel
+              quizQuestionsJson={selectedLesson.quizQuestions}
+              onComplete={(score) => handleCompleteLesson(selectedLesson, score)}
+              isCompleted={isLessonCompleted(selectedLesson.id)}
+              isPending={updateProgress.isPending}
+            />
           </CardContent>
         </Card>
       ) : selectedCourse && course ? (
@@ -180,8 +186,8 @@ export function LearnPage() {
                 <p className="text-sm text-muted-foreground mt-1">{course.description}</p>
               </div>
               <div className="flex gap-2">
-                <Badge variant={difficultyColors[course.difficulty] || 'default'}>
-                  {course.difficulty}
+                <Badge variant={difficultyColors[course.difficultyLevel] || 'default'}>
+                  {course.difficultyLevel}
                 </Badge>
                 {hasCertificate(course.id) && <Badge variant="success">Certified</Badge>}
               </div>
@@ -190,7 +196,7 @@ export function LearnPage() {
           <CardContent>
             <div className="space-y-2">
               {(course.lessons || [])
-                .sort((a, b) => a.orderIndex - b.orderIndex)
+                .sort((a, b) => a.sortOrder - b.sortOrder)
                 .map((lesson, index) => {
                   const completed = isLessonCompleted(lesson.id);
                   return (
@@ -241,8 +247,8 @@ export function LearnPage() {
               >
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
-                    <Badge variant={difficultyColors[c.difficulty] || 'default'}>
-                      {c.difficulty}
+                    <Badge variant={difficultyColors[c.difficultyLevel] || 'default'}>
+                      {c.difficultyLevel}
                     </Badge>
                     {hasCertificate(c.id) && <Badge variant="success">Certified</Badge>}
                   </div>
@@ -251,7 +257,7 @@ export function LearnPage() {
                 <CardContent>
                   <p className="text-sm text-muted-foreground mb-3">{c.description}</p>
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span>{c.lessonCount || 0} lessons</span>
+                    <span>{c.lessons?.length || 0} lessons</span>
                     <span>~{c.estimatedMinutes} min</span>
                     <span>{c.category}</span>
                   </div>

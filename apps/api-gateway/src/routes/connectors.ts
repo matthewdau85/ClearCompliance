@@ -21,23 +21,72 @@ import {
   BasiqConnector,
   XeroConnector,
   MYOBConnector,
+  QuickBooksConnector,
+  ReckonConnector,
+  KeyPayConnector,
+  EmploymentHeroConnector,
+  ANZConnector,
+  CBAConnector,
+  WestpacConnector,
+  NABConnector,
   STPConnector,
   BASConnector,
+  SquareConnector,
+  LightspeedConnector,
 } from '@clearcompliance/connectors';
 
 // Register connectors on module load
 registerConnectors();
 
 function registerConnectors() {
+  // Bank feeds
   if (!connectorRegistry.has('BASIQ')) {
     connectorRegistry.register('BASIQ', BasiqConnector.factory, BasiqConnector.info);
   }
+  if (!connectorRegistry.has('BANK_ANZ')) {
+    connectorRegistry.register('BANK_ANZ', ANZConnector.factory, ANZConnector.info);
+  }
+  if (!connectorRegistry.has('BANK_CBA')) {
+    connectorRegistry.register('BANK_CBA', CBAConnector.factory, CBAConnector.info);
+  }
+  if (!connectorRegistry.has('BANK_WESTPAC')) {
+    connectorRegistry.register('BANK_WESTPAC', WestpacConnector.factory, WestpacConnector.info);
+  }
+  if (!connectorRegistry.has('BANK_NAB')) {
+    connectorRegistry.register('BANK_NAB', NABConnector.factory, NABConnector.info);
+  }
+  // Accounting
   if (!connectorRegistry.has('XERO')) {
     connectorRegistry.register('XERO', XeroConnector.factory, XeroConnector.info);
   }
   if (!connectorRegistry.has('MYOB')) {
     connectorRegistry.register('MYOB', MYOBConnector.factory, MYOBConnector.info);
   }
+  if (!connectorRegistry.has('QUICKBOOKS')) {
+    connectorRegistry.register('QUICKBOOKS', QuickBooksConnector.factory, QuickBooksConnector.info);
+  }
+  if (!connectorRegistry.has('RECKON')) {
+    connectorRegistry.register('RECKON', ReckonConnector.factory, ReckonConnector.info);
+  }
+  // Payroll
+  if (!connectorRegistry.has('KEYPAY')) {
+    connectorRegistry.register('KEYPAY', KeyPayConnector.factory, KeyPayConnector.info);
+  }
+  if (!connectorRegistry.has('EMPLOYMENT_HERO')) {
+    connectorRegistry.register(
+      'EMPLOYMENT_HERO',
+      EmploymentHeroConnector.factory,
+      EmploymentHeroConnector.info,
+    );
+  }
+  // POS
+  if (!connectorRegistry.has('SQUARE')) {
+    connectorRegistry.register('SQUARE', SquareConnector.factory, SquareConnector.info);
+  }
+  if (!connectorRegistry.has('LIGHTSPEED')) {
+    connectorRegistry.register('LIGHTSPEED', LightspeedConnector.factory, LightspeedConnector.info);
+  }
+  // ATO
   if (!connectorRegistry.has('ATO_STP')) {
     connectorRegistry.register('ATO_STP', STPConnector.factory, STPConnector.info);
   }
@@ -428,6 +477,10 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       return reply.redirect(`/integrations/${integration.id}?success=true`);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error(
+        { err, integrationId: integration?.id, connectorType: _type },
+        'OAuth callback failed',
+      );
       return reply.redirect(`/integrations?error=${encodeURIComponent(message)}`);
     }
   });

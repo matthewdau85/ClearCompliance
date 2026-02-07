@@ -210,11 +210,15 @@ export class EvidenceService {
       files: fileEntries,
     };
 
-    // Sign if EVIDENCE_SIGNING_KEY is configured
+    // Sign the evidence pack — signing key is mandatory for tamper-proof evidence
     const signingKey = process.env.EVIDENCE_SIGNING_KEY;
-    const signature = signingKey
-      ? signData(sha256(canonicalJson(manifestBase)), signingKey)
-      : { algorithm: 'NONE' as const, publicKey: null, signature: '' };
+    if (!signingKey) {
+      throw new Error(
+        'EVIDENCE_SIGNING_KEY is not configured. Evidence packs must be cryptographically signed. ' +
+          'Set the EVIDENCE_SIGNING_KEY environment variable to enable evidence generation.',
+      );
+    }
+    const signature = signData(sha256(canonicalJson(manifestBase)), signingKey);
 
     const manifest: EvidenceManifest = {
       ...manifestBase,

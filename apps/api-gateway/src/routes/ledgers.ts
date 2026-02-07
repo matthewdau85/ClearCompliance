@@ -93,11 +93,11 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * List entries for period (query-based alias)
    * GET /ledger/entries?periodId=xxx
    */
-  fastify.get('/ledger/entries', async (request) => {
+  fastify.get('/ledger/entries', async (request, reply) => {
     const auth = requireAuth(request);
     const periodId = (request.query as any).periodId as string;
     if (!periodId) {
-      return { entries: [] };
+      return reply.status(400).send({ error: 'periodId query parameter is required' });
     }
     const service = new LedgerService(fastify.prisma);
 

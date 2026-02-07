@@ -1,0 +1,262 @@
+/**
+ * Accounts Page
+ *
+ * Chart of accounts management with tax account designation.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState, useMemo } from 'react';
+import { Plus } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Pagination, paginateArray } from '@/components/ui/Pagination';
+import { HelpPanel, useToast } from '@/components/shared';
+import { useAccounts, useApiClient } from '@/api/hooks';
+import { useIsReadOnly } from '@/contexts/AuthContext';
+
+const ACCOUNT_TYPES = ['ALL', 'REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'];
+
+const typeVariant: Record<string, 'default' | 'success' | 'warning' | 'secondary'> = {
+  REVENUE: 'success',
+  EXPENSE: 'warning',
+  ASSET: 'default',
+  LIABILITY: 'secondary',
+  TAX_PAYGW: 'default',
+  TAX_GST: 'default',
+};
+
+export function AccountsPage() {
+  const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
+  const { success: showSuccess, error: showError } = useToast();
+
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
+  const [showCreate, setShowCreate] = useState(false);
+  const [newCode, setNewCode] = useState('');
+  const [newName, setNewName] = useState('');
+  const [newType, setNewType] = useState('REVENUE');
+  const [newIsTax, setNewIsTax] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  const { data, isLoading } = useAccounts(client);
+  const accounts = data?.accounts || [];
+
+  const filtered = useMemo(() => {
+    if (typeFilter === 'ALL') return accounts;
+    return accounts.filter((a) => a.accountType === typeFilter);
+  }, [accounts, typeFilter]);
+
+  const taxAccounts = accounts.filter((a) => a.isDesignatedTaxAccount);
+
+  const handleCreate = async () => {
+    if (!newCode.trim() || !newName.trim()) return;
+    setCreating(true);
+    try {
+      await client.createAccount({
+        code: newCode,
+        name: newName,
+        accountType: newType,
+        isDesignatedTaxAccount: newIsTax,
+      });
+      showSuccess('Account Created', `Account ${newCode} — ${newName} created.`);
+      setShowCreate(false);
+      setNewCode('');
+      setNewName('');
+      setNewType('REVENUE');
+      setNewIsTax(false);
+    } catch (err) {
+      showError('Create Failed', err instanceof Error ? err.message : 'Failed to create account');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Accounts</h1>
+          <p className="text-muted-foreground">Chart of accounts and tax account designations.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="accounts" />
+          {!isReadOnly && (
+            <Button onClick={() => setShowCreate(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              New Account
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Tax Account Summary */}
+      {taxAccounts.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-3">
+          {taxAccounts.map((acc) => (
+            <Card key={acc.id}>
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{acc.code}</p>
+                    <p className="font-semibold">{acc.name}</p>
+                  </div>
+                  <Badge variant="success">Tax Account</Badge>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        {ACCOUNT_TYPES.map((t) => (
+          <Button
+            key={t}
+            variant={typeFilter === t ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => {
+              setTypeFilter(t);
+              setPage(0);
+            }}
+          >
+            {t === 'ALL' ? 'All Types' : t.replace(/_/g, ' ')}
+          </Button>
+        ))}
+      </div>
+
+      {/* Accounts Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            Accounts
+            {filtered.length > 0 && (
+              <Badge variant="secondary" className="ml-2">
+                {filtered.length}
+              </Badge>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-muted-foreground">Loading accounts...</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-muted-foreground">No accounts found.</p>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="py-3 text-left font-medium">Code</th>
+                      <th className="py-3 text-left font-medium">Name</th>
+                      <th className="py-3 text-left font-medium">Type</th>
+                      <th className="py-3 text-left font-medium">Designation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginateArray(filtered, page, pageSize).map((acc) => (
+                      <tr key={acc.id} className="border-b">
+                        <td className="py-3 font-mono">{acc.code}</td>
+                        <td className="py-3">{acc.name}</td>
+                        <td className="py-3">
+                          <Badge variant={typeVariant[acc.accountType] || 'default'}>
+                            {acc.accountType}
+                          </Badge>
+                        </td>
+                        <td className="py-3">
+                          {acc.isDesignatedTaxAccount && (
+                            <Badge variant="success">Tax Holding</Badge>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={filtered.length}
+                onPageChange={setPage}
+              />
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Create Account Dialog */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>New Account</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Code</label>
+                <input
+                  type="text"
+                  value={newCode}
+                  onChange={(e) => setNewCode(e.target.value)}
+                  placeholder="e.g. 4100"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Name</label>
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g. Salary Expense"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Type</label>
+                <select
+                  value={newType}
+                  onChange={(e) => setNewType(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  {['REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'].map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={newIsTax}
+                  onChange={(e) => setNewIsTax(e.target.checked)}
+                  className="rounded border"
+                />
+                Designated tax holding account
+              </label>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowCreate(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleCreate}
+                  disabled={!newCode.trim() || !newName.trim() || creating}
+                  loading={creating}
+                >
+                  Create
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
