@@ -3,32 +3,32 @@ import { test, expect } from '@playwright/test';
 test.describe('Navigation', () => {
   test('should display navbar with logo', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('ClearCompliance')).toBeVisible();
+    await expect(page.locator('img[alt="ClearCompliance"]')).toBeVisible();
   });
 
   test('should have working navigation links', async ({ page }) => {
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
 
-    // Dashboard link
-    await page.getByRole('link', { name: 'Dashboard' }).click();
+    // Sidebar links (visible on desktop) — scope to aside to avoid duplicate matches
+    const sidebar = page.locator('aside');
+    await sidebar.getByRole('link', { name: 'Dashboard' }).click();
     await expect(page).toHaveURL('/');
 
-    // Periods link
-    await page.getByRole('link', { name: 'Periods' }).click();
+    await sidebar.getByRole('link', { name: 'Periods' }).click();
     await expect(page).toHaveURL('/periods');
 
-    // Ledger link
-    await page.getByRole('link', { name: 'Ledger' }).click();
+    await sidebar.getByRole('link', { name: 'Ledger' }).click();
     await expect(page).toHaveURL('/ledger');
 
-    // Evidence link
-    await page.getByRole('link', { name: 'Evidence' }).click();
+    await sidebar.getByRole('link', { name: 'Evidence' }).click();
     await expect(page).toHaveURL('/evidence');
   });
 
   test('should highlight active navigation item', async ({ page }) => {
     await page.goto('/periods');
-    const activeLink = page.getByRole('link', { name: 'Periods' });
+    await page.waitForLoadState('networkidle');
+    const activeLink = page.locator('aside').getByRole('link', { name: 'Periods' });
     await expect(activeLink).toHaveClass(/bg-primary/);
   });
 

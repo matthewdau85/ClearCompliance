@@ -79,6 +79,8 @@ export interface PaygwPlugin {
   stslRatesNoTft: StslComponentRate[];
   /** HELP/SFSS annual repayment thresholds (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** STSL marginal coefficient tables (2025-26+) — preferred over flat rates */
+  stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
 }
 
 /**
@@ -182,11 +184,21 @@ export class PaygwCalculator {
     // Step 5: Calculate STSL component if applicable (Schedule 8)
     let weeklyStsl = 0;
     if (input.hasHelpDebt || input.hasSfssDebt) {
-      const stslRates = input.claimsTaxFreeThreshold
-        ? this.plugin.stslRatesTft
-        : this.plugin.stslRatesNoTft;
-      const stslRate = this.findStslRate(stslRates, x);
-      weeklyStsl = stslRate * x;
+      if (this.plugin.stslCoefficientTables) {
+        // 2025-26+ marginal formula: stsl = ax - b
+        const stslTable = input.claimsTaxFreeThreshold
+          ? this.plugin.stslCoefficientTables.tft
+          : this.plugin.stslCoefficientTables.noTft;
+        const { coefficient: stslCoeff } = this.findCoefficient(stslTable, x);
+        weeklyStsl = Math.max(0, stslCoeff.a * x - stslCoeff.b);
+      } else {
+        // Legacy flat-rate: stsl = rate * x
+        const stslRates = input.claimsTaxFreeThreshold
+          ? this.plugin.stslRatesTft
+          : this.plugin.stslRatesNoTft;
+        const stslRate = this.findStslRate(stslRates, x);
+        weeklyStsl = stslRate * x;
+      }
     }
 
     // Step 6: Weekly total

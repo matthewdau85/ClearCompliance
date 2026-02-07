@@ -3,6 +3,14 @@
  *
  * Provides a single entry point for all tax calculations,
  * eliminating circular dependency risks between calculator modules.
+ *
+ * ATO Tax Interaction Rules:
+ * - PAYGW: Withheld from gross pay. Already includes Medicare Levy in coefficients.
+ * - GST: Calculated on goods/services, separate from income tax.
+ * - Super (SG): Calculated on OTE (Ordinary Time Earnings) BEFORE PAYGW deduction.
+ * - FBT: Calculated on grossed-up value of fringe benefits, separate from income tax.
+ * - Medicare Levy: Standalone calculator for annual returns. NOT added to PAYGW (already included).
+ * - PAYG Instalments: Quarterly tax prepayment on business/investment income, separate from PAYGW.
  */
 
 import { PaygwCalculator } from './paygwCalculator.js';
@@ -13,12 +21,22 @@ import { SuperCalculator } from './superCalculator.js';
 import type { SuperConfig, SuperInput, SuperResult } from './superCalculator.js';
 import { FbtCalculator } from './fbtCalculator.js';
 import type { FbtConfig, FbtInput, FbtResult } from './fbtCalculator.js';
+import { MedicareLevyCalculator } from './medicareLevyCalculator.js';
+import type {
+  MedicareLevyConfig,
+  MedicareLevyInput,
+  MedicareLevyResult,
+} from './medicareLevyCalculator.js';
+import { PaygiCalculator } from './paygiCalculator.js';
+import type { PaygiConfig, PaygiInput, PaygiResult } from './paygiCalculator.js';
 
 export interface TaxCalculationSuite {
   paygw: PaygwCalculator;
   gst: GstCalculator;
   super: SuperCalculator;
   fbt?: FbtCalculator;
+  medicareLevy?: MedicareLevyCalculator;
+  paygi?: PaygiCalculator;
 }
 
 export interface TaxFacadeConfig {
@@ -26,6 +44,8 @@ export interface TaxFacadeConfig {
   gstConfig: GstConfig;
   superConfig: SuperConfig;
   fbtConfig?: FbtConfig;
+  medicareLevyConfig?: MedicareLevyConfig;
+  paygiConfig?: PaygiConfig;
 }
 
 /**
@@ -46,6 +66,10 @@ export class TaxFacade {
       gst: new GstCalculator(config.gstConfig),
       super: new SuperCalculator(config.superConfig),
       ...(config.fbtConfig && { fbt: new FbtCalculator(config.fbtConfig) }),
+      ...(config.medicareLevyConfig && {
+        medicareLevy: new MedicareLevyCalculator(config.medicareLevyConfig),
+      }),
+      ...(config.paygiConfig && { paygi: new PaygiCalculator(config.paygiConfig) }),
     };
   }
 
@@ -70,6 +94,22 @@ export class TaxFacade {
       throw new Error('FBT calculator not configured');
     }
     return this.calculators.fbt.calculate(input);
+  }
+
+  /** Calculate Medicare Levy (standalone — NOT added to PAYGW) */
+  calculateMedicareLevy(input: MedicareLevyInput): MedicareLevyResult {
+    if (!this.calculators.medicareLevy) {
+      throw new Error('Medicare Levy calculator not configured');
+    }
+    return this.calculators.medicareLevy.calculate(input);
+  }
+
+  /** Calculate PAYG Instalment */
+  calculatePaygi(input: PaygiInput): PaygiResult {
+    if (!this.calculators.paygi) {
+      throw new Error('PAYG Instalments calculator not configured');
+    }
+    return this.calculators.paygi.calculate(input);
   }
 
   /** Get individual calculator instances for advanced usage */

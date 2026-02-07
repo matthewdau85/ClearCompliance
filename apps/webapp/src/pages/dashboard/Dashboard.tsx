@@ -30,10 +30,10 @@ interface StatCardProps {
 
 function StatCard({ title, value, description, icon: Icon }: StatCardProps) {
   return (
-    <Card>
+    <Card role="region" aria-label={`${title}: ${value}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
@@ -57,11 +57,11 @@ export function Dashboard() {
   const unacknowledgedAlerts = alertsData?.alerts?.length || 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4" role="main" aria-label="Dashboard">
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
             Overview of your compliance status and tax obligations.
           </p>
@@ -108,7 +108,9 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>
             {periodsLoading ? (
-              <p className="text-sm text-muted-foreground">Loading...</p>
+              <p className="text-sm text-muted-foreground" role="status" aria-busy="true">
+                Loading...
+              </p>
             ) : periods.length === 0 ? (
               <p className="text-sm text-muted-foreground">No periods found.</p>
             ) : (
@@ -124,7 +126,9 @@ export function Dashboard() {
                         {formatDate(period.startDate)} - {formatDate(period.endDate)}
                       </p>
                     </div>
-                    <PeriodStatusBadge status={period.status} />
+                    <span role="status">
+                      <PeriodStatusBadge status={period.status} />
+                    </span>
                   </div>
                 ))}
               </div>
@@ -146,7 +150,9 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>
             {balancesLoading ? (
-              <p className="text-sm text-muted-foreground">Loading...</p>
+              <p className="text-sm text-muted-foreground" role="status" aria-busy="true">
+                Loading...
+              </p>
             ) : balances.length === 0 ? (
               <p className="text-sm text-muted-foreground">No tax accounts found.</p>
             ) : (
@@ -175,7 +181,7 @@ export function Dashboard() {
           <CardTitle className="text-lg">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4">
+          <nav aria-label="Quick actions" className="flex flex-wrap gap-4">
             <Link to="/periods">
               <Button>Manage Periods</Button>
             </Link>
@@ -185,7 +191,7 @@ export function Dashboard() {
             <Link to="/evidence">
               <Button variant="outline">Generate Evidence</Button>
             </Link>
-          </div>
+          </nav>
         </CardContent>
       </Card>
     </div>

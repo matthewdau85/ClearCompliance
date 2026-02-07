@@ -83,7 +83,7 @@ export function AuditPage() {
       {chainVerification.data && (
         <Card>
           <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" role="status" aria-live="polite">
               <Badge variant={chainVerification.data.valid ? 'success' : 'destructive'}>
                 {chainVerification.data.valid ? 'CHAIN VALID' : 'CHAIN BROKEN'}
               </Badge>
@@ -109,8 +109,11 @@ export function AuditPage() {
         <CardContent>
           <div className="flex flex-wrap gap-4">
             <div className="min-w-48">
-              <label className="block text-sm font-medium mb-1">Entity Type</label>
+              <label htmlFor="audit-entity-type" className="block text-sm font-medium mb-1">
+                Entity Type
+              </label>
               <select
+                id="audit-entity-type"
                 value={entityType}
                 onChange={(e) => {
                   setEntityType(e.target.value);
@@ -127,8 +130,11 @@ export function AuditPage() {
               </select>
             </div>
             <div className="min-w-48">
-              <label className="block text-sm font-medium mb-1">Entity ID</label>
+              <label htmlFor="audit-entity-id" className="block text-sm font-medium mb-1">
+                Entity ID
+              </label>
               <input
+                id="audit-entity-id"
                 type="text"
                 value={entityId}
                 onChange={(e) => {
@@ -150,7 +156,9 @@ export function AuditPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading audit logs...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading audit logs...
+            </p>
           ) : error ? (
             <p className="text-destructive">Error loading audit logs</p>
           ) : logs.length === 0 ? (
@@ -158,7 +166,7 @@ export function AuditPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full" aria-label="Audit events">
                   <thead>
                     <tr className="border-b">
                       <th className="py-3 text-left font-medium">Timestamp</th>
@@ -197,15 +205,19 @@ export function AuditPage() {
                   size="sm"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
+                  aria-label="Previous page"
                 >
                   Previous
                 </Button>
-                <span className="text-sm text-muted-foreground">Page {page + 1}</span>
+                <span className="text-sm text-muted-foreground" aria-live="polite">
+                  Page {page + 1}
+                </span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={logs.length < pageSize}
+                  aria-label="Next page"
                 >
                   Next
                 </Button>

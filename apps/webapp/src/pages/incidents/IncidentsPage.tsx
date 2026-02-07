@@ -124,19 +124,21 @@ export function IncidentsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5" />
+            <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             Incidents
             {incidents.length > 0 && <Badge variant="secondary">{incidents.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4">Loading incidents...</p>
+            <p className="text-sm text-muted-foreground py-4" role="status" aria-busy="true">
+              Loading incidents...
+            </p>
           ) : incidents.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No incidents found</div>
           ) : (
             <>
-              <div className="space-y-4">
+              <div className="space-y-4" role="list" aria-label="Security incidents">
                 {paginateArray(incidents, page, pageSize).map((incident) => (
                   <IncidentCard
                     key={incident.id}
@@ -159,7 +161,12 @@ export function IncidentsPage() {
 
       {/* Resolve Dialog */}
       {resolveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resolve Incident"
+        >
           <Card className="w-full max-w-md">
             <CardHeader>
               <CardTitle>Resolve Incident</CardTitle>
@@ -175,6 +182,8 @@ export function IncidentsPage() {
                   value={resolution}
                   onChange={(e) => setResolution(e.target.value)}
                   placeholder="Describe how this incident was resolved..."
+                  aria-label="Resolution description"
+                  aria-required="true"
                 />
               </div>
               <div>
@@ -185,6 +194,7 @@ export function IncidentsPage() {
                   value={rootCause}
                   onChange={(e) => setRootCause(e.target.value)}
                   placeholder="Identified root cause..."
+                  aria-label="Root cause"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -225,7 +235,7 @@ function IncidentCard({
   const isResolved = !!incident.resolvedAt;
 
   return (
-    <div className="rounded-lg border p-4 space-y-2">
+    <div className="rounded-lg border p-4 space-y-2" role="listitem">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <Badge variant={severityVariant(incident.severity)}>{incident.severity}</Badge>

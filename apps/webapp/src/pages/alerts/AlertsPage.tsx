@@ -134,19 +134,21 @@ export function AlertsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" />
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             Alerts
             {alerts.length > 0 && <Badge variant="secondary">{alerts.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4">Loading alerts...</p>
+            <p className="text-sm text-muted-foreground py-4" role="status" aria-busy="true">
+              Loading alerts...
+            </p>
           ) : alerts.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>
           ) : (
             <>
-              <div className="space-y-3">
+              <div className="space-y-3" role="list" aria-label="Compliance alerts">
                 {paginateArray(alerts, page, pageSize).map((alert) => (
                   <ComplianceAlert
                     key={alert.id}

@@ -60,5 +60,21 @@ export {
   type FbtConfig,
 } from './fbtCalculator.js';
 
+export {
+  MedicareLevyCalculator,
+  MedicareLevyCalculationError,
+  type MedicareLevyInput,
+  type MedicareLevyResult,
+  type MedicareLevyConfig,
+} from './medicareLevyCalculator.js';
+
+export {
+  PaygiCalculator,
+  PaygiCalculationError,
+  type PaygiInput,
+  type PaygiResult,
+  type PaygiConfig,
+} from './paygiCalculator.js';
+
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';

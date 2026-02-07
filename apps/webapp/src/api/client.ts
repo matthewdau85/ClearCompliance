@@ -162,6 +162,11 @@ export class ApiClient {
       headers['X-User-Id'] = this.userId;
     }
 
+    // Auto-generate idempotency key for mutating requests
+    if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
+      headers['Idempotency-Key'] = crypto.randomUUID();
+    }
+
     const response = await fetch(url, {
       method,
       headers,

@@ -222,8 +222,8 @@ describe('AU 2024-25 Plugin', () => {
       expect(superConfig.guaranteeRate).toBe(0.115);
     });
 
-    it('should have $62,090 max contribution base', () => {
-      expect(superConfig.maxContributionBaseCents).toBe(6209000);
+    it('should have $65,070 max contribution base', () => {
+      expect(superConfig.maxContributionBaseCents).toBe(6507000);
     });
 
     it('should be effective from 1 July 2024', () => {

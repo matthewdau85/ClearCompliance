@@ -202,7 +202,9 @@ export function IntegrationsPage() {
                       <h3 className="font-medium">{integration.displayName}</h3>
                       <p className="text-sm text-muted-foreground">{integration.connectorType}</p>
                     </div>
-                    <IntegrationStatusBadge status={integration.status} />
+                    <span role="status">
+                      <IntegrationStatusBadge status={integration.status} />
+                    </span>
                   </div>
 
                   <div className="text-sm text-muted-foreground">
@@ -280,7 +282,9 @@ export function IntegrationsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading connectors...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading connectors...
+            </p>
           ) : connectors.length === 0 ? (
             <p className="text-muted-foreground">No connectors available.</p>
           ) : (
@@ -411,7 +415,12 @@ export function IntegrationsPage() {
 
       {/* Connector Details Modal */}
       {selectedConnector && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedConnector.name} details`}
+        >
           <Card className="max-w-lg w-full mx-4">
             <CardHeader>
               <CardTitle>{selectedConnector.name}</CardTitle>
@@ -436,7 +445,12 @@ export function IntegrationsPage() {
 
       {/* Disconnect Confirmation */}
       {disconnectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Disconnect Integration"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setDisconnectTarget(null)} />
           <Card className="relative z-10 max-w-sm w-full mx-4">
             <CardHeader>

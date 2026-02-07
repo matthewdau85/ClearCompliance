@@ -42,7 +42,10 @@ export function RegulatorPortalPage() {
         </div>
         <div className="flex items-center gap-2">
           <HelpPanel pageId="regulator" />
-          <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+          <span
+            className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20"
+            role="status"
+          >
             READ-ONLY ACCESS
           </span>
         </div>
@@ -84,12 +87,14 @@ export function RegulatorPortalPage() {
         </CardHeader>
         <CardContent>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : periods.length === 0 ? (
             <p className="text-muted-foreground">No periods found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Period status">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>
@@ -125,12 +130,14 @@ export function RegulatorPortalPage() {
         </CardHeader>
         <CardContent>
           {obligationsLoading ? (
-            <p className="text-muted-foreground">Loading obligations...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading obligations...
+            </p>
           ) : obligations.length === 0 ? (
             <p className="text-muted-foreground">No obligations found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Obligations">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>
@@ -174,7 +181,9 @@ export function RegulatorPortalPage() {
         </CardHeader>
         <CardContent>
           {auditLoading ? (
-            <p className="text-muted-foreground">Loading audit events...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading audit events...
+            </p>
           ) : auditLogs.length === 0 ? (
             <p className="text-muted-foreground">No audit events found.</p>
           ) : (

@@ -86,7 +86,7 @@ export function AccountsPage() {
           <HelpPanel pageId="accounts" />
           {!isReadOnly && (
             <Button onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
               New Account
             </Button>
           )}
@@ -143,13 +143,15 @@ export function AccountsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading accounts...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading accounts...
+            </p>
           ) : filtered.length === 0 ? (
             <p className="text-muted-foreground">No accounts found.</p>
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm" aria-label="Accounts">
                   <thead>
                     <tr className="border-b">
                       <th className="py-3 text-left font-medium">Code</th>
@@ -191,7 +193,12 @@ export function AccountsPage() {
 
       {/* Create Account Dialog */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Account"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
@@ -199,31 +206,43 @@ export function AccountsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Account Code</label>
+                <label htmlFor="account-code" className="block text-sm font-medium mb-1">
+                  Account Code
+                </label>
                 <input
+                  id="account-code"
                   type="text"
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="e.g. 4100"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Account Name</label>
+                <label htmlFor="account-name" className="block text-sm font-medium mb-1">
+                  Account Name
+                </label>
                 <input
+                  id="account-name"
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Salary Expense"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Account Type</label>
+                <label htmlFor="account-type" className="block text-sm font-medium mb-1">
+                  Account Type
+                </label>
                 <select
+                  id="account-type"
                   value={newType}
                   onChange={(e) => setNewType(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 >
                   {['REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'].map((t) => (
                     <option key={t} value={t}>
