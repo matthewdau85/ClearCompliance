@@ -285,7 +285,7 @@ describe('Period Routes', () => {
           action: 'UPDATE',
           changes: expect.objectContaining({
             status: { old: 'LOCKED', new: 'OPEN' },
-            reason: 'Correction needed',
+            reason: { old: null, new: 'Correction needed' },
           }),
         }),
       );

@@ -36,6 +36,10 @@ const CategorizeRequestSchema = z.object({
   reference: z.string().optional(),
 });
 
+const AI_DISCLAIMER =
+  'AI-generated analysis only. Does not constitute tax, financial, or legal advice. ' +
+  'Always verify with a registered tax agent or qualified accountant before making compliance decisions.';
+
 export async function aiRoutes(fastify: FastifyInstance) {
   // =========================================================================
   // CHATBOT
@@ -72,7 +76,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
         body.message,
       );
 
-      return { ...response, sessionId };
+      return { ...response, sessionId, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -121,7 +125,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.LEDGER_READ);
       const body = SearchRequestSchema.parse(request.body);
       const service = new AiService(fastify.prisma);
-      return service.naturalLanguageSearch(auth.organisationId, body.query);
+      const result = await service.naturalLanguageSearch(auth.organisationId, body.query);
+      return { ...result, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -153,7 +158,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.LEDGER_READ);
       const body = CategorizeRequestSchema.parse(request.body);
       const service = new AiService(fastify.prisma);
-      return service.categorizeTransaction(auth.organisationId, body);
+      const result = await service.categorizeTransaction(auth.organisationId, body);
+      return { ...result, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -179,7 +185,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const service = new AiService(fastify.prisma);
       const ack = acknowledged === 'true' ? true : acknowledged === 'false' ? false : undefined;
       const anomalies = await service.listAnomalies(auth.organisationId, ack);
-      return { anomalies };
+      return { anomalies, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -195,7 +201,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.RECONCILIATION_READ);
       const service = new AiService(fastify.prisma);
-      return service.detectAnomalies(auth.organisationId);
+      const result = await service.detectAnomalies(auth.organisationId);
+      return { ...result, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -213,7 +220,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const { id } = request.params as { id: string };
       const service = new AiService(fastify.prisma);
       const anomaly = await service.acknowledgeAnomaly(auth.organisationId, id);
-      return { anomaly };
+      return { anomaly, disclaimer: AI_DISCLAIMER };
     },
   );
 
@@ -234,7 +241,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.RECONCILIATION_READ);
       const service = new AiService(fastify.prisma);
-      return service.forecastBAS(auth.organisationId);
+      const result = await service.forecastBAS(auth.organisationId);
+      return { ...result, disclaimer: AI_DISCLAIMER };
     },
   );
 }

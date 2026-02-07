@@ -84,14 +84,14 @@ describe('tenantIsolationMiddleware', () => {
     expect(passedParams.args.data.description).toBe('Updated');
   });
 
-  it('should NOT inject for models without organisationId (e.g., User)', async () => {
+  it('should NOT inject for models without organisationId (e.g., Organisation)', async () => {
     setTenantContext('org-tenant-4');
     const next = vi.fn().mockResolvedValue([]);
 
     const params = makeParams({
-      model: 'User',
+      model: 'Organisation',
       action: 'findMany',
-      args: { where: { role: 'ADMIN' } },
+      args: { where: { name: 'Test Org' } },
     });
 
     await tenantIsolationMiddleware(params, next);
@@ -99,7 +99,7 @@ describe('tenantIsolationMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(1);
     const passedParams = next.mock.calls[0][0];
     expect(passedParams.args.where.organisationId).toBeUndefined();
-    expect(passedParams.args.where.role).toBe('ADMIN');
+    expect(passedParams.args.where.name).toBe('Test Org');
   });
 
   it('should not override explicitly provided organisationId', async () => {
@@ -143,9 +143,9 @@ describe('tenantIsolationMiddleware', () => {
     const next = vi.fn().mockResolvedValue([]);
 
     const params = makeParams({
-      model: 'User',
+      model: 'Organisation',
       action: 'findMany',
-      args: { where: { role: 'ADMIN' } },
+      args: { where: { name: 'Test Org' } },
     });
 
     await tenantIsolationMiddleware(params, next);
@@ -199,14 +199,20 @@ describe('tenantIsolationMiddleware', () => {
     expect(getTenantContext()).toBeNull();
   });
 
-  it('should scope all 16 expected models', () => {
-    expect(TENANT_SCOPED_MODELS).toHaveLength(16);
+  it('should scope all 22 expected models', () => {
+    expect(TENANT_SCOPED_MODELS).toHaveLength(22);
     expect(TENANT_SCOPED_MODELS).toContain('Period');
     expect(TENANT_SCOPED_MODELS).toContain('Account');
     expect(TENANT_SCOPED_MODELS).toContain('LedgerEntry');
     expect(TENANT_SCOPED_MODELS).toContain('EvidencePack');
     expect(TENANT_SCOPED_MODELS).toContain('AuditLog');
     expect(TENANT_SCOPED_MODELS).toContain('Incident');
+    expect(TENANT_SCOPED_MODELS).toContain('User');
+    expect(TENANT_SCOPED_MODELS).toContain('BasReturn');
+    expect(TENANT_SCOPED_MODELS).toContain('LearnProgress');
+    expect(TENANT_SCOPED_MODELS).toContain('LearnCertificate');
+    expect(TENANT_SCOPED_MODELS).toContain('AiAnomalyAlert');
+    expect(TENANT_SCOPED_MODELS).toContain('AiChatMessage');
   });
 
   // ---------------------------------------------------------------

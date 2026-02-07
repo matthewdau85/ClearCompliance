@@ -78,8 +78,18 @@ vi.mock('@clearcompliance/connectors', () => {
   return {
     connectorRegistry: mockRegistry,
     BasiqConnector: connectorInfo('Basiq', 'BANKING'),
+    ANZConnector: connectorInfo('ANZ Bank', 'BANKING'),
+    CBAConnector: connectorInfo('CBA Bank', 'BANKING'),
+    WestpacConnector: connectorInfo('Westpac Bank', 'BANKING'),
+    NABConnector: connectorInfo('NAB Bank', 'BANKING'),
     XeroConnector: connectorInfo('Xero', 'ACCOUNTING'),
     MYOBConnector: connectorInfo('MYOB', 'ACCOUNTING'),
+    QuickBooksConnector: connectorInfo('QuickBooks', 'ACCOUNTING'),
+    ReckonConnector: connectorInfo('Reckon', 'ACCOUNTING'),
+    KeyPayConnector: connectorInfo('KeyPay', 'PAYROLL'),
+    EmploymentHeroConnector: connectorInfo('Employment Hero', 'PAYROLL'),
+    SquareConnector: connectorInfo('Square', 'POS'),
+    LightspeedConnector: connectorInfo('Lightspeed', 'POS'),
     STPConnector: connectorInfo('ATO STP', 'TAX'),
     BASConnector: connectorInfo('ATO BAS', 'TAX'),
   };
