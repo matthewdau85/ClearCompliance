@@ -1,23 +1,43 @@
 # API Reference
 
-**Document Version:** 1.1
-**Last Updated:** 2026-02-07
+**Document Version:** 1.2
+**Last Updated:** 2026-02-08
 **Base URL:** `http://localhost:3000/v1`
 
 ---
 
 ## Overview
 
-The ClearCompliance API provides programmatic access to all system functionality. All business endpoints are under the `/v1/` prefix. A live OpenAPI spec is available at `/docs` when the server is running. All endpoints require authentication via HTTP headers.
+The ClearCompliance API provides programmatic access to all system functionality. All business endpoints are under the `/v1/` prefix. A live OpenAPI spec is available at `/docs` when the server is running.
 
 ### Authentication
 
-Include these headers with every request:
+**JWT Bearer Token (Production):**
+
+Include the access token in the Authorization header:
+
+```
+Authorization: Bearer <access_token>
+```
+
+Access tokens expire after 15 minutes. Use the refresh endpoint to obtain new tokens.
+
+**Header Fallback (Development/Testing):**
+
+When no JWT is provided, the API falls back to header-based auth:
 
 ```
 X-Organisation-Id: <organisation_id>
 X-User-Id: <user_id>
 ```
+
+**Public Endpoints (No auth required):**
+- `GET /health`, `GET /health/ready`
+- `POST /v1/auth/signup`
+- `POST /v1/auth/login`
+- `POST /v1/auth/refresh`
+- `POST /v1/auth/logout`
+- `OPTIONS *`
 
 ### Response Format
 
@@ -70,6 +90,110 @@ GET /health
   "timestamp": "2026-02-03T12:00:00.000Z"
 }
 ```
+
+---
+
+## Authentication
+
+### Sign Up
+
+```
+POST /v1/auth/signup
+```
+
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123!",
+  "name": "Jane Smith",
+  "organisationName": "Acme Pty Ltd"
+}
+```
+
+**Response:** `201 Created`
+```json
+{
+  "user": {
+    "id": "user_123",
+    "email": "user@example.com",
+    "name": "Jane Smith",
+    "role": "OWNER"
+  },
+  "organisation": {
+    "id": "org_456",
+    "name": "Acme Pty Ltd"
+  },
+  "tokens": {
+    "accessToken": "eyJhbGciOiJS...",
+    "refreshToken": "dGhpcyBpcyBh..."
+  }
+}
+```
+
+### Login
+
+```
+POST /v1/auth/login
+```
+
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123!"
+}
+```
+
+**Response:**
+```json
+{
+  "user": { "id": "user_123", "email": "user@example.com", "role": "OWNER" },
+  "organisation": { "id": "org_456", "name": "Acme Pty Ltd" },
+  "tokens": {
+    "accessToken": "eyJhbGciOiJS...",
+    "refreshToken": "dGhpcyBpcyBh..."
+  }
+}
+```
+
+### Refresh Token
+
+```
+POST /v1/auth/refresh
+```
+
+**Request:**
+```json
+{
+  "refreshToken": "dGhpcyBpcyBh..."
+}
+```
+
+**Response:**
+```json
+{
+  "tokens": {
+    "accessToken": "eyJhbGciOiJS...",
+    "refreshToken": "bmV3IHJlZnJl..."
+  }
+}
+```
+
+### Logout
+
+```
+POST /v1/auth/logout
+```
+
+**Request:**
+```json
+{
+  "refreshToken": "dGhpcyBpcyBh..."
+}
+```
+
+**Response:** `204 No Content`
 
 ---
 
@@ -685,51 +809,52 @@ Webhook support is planned for future releases to notify external systems of:
 
 ## SDK Examples
 
-### JavaScript/TypeScript
-
-```typescript
-import { ApiClient } from '@clearcompliance/webapp';
-
-const client = new ApiClient('org_123', 'user_456');
-
-// List periods
-const { periods } = await client.listPeriods();
-
-// Lock period
-await client.lockPeriod('period_123');
-
-// Generate evidence
-const { evidence } = await client.generateEvidence('period_123');
-```
-
 ### cURL
 
 ```bash
-# List periods
+# Login (get tokens)
+curl -X POST http://localhost:3000/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "password"}'
+
+# List periods (with JWT)
 curl -X GET http://localhost:3000/v1/periods \
-  -H "X-Organisation-Id: org_123" \
-  -H "X-User-Id: user_456"
+  -H "Authorization: Bearer <access_token>"
 
 # Lock period
 curl -X POST http://localhost:3000/v1/periods/period_123/lock \
-  -H "X-Organisation-Id: org_123" \
-  -H "X-User-Id: user_456"
+  -H "Authorization: Bearer <access_token>"
 
 # Calculate tax
 curl -X POST http://localhost:3000/v1/tax/calculate \
-  -H "X-Organisation-Id: org_123" \
-  -H "X-User-Id: user_456" \
+  -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
   -d '{
     "taxType": "PAYGW",
     "amountCents": 100000,
     "effectiveDate": "2024-07-15T00:00:00.000Z"
   }'
+
+# Dev/test fallback (header-based)
+curl -X GET http://localhost:3000/v1/periods \
+  -H "X-Organisation-Id: org_123" \
+  -H "X-User-Id: user_456"
 ```
 
 ---
 
 ## Changelog
+
+### v1.3.0 (2026-02-08)
+- JWT authentication (signup, login, refresh, logout)
+- Auth endpoints documented
+- Header-based auth retained as dev/test fallback
+- ClearLearn education module (5 courses)
+- AI compliance features (anomaly detection, forecasting, chatbot)
+- Expanded connectors (QuickBooks, Reckon, KeyPay, Employment Hero)
+- Collapsible sidebar navigation
+- WCAG accessibility improvements
+- 1,003 tests passing
 
 ### v1.0.0 (2026-02-07)
 - All routes under /v1/ prefix
@@ -738,7 +863,6 @@ curl -X POST http://localhost:3000/v1/tax/calculate \
 - CORS default closed (same-origin)
 - FBT calculator added
 - ATO NAT 1004 coefficient calculator
-- 882 tests passing
 
 ### v0.2.5 (2026-02-03)
 - Added reconciliation endpoints

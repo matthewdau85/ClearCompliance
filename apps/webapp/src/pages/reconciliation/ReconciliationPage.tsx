@@ -86,7 +86,9 @@ export function ReconciliationPage() {
         </CardHeader>
         <CardContent>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {periods.map((period) => (
@@ -131,7 +133,9 @@ export function ReconciliationPage() {
             </CardHeader>
             <CardContent>
               {reconLoading ? (
-                <p className="text-muted-foreground">Loading reconciliation...</p>
+                <p className="text-muted-foreground" role="status" aria-busy="true">
+                  Loading reconciliation...
+                </p>
               ) : !recon ? (
                 <p className="text-muted-foreground">
                   Run reconciliation to compare expected vs actual allocations.
@@ -145,6 +149,7 @@ export function ReconciliationPage() {
                       <Badge
                         variant={recon.status === 'BALANCED' ? 'success' : 'warning'}
                         className="mt-1"
+                        role="status"
                       >
                         {recon.status}
                       </Badge>
@@ -172,7 +177,7 @@ export function ReconciliationPage() {
                   {/* Variance Table */}
                   {recon.variances.length > 0 && (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm" aria-label="Reconciliation variances">
                         <thead>
                           <tr className="border-b">
                             <th className="py-3 text-left font-medium">Tax Type</th>
@@ -228,7 +233,7 @@ export function ReconciliationPage() {
             <CardContent>
               {canLock ? (
                 <div className="flex items-center gap-3">
-                  <Badge variant={canLock.canLock ? 'success' : 'warning'}>
+                  <Badge variant={canLock.canLock ? 'success' : 'warning'} role="status">
                     {canLock.canLock ? 'Eligible' : 'Not Eligible'}
                   </Badge>
                   {canLock.reason && (

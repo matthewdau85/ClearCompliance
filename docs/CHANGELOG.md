@@ -6,6 +6,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-02-08
+
+### Added
+- JWT authentication: signup, login, refresh, logout with bcrypt password hashing
+- Refresh tokens with 7-day expiry (SHA-256 hash stored in DB)
+- Login and Signup pages with Protected Route wrapper
+- Startup Wizard (4-step onboarding flow)
+- Organisation settings (learnModuleEnabled, wizardCompletedAt)
+- ClearLearn education module: 5 built-in courses, progress tracking, certificates
+- AI compliance features: anomaly detection (Z-score), BAS forecasting, NL search, chatbot
+- Expanded connectors: QuickBooks, Reckon, KeyPay, Employment Hero, Big 4 banks
+- Connector connect modal with auth-method-specific inputs (OAuth2/API Key)
+- Collapsible sidebar with grouped navigation (Core, Finance, Compliance, Intelligence, Admin)
+- Breadcrumbs on detail pages (auto-generated from route path)
+- Styled period selector with inline status badges
+- WCAG accessibility: aria-labels, roles, keyboard navigation across 20 pages
+- Sentry error monitoring integration
+- Comprehensive assessment document (docs/COMPREHENSIVE_ASSESSMENT_2026.md)
+
+### Changed
+- Auth middleware: JWT Bearer first, then X-headers fallback for dev/tests
+- Navigation: sidebar replaces top navbar icon links
+- Test count: 1,003 total (538 api-gw, 265 shared, 79 plugins, 83 webapp, 38 connectors)
+
+### Fixed
+- Cross-tenant data leak paths closed via AsyncLocalStorage
+- All 212 E2E tests passing (sidebar-scoped selectors, accessibility role updates)
+
+## [1.1.0] - 2026-02-07
+
+### Added
+- BAS preparation, lodgement, and auto-payment
+- ATO-certified PAYGW coefficient calculator (NAT 1004 Schedule 1)
+- FBT calculator (47% rate, Type 1/Type 2 gross-up)
+- AWS deployment architecture (ECS Fargate, Terraform IaC)
+- CI workflow with lint, unit, E2E, integration, commitlint
+- Sentry DSN configuration
+
 ### Fixed
 - Cross-tenant data leak paths closed via AsyncLocalStorage (Phase 1 hardening)
 - Deterministic allocation idempotency keys replacing Date.now() (Phase 2 hardening)

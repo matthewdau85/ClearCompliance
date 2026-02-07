@@ -124,10 +124,12 @@ export function EvidencePage() {
         </CardHeader>
         <CardContent>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : lockedPeriods.length === 0 ? (
             <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-medium text-yellow-800">No locked periods</p>
                 <p className="text-sm text-yellow-700">
@@ -164,7 +166,7 @@ export function EvidencePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <Shield className="h-5 w-5 text-blue-600 mt-0.5" />
+              <Shield className="h-5 w-5 text-blue-600 mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-medium text-blue-800">Cryptographically Signed</p>
                 <p className="text-sm text-blue-700">
@@ -179,14 +181,14 @@ export function EvidencePage() {
               disabled={isReadOnly || generateEvidence.isPending}
               title={isReadOnly ? 'Read-only mode' : undefined}
             >
-              <FileCheck className="h-4 w-4 mr-2" />
+              <FileCheck className="h-4 w-4 mr-2" aria-hidden="true" />
               Generate Evidence Pack
             </Button>
 
             {generateEvidence.isError && (
               <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
-                <div>
+                <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" aria-hidden="true" />
+                <div role="alert">
                   <p className="font-medium text-red-800">Generation Failed</p>
                   <p className="text-sm text-red-700">
                     {(generateEvidence.error as Error)?.message ||
@@ -204,7 +206,7 @@ export function EvidencePage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <FileCheck className="h-5 w-5 text-green-600" />
+              <FileCheck className="h-5 w-5 text-green-600" aria-hidden="true" />
               Evidence Pack Generated
             </CardTitle>
             <CardDescription>
@@ -241,14 +243,20 @@ export function EvidencePage() {
 
             {/* Verification Status */}
             <div className="flex items-center gap-4">
-              <Badge variant="success">Hash Chain Verified</Badge>
-              <Badge variant="success">Snapshot Verified</Badge>
-              <Badge variant="default">Ready for Download</Badge>
+              <Badge variant="success" role="status">
+                Hash Chain Verified
+              </Badge>
+              <Badge variant="success" role="status">
+                Snapshot Verified
+              </Badge>
+              <Badge variant="default" role="status">
+                Ready for Download
+              </Badge>
             </div>
 
             {/* Download Button */}
             <Button onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4 mr-2" aria-hidden="true" />
               Download Evidence Pack
             </Button>
 

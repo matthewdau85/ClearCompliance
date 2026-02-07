@@ -209,11 +209,12 @@ const gstConfig: GstConfig = {
  * Superannuation Guarantee configuration for 2024-25
  *
  * Rate increased to 11.5% from 1 July 2024
- * Maximum contribution base: $62,090 per quarter
+ * Maximum contribution base: $65,070 per quarter
+ * Source: https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee
  */
 const superConfig: SuperConfig = {
   guaranteeRate: 0.115, // 11.5% from 1 July 2024
-  maxContributionBaseCents: 6209000, // $62,090 per quarter
+  maxContributionBaseCents: 6507000, // $65,070 per quarter
   effectiveFrom: '2024-07-01',
 };
 

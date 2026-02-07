@@ -14,7 +14,7 @@ import { TaxCalculationService } from '../services/taxCalculationService.js';
 
 // Request schema for tax calculation
 const CalculateTaxRequestSchema = z.object({
-  taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT']),
+  taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE']),
   amountCents: z.number().int().positive(),
   effectiveDate: z.string().datetime(),
   options: z
@@ -24,6 +24,14 @@ const CalculateTaxRequestSchema = z.object({
       isGstInclusive: z.boolean().optional(),
       gstCategory: z.string().optional(),
       grossUpType: z.union([z.literal(1), z.literal(2)]).optional(),
+      // Medicare Levy options
+      medicareCategory: z.enum(['full', 'half', 'exempt']).optional(),
+      hasPrivateHealthInsurance: z.boolean().optional(),
+      // PAYG Instalments options
+      paygiMethod: z.enum(['rate', 'amount']).optional(),
+      instalmentRate: z.number().min(0).max(1).optional(),
+      instalmentAmountCents: z.number().int().min(0).optional(),
+      isVariedRate: z.boolean().optional(),
     })
     .optional(),
 });
@@ -31,7 +39,7 @@ const CalculateTaxRequestSchema = z.object({
 // Response schema for tax calculation
 const CalculateTaxResponseSchema = z.object({
   calculation: z.object({
-    taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI']),
+    taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE']),
     inputAmountCents: z.number(),
     taxAmountCents: z.number(),
     resultAmountCents: z.number(),

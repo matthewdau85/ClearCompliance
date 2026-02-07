@@ -7,19 +7,41 @@
  * @module @clearcompliance/api-gateway
  */
 
-import { pluginLoader, au2024Plugin, type Plugin } from '@clearcompliance/plugins';
+import {
+  pluginLoader,
+  au2021Plugin,
+  au2022Plugin,
+  au2023Plugin,
+  au2024Plugin,
+  au2025Plugin,
+  type Plugin,
+} from '@clearcompliance/plugins';
 import {
   PaygwCalculator,
   GstCalculator,
   SuperCalculator,
   FbtCalculator,
+  MedicareLevyCalculator,
+  PaygiCalculator,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
 
-// Register the AU 2024-25 plugin on module load
+// Register AU tax year plugins on module load
+if (!pluginLoader.has('au-2021')) {
+  pluginLoader.register(au2021Plugin);
+}
+if (!pluginLoader.has('au-2022')) {
+  pluginLoader.register(au2022Plugin);
+}
+if (!pluginLoader.has('au-2023')) {
+  pluginLoader.register(au2023Plugin);
+}
 if (!pluginLoader.has('au-2024')) {
   pluginLoader.register(au2024Plugin);
+}
+if (!pluginLoader.has('au-2025')) {
+  pluginLoader.register(au2025Plugin);
 }
 
 /**
@@ -44,6 +66,18 @@ export interface CalculateTaxInput {
     gstCategory?: string;
     /** FBT gross-up type: 1 (GST credits) or 2 (no GST credits) */
     grossUpType?: 1 | 2;
+    /** Medicare Levy category */
+    medicareCategory?: 'full' | 'half' | 'exempt';
+    /** Whether taxpayer has private health insurance */
+    hasPrivateHealthInsurance?: boolean;
+    /** PAYGI calculation method */
+    paygiMethod?: 'rate' | 'amount';
+    /** Instalment rate as decimal (for rate method) */
+    instalmentRate?: number;
+    /** Fixed instalment amount in cents (for amount method) */
+    instalmentAmountCents?: number;
+    /** Whether this is a varied rate (no GDP uplift) */
+    isVariedRate?: boolean;
   };
 }
 
@@ -103,6 +137,12 @@ export class TaxCalculationService {
 
       case 'FBT':
         return this.calculateFbt(plugin, input, calculatedAt);
+
+      case 'MEDICARE':
+        return this.calculateMedicareLevy(plugin, input, calculatedAt);
+
+      case 'PAYGI':
+        return this.calculatePaygi(plugin, input, calculatedAt);
 
       default:
         throw new Error(`Unsupported tax type: ${input.taxType}`);
@@ -233,6 +273,83 @@ export class TaxCalculationService {
         grossUpRate: result.grossUpRate,
         grossedUpValueCents: result.grossedUpValueCents,
         fbtRate: result.fbtRate,
+      },
+    };
+  }
+
+  /**
+   * Calculate Medicare Levy
+   *
+   * NOTE: Medicare levy is already included in PAYGW NAT 1004 coefficients.
+   * This is a standalone calculator for annual/return purposes only.
+   */
+  private calculateMedicareLevy(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.medicareLevyConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support Medicare Levy`);
+    }
+    const calculator = new MedicareLevyCalculator(plugin.medicareLevyConfig);
+    const result = calculator.calculate({
+      annualIncomeCents: input.amountCents,
+      category: input.options?.medicareCategory ?? 'full',
+      hasPrivateHealthInsurance: input.options?.hasPrivateHealthInsurance,
+    });
+
+    return {
+      taxType: 'MEDICARE',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.totalCents,
+      resultAmountCents: result.totalCents,
+      effectiveRate: input.amountCents > 0 ? result.totalCents / input.amountCents : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        levyCents: result.levyCents,
+        surchargeCents: result.surchargeCents,
+        levyRate: result.levyRate,
+        surchargeRate: result.surchargeRate,
+        shadeInApplied: result.shadeInApplied,
+        category: result.category,
+      },
+    };
+  }
+
+  /**
+   * Calculate PAYG Instalment
+   */
+  private calculatePaygi(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.paygiConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support PAYG Instalments`);
+    }
+    const calculator = new PaygiCalculator(plugin.paygiConfig);
+    const result = calculator.calculate({
+      instalmentIncomeCents: input.amountCents,
+      method: input.options?.paygiMethod ?? 'rate',
+      instalmentRate: input.options?.instalmentRate,
+      instalmentAmountCents: input.options?.instalmentAmountCents,
+      isVariedRate: input.options?.isVariedRate,
+    });
+
+    return {
+      taxType: 'PAYGI',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.instalmentAmountCents,
+      resultAmountCents: result.instalmentAmountCents,
+      effectiveRate: input.amountCents > 0 ? result.instalmentAmountCents / input.amountCents : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        method: result.method,
+        rateApplied: result.rateApplied,
+        gdpUpliftFactor: result.gdpUpliftFactor,
+        isVariedRate: result.isVariedRate,
       },
     };
   }

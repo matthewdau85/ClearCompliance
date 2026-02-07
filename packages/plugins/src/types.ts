@@ -17,7 +17,7 @@
 /**
  * Supported tax types in ClearCompliance
  */
-export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI';
+export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI' | 'MEDICARE';
 
 /**
  * Pay period for tax table lookups
@@ -48,6 +48,9 @@ export interface PluginManifest {
     gstConfig: string;
     superConfig: string;
     fbtConfig?: string;
+    stslTables?: string;
+    medicareLevyConfig?: string;
+    paygiConfig?: string;
   };
 }
 
@@ -173,6 +176,54 @@ export interface DebtRepaymentBracket {
 }
 
 /**
+ * Medicare Levy configuration
+ *
+ * Standard rate: 2%
+ * Low-income shade-in: 10c per $1 above lower threshold
+ * Surcharge: additional 1-1.5% for high earners without PHI
+ */
+export interface MedicareLevyConfig {
+  /** Standard Medicare Levy rate as decimal (0.02 = 2%) */
+  standardRate: number;
+  /** Half rate for specific categories (0.01 = 1%) */
+  halfRate: number;
+  /** Low-income threshold in cents (no levy below this) */
+  lowIncomeThresholdCents: number;
+  /** Upper shade-in threshold in cents (full levy above this) */
+  upperShadeInThresholdCents: number;
+  /** Shade-in rate (e.g. 0.10 = 10c per $1 above lower threshold) */
+  shadeInRate: number;
+  /** Surcharge tiers for high earners without private health insurance */
+  surchargeThresholds: MedicareSurchargeThreshold[];
+  /** ISO date when this config becomes effective */
+  effectiveFrom: string;
+}
+
+/**
+ * Medicare Levy Surcharge threshold tier
+ */
+export interface MedicareSurchargeThreshold {
+  /** Annual income threshold in cents (inclusive) */
+  minAnnualCents: number;
+  /** Surcharge rate as decimal (e.g. 0.01 = 1%) */
+  rate: number;
+}
+
+/**
+ * PAYG Instalments configuration
+ */
+export interface PaygiConfig {
+  /** Default GDP adjustment factor (e.g. 1.04 = 4% uplift) */
+  defaultGdpUpliftFactor: number;
+  /** Voluntary entry threshold in cents (annual income) */
+  voluntaryEntryThresholdCents: number;
+  /** Exit threshold in cents (annual income) */
+  exitThresholdCents: number;
+  /** ISO date when this config becomes effective */
+  effectiveFrom: string;
+}
+
+/**
  * Complete plugin containing all regulatory knowledge for a tax year
  */
 export interface Plugin {
@@ -194,4 +245,10 @@ export interface Plugin {
   statutoryDates: StatutoryDate[];
   /** HELP/SFSS debt repayment rate brackets (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** STSL coefficient tables for marginal formula (2025-26+) — y = ax - b per bracket */
+  stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
+  /** Medicare Levy configuration (optional) */
+  medicareLevyConfig?: MedicareLevyConfig;
+  /** PAYG Instalments configuration (optional) */
+  paygiConfig?: PaygiConfig;
 }

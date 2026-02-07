@@ -110,12 +110,12 @@ export function LedgerPage() {
 
   const getSortIcon = (column: SortColumn) => {
     if (sortColumn !== column) {
-      return <ArrowUpDown className="ml-1 h-4 w-4 inline opacity-50" />;
+      return <ArrowUpDown className="ml-1 h-4 w-4 inline opacity-50" aria-hidden="true" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp className="ml-1 h-4 w-4 inline" />
+      <ArrowUp className="ml-1 h-4 w-4 inline" aria-hidden="true" />
     ) : (
-      <ArrowDown className="ml-1 h-4 w-4 inline" />
+      <ArrowDown className="ml-1 h-4 w-4 inline" aria-hidden="true" />
     );
   };
 
@@ -203,7 +203,7 @@ export function LedgerPage() {
           )}
           {selectedPeriodId && canPost && (
             <Button onClick={() => setShowPostEntry(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
               Post Entry
             </Button>
           )}
@@ -212,7 +212,12 @@ export function LedgerPage() {
 
       {/* Post Entry Modal */}
       {showPostEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Post Ledger Entry"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowPostEntry(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
@@ -220,11 +225,15 @@ export function LedgerPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Account</label>
+                <label htmlFor="entry-account" className="block text-sm font-medium mb-1">
+                  Account
+                </label>
                 <select
+                  id="entry-account"
                   value={entryAccountId}
                   onChange={(e) => setEntryAccountId(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 >
                   <option value="">Select account...</option>
                   {accounts.map((acc) => (
@@ -235,11 +244,15 @@ export function LedgerPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Entry Type</label>
+                <label htmlFor="entry-type" className="block text-sm font-medium mb-1">
+                  Entry Type
+                </label>
                 <select
+                  id="entry-type"
                   value={entryType}
                   onChange={(e) => setEntryType(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 >
                   {ENTRY_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -249,19 +262,26 @@ export function LedgerPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Amount ($)</label>
+                <label htmlFor="entry-amount" className="block text-sm font-medium mb-1">
+                  Amount ($)
+                </label>
                 <input
+                  id="entry-amount"
                   type="number"
                   step="0.01"
                   value={entryAmountDollars}
                   onChange={(e) => setEntryAmountDollars(e.target.value)}
                   placeholder="e.g. 1500.00 or -500.00"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
+                <label htmlFor="entry-description" className="block text-sm font-medium mb-1">
+                  Description
+                </label>
                 <input
+                  id="entry-description"
                   type="text"
                   value={entryDescription}
                   onChange={(e) => setEntryDescription(e.target.value)}
@@ -293,7 +313,9 @@ export function LedgerPage() {
         </CardHeader>
         <CardContent>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {periods.map((period) => (
@@ -385,30 +407,53 @@ export function LedgerPage() {
             </CardHeader>
             <CardContent>
               {ledgerLoading ? (
-                <p className="text-muted-foreground">Loading entries...</p>
+                <p className="text-muted-foreground" role="status" aria-busy="true">
+                  Loading entries...
+                </p>
               ) : filteredEntries.length === 0 ? (
                 <p className="text-muted-foreground">No entries found.</p>
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full">
+                    <table className="w-full" aria-label="Ledger entries">
                       <thead>
                         <tr className="border-b">
                           <th
                             className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
                             onClick={() => handleSort('date')}
+                            aria-sort={
+                              sortColumn === 'date'
+                                ? sortDirection === 'asc'
+                                  ? 'ascending'
+                                  : 'descending'
+                                : 'none'
+                            }
                           >
                             Date {getSortIcon('date')}
                           </th>
                           <th
                             className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
                             onClick={() => handleSort('type')}
+                            aria-sort={
+                              sortColumn === 'type'
+                                ? sortDirection === 'asc'
+                                  ? 'ascending'
+                                  : 'descending'
+                                : 'none'
+                            }
                           >
                             Type {getSortIcon('type')}
                           </th>
                           <th
                             className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
                             onClick={() => handleSort('account')}
+                            aria-sort={
+                              sortColumn === 'account'
+                                ? sortDirection === 'asc'
+                                  ? 'ascending'
+                                  : 'descending'
+                                : 'none'
+                            }
                           >
                             Account {getSortIcon('account')}
                           </th>
@@ -416,6 +461,13 @@ export function LedgerPage() {
                           <th
                             className="py-3 text-right font-medium cursor-pointer hover:bg-muted/50 select-none"
                             onClick={() => handleSort('amount')}
+                            aria-sort={
+                              sortColumn === 'amount'
+                                ? sortDirection === 'asc'
+                                  ? 'ascending'
+                                  : 'descending'
+                                : 'none'
+                            }
                           >
                             Amount {getSortIcon('amount')}
                           </th>

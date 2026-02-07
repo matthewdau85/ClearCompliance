@@ -91,7 +91,7 @@ export function RegulatorTokensPage() {
                 setNewTokenPlaintext('');
               }}
             >
-              <Key className="h-4 w-4 mr-2" />
+              <Key className="h-4 w-4 mr-2" aria-hidden="true" />
               Issue Token
             </Button>
           )}
@@ -109,8 +109,17 @@ export function RegulatorTokensPage() {
               <code className="flex-1 rounded bg-white dark:bg-gray-900 border px-3 py-2 text-xs font-mono break-all">
                 {newTokenPlaintext}
               </code>
-              <Button variant="outline" size="sm" onClick={handleCopy}>
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCopy}
+                aria-label={copied ? 'Token copied' : 'Copy token to clipboard'}
+              >
+                {copied ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
               </Button>
             </div>
             <Button variant="outline" size="sm" onClick={() => setNewTokenPlaintext('')}>
@@ -124,21 +133,23 @@ export function RegulatorTokensPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Key className="h-5 w-5" />
+            <Key className="h-5 w-5" aria-hidden="true" />
             Active Tokens
             {activeTokens.length > 0 && <Badge variant="success">{activeTokens.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading tokens...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading tokens...
+            </p>
           ) : activeTokens.length === 0 ? (
             <p className="text-muted-foreground">
               No active tokens. Issue one to grant regulator access.
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Active regulator tokens">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Name</th>
@@ -187,7 +198,7 @@ export function RegulatorTokensPage() {
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Revoked and expired tokens">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Name</th>
@@ -216,7 +227,12 @@ export function RegulatorTokensPage() {
 
       {/* Issue Token Dialog */}
       {showIssue && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Issue Regulator Token"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowIssue(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
@@ -224,18 +240,25 @@ export function RegulatorTokensPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Token Name</label>
+                <label htmlFor="token-name" className="block text-sm font-medium mb-1">
+                  Token Name
+                </label>
                 <input
+                  id="token-name"
                   type="text"
                   value={tokenName}
                   onChange={(e) => setTokenName(e.target.value)}
                   placeholder="e.g. ATO Audit Q1 2026"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Expiry (days)</label>
+                <label htmlFor="token-expiry" className="block text-sm font-medium mb-1">
+                  Expiry (days)
+                </label>
                 <select
+                  id="token-expiry"
                   value={expiryDays}
                   onChange={(e) => setExpiryDays(Number(e.target.value))}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
@@ -266,7 +289,12 @@ export function RegulatorTokensPage() {
 
       {/* Revoke Confirmation */}
       {revokeTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Revoke Token"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setRevokeTarget(null)} />
           <Card className="relative z-10 max-w-sm w-full mx-4">
             <CardHeader>

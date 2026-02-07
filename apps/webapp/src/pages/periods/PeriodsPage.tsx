@@ -70,7 +70,12 @@ export function PeriodsPage() {
 
       {/* Create Period Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Period"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
@@ -78,32 +83,44 @@ export function PeriodsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Period Type</label>
+                <label htmlFor="period-type" className="block text-sm font-medium mb-1">
+                  Period Type
+                </label>
                 <select
+                  id="period-type"
                   value={periodType}
                   onChange={(e) => setPeriodType(e.target.value as 'QUARTERLY' | 'MONTHLY')}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 >
                   <option value="QUARTERLY">Quarterly</option>
                   <option value="MONTHLY">Monthly</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Start Date</label>
+                <label htmlFor="start-date" className="block text-sm font-medium mb-1">
+                  Start Date
+                </label>
                 <input
+                  id="start-date"
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">End Date</label>
+                <label htmlFor="end-date" className="block text-sm font-medium mb-1">
+                  End Date
+                </label>
                 <input
+                  id="end-date"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
                 />
               </div>
               <div className="flex gap-2 justify-end">
@@ -129,7 +146,9 @@ export function PeriodsPage() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : error ? (
             <p className="text-destructive">Error loading periods</p>
           ) : periods.length === 0 ? (
@@ -138,7 +157,7 @@ export function PeriodsPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Periods">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>

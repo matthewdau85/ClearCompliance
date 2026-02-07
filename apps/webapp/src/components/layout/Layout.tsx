@@ -1,26 +1,53 @@
 /**
  * Main Layout Component
  *
- * Includes UX-C1 (Context Bar) and UX-C8 (Read-Only Banner) compliance controls.
+ * Includes UX-C1 (Context Bar), UX-C8 (Read-Only Banner), collapsible sidebar,
+ * and breadcrumbs. Viewport-contained with internal scrolling.
  *
  * @module @clearcompliance/webapp
  */
 
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { ContextBar } from './ContextBar';
+import { Sidebar, MobileSidebar } from './Sidebar';
+import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { DemoBanner, DemoWatermark, ReadOnlyBanner } from '@/components/shared';
 
 export function Layout() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="h-screen flex flex-col overflow-hidden bg-background">
       <DemoBanner />
       <ReadOnlyBanner />
       <ContextBar />
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Outlet />
-      </main>
+      <Navbar onMobileMenuToggle={() => setMobileMenuOpen(!mobileMenuOpen)} />
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Desktop sidebar */}
+        <div className="hidden lg:flex">
+          <Sidebar
+            collapsed={sidebarCollapsed}
+            onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+          />
+        </div>
+
+        {/* Mobile sidebar */}
+        <MobileSidebar open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+
+        {/* Main content */}
+        <main
+          className="flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 sm:px-6 lg:px-8"
+          role="main"
+        >
+          <Breadcrumb />
+          <Outlet />
+        </main>
+      </div>
+
       <DemoWatermark />
     </div>
   );
