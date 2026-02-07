@@ -7,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
@@ -31,8 +31,10 @@ import {
   Wallet,
   ArrowRightLeft,
   Scale,
+  LogOut,
 } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface NavItem {
   label: string;
@@ -62,7 +64,28 @@ const navItems: NavItem[] = [
 
 export function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, organisation, logout, isDemoMode } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Compute user initials for the avatar
+  const initials = user.email
+    .split('@')[0]
+    .split(/[._-]/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+
+  // Filter out Learn if the org has it disabled
+  const visibleNavItems =
+    organisation.learnModuleEnabled === false
+      ? navItems.filter((item) => item.href !== '/learn')
+      : navItems;
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <nav className="border-b bg-card">
@@ -81,7 +104,7 @@ export function Navbar() {
 
           {/* Navigation Links (desktop) */}
           <div className="hidden lg:flex lg:items-center lg:space-x-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive =
                 item.href === '/'
@@ -133,8 +156,24 @@ export function Navbar() {
             >
               <Settings className="h-5 w-5" />
             </Link>
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary text-sm font-medium">DU</span>
+
+            {/* User avatar + sign out */}
+            <div className="flex items-center space-x-2">
+              <div
+                className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center"
+                title={user.email}
+              >
+                <span className="text-primary text-sm font-medium">{initials || 'U'}</span>
+              </div>
+              {!isDemoMode && (
+                <button
+                  onClick={handleLogout}
+                  className="p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                  title="Sign Out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             {/* Mobile hamburger */}
@@ -154,7 +193,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t">
           <div className="mx-auto max-w-7xl px-4 py-3 space-y-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive =
                 item.href === '/'
@@ -178,6 +217,20 @@ export function Navbar() {
                 </Link>
               );
             })}
+
+            {/* Mobile sign out */}
+            {!isDemoMode && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="flex items-center space-x-3 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors w-full"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </button>
+            )}
           </div>
         </div>
       )}

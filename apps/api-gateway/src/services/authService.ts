@@ -1,0 +1,276 @@
+/**
+ * Authentication Service
+ *
+ * Handles user signup, login, JWT generation, and refresh token lifecycle.
+ */
+
+import { type PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import type { Role } from '@clearcompliance/shared';
+
+const BCRYPT_SALT_ROUNDS = 12;
+
+export interface JwtPayload {
+  sub: string; // userId
+  org: string; // organisationId
+  role: Role;
+}
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface AuthResult {
+  user: { id: string; email: string; role: Role; organisationId: string };
+  organisation: {
+    id: string;
+    name: string;
+    learnModuleEnabled: boolean;
+    wizardCompletedAt: Date | null;
+  };
+  tokens: TokenPair;
+}
+
+export class AuthService {
+  constructor(
+    private prisma: PrismaClient,
+    private jwtSecret: string,
+    private jwtExpiresIn: string = '15m',
+    private refreshExpiresInDays: number = 7,
+  ) {}
+
+  async signup(orgName: string, email: string, password: string): Promise<AuthResult> {
+    // Check if email already exists
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+
+    // Create org and user in a transaction
+    const { user, organisation } = await this.prisma.$transaction(async (tx) => {
+      const org = await tx.organisation.create({
+        data: { name: orgName },
+      });
+
+      const newUser = await tx.user.create({
+        data: {
+          email,
+          passwordHash,
+          role: 'OWNER',
+          organisationId: org.id,
+        },
+      });
+
+      return { user: newUser, organisation: org };
+    });
+
+    const tokens = await this.generateTokenPair(user.id, organisation.id, user.role as Role);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role as Role,
+        organisationId: user.organisationId,
+      },
+      organisation: {
+        id: organisation.id,
+        name: organisation.name,
+        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
+        wizardCompletedAt: (organisation as Record<string, unknown>)
+          .wizardCompletedAt as Date | null,
+      },
+      tokens,
+    };
+  }
+
+  async login(email: string, password: string): Promise<AuthResult> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || !user.passwordHash) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+
+    const organisation = await this.prisma.organisation.findUnique({
+      where: { id: user.organisationId },
+    });
+    if (!organisation) {
+      throw new UnauthorizedError('Organisation not found');
+    }
+
+    const tokens = await this.generateTokenPair(user.id, user.organisationId, user.role as Role);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role as Role,
+        organisationId: user.organisationId,
+      },
+      organisation: {
+        id: organisation.id,
+        name: organisation.name,
+        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
+        wizardCompletedAt: (organisation as Record<string, unknown>)
+          .wizardCompletedAt as Date | null,
+      },
+      tokens,
+    };
+  }
+
+  async refreshAccessToken(refreshToken: string): Promise<{ accessToken: string }> {
+    const tokenHash = this.hashToken(refreshToken);
+
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!stored || stored.revokedAt || stored.expiresAt < new Date()) {
+      throw new UnauthorizedError('Invalid or expired refresh token');
+    }
+
+    // Look up user for current role
+    const user = await this.prisma.user.findUnique({
+      where: { id: stored.userId },
+      select: { id: true, role: true, organisationId: true },
+    });
+    if (!user) {
+      throw new UnauthorizedError('User not found');
+    }
+
+    const accessToken = this.generateAccessToken(user.id, user.organisationId, user.role as Role);
+    return { accessToken };
+  }
+
+  async revokeRefreshToken(refreshToken: string): Promise<void> {
+    const tokenHash = this.hashToken(refreshToken);
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async getMe(userId: string, organisationId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, role: true, organisationId: true },
+    });
+    if (!user) {
+      throw new UnauthorizedError('User not found');
+    }
+
+    const organisation = await this.prisma.organisation.findUnique({
+      where: { id: organisationId },
+    });
+    if (!organisation) {
+      throw new UnauthorizedError('Organisation not found');
+    }
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role as Role,
+        organisationId: user.organisationId,
+      },
+      organisation: {
+        id: organisation.id,
+        name: organisation.name,
+        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
+        wizardCompletedAt: (organisation as Record<string, unknown>)
+          .wizardCompletedAt as Date | null,
+      },
+    };
+  }
+
+  verifyAccessToken(token: string): JwtPayload {
+    try {
+      return jwt.verify(token, this.jwtSecret) as JwtPayload;
+    } catch {
+      throw new UnauthorizedError('Invalid or expired token');
+    }
+  }
+
+  private generateAccessToken(userId: string, organisationId: string, role: Role): string {
+    const payload: JwtPayload = { sub: userId, org: organisationId, role };
+    // Parse expiry: convert string like '15m' to seconds for jwt.sign
+    const expiresInSeconds = parseExpiry(this.jwtExpiresIn);
+    return jwt.sign(payload, this.jwtSecret, { expiresIn: expiresInSeconds });
+  }
+
+  private async generateTokenPair(
+    userId: string,
+    organisationId: string,
+    role: Role,
+  ): Promise<TokenPair> {
+    const accessToken = this.generateAccessToken(userId, organisationId, role);
+
+    // Generate opaque refresh token
+    const refreshToken = crypto.randomBytes(48).toString('base64url');
+    const tokenHash = this.hashToken(refreshToken);
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + this.refreshExpiresInDays);
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId,
+        organisationId,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    return { accessToken, refreshToken };
+  }
+
+  private hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
+  }
+}
+
+/**
+ * Parse an expiry string like '15m', '1h', '7d' into seconds.
+ */
+function parseExpiry(expiry: string): number {
+  const match = expiry.match(/^(\d+)([smhd])$/);
+  if (!match) return 900; // default 15 minutes
+  const value = parseInt(match[1]!, 10);
+  switch (match[2]!) {
+    case 's':
+      return value;
+    case 'm':
+      return value * 60;
+    case 'h':
+      return value * 3600;
+    case 'd':
+      return value * 86400;
+    default:
+      return 900;
+  }
+}
+
+export class ConflictError extends Error {
+  readonly statusCode = 409;
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConflictError';
+  }
+}
+
+export class UnauthorizedError extends Error {
+  readonly statusCode = 401;
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnauthorizedError';
+  }
+}

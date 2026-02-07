@@ -6,19 +6,36 @@
       "id": "demo_user_owner",
       "email": "owner@demo.clearcompliance.local",
       "role": "OWNER",
-      "name": "Demo Owner"
+      "name": "Demo Owner",
+      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
     },
     {
       "id": "demo_user_admin",
       "email": "admin@demo.clearcompliance.local",
       "role": "ADMIN",
-      "name": "Demo Admin"
+      "name": "Demo Admin",
+      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
     },
     {
       "id": "demo_user_member",
-      "email": "member@demo.clearcompliance.local",
+      "email": "bookkeeper@demo.clearcompliance.local",
       "role": "MEMBER",
-      "name": "Demo Member"
+      "name": "Demo Bookkeeper",
+      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+    },
+    {
+      "id": "demo_user_member2",
+      "email": "accountant@demo.clearcompliance.local",
+      "role": "MEMBER",
+      "name": "Demo Accountant",
+      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+    },
+    {
+      "id": "demo_user_regulator",
+      "email": "regulator@ato.gov.au",
+      "role": "REGULATOR_READONLY",
+      "name": "ATO Regulator",
+      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
     }
   ]
 }

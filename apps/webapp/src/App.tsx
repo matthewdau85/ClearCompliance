@@ -1,7 +1,7 @@
 /**
  * Main Application Component
  *
- * Sets up routing and providers including UX-Compliance contexts.
+ * Sets up routing and providers including authentication and UX-Compliance contexts.
  *
  * @module @clearcompliance/webapp
  */
@@ -13,6 +13,10 @@ import { ErrorBoundary, ToastProvider } from '@/components/shared';
 import { ApiProvider } from '@/api/context';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { PeriodProvider } from '@/contexts/PeriodContext';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { LoginPage } from '@/pages/auth/LoginPage';
+import { SignupPage } from '@/pages/auth/SignupPage';
+import { StartupWizard } from '@/pages/wizard/StartupWizard';
 import { Dashboard } from '@/pages/dashboard/Dashboard';
 import { PeriodsPage } from '@/pages/periods/PeriodsPage';
 import { PeriodDetailPage } from '@/pages/periods/PeriodDetailPage';
@@ -54,13 +58,35 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ApiProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <ApiProvider>
             <PeriodProvider>
               <ToastProvider>
                 <BrowserRouter>
                   <Routes>
-                    <Route path="/" element={<Layout />}>
+                    {/* Public routes */}
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/signup" element={<SignupPage />} />
+
+                    {/* Wizard (protected, no Layout) */}
+                    <Route
+                      path="/wizard"
+                      element={
+                        <ProtectedRoute>
+                          <StartupWizard />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* Protected routes with Layout */}
+                    <Route
+                      path="/"
+                      element={
+                        <ProtectedRoute>
+                          <Layout />
+                        </ProtectedRoute>
+                      }
+                    >
                       <Route index element={<Dashboard />} />
                       <Route path="periods" element={<PeriodsPage />} />
                       <Route path="periods/:periodId" element={<PeriodDetailPage />} />
@@ -88,8 +114,8 @@ function App() {
                 </BrowserRouter>
               </ToastProvider>
             </PeriodProvider>
-          </AuthProvider>
-        </ApiProvider>
+          </ApiProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

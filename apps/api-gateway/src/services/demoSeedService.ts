@@ -7,6 +7,7 @@ interface UserFixture {
   email: string;
   role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'REGULATOR_READONLY' | 'SYSTEM';
   name: string;
+  passwordHash?: string;
 }
 
 interface AccountFixture {
@@ -89,11 +90,13 @@ export class DemoSeedService {
             create: {
               id: u.id,
               email: u.email,
+              passwordHash: u.passwordHash ?? null,
               role: u.role,
               organisationId: org.id,
             },
             update: {
               email: u.email,
+              passwordHash: u.passwordHash ?? null,
               role: u.role,
             },
           }),
