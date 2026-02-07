@@ -678,7 +678,7 @@ export class ApiClient {
     return this.request('GET', `/learn/courses/${courseSlug}/${lessonSlug}`);
   }
 
-  async getCourseProgress(courseId: string): Promise<{ progress: LearnProgress[] }> {
+  async getCourseProgress(courseId: string): Promise<{ progress: CourseProgressSummary }> {
     return this.request('GET', `/learn/progress/${courseId}`);
   }
 
@@ -1013,10 +1013,11 @@ export interface LearnCourse {
   title: string;
   description: string;
   category: string;
-  difficulty: string;
+  difficultyLevel: string;
   estimatedMinutes: number;
+  isPublished: boolean;
+  sortOrder: number;
   lessons?: LearnLesson[];
-  lessonCount?: number;
 }
 
 export interface LearnLesson {
@@ -1024,25 +1025,41 @@ export interface LearnLesson {
   slug: string;
   title: string;
   content: string;
-  orderIndex: number;
+  sortOrder: number;
   estimatedMinutes: number;
+  quizQuestions?: string | null;
 }
 
 export interface LearnProgress {
   id: string;
+  userId: string;
+  organisationId: string;
   courseId: string;
-  lessonId: string;
+  lessonId: string | null;
   status: string;
   quizScore: number | null;
   completedAt: string | null;
+  timeSpentMinutes: number;
+}
+
+export interface CourseProgressSummary {
+  courseId: string;
+  totalLessons: number;
+  completedLessons: number;
+  percentComplete: number;
+  lessonProgress: LearnProgress[];
 }
 
 export interface LearnCertificate {
   id: string;
+  userId: string;
+  organisationId: string;
   courseId: string;
+  certificateNumber: string;
   issuedAt: string;
-  averageScore: number;
-  course?: LearnCourse;
+  expiresAt: string | null;
+  averageQuizScore: number;
+  totalTimeMinutes: number;
 }
 
 // ============================================================================
