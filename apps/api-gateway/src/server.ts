@@ -6,7 +6,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 
 import prismaPlugin from './plugins/prisma';
-import { mockAuthMiddleware } from './middleware/auth';
+import { authMiddleware } from './middleware/auth';
 import { idempotencyMiddleware } from './middleware/idempotency';
 import { requestIdMiddleware } from './middleware/requestId';
 import { errorHandler } from './middleware/errorHandler';
@@ -34,6 +34,8 @@ import { basRoutes } from './routes/bas';
 import { learnRoutes } from './routes/learn';
 import { aiRoutes } from './routes/ai';
 import { demoRoutes } from './routes/demo';
+import { authRoutes } from './routes/auth';
+import { orgSettingsRoutes } from './routes/orgSettings';
 import { parseCorsOrigin } from './utils/cors';
 import { SchedulerService } from './services/schedulerService';
 
@@ -102,7 +104,7 @@ async function main() {
 
   app.addHook('preHandler', requestIdMiddleware);
   app.addHook('preHandler', rateLimitMiddleware);
-  app.addHook('preHandler', mockAuthMiddleware);
+  app.addHook('preHandler', authMiddleware);
   app.addHook('preHandler', tenantContextMiddleware);
   app.addHook('preHandler', idempotencyMiddleware);
   app.addHook('onSend', securityHeadersMiddleware);
@@ -157,6 +159,8 @@ async function main() {
       await v1.register(learnRoutes);
       await v1.register(aiRoutes);
       await v1.register(demoRoutes);
+      await v1.register(authRoutes);
+      await v1.register(orgSettingsRoutes);
     },
     { prefix: '/v1' },
   );
