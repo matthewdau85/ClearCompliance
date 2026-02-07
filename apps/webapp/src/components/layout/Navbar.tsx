@@ -26,6 +26,7 @@ import {
   Brain,
   ScrollText,
   Shield,
+  HelpCircle,
 } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 
@@ -100,6 +101,18 @@ export function Navbar() {
           {/* Right side */}
           <div className="flex items-center space-x-4">
             <GlobalSearch />
+            <Link
+              to="/help"
+              className={cn(
+                'p-2 rounded-md transition-colors',
+                location.pathname === '/help'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+              )}
+              title="Help"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </Link>
             <Link
               to="/settings"
               className={cn(

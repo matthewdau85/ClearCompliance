@@ -19,7 +19,7 @@ import {
   useSeedCourses,
   useApiClient,
 } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import type { LearnLesson } from '@/api/client';
 
 const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
@@ -86,15 +86,18 @@ export function LearnPage() {
             Compliance training courses for PAYGW, GST, Super, and more.
           </p>
         </div>
-        {courses.length === 0 && (
-          <Button
-            onClick={handleSeed}
-            disabled={seedCourses.isPending}
-            loading={seedCourses.isPending}
-          >
-            Load Courses
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="learn" />
+          {courses.length === 0 && (
+            <Button
+              onClick={handleSeed}
+              disabled={seedCourses.isPending}
+              loading={seedCourses.isPending}
+            >
+              Load Courses
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Certificates */}

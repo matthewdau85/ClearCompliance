@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useAuditLogs, useAuditChainVerification, useApiClient } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 
 const ENTITY_TYPES = [
@@ -66,14 +66,17 @@ export function AuditPage() {
             Immutable, hash-chained audit trail for all compliance events.
           </p>
         </div>
-        <Button
-          onClick={handleVerifyChain}
-          disabled={chainVerification.isFetching}
-          loading={chainVerification.isFetching}
-          variant="outline"
-        >
-          Verify Chain
-        </Button>
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="audit" />
+          <Button
+            onClick={handleVerifyChain}
+            disabled={chainVerification.isFetching}
+            loading={chainVerification.isFetching}
+            variant="outline"
+          >
+            Verify Chain
+          </Button>
+        </div>
       </div>
 
       {/* Chain Verification Result */}

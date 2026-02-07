@@ -14,7 +14,7 @@ import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { usePeriods, useCreatePeriod } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 
 export function PeriodsPage() {
@@ -56,9 +56,12 @@ export function PeriodsPage() {
             Manage your accounting periods and compliance cycles.
           </p>
         </div>
-        <Button onClick={() => setShowCreate(true)} disabled={isReadOnly}>
-          Create Period
-        </Button>
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="periods" />
+          <Button onClick={() => setShowCreate(true)} disabled={isReadOnly}>
+            Create Period
+          </Button>
+        </div>
       </div>
 
       {/* Create Period Modal */}

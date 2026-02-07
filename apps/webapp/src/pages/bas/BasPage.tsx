@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { usePeriods, useBasReturns, usePrepareBas, useLodgeBas, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 
@@ -62,11 +62,14 @@ export function BasPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
-        <p className="text-muted-foreground">
-          Prepare, lodge, and track BAS returns with auto-payment.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
+          <p className="text-muted-foreground">
+            Prepare, lodge, and track BAS returns with auto-payment.
+          </p>
+        </div>
+        <HelpPanel pageId="bas" />
       </div>
 
       {/* Prepare New BAS */}

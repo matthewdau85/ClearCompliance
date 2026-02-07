@@ -9,6 +9,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge, PeriodStatusBadge } from '@/components/ui/Badge';
+import { HelpPanel } from '@/components/shared';
 import { usePeriods, useAlerts, useObligations, useAuditLogs, useApiClient } from '@/api/hooks';
 import { formatDate, formatCurrency } from '@/lib/utils';
 
@@ -39,9 +40,12 @@ export function RegulatorPortalPage() {
             Read-only regulatory oversight — all data is view-only
           </p>
         </div>
-        <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
-          READ-ONLY ACCESS
-        </span>
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="regulator" />
+          <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+            READ-ONLY ACCESS
+          </span>
+        </div>
       </div>
 
       {/* Compliance Overview */}
