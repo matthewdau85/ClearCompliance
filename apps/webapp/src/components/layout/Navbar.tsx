@@ -2,6 +2,7 @@
  * Navigation Bar Component
  *
  * Includes UX-C7 Global Search and responsive mobile hamburger menu.
+ * Desktop nav uses icon-only links with tooltips for compact single-line layout.
  *
  * @module @clearcompliance/webapp
  */
@@ -89,7 +90,7 @@ export function Navbar() {
 
   return (
     <nav className="border-b bg-card">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex h-28 items-center justify-between">
           {/* Logo — primary brand anchor */}
           <div className="flex-shrink-0">
@@ -97,13 +98,13 @@ export function Navbar() {
               <img
                 src="/ClearCompliance.png"
                 alt="ClearCompliance"
-                className="h-16 w-auto sm:h-20 lg:h-24"
+                className="h-20 w-auto sm:h-22 lg:h-24"
               />
             </Link>
           </div>
 
-          {/* Navigation Links (desktop) */}
-          <div className="hidden lg:flex lg:items-center lg:space-x-1">
+          {/* Navigation Links (desktop) — icon-only with tooltips */}
+          <div className="hidden lg:flex lg:items-center lg:gap-3">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -115,22 +116,26 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   to={item.href}
+                  title={item.label}
                   className={cn(
-                    'flex items-center space-x-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors',
+                    'relative p-3.5 rounded-lg transition-colors group',
                     isActive
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                   )}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.label}</span>
+                  <Icon className="h-7 w-7" />
+                  {/* Tooltip */}
+                  <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 px-2 py-0.5 rounded bg-foreground text-background text-xs whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
           </div>
 
           {/* Right side */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <GlobalSearch />
             <Link
               to="/help"
@@ -159,12 +164,13 @@ export function Navbar() {
 
             {/* User avatar + sign out */}
             <div className="flex items-center space-x-2">
-              <div
-                className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center"
+              <Link
+                to="/settings"
+                className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors cursor-pointer"
                 title={user.email}
               >
                 <span className="text-primary text-sm font-medium">{initials || 'U'}</span>
-              </div>
+              </Link>
               {!isDemoMode && (
                 <button
                   onClick={handleLogout}

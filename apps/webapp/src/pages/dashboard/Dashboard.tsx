@@ -57,11 +57,11 @@ export function Dashboard() {
   const unacknowledgedAlerts = alertsData?.alerts?.length || 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
             Overview of your compliance status and tax obligations.
           </p>

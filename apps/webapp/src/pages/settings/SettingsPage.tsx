@@ -59,9 +59,10 @@ export function SettingsPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+  const handleThemeChange = (t: Theme) => {
+    setTheme(t);
+    applyTheme(t);
+  };
 
   const { data: datasetsData } = useDemoDatasets(client);
   const resetDemo = useResetDemoData(client);
@@ -214,7 +215,7 @@ export function SettingsPage() {
                   key={t}
                   variant={theme === t ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setTheme(t)}
+                  onClick={() => handleThemeChange(t)}
                 >
                   {t.charAt(0).toUpperCase() + t.slice(1)}
                 </Button>
