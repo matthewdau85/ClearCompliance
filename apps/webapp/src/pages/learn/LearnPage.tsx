@@ -143,6 +143,7 @@ export function LearnPage() {
                   size="sm"
                   onClick={() => setSelectedLesson(null)}
                   className="mb-2"
+                  aria-label={`Back to ${course.title}`}
                 >
                   &larr; Back to {course.title}
                 </Button>
@@ -179,6 +180,7 @@ export function LearnPage() {
                   size="sm"
                   onClick={() => setSelectedCourse('')}
                   className="mb-2"
+                  aria-label="Back to courses"
                 >
                   &larr; Back to courses
                 </Button>
@@ -204,6 +206,7 @@ export function LearnPage() {
                       key={lesson.id}
                       onClick={() => setSelectedLesson(lesson)}
                       className="w-full text-left rounded-lg border p-4 hover:bg-muted/50 transition-colors flex items-center justify-between"
+                      aria-label={`${completed ? 'Completed: ' : ''}${lesson.title}, approximately ${lesson.estimatedMinutes} minutes`}
                     >
                       <div className="flex items-center gap-3">
                         <div
@@ -233,7 +236,9 @@ export function LearnPage() {
         /* Course List */
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {coursesLoading ? (
-            <p className="text-muted-foreground col-span-full">Loading courses...</p>
+            <p className="text-muted-foreground col-span-full" role="status" aria-busy="true">
+              Loading courses...
+            </p>
           ) : courses.length === 0 ? (
             <p className="text-muted-foreground col-span-full">
               No courses available. Click "Load Courses" to seed the built-in training content.
@@ -244,6 +249,12 @@ export function LearnPage() {
                 key={c.id}
                 className="cursor-pointer hover:shadow-md transition-shadow"
                 onClick={() => setSelectedCourse(c.slug)}
+                role="button"
+                aria-label={`Open course: ${c.title}`}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setSelectedCourse(c.slug);
+                }}
               >
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">

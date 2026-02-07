@@ -103,7 +103,9 @@ export function AllocationsPage() {
         </CardHeader>
         <CardContent>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : openPeriods.length === 0 ? (
             <p className="text-muted-foreground">No open periods available for allocation.</p>
           ) : (
@@ -142,7 +144,9 @@ export function AllocationsPage() {
           </CardHeader>
           <CardContent>
             {allocLoading ? (
-              <p className="text-muted-foreground">Calculating allocations...</p>
+              <p className="text-muted-foreground" role="status" aria-busy="true">
+                Calculating allocations...
+              </p>
             ) : !allocation ? (
               <p className="text-muted-foreground">No allocation data available.</p>
             ) : (
@@ -178,7 +182,7 @@ export function AllocationsPage() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full text-sm" aria-label="Allocation recommendations">
                       <thead>
                         <tr className="border-b">
                           <th className="py-3 text-left font-medium">Tax Type</th>
@@ -224,7 +228,12 @@ export function AllocationsPage() {
 
       {/* Confirm Dialog */}
       {showConfirm && allocation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm Allocations"
+        >
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowConfirm(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>

@@ -88,7 +88,10 @@ export function BasPage() {
       </div>
 
       {/* ATO Disclaimer */}
-      <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 p-4">
+      <div
+        className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 p-4"
+        role="alert"
+      >
         <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
           This system does NOT submit BAS returns to the ATO. You must lodge your BAS via the{' '}
           <span className="font-semibold">ATO Business Portal</span>,{' '}
@@ -108,7 +111,9 @@ export function BasPage() {
             Select a locked period to prepare a BAS return from its ledger entries.
           </p>
           {periodsLoading ? (
-            <p className="text-muted-foreground">Loading periods...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading periods...
+            </p>
           ) : lockedPeriods.length === 0 ? (
             <p className="text-muted-foreground">
               No locked periods available. Lock a period first.
@@ -120,6 +125,7 @@ export function BasPage() {
                   value={selectedPeriodId}
                   onChange={(e) => setSelectedPeriodId(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-label="Select locked period for BAS preparation"
                 >
                   <option value="">Select period...</option>
                   {lockedPeriods.map((p) => (
@@ -147,7 +153,7 @@ export function BasPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>BAS Return Detail</CardTitle>
-              <Badge variant={statusColors[selectedBas.status] || 'default'}>
+              <Badge variant={statusColors[selectedBas.status] || 'default'} role="status">
                 {statusLabels[selectedBas.status] || selectedBas.status}
               </Badge>
             </div>
@@ -271,12 +277,14 @@ export function BasPage() {
         </CardHeader>
         <CardContent>
           {basLoading ? (
-            <p className="text-muted-foreground">Loading BAS returns...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading BAS returns...
+            </p>
           ) : basReturns.length === 0 ? (
             <p className="text-muted-foreground">No BAS returns yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="BAS history">
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Period</th>

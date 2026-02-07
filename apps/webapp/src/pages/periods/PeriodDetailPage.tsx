@@ -84,7 +84,7 @@ export function PeriodDetailPage() {
 
   if (periodLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="flex items-center justify-center h-64" role="status" aria-busy="true">
         <p className="text-muted-foreground">Loading period...</p>
       </div>
     );
@@ -97,7 +97,7 @@ export function PeriodDetailPage() {
           to="/periods"
           className="flex items-center text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />
+          <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
           Back to Periods
         </Link>
         <Card>
@@ -141,8 +141,12 @@ export function PeriodDetailPage() {
   return (
     <div className="space-y-8">
       {/* Back Link */}
-      <Link to="/periods" className="flex items-center text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4 mr-2" />
+      <Link
+        to="/periods"
+        className="flex items-center text-muted-foreground hover:text-foreground"
+        aria-label="Back to Periods"
+      >
+        <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
         Back to Periods
       </Link>
 
@@ -171,7 +175,7 @@ export function PeriodDetailPage() {
             <div className="space-y-4">
               {reconciliation && !reconciliation.canLock && (
                 <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                  <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-medium text-yellow-800">Period cannot be locked</p>
                     <p className="text-sm text-yellow-700">{reconciliation.lockBlockReason}</p>
@@ -184,7 +188,7 @@ export function PeriodDetailPage() {
                   disabled={isReadOnly || (reconciliation && !reconciliation.canLock)}
                   title={isReadOnly ? 'Read-only mode' : undefined}
                 >
-                  <Lock className="h-4 w-4 mr-2" />
+                  <Lock className="h-4 w-4 mr-2" aria-hidden="true" />
                   Lock Period
                 </Button>
                 {reconciliation && !reconciliation.canLock && (
@@ -202,7 +206,7 @@ export function PeriodDetailPage() {
           ) : (
             <div className="space-y-4">
               <div className="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-medium text-green-800">Period is locked</p>
                   <p className="text-sm text-green-700">
@@ -218,6 +222,8 @@ export function PeriodDetailPage() {
                     value={reopenReason}
                     onChange={(e) => setReopenReason(e.target.value)}
                     rows={3}
+                    aria-label="Reason for reopening"
+                    aria-required="true"
                   />
                   <div className="flex gap-2">
                     <Button
@@ -239,7 +245,7 @@ export function PeriodDetailPage() {
                   disabled={isReadOnly}
                   title={isReadOnly ? 'Read-only mode' : undefined}
                 >
-                  <Unlock className="h-4 w-4 mr-2" />
+                  <Unlock className="h-4 w-4 mr-2" aria-hidden="true" />
                   Reopen Period
                 </Button>
               )}
@@ -317,7 +323,9 @@ export function PeriodDetailPage() {
         </CardHeader>
         <CardContent>
           {reconciliationLoading ? (
-            <p className="text-muted-foreground">Loading reconciliation...</p>
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading reconciliation...
+            </p>
           ) : reconciliation ? (
             <div className="space-y-6">
               <div className="flex items-center gap-4">
@@ -351,7 +359,7 @@ export function PeriodDetailPage() {
               {reconciliation.variances.length > 0 && (
                 <div>
                   <h4 className="font-medium mb-3">Variance Breakdown</h4>
-                  <table className="w-full">
+                  <table className="w-full" aria-label="Variance breakdown">
                     <thead>
                       <tr className="border-b">
                         <th className="py-2 text-left">Tax Type</th>
@@ -394,7 +402,7 @@ export function PeriodDetailPage() {
             <CardDescription>Suggested allocations to close the gap</CardDescription>
           </CardHeader>
           <CardContent>
-            <table className="w-full">
+            <table className="w-full" aria-label="Allocation recommendations">
               <thead>
                 <tr className="border-b">
                   <th className="py-2 text-left">Tax Type</th>

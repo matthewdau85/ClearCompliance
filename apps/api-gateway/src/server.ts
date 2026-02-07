@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import compress from '@fastify/compress';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import * as Sentry from '@sentry/node';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 
 import prismaPlugin from './plugins/prisma.js';
@@ -41,6 +42,24 @@ import { SchedulerService } from './services/schedulerService.js';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
+
+// Initialize Sentry error monitoring (only if DSN is configured)
+const sentryDsn = process.env.SENTRY_DSN;
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    environment: config.nodeEnv,
+    tracesSampleRate: config.nodeEnv === 'production' ? 0.1 : 1.0,
+    beforeSend(event) {
+      // Scrub sensitive data from error reports
+      if (event.request?.headers) {
+        delete event.request.headers['authorization'];
+        delete event.request.headers['cookie'];
+      }
+      return event;
+    },
+  });
+}
 
 async function main() {
   const app = Fastify({
