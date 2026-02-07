@@ -84,9 +84,22 @@ export { BasiqConnector } from './bank/basiq.js';
 // Accounting connectors
 export { XeroConnector } from './accounting/xero.js';
 export { MYOBConnector } from './accounting/myob.js';
+export { QuickBooksConnector } from './accounting/quickbooks.js';
+export { ReckonConnector } from './accounting/reckon.js';
+
+// Payroll connectors
+export { KeyPayConnector } from './payroll/keypay.js';
+export { EmploymentHeroConnector } from './payroll/employment-hero.js';
 
 // ATO connectors
 export { STPConnector, BASConnector } from './ato/index.js';
+
+// Big 4 bank connectors
+export { ANZConnector, CBAConnector, WestpacConnector, NABConnector } from './bank/big4.js';
+
+// POS connectors
+export { SquareConnector } from './pos/square.js';
+export { LightspeedConnector } from './pos/lightspeed.js';
 
 // Utilities
 export { normalizeTransaction, mapToLedgerEntry } from './utils/normalize.js';

@@ -1,7 +1,7 @@
 /**
  * Main Application Component
  *
- * Sets up routing and providers including UX-Compliance contexts.
+ * Sets up routing and providers including authentication and UX-Compliance contexts.
  *
  * @module @clearcompliance/webapp
  */
@@ -13,6 +13,10 @@ import { ErrorBoundary, ToastProvider } from '@/components/shared';
 import { ApiProvider } from '@/api/context';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { PeriodProvider } from '@/contexts/PeriodContext';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { LoginPage } from '@/pages/auth/LoginPage';
+import { SignupPage } from '@/pages/auth/SignupPage';
+import { StartupWizard } from '@/pages/wizard/StartupWizard';
 import { Dashboard } from '@/pages/dashboard/Dashboard';
 import { PeriodsPage } from '@/pages/periods/PeriodsPage';
 import { PeriodDetailPage } from '@/pages/periods/PeriodDetailPage';
@@ -29,6 +33,11 @@ import { AuditPage } from '@/pages/audit/AuditPage';
 import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { HelpPage } from '@/pages/help/HelpPage';
+import { TaxCalculatorPage } from '@/pages/tax/TaxCalculatorPage';
+import { AccountsPage } from '@/pages/accounts/AccountsPage';
+import { RegulatorTokensPage } from '@/pages/tokens/RegulatorTokensPage';
+import { AllocationsPage } from '@/pages/allocations/AllocationsPage';
+import { ReconciliationPage } from '@/pages/reconciliation/ReconciliationPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -49,18 +58,44 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ApiProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <ApiProvider>
             <PeriodProvider>
               <ToastProvider>
                 <BrowserRouter>
                   <Routes>
-                    <Route path="/" element={<Layout />}>
+                    {/* Public routes */}
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/signup" element={<SignupPage />} />
+
+                    {/* Wizard (protected, no Layout) */}
+                    <Route
+                      path="/wizard"
+                      element={
+                        <ProtectedRoute>
+                          <StartupWizard />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* Protected routes with Layout */}
+                    <Route
+                      path="/"
+                      element={
+                        <ProtectedRoute>
+                          <Layout />
+                        </ProtectedRoute>
+                      }
+                    >
                       <Route index element={<Dashboard />} />
                       <Route path="periods" element={<PeriodsPage />} />
                       <Route path="periods/:periodId" element={<PeriodDetailPage />} />
                       <Route path="ledger" element={<LedgerPage />} />
                       <Route path="bas" element={<BasPage />} />
+                      <Route path="tax" element={<TaxCalculatorPage />} />
+                      <Route path="accounts" element={<AccountsPage />} />
+                      <Route path="allocations" element={<AllocationsPage />} />
+                      <Route path="reconciliation" element={<ReconciliationPage />} />
                       <Route path="evidence" element={<EvidencePage />} />
                       <Route path="integrations" element={<IntegrationsPage />} />
                       <Route path="obligations" element={<ObligationsPage />} />
@@ -70,6 +105,7 @@ function App() {
                       <Route path="learn" element={<LearnPage />} />
                       <Route path="audit" element={<AuditPage />} />
                       <Route path="regulator" element={<RegulatorPortalPage />} />
+                      <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
                       <Route path="settings" element={<SettingsPage />} />
                       <Route path="help" element={<HelpPage />} />
                       <Route path="*" element={<NotFound />} />
@@ -78,8 +114,8 @@ function App() {
                 </BrowserRouter>
               </ToastProvider>
             </PeriodProvider>
-          </AuthProvider>
-        </ApiProvider>
+          </ApiProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

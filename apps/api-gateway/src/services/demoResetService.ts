@@ -10,11 +10,15 @@
 import type { PrismaClient } from '@prisma/client';
 import { DemoSeedService } from './demoSeedService.js';
 import { MockConnectorService } from './mockConnectorService.js';
+import { AuditLogService } from './auditLogService.js';
 
 const DEMO_PREFIX = 'demo_';
 const ORG_ID = 'demo_org_clearcompliance_v1';
 const OWNER_ID = 'demo_user_owner';
 const ADMIN_ID = 'demo_user_admin';
+const MEMBER_ID = 'demo_user_member';
+const MEMBER2_ID = 'demo_user_member2';
+const REGULATOR_ID = 'demo_user_regulator';
 
 export type DatasetId = 'starter' | 'active-business' | 'full-compliance';
 
@@ -56,9 +60,11 @@ export const DATASETS: DatasetInfo[] = [
       'Obligations (all statuses)',
       'Alerts & incidents',
       'AI anomalies',
-      'ClearLearn progress',
-      'Audit trail',
+      'AI chatbot history',
+      'ClearLearn progress (multi-user)',
+      'Audit trail (multi-role)',
       'Connector integrations',
+      '5 demo users (Owner, Admin, Bookkeeper, Accountant, Regulator)',
     ],
   },
 ];
@@ -109,7 +115,7 @@ export class DemoResetService {
       cleaned: true,
       seeded: {
         organisation: true,
-        users: 3,
+        users: 5,
         accounts: 5,
         periods: 2,
         ledgerEntries: 0,
@@ -309,6 +315,12 @@ export class DemoResetService {
     // ClearLearn courses
     await this.seedLearnCourses();
     result.seeded.courses = 3;
+
+    // AI chat messages — admin using compliance chatbot
+    await this.seedAiChatMessages();
+
+    // Audit logs — varied user actions across roles
+    await this.seedAuditLogs();
   }
 
   // ── Entry Seeding ──────────────────────────────────────────────
@@ -1164,6 +1176,241 @@ export class DemoResetService {
         quizScore: 85,
         completedAt: new Date('2026-01-22'),
       },
+    });
+
+    // Add progress for GST course (all 3 lessons completed by member2 — accountant)
+    await this.prisma.learnProgress.create({
+      data: {
+        id: 'demo_progress_gst_m2_1',
+        organisationId: ORG_ID,
+        userId: MEMBER2_ID,
+        courseId: 'demo_course_gst',
+        lessonId: 'demo_lesson_gst_1',
+        status: 'COMPLETED',
+        quizScore: 95,
+        completedAt: new Date('2026-01-25'),
+      },
+    });
+    await this.prisma.learnProgress.create({
+      data: {
+        id: 'demo_progress_gst_m2_2',
+        organisationId: ORG_ID,
+        userId: MEMBER2_ID,
+        courseId: 'demo_course_gst',
+        lessonId: 'demo_lesson_gst_2',
+        status: 'COMPLETED',
+        quizScore: 88,
+        completedAt: new Date('2026-01-27'),
+      },
+    });
+    await this.prisma.learnProgress.create({
+      data: {
+        id: 'demo_progress_gst_m2_3',
+        organisationId: ORG_ID,
+        userId: MEMBER2_ID,
+        courseId: 'demo_course_gst',
+        lessonId: 'demo_lesson_gst_3',
+        status: 'COMPLETED',
+        quizScore: 92,
+        completedAt: new Date('2026-01-29'),
+      },
+    });
+
+    // Add progress for Evidence course (1 of 2 lessons started by member2)
+    await this.prisma.learnProgress.create({
+      data: {
+        id: 'demo_progress_ev_m2_1',
+        organisationId: ORG_ID,
+        userId: MEMBER2_ID,
+        courseId: 'demo_course_evidence',
+        lessonId: 'demo_lesson_ev_1',
+        status: 'COMPLETED',
+        quizScore: 80,
+        completedAt: new Date('2026-02-01'),
+      },
+    });
+  }
+
+  // ── AI Chat Messages ──────────────────────────────────────────
+
+  private async seedAiChatMessages(): Promise<void> {
+    const sessionId = 'demo_chat_session_001';
+    const messages = [
+      {
+        id: 'demo_chat_msg_1',
+        userId: ADMIN_ID,
+        sessionId,
+        role: 'user',
+        content:
+          'What is the current PAYGW withholding rate for an employee earning $85,000 per year?',
+        createdAt: new Date('2026-02-03T09:15:00Z'),
+      },
+      {
+        id: 'demo_chat_msg_2',
+        userId: ADMIN_ID,
+        sessionId,
+        role: 'assistant',
+        content:
+          'Based on the ATO NAT 1004 Schedule 1 (2025-26), an employee earning $85,000 annually ($3,269.23 fortnightly) falls into Scale 2 with tax-free threshold claimed. The applicable coefficients give an effective withholding rate of approximately 24.2%, resulting in $790.77 withheld per fortnight ($20,566 annually).',
+        contextSummary: JSON.stringify({
+          orgId: ORG_ID,
+          periodCount: 4,
+          openPeriod: 'Q1 2026',
+          totalPayrollGross: 6400000,
+        }),
+        createdAt: new Date('2026-02-03T09:15:05Z'),
+      },
+      {
+        id: 'demo_chat_msg_3',
+        userId: ADMIN_ID,
+        sessionId,
+        role: 'user',
+        content: 'Are there any anomalies detected in our current quarter?',
+        createdAt: new Date('2026-02-03T09:16:00Z'),
+      },
+      {
+        id: 'demo_chat_msg_4',
+        userId: ADMIN_ID,
+        sessionId,
+        role: 'assistant',
+        content:
+          'Yes, there are 3 anomaly alerts for Q1 2026:\n\n1. **PAYGW Rate Deviation** (WARNING): The effective PAYGW rate of 25.0% is 1.3 standard deviations above the historical mean of 24.2%.\n2. **GST Collected Spike** (ERROR): GST collected ($3,900) is 2.4 standard deviations higher than the historical average ($1,800). This should be investigated.\n3. **Payroll Gross Increase** (INFO): Total payroll is up 15%, consistent with a headcount increase from 5 to 6 employees. This has been acknowledged.',
+        contextSummary: JSON.stringify({
+          orgId: ORG_ID,
+          anomalyCount: 3,
+          unresolvedCount: 2,
+        }),
+        createdAt: new Date('2026-02-03T09:16:05Z'),
+      },
+      {
+        id: 'demo_chat_msg_5',
+        userId: MEMBER2_ID,
+        sessionId: 'demo_chat_session_002',
+        role: 'user',
+        content: 'When is our next BAS lodgement due?',
+        createdAt: new Date('2026-02-04T14:30:00Z'),
+      },
+      {
+        id: 'demo_chat_msg_6',
+        userId: MEMBER2_ID,
+        sessionId: 'demo_chat_session_002',
+        role: 'assistant',
+        content:
+          'Your next BAS lodgement for Q1 2026 (January-March) is due on **28 April 2026**. The current BAS for Q4 2025 is in DRAFT status and should be reviewed and lodged. There is also an outstanding PAYGW monthly remittance for January 2026 due on 21 February 2026.',
+        contextSummary: JSON.stringify({
+          orgId: ORG_ID,
+          basStatus: 'DRAFT',
+          nextDue: '2026-04-28',
+        }),
+        createdAt: new Date('2026-02-04T14:30:05Z'),
+      },
+    ];
+
+    for (const msg of messages) {
+      await this.prisma.aiChatMessage.create({
+        data: {
+          id: msg.id,
+          organisationId: ORG_ID,
+          userId: msg.userId,
+          sessionId: msg.sessionId,
+          role: msg.role,
+          content: msg.content,
+          contextSummary: msg.contextSummary ? JSON.parse(msg.contextSummary) : undefined,
+          createdAt: msg.createdAt,
+        },
+      });
+    }
+  }
+
+  // ── Audit Logs ────────────────────────────────────────────────
+
+  private async seedAuditLogs(): Promise<void> {
+    const auditService = new AuditLogService(this.prisma);
+
+    // Owner: created organisation
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'Organisation',
+      entityId: ORG_ID,
+      action: 'CREATE',
+      actorUserId: OWNER_ID,
+      metadata: { source: 'demo-seed', description: 'Organisation created during onboarding' },
+    });
+
+    // Admin: locked Q4 2025 period
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'Period',
+      entityId: 'demo_period_2025_q4',
+      action: 'UPDATE',
+      actorUserId: ADMIN_ID,
+      changes: { status: { old: 'OPEN', new: 'LOCKED' } },
+      metadata: { source: 'demo-seed', description: 'Period locked by admin after reconciliation' },
+    });
+
+    // Member (bookkeeper): created ledger entry
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'LedgerEntry',
+      entityId: 'demo_locked_q4_entry_0',
+      action: 'CREATE',
+      actorUserId: MEMBER_ID,
+      metadata: { source: 'demo-seed', description: 'Payroll entry posted by bookkeeper' },
+    });
+
+    // Member2 (accountant): accessed evidence pack
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'EvidencePack',
+      entityId: 'demo_evidence_q4',
+      action: 'ACCESS',
+      actorUserId: MEMBER2_ID,
+      metadata: { source: 'demo-seed', description: 'Accountant reviewed evidence pack for Q4' },
+    });
+
+    // Admin: lodged BAS for Q3
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'BasReturn',
+      entityId: 'demo_bas_2025_q3_paid',
+      action: 'UPDATE',
+      actorUserId: ADMIN_ID,
+      changes: { status: { old: 'DRAFT', new: 'LODGED' } },
+      metadata: { source: 'demo-seed', description: 'BAS lodged via ATO SBR gateway' },
+    });
+
+    // Regulator: accessed audit trail (read-only)
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'AuditLog',
+      entityId: ORG_ID,
+      action: 'ACCESS',
+      actorUserId: REGULATOR_ID,
+      metadata: { source: 'demo-seed', description: 'ATO regulator reviewed audit trail' },
+    });
+
+    // Owner: acknowledged critical alert
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'Alert',
+      entityId: 'demo_alert_unauthorized',
+      action: 'UPDATE',
+      actorUserId: OWNER_ID,
+      changes: { acknowledged: { old: false, new: true } },
+      metadata: {
+        source: 'demo-seed',
+        description: 'Owner acknowledged unauthorized access alert',
+      },
+    });
+
+    // Admin: connected Xero integration
+    await auditService.emitAuditEvent({
+      organisationId: ORG_ID,
+      entityType: 'ConnectorIntegration',
+      entityId: 'demo_integration_xero',
+      action: 'CREATE',
+      actorUserId: ADMIN_ID,
+      metadata: { source: 'demo-seed', description: 'Xero accounting integration connected' },
     });
   }
 }

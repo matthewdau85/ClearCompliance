@@ -113,15 +113,39 @@ export class ApiError extends Error {
  *
  * Handles all communication with the backend API.
  */
+export interface AuthResponse {
+  user: { id: string; email: string; role: string; organisationId: string };
+  organisation: {
+    id: string;
+    name: string;
+    learnModuleEnabled: boolean;
+    wizardCompletedAt: string | null;
+  };
+  tokens: { accessToken: string; refreshToken: string };
+}
+
+export interface OrgSettings {
+  id: string;
+  name: string;
+  learnModuleEnabled: boolean;
+  wizardCompletedAt: string | null;
+  reconciliationThresholdPercent: number;
+}
+
 export class ApiClient {
   private baseUrl: string;
+  private token: string | null = null;
 
   constructor(
-    private organisationId: string,
-    private userId: string,
+    private organisationId: string = '',
+    private userId: string = '',
     baseUrl?: string,
   ) {
     this.baseUrl = baseUrl || import.meta.env.VITE_API_URL || '';
+  }
+
+  setToken(token: string | null) {
+    this.token = token;
   }
 
   /**
@@ -129,14 +153,18 @@ export class ApiClient {
    */
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const url = `${this.baseUrl}${path}`;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    } else if (this.organisationId && this.userId) {
+      headers['X-Organisation-Id'] = this.organisationId;
+      headers['X-User-Id'] = this.userId;
+    }
 
     const response = await fetch(url, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Organisation-Id': this.organisationId,
-        'X-User-Id': this.userId,
-      },
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
 
@@ -156,6 +184,47 @@ export class ApiClient {
     }
 
     return response.json();
+  }
+
+  // ============================================================================
+  // Auth
+  // ============================================================================
+
+  async signup(orgName: string, email: string, password: string): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/signup', { orgName, email, password });
+  }
+
+  async login(email: string, password: string): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/login', { email, password });
+  }
+
+  async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
+    return this.request('POST', '/v1/auth/refresh', { refreshToken });
+  }
+
+  async logout(refreshToken: string): Promise<{ ok: boolean }> {
+    return this.request('POST', '/v1/auth/logout', { refreshToken });
+  }
+
+  async getMe(): Promise<{
+    user: AuthResponse['user'];
+    organisation: AuthResponse['organisation'];
+  }> {
+    return this.request('GET', '/v1/auth/me');
+  }
+
+  // ============================================================================
+  // Organisation Settings
+  // ============================================================================
+
+  async getOrgSettings(): Promise<{ settings: OrgSettings }> {
+    return this.request('GET', '/v1/org/settings');
+  }
+
+  async updateOrgSettings(
+    data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
+  ): Promise<{ settings: OrgSettings }> {
+    return this.request('PATCH', '/v1/org/settings', data);
   }
 
   // ============================================================================
@@ -253,6 +322,15 @@ export class ApiClient {
    */
   async listAccounts(): Promise<{ accounts: Account[] }> {
     return this.request('GET', '/accounts');
+  }
+
+  async createAccount(data: {
+    code: string;
+    name: string;
+    accountType: string;
+    isDesignatedTaxAccount?: boolean;
+  }): Promise<{ account: Account }> {
+    return this.request('POST', '/accounts', data);
   }
 
   // ============================================================================
@@ -678,7 +756,7 @@ export class ApiClient {
     return this.request('GET', `/learn/courses/${courseSlug}/${lessonSlug}`);
   }
 
-  async getCourseProgress(courseId: string): Promise<{ progress: LearnProgress[] }> {
+  async getCourseProgress(courseId: string): Promise<{ progress: CourseProgressSummary }> {
     return this.request('GET', `/learn/progress/${courseId}`);
   }
 
@@ -710,6 +788,25 @@ export class ApiClient {
 
   async resetDemoData(dataset: string): Promise<DemoResetResult> {
     return this.request('POST', '/demo/reset', { dataset });
+  }
+
+  // ============================================================================
+  // Regulator Tokens
+  // ============================================================================
+
+  async listRegulatorTokens(): Promise<{ tokens: RegulatorToken[] }> {
+    return this.request('GET', '/regulator-tokens');
+  }
+
+  async issueRegulatorToken(data: {
+    name: string;
+    expiryDays?: number;
+  }): Promise<{ token: RegulatorToken & { plaintext: string }; warning: string }> {
+    return this.request('POST', '/regulator-tokens', data);
+  }
+
+  async revokeRegulatorToken(tokenId: string): Promise<void> {
+    return this.request('DELETE', `/regulator-tokens/${tokenId}`);
   }
 }
 
@@ -1013,10 +1110,11 @@ export interface LearnCourse {
   title: string;
   description: string;
   category: string;
-  difficulty: string;
+  difficultyLevel: string;
   estimatedMinutes: number;
+  isPublished: boolean;
+  sortOrder: number;
   lessons?: LearnLesson[];
-  lessonCount?: number;
 }
 
 export interface LearnLesson {
@@ -1024,25 +1122,41 @@ export interface LearnLesson {
   slug: string;
   title: string;
   content: string;
-  orderIndex: number;
+  sortOrder: number;
   estimatedMinutes: number;
+  quizQuestions?: string | null;
 }
 
 export interface LearnProgress {
   id: string;
+  userId: string;
+  organisationId: string;
   courseId: string;
-  lessonId: string;
+  lessonId: string | null;
   status: string;
   quizScore: number | null;
   completedAt: string | null;
+  timeSpentMinutes: number;
+}
+
+export interface CourseProgressSummary {
+  courseId: string;
+  totalLessons: number;
+  completedLessons: number;
+  percentComplete: number;
+  lessonProgress: LearnProgress[];
 }
 
 export interface LearnCertificate {
   id: string;
+  userId: string;
+  organisationId: string;
   courseId: string;
+  certificateNumber: string;
   issuedAt: string;
-  averageScore: number;
-  course?: LearnCourse;
+  expiresAt: string | null;
+  averageQuizScore: number;
+  totalTimeMinutes: number;
 }
 
 // ============================================================================
@@ -1073,6 +1187,18 @@ export interface DemoResetResult {
     aiAnomalies: number;
     courses: number;
   };
+}
+
+export interface RegulatorToken {
+  id: string;
+  name: string;
+  issuedByUserId: string;
+  issuedAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  lastUsedAt: string | null;
+  useCount: number;
+  isValid: boolean;
 }
 
 /**

@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { ReconciliationService } from '../services/reconciliationService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 // Response schema for variance
 const VarianceSchema = z.object({
@@ -191,9 +192,32 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
 
     const body = BodySchema.parse(request.body);
 
+    const org = await fastify.prisma.organisation.findUnique({
+      where: { id: auth.organisationId },
+      select: { reconciliationThresholdPercent: true },
+    });
+    const oldThreshold = org?.reconciliationThresholdPercent ?? 0.01;
+
     await fastify.prisma.organisation.update({
       where: { id: auth.organisationId },
       data: { reconciliationThresholdPercent: body.varianceThresholdPercent },
+    });
+
+    // Audit trail for config change
+    const auditService = new AuditLogService(fastify.prisma);
+    await auditService.emitAuditEvent({
+      organisationId: auth.organisationId,
+      entityType: 'Organisation',
+      entityId: auth.organisationId,
+      action: 'UPDATE',
+      actorUserId: auth.userId,
+      requestId: request.id,
+      changes: {
+        reconciliationThresholdPercent: {
+          old: oldThreshold,
+          new: body.varianceThresholdPercent,
+        },
+      },
     });
 
     reply.status(200);

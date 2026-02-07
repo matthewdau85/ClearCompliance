@@ -32,6 +32,10 @@ export function PeriodsPage() {
 
   const handleCreate = async () => {
     if (!startDate || !endDate) return;
+    if (new Date(startDate) >= new Date(endDate)) {
+      showError('Validation Error', 'Start date must be before end date.');
+      return;
+    }
     try {
       await createPeriod.mutateAsync({
         periodType,

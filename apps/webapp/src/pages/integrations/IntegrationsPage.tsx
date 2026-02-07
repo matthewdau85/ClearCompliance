@@ -24,6 +24,7 @@ import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
 import type { ConnectorInfo, Integration } from '@/api/client';
 import { AccountMappingModal } from './AccountMappingModal';
+import { ConnectorConnectModal } from './ConnectorConnectModal';
 
 /**
  * Category labels for connector types
@@ -50,6 +51,8 @@ export function IntegrationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedConnector, setSelectedConnector] = useState<ConnectorInfo | null>(null);
+  const [connectingConnector, setConnectingConnector] = useState<ConnectorInfo | null>(null);
+  const [showCustomModal, setShowCustomModal] = useState(false);
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
 
   const isReadOnly = useIsReadOnly();
@@ -103,13 +106,19 @@ export function IntegrationsPage() {
     return integrations.find((i) => i.connectorType === connectorType);
   };
 
-  // Handle connecting a new integration
-  const handleConnect = async (connector: ConnectorInfo) => {
+  // Open connect modal for a connector
+  const handleConnectClick = (connector: ConnectorInfo) => {
+    setConnectingConnector(connector);
+  };
+
+  // Handle connecting a new integration (with optional credentials from modal)
+  const handleConnect = async (connector: ConnectorInfo, credentials?: Record<string, string>) => {
     try {
-      // Create the integration
+      // Create the integration with optional credentials
       const result = await createIntegration.mutateAsync({
         connectorType: connector.type,
         displayName: connector.name,
+        settings: credentials,
       });
 
       // If OAuth, start authorization flow
@@ -123,8 +132,13 @@ export function IntegrationsPage() {
           window.location.href = authResult.authorizationUrl;
         }
       }
+
+      setConnectingConnector(null);
+      setShowCustomModal(false);
+      showSuccess('Integration Created', `${connector.name} has been connected.`);
+      refetch();
     } catch (error) {
-      console.error('Failed to connect integration:', error);
+      showError('Connect Failed', error instanceof Error ? error.message : 'Failed to connect');
     }
   };
 
@@ -135,18 +149,27 @@ export function IntegrationsPage() {
         integrationId: integration.id,
       });
     } catch (error) {
-      console.error('Failed to sync integration:', error);
+      showError('Sync Failed', error instanceof Error ? error.message : 'Failed to sync');
     }
   };
 
   // Handle disconnecting an integration
+  const [disconnectTarget, setDisconnectTarget] = useState<string | null>(null);
+
   const handleDisconnect = async (integration: Integration) => {
-    if (confirm('Are you sure you want to disconnect this integration?')) {
-      try {
-        await disconnectIntegration.mutateAsync(integration.id);
-      } catch (error) {
-        console.error('Failed to disconnect integration:', error);
-      }
+    setDisconnectTarget(integration.id);
+  };
+
+  const confirmDisconnect = async () => {
+    if (!disconnectTarget) return;
+    try {
+      await disconnectIntegration.mutateAsync(disconnectTarget);
+      setDisconnectTarget(null);
+    } catch (error) {
+      showError(
+        'Disconnect Failed',
+        error instanceof Error ? error.message : 'Failed to disconnect',
+      );
     }
   };
 
@@ -315,7 +338,7 @@ export function IntegrationsPage() {
                             ) : existingIntegration ? (
                               <Button
                                 size="sm"
-                                onClick={() => handleConnect(connector)}
+                                onClick={() => handleConnectClick(connector)}
                                 disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Resume Setup
@@ -323,7 +346,7 @@ export function IntegrationsPage() {
                             ) : (
                               <Button
                                 size="sm"
-                                onClick={() => handleConnect(connector)}
+                                onClick={() => handleConnectClick(connector)}
                                 disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Connect
@@ -350,6 +373,42 @@ export function IntegrationsPage() {
         </CardContent>
       </Card>
 
+      {/* Custom Connector */}
+      <Card>
+        <CardContent className="py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-medium">Custom Connector</h3>
+              <p className="text-xs text-muted-foreground">
+                Connect to a system not listed above using a custom API integration.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowCustomModal(true)}
+              disabled={isReadOnly}
+            >
+              Add Custom
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Connect Modal */}
+      {(connectingConnector || showCustomModal) && (
+        <ConnectorConnectModal
+          connector={connectingConnector}
+          isCustom={showCustomModal}
+          onConnect={handleConnect}
+          onClose={() => {
+            setConnectingConnector(null);
+            setShowCustomModal(false);
+          }}
+          isPending={createIntegration.isPending}
+        />
+      )}
+
       {/* Connector Details Modal */}
       {selectedConnector && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
@@ -373,6 +432,36 @@ export function IntegrationsPage() {
           integration={mappingIntegration}
           onClose={() => setMappingIntegration(null)}
         />
+      )}
+
+      {/* Disconnect Confirmation */}
+      {disconnectTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDisconnectTarget(null)} />
+          <Card className="relative z-10 max-w-sm w-full mx-4">
+            <CardHeader>
+              <CardTitle>Disconnect Integration?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This will disconnect the integration. You can reconnect it later.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setDisconnectTarget(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={confirmDisconnect}
+                  disabled={disconnectIntegration.isPending}
+                  loading={disconnectIntegration.isPending}
+                >
+                  Disconnect
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );

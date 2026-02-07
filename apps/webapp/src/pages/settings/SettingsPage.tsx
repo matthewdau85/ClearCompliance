@@ -6,14 +6,33 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
-import { useAuth } from '@/contexts/AuthContext';
-import { useDemoDatasets, useResetDemoData, useApiClient } from '@/api/hooks';
+import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
+import { useDemoDatasets, useResetDemoData, useApiClient, useUpdateOrgSettings } from '@/api/hooks';
 import type { DemoDataset } from '@/api/client';
+
+type Theme = 'light' | 'dark' | 'system';
+
+function getStoredTheme(): Theme {
+  return (localStorage.getItem('theme') as Theme) || 'system';
+}
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  if (
+    theme === 'dark' ||
+    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  ) {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  localStorage.setItem('theme', theme);
+}
 
 const roleLabels: Record<string, string> = {
   OWNER: 'Owner',
@@ -34,9 +53,15 @@ const roleBadgeVariants: Record<string, 'default' | 'secondary' | 'success' | 'w
 export function SettingsPage() {
   const client = useApiClient();
   const { user, organisation, tenant } = useAuth();
+  const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   const { data: datasetsData } = useDemoDatasets(client);
   const resetDemo = useResetDemoData(client);
@@ -64,7 +89,19 @@ export function SettingsPage() {
     }
   };
 
+  const updateOrgSettings = useUpdateOrgSettings(client);
+
   const selected = datasets.find((d) => d.id === selectedDataset);
+
+  const handleLearnToggle = async () => {
+    const newValue = !organisation.learnModuleEnabled;
+    try {
+      await updateOrgSettings.mutateAsync({ learnModuleEnabled: newValue });
+      showSuccess('Feature Updated', `ClearLearn has been ${newValue ? 'enabled' : 'disabled'}.`);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -125,6 +162,65 @@ export function SettingsPage() {
               <dd className="mt-1 text-sm font-mono text-xs">{user.id}</dd>
             </div>
           </dl>
+        </CardContent>
+      </Card>
+
+      {/* Feature Modules */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Feature Modules</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-medium">ClearLearn Education Module</h4>
+                <p className="text-xs text-muted-foreground mt-1">
+                  5 compliance training courses with interactive quizzes and certificates.
+                </p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {['PAYGW', 'GST', 'Super', 'Evidence Packs', 'FBT'].map((c) => (
+                    <Badge key={c} variant="secondary" className="text-[10px]">
+                      {c}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <Button
+                variant={organisation.learnModuleEnabled !== false ? 'default' : 'outline'}
+                size="sm"
+                onClick={handleLearnToggle}
+                disabled={updateOrgSettings.isPending}
+                loading={updateOrgSettings.isPending}
+              >
+                {organisation.learnModuleEnabled !== false ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Theme */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Appearance</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Theme</label>
+            <div className="flex gap-2">
+              {(['light', 'dark', 'system'] as Theme[]).map((t) => (
+                <Button
+                  key={t}
+                  variant={theme === t ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setTheme(t)}
+                >
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </Button>
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -202,7 +298,11 @@ export function SettingsPage() {
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">{selected.name}</h4>
                 {!confirmReset ? (
-                  <Button variant="outline" onClick={() => setConfirmReset(true)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setConfirmReset(true)}
+                    disabled={isReadOnly}
+                  >
                     Reset to this dataset
                   </Button>
                 ) : (

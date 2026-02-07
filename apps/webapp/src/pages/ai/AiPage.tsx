@@ -19,6 +19,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useToast, HelpPanel } from '@/components/shared';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/utils';
 import type { AiChatMessage } from '@/api/client';
 
@@ -26,6 +27,7 @@ type Tab = 'chatbot' | 'anomalies' | 'forecast';
 
 export function AiPage() {
   const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
   const { error: showError } = useToast();
   const [activeTab, setActiveTab] = useState<Tab>('chatbot');
 
@@ -33,12 +35,22 @@ export function AiPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">AI Compliance</h1>
+          <h1 className="text-3xl font-bold tracking-tight">AI Insights</h1>
           <p className="text-muted-foreground">
-            AI-powered anomaly detection, forecasting, and compliance assistant.
+            AI-powered anomaly detection, forecasting, and data analysis assistant.
           </p>
         </div>
         <HelpPanel pageId="ai" />
+      </div>
+
+      {/* Advisory Disclaimer */}
+      <div className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4">
+        <p className="text-sm text-blue-800 dark:text-blue-300">
+          <span className="font-semibold">Advisory only.</span> AI features provide automated
+          analysis based on your data. They do not constitute tax, financial, or legal advice.
+          Always consult a registered tax agent or qualified accountant before making compliance
+          decisions.
+        </p>
       </div>
 
       {/* Tabs */}
@@ -59,7 +71,9 @@ export function AiPage() {
         ))}
       </div>
 
-      {activeTab === 'chatbot' && <ChatbotSection client={client} showError={showError} />}
+      {activeTab === 'chatbot' && (
+        <ChatbotSection client={client} showError={showError} isReadOnly={isReadOnly} />
+      )}
       {activeTab === 'anomalies' && <AnomalySection client={client} />}
       {activeTab === 'forecast' && <ForecastSection client={client} />}
     </div>
@@ -69,9 +83,11 @@ export function AiPage() {
 function ChatbotSection({
   client,
   showError,
+  isReadOnly,
 }: {
   client: ReturnType<typeof useApiClient>;
   showError: (title: string, desc: string) => void;
+  isReadOnly?: boolean;
 }) {
   const [messages, setMessages] = useState<AiChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -115,7 +131,7 @@ function ChatbotSection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Compliance Chatbot</CardTitle>
+        <CardTitle>Data Analysis Chatbot</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="border rounded-lg h-96 flex flex-col">
@@ -146,13 +162,16 @@ function ChatbotSection({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Ask about your compliance..."
+              onKeyDown={(e) => e.key === 'Enter' && !isReadOnly && handleSend()}
+              placeholder={
+                isReadOnly ? 'Chat is read-only for your role' : 'Ask about your compliance...'
+              }
               className="flex-1 rounded-md border px-3 py-2 text-sm bg-background"
+              disabled={isReadOnly}
             />
             <Button
               onClick={handleSend}
-              disabled={!input.trim() || chat.isPending}
+              disabled={isReadOnly || !input.trim() || chat.isPending}
               loading={chat.isPending}
             >
               Send
@@ -168,16 +187,20 @@ function AnomalySection({ client }: { client: ReturnType<typeof useApiClient> })
   const { data, isLoading } = useAiAnomalies(client);
   const scan = useAiScanAnomalies(client);
   const acknowledge = useAiAcknowledgeAnomaly(client);
-  const { success: showSuccess } = useToast();
+  const { success: showSuccess, error: showScanError } = useToast();
 
   const anomalies = data?.anomalies || [];
 
   const handleScan = async () => {
-    const result = await scan.mutateAsync();
-    showSuccess(
-      'Scan Complete',
-      `Analyzed ${result.periodsAnalyzed} periods. Found ${result.anomalies.length} anomalies.`,
-    );
+    try {
+      const result = await scan.mutateAsync();
+      showSuccess(
+        'Scan Complete',
+        `Analyzed ${result.periodsAnalyzed} periods. Found ${result.anomalies.length} anomalies.`,
+      );
+    } catch (err) {
+      showScanError('Scan Failed', err instanceof Error ? err.message : 'Anomaly scan failed');
+    }
   };
 
   const severityColors: Record<string, 'default' | 'warning' | 'destructive'> = {
@@ -200,7 +223,10 @@ function AnomalySection({ client }: { client: ReturnType<typeof useApiClient> })
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground mb-4">
-            Z-score analysis on PAYGW rates and GST amounts across periods.
+            Statistical analysis comparing PAYGW rates and GST amounts across your periods. A{' '}
+            <span className="font-medium">Z-score</span> measures how far a value deviates from the
+            average — scores above 2.0 or below -2.0 indicate unusual activity worth investigating.
+            These are statistical flags, not compliance failures.
           </p>
           {isLoading ? (
             <p className="text-muted-foreground">Loading anomalies...</p>

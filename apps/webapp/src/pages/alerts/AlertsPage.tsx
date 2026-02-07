@@ -12,6 +12,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import {
   ComplianceAlert,
   type ComplianceAlertProps,
@@ -65,6 +66,8 @@ function mapAlertToProps(
 export function AlertsPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showAcknowledged, setShowAcknowledged] = useState(false);
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const isReadOnly = useIsReadOnly();
 
   const queryParams = {
@@ -102,7 +105,10 @@ export function AlertsPage() {
                   key={sev}
                   variant={severityFilter === sev ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setSeverityFilter(sev)}
+                  onClick={() => {
+                    setSeverityFilter(sev);
+                    setPage(0);
+                  }}
                 >
                   {sev}
                 </Button>
@@ -112,7 +118,10 @@ export function AlertsPage() {
               <Button
                 variant={showAcknowledged ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setShowAcknowledged(!showAcknowledged)}
+                onClick={() => {
+                  setShowAcknowledged(!showAcknowledged);
+                  setPage(0);
+                }}
               >
                 {showAcknowledged ? 'Showing all' : 'Hide acknowledged'}
               </Button>
@@ -136,14 +145,22 @@ export function AlertsPage() {
           ) : alerts.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>
           ) : (
-            <div className="space-y-3">
-              {alerts.map((alert) => (
-                <ComplianceAlert
-                  key={alert.id}
-                  {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)}
-                />
-              ))}
-            </div>
+            <>
+              <div className="space-y-3">
+                {paginateArray(alerts, page, pageSize).map((alert) => (
+                  <ComplianceAlert
+                    key={alert.id}
+                    {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)}
+                  />
+                ))}
+              </div>
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={alerts.length}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>
