@@ -116,14 +116,24 @@ const isDemoModeEnv = import.meta.env.VITE_DEMO_MODE === 'true';
 
 interface AuthProviderProps {
   children: ReactNode;
+  /** Override user for testing */
+  user?: User;
+  /** Override organisation for testing */
+  organisation?: Organisation;
+  /** Override tenant for testing */
+  tenant?: Tenant;
 }
 
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User>(DEMO_USER);
-  const [organisation, setOrganisation] = useState<Organisation>(DEMO_ORGANISATION);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDemoMode, setIsDemoMode] = useState(isDemoModeEnv);
+export function AuthProvider({
+  children,
+  user: userOverride,
+  organisation: orgOverride,
+}: AuthProviderProps) {
+  const [user, setUser] = useState<User>(userOverride ?? DEMO_USER);
+  const [organisation, setOrganisation] = useState<Organisation>(orgOverride ?? DEMO_ORGANISATION);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!userOverride || false);
+  const [isLoading, setIsLoading] = useState(!userOverride);
+  const [isDemoMode, setIsDemoMode] = useState(userOverride ? false : isDemoModeEnv);
   const [shouldShowWizard, setShouldShowWizard] = useState(false);
 
   const tenant: Tenant = useMemo(
