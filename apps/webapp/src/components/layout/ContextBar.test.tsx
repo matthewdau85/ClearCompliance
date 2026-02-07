@@ -39,7 +39,9 @@ describe('ContextBar', () => {
     renderWithProviders(<ContextBar />);
 
     // The default test organisation from test-utils is "Test Organisation"
-    expect(screen.getByText('Test Organisation')).toBeInTheDocument();
+    // Multiple elements may contain this text (e.g. navbar + context bar)
+    const matches = screen.getAllByText('Test Organisation');
+    expect(matches.length).toBeGreaterThan(0);
   });
 
   it('should render selected period info', () => {

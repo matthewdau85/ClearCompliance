@@ -113,15 +113,39 @@ export class ApiError extends Error {
  *
  * Handles all communication with the backend API.
  */
+export interface AuthResponse {
+  user: { id: string; email: string; role: string; organisationId: string };
+  organisation: {
+    id: string;
+    name: string;
+    learnModuleEnabled: boolean;
+    wizardCompletedAt: string | null;
+  };
+  tokens: { accessToken: string; refreshToken: string };
+}
+
+export interface OrgSettings {
+  id: string;
+  name: string;
+  learnModuleEnabled: boolean;
+  wizardCompletedAt: string | null;
+  reconciliationThresholdPercent: number;
+}
+
 export class ApiClient {
   private baseUrl: string;
+  private token: string | null = null;
 
   constructor(
-    private organisationId: string,
-    private userId: string,
+    private organisationId: string = '',
+    private userId: string = '',
     baseUrl?: string,
   ) {
     this.baseUrl = baseUrl || import.meta.env.VITE_API_URL || '';
+  }
+
+  setToken(token: string | null) {
+    this.token = token;
   }
 
   /**
@@ -129,14 +153,18 @@ export class ApiClient {
    */
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const url = `${this.baseUrl}${path}`;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    } else if (this.organisationId && this.userId) {
+      headers['X-Organisation-Id'] = this.organisationId;
+      headers['X-User-Id'] = this.userId;
+    }
 
     const response = await fetch(url, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Organisation-Id': this.organisationId,
-        'X-User-Id': this.userId,
-      },
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
 
@@ -156,6 +184,47 @@ export class ApiClient {
     }
 
     return response.json();
+  }
+
+  // ============================================================================
+  // Auth
+  // ============================================================================
+
+  async signup(orgName: string, email: string, password: string): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/signup', { orgName, email, password });
+  }
+
+  async login(email: string, password: string): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/login', { email, password });
+  }
+
+  async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
+    return this.request('POST', '/v1/auth/refresh', { refreshToken });
+  }
+
+  async logout(refreshToken: string): Promise<{ ok: boolean }> {
+    return this.request('POST', '/v1/auth/logout', { refreshToken });
+  }
+
+  async getMe(): Promise<{
+    user: AuthResponse['user'];
+    organisation: AuthResponse['organisation'];
+  }> {
+    return this.request('GET', '/v1/auth/me');
+  }
+
+  // ============================================================================
+  // Organisation Settings
+  // ============================================================================
+
+  async getOrgSettings(): Promise<{ settings: OrgSettings }> {
+    return this.request('GET', '/v1/org/settings');
+  }
+
+  async updateOrgSettings(
+    data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
+  ): Promise<{ settings: OrgSettings }> {
+    return this.request('PATCH', '/v1/org/settings', data);
   }
 
   // ============================================================================

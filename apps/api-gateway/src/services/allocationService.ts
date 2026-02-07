@@ -156,8 +156,10 @@ export class AllocationService {
         });
         expectedPaygw += result.taxAmountCents;
         paygwSourceIds.push(entry.id);
-      } catch {
-        // Skip entries that can't be calculated
+      } catch (err) {
+        console.warn(
+          `[AllocationService] PAYGW calculation failed for entry ${entry.id}: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }
 
@@ -220,8 +222,10 @@ export class AllocationService {
         });
         expectedSuper += result.taxAmountCents;
         superSourceIds.push(entry.id);
-      } catch {
-        // Skip entries that can't be calculated
+      } catch (err) {
+        console.warn(
+          `[AllocationService] Super calculation failed for entry ${entry.id}: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }
 
@@ -413,7 +417,10 @@ export class AllocationService {
       try {
         const metadata = JSON.parse(log.metadata);
         return metadata.periodId === periodId;
-      } catch {
+      } catch (err) {
+        console.warn(
+          `[AllocationService] Malformed metadata in audit log ${log.id}: ${err instanceof Error ? err.message : String(err)}`,
+        );
         return false;
       }
     });

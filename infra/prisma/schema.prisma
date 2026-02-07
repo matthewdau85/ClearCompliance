@@ -126,6 +126,12 @@ model Organisation {
   /// Reconciliation variance threshold (e.g. 0.01 = 1%). Configurable per org.
   reconciliationThresholdPercent Float @default(0.01)
 
+  /// ClearLearn education module: enabled/disabled per org
+  learnModuleEnabled Boolean @default(true)
+
+  /// Tracks whether the first-run setup wizard has been completed
+  wizardCompletedAt DateTime? @db.Timestamptz
+
   evidencePacks EvidencePack[]
   obligations   Obligation[]
   alerts        Alert[]
@@ -739,4 +745,22 @@ model AiChatMessage {
   @@index([organisationId, sessionId, createdAt])
   @@index([userId, createdAt])
   @@map("ai_chat_messages")
+}
+
+// ============================================================================
+// AUTH: REFRESH TOKENS
+// ============================================================================
+
+model RefreshToken {
+  id             String    @id @default(cuid())
+  userId         String
+  organisationId String
+  tokenHash      String    @unique
+  expiresAt      DateTime  @db.Timestamptz
+  revokedAt      DateTime? @db.Timestamptz
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }

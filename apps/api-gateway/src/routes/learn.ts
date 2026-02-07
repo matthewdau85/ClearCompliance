@@ -18,6 +18,31 @@ import { Action } from '@clearcompliance/shared';
 import { ClearLearnService } from '../services/clearLearnService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { z } from 'zod';
+import type { FastifyReply } from 'fastify';
+import type { PrismaClient } from '@prisma/client';
+
+/**
+ * Check if the ClearLearn module is enabled for the organisation.
+ * Returns 403 if disabled.
+ */
+async function ensureLearnEnabled(
+  prisma: PrismaClient,
+  organisationId: string,
+  reply: FastifyReply,
+): Promise<boolean> {
+  const org = await prisma.organisation.findUnique({
+    where: { id: organisationId },
+    select: { learnModuleEnabled: true },
+  });
+  if (!org?.learnModuleEnabled) {
+    reply.status(403).send({
+      error: 'Forbidden',
+      message: 'ClearLearn module is disabled for this organisation',
+    });
+    return false;
+  }
+  return true;
+}
 
 const UpdateProgressSchema = z.object({
   courseId: z.string().min(1),
@@ -40,8 +65,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request) => {
-      requireRole(request, Action.PERIOD_READ); // Any authenticated user
+    async (request, reply) => {
+      const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const { category } = request.query as { category?: string };
       const service = new ClearLearnService(fastify.prisma);
       const courses = await service.listCourses(category);
@@ -58,8 +84,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
         params: { type: 'object', properties: { slug: { type: 'string' } }, required: ['slug'] },
       },
     },
-    async (request) => {
-      requireRole(request, Action.PERIOD_READ);
+    async (request, reply) => {
+      const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const { slug } = request.params as { slug: string };
       const service = new ClearLearnService(fastify.prisma);
       const course = await service.getCourse(slug);
@@ -80,8 +107,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request) => {
-      requireRole(request, Action.PERIOD_READ);
+    async (request, reply) => {
+      const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const { courseSlug, lessonSlug } = request.params as {
         courseSlug: string;
         lessonSlug: string;
@@ -105,8 +133,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const { courseId } = request.params as { courseId: string };
       const service = new ClearLearnService(fastify.prisma);
       const progress = await service.getProgress(auth.userId, auth.organisationId, courseId);
@@ -133,8 +162,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const body = UpdateProgressSchema.parse(request.body);
       const service = new ClearLearnService(fastify.prisma);
 
@@ -167,8 +197,9 @@ export async function learnRoutes(fastify: FastifyInstance) {
     {
       schema: { tags: ['learn'], summary: 'List user certificates' },
     },
-    async (request) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
       const service = new ClearLearnService(fastify.prisma);
       const certificates = await service.listCertificates(auth.userId, auth.organisationId);
       return { certificates };

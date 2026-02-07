@@ -2,6 +2,7 @@
  * API Context
  *
  * Provides the API client across the application.
+ * Uses JWT token from AuthContext when available, falls back to demo headers.
  *
  * @module @clearcompliance/webapp
  */
@@ -23,11 +24,18 @@ interface ApiProviderProps {
 
 export function ApiProvider({ children, organisationId, userId }: ApiProviderProps) {
   const client = useMemo(() => {
-    // In production, these would come from auth context
+    const token = localStorage.getItem('cc_access_token');
+
+    if (token) {
+      const c = new ApiClient();
+      c.setToken(token);
+      return c;
+    }
+
+    // Fallback to demo client for development
     if (organisationId && userId) {
       return new ApiClient(organisationId, userId);
     }
-    // Default to demo client for development
     return createDemoClient();
   }, [organisationId, userId]);
 

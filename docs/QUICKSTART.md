@@ -154,11 +154,15 @@ pnpm prisma:studio
 |------|-------|---------|-------------|
 | **Owner** | owner@demo.clearcompliance.local | `demo_user_owner` | Full access |
 | **Admin** | admin@demo.clearcompliance.local | `demo_user_admin` | Management + ops |
-| **Member** | member@demo.clearcompliance.local | `demo_user_member` | Read + basic ops |
+| **Bookkeeper** | bookkeeper@demo.clearcompliance.local | `demo_user_member` | Read + basic ops |
+| **Accountant** | accountant@demo.clearcompliance.local | `demo_user_member2` | Read + basic ops |
+| **Regulator** | regulator@ato.gov.au | `demo_user_regulator` | Read-only audit access |
 
 **Organisation ID:** `demo_org_clearcompliance_v1`
 
-To switch users, change the `X-User-Id` header. The webapp defaults to Admin.
+**Demo password (all users):** `demo123`
+
+To switch users, change the `X-User-Id` header or log in with email/password. The webapp defaults to Admin.
 
 ---
 

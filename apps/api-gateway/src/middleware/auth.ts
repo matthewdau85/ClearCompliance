@@ -1,18 +1,24 @@
 /**
- * Authentication Middleware (Phase L - RBAC Implementation)
+ * Authentication Middleware
  *
- * Provides mock authentication for development/testing.
- * In production, this would be replaced with JWT validation.
+ * Dual-mode authentication:
+ * 1. JWT Bearer tokens (production)
+ * 2. Header-based mock auth (development/testing backward compat)
  *
- * Headers for mock auth:
- * - X-Organisation-Id: Organisation context
- * - X-User-Id: User ID (looked up from database)
- *
- * The middleware looks up the user from the database to get the actual role.
+ * JWT is tried first. If no Authorization header, falls back to
+ * X-Organisation-Id / X-User-Id headers.
  */
 
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { type Role, type Action, authorizeOrThrow } from '@clearcompliance/shared';
+import {
+  type Role,
+  type Action,
+  authorizeOrThrow,
+  loadConfigOrExit,
+} from '@clearcompliance/shared';
+import { AuthService } from '../services/authService.js';
+
+const config = loadConfigOrExit();
 
 export interface AuthContext {
   organisationId: string;
@@ -26,22 +32,69 @@ declare module 'fastify' {
   }
 }
 
+/** Routes that skip authentication entirely */
+const PUBLIC_PATHS = ['/health', '/health/ready'];
+
+/** Auth route prefixes that skip authentication (signup, login, refresh, logout) */
+const AUTH_PUBLIC_PREFIXES = [
+  '/v1/auth/signup',
+  '/v1/auth/login',
+  '/v1/auth/refresh',
+  '/v1/auth/logout',
+];
+
 /**
- * Mock authentication middleware
- *
- * Looks up user from database to get actual role.
- * Returns 401 if user not found, 500 on database errors.
+ * Authentication middleware — JWT-first with header fallback
  */
-export async function mockAuthMiddleware(
-  request: FastifyRequest,
-  reply: FastifyReply,
-): Promise<void> {
-  // Skip auth for health check and CORS preflight
-  if (request.url === '/health' || request.method === 'OPTIONS') {
+export async function authMiddleware(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  // Skip auth for health checks and CORS preflight
+  if (PUBLIC_PATHS.includes(request.url) || request.method === 'OPTIONS') {
     return;
   }
 
-  // Get headers (support both x-organisation-id and x-test-org-id for backward compat)
+  // Skip auth for public auth routes
+  if (AUTH_PUBLIC_PREFIXES.some((p) => request.url.startsWith(p))) {
+    return;
+  }
+
+  // --- Path 1: JWT Bearer token ---
+  const authHeader = request.headers['authorization'];
+  if (authHeader?.startsWith('Bearer ')) {
+    const token = authHeader.slice(7);
+    const jwtSecret = config.security.jwtSecret;
+
+    if (!jwtSecret) {
+      // JWT not configured — fall through to header-based auth
+    } else {
+      try {
+        const authService = new AuthService(request.server.prisma, jwtSecret);
+        const payload = authService.verifyAccessToken(token);
+
+        // Verify user still exists and belongs to org
+        const user = await request.server.prisma.user.findUnique({
+          where: { id: payload.sub },
+          select: { id: true, role: true, organisationId: true },
+        });
+
+        if (!user || user.organisationId !== payload.org) {
+          return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
+        }
+
+        request.auth = {
+          organisationId: payload.org,
+          userId: payload.sub,
+          role: user.role as Role,
+        };
+        return;
+      } catch {
+        return reply
+          .status(401)
+          .send({ error: 'Unauthorized', message: 'Invalid or expired token' });
+      }
+    }
+  }
+
+  // --- Path 2: Header-based mock auth (backward compat) ---
   const orgId =
     (request.headers['x-organisation-id'] as string) ||
     (request.headers['x-test-org-id'] as string);
@@ -51,37 +104,31 @@ export async function mockAuthMiddleware(
   if (!orgId || !userId) {
     return reply.status(401).send({
       error: 'Unauthorized',
-      message: 'Missing auth headers (X-Organisation-Id, X-User-Id)',
+      message:
+        'Missing authentication. Provide a Bearer token or X-Organisation-Id / X-User-Id headers.',
     });
   }
 
-  // Look up user to verify they exist and get role
   try {
     const user = await request.server.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true, organisationId: true },
     });
 
-    // Check organisation exists
     const org = await request.server.prisma.organisation.findUnique({
       where: { id: orgId },
       select: { id: true },
     });
 
     if (!org) {
-      return reply.status(404).send({
-        error: 'Not Found',
-        message: 'Organisation not found',
-      });
+      return reply.status(404).send({ error: 'Not Found', message: 'Organisation not found' });
     }
 
-    // If user exists, verify they belong to this org
     if (user) {
       if (user.organisationId !== orgId) {
-        return reply.status(404).send({
-          error: 'Not Found',
-          message: 'User not found in this organisation',
-        });
+        return reply
+          .status(404)
+          .send({ error: 'Not Found', message: 'User not found in this organisation' });
       }
 
       request.auth = {
@@ -90,17 +137,13 @@ export async function mockAuthMiddleware(
         role: user.role as Role,
       };
     } else {
-      return reply.status(401).send({
-        error: 'Unauthorized',
-        message: 'User not found',
-      });
+      return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
     }
   } catch (error) {
     request.server.log.error({ err: error }, 'Auth middleware database error');
-    return reply.status(500).send({
-      error: 'Internal Server Error',
-      message: 'Authentication service unavailable',
-    });
+    return reply
+      .status(500)
+      .send({ error: 'Internal Server Error', message: 'Authentication service unavailable' });
   }
 }
 
