@@ -48,7 +48,7 @@ export function ContextBar() {
 
   return (
     <div className="bg-slate-800 text-white border-b border-slate-700">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex h-10 items-center justify-between text-sm">
           {/* Context Path */}
           <div className="flex items-center space-x-1">
