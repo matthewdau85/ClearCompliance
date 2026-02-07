@@ -477,6 +477,10 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       return reply.redirect(`/integrations/${integration.id}?success=true`);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error(
+        { err, integrationId: integration?.id, connectorType: _type },
+        'OAuth callback failed',
+      );
       return reply.redirect(`/integrations?error=${encodeURIComponent(message)}`);
     }
   });
