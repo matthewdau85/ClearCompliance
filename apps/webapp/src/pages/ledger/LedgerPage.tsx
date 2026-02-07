@@ -1,27 +1,37 @@
 /**
  * Ledger Page
  *
- * View and manage ledger entries with period filtering.
+ * View and manage ledger entries with period filtering and entry posting.
  *
  * @module @clearcompliance/webapp
  */
 
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowUpDown, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { usePeriods, useLedgerEntries } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
+import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
+import { useApiClient } from '@/api/context';
+import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatCurrency, formatDate } from '@/lib/utils';
-
-const client = createDemoClient();
 
 type SortColumn = 'date' | 'type' | 'account' | 'amount';
 type SortDirection = 'asc' | 'desc';
 
-// Entry type colors
+const ENTRY_TYPES = [
+  'FUNDING_ALLOCATED',
+  'PAYROLL_GROSS',
+  'PAYGW_WITHHELD',
+  'GST_COLLECTED',
+  'GST_PAID',
+  'BAS_PAYMENT',
+  'ADJUSTMENT',
+  'REVERSAL',
+];
+
 const entryTypeColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
   FUNDING_ALLOCATED: 'default',
   PAYROLL_GROSS: 'warning',
@@ -34,23 +44,34 @@ const entryTypeColors: Record<string, 'default' | 'success' | 'warning' | 'destr
 };
 
 export function LedgerPage() {
+  const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
+  const { success: showSuccess, error: showError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedPeriodId = searchParams.get('periodId') || '';
   const [filterType, setFilterType] = useState<string>('');
   const [sortColumn, setSortColumn] = useState<SortColumn>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
+  // Post entry form state
+  const [showPostEntry, setShowPostEntry] = useState(false);
+  const [entryAccountId, setEntryAccountId] = useState('');
+  const [entryType, setEntryType] = useState('PAYROLL_GROSS');
+  const [entryAmountDollars, setEntryAmountDollars] = useState('');
+  const [entryDescription, setEntryDescription] = useState('');
+
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(client, selectedPeriodId);
+  const { data: accountsData } = useAccounts(client);
+  const postEntry = usePostEntry(client);
 
   const periods = periodsData?.periods || [];
   const entries = ledgerData?.entries || [];
+  const accounts = accountsData?.accounts || [];
 
-  // Filter and sort entries
   const filteredEntries = useMemo(() => {
     let result = filterType ? entries.filter((e) => e.entryType === filterType) : [...entries];
 
-    // Sort entries
     result.sort((a, b) => {
       let comparison = 0;
       switch (sortColumn) {
@@ -75,7 +96,6 @@ export function LedgerPage() {
     return result;
   }, [entries, filterType, sortColumn, sortDirection]);
 
-  // Handle sort toggle
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -85,7 +105,6 @@ export function LedgerPage() {
     }
   };
 
-  // Get sort icon for column
   const getSortIcon = (column: SortColumn) => {
     if (sortColumn !== column) {
       return <ArrowUpDown className="ml-1 h-4 w-4 inline opacity-50" />;
@@ -97,13 +116,11 @@ export function LedgerPage() {
     );
   };
 
-  // Get unique entry types for filter
   const entryTypes = useMemo(() => {
     const types = new Set(entries.map((e) => e.entryType));
     return Array.from(types).sort();
   }, [entries]);
 
-  // Calculate totals
   const totals = useMemo(() => {
     const debits = filteredEntries
       .filter((e) => e.amountCents > 0)
@@ -121,12 +138,125 @@ export function LedgerPage() {
     setSortDirection('desc');
   };
 
+  const handlePostEntry = async () => {
+    if (!entryAccountId || !entryAmountDollars || !selectedPeriodId) return;
+    try {
+      const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
+      await postEntry.mutateAsync({
+        accountId: entryAccountId,
+        periodId: selectedPeriodId,
+        entryType,
+        amountCents,
+        description: entryDescription || undefined,
+      });
+      showSuccess('Entry Posted', `${entryType} entry of ${formatCurrency(amountCents)} posted.`);
+      setShowPostEntry(false);
+      setEntryAccountId('');
+      setEntryAmountDollars('');
+      setEntryDescription('');
+    } catch (err) {
+      showError('Post Failed', err instanceof Error ? err.message : 'Failed to post entry');
+    }
+  };
+
+  const selectedPeriod = periods.find((p) => p.id === selectedPeriodId);
+  const canPost = selectedPeriod?.status === 'OPEN' && !isReadOnly;
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>
-        <p className="text-muted-foreground">View and manage ledger entries across all accounts.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>
+          <p className="text-muted-foreground">
+            View and manage ledger entries across all accounts.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="ledger" />
+          {selectedPeriodId && canPost && (
+            <Button onClick={() => setShowPostEntry(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Post Entry
+            </Button>
+          )}
+        </div>
       </div>
+
+      {/* Post Entry Modal */}
+      {showPostEntry && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowPostEntry(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Post Ledger Entry</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Account</label>
+                <select
+                  value={entryAccountId}
+                  onChange={(e) => setEntryAccountId(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  <option value="">Select account...</option>
+                  {accounts.map((acc) => (
+                    <option key={acc.id} value={acc.id}>
+                      {acc.code} — {acc.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Entry Type</label>
+                <select
+                  value={entryType}
+                  onChange={(e) => setEntryType(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  {ENTRY_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Amount ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={entryAmountDollars}
+                  onChange={(e) => setEntryAmountDollars(e.target.value)}
+                  placeholder="e.g. 1500.00 or -500.00"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Description</label>
+                <input
+                  type="text"
+                  value={entryDescription}
+                  onChange={(e) => setEntryDescription(e.target.value)}
+                  placeholder="Optional description"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowPostEntry(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handlePostEntry}
+                  disabled={!entryAccountId || !entryAmountDollars || postEntry.isPending}
+                  loading={postEntry.isPending}
+                >
+                  Post Entry
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Period Selector */}
       <Card>

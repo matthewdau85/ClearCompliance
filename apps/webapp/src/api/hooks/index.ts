@@ -15,6 +15,11 @@ export * from './useNextActions';
 export * from './useAlerts';
 export * from './useObligations';
 export * from './useIncidents';
+export * from './useBas';
+export * from './useAudit';
+export * from './useAi';
+export * from './useLearn';
+export * from './useDemo';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

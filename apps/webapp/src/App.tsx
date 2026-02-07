@@ -22,7 +22,13 @@ import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage';
 import { ObligationsPage } from '@/pages/obligations/ObligationsPage';
 import { AlertsPage } from '@/pages/alerts/AlertsPage';
 import { IncidentsPage } from '@/pages/incidents/IncidentsPage';
+import { BasPage } from '@/pages/bas/BasPage';
+import { AiPage } from '@/pages/ai/AiPage';
+import { LearnPage } from '@/pages/learn/LearnPage';
+import { AuditPage } from '@/pages/audit/AuditPage';
 import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
+import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { HelpPage } from '@/pages/help/HelpPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -54,12 +60,18 @@ function App() {
                       <Route path="periods" element={<PeriodsPage />} />
                       <Route path="periods/:periodId" element={<PeriodDetailPage />} />
                       <Route path="ledger" element={<LedgerPage />} />
+                      <Route path="bas" element={<BasPage />} />
                       <Route path="evidence" element={<EvidencePage />} />
                       <Route path="integrations" element={<IntegrationsPage />} />
                       <Route path="obligations" element={<ObligationsPage />} />
                       <Route path="alerts" element={<AlertsPage />} />
                       <Route path="incidents" element={<IncidentsPage />} />
+                      <Route path="ai" element={<AiPage />} />
+                      <Route path="learn" element={<LearnPage />} />
+                      <Route path="audit" element={<AuditPage />} />
                       <Route path="regulator" element={<RegulatorPortalPage />} />
+                      <Route path="settings" element={<SettingsPage />} />
+                      <Route path="help" element={<HelpPage />} />
                       <Route path="*" element={<NotFound />} />
                     </Route>
                   </Routes>

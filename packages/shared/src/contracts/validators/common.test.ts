@@ -43,9 +43,9 @@ describe('CuidZod', () => {
     expect(() => CuidZod.parse(valid)).not.toThrow();
   });
 
-  it('should reject non-CUID string', () => {
-    const invalid = 'not-a-cuid';
-    expect(() => CuidZod.parse(invalid)).toThrow();
+  it('should accept readable IDs (demo fixtures use non-CUID strings)', () => {
+    const readable = 'demo_user_owner';
+    expect(() => CuidZod.parse(readable)).not.toThrow();
   });
 
   it('should reject empty string', () => {

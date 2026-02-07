@@ -241,6 +241,132 @@ const HELP_CONTENT: Record<string, HelpContent> = {
     acceptanceConditions:
       'All incidents should be resolved with documented resolution before compliance reporting.',
   },
+  bas: {
+    title: 'Business Activity Statement (BAS)',
+    purpose:
+      'Prepare, lodge, and auto-pay BAS returns. The system aggregates PAYGW and GST from your ledger entries and maps each BAS field to its source transactions for full traceability.',
+    requiredInputs: [{ field: 'Period', description: 'A LOCKED period to prepare the BAS from' }],
+    definitions: {
+      W1: 'Total salary, wages and other payments (gross payroll).',
+      W2: 'Amount withheld from payments (PAYGW deducted).',
+      W4: 'Total PAYGW payable to ATO.',
+      '1A (Label 1A)': 'GST on sales — total GST collected from customers.',
+      '1B (Label 1B)': 'GST on purchases — input tax credits you can claim.',
+      'Label 9': 'Total amount payable or refundable (GST payable + PAYGW).',
+      'Field Mapping': 'JSON traceability linking each BAS field to source ledger entry IDs.',
+      'Auto-Pay': 'Automatically creates BAS_PAYMENT ledger entries on lodgement.',
+    },
+    commonMistakes: [
+      'Preparing BAS from an OPEN period (must be LOCKED first)',
+      'Lodging without reviewing the field breakdown',
+      'Not checking that tax account balances cover the total payable',
+    ],
+    acceptanceConditions:
+      'BAS is ready to lodge when all fields reconcile to source entries and the period is LOCKED.',
+  },
+  ai: {
+    title: 'AI Compliance Tools',
+    purpose:
+      'AI-powered features for compliance: chatbot for questions, anomaly detection using z-score analysis, and BAS forecasting using linear regression on historical data.',
+    definitions: {
+      'Compliance Chatbot':
+        'Ask natural-language questions about your compliance data. Powered by Claude AI with organisation context.',
+      'Anomaly Detection':
+        'Statistical analysis of PAYGW rates and GST amounts across periods. Flags entries with z-scores exceeding thresholds.',
+      'Z-Score':
+        'Number of standard deviations from the mean. Values above 2 indicate potential anomalies.',
+      'BAS Forecast':
+        "Predicts next period's PAYGW and GST based on linear regression of historical locked periods.",
+      'Graceful Degradation':
+        'AI features work without an API key — falls back to rule-based analysis.',
+    },
+    commonMistakes: [
+      'Relying solely on AI without human review',
+      'Running anomaly detection with fewer than 3 periods (insufficient data)',
+      'Ignoring high z-score alerts without investigation',
+    ],
+    acceptanceConditions:
+      'AI features provide guidance only. All compliance decisions require human verification.',
+  },
+  learn: {
+    title: 'ClearLearn Education',
+    purpose:
+      'Compliance training courses covering PAYGW, GST, Superannuation, Evidence Packs, and FBT. Complete lessons, track progress, and earn certificates.',
+    requiredInputs: [
+      {
+        field: 'Seed Courses',
+        description: 'Click "Load Courses" to populate built-in training content',
+      },
+    ],
+    definitions: {
+      Course: 'A structured learning path with multiple sequential lessons.',
+      Lesson: 'An individual training module with content and estimated completion time.',
+      Progress: 'Tracks which lessons you have started and completed.',
+      Certificate: 'Awarded automatically when all lessons in a course are completed.',
+      Difficulty: 'BEGINNER, INTERMEDIATE, or ADVANCED — indicates complexity level.',
+    },
+    commonMistakes: [
+      'Skipping lessons in sequence (later lessons build on earlier ones)',
+      'Not loading courses first (click "Load Courses" if the page is empty)',
+    ],
+    acceptanceConditions: 'Complete all lessons in a course to earn your certificate.',
+  },
+  audit: {
+    title: 'Audit Log',
+    purpose:
+      'Immutable, hash-chained audit trail for all compliance events. Every create, update, and delete action is recorded with cryptographic verification. Use chain verification to detect any tampering.',
+    definitions: {
+      'Hash Chain':
+        'Each audit entry includes a hash of the previous entry, creating a tamper-evident chain.',
+      currentHash: "SHA-256 hash of this event's data combined with the previous hash.",
+      previousHash: 'Hash of the preceding audit event — verifies chain integrity.',
+      'Chain Verification':
+        'Recomputes all hashes to confirm no entries have been modified or deleted.',
+      'Entity Type': 'The type of object affected (Period, LedgerEntry, Account, etc.).',
+      Actor: 'The user who performed the action.',
+    },
+    commonMistakes: [
+      'Not running chain verification regularly',
+      'Ignoring CHAIN BROKEN results — indicates potential data tampering',
+    ],
+    acceptanceConditions: 'Chain verification should return VALID with all events verified.',
+  },
+  regulator: {
+    title: 'Regulator Portal',
+    purpose:
+      'Read-only view for regulatory oversight. Provides ATO and other regulators with transparent access to compliance data including periods, obligations, alerts, and audit events — without the ability to modify any records.',
+    definitions: {
+      'Read-Only': 'Regulators can view all data but cannot create, update, or delete any records.',
+      'Compliance Overview':
+        'Summary statistics: open periods, evidence packs, active alerts, overdue obligations.',
+      'Evidence Packs': 'Count of locked periods with verifiable evidence bundles.',
+    },
+    commonMistakes: [
+      'Sharing regulator access credentials with non-regulator users',
+      'Not reviewing what data is visible before granting regulator access',
+    ],
+    acceptanceConditions:
+      'Regulator portal shows accurate, current compliance data in read-only mode.',
+  },
+  settings: {
+    title: 'Settings',
+    purpose:
+      'View and manage your organisation, user profile, and application configuration. Reset the demo environment with pre-built datasets.',
+    definitions: {
+      'Organisation ID': 'Unique identifier for your organisation in the system.',
+      Role: 'Your access level: OWNER (full access), ADMIN (manage), MEMBER (view/create), REGULATOR (read-only).',
+      Tenant: 'The isolated data environment for your organisation.',
+      'Demo Reset':
+        'Replace all demo data with a pre-built dataset. Choose from Fresh Start, Active Business, or Full Compliance.',
+      Dataset: 'A curated set of demo records covering specific features and scenarios.',
+    },
+    commonMistakes: [
+      'Resetting demo data during a walkthrough — all current demo data is replaced',
+      'Not selecting a dataset before clicking reset',
+    ],
+    acceptanceConditions:
+      'Settings page is informational. Demo reset requires OWNER or ADMIN role.',
+  },
 };
 
 interface HelpSectionProps {

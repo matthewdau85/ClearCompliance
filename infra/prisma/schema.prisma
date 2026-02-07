@@ -618,3 +618,125 @@ model BasReturn {
   @@index([periodId])
   @@map("bas_returns")
 }
+
+// ============================================================================
+// CLEARLEARN: EDUCATION MODULE
+// ============================================================================
+
+model LearnCourse {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  description      String   @db.Text
+  category         String   // PAYGW, GST, SUPER, FBT, BAS, COMPLIANCE, GENERAL
+  difficultyLevel  String   @default("BEGINNER") // BEGINNER, INTERMEDIATE, ADVANCED
+  estimatedMinutes Int      @default(30)
+  isPublished      Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  lessons    LearnLesson[]
+  progress   LearnProgress[]
+
+  @@index([category])
+  @@index([isPublished, sortOrder])
+  @@map("learn_courses")
+}
+
+model LearnLesson {
+  id               String   @id @default(cuid())
+  courseId          String
+  slug             String
+  title            String
+  content          String   @db.Text // Markdown content
+  sortOrder        Int      @default(0)
+  estimatedMinutes Int      @default(10)
+  quizQuestions    Json?    @db.JsonB // Array of {question, options, correctIndex, explanation}
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  course   LearnCourse     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LearnProgress[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, sortOrder])
+  @@map("learn_lessons")
+}
+
+model LearnProgress {
+  id               String    @id @default(cuid())
+  userId           String
+  organisationId   String
+  courseId          String
+  lessonId         String?   // null = course-level progress
+  status           String    @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETED
+  quizScore        Int?      // Percentage score on quiz (0-100)
+  completedAt      DateTime? @db.Timestamptz
+  timeSpentMinutes Int       @default(0)
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  course LearnCourse  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson LearnLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId, lessonId])
+  @@index([userId, organisationId])
+  @@index([organisationId])
+  @@map("learn_progress")
+}
+
+model LearnCertificate {
+  id               String   @id @default(cuid())
+  userId           String
+  organisationId   String
+  courseId          String
+  certificateNumber String  @unique // CC-CERT-{year}-{seq}
+  issuedAt         DateTime @default(now()) @db.Timestamptz
+  expiresAt        DateTime? @db.Timestamptz // Certificates may expire (annual renewal)
+  averageQuizScore Int      // Average quiz score across all lessons
+  totalTimeMinutes Int      // Total time spent on course
+
+  @@index([userId, organisationId])
+  @@index([organisationId])
+  @@index([certificateNumber])
+  @@map("learn_certificates")
+}
+
+// ============================================================================
+// AI: ANOMALY DETECTION + CHAT HISTORY
+// ============================================================================
+
+model AiAnomalyAlert {
+  id               String   @id @default(cuid())
+  organisationId   String
+  periodId         String?
+  anomalyType      String   // PAYGW_SPIKE, PAYGW_DROP, GST_VARIANCE, CLASSIFICATION_RISK
+  severity         String   @default("WARNING") // INFO, WARNING, ERROR, CRITICAL
+  title            String
+  description      String   @db.Text
+  evidence         Json?    @db.JsonB // { metric, expected, actual, zScore, sourceEntryIds }
+  acknowledged     Boolean  @default(false)
+  acknowledgedAt   DateTime? @db.Timestamptz
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, acknowledged])
+  @@index([organisationId, anomalyType])
+  @@index([organisationId, createdAt])
+  @@map("ai_anomaly_alerts")
+}
+
+model AiChatMessage {
+  id               String   @id @default(cuid())
+  organisationId   String
+  userId           String
+  sessionId        String   // Groups messages in a conversation
+  role             String   // user, assistant
+  content          String   @db.Text
+  contextSummary   Json?    @db.JsonB // Snapshot of org context used for this message
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, sessionId, createdAt])
+  @@index([userId, createdAt])
+  @@map("ai_chat_messages")
+}
