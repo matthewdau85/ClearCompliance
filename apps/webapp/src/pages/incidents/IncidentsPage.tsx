@@ -11,6 +11,7 @@ import { ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useIncidents, useResolveIncident } from '@/api/hooks';
 import { createDemoClient, type IncidentItem } from '@/api/client';
@@ -39,6 +40,8 @@ export function IncidentsPage() {
   const [resolveTarget, setResolveTarget] = useState<string | null>(null);
   const [resolution, setResolution] = useState('');
   const [rootCause, setRootCause] = useState('');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
 
@@ -94,7 +97,10 @@ export function IncidentsPage() {
                   key={sev}
                   variant={severityFilter === sev ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setSeverityFilter(sev)}
+                  onClick={() => {
+                    setSeverityFilter(sev);
+                    setPage(0);
+                  }}
                 >
                   {sev}
                 </Button>
@@ -103,7 +109,10 @@ export function IncidentsPage() {
             <Button
               variant={showResolved ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setShowResolved(!showResolved)}
+              onClick={() => {
+                setShowResolved(!showResolved);
+                setPage(0);
+              }}
             >
               {showResolved ? 'Showing all' : 'Hide resolved'}
             </Button>
@@ -126,16 +135,24 @@ export function IncidentsPage() {
           ) : incidents.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No incidents found</div>
           ) : (
-            <div className="space-y-4">
-              {incidents.map((incident) => (
-                <IncidentCard
-                  key={incident.id}
-                  incident={incident}
-                  isReadOnly={isReadOnly}
-                  onResolve={() => setResolveTarget(incident.id)}
-                />
-              ))}
-            </div>
+            <>
+              <div className="space-y-4">
+                {paginateArray(incidents, page, pageSize).map((incident) => (
+                  <IncidentCard
+                    key={incident.id}
+                    incident={incident}
+                    isReadOnly={isReadOnly}
+                    onResolve={() => setResolveTarget(incident.id)}
+                  />
+                ))}
+              </div>
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={incidents.length}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>

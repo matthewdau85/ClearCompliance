@@ -1,0 +1,269 @@
+/**
+ * Allocations Page
+ *
+ * Tax allocation workflow — calculate, review, and execute allocations.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { HelpPanel, useToast } from '@/components/shared';
+import {
+  usePeriods,
+  useCalculateAllocations,
+  useExecuteAllocations,
+  useTaxAccountBalances,
+  useApiClient,
+} from '@/api/hooks';
+import { useIsReadOnly } from '@/contexts/AuthContext';
+import { formatCurrency, formatDate } from '@/lib/utils';
+
+export function AllocationsPage() {
+  const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
+  const { success: showSuccess, error: showError } = useToast();
+  const [selectedPeriodId, setSelectedPeriodId] = useState('');
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
+  const { data: allocData, isLoading: allocLoading } = useCalculateAllocations(
+    client,
+    selectedPeriodId,
+  );
+  const { data: balancesData } = useTaxAccountBalances(client);
+  const executeMutation = useExecuteAllocations(client);
+
+  const periods = periodsData?.periods || [];
+  const openPeriods = periods.filter((p) => p.status === 'OPEN');
+  const allocation = allocData?.allocation;
+  const balances = balancesData?.balances || [];
+
+  const handleExecute = async () => {
+    if (!allocation || !selectedPeriodId) return;
+    const toExecute = allocation.recommendations.filter((r) => r.recommendedAllocationCents > 0);
+    if (toExecute.length === 0) {
+      showSuccess('No Action Needed', 'All allocations are up to date.');
+      return;
+    }
+
+    try {
+      const result = await executeMutation.mutateAsync({
+        periodId: selectedPeriodId,
+        allocations: toExecute.map((r) => ({
+          taxType: r.taxType,
+          amountCents: r.recommendedAllocationCents,
+          targetAccountId: r.targetAccountId,
+        })),
+      });
+      showSuccess(
+        'Allocations Executed',
+        `Created ${result.entriesCreated} ledger entries for tax allocations.`,
+      );
+      setShowConfirm(false);
+    } catch (err) {
+      showError('Execution Failed', err instanceof Error ? err.message : 'Failed to execute');
+    }
+  };
+
+  const selectedPeriod = periods.find((p) => p.id === selectedPeriodId);
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Tax Allocations</h1>
+          <p className="text-muted-foreground">
+            Calculate and execute tax holding allocations for each period.
+          </p>
+        </div>
+        <HelpPanel pageId="allocations" />
+      </div>
+
+      {/* Tax Account Balances */}
+      {balances.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-3">
+          {balances.map((b) => (
+            <Card key={b.accountId}>
+              <CardContent className="pt-6">
+                <p className="text-sm text-muted-foreground">{b.accountCode}</p>
+                <p className="text-2xl font-bold">{formatCurrency(b.balanceCents)}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Period Selector */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Select Open Period</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {periodsLoading ? (
+            <p className="text-muted-foreground">Loading periods...</p>
+          ) : openPeriods.length === 0 ? (
+            <p className="text-muted-foreground">No open periods available for allocation.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {openPeriods.map((period) => (
+                <Button
+                  key={period.id}
+                  variant={selectedPeriodId === period.id ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setSelectedPeriodId(period.id);
+                    setShowConfirm(false);
+                  }}
+                >
+                  {period.periodType} - {formatDate(period.startDate)}
+                </Button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Allocation Recommendations */}
+      {selectedPeriodId && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Allocation Recommendations</CardTitle>
+              {allocation &&
+                allocation.totalGapCents > 0 &&
+                selectedPeriod?.status === 'OPEN' &&
+                !isReadOnly && (
+                  <Button onClick={() => setShowConfirm(true)}>Execute Allocations</Button>
+                )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            {allocLoading ? (
+              <p className="text-muted-foreground">Calculating allocations...</p>
+            ) : !allocation ? (
+              <p className="text-muted-foreground">No allocation data available.</p>
+            ) : (
+              <div className="space-y-6">
+                {/* Summary */}
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Total Expected</p>
+                    <p className="text-xl font-bold">
+                      {formatCurrency(allocation.totalExpectedCents)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Currently Allocated</p>
+                    <p className="text-xl font-bold">
+                      {formatCurrency(allocation.totalAllocatedCents)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Gap</p>
+                    <p
+                      className={`text-xl font-bold ${allocation.totalGapCents > 0 ? 'text-amber-600' : 'text-green-600'}`}
+                    >
+                      {formatCurrency(allocation.totalGapCents)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Per-tax-type breakdown */}
+                {allocation.recommendations.length === 0 ? (
+                  <p className="text-muted-foreground">
+                    No source transactions found for this period.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b">
+                          <th className="py-3 text-left font-medium">Tax Type</th>
+                          <th className="py-3 text-left font-medium">Target Account</th>
+                          <th className="py-3 text-right font-medium">Expected</th>
+                          <th className="py-3 text-right font-medium">Allocated</th>
+                          <th className="py-3 text-right font-medium">Recommended</th>
+                          <th className="py-3 text-right font-medium">Sources</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {allocation.recommendations.map((rec) => (
+                          <tr key={rec.taxType} className="border-b">
+                            <td className="py-3">
+                              <Badge>{rec.taxType}</Badge>
+                            </td>
+                            <td className="py-3 font-mono text-xs">{rec.targetAccountCode}</td>
+                            <td className="py-3 text-right">
+                              {formatCurrency(rec.expectedAmountCents)}
+                            </td>
+                            <td className="py-3 text-right">
+                              {formatCurrency(rec.currentAllocatedCents)}
+                            </td>
+                            <td
+                              className={`py-3 text-right font-medium ${rec.recommendedAllocationCents > 0 ? 'text-amber-600' : 'text-green-600'}`}
+                            >
+                              {formatCurrency(rec.recommendedAllocationCents)}
+                            </td>
+                            <td className="py-3 text-right text-muted-foreground">
+                              {rec.sourceEntryIds.length}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Confirm Dialog */}
+      {showConfirm && allocation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowConfirm(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Confirm Allocations</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This will create ledger entries to allocate{' '}
+                <span className="font-semibold">{formatCurrency(allocation.totalGapCents)}</span> to
+                designated tax accounts.
+              </p>
+              <div className="space-y-2">
+                {allocation.recommendations
+                  .filter((r) => r.recommendedAllocationCents > 0)
+                  .map((r) => (
+                    <div key={r.taxType} className="flex justify-between text-sm">
+                      <span>{r.taxType}</span>
+                      <span className="font-medium">
+                        {formatCurrency(r.recommendedAllocationCents)}
+                      </span>
+                    </div>
+                  ))}
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowConfirm(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleExecute}
+                  disabled={executeMutation.isPending}
+                  loading={executeMutation.isPending}
+                >
+                  Execute
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

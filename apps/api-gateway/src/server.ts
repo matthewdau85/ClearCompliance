@@ -35,6 +35,7 @@ import { learnRoutes } from './routes/learn';
 import { aiRoutes } from './routes/ai';
 import { demoRoutes } from './routes/demo';
 import { parseCorsOrigin } from './utils/cors';
+import { SchedulerService } from './services/schedulerService';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -107,9 +108,18 @@ async function main() {
   app.addHook('onSend', securityHeadersMiddleware);
   app.addHook('onResponse', requestLoggerMiddleware);
 
-  // Clean up rate limiter timer on shutdown to prevent process hang
+  // Start background scheduler after Prisma is ready
+  let scheduler: SchedulerService | undefined;
+  app.addHook('onReady', async () => {
+    scheduler = new SchedulerService(app.prisma);
+    scheduler.createDefaultTasks();
+    scheduler.start();
+  });
+
+  // Clean up rate limiter timer and scheduler on shutdown
   app.addHook('onClose', async () => {
     stopRateLimitCleanup();
+    scheduler?.stop();
   });
 
   app.get('/health', async () => ({ ok: true }));

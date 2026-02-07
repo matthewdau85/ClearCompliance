@@ -11,11 +11,12 @@ import { ClipboardCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useObligations, useSatisfyObligation, useWaiveObligation } from '@/api/hooks';
 import { createDemoClient, type ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv } from '@/lib/utils';
 
 const client = createDemoClient();
 
@@ -38,6 +39,8 @@ export function ObligationsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
 
@@ -85,7 +88,31 @@ export function ObligationsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Tax Obligations</h1>
           <p className="text-muted-foreground">Track and manage PAYGW, GST, and BAS obligations</p>
         </div>
-        <HelpPanel pageId="obligations" />
+        <div className="flex items-center gap-2">
+          {obligations.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                exportCsv(
+                  'obligations',
+                  ['Type', 'Period', 'Amount', 'Due Date', 'Status', 'Notes'],
+                  obligations.map((o) => [
+                    o.obligationType,
+                    o.period ? `${o.period.periodType} ${formatDate(o.period.startDate)}` : '',
+                    (o.amountCents / 100).toFixed(2),
+                    formatDate(o.dueDate),
+                    o.status,
+                    o.notes || '',
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+          )}
+          <HelpPanel pageId="obligations" />
+        </div>
       </div>
 
       {/* Filters */}
@@ -98,7 +125,10 @@ export function ObligationsPage() {
                 key={s}
                 variant={statusFilter === s ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setStatusFilter(s)}
+                onClick={() => {
+                  setStatusFilter(s);
+                  setPage(0);
+                }}
               >
                 {s}
               </Button>
@@ -122,65 +152,73 @@ export function ObligationsPage() {
           ) : obligations.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">No obligations found</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-3 px-2 font-medium">Type</th>
-                    <th className="text-left py-3 px-2 font-medium">Period</th>
-                    <th className="text-right py-3 px-2 font-medium">Amount</th>
-                    <th className="text-left py-3 px-2 font-medium">Due Date</th>
-                    <th className="text-left py-3 px-2 font-medium">Status</th>
-                    <th className="text-left py-3 px-2 font-medium">Notes</th>
-                    {!isReadOnly && <th className="text-right py-3 px-2 font-medium">Actions</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {obligations.map((obl) => (
-                    <tr key={obl.id} className="border-b last:border-0">
-                      <td className="py-3 px-2">{obl.obligationType.replace(/_/g, ' ')}</td>
-                      <td className="py-3 px-2 text-muted-foreground">
-                        {obl.period
-                          ? `${obl.period.periodType} ${formatDate(obl.period.startDate)}`
-                          : '—'}
-                      </td>
-                      <td className="py-3 px-2 text-right font-mono">
-                        {formatCurrency(obl.amountCents)}
-                      </td>
-                      <td className="py-3 px-2">{formatDate(obl.dueDate)}</td>
-                      <td className="py-3 px-2">
-                        <Badge variant={statusVariant(obl.status)}>{obl.status}</Badge>
-                      </td>
-                      <td className="py-3 px-2 text-muted-foreground max-w-[200px] truncate">
-                        {obl.notes || '—'}
-                      </td>
-                      {!isReadOnly && (
-                        <td className="py-3 px-2 text-right">
-                          {canAct(obl) && (
-                            <div className="flex justify-end gap-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleSatisfy(obl.id)}
-                                disabled={satisfyMutation.isPending}
-                              >
-                                Satisfy
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setWaiveTarget(obl.id)}
-                              >
-                                Waive
-                              </Button>
-                            </div>
-                          )}
-                        </td>
-                      )}
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-3 px-2 font-medium">Type</th>
+                      <th className="text-left py-3 px-2 font-medium">Period</th>
+                      <th className="text-right py-3 px-2 font-medium">Amount</th>
+                      <th className="text-left py-3 px-2 font-medium">Due Date</th>
+                      <th className="text-left py-3 px-2 font-medium">Status</th>
+                      <th className="text-left py-3 px-2 font-medium">Notes</th>
+                      {!isReadOnly && <th className="text-right py-3 px-2 font-medium">Actions</th>}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {paginateArray(obligations, page, pageSize).map((obl) => (
+                      <tr key={obl.id} className="border-b last:border-0">
+                        <td className="py-3 px-2">{obl.obligationType.replace(/_/g, ' ')}</td>
+                        <td className="py-3 px-2 text-muted-foreground">
+                          {obl.period
+                            ? `${obl.period.periodType} ${formatDate(obl.period.startDate)}`
+                            : '—'}
+                        </td>
+                        <td className="py-3 px-2 text-right font-mono">
+                          {formatCurrency(obl.amountCents)}
+                        </td>
+                        <td className="py-3 px-2">{formatDate(obl.dueDate)}</td>
+                        <td className="py-3 px-2">
+                          <Badge variant={statusVariant(obl.status)}>{obl.status}</Badge>
+                        </td>
+                        <td className="py-3 px-2 text-muted-foreground max-w-[200px] truncate">
+                          {obl.notes || '—'}
+                        </td>
+                        {!isReadOnly && (
+                          <td className="py-3 px-2 text-right">
+                            {canAct(obl) && (
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleSatisfy(obl.id)}
+                                  disabled={satisfyMutation.isPending}
+                                >
+                                  Satisfy
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setWaiveTarget(obl.id)}
+                                >
+                                  Waive
+                                </Button>
+                              </div>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={obligations.length}
+                onPageChange={setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>

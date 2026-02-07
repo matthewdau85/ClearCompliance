@@ -29,6 +29,11 @@ import { AuditPage } from '@/pages/audit/AuditPage';
 import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { HelpPage } from '@/pages/help/HelpPage';
+import { TaxCalculatorPage } from '@/pages/tax/TaxCalculatorPage';
+import { AccountsPage } from '@/pages/accounts/AccountsPage';
+import { RegulatorTokensPage } from '@/pages/tokens/RegulatorTokensPage';
+import { AllocationsPage } from '@/pages/allocations/AllocationsPage';
+import { ReconciliationPage } from '@/pages/reconciliation/ReconciliationPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -61,6 +66,10 @@ function App() {
                       <Route path="periods/:periodId" element={<PeriodDetailPage />} />
                       <Route path="ledger" element={<LedgerPage />} />
                       <Route path="bas" element={<BasPage />} />
+                      <Route path="tax" element={<TaxCalculatorPage />} />
+                      <Route path="accounts" element={<AccountsPage />} />
+                      <Route path="allocations" element={<AllocationsPage />} />
+                      <Route path="reconciliation" element={<ReconciliationPage />} />
                       <Route path="evidence" element={<EvidencePage />} />
                       <Route path="integrations" element={<IntegrationsPage />} />
                       <Route path="obligations" element={<ObligationsPage />} />
@@ -70,6 +79,7 @@ function App() {
                       <Route path="learn" element={<LearnPage />} />
                       <Route path="audit" element={<AuditPage />} />
                       <Route path="regulator" element={<RegulatorPortalPage />} />
+                      <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
                       <Route path="settings" element={<SettingsPage />} />
                       <Route path="help" element={<HelpPage />} />
                       <Route path="*" element={<NotFound />} />

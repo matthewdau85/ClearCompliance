@@ -8,6 +8,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { AccountService } from '../services/accountService';
+import { AuditLogService } from '../services/auditLogService';
 import {
   Action,
   CreateAccountRequestSchema,
@@ -46,6 +47,23 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       body.accountType,
       body.isDesignatedTaxAccount,
     );
+
+    // Audit trail for account creation
+    const auditService = new AuditLogService(fastify.prisma);
+    await auditService.emitAuditEvent({
+      organisationId: auth.organisationId,
+      entityType: 'Account',
+      entityId: account.id,
+      action: 'CREATE',
+      actorUserId: auth.userId,
+      requestId: request.id,
+      metadata: {
+        code: body.code,
+        name: body.name,
+        accountType: body.accountType,
+        isDesignatedTaxAccount: body.isDesignatedTaxAccount,
+      },
+    });
 
     // Validate response
     const response = AccountResponseSchema.parse({ account });

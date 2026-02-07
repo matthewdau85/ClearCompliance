@@ -11,6 +11,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { DemoResetService } from '../services/demoResetService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 import { join } from 'path';
 
 const FIXTURES_PATH = join(process.cwd(), 'fixtures', 'demo', 'v1');
@@ -64,12 +65,24 @@ export async function demoRoutes(fastify: FastifyInstance) {
       },
     },
     async (request) => {
-      requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
       const { dataset } = request.body as {
         dataset: 'starter' | 'active-business' | 'full-compliance';
       };
       const service = new DemoResetService(fastify.prisma);
       const result = await service.reset(dataset, FIXTURES_PATH);
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'DemoData',
+        entityId: dataset,
+        action: 'CREATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { dataset, seeded: result.seeded },
+      });
+
       return result;
     },
   );

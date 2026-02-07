@@ -12,11 +12,12 @@ import { ArrowUp, ArrowDown, ArrowUpDown, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv } from '@/lib/utils';
 
 type SortColumn = 'date' | 'type' | 'account' | 'amount';
 type SortDirection = 'asc' | 'desc';
@@ -52,6 +53,8 @@ export function LedgerPage() {
   const [filterType, setFilterType] = useState<string>('');
   const [sortColumn, setSortColumn] = useState<SortColumn>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
 
   // Post entry form state
   const [showPostEntry, setShowPostEntry] = useState(false);
@@ -136,12 +139,17 @@ export function LedgerPage() {
     setFilterType('');
     setSortColumn('date');
     setSortDirection('desc');
+    setPage(0);
   };
 
   const handlePostEntry = async () => {
     if (!entryAccountId || !entryAmountDollars || !selectedPeriodId) return;
+    const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
+    if (amountCents === 0 || isNaN(amountCents)) {
+      showError('Validation Error', 'Amount must be a non-zero value.');
+      return;
+    }
     try {
-      const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
       await postEntry.mutateAsync({
         accountId: entryAccountId,
         periodId: selectedPeriodId,
@@ -173,6 +181,26 @@ export function LedgerPage() {
         </div>
         <div className="flex items-center gap-2">
           <HelpPanel pageId="ledger" />
+          {selectedPeriodId && filteredEntries.length > 0 && (
+            <Button
+              variant="outline"
+              onClick={() =>
+                exportCsv(
+                  `ledger-${selectedPeriodId.slice(0, 8)}`,
+                  ['Date', 'Type', 'Account', 'Description', 'Amount'],
+                  filteredEntries.map((e) => [
+                    formatDate(e.postedAt),
+                    e.entryType,
+                    e.account?.code || e.accountId,
+                    e.description || '',
+                    (e.amountCents / 100).toFixed(2),
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+          )}
           {selectedPeriodId && canPost && (
             <Button onClick={() => setShowPostEntry(true)}>
               <Plus className="h-4 w-4 mr-2" />
@@ -324,7 +352,10 @@ export function LedgerPage() {
               <Button
                 variant={filterType === '' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setFilterType('')}
+                onClick={() => {
+                  setFilterType('');
+                  setPage(0);
+                }}
               >
                 All Types
               </Button>
@@ -333,7 +364,10 @@ export function LedgerPage() {
                   key={type}
                   variant={filterType === type ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setFilterType(type)}
+                  onClick={() => {
+                    setFilterType(type);
+                    setPage(0);
+                  }}
                 >
                   {type}
                 </Button>
@@ -355,62 +389,70 @@ export function LedgerPage() {
               ) : filteredEntries.length === 0 ? (
                 <p className="text-muted-foreground">No entries found.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b">
-                        <th
-                          className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
-                          onClick={() => handleSort('date')}
-                        >
-                          Date {getSortIcon('date')}
-                        </th>
-                        <th
-                          className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
-                          onClick={() => handleSort('type')}
-                        >
-                          Type {getSortIcon('type')}
-                        </th>
-                        <th
-                          className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
-                          onClick={() => handleSort('account')}
-                        >
-                          Account {getSortIcon('account')}
-                        </th>
-                        <th className="py-3 text-left font-medium">Description</th>
-                        <th
-                          className="py-3 text-right font-medium cursor-pointer hover:bg-muted/50 select-none"
-                          onClick={() => handleSort('amount')}
-                        >
-                          Amount {getSortIcon('amount')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredEntries.map((entry) => (
-                        <tr key={entry.id} className="border-b">
-                          <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
-                          <td className="py-3">
-                            <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
-                              {entry.entryType}
-                            </Badge>
-                          </td>
-                          <td className="py-3">{entry.account?.code || entry.accountId}</td>
-                          <td className="py-3 text-sm text-muted-foreground">
-                            {entry.description || '-'}
-                          </td>
-                          <td
-                            className={`py-3 text-right font-medium ${
-                              entry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
-                            }`}
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b">
+                          <th
+                            className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
+                            onClick={() => handleSort('date')}
                           >
-                            {formatCurrency(entry.amountCents)}
-                          </td>
+                            Date {getSortIcon('date')}
+                          </th>
+                          <th
+                            className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
+                            onClick={() => handleSort('type')}
+                          >
+                            Type {getSortIcon('type')}
+                          </th>
+                          <th
+                            className="py-3 text-left font-medium cursor-pointer hover:bg-muted/50 select-none"
+                            onClick={() => handleSort('account')}
+                          >
+                            Account {getSortIcon('account')}
+                          </th>
+                          <th className="py-3 text-left font-medium">Description</th>
+                          <th
+                            className="py-3 text-right font-medium cursor-pointer hover:bg-muted/50 select-none"
+                            onClick={() => handleSort('amount')}
+                          >
+                            Amount {getSortIcon('amount')}
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {paginateArray(filteredEntries, page, pageSize).map((entry) => (
+                          <tr key={entry.id} className="border-b">
+                            <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
+                            <td className="py-3">
+                              <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
+                                {entry.entryType}
+                              </Badge>
+                            </td>
+                            <td className="py-3">{entry.account?.code || entry.accountId}</td>
+                            <td className="py-3 text-sm text-muted-foreground">
+                              {entry.description || '-'}
+                            </td>
+                            <td
+                              className={`py-3 text-right font-medium ${
+                                entry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
+                              }`}
+                            >
+                              {formatCurrency(entry.amountCents)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Pagination
+                    page={page}
+                    pageSize={pageSize}
+                    totalItems={filteredEntries.length}
+                    onPageChange={setPage}
+                  />
+                </>
               )}
             </CardContent>
           </Card>
