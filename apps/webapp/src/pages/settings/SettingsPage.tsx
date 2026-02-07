@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
-import { useDemoDatasets, useResetDemoData, useApiClient } from '@/api/hooks';
+import { useDemoDatasets, useResetDemoData, useApiClient, useUpdateOrgSettings } from '@/api/hooks';
 import type { DemoDataset } from '@/api/client';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -89,7 +89,19 @@ export function SettingsPage() {
     }
   };
 
+  const updateOrgSettings = useUpdateOrgSettings(client);
+
   const selected = datasets.find((d) => d.id === selectedDataset);
+
+  const handleLearnToggle = async () => {
+    const newValue = !organisation.learnModuleEnabled;
+    try {
+      await updateOrgSettings.mutateAsync({ learnModuleEnabled: newValue });
+      showSuccess('Feature Updated', `ClearLearn has been ${newValue ? 'enabled' : 'disabled'}.`);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -152,6 +164,41 @@ export function SettingsPage() {
           </dl>
         </CardContent>
       </Card>
+
+      {/* Feature Modules */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Feature Modules</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-medium">ClearLearn Education Module</h4>
+                <p className="text-xs text-muted-foreground mt-1">
+                  5 compliance training courses with interactive quizzes and certificates.
+                </p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {['PAYGW', 'GST', 'Super', 'Evidence Packs', 'FBT'].map((c) => (
+                    <Badge key={c} variant="secondary" className="text-[10px]">
+                      {c}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <Button
+                variant={organisation.learnModuleEnabled !== false ? 'default' : 'outline'}
+                size="sm"
+                onClick={handleLearnToggle}
+                disabled={updateOrgSettings.isPending}
+                loading={updateOrgSettings.isPending}
+              >
+                {organisation.learnModuleEnabled !== false ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Theme */}
       <Card>
