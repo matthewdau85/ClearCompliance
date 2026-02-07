@@ -32,9 +32,11 @@ We appreciate responsible disclosure and will acknowledge your contribution in o
 
 ### Authentication
 
-- **Current:** Header-based authentication (X-Organisation-Id, X-User-Id) for development
-- **Production:** JWT tokens with RS256 signing (planned)
-- **Session Management:** Stateless tokens with configurable expiry
+- **Primary:** JWT Bearer tokens (access token: 15-minute expiry, refresh token: 7-day expiry)
+- **Password Storage:** bcrypt hashing with salt rounds
+- **Token Storage:** Refresh tokens stored as SHA-256 hashes in database
+- **Fallback (dev/test):** Header-based authentication (X-Organisation-Id, X-User-Id) when JWT not provided
+- **Public Paths:** /health*, OPTIONS, /v1/auth/signup, /v1/auth/login, /v1/auth/refresh, /v1/auth/logout
 
 ### Authorization
 
@@ -111,7 +113,7 @@ Two audit log systems:
 
 | Control | Status | Description |
 |---------|--------|-------------|
-| Authentication | ✅ | Header-based (dev), JWT planned |
+| Authentication | ✅ | JWT (production), header fallback (dev) |
 | Authorization (RBAC) | ✅ | Role-based with capability map |
 | Rate Limiting | ✅ | Per-endpoint limits |
 | Input Validation | ✅ | Zod schemas + sanitization |
@@ -199,3 +201,4 @@ ClearCompliance is designed for ATO APGMS compliance:
 |---------|------|---------|
 | 1.0 | 2026-02-05 | Initial security policy (Phase Z) |
 | 1.1 | 2026-02-07 | P0 hardening: tenant create enforcement, OCC, CORS default closed |
+| 1.2 | 2026-02-08 | JWT auth (v1.3.0): bcrypt passwords, refresh tokens, header fallback |
