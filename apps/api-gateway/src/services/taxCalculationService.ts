@@ -7,7 +7,15 @@
  * @module @clearcompliance/api-gateway
  */
 
-import { pluginLoader, au2024Plugin, au2025Plugin, type Plugin } from '@clearcompliance/plugins';
+import {
+  pluginLoader,
+  au2021Plugin,
+  au2022Plugin,
+  au2023Plugin,
+  au2024Plugin,
+  au2025Plugin,
+  type Plugin,
+} from '@clearcompliance/plugins';
 import {
   PaygwCalculator,
   GstCalculator,
@@ -20,6 +28,15 @@ import {
 } from '@clearcompliance/shared';
 
 // Register AU tax year plugins on module load
+if (!pluginLoader.has('au-2021')) {
+  pluginLoader.register(au2021Plugin);
+}
+if (!pluginLoader.has('au-2022')) {
+  pluginLoader.register(au2022Plugin);
+}
+if (!pluginLoader.has('au-2023')) {
+  pluginLoader.register(au2023Plugin);
+}
 if (!pluginLoader.has('au-2024')) {
   pluginLoader.register(au2024Plugin);
 }
