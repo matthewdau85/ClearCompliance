@@ -20,6 +20,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useToast, HelpPanel } from '@/components/shared';
+import { QuizPanel } from '@/components/learn/QuizPanel';
 import type { LearnLesson } from '@/api/client';
 
 const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
@@ -55,13 +56,14 @@ export function LearnPage() {
     }
   };
 
-  const handleCompleteLesson = async (lesson: LearnLesson) => {
+  const handleCompleteLesson = async (lesson: LearnLesson, quizScore?: number) => {
     if (!course) return;
     try {
       const result = await updateProgress.mutateAsync({
         courseId: course.id,
         lessonId: lesson.id,
         status: 'COMPLETED',
+        quizScore,
       });
       showSuccess('Lesson Completed', `"${lesson.title}" marked as complete.`);
       if (result.certificate) {
@@ -146,24 +148,24 @@ export function LearnPage() {
                 </Button>
                 <CardTitle>{selectedLesson.title}</CardTitle>
               </div>
-              {!isLessonCompleted(selectedLesson.id) && (
-                <Button
-                  onClick={() => handleCompleteLesson(selectedLesson)}
-                  disabled={updateProgress.isPending}
-                  loading={updateProgress.isPending}
-                >
-                  Mark Complete
-                </Button>
-              )}
-              {isLessonCompleted(selectedLesson.id) && <Badge variant="success">Completed</Badge>}
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">~{selectedLesson.estimatedMinutes} min</Badge>
+                {isLessonCompleted(selectedLesson.id) && <Badge variant="success">Completed</Badge>}
+              </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-0">
             <div className="prose prose-sm max-w-none">
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
                 {selectedLesson.content}
               </div>
             </div>
+            <QuizPanel
+              quizQuestionsJson={selectedLesson.quizQuestions}
+              onComplete={(score) => handleCompleteLesson(selectedLesson, score)}
+              isCompleted={isLessonCompleted(selectedLesson.id)}
+              isPending={updateProgress.isPending}
+            />
           </CardContent>
         </Card>
       ) : selectedCourse && course ? (
