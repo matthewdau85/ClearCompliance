@@ -30,6 +30,12 @@ export const TENANT_SCOPED_MODELS = [
   'Obligation',
   'Alert',
   'Incident',
+  'User',
+  'BasReturn',
+  'LearnProgress',
+  'LearnCertificate',
+  'AiAnomalyAlert',
+  'AiChatMessage',
 ];
 
 /** Operations that read data and need filtering */

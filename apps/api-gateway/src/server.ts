@@ -43,6 +43,15 @@ import { SchedulerService } from './services/schedulerService.js';
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
 
+// Fail-fast: EVIDENCE_SIGNING_KEY is mandatory in production
+if (config.nodeEnv === 'production' && !process.env.EVIDENCE_SIGNING_KEY) {
+  console.error(
+    'FATAL: EVIDENCE_SIGNING_KEY is required in production. ' +
+      'Generate a key pair with generateSigningKeyPair() from @clearcompliance/shared.',
+  );
+  process.exit(1);
+}
+
 // Initialize Sentry error monitoring (only if DSN is configured)
 const sentryDsn = process.env.SENTRY_DSN;
 if (sentryDsn) {

@@ -1,16 +1,27 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
 import { EvidenceService } from './evidenceService.js';
-import { sha256, canonicalJson } from '@clearcompliance/shared';
+import { sha256, canonicalJson, generateSigningKeyPair } from '@clearcompliance/shared';
 
 describe('EvidenceService', () => {
   let prisma: DeepMockProxy<PrismaClient>;
   let service: EvidenceService;
+  const originalEnv = process.env.EVIDENCE_SIGNING_KEY;
 
   beforeEach(() => {
+    const { privateKey } = generateSigningKeyPair();
+    process.env.EVIDENCE_SIGNING_KEY = privateKey;
     prisma = mockDeep<PrismaClient>();
     service = new EvidenceService(prisma as any);
+  });
+
+  afterEach(() => {
+    if (originalEnv === undefined) {
+      delete process.env.EVIDENCE_SIGNING_KEY;
+    } else {
+      process.env.EVIDENCE_SIGNING_KEY = originalEnv;
+    }
   });
 
   describe('generateEvidencePack', () => {
@@ -98,7 +109,7 @@ describe('EvidenceService', () => {
       expect(pack.manifest.organisationId).toBe('org_1');
       expect(pack.manifest.periodId).toBe('period_1');
       expect(pack.manifest.files.length).toBe(4);
-      expect(pack.manifest.signature.algorithm).toBe('NONE');
+      expect(pack.manifest.signature.algorithm).toBe('ED25519');
 
       // Verify files
       expect(pack.files.has('manifest.json')).toBe(true);
