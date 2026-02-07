@@ -340,7 +340,7 @@ jobs:
     steps:
       - name: Notify success
         if: needs.smoke-test.result == 'success'
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
@@ -361,7 +361,7 @@ jobs:
 
       - name: Notify failure
         if: needs.smoke-test.result == 'failure'
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v2.1.1
         with:
           payload: |
             {
