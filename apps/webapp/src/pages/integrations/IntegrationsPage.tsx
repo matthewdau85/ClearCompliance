@@ -124,7 +124,7 @@ export function IntegrationsPage() {
         }
       }
     } catch (error) {
-      console.error('Failed to connect integration:', error);
+      showError('Connect Failed', error instanceof Error ? error.message : 'Failed to connect');
     }
   };
 
@@ -135,18 +135,27 @@ export function IntegrationsPage() {
         integrationId: integration.id,
       });
     } catch (error) {
-      console.error('Failed to sync integration:', error);
+      showError('Sync Failed', error instanceof Error ? error.message : 'Failed to sync');
     }
   };
 
   // Handle disconnecting an integration
+  const [disconnectTarget, setDisconnectTarget] = useState<string | null>(null);
+
   const handleDisconnect = async (integration: Integration) => {
-    if (confirm('Are you sure you want to disconnect this integration?')) {
-      try {
-        await disconnectIntegration.mutateAsync(integration.id);
-      } catch (error) {
-        console.error('Failed to disconnect integration:', error);
-      }
+    setDisconnectTarget(integration.id);
+  };
+
+  const confirmDisconnect = async () => {
+    if (!disconnectTarget) return;
+    try {
+      await disconnectIntegration.mutateAsync(disconnectTarget);
+      setDisconnectTarget(null);
+    } catch (error) {
+      showError(
+        'Disconnect Failed',
+        error instanceof Error ? error.message : 'Failed to disconnect',
+      );
     }
   };
 
@@ -373,6 +382,36 @@ export function IntegrationsPage() {
           integration={mappingIntegration}
           onClose={() => setMappingIntegration(null)}
         />
+      )}
+
+      {/* Disconnect Confirmation */}
+      {disconnectTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDisconnectTarget(null)} />
+          <Card className="relative z-10 max-w-sm w-full mx-4">
+            <CardHeader>
+              <CardTitle>Disconnect Integration?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This will disconnect the integration. You can reconnect it later.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setDisconnectTarget(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={confirmDisconnect}
+                  disabled={disconnectIntegration.isPending}
+                  loading={disconnectIntegration.isPending}
+                >
+                  Disconnect
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );

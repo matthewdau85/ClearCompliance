@@ -255,6 +255,15 @@ export class ApiClient {
     return this.request('GET', '/accounts');
   }
 
+  async createAccount(data: {
+    code: string;
+    name: string;
+    accountType: string;
+    isDesignatedTaxAccount?: boolean;
+  }): Promise<{ account: Account }> {
+    return this.request('POST', '/accounts', data);
+  }
+
   // ============================================================================
   // Allocations
   // ============================================================================
@@ -711,6 +720,25 @@ export class ApiClient {
   async resetDemoData(dataset: string): Promise<DemoResetResult> {
     return this.request('POST', '/demo/reset', { dataset });
   }
+
+  // ============================================================================
+  // Regulator Tokens
+  // ============================================================================
+
+  async listRegulatorTokens(): Promise<{ tokens: RegulatorToken[] }> {
+    return this.request('GET', '/regulator-tokens');
+  }
+
+  async issueRegulatorToken(data: {
+    name: string;
+    expiryDays?: number;
+  }): Promise<{ token: RegulatorToken & { plaintext: string }; warning: string }> {
+    return this.request('POST', '/regulator-tokens', data);
+  }
+
+  async revokeRegulatorToken(tokenId: string): Promise<void> {
+    return this.request('DELETE', `/regulator-tokens/${tokenId}`);
+  }
 }
 
 // ============================================================================
@@ -1090,6 +1118,18 @@ export interface DemoResetResult {
     aiAnomalies: number;
     courses: number;
   };
+}
+
+export interface RegulatorToken {
+  id: string;
+  name: string;
+  issuedByUserId: string;
+  issuedAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  lastUsedAt: string | null;
+  useCount: number;
+  isValid: boolean;
 }
 
 /**

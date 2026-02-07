@@ -1,7 +1,9 @@
 /**
  * BAS Page
  *
- * Prepare, lodge, and track Business Activity Statements.
+ * Prepare, record, and track Business Activity Statements.
+ * NOTE: This system does NOT submit BAS to the ATO. Users must lodge
+ * via the ATO Business Portal, Online services for business, or their tax agent.
  *
  * @module @clearcompliance/webapp
  */
@@ -23,12 +25,21 @@ const statusColors: Record<string, 'default' | 'success' | 'warning' | 'secondar
   REJECTED: 'secondary',
 };
 
+const statusLabels: Record<string, string> = {
+  DRAFT: 'Draft',
+  LODGED: 'Recorded',
+  PAID: 'Recorded + Payment Tracked',
+  REJECTED: 'Rejected',
+};
+
 export function BasPage() {
   const client = useApiClient();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBas, setSelectedBas] = useState<BasReturn | null>(null);
+  const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
+  const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -52,11 +63,15 @@ export function BasPage() {
 
   const handleLodge = async (basId: string) => {
     try {
-      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge: true });
-      showSuccess('BAS Lodged', 'BAS lodged and payment entries created.');
+      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge });
+      const msg = autoPayOnLodge
+        ? 'BAS recorded and payment entries created in ledger.'
+        : 'BAS recorded. No payment entries created.';
+      showSuccess('BAS Recorded', msg);
       setSelectedBas(result.basReturn);
+      setShowLodgeConfirm(false);
     } catch (err) {
-      showError('Lodge Failed', err instanceof Error ? err.message : 'Failed to lodge BAS');
+      showError('Record Failed', err instanceof Error ? err.message : 'Failed to record BAS');
     }
   };
 
@@ -66,10 +81,21 @@ export function BasPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
           <p className="text-muted-foreground">
-            Prepare, lodge, and track BAS returns with auto-payment.
+            Prepare and record BAS returns with ledger payment tracking.
           </p>
         </div>
         <HelpPanel pageId="bas" />
+      </div>
+
+      {/* ATO Disclaimer */}
+      <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 p-4">
+        <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+          This system does NOT submit BAS returns to the ATO. You must lodge your BAS via the{' '}
+          <span className="font-semibold">ATO Business Portal</span>,{' '}
+          <span className="font-semibold">Online services for business</span>, or your{' '}
+          <span className="font-semibold">registered tax agent</span>. Recording a BAS here creates
+          internal ledger entries for tracking purposes only.
+        </p>
       </div>
 
       {/* Prepare New BAS */}
@@ -122,7 +148,7 @@ export function BasPage() {
             <div className="flex items-center justify-between">
               <CardTitle>BAS Return Detail</CardTitle>
               <Badge variant={statusColors[selectedBas.status] || 'default'}>
-                {selectedBas.status}
+                {statusLabels[selectedBas.status] || selectedBas.status}
               </Badge>
             </div>
           </CardHeader>
@@ -186,21 +212,52 @@ export function BasPage() {
             </div>
 
             {/* Actions */}
-            {selectedBas.status === 'DRAFT' && (
-              <div className="flex gap-2">
+            {selectedBas.status === 'DRAFT' && !showLodgeConfirm && (
+              <div className="space-y-4">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={autoPayOnLodge}
+                    onChange={(e) => setAutoPayOnLodge(e.target.checked)}
+                    className="rounded border-gray-300"
+                  />
+                  Create payment entries in ledger (tracks intended ATO payment)
+                </label>
                 <Button
-                  onClick={() => handleLodge(selectedBas.id)}
+                  onClick={() => setShowLodgeConfirm(true)}
                   disabled={isReadOnly || lodgeBas.isPending}
-                  loading={lodgeBas.isPending}
                 >
-                  Lodge & Auto-Pay
+                  Record BAS
                 </Button>
+              </div>
+            )}
+
+            {selectedBas.status === 'DRAFT' && showLodgeConfirm && (
+              <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
+                <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                  This will record the BAS internally
+                  {autoPayOnLodge ? ' and create payment entries in your ledger' : ''}. It does NOT
+                  submit anything to the ATO. You must lodge separately via the ATO portal or your
+                  tax agent.
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => handleLodge(selectedBas.id)}
+                    disabled={lodgeBas.isPending}
+                    loading={lodgeBas.isPending}
+                  >
+                    Confirm & Record
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowLodgeConfirm(false)}>
+                    Cancel
+                  </Button>
+                </div>
               </div>
             )}
 
             {selectedBas.paymentEntryIds && selectedBas.paymentEntryIds.length > 0 && (
               <div className="text-sm text-muted-foreground">
-                Payment entries created: {selectedBas.paymentEntryIds.length}
+                Ledger payment entries created: {selectedBas.paymentEntryIds.length}
               </div>
             )}
           </CardContent>
@@ -239,7 +296,9 @@ export function BasPage() {
                       </td>
                       <td className="py-3">{bas.periodType}</td>
                       <td className="py-3">
-                        <Badge variant={statusColors[bas.status] || 'default'}>{bas.status}</Badge>
+                        <Badge variant={statusColors[bas.status] || 'default'}>
+                          {statusLabels[bas.status] || bas.status}
+                        </Badge>
                       </td>
                       <td className="py-3 text-right">{formatCurrency(bas.w4TotalPAYGWCents)}</td>
                       <td className="py-3 text-right">{formatCurrency(bas.gstPayableCents)}</td>

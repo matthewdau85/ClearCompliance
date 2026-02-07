@@ -27,6 +27,10 @@ import {
   ScrollText,
   Shield,
   HelpCircle,
+  Calculator,
+  Wallet,
+  ArrowRightLeft,
+  Scale,
 } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 
@@ -40,6 +44,10 @@ const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/', icon: LayoutDashboard },
   { label: 'Periods', href: '/periods', icon: Calendar },
   { label: 'Ledger', href: '/ledger', icon: BookOpen },
+  { label: 'Accounts', href: '/accounts', icon: Wallet },
+  { label: 'Tax Calc', href: '/tax', icon: Calculator },
+  { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
+  { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
   { label: 'BAS', href: '/bas', icon: Receipt },
   { label: 'Evidence', href: '/evidence', icon: FileCheck },
   { label: 'Integrations', href: '/integrations', icon: Plug },

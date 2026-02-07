@@ -20,6 +20,7 @@ export * from './useAudit';
 export * from './useAi';
 export * from './useLearn';
 export * from './useDemo';
+export * from './useRegulatorTokens';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

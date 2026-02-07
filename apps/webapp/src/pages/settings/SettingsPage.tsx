@@ -6,14 +6,33 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
 import { useDemoDatasets, useResetDemoData, useApiClient } from '@/api/hooks';
 import type { DemoDataset } from '@/api/client';
+
+type Theme = 'light' | 'dark' | 'system';
+
+function getStoredTheme(): Theme {
+  return (localStorage.getItem('theme') as Theme) || 'system';
+}
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  if (
+    theme === 'dark' ||
+    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  ) {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+  localStorage.setItem('theme', theme);
+}
 
 const roleLabels: Record<string, string> = {
   OWNER: 'Owner',
@@ -34,9 +53,15 @@ const roleBadgeVariants: Record<string, 'default' | 'secondary' | 'success' | 'w
 export function SettingsPage() {
   const client = useApiClient();
   const { user, organisation, tenant } = useAuth();
+  const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   const { data: datasetsData } = useDemoDatasets(client);
   const resetDemo = useResetDemoData(client);
@@ -128,6 +153,30 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Theme */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Appearance</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Theme</label>
+            <div className="flex gap-2">
+              {(['light', 'dark', 'system'] as Theme[]).map((t) => (
+                <Button
+                  key={t}
+                  variant={theme === t ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setTheme(t)}
+                >
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Application */}
       <Card>
         <CardHeader>
@@ -202,7 +251,11 @@ export function SettingsPage() {
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">{selected.name}</h4>
                 {!confirmReset ? (
-                  <Button variant="outline" onClick={() => setConfirmReset(true)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setConfirmReset(true)}
+                    disabled={isReadOnly}
+                  >
                     Reset to this dataset
                   </Button>
                 ) : (

@@ -16,6 +16,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { ClearLearnService } from '../services/clearLearnService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 import { z } from 'zod';
 
 const UpdateProgressSchema = z.object({
@@ -180,9 +181,21 @@ export async function learnRoutes(fastify: FastifyInstance) {
       schema: { tags: ['learn'], summary: 'Seed compliance training courses (admin)' },
     },
     async (request) => {
-      requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
       const service = new ClearLearnService(fastify.prisma);
       const result = await service.seedCourses();
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'LearnCourse',
+        entityId: 'seed',
+        action: 'CREATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { seeded: result },
+      });
+
       return result;
     },
   );
