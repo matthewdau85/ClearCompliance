@@ -53,7 +53,7 @@ export function AuditPage() {
   const handleVerifyChain = async () => {
     const result = await chainVerification.refetch();
     if (result.data?.valid) {
-      showSuccess('Chain Valid', `All ${result.data.totalLogs} audit log entries verified.`);
+      showSuccess('Chain Valid', `All ${result.data.totalEvents} audit log entries verified.`);
     }
   };
 
@@ -85,12 +85,12 @@ export function AuditPage() {
                 {chainVerification.data.valid ? 'CHAIN VALID' : 'CHAIN BROKEN'}
               </Badge>
               <span className="text-sm text-muted-foreground">
-                {chainVerification.data.checkedLogs} / {chainVerification.data.totalLogs} entries
-                verified
+                {chainVerification.data.verifiedEvents} / {chainVerification.data.totalEvents}{' '}
+                entries verified
               </span>
               {chainVerification.data.brokenAt && (
                 <span className="text-sm text-destructive">
-                  Broken at: {chainVerification.data.brokenAt}
+                  Broken at event: {chainVerification.data.brokenAt.eventId.slice(0, 16)}...
                 </span>
               )}
             </div>
@@ -177,9 +177,9 @@ export function AuditPage() {
                         </td>
                         <td className="py-3 text-sm">{log.entityType}</td>
                         <td className="py-3 text-xs font-mono">{log.entityId.slice(0, 16)}...</td>
-                        <td className="py-3 text-sm">{log.actorUserId}</td>
+                        <td className="py-3 text-sm">{log.actorUserId || '—'}</td>
                         <td className="py-3 text-xs font-mono text-muted-foreground">
-                          {log.hash.slice(0, 12)}...
+                          {log.currentHash.slice(0, 12)}...
                         </td>
                       </tr>
                     ))}
