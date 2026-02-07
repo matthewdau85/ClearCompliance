@@ -18,7 +18,7 @@ export interface Period {
   periodType: 'QUARTERLY' | 'MONTHLY';
   startDate: string;
   endDate: string;
-  status: 'OPEN' | 'LOCKED';
+  status: 'OPEN' | 'LOCKED' | 'ARCHIVED';
   version: number;
   lockedAt: string | null;
 }

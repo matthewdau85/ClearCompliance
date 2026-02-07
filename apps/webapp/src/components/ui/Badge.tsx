@@ -36,8 +36,9 @@ export function Badge({ className, variant, ...props }: BadgeProps) {
 /**
  * Status badge for period status
  */
-export function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' }) {
-  return <Badge variant={status === 'LOCKED' ? 'success' : 'warning'}>{status}</Badge>;
+export function PeriodStatusBadge({ status }: { status: 'OPEN' | 'LOCKED' | 'ARCHIVED' }) {
+  const variant = status === 'LOCKED' ? 'success' : status === 'ARCHIVED' ? 'secondary' : 'warning';
+  return <Badge variant={variant}>{status}</Badge>;
 }
 
 /**

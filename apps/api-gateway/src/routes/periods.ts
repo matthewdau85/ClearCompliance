@@ -184,7 +184,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         actorUserId: auth.userId,
         changes: {
           status: { old: 'LOCKED', new: 'OPEN' },
-          reason: body.reason,
+          reason: { old: null, new: body.reason },
           version: { old: period.version, new: period.version + 1 },
         },
       });

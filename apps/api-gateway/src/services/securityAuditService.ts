@@ -5,7 +5,7 @@
  * Events are stored in the security_audit_log table for monitoring and compliance.
  */
 
-import type { PrismaClient, SecurityEventSeverity } from '@prisma/client';
+import type { PrismaClient, Prisma, SecurityEventSeverity } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 
 // Event types for type safety
@@ -60,7 +60,7 @@ export async function logSecurityEvent(
         endpoint: event.endpoint,
         method: event.method,
         message: event.message,
-        details: event.details ?? undefined,
+        details: (event.details ?? undefined) as Prisma.InputJsonValue | undefined,
         riskScore: event.riskScore ?? 0,
         blocked: event.blocked ?? false,
       },
@@ -86,11 +86,12 @@ export function extractRequestContext(request: FastifyRequest): {
 } {
   // Get IP address (handle proxied requests)
   const forwardedFor = request.headers['x-forwarded-for'];
-  const ipAddress = Array.isArray(forwardedFor)
-    ? forwardedFor[0]
-    : typeof forwardedFor === 'string'
-      ? forwardedFor.split(',')[0]?.trim()
-      : request.ip || 'unknown';
+  const ipAddress =
+    (Array.isArray(forwardedFor)
+      ? forwardedFor[0]
+      : typeof forwardedFor === 'string'
+        ? forwardedFor.split(',')[0]?.trim()
+        : request.ip) || 'unknown';
 
   return {
     ipAddress,

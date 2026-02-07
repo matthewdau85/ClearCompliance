@@ -84,7 +84,7 @@ export async function basRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request, reply) => {
+    async (request, _reply) => {
       const auth = requireRole(request, Action.BAS_LODGE);
       const { id } = request.params as { id: string };
       const body = LodgeBASRequestSchema.parse(request.body ?? {});

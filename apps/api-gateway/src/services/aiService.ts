@@ -202,7 +202,7 @@ export class AiService {
   /**
    * Acknowledge an anomaly alert
    */
-  async acknowledgeAnomaly(organisationId: string, anomalyId: string) {
+  async acknowledgeAnomaly(_organisationId: string, anomalyId: string) {
     return this.prisma.aiAnomalyAlert.update({
       where: { id: anomalyId },
       data: { acknowledged: true, acknowledgedAt: new Date() },
@@ -235,8 +235,9 @@ export class AiService {
     }> = [];
 
     for (let i = 0; i < periods.length; i++) {
+      const period = periods[i]!;
       const entries = await this.prisma.ledgerEntry.findMany({
-        where: { organisationId, periodId: periods[i].id },
+        where: { organisationId, periodId: period.id },
       });
 
       const paygw = entries
@@ -251,7 +252,7 @@ export class AiService {
 
       historicalData.push({
         periodIndex: i,
-        periodLabel: periods[i].startDate.toISOString().slice(0, 7),
+        periodLabel: period.startDate.toISOString().slice(0, 7),
         paygwCents: paygw,
         gstCents: gst - gstPaid,
         totalCents: paygw + (gst - gstPaid),
@@ -266,7 +267,7 @@ export class AiService {
       const xs = values.map((_, i) => i);
       const sumX = xs.reduce((a, b) => a + b, 0);
       const sumY = values.reduce((a, b) => a + b, 0);
-      const sumXY = xs.reduce((s, x, i) => s + x * values[i], 0);
+      const sumXY = xs.reduce((s, x, i) => s + x * (values[i] ?? 0), 0);
       const sumX2 = xs.reduce((s, x) => s + x * x, 0);
 
       const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
