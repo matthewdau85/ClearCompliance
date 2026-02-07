@@ -24,6 +24,7 @@ import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
 import type { ConnectorInfo, Integration } from '@/api/client';
 import { AccountMappingModal } from './AccountMappingModal';
+import { ConnectorConnectModal } from './ConnectorConnectModal';
 
 /**
  * Category labels for connector types
@@ -50,6 +51,8 @@ export function IntegrationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedConnector, setSelectedConnector] = useState<ConnectorInfo | null>(null);
+  const [connectingConnector, setConnectingConnector] = useState<ConnectorInfo | null>(null);
+  const [showCustomModal, setShowCustomModal] = useState(false);
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
 
   const isReadOnly = useIsReadOnly();
@@ -103,13 +106,19 @@ export function IntegrationsPage() {
     return integrations.find((i) => i.connectorType === connectorType);
   };
 
-  // Handle connecting a new integration
-  const handleConnect = async (connector: ConnectorInfo) => {
+  // Open connect modal for a connector
+  const handleConnectClick = (connector: ConnectorInfo) => {
+    setConnectingConnector(connector);
+  };
+
+  // Handle connecting a new integration (with optional credentials from modal)
+  const handleConnect = async (connector: ConnectorInfo, credentials?: Record<string, string>) => {
     try {
-      // Create the integration
+      // Create the integration with optional credentials
       const result = await createIntegration.mutateAsync({
         connectorType: connector.type,
         displayName: connector.name,
+        settings: credentials,
       });
 
       // If OAuth, start authorization flow
@@ -123,6 +132,11 @@ export function IntegrationsPage() {
           window.location.href = authResult.authorizationUrl;
         }
       }
+
+      setConnectingConnector(null);
+      setShowCustomModal(false);
+      showSuccess('Integration Created', `${connector.name} has been connected.`);
+      refetch();
     } catch (error) {
       showError('Connect Failed', error instanceof Error ? error.message : 'Failed to connect');
     }
@@ -324,7 +338,7 @@ export function IntegrationsPage() {
                             ) : existingIntegration ? (
                               <Button
                                 size="sm"
-                                onClick={() => handleConnect(connector)}
+                                onClick={() => handleConnectClick(connector)}
                                 disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Resume Setup
@@ -332,7 +346,7 @@ export function IntegrationsPage() {
                             ) : (
                               <Button
                                 size="sm"
-                                onClick={() => handleConnect(connector)}
+                                onClick={() => handleConnectClick(connector)}
                                 disabled={isReadOnly || createIntegration.isPending}
                               >
                                 Connect
@@ -358,6 +372,42 @@ export function IntegrationsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Custom Connector */}
+      <Card>
+        <CardContent className="py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-medium">Custom Connector</h3>
+              <p className="text-xs text-muted-foreground">
+                Connect to a system not listed above using a custom API integration.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowCustomModal(true)}
+              disabled={isReadOnly}
+            >
+              Add Custom
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Connect Modal */}
+      {(connectingConnector || showCustomModal) && (
+        <ConnectorConnectModal
+          connector={connectingConnector}
+          isCustom={showCustomModal}
+          onConnect={handleConnect}
+          onClose={() => {
+            setConnectingConnector(null);
+            setShowCustomModal(false);
+          }}
+          isPending={createIntegration.isPending}
+        />
+      )}
 
       {/* Connector Details Modal */}
       {selectedConnector && (
