@@ -1,13 +1,24 @@
 /**
- * Auth Context (UX-C8)
+ * Auth Context
  *
- * Manages user authentication state and read-only mode enforcement.
+ * Manages user authentication state with JWT tokens.
+ * Falls back to demo mode when VITE_DEMO_MODE is set or no tokens exist.
  * Provides capability checks for role-based access control.
  *
  * @module @clearcompliance/webapp
  */
 
-import { createContext, useContext, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from 'react';
+import { ApiClient } from '@/api/client';
+import type { AuthResponse } from '@/api/client';
 
 export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'REGULATOR_READONLY' | 'SYSTEM';
 
@@ -21,6 +32,8 @@ export interface User {
 export interface Organisation {
   id: string;
   name: string;
+  learnModuleEnabled?: boolean;
+  wizardCompletedAt?: string | null;
 }
 
 export interface Tenant {
@@ -67,11 +80,22 @@ interface AuthContextValue {
   user: User;
   organisation: Organisation;
   tenant: Tenant;
+  isAuthenticated: boolean;
+  isLoading: boolean;
   isReadOnly: boolean;
+  isDemoMode: boolean;
+  shouldShowWizard: boolean;
   canPerform: (action: ActionType) => boolean;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (orgName: string, email: string, password: string) => Promise<void>;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+// Storage keys
+const TOKEN_KEY = 'cc_access_token';
+const REFRESH_KEY = 'cc_refresh_token';
 
 // Demo user for development
 const DEMO_USER: User = {
@@ -84,46 +108,209 @@ const DEMO_USER: User = {
 const DEMO_ORGANISATION: Organisation = {
   id: 'demo_org_clearcompliance_v1',
   name: 'ClearCompliance Demo Pty Ltd',
+  learnModuleEnabled: true,
+  wizardCompletedAt: new Date().toISOString(),
 };
 
-const DEMO_TENANT: Tenant = {
-  id: 'demo_org_clearcompliance_v1',
-  name: 'ClearCompliance Demo',
-};
+const isDemoModeEnv = import.meta.env.VITE_DEMO_MODE === 'true';
 
 interface AuthProviderProps {
   children: ReactNode;
-  user?: User;
-  organisation?: Organisation;
-  tenant?: Tenant;
 }
 
-export function AuthProvider({
-  children,
-  user = DEMO_USER,
-  organisation = DEMO_ORGANISATION,
-  tenant = DEMO_TENANT,
-}: AuthProviderProps) {
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [user, setUser] = useState<User>(DEMO_USER);
+  const [organisation, setOrganisation] = useState<Organisation>(DEMO_ORGANISATION);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isDemoMode, setIsDemoMode] = useState(isDemoModeEnv);
+  const [shouldShowWizard, setShouldShowWizard] = useState(false);
+
+  const tenant: Tenant = useMemo(
+    () => ({ id: organisation.id, name: organisation.name }),
+    [organisation],
+  );
+
+  // Try to restore session from stored tokens on mount
+  useEffect(() => {
+    const restoreSession = async () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const refreshTokenStored = localStorage.getItem(REFRESH_KEY);
+
+      if (!token) {
+        // No token — check demo mode
+        if (isDemoModeEnv) {
+          setIsDemoMode(true);
+          setIsAuthenticated(true);
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const client = new ApiClient();
+        client.setToken(token);
+        const result = await client.getMe();
+        setUser({
+          id: result.user.id,
+          email: result.user.email,
+          role: result.user.role as Role,
+          organisationId: result.user.organisationId,
+        });
+        setOrganisation({
+          id: result.organisation.id,
+          name: result.organisation.name,
+          learnModuleEnabled: result.organisation.learnModuleEnabled,
+          wizardCompletedAt: result.organisation.wizardCompletedAt,
+        });
+        setIsAuthenticated(true);
+        setIsDemoMode(false);
+        setShouldShowWizard(!result.organisation.wizardCompletedAt);
+      } catch {
+        // Token expired — try refresh
+        if (refreshTokenStored) {
+          try {
+            const refreshClient = new ApiClient();
+            const refreshResult = await refreshClient.refreshToken(refreshTokenStored);
+            localStorage.setItem(TOKEN_KEY, refreshResult.accessToken);
+
+            refreshClient.setToken(refreshResult.accessToken);
+            const result = await refreshClient.getMe();
+            setUser({
+              id: result.user.id,
+              email: result.user.email,
+              role: result.user.role as Role,
+              organisationId: result.user.organisationId,
+            });
+            setOrganisation({
+              id: result.organisation.id,
+              name: result.organisation.name,
+              learnModuleEnabled: result.organisation.learnModuleEnabled,
+              wizardCompletedAt: result.organisation.wizardCompletedAt,
+            });
+            setIsAuthenticated(true);
+            setIsDemoMode(false);
+            setShouldShowWizard(!result.organisation.wizardCompletedAt);
+          } catch {
+            // Refresh failed — clear tokens
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(REFRESH_KEY);
+            if (isDemoModeEnv) {
+              setIsDemoMode(true);
+              setIsAuthenticated(true);
+            }
+          }
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+          if (isDemoModeEnv) {
+            setIsDemoMode(true);
+            setIsAuthenticated(true);
+          }
+        }
+      }
+      setIsLoading(false);
+    };
+
+    restoreSession();
+  }, []);
+
+  const handleAuthResult = useCallback((result: AuthResponse, isSignup: boolean) => {
+    localStorage.setItem(TOKEN_KEY, result.tokens.accessToken);
+    localStorage.setItem(REFRESH_KEY, result.tokens.refreshToken);
+    setUser({
+      id: result.user.id,
+      email: result.user.email,
+      role: result.user.role as Role,
+      organisationId: result.user.organisationId,
+    });
+    setOrganisation({
+      id: result.organisation.id,
+      name: result.organisation.name,
+      learnModuleEnabled: result.organisation.learnModuleEnabled,
+      wizardCompletedAt: result.organisation.wizardCompletedAt,
+    });
+    setIsAuthenticated(true);
+    setIsDemoMode(false);
+    setShouldShowWizard(isSignup || !result.organisation.wizardCompletedAt);
+  }, []);
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const client = new ApiClient();
+      const result = await client.login(email, password);
+      handleAuthResult(result, false);
+    },
+    [handleAuthResult],
+  );
+
+  const signup = useCallback(
+    async (orgName: string, email: string, password: string) => {
+      const client = new ApiClient();
+      const result = await client.signup(orgName, email, password);
+      handleAuthResult(result, true);
+    },
+    [handleAuthResult],
+  );
+
+  const logout = useCallback(() => {
+    const refreshTokenStored = localStorage.getItem(REFRESH_KEY);
+    if (refreshTokenStored) {
+      const client = new ApiClient();
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) client.setToken(token);
+      client.logout(refreshTokenStored).catch(() => {});
+    }
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+    setUser(DEMO_USER);
+    setOrganisation(DEMO_ORGANISATION);
+    setIsAuthenticated(false);
+    setIsDemoMode(false);
+    setShouldShowWizard(false);
+  }, []);
+
   const isReadOnly = user.role === 'REGULATOR_READONLY';
 
-  const canPerform = (action: ActionType): boolean => {
-    const capabilities = CAPABILITY_MAP[user.role];
-    return capabilities?.has(action) ?? false;
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        organisation,
-        tenant,
-        isReadOnly,
-        canPerform,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const canPerform = useCallback(
+    (action: ActionType): boolean => {
+      const capabilities = CAPABILITY_MAP[user.role];
+      return capabilities?.has(action) ?? false;
+    },
+    [user.role],
   );
+
+  const value: AuthContextValue = useMemo(
+    () => ({
+      user,
+      organisation,
+      tenant,
+      isAuthenticated,
+      isLoading,
+      isReadOnly,
+      isDemoMode,
+      shouldShowWizard,
+      canPerform,
+      login,
+      signup,
+      logout,
+    }),
+    [
+      user,
+      organisation,
+      tenant,
+      isAuthenticated,
+      isLoading,
+      isReadOnly,
+      isDemoMode,
+      shouldShowWizard,
+      canPerform,
+      login,
+      signup,
+      logout,
+    ],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
