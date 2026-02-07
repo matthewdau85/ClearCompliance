@@ -1,8 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { requireAuth, requireRole } from '../middleware/auth';
-import { PeriodService } from '../services/periodService';
-import { ReconciliationService } from '../services/reconciliationService';
-import { AuditLogService } from '../services/auditLogService';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { PeriodService } from '../services/periodService.js';
+import { ReconciliationService } from '../services/reconciliationService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
   CreatePeriodRequestSchema,

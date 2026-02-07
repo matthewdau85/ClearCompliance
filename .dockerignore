@@ -51,5 +51,5 @@ playwright-report
 test-results
 
 # Misc
-*.tsbuildinfo
+**/*.tsbuildinfo
 .turbo

@@ -1,12 +1,13 @@
 import fp from 'fastify-plugin';
-import { PrismaClient } from '@prisma/client';
+import pkg from '@prisma/client';
+const { PrismaClient } = pkg;
 import type { FastifyPluginAsync } from 'fastify';
 import { softDeleteMiddleware } from '../middleware/softDelete.js';
 import { tenantIsolationMiddleware } from '../middleware/tenantIsolation.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
-    prisma: PrismaClient;
+    prisma: InstanceType<typeof PrismaClient>;
   }
 }
 

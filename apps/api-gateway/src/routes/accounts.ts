@@ -6,9 +6,9 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { requireAuth, requireRole } from '../middleware/auth';
-import { AccountService } from '../services/accountService';
-import { AuditLogService } from '../services/auditLogService';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { AccountService } from '../services/accountService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
   CreateAccountRequestSchema,

@@ -6,8 +6,8 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
-import { requireAuth, requireRole } from '../middleware/auth';
-import { LedgerService } from '../services/ledgerService';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { LedgerService } from '../services/ledgerService.js';
 import {
   Action,
   PostEntryRequestSchema,

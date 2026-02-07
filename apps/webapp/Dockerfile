@@ -6,15 +6,20 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
 WORKDIR /app
 
-# Copy package files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# Copy package files, npm config, and root tsconfig (extended by shared)
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 COPY apps/webapp/package.json ./apps/webapp/
 COPY packages/shared/package.json ./packages/shared/
+# Include remaining workspace package.json files for pnpm lockfile compatibility
+COPY apps/api-gateway/package.json ./apps/api-gateway/
+COPY packages/connectors/package.json ./packages/connectors/
+COPY packages/plugins/package.json ./packages/plugins/
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
+# Install dependencies (cache pnpm store between builds)
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
 
-# Copy source code
+# Copy source code (only webapp and shared needed)
 COPY apps/webapp/ ./apps/webapp/
 COPY packages/shared/ ./packages/shared/
 
@@ -42,7 +47,7 @@ COPY --from=builder /app/apps/webapp/dist /usr/share/nginx/html
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:80/ || exit 1
 
 EXPOSE 80
 
