@@ -31,6 +31,9 @@ import { obligationsRoutes } from './routes/obligations';
 import { alertsRoutes } from './routes/alerts';
 import { incidentsRoutes } from './routes/incidents';
 import { basRoutes } from './routes/bas';
+import { learnRoutes } from './routes/learn';
+import { aiRoutes } from './routes/ai';
+import { demoRoutes } from './routes/demo';
 import { parseCorsOrigin } from './utils/cors';
 
 // Load and validate configuration (fail-fast on invalid config)
@@ -60,8 +63,8 @@ async function main() {
       openapi: '3.1.0',
       info: {
         title: 'ClearCompliance APGMS API',
-        description: 'Automated PAYGW & GST Management System — Compliance Control Plane',
-        version: '1.0.0',
+        description: 'Tax obligations. Clearly handled. — Automated PAYGW & GST Management System',
+        version: '1.1.0',
       },
       servers: [{ url: '/v1', description: 'API v1' }],
       tags: [
@@ -80,7 +83,10 @@ async function main() {
         { name: 'regulator', description: 'Regulator read-only access' },
         { name: 'search', description: 'Global search' },
         { name: 'bas', description: 'BAS preparation, lodgement & auto-payment' },
+        { name: 'learn', description: 'ClearLearn education module' },
+        { name: 'ai', description: 'AI-powered compliance features' },
         { name: 'actions', description: 'Next compliance actions' },
+        { name: 'demo', description: 'Demo data management' },
       ],
       components: {
         securitySchemes: {
@@ -138,6 +144,9 @@ async function main() {
       await v1.register(alertsRoutes);
       await v1.register(incidentsRoutes);
       await v1.register(basRoutes);
+      await v1.register(learnRoutes);
+      await v1.register(aiRoutes);
+      await v1.register(demoRoutes);
     },
     { prefix: '/v1' },
   );

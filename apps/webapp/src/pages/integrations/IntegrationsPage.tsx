@@ -21,7 +21,7 @@ import {
 } from '@/api/hooks/useIntegrations';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import type { ConnectorInfo, Integration } from '@/api/client';
 import { AccountMappingModal } from './AccountMappingModal';
 
@@ -161,6 +161,7 @@ export function IntegrationsPage() {
             Connect your accounting software, bank feeds, and ATO services.
           </p>
         </div>
+        <HelpPanel pageId="integrations" />
       </div>
 
       {/* Connected Integrations */}

@@ -1,0 +1,239 @@
+/**
+ * Settings Page
+ *
+ * Organisation, user profile, application settings, and demo data management.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { HelpPanel, useToast } from '@/components/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useDemoDatasets, useResetDemoData, useApiClient } from '@/api/hooks';
+import type { DemoDataset } from '@/api/client';
+
+const roleLabels: Record<string, string> = {
+  OWNER: 'Owner',
+  ADMIN: 'Administrator',
+  MEMBER: 'Member',
+  REGULATOR_READONLY: 'Regulator (Read-only)',
+  SYSTEM: 'System',
+};
+
+const roleBadgeVariants: Record<string, 'default' | 'secondary' | 'success' | 'warning'> = {
+  OWNER: 'success',
+  ADMIN: 'default',
+  MEMBER: 'secondary',
+  REGULATOR_READONLY: 'warning',
+  SYSTEM: 'default',
+};
+
+export function SettingsPage() {
+  const client = useApiClient();
+  const { user, organisation, tenant } = useAuth();
+  const { success: showSuccess, error: showError } = useToast();
+  const [selectedDataset, setSelectedDataset] = useState<string>('');
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const { data: datasetsData } = useDemoDatasets(client);
+  const resetDemo = useResetDemoData(client);
+
+  const datasets: DemoDataset[] = datasetsData?.datasets || [];
+
+  const handleReset = async () => {
+    if (!selectedDataset) return;
+    try {
+      const result = await resetDemo.mutateAsync(selectedDataset);
+      const total =
+        result.seeded.ledgerEntries +
+        result.seeded.obligations +
+        result.seeded.alerts +
+        result.seeded.incidents +
+        result.seeded.basReturns +
+        result.seeded.courses;
+      showSuccess(
+        'Demo Data Reset',
+        `Loaded "${datasets.find((d) => d.id === selectedDataset)?.name}" with ${total} records across all modules.`,
+      );
+      setConfirmReset(false);
+    } catch (err) {
+      showError('Reset Failed', err instanceof Error ? err.message : 'Failed to reset demo data');
+    }
+  };
+
+  const selected = datasets.find((d) => d.id === selectedDataset);
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+          <p className="text-muted-foreground">
+            Manage your organisation, profile, and application preferences.
+          </p>
+        </div>
+        <HelpPanel pageId="settings" />
+      </div>
+
+      {/* Organisation */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Organisation</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Name</dt>
+              <dd className="mt-1 text-sm">{organisation.name}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Organisation ID</dt>
+              <dd className="mt-1 text-sm font-mono text-xs">{organisation.id}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Tenant</dt>
+              <dd className="mt-1 text-sm">{tenant.name}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      {/* User Profile */}
+      <Card>
+        <CardHeader>
+          <CardTitle>User Profile</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Email</dt>
+              <dd className="mt-1 text-sm">{user.email}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Role</dt>
+              <dd className="mt-1">
+                <Badge variant={roleBadgeVariants[user.role] || 'default'}>
+                  {roleLabels[user.role] || user.role}
+                </Badge>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">User ID</dt>
+              <dd className="mt-1 text-sm font-mono text-xs">{user.id}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      {/* Application */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Application</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">Version</dt>
+              <dd className="mt-1 text-sm">1.2.0</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium text-muted-foreground">API Endpoint</dt>
+              <dd className="mt-1 text-sm font-mono text-xs">/v1</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      {/* Demo Data Management */}
+      <Card className="border-amber-200 dark:border-amber-900">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              Demo Data
+              <Badge variant="warning">Demo</Badge>
+            </CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <p className="text-sm text-muted-foreground">
+            Reset the demo environment with a pre-built dataset. This will replace all current demo
+            data with the selected dataset.
+          </p>
+
+          {/* Dataset Selection */}
+          <div className="grid gap-4 md:grid-cols-3">
+            {datasets.map((ds) => (
+              <button
+                key={ds.id}
+                onClick={() => {
+                  setSelectedDataset(ds.id);
+                  setConfirmReset(false);
+                }}
+                className={`text-left rounded-lg border-2 p-4 transition-all ${
+                  selectedDataset === ds.id
+                    ? 'border-primary bg-primary/5 shadow-sm'
+                    : 'border-transparent bg-muted/30 hover:bg-muted/60'
+                }`}
+              >
+                <h4 className="font-semibold text-sm">{ds.name}</h4>
+                <p className="text-xs text-muted-foreground mt-1 mb-3">{ds.description}</p>
+                <div className="flex flex-wrap gap-1">
+                  {ds.features.slice(0, 4).map((f) => (
+                    <Badge key={f} variant="secondary" className="text-[10px]">
+                      {f}
+                    </Badge>
+                  ))}
+                  {ds.features.length > 4 && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      +{ds.features.length - 4} more
+                    </Badge>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Selected Dataset Details */}
+          {selected && (
+            <div className="rounded-lg bg-muted/50 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-semibold">{selected.name}</h4>
+                {!confirmReset ? (
+                  <Button variant="outline" onClick={() => setConfirmReset(true)}>
+                    Reset to this dataset
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-amber-600 dark:text-amber-400 font-medium">
+                      This will replace all demo data.
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => setConfirmReset(false)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleReset}
+                      disabled={resetDemo.isPending}
+                      loading={resetDemo.isPending}
+                    >
+                      Confirm Reset
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selected.features.map((f) => (
+                  <Badge key={f} variant="secondary">
+                    {f}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
