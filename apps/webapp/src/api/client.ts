@@ -548,6 +548,157 @@ export class ApiClient {
   async getImportStats(integrationId: string): Promise<{ stats: ImportStats }> {
     return this.request('GET', `/connectors/integrations/${integrationId}/import-stats`);
   }
+
+  // ============================================================================
+  // Search
+  // ============================================================================
+
+  async search(
+    q: string,
+    types?: string,
+    limit?: number,
+  ): Promise<{ query: string; results: SearchResult[]; totalResults: number }> {
+    const params = new URLSearchParams({ q });
+    if (types) params.set('types', types);
+    if (limit) params.set('limit', String(limit));
+    return this.request('GET', `/search?${params}`);
+  }
+
+  // ============================================================================
+  // BAS
+  // ============================================================================
+
+  async prepareBas(data: {
+    periodId: string;
+    autoPayOnLodge?: boolean;
+  }): Promise<{ basReturn: BasReturn }> {
+    return this.request('POST', '/bas/prepare', data);
+  }
+
+  async lodgeBas(
+    basId: string,
+    data?: { autoPayOnLodge?: boolean },
+  ): Promise<{ basReturn: BasReturn }> {
+    return this.request('POST', `/bas/${basId}/lodge`, data || {});
+  }
+
+  async listBasReturns(periodId?: string): Promise<{ basReturns: BasReturn[] }> {
+    const qs = periodId ? `?periodId=${periodId}` : '';
+    return this.request('GET', `/bas${qs}`);
+  }
+
+  async getBasReturn(basId: string): Promise<{ basReturn: BasReturn }> {
+    return this.request('GET', `/bas/${basId}`);
+  }
+
+  // ============================================================================
+  // Audit
+  // ============================================================================
+
+  async listAuditLogs(params?: {
+    entityType?: string;
+    entityId?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ auditLogs: AuditLogItem[] }> {
+    const searchParams = new URLSearchParams();
+    if (params?.entityType) searchParams.set('entityType', params.entityType);
+    if (params?.entityId) searchParams.set('entityId', params.entityId);
+    if (params?.limit) searchParams.set('limit', String(params.limit));
+    if (params?.offset) searchParams.set('offset', String(params.offset));
+    const qs = searchParams.toString();
+    return this.request('GET', `/audit/logs${qs ? `?${qs}` : ''}`);
+  }
+
+  async verifyAuditChain(): Promise<AuditChainVerification> {
+    return this.request('GET', '/audit/verify');
+  }
+
+  // ============================================================================
+  // AI
+  // ============================================================================
+
+  async aiChat(data: { message: string; sessionId?: string }): Promise<AiChatResponse> {
+    return this.request('POST', '/ai/chat', data);
+  }
+
+  async aiChatHistory(
+    sessionId: string,
+  ): Promise<{ messages: AiChatMessage[]; sessionId: string }> {
+    return this.request('GET', `/ai/chat/history/${sessionId}`);
+  }
+
+  async aiSearch(query: string): Promise<AiSearchResponse> {
+    return this.request('POST', '/ai/search', { query });
+  }
+
+  async aiCategorize(data: {
+    description: string;
+    amountCents: number;
+    date: string;
+    reference?: string;
+  }): Promise<AiCategorizeResponse> {
+    return this.request('POST', '/ai/categorize', data);
+  }
+
+  async aiListAnomalies(acknowledged?: boolean): Promise<{ anomalies: AiAnomaly[] }> {
+    const qs = acknowledged !== undefined ? `?acknowledged=${acknowledged}` : '';
+    return this.request('GET', `/ai/anomalies${qs}`);
+  }
+
+  async aiScanAnomalies(): Promise<AiAnomalyScanResult> {
+    return this.request('POST', '/ai/anomalies/scan');
+  }
+
+  async aiAcknowledgeAnomaly(id: string): Promise<{ anomaly: AiAnomaly }> {
+    return this.request('POST', `/ai/anomalies/${id}/acknowledge`);
+  }
+
+  async aiForecast(): Promise<AiForecastResponse> {
+    return this.request('GET', '/ai/forecast');
+  }
+
+  // ============================================================================
+  // ClearLearn
+  // ============================================================================
+
+  async listCourses(category?: string): Promise<{ courses: LearnCourse[] }> {
+    const qs = category ? `?category=${category}` : '';
+    return this.request('GET', `/learn/courses${qs}`);
+  }
+
+  async getCourse(slug: string): Promise<{ course: LearnCourse }> {
+    return this.request('GET', `/learn/courses/${slug}`);
+  }
+
+  async getLesson(
+    courseSlug: string,
+    lessonSlug: string,
+  ): Promise<{ lesson: LearnLesson; course: LearnCourse }> {
+    return this.request('GET', `/learn/courses/${courseSlug}/${lessonSlug}`);
+  }
+
+  async getCourseProgress(courseId: string): Promise<{ progress: LearnProgress[] }> {
+    return this.request('GET', `/learn/progress/${courseId}`);
+  }
+
+  async updateLessonProgress(data: {
+    courseId: string;
+    lessonId: string;
+    status: 'IN_PROGRESS' | 'COMPLETED';
+    quizScore?: number;
+    timeSpentMinutes?: number;
+  }): Promise<{ progress: LearnProgress; certificate: LearnCertificate | null }> {
+    return this.request('POST', '/learn/progress', data);
+  }
+
+  async listCertificates(): Promise<{ certificates: LearnCertificate[] }> {
+    return this.request('GET', '/learn/certificates');
+  }
+
+  async seedCourses(): Promise<{ seeded: number }> {
+    return this.request('POST', '/learn/seed');
+  }
 }
 
 // ============================================================================
@@ -688,6 +839,192 @@ export interface IncidentItem {
   resolvedByUserId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================================
+// Search Types
+// ============================================================================
+
+export interface SearchResult {
+  type: string;
+  id: string;
+  title: string;
+  subtitle?: string;
+  metadata?: Record<string, unknown>;
+}
+
+// ============================================================================
+// BAS Types
+// ============================================================================
+
+export interface BasReturn {
+  id: string;
+  organisationId: string;
+  periodId: string;
+  status: string;
+  periodType: string;
+  periodStart: string;
+  periodEnd: string;
+  g1TotalSalesCents: number;
+  g2ExportSalesCents: number;
+  g3OtherGSTFreeCents: number;
+  g10CapitalPurchasesCents: number;
+  g11NonCapitalPurchasesCents: number;
+  label1AGSTOnSalesCents: number;
+  label1BGSTPurchasesCents: number;
+  w1TotalSalaryWagesCents: number;
+  w2AmountWithheldCents: number;
+  w4TotalPAYGWCents: number;
+  gstPayableCents: number;
+  totalPayableCents: number;
+  fieldMapping: Record<string, unknown> | null;
+  lodgedAt: string | null;
+  lodgedByUserId: string | null;
+  atoReferenceNumber: string | null;
+  paymentDueDate: string | null;
+  paidAt: string | null;
+  paymentEntryIds: string[] | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// Audit Types
+// ============================================================================
+
+export interface AuditLogItem {
+  id: string;
+  organisationId: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  actorUserId: string;
+  previousHash: string | null;
+  hash: string;
+  delta: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface AuditChainVerification {
+  valid: boolean;
+  totalLogs: number;
+  checkedLogs: number;
+  brokenAt?: string;
+}
+
+// ============================================================================
+// AI Types
+// ============================================================================
+
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
+export interface AiChatResponse {
+  role: 'assistant';
+  content: string;
+  sessionId: string;
+}
+
+export interface AiSearchResponse {
+  query: string;
+  interpretation: string;
+  results: Array<{
+    id: string;
+    entryType: string;
+    amountCents: number;
+    description: string | null;
+  }>;
+}
+
+export interface AiCategorizeResponse {
+  entryType: string;
+  confidence: number;
+  reasoning: string;
+  suggestedAccountCode: string;
+}
+
+export interface AiAnomaly {
+  id: string;
+  anomalyType: string;
+  periodId: string;
+  description: string;
+  severity: string;
+  zScore: number;
+  acknowledged: boolean;
+  createdAt: string;
+}
+
+export interface AiAnomalyScanResult {
+  periodsAnalyzed: number;
+  anomalies: AiAnomaly[];
+  message?: string;
+}
+
+export interface AiForecastResponse {
+  forecast: {
+    nextPeriod: {
+      paygwCents: number;
+      gstCents: number;
+      totalCents: number;
+    };
+    confidence: string;
+    trends: {
+      paygw: string;
+      gst: string;
+    };
+  } | null;
+  historical: Array<{
+    periodId: string;
+    paygwCents: number;
+    gstCents: number;
+  }>;
+  message?: string;
+}
+
+// ============================================================================
+// ClearLearn Types
+// ============================================================================
+
+export interface LearnCourse {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  difficulty: string;
+  estimatedMinutes: number;
+  lessons?: LearnLesson[];
+  lessonCount?: number;
+}
+
+export interface LearnLesson {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  orderIndex: number;
+  estimatedMinutes: number;
+}
+
+export interface LearnProgress {
+  id: string;
+  courseId: string;
+  lessonId: string;
+  status: string;
+  quizScore: number | null;
+  completedAt: string | null;
+}
+
+export interface LearnCertificate {
+  id: string;
+  courseId: string;
+  issuedAt: string;
+  averageScore: number;
+  course?: LearnCourse;
 }
 
 /**

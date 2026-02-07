@@ -1,11 +1,12 @@
 /**
  * Navigation Bar Component
  *
- * Includes UX-C7 Global Search.
+ * Includes UX-C7 Global Search and responsive mobile hamburger menu.
  *
  * @module @clearcompliance/webapp
  */
 
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
@@ -18,6 +19,13 @@ import {
   ClipboardCheck,
   AlertTriangle,
   ShieldAlert,
+  Menu,
+  X,
+  Receipt,
+  GraduationCap,
+  Brain,
+  ScrollText,
+  Shield,
 } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 
@@ -31,15 +39,21 @@ const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/', icon: LayoutDashboard },
   { label: 'Periods', href: '/periods', icon: Calendar },
   { label: 'Ledger', href: '/ledger', icon: BookOpen },
+  { label: 'BAS', href: '/bas', icon: Receipt },
   { label: 'Evidence', href: '/evidence', icon: FileCheck },
   { label: 'Integrations', href: '/integrations', icon: Plug },
   { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
   { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
   { label: 'Incidents', href: '/incidents', icon: ShieldAlert },
+  { label: 'AI', href: '/ai', icon: Brain },
+  { label: 'Learn', href: '/learn', icon: GraduationCap },
+  { label: 'Audit Log', href: '/audit', icon: ScrollText },
+  { label: 'Regulator', href: '/regulator', icon: Shield },
 ];
 
 export function Navbar() {
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <nav className="border-b bg-card">
@@ -56,18 +70,83 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex md:items-center md:space-x-1">
+          {/* Navigation Links (desktop) */}
+          <div className="hidden lg:flex lg:items-center lg:space-x-1">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = location.pathname === item.href;
+              const isActive =
+                item.href === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.href);
 
               return (
                 <Link
                   key={item.href}
                   to={item.href}
                   className={cn(
-                    'flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                    'flex items-center space-x-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Right side */}
+          <div className="flex items-center space-x-4">
+            <GlobalSearch />
+            <Link
+              to="/settings"
+              className={cn(
+                'p-2 rounded-md transition-colors',
+                location.pathname === '/settings'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+              )}
+              title="Settings"
+            >
+              <Settings className="h-5 w-5" />
+            </Link>
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+              <span className="text-primary text-sm font-medium">DU</span>
+            </div>
+
+            {/* Mobile hamburger */}
+            <button
+              className="lg:hidden p-2 rounded-md text-muted-foreground hover:bg-accent"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t">
+          <div className="mx-auto max-w-7xl px-4 py-3 space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={cn(
+                    'flex items-center space-x-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
                     isActive
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
@@ -79,22 +158,8 @@ export function Navbar() {
               );
             })}
           </div>
-
-          {/* Right side */}
-          <div className="flex items-center space-x-4">
-            <GlobalSearch />
-            <button
-              className="p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              title="Settings"
-            >
-              <Settings className="h-5 w-5" />
-            </button>
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <span className="text-primary text-sm font-medium">DU</span>
-            </div>
-          </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 }

@@ -1,0 +1,263 @@
+/**
+ * ClearLearn Education Page
+ *
+ * Compliance training courses with progress tracking and certificates.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import {
+  useCourses,
+  useCourse,
+  useCourseProgress,
+  useUpdateLessonProgress,
+  useCertificates,
+  useSeedCourses,
+  useApiClient,
+} from '@/api/hooks';
+import { useToast } from '@/components/shared';
+import type { LearnLesson } from '@/api/client';
+
+const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
+  BEGINNER: 'success',
+  INTERMEDIATE: 'warning',
+  ADVANCED: 'destructive',
+};
+
+export function LearnPage() {
+  const client = useApiClient();
+  const { success: showSuccess, error: showError } = useToast();
+  const [selectedCourse, setSelectedCourse] = useState<string>('');
+  const [selectedLesson, setSelectedLesson] = useState<LearnLesson | null>(null);
+
+  const { data: coursesData, isLoading: coursesLoading } = useCourses(client);
+  const { data: courseData } = useCourse(client, selectedCourse);
+  const { data: progressData } = useCourseProgress(client, courseData?.course?.id || '');
+  const { data: certsData } = useCertificates(client);
+  const updateProgress = useUpdateLessonProgress(client);
+  const seedCourses = useSeedCourses(client);
+
+  const courses = coursesData?.courses || [];
+  const course = courseData?.course;
+  const progress = progressData?.progress || [];
+  const certificates = certsData?.certificates || [];
+
+  const handleSeed = async () => {
+    try {
+      const result = await seedCourses.mutateAsync();
+      showSuccess('Courses Seeded', `${result.seeded} courses loaded.`);
+    } catch (err) {
+      showError('Seed Failed', err instanceof Error ? err.message : 'Failed to seed courses');
+    }
+  };
+
+  const handleCompleteLesson = async (lesson: LearnLesson) => {
+    if (!course) return;
+    try {
+      const result = await updateProgress.mutateAsync({
+        courseId: course.id,
+        lessonId: lesson.id,
+        status: 'COMPLETED',
+      });
+      showSuccess('Lesson Completed', `"${lesson.title}" marked as complete.`);
+      if (result.certificate) {
+        showSuccess('Certificate Earned!', `You earned a certificate for "${course.title}".`);
+      }
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update progress');
+    }
+  };
+
+  const isLessonCompleted = (lessonId: string) =>
+    progress.some((p) => p.lessonId === lessonId && p.status === 'COMPLETED');
+
+  const hasCertificate = (courseId: string) => certificates.some((c) => c.courseId === courseId);
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">ClearLearn</h1>
+          <p className="text-muted-foreground">
+            Compliance training courses for PAYGW, GST, Super, and more.
+          </p>
+        </div>
+        {courses.length === 0 && (
+          <Button
+            onClick={handleSeed}
+            disabled={seedCourses.isPending}
+            loading={seedCourses.isPending}
+          >
+            Load Courses
+          </Button>
+        )}
+      </div>
+
+      {/* Certificates */}
+      {certificates.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Your Certificates</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-3">
+              {certificates.map((cert) => (
+                <div key={cert.id} className="rounded-lg border p-3 flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-lg font-bold">
+                    ✓
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">{cert.course?.title || cert.courseId}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Score: {cert.averageScore}% — {new Date(cert.issuedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {selectedLesson && course ? (
+        /* Lesson Viewer */
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedLesson(null)}
+                  className="mb-2"
+                >
+                  &larr; Back to {course.title}
+                </Button>
+                <CardTitle>{selectedLesson.title}</CardTitle>
+              </div>
+              {!isLessonCompleted(selectedLesson.id) && (
+                <Button
+                  onClick={() => handleCompleteLesson(selectedLesson)}
+                  disabled={updateProgress.isPending}
+                  loading={updateProgress.isPending}
+                >
+                  Mark Complete
+                </Button>
+              )}
+              {isLessonCompleted(selectedLesson.id) && <Badge variant="success">Completed</Badge>}
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="prose prose-sm max-w-none">
+              <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                {selectedLesson.content}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ) : selectedCourse && course ? (
+        /* Course Detail */
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedCourse('')}
+                  className="mb-2"
+                >
+                  &larr; Back to courses
+                </Button>
+                <CardTitle>{course.title}</CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">{course.description}</p>
+              </div>
+              <div className="flex gap-2">
+                <Badge variant={difficultyColors[course.difficulty] || 'default'}>
+                  {course.difficulty}
+                </Badge>
+                {hasCertificate(course.id) && <Badge variant="success">Certified</Badge>}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {(course.lessons || [])
+                .sort((a, b) => a.orderIndex - b.orderIndex)
+                .map((lesson, index) => {
+                  const completed = isLessonCompleted(lesson.id);
+                  return (
+                    <button
+                      key={lesson.id}
+                      onClick={() => setSelectedLesson(lesson)}
+                      className="w-full text-left rounded-lg border p-4 hover:bg-muted/50 transition-colors flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`h-8 w-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                            completed
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
+                          {completed ? '✓' : index + 1}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{lesson.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            ~{lesson.estimatedMinutes} min
+                          </p>
+                        </div>
+                      </div>
+                      {completed && <Badge variant="success">Done</Badge>}
+                    </button>
+                  );
+                })}
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        /* Course List */
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {coursesLoading ? (
+            <p className="text-muted-foreground col-span-full">Loading courses...</p>
+          ) : courses.length === 0 ? (
+            <p className="text-muted-foreground col-span-full">
+              No courses available. Click "Load Courses" to seed the built-in training content.
+            </p>
+          ) : (
+            courses.map((c) => (
+              <Card
+                key={c.id}
+                className="cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() => setSelectedCourse(c.slug)}
+              >
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant={difficultyColors[c.difficulty] || 'default'}>
+                      {c.difficulty}
+                    </Badge>
+                    {hasCertificate(c.id) && <Badge variant="success">Certified</Badge>}
+                  </div>
+                  <CardTitle className="text-lg">{c.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-3">{c.description}</p>
+                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                    <span>{c.lessonCount || 0} lessons</span>
+                    <span>~{c.estimatedMinutes} min</span>
+                    <span>{c.category}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
