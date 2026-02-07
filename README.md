@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-882%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-1003%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -56,9 +56,9 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.0.0 GA — All gaps closed (100% spec alignment)
+**Current:** v1.3.0 GA — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 882 tests passing (460 api-gateway, 265 shared, 79 plugins, 63 webapp, 15 connectors)
+**Test Coverage:** 1,003 tests passing (538 api-gateway, 265 shared, 79 plugins, 83 webapp, 38 connectors)
 
 ### Core Platform
 - Period management with locking, archival, and audit trail
@@ -71,7 +71,7 @@ ClearCompliance/
 ### Tax Calculations
 - PAYGW withholding Scale 1 + Scale 2 (ATO NAT 1004 coefficient calculator)
 - GST calculations (inclusive/exclusive with exemptions)
-- Superannuation Guarantee (11.5% SG rate with capping)
+- Superannuation Guarantee (11.5% SG rate with capping, 2024-25)
 - FBT calculator (47% rate, Type 1/Type 2 gross-up)
 - HELP/SFSS debt loading with annualisation
 - TaxFacade unified entry point + plugin system with SemVer
@@ -93,7 +93,7 @@ ClearCompliance/
 
 All business routes are under the `/v1/` prefix. See `/docs` for the full OpenAPI spec.
 
-**16 route modules:** Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, Audit, Regulator Tokens, Regulator, Search, Next Actions
+**22 route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Dashboard
 
 ## Key Concepts
 
