@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/Badge';
 import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
 type SortColumn = 'date' | 'type' | 'account' | 'amount';
@@ -171,12 +171,15 @@ export function LedgerPage() {
             View and manage ledger entries across all accounts.
           </p>
         </div>
-        {selectedPeriodId && canPost && (
-          <Button onClick={() => setShowPostEntry(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Post Entry
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="ledger" />
+          {selectedPeriodId && canPost && (
+            <Button onClick={() => setShowPostEntry(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Post Entry
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Post Entry Modal */}

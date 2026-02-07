@@ -18,7 +18,7 @@ import {
   useAiForecast,
   useApiClient,
 } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, HelpPanel } from '@/components/shared';
 import { formatCurrency } from '@/lib/utils';
 import type { AiChatMessage } from '@/api/client';
 
@@ -31,11 +31,14 @@ export function AiPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">AI Compliance</h1>
-        <p className="text-muted-foreground">
-          AI-powered anomaly detection, forecasting, and compliance assistant.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">AI Compliance</h1>
+          <p className="text-muted-foreground">
+            AI-powered anomaly detection, forecasting, and compliance assistant.
+          </p>
+        </div>
+        <HelpPanel pageId="ai" />
       </div>
 
       {/* Tabs */}

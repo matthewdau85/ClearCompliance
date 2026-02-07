@@ -33,6 +33,7 @@ import { incidentsRoutes } from './routes/incidents';
 import { basRoutes } from './routes/bas';
 import { learnRoutes } from './routes/learn';
 import { aiRoutes } from './routes/ai';
+import { demoRoutes } from './routes/demo';
 import { parseCorsOrigin } from './utils/cors';
 
 // Load and validate configuration (fail-fast on invalid config)
@@ -85,6 +86,7 @@ async function main() {
         { name: 'learn', description: 'ClearLearn education module' },
         { name: 'ai', description: 'AI-powered compliance features' },
         { name: 'actions', description: 'Next compliance actions' },
+        { name: 'demo', description: 'Demo data management' },
       ],
       components: {
         securitySchemes: {
@@ -144,6 +146,7 @@ async function main() {
       await v1.register(basRoutes);
       await v1.register(learnRoutes);
       await v1.register(aiRoutes);
+      await v1.register(demoRoutes);
     },
     { prefix: '/v1' },
   );

@@ -699,6 +699,18 @@ export class ApiClient {
   async seedCourses(): Promise<{ seeded: number }> {
     return this.request('POST', '/learn/seed');
   }
+
+  // ============================================================================
+  // Demo Data Management
+  // ============================================================================
+
+  async listDemoDatasets(): Promise<{ datasets: DemoDataset[] }> {
+    return this.request('GET', '/demo/datasets');
+  }
+
+  async resetDemoData(dataset: string): Promise<DemoResetResult> {
+    return this.request('POST', '/demo/reset', { dataset });
+  }
 }
 
 // ============================================================================
@@ -1031,6 +1043,36 @@ export interface LearnCertificate {
   issuedAt: string;
   averageScore: number;
   course?: LearnCourse;
+}
+
+// ============================================================================
+// Demo Types
+// ============================================================================
+
+export interface DemoDataset {
+  id: string;
+  name: string;
+  description: string;
+  features: string[];
+}
+
+export interface DemoResetResult {
+  dataset: string;
+  cleaned: boolean;
+  seeded: {
+    organisation: boolean;
+    users: number;
+    accounts: number;
+    periods: number;
+    ledgerEntries: number;
+    obligations: number;
+    alerts: number;
+    incidents: number;
+    basReturns: number;
+    connectorIntegrations: number;
+    aiAnomalies: number;
+    courses: number;
+  };
 }
 
 /**
