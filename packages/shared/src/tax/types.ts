@@ -10,7 +10,7 @@
 /**
  * Supported tax types in ClearCompliance
  */
-export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI';
+export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI' | 'MEDICARE';
 
 /**
  * Pay period for tax calculations and table lookups
@@ -54,6 +54,22 @@ export interface TaxCalculationOptions {
   // Super options
   /** Use quarterly maximum contribution base */
   applyMaxContributionBase?: boolean;
+
+  // Medicare Levy options
+  /** Medicare category: full (2%), half (1%), or exempt */
+  medicareCategory?: 'full' | 'half' | 'exempt';
+  /** Whether taxpayer has private health insurance (affects surcharge) */
+  hasPrivateHealthInsurance?: boolean;
+
+  // PAYG Instalments options
+  /** PAYGI calculation method */
+  paygiMethod?: 'rate' | 'amount';
+  /** Instalment rate as decimal (for rate method) */
+  instalmentRate?: number;
+  /** Fixed instalment amount in cents (for amount method) */
+  instalmentAmountCents?: number;
+  /** Whether this is a varied rate (no GDP uplift) */
+  isVariedRate?: boolean;
 }
 
 /**
