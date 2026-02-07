@@ -13,7 +13,7 @@ export interface Period {
   periodType: 'QUARTERLY' | 'MONTHLY';
   startDate: string;
   endDate: string;
-  status: 'OPEN' | 'LOCKED';
+  status: 'OPEN' | 'LOCKED' | 'ARCHIVED';
   version: number;
   lockedAt: string | null;
   lockedByUserId: string | null;
@@ -898,18 +898,24 @@ export interface AuditLogItem {
   entityType: string;
   entityId: string;
   action: string;
-  actorUserId: string;
+  actorUserId: string | null;
+  requestId: string | null;
   previousHash: string | null;
-  hash: string;
-  delta: Record<string, unknown> | null;
+  currentHash: string;
+  changes: string | null;
+  metadata: string | null;
   createdAt: string;
 }
 
 export interface AuditChainVerification {
   valid: boolean;
-  totalLogs: number;
-  checkedLogs: number;
-  brokenAt?: string;
+  totalEvents: number;
+  verifiedEvents: number;
+  brokenAt?: {
+    eventId: string;
+    expectedHash: string;
+    actualHash: string;
+  };
 }
 
 // ============================================================================
