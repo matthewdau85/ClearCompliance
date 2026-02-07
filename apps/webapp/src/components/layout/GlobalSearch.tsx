@@ -26,7 +26,15 @@ import {
 import { cn } from '@/lib/utils';
 
 interface SearchResult {
-  type: 'Period' | 'LedgerEntry' | 'EvidencePack' | 'AuditLog' | 'Account';
+  type:
+    | 'Period'
+    | 'LedgerEntry'
+    | 'EvidencePack'
+    | 'AuditLog'
+    | 'Account'
+    | 'Obligation'
+    | 'Alert'
+    | 'Incident';
   id: string;
   title: string;
   subtitle?: string;
@@ -39,20 +47,26 @@ interface SearchResponse {
   totalResults: number;
 }
 
-const typeIcons: Record<SearchResult['type'], typeof Calendar> = {
+const typeIcons: Record<string, typeof Calendar> = {
   Period: Calendar,
   LedgerEntry: BookOpen,
   EvidencePack: FileCheck,
   AuditLog: ScrollText,
   Account: Wallet,
+  Obligation: Calendar,
+  Alert: Calendar,
+  Incident: Calendar,
 };
 
-const typeColors: Record<SearchResult['type'], string> = {
+const typeColors: Record<string, string> = {
   Period: 'bg-blue-100 text-blue-700',
   LedgerEntry: 'bg-green-100 text-green-700',
   EvidencePack: 'bg-purple-100 text-purple-700',
   AuditLog: 'bg-amber-100 text-amber-700',
   Account: 'bg-slate-100 text-slate-700',
+  Obligation: 'bg-orange-100 text-orange-700',
+  Alert: 'bg-red-100 text-red-700',
+  Incident: 'bg-rose-100 text-rose-700',
 };
 
 function getResultPath(result: SearchResult): string {
@@ -64,9 +78,15 @@ function getResultPath(result: SearchResult): string {
     case 'EvidencePack':
       return `/evidence?periodId=${result.id}`;
     case 'AuditLog':
-      return `/audit?id=${result.id}`;
+      return '/audit';
     case 'Account':
       return `/ledger?accountId=${result.id}`;
+    case 'Obligation':
+      return '/obligations';
+    case 'Alert':
+      return '/alerts';
+    case 'Incident':
+      return '/incidents';
     default:
       return '/';
   }
@@ -105,13 +125,14 @@ export function GlobalSearch() {
     const search = async () => {
       setIsLoading(true);
       try {
-        // In demo mode, use mock data; in production, call the API
+        const baseUrl = import.meta.env.VITE_API_URL || '';
         const response = await fetch(
-          `/api/search?q=${encodeURIComponent(debouncedQuery)}&limit=10`,
+          `${baseUrl}/search?q=${encodeURIComponent(debouncedQuery)}&limit=10`,
           {
             headers: {
-              'X-Organisation-Id': 'demo-org-1',
-              'X-User-Id': 'demo-user-1',
+              'Content-Type': 'application/json',
+              'X-Organisation-Id': 'demo_org_clearcompliance_v1',
+              'X-User-Id': 'demo_user_admin',
             },
           },
         );

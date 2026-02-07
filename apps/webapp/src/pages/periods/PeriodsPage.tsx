@@ -1,24 +1,51 @@
 /**
  * Periods Page
  *
- * List and manage accounting periods.
+ * List and manage accounting periods with create functionality.
  *
  * @module @clearcompliance/webapp
  */
 
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
-import { usePeriods } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
+import { usePeriods, useCreatePeriod } from '@/api/hooks';
+import { useApiClient } from '@/api/context';
+import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useToast } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 
-const client = createDemoClient();
-
 export function PeriodsPage() {
+  const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
+  const { success: showSuccess, error: showError } = useToast();
   const { data, isLoading, error } = usePeriods(client);
+  const createPeriod = useCreatePeriod(client);
   const periods = data?.periods || [];
+
+  const [showCreate, setShowCreate] = useState(false);
+  const [periodType, setPeriodType] = useState<'QUARTERLY' | 'MONTHLY'>('QUARTERLY');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  const handleCreate = async () => {
+    if (!startDate || !endDate) return;
+    try {
+      await createPeriod.mutateAsync({
+        periodType,
+        startDate: new Date(startDate).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+      });
+      showSuccess('Period Created', `${periodType} period created successfully.`);
+      setShowCreate(false);
+      setStartDate('');
+      setEndDate('');
+    } catch (err) {
+      showError('Create Failed', err instanceof Error ? err.message : 'Failed to create period');
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -29,8 +56,65 @@ export function PeriodsPage() {
             Manage your accounting periods and compliance cycles.
           </p>
         </div>
-        <Button>Create Period</Button>
+        <Button onClick={() => setShowCreate(true)} disabled={isReadOnly}>
+          Create Period
+        </Button>
       </div>
+
+      {/* Create Period Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Create Period</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Period Type</label>
+                <select
+                  value={periodType}
+                  onChange={(e) => setPeriodType(e.target.value as 'QUARTERLY' | 'MONTHLY')}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  <option value="QUARTERLY">Quarterly</option>
+                  <option value="MONTHLY">Monthly</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Start Date</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">End Date</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowCreate(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleCreate}
+                  disabled={!startDate || !endDate || createPeriod.isPending}
+                  loading={createPeriod.isPending}
+                >
+                  Create
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <Card>
         <CardHeader>
@@ -42,7 +126,9 @@ export function PeriodsPage() {
           ) : error ? (
             <p className="text-destructive">Error loading periods</p>
           ) : periods.length === 0 ? (
-            <p className="text-muted-foreground">No periods found.</p>
+            <p className="text-muted-foreground">
+              No periods found. Create your first period to get started.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">

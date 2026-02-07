@@ -1,0 +1,216 @@
+/**
+ * Audit Log Page
+ *
+ * View audit trail with hash chain verification.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { useAuditLogs, useAuditChainVerification, useApiClient } from '@/api/hooks';
+import { useToast } from '@/components/shared';
+import { formatDate } from '@/lib/utils';
+
+const ENTITY_TYPES = [
+  'Period',
+  'LedgerEntry',
+  'Account',
+  'Obligation',
+  'Alert',
+  'Incident',
+  'BasReturn',
+];
+
+const actionColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
+  CREATE: 'success',
+  UPDATE: 'warning',
+  DELETE: 'destructive',
+  LOCK: 'default',
+  REOPEN: 'warning',
+};
+
+export function AuditPage() {
+  const client = useApiClient();
+  const { success: showSuccess } = useToast();
+  const [entityType, setEntityType] = useState('');
+  const [entityId, setEntityId] = useState('');
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
+
+  const { data, isLoading, error } = useAuditLogs(client, {
+    entityType: entityType || undefined,
+    entityId: entityId || undefined,
+    limit: pageSize,
+    offset: page * pageSize,
+  });
+  const chainVerification = useAuditChainVerification(client);
+
+  const logs = data?.auditLogs || [];
+
+  const handleVerifyChain = async () => {
+    const result = await chainVerification.refetch();
+    if (result.data?.valid) {
+      showSuccess('Chain Valid', `All ${result.data.totalLogs} audit log entries verified.`);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Audit Log</h1>
+          <p className="text-muted-foreground">
+            Immutable, hash-chained audit trail for all compliance events.
+          </p>
+        </div>
+        <Button
+          onClick={handleVerifyChain}
+          disabled={chainVerification.isFetching}
+          loading={chainVerification.isFetching}
+          variant="outline"
+        >
+          Verify Chain
+        </Button>
+      </div>
+
+      {/* Chain Verification Result */}
+      {chainVerification.data && (
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <Badge variant={chainVerification.data.valid ? 'success' : 'destructive'}>
+                {chainVerification.data.valid ? 'CHAIN VALID' : 'CHAIN BROKEN'}
+              </Badge>
+              <span className="text-sm text-muted-foreground">
+                {chainVerification.data.checkedLogs} / {chainVerification.data.totalLogs} entries
+                verified
+              </span>
+              {chainVerification.data.brokenAt && (
+                <span className="text-sm text-destructive">
+                  Broken at: {chainVerification.data.brokenAt}
+                </span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Filters</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            <div className="min-w-48">
+              <label className="block text-sm font-medium mb-1">Entity Type</label>
+              <select
+                value={entityType}
+                onChange={(e) => {
+                  setEntityType(e.target.value);
+                  setPage(0);
+                }}
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              >
+                <option value="">All types</option>
+                {ENTITY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-48">
+              <label className="block text-sm font-medium mb-1">Entity ID</label>
+              <input
+                type="text"
+                value={entityId}
+                onChange={(e) => {
+                  setEntityId(e.target.value);
+                  setPage(0);
+                }}
+                placeholder="Filter by entity ID..."
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Log Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Audit Events</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <p className="text-muted-foreground">Loading audit logs...</p>
+          ) : error ? (
+            <p className="text-destructive">Error loading audit logs</p>
+          ) : logs.length === 0 ? (
+            <p className="text-muted-foreground">No audit log entries found.</p>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="py-3 text-left font-medium">Timestamp</th>
+                      <th className="py-3 text-left font-medium">Action</th>
+                      <th className="py-3 text-left font-medium">Entity</th>
+                      <th className="py-3 text-left font-medium">Entity ID</th>
+                      <th className="py-3 text-left font-medium">Actor</th>
+                      <th className="py-3 text-left font-medium">Hash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {logs.map((log) => (
+                      <tr key={log.id} className="border-b">
+                        <td className="py-3 text-sm">{formatDate(log.createdAt)}</td>
+                        <td className="py-3">
+                          <Badge variant={actionColors[log.action] || 'default'}>
+                            {log.action}
+                          </Badge>
+                        </td>
+                        <td className="py-3 text-sm">{log.entityType}</td>
+                        <td className="py-3 text-xs font-mono">{log.entityId.slice(0, 16)}...</td>
+                        <td className="py-3 text-sm">{log.actorUserId}</td>
+                        <td className="py-3 text-xs font-mono text-muted-foreground">
+                          {log.hash.slice(0, 12)}...
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              <div className="flex justify-between items-center mt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground">Page {page + 1}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => p + 1)}
+                  disabled={logs.length < pageSize}
+                >
+                  Next
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
