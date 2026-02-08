@@ -74,17 +74,33 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Analyzes ledger entries and calculates expected tax obligations.
    */
-  fastify.post('/allocations/calculate', async (request, _reply) => {
-    const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
-    const body = CalculateAllocationsRequestSchema.parse(request.body);
+  fastify.post(
+    '/allocations/calculate',
+    {
+      schema: {
+        tags: ['allocations'],
+        summary: 'Calculate allocation recommendations',
+        description:
+          'Analyze ledger entries and calculate expected tax obligation allocations for a period.',
+        body: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
+      const body = CalculateAllocationsRequestSchema.parse(request.body);
 
-    const service = new AllocationService(fastify.prisma);
-    const result = await service.calculateAllocations(auth.organisationId, body.periodId);
+      const service = new AllocationService(fastify.prisma);
+      const result = await service.calculateAllocations(auth.organisationId, body.periodId);
 
-    // Validate response
-    const response = AllocationResultSchema.parse(result);
-    return { allocation: response };
-  });
+      // Validate response
+      const response = AllocationResultSchema.parse(result);
+      return { allocation: response };
+    },
+  );
 
   /**
    * Execute allocations
@@ -92,28 +108,59 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Creates ledger entries for the specified allocations.
    */
-  fastify.post('/allocations/execute', async (request, reply) => {
-    const auth = requireRole(request, Action.ALLOCATION_EXECUTE);
-    const body = ExecuteAllocationsRequestSchema.parse(request.body);
+  fastify.post(
+    '/allocations/execute',
+    {
+      schema: {
+        tags: ['allocations'],
+        summary: 'Execute allocations',
+        description: 'Create ledger entries for the specified tax allocations.',
+        body: {
+          type: 'object',
+          required: ['periodId', 'allocations'],
+          properties: {
+            periodId: { type: 'string' },
+            allocations: {
+              type: 'array',
+              minItems: 1,
+              maxItems: 10,
+              items: {
+                type: 'object',
+                required: ['taxType', 'amountCents', 'targetAccountId'],
+                properties: {
+                  taxType: { type: 'string', enum: ['PAYGW', 'GST', 'SUPER'] },
+                  amountCents: { type: 'integer' },
+                  targetAccountId: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ALLOCATION_EXECUTE);
+      const body = ExecuteAllocationsRequestSchema.parse(request.body);
 
-    const service = new AllocationService(fastify.prisma);
-    const result = await service.executeAllocations(auth.organisationId, {
-      periodId: body.periodId,
-      allocations: body.allocations,
-      actorUserId: auth.userId,
-      requestId: (request as any).requestId,
-    });
+      const service = new AllocationService(fastify.prisma);
+      const result = await service.executeAllocations(auth.organisationId, {
+        periodId: body.periodId,
+        allocations: body.allocations,
+        actorUserId: auth.userId,
+        requestId: (request as any).requestId,
+      });
 
-    // Validate response
-    const response = ExecuteResultSchema.parse({
-      success: true,
-      entriesCreated: result.entriesCreated,
-      entryIds: result.entryIds,
-    });
+      // Validate response
+      const response = ExecuteResultSchema.parse({
+        success: true,
+        entriesCreated: result.entriesCreated,
+        entryIds: result.entryIds,
+      });
 
-    reply.status(201);
-    return response;
-  });
+      reply.status(201);
+      return response;
+    },
+  );
 
   /**
    * Get tax account balances
@@ -121,16 +168,26 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns current balances for all designated tax accounts.
    */
-  fastify.get('/allocations/balances', async (request) => {
-    const auth = requireAuth(request);
+  fastify.get(
+    '/allocations/balances',
+    {
+      schema: {
+        tags: ['allocations'],
+        summary: 'Get tax account balances',
+        description: 'Returns current balances for all designated tax accounts.',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
 
-    const service = new AllocationService(fastify.prisma);
-    const balances = await service.getTaxAccountBalances(auth.organisationId);
+      const service = new AllocationService(fastify.prisma);
+      const balances = await service.getTaxAccountBalances(auth.organisationId);
 
-    // Validate response
-    const response = z.array(TaxAccountBalanceSchema).parse(balances);
-    return { balances: response };
-  });
+      // Validate response
+      const response = z.array(TaxAccountBalanceSchema).parse(balances);
+      return { balances: response };
+    },
+  );
 
   /**
    * Get allocation history for a period
@@ -138,20 +195,35 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns allocation audit events for a period.
    */
-  fastify.get('/allocations/history/:periodId', async (request, reply) => {
-    const auth = requireAuth(request);
-    const params = request.params as { periodId: string };
+  fastify.get(
+    '/allocations/history/:periodId',
+    {
+      schema: {
+        tags: ['allocations'],
+        summary: 'Get allocation history',
+        description: 'Returns allocation audit events for a period.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const params = request.params as { periodId: string };
 
-    if (!params.periodId) {
-      reply.status(400);
-      return { error: 'Bad Request', message: 'periodId is required' };
-    }
+      if (!params.periodId) {
+        reply.status(400);
+        return { error: 'Bad Request', message: 'periodId is required' };
+      }
 
-    const service = new AllocationService(fastify.prisma);
-    const history = await service.getAllocationHistory(auth.organisationId, params.periodId);
+      const service = new AllocationService(fastify.prisma);
+      const history = await service.getAllocationHistory(auth.organisationId, params.periodId);
 
-    return { history };
-  });
+      return { history };
+    },
+  );
 
   /**
    * Validate tax account withdrawal
@@ -159,25 +231,44 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Checks if a withdrawal from a tax account is allowed.
    */
-  fastify.post('/allocations/validate-withdrawal', async (request) => {
-    const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
+  fastify.post(
+    '/allocations/validate-withdrawal',
+    {
+      schema: {
+        tags: ['allocations'],
+        summary: 'Validate tax account withdrawal',
+        description: 'Check if a withdrawal from a tax account is allowed.',
+        body: {
+          type: 'object',
+          required: ['accountId', 'amountCents', 'entryType'],
+          properties: {
+            accountId: { type: 'string' },
+            amountCents: { type: 'integer' },
+            entryType: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
 
-    const ValidateWithdrawalSchema = z.object({
-      accountId: z.string().min(1),
-      amountCents: z.number().int(),
-      entryType: z.string().min(1),
-    });
+      const ValidateWithdrawalSchema = z.object({
+        accountId: z.string().min(1),
+        amountCents: z.number().int(),
+        entryType: z.string().min(1),
+      });
 
-    const body = ValidateWithdrawalSchema.parse(request.body);
+      const body = ValidateWithdrawalSchema.parse(request.body);
 
-    const service = new AllocationService(fastify.prisma);
-    const result = await service.validateTaxAccountWithdrawal(
-      auth.organisationId,
-      body.accountId,
-      body.amountCents,
-      body.entryType,
-    );
+      const service = new AllocationService(fastify.prisma);
+      const result = await service.validateTaxAccountWithdrawal(
+        auth.organisationId,
+        body.accountId,
+        body.amountCents,
+        body.entryType,
+      );
 
-    return result;
-  });
+      return result;
+    },
+  );
 };

@@ -65,7 +65,7 @@ describe('GET /search', () => {
     const res = await app.inject({ method: 'GET', url: '/search?q=a' });
     expect(res.statusCode).toBe(400);
     const body = JSON.parse(res.body);
-    expect(body.message).toContain('at least 2 characters');
+    expect(body.message).toMatch(/2 characters|fewer than 2/);
   });
 
   it('returns empty results when nothing matches', async () => {

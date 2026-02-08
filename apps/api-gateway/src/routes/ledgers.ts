@@ -27,86 +27,150 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * - Designated tax account rules enforced
    * - REVERSAL requires metadata.reversesEntryId
    */
-  fastify.post('/ledger/entries', async (request, reply) => {
-    const auth = requireRole(request, Action.LEDGER_CREATE);
-    const body = PostEntryRequestSchema.parse(request.body);
+  fastify.post(
+    '/ledger/entries',
+    {
+      schema: {
+        tags: ['ledgers'],
+        summary: 'Post ledger entry',
+        description: 'Post a new ledger entry. Supports idempotency via Idempotency-Key header.',
+        body: {
+          type: 'object',
+          required: ['accountId', 'periodId', 'entryType', 'amountCents'],
+          properties: {
+            accountId: { type: 'string' },
+            periodId: { type: 'string' },
+            entryType: {
+              type: 'string',
+              enum: [
+                'FUNDING_ALLOCATED',
+                'PAYROLL_GROSS',
+                'PAYGW_WITHHELD',
+                'GST_COLLECTED',
+                'GST_PAID',
+                'BAS_PAYMENT',
+                'ADJUSTMENT',
+                'REVERSAL',
+              ],
+            },
+            amountCents: { type: 'integer' },
+            description: { type: 'string' },
+            metadata: { type: 'object' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.LEDGER_CREATE);
+      const body = PostEntryRequestSchema.parse(request.body);
 
-    // Phase C: Idempotency-Key attached by middleware
-    const idempotencyKey = request.idempotencyKey;
+      // Phase C: Idempotency-Key attached by middleware
+      const idempotencyKey = request.idempotencyKey;
 
-    const service = new LedgerService(fastify.prisma);
+      const service = new LedgerService(fastify.prisma);
 
-    try {
-      const result = await service.postEntry(
-        auth.organisationId,
-        body.accountId,
-        body.periodId,
-        body.entryType,
-        body.amountCents,
-        body.description ?? null,
-        body.metadata ?? null,
-        idempotencyKey ?? null,
-      );
+      try {
+        const result = await service.postEntry(
+          auth.organisationId,
+          body.accountId,
+          body.periodId,
+          body.entryType,
+          body.amountCents,
+          body.description ?? null,
+          body.metadata ?? null,
+          idempotencyKey ?? null,
+        );
 
-      // Handle response with status code (may be cached response)
-      // Validate response (even if cached)
-      const response = EntryResponseSchema.parse(result.body);
-      reply.status(result.statusCode);
-      return response;
-    } catch (error) {
-      if (error instanceof Error) {
-        // Map domain errors to HTTP status codes
-        if (
-          error.message.includes('locked period') ||
-          error.message.includes('negative amounts') ||
-          error.message.includes('BAS_PAYMENT')
-        ) {
-          reply.status(422);
-          return { error: 'Unprocessable Entity', message: error.message };
+        // Handle response with status code (may be cached response)
+        // Validate response (even if cached)
+        const response = EntryResponseSchema.parse(result.body);
+        reply.status(result.statusCode);
+        return response;
+      } catch (error) {
+        if (error instanceof Error) {
+          // Map domain errors to HTTP status codes
+          if (
+            error.message.includes('locked period') ||
+            error.message.includes('negative amounts') ||
+            error.message.includes('BAS_PAYMENT')
+          ) {
+            reply.status(422);
+            return { error: 'Unprocessable Entity', message: error.message };
+          }
+          if (error.message.includes('not found')) {
+            reply.status(404);
+            return { error: 'Not Found', message: error.message };
+          }
         }
-        if (error.message.includes('not found')) {
-          reply.status(404);
-          return { error: 'Not Found', message: error.message };
-        }
+        throw error;
       }
-      throw error;
-    }
-  });
+    },
+  );
 
   /**
    * List entries for period
    * GET /periods/:periodId/ledger/entries
    */
-  fastify.get('/periods/:periodId/ledger/entries', async (request) => {
-    const auth = requireAuth(request);
-    const periodId = (request.params as any).periodId as string;
-    const service = new LedgerService(fastify.prisma);
+  fastify.get(
+    '/periods/:periodId/ledger/entries',
+    {
+      schema: {
+        tags: ['ledgers'],
+        summary: 'List entries for period',
+        description: 'List all ledger entries for a specific period.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const periodId = (request.params as any).periodId as string;
+      const service = new LedgerService(fastify.prisma);
 
-    const entries = await service.listEntries(auth.organisationId, periodId);
+      const entries = await service.listEntries(auth.organisationId, periodId);
 
-    // Validate response
-    const response = EntryListResponseSchema.parse({ entries });
-    return response;
-  });
+      // Validate response
+      const response = EntryListResponseSchema.parse({ entries });
+      return response;
+    },
+  );
 
   /**
    * List entries for period (query-based alias)
    * GET /ledger/entries?periodId=xxx
    */
-  fastify.get('/ledger/entries', async (request, reply) => {
-    const auth = requireAuth(request);
-    const periodId = (request.query as any).periodId as string;
-    if (!periodId) {
-      return reply.status(400).send({ error: 'periodId query parameter is required' });
-    }
-    const service = new LedgerService(fastify.prisma);
+  fastify.get(
+    '/ledger/entries',
+    {
+      schema: {
+        tags: ['ledgers'],
+        summary: 'List entries by query',
+        description: 'List ledger entries filtered by periodId query parameter.',
+        querystring: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const periodId = (request.query as any).periodId as string;
+      if (!periodId) {
+        return reply.status(400).send({ error: 'periodId query parameter is required' });
+      }
+      const service = new LedgerService(fastify.prisma);
 
-    const entries = await service.listEntries(auth.organisationId, periodId);
+      const entries = await service.listEntries(auth.organisationId, periodId);
 
-    // Validate response
-    const response = EntryListResponseSchema.parse({ entries });
-    return response;
-  });
+      // Validate response
+      const response = EntryListResponseSchema.parse({ entries });
+      return response;
+    },
+  );
 
   /**
    * Recompute balances for period
@@ -114,15 +178,30 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns deterministic balance for all accounts in period
    */
-  fastify.post('/periods/:periodId/recompute', async (request) => {
-    const auth = requireRole(request, Action.LEDGER_RECOMPUTE);
-    const periodId = (request.params as any).periodId as string;
-    const service = new LedgerService(fastify.prisma);
+  fastify.post(
+    '/periods/:periodId/recompute',
+    {
+      schema: {
+        tags: ['ledgers'],
+        summary: 'Recompute balances',
+        description: 'Recompute deterministic balances for all accounts in a period.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.LEDGER_RECOMPUTE);
+      const periodId = (request.params as any).periodId as string;
+      const service = new LedgerService(fastify.prisma);
 
-    const balances = await service.recomputePeriodBalances(auth.organisationId, periodId);
+      const balances = await service.recomputePeriodBalances(auth.organisationId, periodId);
 
-    // Validate response
-    const response = BalanceListResponseSchema.parse({ balances });
-    return response;
-  });
+      // Validate response
+      const response = BalanceListResponseSchema.parse({ balances });
+      return response;
+    },
+  );
 };

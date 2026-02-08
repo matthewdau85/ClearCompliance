@@ -9,8 +9,8 @@ describe('rateLimitMiddleware', () => {
   let statusCode: number;
   let sentBody: unknown;
 
-  beforeEach(() => {
-    clearRateLimitStore();
+  beforeEach(async () => {
+    await clearRateLimitStore();
     headers = {};
     statusCode = 200;
     sentBody = null;

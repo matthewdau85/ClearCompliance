@@ -45,88 +45,99 @@ export const actionsRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns prioritized list of compliance actions for the current organisation.
    */
-  fastify.get('/next-actions', async (request) => {
-    const auth = requireAuth(request);
-    const actions: NextAction[] = [];
-
-    // 1. Check for open periods with reconciliation issues
-    const openPeriods = await fastify.prisma.period.findMany({
-      where: {
-        organisationId: auth.organisationId,
-        status: 'OPEN',
+  fastify.get(
+    '/next-actions',
+    {
+      schema: {
+        tags: ['actions'],
+        summary: 'Get next compliance actions',
+        description:
+          'Returns prioritized list of compliance actions based on open periods, reconciliation issues, and missing evidence packs.',
       },
-      orderBy: { startDate: 'asc' },
-    });
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const actions: NextAction[] = [];
 
-    const reconciliationService = new ReconciliationService(fastify.prisma);
-
-    for (const period of openPeriods) {
-      try {
-        const reconciliation = await reconciliationService.reconcilePeriod(
-          auth.organisationId,
-          period.id,
-        );
-
-        if (!reconciliation.canLock) {
-          const totalGap = reconciliation.variances
-            .filter((v) => v.status === 'UNDER')
-            .reduce((sum, v) => sum + Math.abs(v.varianceCents), 0);
-
-          actions.push({
-            id: `reconcile-${period.id}`,
-            priority: 'high',
-            title: `Resolve ${period.periodType} ${formatDate(period.startDate)} reconciliation`,
-            description:
-              totalGap > 0
-                ? `Under-allocated by ${formatCents(totalGap)}. ${reconciliation.lockBlockReason ?? 'Reconciliation issues must be resolved before locking.'}`
-                : (reconciliation.lockBlockReason ??
-                  'Reconciliation issues must be resolved before locking.'),
-            targetPath: `/periods/${period.id}`,
-          });
-        }
-      } catch {
-        // Period may not have enough data for reconciliation yet
-      }
-    }
-
-    // 2. Check for locked periods without evidence packs
-    const lockedPeriods = await fastify.prisma.period.findMany({
-      where: {
-        organisationId: auth.organisationId,
-        status: 'LOCKED',
-      },
-      include: {
-        snapshots: {
-          take: 1,
-          orderBy: { createdAt: 'desc' },
-        },
-      },
-      orderBy: { lockedAt: 'desc' },
-    });
-
-    for (const period of lockedPeriods) {
-      // Check if evidence pack has been generated (using EvidencePack model)
-      const evidencePack = await fastify.prisma.evidencePack.findFirst({
+      // 1. Check for open periods with reconciliation issues
+      const openPeriods = await fastify.prisma.period.findMany({
         where: {
           organisationId: auth.organisationId,
-          periodId: period.id,
+          status: 'OPEN',
         },
+        orderBy: { startDate: 'asc' },
       });
 
-      if (!evidencePack) {
-        actions.push({
-          id: `evidence-${period.id}`,
-          priority: 'medium',
-          title: `Generate evidence pack for ${period.periodType} ${formatDate(period.startDate)}`,
-          description: `This period is locked but no evidence pack has been generated. Generate one for compliance records.`,
-          targetPath: `/evidence?periodId=${period.id}`,
-        });
+      const reconciliationService = new ReconciliationService(fastify.prisma);
+
+      for (const period of openPeriods) {
+        try {
+          const reconciliation = await reconciliationService.reconcilePeriod(
+            auth.organisationId,
+            period.id,
+          );
+
+          if (!reconciliation.canLock) {
+            const totalGap = reconciliation.variances
+              .filter((v) => v.status === 'UNDER')
+              .reduce((sum, v) => sum + Math.abs(v.varianceCents), 0);
+
+            actions.push({
+              id: `reconcile-${period.id}`,
+              priority: 'high',
+              title: `Resolve ${period.periodType} ${formatDate(period.startDate)} reconciliation`,
+              description:
+                totalGap > 0
+                  ? `Under-allocated by ${formatCents(totalGap)}. ${reconciliation.lockBlockReason ?? 'Reconciliation issues must be resolved before locking.'}`
+                  : (reconciliation.lockBlockReason ??
+                    'Reconciliation issues must be resolved before locking.'),
+              targetPath: `/periods/${period.id}`,
+            });
+          }
+        } catch {
+          // Period may not have enough data for reconciliation yet
+        }
       }
-    }
 
-    // Sort by priority
-    actions.sort((a, b) => (priorityOrder[a.priority] ?? 99) - (priorityOrder[b.priority] ?? 99));
+      // 2. Check for locked periods without evidence packs
+      const lockedPeriods = await fastify.prisma.period.findMany({
+        where: {
+          organisationId: auth.organisationId,
+          status: 'LOCKED',
+        },
+        include: {
+          snapshots: {
+            take: 1,
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+        orderBy: { lockedAt: 'desc' },
+      });
 
-    return { actions };
-  });
+      for (const period of lockedPeriods) {
+        // Check if evidence pack has been generated (using EvidencePack model)
+        const evidencePack = await fastify.prisma.evidencePack.findFirst({
+          where: {
+            organisationId: auth.organisationId,
+            periodId: period.id,
+          },
+        });
+
+        if (!evidencePack) {
+          actions.push({
+            id: `evidence-${period.id}`,
+            priority: 'medium',
+            title: `Generate evidence pack for ${period.periodType} ${formatDate(period.startDate)}`,
+            description: `This period is locked but no evidence pack has been generated. Generate one for compliance records.`,
+            targetPath: `/evidence?periodId=${period.id}`,
+          });
+        }
+      }
+
+      // Sort by priority
+      actions.sort((a, b) => (priorityOrder[a.priority] ?? 99) - (priorityOrder[b.priority] ?? 99));
+
+      return { actions };
+    },
+  );
 };
