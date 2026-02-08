@@ -8,7 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -17,6 +17,28 @@ import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  cyan: '#06b6d4',
+  indigo: '#6366f1',
+  rose: '#f43f5e',
+  slate: '#64748b',
+};
 
 const statusColors: Record<string, 'default' | 'success' | 'warning' | 'secondary'> = {
   DRAFT: 'warning',
@@ -49,6 +71,19 @@ export function BasPage() {
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
   const basReturns = basData?.basReturns || [];
+
+  const basChartData = useMemo(() => {
+    return basReturns
+      .slice()
+      .sort(
+        (a: any, b: any) => new Date(a.periodStart).getTime() - new Date(b.periodStart).getTime(),
+      )
+      .map((bas: any) => ({
+        period: formatDate(bas.periodStart),
+        PAYGW: bas.w4TotalPAYGWCents || 0,
+        GST: bas.gstPayableCents || 0,
+      }));
+  }, [basReturns]);
 
   const handlePrepare = async () => {
     if (!selectedPeriodId) return;
@@ -269,6 +304,59 @@ export function BasPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* BAS Trend Chart */}
+      {basChartData.length > 0 ? (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">PAYGW & GST Trends Over Time</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={basChartData}>
+                <defs>
+                  <linearGradient id="basGradPAYGW" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="basGradGST" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                <YAxis
+                  tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                  tick={{ fontSize: 11 }}
+                />
+                <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
+                <Legend />
+                <Area
+                  type="monotone"
+                  dataKey="PAYGW"
+                  stroke={COLORS.blue}
+                  fill="url(#basGradPAYGW)"
+                  strokeWidth={2}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="GST"
+                  stroke={COLORS.green}
+                  fill="url(#basGradGST)"
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      ) : !basLoading ? (
+        <Card>
+          <CardContent className="py-6">
+            <p className="text-sm text-muted-foreground text-center">No BAS data to chart</p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* BAS History */}
       <Card>

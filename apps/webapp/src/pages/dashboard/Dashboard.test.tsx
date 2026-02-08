@@ -3,19 +3,48 @@ import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test-utils';
 import { Dashboard } from './Dashboard';
 
-// Mock hooks - useNextActions is re-exported from @/api/hooks
+// Mock recharts to avoid canvas/SVG issues in jsdom
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }: any) => children,
+  PieChart: ({ children }: any) => <div data-testid="pie-chart">{children}</div>,
+  Pie: () => null,
+  Cell: () => null,
+  BarChart: ({ children }: any) => <div data-testid="bar-chart">{children}</div>,
+  Bar: () => null,
+  AreaChart: ({ children }: any) => <div data-testid="area-chart">{children}</div>,
+  Area: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  CartesianGrid: () => null,
+  Tooltip: () => null,
+  Legend: () => null,
+  defs: () => null,
+  linearGradient: () => null,
+  stop: () => null,
+}));
+
+// Mock hooks
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
   useTaxAccountBalances: vi.fn(),
   useNextActions: vi.fn(),
   useAlerts: vi.fn(),
+  useObligations: vi.fn(),
+  useBasReturns: vi.fn(),
 }));
 
 vi.mock('@/api/client', () => ({
   createDemoClient: vi.fn(() => ({})),
 }));
 
-import { usePeriods, useTaxAccountBalances, useNextActions, useAlerts } from '@/api/hooks';
+import {
+  usePeriods,
+  useTaxAccountBalances,
+  useNextActions,
+  useAlerts,
+  useObligations,
+  useBasReturns,
+} from '@/api/hooks';
 
 describe('Dashboard', () => {
   beforeEach(() => {
@@ -60,6 +89,18 @@ describe('Dashboard', () => {
 
     vi.mocked(useAlerts).mockReturnValue({
       data: { alerts: [] },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useObligations).mockReturnValue({
+      data: { obligations: [] },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useBasReturns).mockReturnValue({
+      data: { basReturns: [] },
       isLoading: false,
       error: null,
     } as any);
