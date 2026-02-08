@@ -51,6 +51,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const seekCountRef = useRef(0);
 
   const isActive = status !== 'idle';
+  const isTransitioning = status === 'navigating' || status === 'seeking';
   const step = TOUR_STEPS[stepIndex];
 
   // Seek the target element on the current page
@@ -58,17 +59,16 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     if (!step) return;
     const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
     if (el) {
-      // Scroll element into view if needed
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       setTargetEl(el);
       setStatus('active');
       seekCountRef.current = 0;
-    } else if (seekCountRef.current < 20) {
-      // Element not yet in DOM — retry (page may still be rendering)
+    } else if (seekCountRef.current < 30) {
       seekCountRef.current++;
       seekTimeoutRef.current = setTimeout(seekTarget, 150);
     } else {
-      // Give up — show tooltip without spotlight
+      // Element not found after ~4.5s — show tooltip without spotlight
+      console.warn(`Tour: could not find [data-tour="${step.target}"] on ${step.page}`);
       setTargetEl(null);
       setStatus('active');
       seekCountRef.current = 0;
@@ -118,27 +118,37 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   }, [goToStep]);
 
   const next = useCallback(() => {
+    if (isTransitioning) return; // guard against rapid clicks
     if (stepIndex < TOUR_STEPS.length - 1) {
       goToStep(stepIndex + 1);
     } else {
-      // Tour complete
       localStorage.setItem(STORAGE_KEY, 'true');
       setStatus('idle');
       setTargetEl(null);
     }
-  }, [stepIndex, goToStep]);
+  }, [stepIndex, goToStep, isTransitioning]);
 
   const prev = useCallback(() => {
+    if (isTransitioning) return; // guard against rapid clicks
     if (stepIndex > 0) {
       goToStep(stepIndex - 1);
     }
-  }, [stepIndex, goToStep]);
+  }, [stepIndex, goToStep, isTransitioning]);
 
   const skip = useCallback(() => {
     localStorage.setItem(STORAGE_KEY, 'true');
     setStatus('idle');
     setTargetEl(null);
   }, []);
+
+  // Exit tour if user navigates away via browser back/forward
+  useEffect(() => {
+    if (!isActive) return;
+    if (status === 'navigating') return; // we initiated this navigation
+    if (step && location.pathname !== step.page && status === 'active') {
+      skip();
+    }
+  }, [location.pathname, isActive, status, step, skip]);
 
   // Keyboard navigation
   useEffect(() => {

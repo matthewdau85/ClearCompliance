@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTourPositioning } from './useTourPositioning';
 import type { Placement } from './useTourPositioning';
@@ -42,16 +42,22 @@ export function TourTooltip({
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === totalSteps - 1;
 
+  // Move focus to tooltip when it appears or step changes
+  useEffect(() => {
+    tooltipRef.current?.focus();
+  }, [stepIndex]);
+
   return (
     <div
       ref={tooltipRef}
       style={tooltipStyle}
-      className="bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 w-[340px] animate-in fade-in duration-200"
+      className="bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 w-[340px] max-w-[calc(100vw-2rem)] animate-in fade-in duration-200"
       role="dialog"
       aria-label={step.title}
+      tabIndex={-1}
     >
       {/* Arrow */}
-      <div style={arrowStyle} className="w-0 h-0" />
+      <div style={arrowStyle} className="w-0 h-0" aria-hidden="true" />
 
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-3 pb-1">

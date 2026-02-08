@@ -22,6 +22,7 @@ const VIEWPORT_PAD = 16;
 const TOOLTIP_MAX_W = 360;
 const TOOLTIP_EST_H = 200;
 const ARROW_SIZE = 8;
+const ARROW_CLAMP_PAD = ARROW_SIZE * 2;
 
 function computePosition(
   targetRect: DOMRect,
@@ -37,7 +38,7 @@ function computePosition(
   const spaceLeft = targetRect.left - VIEWPORT_PAD;
   const spaceRight = vw - targetRect.right - VIEWPORT_PAD;
 
-  const needed = tooltipH + GAP;
+  const neededV = tooltipH + GAP;
   const neededH = tooltipW + GAP;
 
   // Build priority list starting with preferred placement
@@ -51,8 +52,8 @@ function computePosition(
     : ['bottom', 'top', 'right', 'left'];
 
   const fits: Record<Placement, boolean> = {
-    top: spaceTop >= needed,
-    bottom: spaceBottom >= needed,
+    top: spaceTop >= neededV,
+    bottom: spaceBottom >= neededV,
     left: spaceLeft >= neededH,
     right: spaceRight >= neededH,
   };
@@ -88,6 +89,9 @@ function computePosition(
   left = Math.max(VIEWPORT_PAD, Math.min(left, vw - tooltipW - VIEWPORT_PAD));
   top = Math.max(VIEWPORT_PAD, Math.min(top, vh - tooltipH - VIEWPORT_PAD));
 
+  // Responsive max width — never wider than viewport minus padding
+  const maxW = Math.min(360, vw - VIEWPORT_PAD * 2);
+
   // Arrow positioning — point at the center of the target element
   const arrowStyles: React.CSSProperties = { position: 'absolute' };
 
@@ -95,7 +99,10 @@ function computePosition(
     case 'bottom': {
       const targetCenterX = targetRect.left + targetRect.width / 2 - left;
       arrowStyles.top = -ARROW_SIZE * 2;
-      arrowStyles.left = Math.max(16, Math.min(targetCenterX - ARROW_SIZE, tooltipW - 32));
+      arrowStyles.left = Math.max(
+        ARROW_CLAMP_PAD,
+        Math.min(targetCenterX - ARROW_SIZE, tooltipW - ARROW_CLAMP_PAD * 2),
+      );
       arrowStyles.borderLeft = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderRight = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderBottom = `${ARROW_SIZE}px solid white`;
@@ -105,7 +112,10 @@ function computePosition(
     case 'top': {
       const targetCenterX = targetRect.left + targetRect.width / 2 - left;
       arrowStyles.bottom = -ARROW_SIZE * 2;
-      arrowStyles.left = Math.max(16, Math.min(targetCenterX - ARROW_SIZE, tooltipW - 32));
+      arrowStyles.left = Math.max(
+        ARROW_CLAMP_PAD,
+        Math.min(targetCenterX - ARROW_SIZE, tooltipW - ARROW_CLAMP_PAD * 2),
+      );
       arrowStyles.borderLeft = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderRight = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderTop = `${ARROW_SIZE}px solid white`;
@@ -115,7 +125,10 @@ function computePosition(
     case 'right': {
       const targetCenterY = targetRect.top + targetRect.height / 2 - top;
       arrowStyles.left = -ARROW_SIZE * 2;
-      arrowStyles.top = Math.max(16, Math.min(targetCenterY - ARROW_SIZE, tooltipH - 32));
+      arrowStyles.top = Math.max(
+        ARROW_CLAMP_PAD,
+        Math.min(targetCenterY - ARROW_SIZE, tooltipH - ARROW_CLAMP_PAD * 2),
+      );
       arrowStyles.borderTop = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderBottom = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderRight = `${ARROW_SIZE}px solid white`;
@@ -125,7 +138,10 @@ function computePosition(
     case 'left': {
       const targetCenterY = targetRect.top + targetRect.height / 2 - top;
       arrowStyles.right = -ARROW_SIZE * 2;
-      arrowStyles.top = Math.max(16, Math.min(targetCenterY - ARROW_SIZE, tooltipH - 32));
+      arrowStyles.top = Math.max(
+        ARROW_CLAMP_PAD,
+        Math.min(targetCenterY - ARROW_SIZE, tooltipH - ARROW_CLAMP_PAD * 2),
+      );
       arrowStyles.borderTop = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderBottom = `${ARROW_SIZE}px solid transparent`;
       arrowStyles.borderLeft = `${ARROW_SIZE}px solid white`;
@@ -139,7 +155,7 @@ function computePosition(
       position: 'fixed',
       top,
       left,
-      maxWidth: TOOLTIP_MAX_W,
+      maxWidth: maxW,
       zIndex: 61,
     },
     arrowStyle: arrowStyles,
