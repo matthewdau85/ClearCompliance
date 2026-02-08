@@ -36,6 +36,10 @@ export default defineConfig({
       name: 'api',
       testMatch: /api\.spec\.ts/,
     },
+    {
+      name: 'coverage',
+      testMatch: /coverage\.spec\.ts/,
+    },
   ],
   // Automatically start the server before tests
   webServer: process.env.CI

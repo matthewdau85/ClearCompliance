@@ -10,6 +10,8 @@ describe('AuditLogService', () => {
 
   beforeEach(() => {
     prisma = mockDeep<PrismaClient>();
+    (prisma.$transaction as any).mockImplementation((cb: any) => cb(prisma));
+    (prisma.$executeRaw as any).mockResolvedValue(0);
     service = new AuditLogService(prisma as any);
   });
 

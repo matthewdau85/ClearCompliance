@@ -15,6 +15,12 @@ vi.mock('../services/ledgerService.js', () => ({
   })),
 }));
 
+vi.mock('../services/auditLogService.js', () => ({
+  AuditLogService: vi.fn().mockImplementation(() => ({
+    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+  })),
+}));
+
 declare module 'fastify' {
   interface FastifyRequest {
     auth?: { organisationId: string; userId: string; role: string };

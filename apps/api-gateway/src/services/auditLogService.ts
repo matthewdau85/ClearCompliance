@@ -49,8 +49,23 @@ export class AuditLogService {
    * Computes currentHash = sha256(canonical(event + previousHash))
    */
   async emitAuditEvent(payload: AuditEventPayload): Promise<void> {
+    // If already inside a transaction (tx client lacks $transaction), run directly
+    const isInsideTransaction = typeof this.prisma.$transaction !== 'function';
+    if (isInsideTransaction) {
+      await this.emitAuditEventInTx(this.prisma as any, payload);
+    } else {
+      await this.prisma.$transaction(async (tx) => {
+        await this.emitAuditEventInTx(tx, payload);
+      });
+    }
+  }
+
+  private async emitAuditEventInTx(tx: any, payload: AuditEventPayload): Promise<void> {
+    // Acquire per-org advisory lock to serialize concurrent audit writes
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${payload.organisationId}))`;
+
     // Get previous event hash for chaining
-    const previousEvent = await this.prisma.auditLog.findFirst({
+    const previousEvent = await tx.auditLog.findFirst({
       where: { organisationId: payload.organisationId },
       orderBy: { createdAt: 'desc' },
       select: { currentHash: true },
@@ -74,7 +89,7 @@ export class AuditLogService {
     const currentHash = sha256(canonicalJson(eventFields));
 
     // Store audit log
-    await this.prisma.auditLog.create({
+    await tx.auditLog.create({
       data: {
         organisationId: payload.organisationId,
         entityType: payload.entityType,

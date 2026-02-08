@@ -275,7 +275,7 @@ function createMockPrisma(overrides?: {
       updatedAt: new Date(),
     }));
 
-  const prisma = {
+  const prisma: Record<string, any> = {
     period: {
       findFirst: overrides?.period?.findFirst ?? vi.fn().mockResolvedValue(mockLockedPeriod),
     },
@@ -313,14 +313,15 @@ function createMockPrisma(overrides?: {
       findMany: overrides?.basReturn?.findMany ?? vi.fn().mockResolvedValue([]),
       update: basReturnUpdateMock,
     },
-    $transaction:
-      overrides?.$transaction ??
-      vi
-        .fn()
-        .mockImplementation(async (fn: (tx: PrismaClient) => Promise<unknown>) =>
-          fn(prisma as unknown as PrismaClient),
-        ),
-  } as unknown as PrismaClient;
+    $executeRaw: vi.fn().mockResolvedValue(0),
+  };
+  prisma.$transaction =
+    overrides?.$transaction ??
+    vi
+      .fn()
+      .mockImplementation(async (fn: (tx: PrismaClient) => Promise<unknown>) =>
+        fn(prisma as unknown as PrismaClient),
+      );
 
   return prisma;
 }

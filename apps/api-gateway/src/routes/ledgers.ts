@@ -8,6 +8,7 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { LedgerService } from '../services/ledgerService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
   PostEntryRequestSchema,
@@ -84,6 +85,25 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
         // Handle response with status code (may be cached response)
         // Validate response (even if cached)
         const response = EntryResponseSchema.parse(result.body);
+
+        // Emit audit event for new entries (not cached idempotent responses)
+        if (result.statusCode === 201) {
+          const auditService = new AuditLogService(fastify.prisma);
+          await auditService.emitAuditEvent({
+            organisationId: auth.organisationId,
+            entityType: 'LedgerEntry',
+            entityId: response.entry.id,
+            action: 'CREATE',
+            actorUserId: auth.userId,
+            metadata: {
+              entryType: body.entryType,
+              amountCents: body.amountCents,
+              accountId: body.accountId,
+              periodId: body.periodId,
+            },
+          });
+        }
+
         reply.status(result.statusCode);
         return response;
       } catch (error) {

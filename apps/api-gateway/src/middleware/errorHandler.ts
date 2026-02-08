@@ -101,7 +101,10 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
           : statusCode < 500
             ? ErrorCode.BAD_REQUEST
             : ErrorCode.INTERNAL_ERROR;
-    reply.status(statusCode).send(errorResponse(code, fe.message || 'Request failed'));
+    // Include validation details for 400 errors (Fastify schema validation)
+    const details =
+      statusCode === 400 && (fe as any).validation ? (fe as any).validation : undefined;
+    reply.status(statusCode).send(errorResponse(code, fe.message || 'Request failed', details));
     return;
   }
 

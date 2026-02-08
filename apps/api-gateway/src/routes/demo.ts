@@ -12,9 +12,13 @@ import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { DemoResetService } from '../services/demoResetService.js';
 import { AuditLogService } from '../services/auditLogService.js';
-import { join } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
 
-const FIXTURES_PATH = join(process.cwd(), 'fixtures', 'demo', 'v1');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+// Resolve relative to source file: routes/ -> src/ -> api-gateway/ -> apps/ -> project root
+const FIXTURES_PATH = join(__dirname, '..', '..', '..', '..', 'fixtures', 'demo', 'v1');
 
 export async function demoRoutes(fastify: FastifyInstance) {
   /**

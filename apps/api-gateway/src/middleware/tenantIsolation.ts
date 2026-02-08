@@ -17,7 +17,6 @@ export const TENANT_SCOPED_MODELS = [
   'Period',
   'Account',
   'LedgerEntry',
-  'PeriodSnapshot',
   'ConnectorCredential',
   'ConnectorIntegration',
   'ConnectorSyncLog',
