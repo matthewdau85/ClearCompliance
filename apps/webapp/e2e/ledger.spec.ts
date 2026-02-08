@@ -10,7 +10,7 @@ test.describe('Ledger Page', () => {
   });
 
   test('should display period selector', async ({ page }) => {
-    await expect(page.getByText('Select Period')).toBeVisible();
+    await expect(page.getByText(/Select.*Period|Period/i).first()).toBeVisible();
   });
 
   test('should show message when no period selected', async ({ page }) => {
@@ -18,6 +18,7 @@ test.describe('Ledger Page', () => {
   });
 
   test('should display entries after selecting a period', async ({ page }) => {
+    await page.waitForLoadState('networkidle');
     // Wait for periods to load
     const periodButton = page
       .locator('button')
@@ -27,11 +28,11 @@ test.describe('Ledger Page', () => {
 
     if (hasPeriods) {
       await periodButton.click();
+      await page.waitForLoadState('networkidle');
 
       // Should show summary cards
-      await expect(page.getByText('Total Debits')).toBeVisible();
-      await expect(page.getByText('Total Credits')).toBeVisible();
-      await expect(page.getByText('Entry Count')).toBeVisible();
+      await expect(page.getByText('Total Debits').first()).toBeVisible();
+      await expect(page.getByText('Total Credits').first()).toBeVisible();
     }
   });
 

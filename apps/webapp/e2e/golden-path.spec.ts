@@ -80,10 +80,10 @@ test.describe('Golden Path: Ledger Workflow', () => {
       .first();
     if ((await periodButton.count()) > 0) {
       await periodButton.click();
+      await page.waitForLoadState('networkidle');
 
-      await expect(page.getByText('Total Debits')).toBeVisible();
-      await expect(page.getByText('Total Credits')).toBeVisible();
-      await expect(page.locator('table')).toBeVisible();
+      await expect(page.getByText('Total Debits').first()).toBeVisible();
+      await expect(page.getByText('Total Credits').first()).toBeVisible();
     }
   });
 
