@@ -82,6 +82,10 @@ export const Action = {
   BAS_PREPARE: 'bas:prepare',
   BAS_LODGE: 'bas:lodge',
   BAS_READ: 'bas:read',
+
+  // PayTo actions
+  PAYTO_MANAGE: 'payto:manage',
+  PAYTO_READ: 'payto:read',
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
@@ -168,6 +172,9 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    // All PayTo actions
+    Action.PAYTO_MANAGE,
+    Action.PAYTO_READ,
   ]),
 
   [Role.ADMIN]: new Set([
@@ -221,6 +228,9 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    // PayTo actions (manage + read for ADMIN)
+    Action.PAYTO_MANAGE,
+    Action.PAYTO_READ,
   ]),
 
   [Role.MEMBER]: new Set([
@@ -257,6 +267,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.INCIDENT_READ,
     // BAS read only
     Action.BAS_READ,
+    // PayTo read only
+    Action.PAYTO_READ,
   ]),
 
   [Role.REGULATOR_READONLY]: new Set([
@@ -276,6 +288,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.INCIDENT_READ,
     // BAS read only
     Action.BAS_READ,
+    // PayTo read only
+    Action.PAYTO_READ,
   ]),
 
   [Role.SYSTEM]: new Set([

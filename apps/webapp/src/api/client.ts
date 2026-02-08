@@ -94,6 +94,48 @@ export interface TaxAccountBalance {
   balanceCents: number;
 }
 
+export interface PayToAgreement {
+  id: string;
+  organisationId: string;
+  provider: string;
+  mandateId: string;
+  debtorName: string;
+  debtorBSB: string;
+  debtorAccountNumber: string;
+  status: string;
+  maxAmountCents: number;
+  frequency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PayToPayment {
+  id: string;
+  organisationId: string;
+  agreementId: string;
+  basReturnId: string | null;
+  amountCents: number;
+  status: string;
+  paymentRef: string | null;
+  submittedAt: string | null;
+  settledAt: string | null;
+  failedReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TrustAccount {
+  accountId: string;
+  code: string;
+  name: string;
+  balanceCents: number;
+}
+
+export interface TrustAccountSummary {
+  totalBalanceCents: number;
+  accounts: TrustAccount[];
+}
+
 /**
  * API Error class
  */
@@ -130,6 +172,10 @@ export interface OrgSettings {
   learnModuleEnabled: boolean;
   wizardCompletedAt: string | null;
   reconciliationThresholdPercent: number;
+  payToEnabled: boolean;
+  trustAccountBSB: string | null;
+  trustAccountNumber: string | null;
+  trustAccountName: string | null;
 }
 
 export class ApiClient {
@@ -227,7 +273,17 @@ export class ApiClient {
   }
 
   async updateOrgSettings(
-    data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
+    data: Partial<
+      Pick<
+        OrgSettings,
+        | 'learnModuleEnabled'
+        | 'wizardCompletedAt'
+        | 'payToEnabled'
+        | 'trustAccountBSB'
+        | 'trustAccountNumber'
+        | 'trustAccountName'
+      >
+    >,
   ): Promise<{ settings: OrgSettings }> {
     return this.request('PATCH', '/v1/org/settings', data);
   }
@@ -819,6 +875,64 @@ export class ApiClient {
 
   async revokeRegulatorToken(tokenId: string): Promise<void> {
     return this.request('DELETE', `/regulator-tokens/${tokenId}`);
+  }
+
+  // ============================================================================
+  // PayTo
+  // ============================================================================
+
+  async listPayToAgreements(): Promise<{ agreements: PayToAgreement[] }> {
+    return this.request('GET', '/payto/agreements');
+  }
+
+  async createPayToAgreement(data: {
+    provider: string;
+    debtorName: string;
+    debtorBSB: string;
+    debtorAccountNumber: string;
+    maxAmountCents: number;
+    frequency?: string;
+  }): Promise<{ agreement: PayToAgreement }> {
+    return this.request('POST', '/payto/agreements', data);
+  }
+
+  async updatePayToAgreement(
+    id: string,
+    data: { status: string },
+  ): Promise<{ agreement: PayToAgreement }> {
+    return this.request('PATCH', `/payto/agreements/${id}`, data);
+  }
+
+  async submitPayToPayment(
+    agreementId: string,
+    data: { basReturnId: string; amountCents: number },
+  ): Promise<{ payment: PayToPayment }> {
+    return this.request('POST', `/payto/agreements/${agreementId}/pay`, data);
+  }
+
+  async listPayToPayments(): Promise<{ payments: PayToPayment[] }> {
+    return this.request('GET', '/payto/payments');
+  }
+
+  // ============================================================================
+  // Trust Accounts
+  // ============================================================================
+
+  async getTrustAccounts(): Promise<{ accounts: TrustAccount[] }> {
+    return this.request('GET', '/trust-accounts');
+  }
+
+  async getTrustAccountSummary(): Promise<{ summary: TrustAccountSummary }> {
+    return this.request('GET', '/trust-accounts/summary');
+  }
+
+  async fundTrustAccount(data: {
+    accountId: string;
+    amountCents: number;
+    description?: string;
+    periodId: string;
+  }): Promise<{ entry: unknown }> {
+    return this.request('POST', '/trust-accounts/fund', data);
   }
 }
 

@@ -37,6 +37,8 @@ import { aiRoutes } from './routes/ai.js';
 import { demoRoutes } from './routes/demo.js';
 import { authRoutes } from './routes/auth.js';
 import { orgSettingsRoutes } from './routes/orgSettings.js';
+import { paytoRoutes } from './routes/payto.js';
+import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 
@@ -117,6 +119,7 @@ async function main() {
         { name: 'learn', description: 'ClearLearn education module' },
         { name: 'ai', description: 'AI-powered compliance features' },
         { name: 'actions', description: 'Next compliance actions' },
+        { name: 'payto', description: 'PayTo agreements, payments & trust accounts' },
         { name: 'demo', description: 'Demo data management' },
       ],
       components: {
@@ -189,6 +192,8 @@ async function main() {
       await v1.register(demoRoutes);
       await v1.register(authRoutes);
       await v1.register(orgSettingsRoutes);
+      await v1.register(paytoRoutes);
+      await v1.register(trustAccountsRoutes);
     },
     { prefix: '/v1' },
   );

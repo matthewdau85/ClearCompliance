@@ -33,6 +33,7 @@ import {
   BASConnector,
   SquareConnector,
   LightspeedConnector,
+  PayToConnector,
 } from '@clearcompliance/connectors';
 
 // Register connectors on module load
@@ -92,6 +93,10 @@ function registerConnectors() {
   }
   if (!connectorRegistry.has('ATO_BAS')) {
     connectorRegistry.register('ATO_BAS', BASConnector.factory, BASConnector.info);
+  }
+  // Payment gateways
+  if (!connectorRegistry.has('PAYTO')) {
+    connectorRegistry.register('PAYTO', PayToConnector.factory, PayToConnector.info);
   }
 }
 

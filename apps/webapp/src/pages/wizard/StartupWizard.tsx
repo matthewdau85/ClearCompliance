@@ -1,7 +1,7 @@
 /**
  * Startup Wizard
  *
- * First-run onboarding: welcome, connect software, enable/disable learn, go!
+ * First-run onboarding: welcome, connect software, PayTo setup, education, go!
  */
 
 import { useState } from 'react';
@@ -15,7 +15,7 @@ import { useConnectors } from '@/api/hooks/useIntegrations';
 import { useUpdateOrgSettings } from '@/api/hooks/useOrgSettings';
 import type { ConnectorInfo } from '@/api/client';
 
-const STEPS = ['Welcome', 'Connect', 'Education', 'Ready'];
+const STEPS = ['Welcome', 'Connect', 'PayTo Setup', 'Education', 'Ready'];
 
 export function StartupWizard() {
   const navigate = useNavigate();
@@ -25,12 +25,19 @@ export function StartupWizard() {
   const { data: connectorsData } = useConnectors(client);
   const [step, setStep] = useState(0);
   const [learnEnabled, setLearnEnabled] = useState(true);
+  const [payToEnabled, setPayToEnabled] = useState(false);
+  const [payToProvider, setPayToProvider] = useState('MONOOVA');
+  const [payToBSB, setPayToBSB] = useState('');
+  const [payToAccount, setPayToAccount] = useState('');
 
   const connectors = connectorsData?.connectors || [];
 
   const handleComplete = async () => {
     await updateSettings.mutateAsync({
       learnModuleEnabled: learnEnabled,
+      payToEnabled,
+      ...(payToEnabled && payToBSB ? { trustAccountBSB: payToBSB } : {}),
+      ...(payToEnabled && payToAccount ? { trustAccountNumber: payToAccount } : {}),
       wizardCompletedAt: new Date().toISOString(),
     });
     navigate('/');
@@ -58,6 +65,7 @@ export function StartupWizard() {
     ACCOUNTING_SOFTWARE: 'Accounting Software',
     PAYROLL_SYSTEM: 'Payroll Systems',
     ATO_PORTAL: 'ATO Services',
+    PAYMENT_GATEWAY: 'Payment Gateways',
   };
 
   return (
@@ -95,8 +103,9 @@ export function StartupWizard() {
                 <span className="font-semibold text-foreground">{organisation.name}</span>.
               </p>
               <p className="text-muted-foreground text-sm">
-                This wizard will guide you through connecting your accounting software, enabling
-                training modules, and getting your compliance dashboard ready.
+                This wizard will guide you through connecting your accounting software, setting up
+                automatic tax payments, enabling training modules, and getting your compliance
+                dashboard ready.
               </p>
               <div className="flex justify-end gap-2 pt-4">
                 <Button onClick={() => setStep(1)}>Get Started</Button>
@@ -157,8 +166,100 @@ export function StartupWizard() {
           </>
         )}
 
-        {/* Step 3: Education Module */}
+        {/* Step 3: PayTo Setup */}
         {step === 2 && (
+          <>
+            <CardHeader>
+              <CardTitle>PayTo Automatic Payments</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-muted-foreground text-sm">
+                PayTo uses the NPP (New Payments Platform) to automatically pay your BAS obligations
+                when they&apos;re due. Authorize a variable-amount mandate so ClearCompliance can
+                debit the exact tax amount each period.
+              </p>
+
+              <div className="rounded-lg border p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Enable PayTo</h4>
+                    <p className="text-xs text-muted-foreground">
+                      Automatic BAS payments via NPP mandate
+                    </p>
+                  </div>
+                  <Button
+                    variant={payToEnabled ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setPayToEnabled(!payToEnabled)}
+                  >
+                    {payToEnabled ? 'Enabled' : 'Disabled'}
+                  </Button>
+                </div>
+
+                {payToEnabled && (
+                  <div className="space-y-3 pt-2 border-t">
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        Payment Provider
+                      </label>
+                      <select
+                        className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        value={payToProvider}
+                        onChange={(e) => setPayToProvider(e.target.value)}
+                      >
+                        <option value="MONOOVA">Monoova</option>
+                        <option value="ZEPTO">Zepto</option>
+                        <option value="MOCK">Mock (Demo)</option>
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-medium text-muted-foreground">BSB</label>
+                        <input
+                          type="text"
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          placeholder="063021"
+                          maxLength={6}
+                          value={payToBSB}
+                          onChange={(e) => setPayToBSB(e.target.value.replace(/\D/g, ''))}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Account Number
+                        </label>
+                        <input
+                          type="text"
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          placeholder="12345678"
+                          value={payToAccount}
+                          onChange={(e) => setPayToAccount(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      You can create the PayTo mandate later from the PayTo page.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                You can change this setting anytime from Settings &gt; Payments.
+              </p>
+
+              <div className="flex justify-between pt-4">
+                <Button variant="outline" onClick={() => setStep(1)}>
+                  Back
+                </Button>
+                <Button onClick={() => setStep(3)}>Continue</Button>
+              </div>
+            </CardContent>
+          </>
+        )}
+
+        {/* Step 4: Education Module */}
+        {step === 3 && (
           <>
             <CardHeader>
               <CardTitle>ClearLearn Education Module</CardTitle>
@@ -205,17 +306,17 @@ export function StartupWizard() {
               </p>
 
               <div className="flex justify-between pt-4">
-                <Button variant="outline" onClick={() => setStep(1)}>
+                <Button variant="outline" onClick={() => setStep(2)}>
                   Back
                 </Button>
-                <Button onClick={() => setStep(3)}>Continue</Button>
+                <Button onClick={() => setStep(4)}>Continue</Button>
               </div>
             </CardContent>
           </>
         )}
 
-        {/* Step 4: Ready */}
-        {step === 3 && (
+        {/* Step 5: Ready */}
+        {step === 4 && (
           <>
             <CardHeader>
               <CardTitle>You&apos;re All Set!</CardTitle>
@@ -229,6 +330,12 @@ export function StartupWizard() {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Organisation</span>
                   <span className="font-medium">{organisation.name}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">PayTo Payments</span>
+                  <Badge variant={payToEnabled ? 'success' : 'secondary'}>
+                    {payToEnabled ? 'Enabled' : 'Disabled'}
+                  </Badge>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">ClearLearn</span>
@@ -245,7 +352,7 @@ export function StartupWizard() {
               </div>
 
               <div className="flex justify-between pt-4">
-                <Button variant="outline" onClick={() => setStep(2)}>
+                <Button variant="outline" onClick={() => setStep(3)}>
                   Back
                 </Button>
                 <Button

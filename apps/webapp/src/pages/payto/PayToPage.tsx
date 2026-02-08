@@ -1,0 +1,394 @@
+/**
+ * PayTo Management Page
+ *
+ * Manage PayTo agreements and view payment history.
+ * Supports creating mandates, revoking agreements, and submitting payments.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import {
+  usePayToAgreements,
+  useCreatePayToAgreement,
+  useUpdatePayToAgreement,
+  usePayToPayments,
+  useApiClient,
+} from '@/api/hooks';
+import { useToast } from '@/components/shared';
+import { formatCurrency, formatLabel } from '@/lib/utils';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  slate: '#64748b',
+};
+
+const STATUS_PIE_COLORS = [COLORS.green, COLORS.amber, COLORS.red, COLORS.slate, COLORS.purple];
+
+const statusVariant: Record<string, 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  ACTIVE: 'success',
+  PENDING: 'warning',
+  REVOKED: 'destructive',
+  SETTLED: 'success',
+  FAILED: 'destructive',
+};
+
+const PROVIDERS = ['MONOOVA', 'ZEPTO', 'MOCK'] as const;
+const FREQUENCIES = ['QUARTERLY', 'MONTHLY', 'AD_HOC'] as const;
+
+export function PayToPage() {
+  const client = useApiClient();
+  const { success, error: showError } = useToast();
+
+  const { data: agreementsData, isLoading: loadingAgreements } = usePayToAgreements(client);
+  const { data: paymentsData, isLoading: loadingPayments } = usePayToPayments(client);
+  const createAgreement = useCreatePayToAgreement(client);
+  const updateAgreement = useUpdatePayToAgreement(client);
+
+  const agreements = agreementsData?.agreements ?? [];
+  const payments = paymentsData?.payments ?? [];
+
+  // Form state
+  const [provider, setProvider] = useState<string>('MONOOVA');
+  const [debtorName, setDebtorName] = useState('');
+  const [bsb, setBsb] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
+  const [frequency, setFrequency] = useState<string>('QUARTERLY');
+
+  // Payment status distribution for pie chart
+  const paymentStatusData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    payments.forEach((p) => {
+      counts[p.status] = (counts[p.status] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, value]) => ({ name: formatLabel(name), value }));
+  }, [payments]);
+
+  // Monthly payment amounts for bar chart
+  const monthlyPaymentData = useMemo(() => {
+    const byMonth: Record<string, number> = {};
+    payments.forEach((p) => {
+      const date = new Date(p.createdAt);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      byMonth[key] = (byMonth[key] || 0) + p.amountCents;
+    });
+    return Object.entries(byMonth)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, amountCents]) => ({
+        month,
+        amount: amountCents / 100,
+      }));
+  }, [payments]);
+
+  const handleCreate = async () => {
+    if (!debtorName || !bsb || !accountNumber || !maxAmount) {
+      showError('Validation Error', 'All fields are required');
+      return;
+    }
+    try {
+      await createAgreement.mutateAsync({
+        provider,
+        debtorName,
+        debtorBSB: bsb,
+        debtorAccountNumber: accountNumber,
+        maxAmountCents: Math.round(parseFloat(maxAmount) * 100),
+        frequency,
+      });
+      success('Agreement Created', 'PayTo agreement has been created successfully');
+      setDebtorName('');
+      setBsb('');
+      setAccountNumber('');
+      setMaxAmount('');
+    } catch (err) {
+      showError('Failed to Create', err instanceof Error ? err.message : 'Unknown error');
+    }
+  };
+
+  const handleRevoke = async (id: string) => {
+    try {
+      await updateAgreement.mutateAsync({ id, data: { status: 'REVOKED' } });
+      success('Agreement Revoked', 'The PayTo agreement has been revoked');
+    } catch (err) {
+      showError('Failed to Revoke', err instanceof Error ? err.message : 'Unknown error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">PayTo Agreements</h1>
+        <p className="text-muted-foreground">
+          Manage real-time payment mandates for ATO tax obligations via PayTo.
+        </p>
+      </div>
+
+      {/* Agreements Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Active Agreements</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingAgreements ? (
+            <p className="text-muted-foreground text-sm">Loading agreements...</p>
+          ) : agreements.length === 0 ? (
+            <p className="text-muted-foreground text-sm">No PayTo agreements found.</p>
+          ) : (
+            <div className="space-y-3">
+              {agreements.map((agreement) => (
+                <div
+                  key={agreement.id}
+                  className="flex items-center justify-between p-3 border rounded-lg"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{agreement.debtorName}</span>
+                      <Badge variant={statusVariant[agreement.status] || 'secondary'}>
+                        {formatLabel(agreement.status)}
+                      </Badge>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      <span>Provider: {formatLabel(agreement.provider)}</span>
+                      <span className="mx-2">|</span>
+                      <span>
+                        BSB: {agreement.debtorBSB} / Acct: {agreement.debtorAccountNumber}
+                      </span>
+                      <span className="mx-2">|</span>
+                      <span>Max: {formatCurrency(agreement.maxAmountCents)}</span>
+                      <span className="mx-2">|</span>
+                      <span>Freq: {formatLabel(agreement.frequency)}</span>
+                    </div>
+                  </div>
+                  {agreement.status === 'ACTIVE' && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleRevoke(agreement.id)}
+                      disabled={updateAgreement.isPending}
+                    >
+                      Revoke
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Create Agreement */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Create Agreement</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Provider</label>
+              <select
+                value={provider}
+                onChange={(e) => setProvider(e.target.value)}
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              >
+                {PROVIDERS.map((p) => (
+                  <option key={p} value={p}>
+                    {formatLabel(p)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Debtor Name</label>
+              <input
+                type="text"
+                value={debtorName}
+                onChange={(e) => setDebtorName(e.target.value)}
+                placeholder="Business name"
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">BSB</label>
+              <input
+                type="text"
+                value={bsb}
+                onChange={(e) => setBsb(e.target.value)}
+                placeholder="063-021"
+                maxLength={7}
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Account Number</label>
+              <input
+                type="text"
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(e.target.value)}
+                placeholder="12345678"
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Max Amount ($)</label>
+              <input
+                type="number"
+                value={maxAmount}
+                onChange={(e) => setMaxAmount(e.target.value)}
+                placeholder="500000.00"
+                min="0"
+                step="0.01"
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Frequency</label>
+              <select
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              >
+                {FREQUENCIES.map((f) => (
+                  <option key={f} value={f}>
+                    {formatLabel(f)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="mt-4">
+            <Button onClick={handleCreate} disabled={createAgreement.isPending}>
+              {createAgreement.isPending ? 'Creating...' : 'Create Agreement'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Payments Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Payment History</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingPayments ? (
+            <p className="text-muted-foreground text-sm">Loading payments...</p>
+          ) : payments.length === 0 ? (
+            <p className="text-muted-foreground text-sm">No PayTo payments found.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="pb-2 font-medium">Date</th>
+                    <th className="pb-2 font-medium">Amount</th>
+                    <th className="pb-2 font-medium">BAS Ref</th>
+                    <th className="pb-2 font-medium">Status</th>
+                    <th className="pb-2 font-medium">Payment Ref</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.map((payment) => (
+                    <tr key={payment.id} className="border-b">
+                      <td className="py-2">
+                        {new Date(payment.createdAt).toLocaleDateString('en-AU')}
+                      </td>
+                      <td className="py-2">{formatCurrency(payment.amountCents)}</td>
+                      <td className="py-2 text-muted-foreground">{payment.basReturnId || '-'}</td>
+                      <td className="py-2">
+                        <Badge variant={statusVariant[payment.status] || 'secondary'}>
+                          {formatLabel(payment.status)}
+                        </Badge>
+                      </td>
+                      <td className="py-2 text-muted-foreground font-mono text-xs">
+                        {payment.paymentRef || '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Charts */}
+      {payments.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Payment Status Distribution */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment Status Distribution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={paymentStatusData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, value }) => `${name} (${value})`}
+                    outerRadius={100}
+                    dataKey="value"
+                  >
+                    {paymentStatusData.map((_entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={STATUS_PIE_COLORS[index % STATUS_PIE_COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Monthly Payment Amounts */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment Amounts by Month</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={monthlyPaymentData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" />
+                  <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                  <Tooltip
+                    formatter={(value: any) => [
+                      `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
+                      'Amount',
+                    ]}
+                  />
+                  <Bar dataKey="amount" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

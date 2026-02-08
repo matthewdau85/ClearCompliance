@@ -13,6 +13,13 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 const UpdateSettingsSchema = z.object({
   learnModuleEnabled: z.boolean().optional(),
   wizardCompletedAt: z.string().datetime().optional(),
+  payToEnabled: z.boolean().optional(),
+  trustAccountBSB: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional(),
+  trustAccountNumber: z.string().min(4).max(20).optional(),
+  trustAccountName: z.string().max(200).optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -34,6 +41,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           learnModuleEnabled: true,
           wizardCompletedAt: true,
           reconciliationThresholdPercent: true,
+          payToEnabled: true,
+          trustAccountBSB: true,
+          trustAccountNumber: true,
+          trustAccountName: true,
         },
       });
       if (!org) {
@@ -54,6 +65,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           properties: {
             learnModuleEnabled: { type: 'boolean' },
             wizardCompletedAt: { type: 'string', format: 'date-time' },
+            payToEnabled: { type: 'boolean' },
+            trustAccountBSB: { type: 'string' },
+            trustAccountNumber: { type: 'string' },
+            trustAccountName: { type: 'string' },
           },
         },
       },
@@ -69,6 +84,18 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.wizardCompletedAt !== undefined) {
         data.wizardCompletedAt = new Date(body.wizardCompletedAt);
       }
+      if (body.payToEnabled !== undefined) {
+        data.payToEnabled = body.payToEnabled;
+      }
+      if (body.trustAccountBSB !== undefined) {
+        data.trustAccountBSB = body.trustAccountBSB;
+      }
+      if (body.trustAccountNumber !== undefined) {
+        data.trustAccountNumber = body.trustAccountNumber;
+      }
+      if (body.trustAccountName !== undefined) {
+        data.trustAccountName = body.trustAccountName;
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -79,6 +106,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           learnModuleEnabled: true,
           wizardCompletedAt: true,
           reconciliationThresholdPercent: true,
+          payToEnabled: true,
+          trustAccountBSB: true,
+          trustAccountNumber: true,
+          trustAccountName: true,
         },
       });
 

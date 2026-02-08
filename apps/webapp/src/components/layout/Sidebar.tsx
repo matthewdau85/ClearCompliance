@@ -29,6 +29,8 @@ import {
   Wallet,
   ArrowRightLeft,
   Scale,
+  Vault,
+  CreditCard,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -60,6 +62,8 @@ const navGroups: NavGroup[] = [
       { label: 'Tax Calc', href: '/tax', icon: Calculator },
       { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
       { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
+      { label: 'Trust Accounts', href: '/trust', icon: Vault },
+      { label: 'PayTo', href: '/payto', icon: CreditCard },
     ],
   },
   {

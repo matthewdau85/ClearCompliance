@@ -92,6 +92,7 @@ vi.mock('@clearcompliance/connectors', () => {
     LightspeedConnector: connectorInfo('Lightspeed', 'POS'),
     STPConnector: connectorInfo('ATO STP', 'TAX'),
     BASConnector: connectorInfo('ATO BAS', 'TAX'),
+    PayToConnector: connectorInfo('PayTo', 'PAYMENT_GATEWAY'),
   };
 });
 

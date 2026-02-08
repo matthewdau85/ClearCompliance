@@ -47,6 +47,10 @@ import {
   type DemoDataset,
   type DemoResetResult,
   type RegulatorToken,
+  type PayToAgreement,
+  type PayToPayment,
+  type TrustAccount,
+  type TrustAccountSummary,
 } from './client';
 
 import {
@@ -74,6 +78,10 @@ import {
   DEMO_DATASETS,
   DEMO_REGULATOR_TOKENS,
   DEMO_AUDIT_CHAIN_VERIFICATION,
+  DEMO_PAYTO_AGREEMENTS,
+  DEMO_PAYTO_PAYMENTS,
+  DEMO_TRUST_ACCOUNTS,
+  DEMO_TRUST_SUMMARY,
 } from './demoData';
 
 /**
@@ -89,6 +97,10 @@ export class DemoApiClient extends ApiClient {
     learnModuleEnabled: true,
     wizardCompletedAt: '2024-06-15T00:00:00.000Z',
     reconciliationThresholdPercent: 2.0,
+    payToEnabled: false,
+    trustAccountBSB: null,
+    trustAccountNumber: null,
+    trustAccountName: null,
   };
 
   constructor() {
@@ -149,7 +161,17 @@ export class DemoApiClient extends ApiClient {
   }
 
   async updateOrgSettings(
-    data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
+    data: Partial<
+      Pick<
+        OrgSettings,
+        | 'learnModuleEnabled'
+        | 'wizardCompletedAt'
+        | 'payToEnabled'
+        | 'trustAccountBSB'
+        | 'trustAccountNumber'
+        | 'trustAccountName'
+      >
+    >,
   ): Promise<{ settings: OrgSettings }> {
     Object.assign(this.orgSettings, data);
     return { settings: { ...this.orgSettings } };
@@ -1030,5 +1052,94 @@ export class DemoApiClient extends ApiClient {
 
   async revokeRegulatorToken(_tokenId: string): Promise<void> {
     // No-op in demo mode
+  }
+
+  // ============================================================================
+  // PayTo
+  // ============================================================================
+
+  async listPayToAgreements(): Promise<{ agreements: PayToAgreement[] }> {
+    return { agreements: DEMO_PAYTO_AGREEMENTS };
+  }
+
+  async createPayToAgreement(data: {
+    provider: string;
+    debtorName: string;
+    debtorBSB: string;
+    debtorAccountNumber: string;
+    maxAmountCents: number;
+    frequency?: string;
+  }): Promise<{ agreement: PayToAgreement }> {
+    return {
+      agreement: {
+        ...DEMO_PAYTO_AGREEMENTS[0],
+        ...data,
+        id: 'demo_new_payto',
+        mandateId: 'PAYTO-MOCK-new',
+        status: 'ACTIVE',
+        frequency: data.frequency || 'QUARTERLY',
+      },
+    };
+  }
+
+  async updatePayToAgreement(
+    id: string,
+    data: { status: string },
+  ): Promise<{ agreement: PayToAgreement }> {
+    return { agreement: { ...DEMO_PAYTO_AGREEMENTS[0], id, ...data } };
+  }
+
+  async submitPayToPayment(
+    agreementId: string,
+    data: { basReturnId: string; amountCents: number },
+  ): Promise<{ payment: PayToPayment }> {
+    return {
+      payment: {
+        id: 'demo_new_payment',
+        organisationId: 'demo_org_clearcompliance_v1',
+        agreementId,
+        basReturnId: data.basReturnId,
+        amountCents: data.amountCents,
+        status: 'SETTLED',
+        paymentRef: 'PAY-DEMO-NEW',
+        submittedAt: new Date().toISOString(),
+        settledAt: new Date().toISOString(),
+        failedReason: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async listPayToPayments(): Promise<{ payments: PayToPayment[] }> {
+    return { payments: DEMO_PAYTO_PAYMENTS };
+  }
+
+  // ============================================================================
+  // Trust Accounts
+  // ============================================================================
+
+  async getTrustAccounts(): Promise<{ accounts: TrustAccount[] }> {
+    return { accounts: DEMO_TRUST_ACCOUNTS };
+  }
+
+  async getTrustAccountSummary(): Promise<{ summary: TrustAccountSummary }> {
+    return { summary: DEMO_TRUST_SUMMARY };
+  }
+
+  async fundTrustAccount(data: {
+    accountId: string;
+    amountCents: number;
+    description?: string;
+    periodId: string;
+  }): Promise<{ entry: unknown }> {
+    return {
+      entry: {
+        id: 'demo_fund_entry',
+        ...data,
+        entryType: 'FUNDING_ALLOCATED',
+        createdAt: new Date().toISOString(),
+      },
+    };
   }
 }

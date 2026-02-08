@@ -33,6 +33,10 @@ import type {
   CourseProgressSummary,
   DemoDataset,
   RegulatorToken,
+  PayToAgreement,
+  PayToPayment,
+  TrustAccount,
+  TrustAccountSummary,
 } from './client';
 
 // ============================================================================
@@ -2470,4 +2474,100 @@ export const DEMO_AUDIT_CHAIN_VERIFICATION = {
   valid: true,
   totalEvents: 10,
   verifiedEvents: 10,
+};
+
+// ============================================================================
+// PayTo Agreements & Payments
+// ============================================================================
+
+export const DEMO_PAYTO_AGREEMENTS: PayToAgreement[] = [
+  {
+    id: 'demo_payto_agreement_1',
+    organisationId: DEMO_ORG_ID,
+    provider: 'MONOOVA',
+    mandateId: 'PAYTO-MONOOVA-2024-abc123',
+    debtorName: 'Greenfield Consulting Pty Ltd',
+    debtorBSB: '063021',
+    debtorAccountNumber: '****4567',
+    status: 'ACTIVE',
+    maxAmountCents: 50000000,
+    frequency: 'QUARTERLY',
+    createdAt: '2024-08-15T00:00:00.000Z',
+    updatedAt: '2024-08-15T00:00:00.000Z',
+  },
+];
+
+export const DEMO_PAYTO_PAYMENTS: PayToPayment[] = [
+  {
+    id: 'demo_payto_payment_1',
+    organisationId: DEMO_ORG_ID,
+    agreementId: 'demo_payto_agreement_1',
+    basReturnId: 'demo_bas_q1',
+    amountCents: 4523400,
+    status: 'SETTLED',
+    paymentRef: 'PAY-PAYTO-MONO-001',
+    submittedAt: '2024-10-28T00:00:00.000Z',
+    settledAt: '2024-10-28T00:15:00.000Z',
+    failedReason: null,
+    createdAt: '2024-10-28T00:00:00.000Z',
+    updatedAt: '2024-10-28T00:15:00.000Z',
+  },
+  {
+    id: 'demo_payto_payment_2',
+    organisationId: DEMO_ORG_ID,
+    agreementId: 'demo_payto_agreement_1',
+    basReturnId: 'demo_bas_q2',
+    amountCents: 3891200,
+    status: 'SETTLED',
+    paymentRef: 'PAY-PAYTO-MONO-002',
+    submittedAt: '2025-01-28T00:00:00.000Z',
+    settledAt: '2025-01-28T00:12:00.000Z',
+    failedReason: null,
+    createdAt: '2025-01-28T00:00:00.000Z',
+    updatedAt: '2025-01-28T00:12:00.000Z',
+  },
+  {
+    id: 'demo_payto_payment_3',
+    organisationId: DEMO_ORG_ID,
+    agreementId: 'demo_payto_agreement_1',
+    basReturnId: 'demo_bas_q3',
+    amountCents: 5102800,
+    status: 'PENDING',
+    paymentRef: null,
+    submittedAt: null,
+    settledAt: null,
+    failedReason: null,
+    createdAt: '2025-04-28T00:00:00.000Z',
+    updatedAt: '2025-04-28T00:00:00.000Z',
+  },
+];
+
+// ============================================================================
+// Trust Accounts
+// ============================================================================
+
+export const DEMO_TRUST_ACCOUNTS: TrustAccount[] = [
+  {
+    accountId: 'demo_account_paygw',
+    code: '2310',
+    name: 'PAYGW Tax Obligation',
+    balanceCents: 18540000,
+  },
+  {
+    accountId: 'demo_account_gst',
+    code: '2320',
+    name: 'GST Tax Obligation',
+    balanceCents: 7620000,
+  },
+  {
+    accountId: 'demo_account_super',
+    code: '2330',
+    name: 'Super Guarantee',
+    balanceCents: 12350000,
+  },
+];
+
+export const DEMO_TRUST_SUMMARY: TrustAccountSummary = {
+  totalBalanceCents: 38510000,
+  accounts: DEMO_TRUST_ACCOUNTS,
 };
