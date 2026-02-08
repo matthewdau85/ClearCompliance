@@ -12,6 +12,16 @@ import { cn } from '@/lib/utils';
 import { Settings, Menu, HelpCircle, LogOut } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 import { useAuth } from '@/contexts/AuthContext';
+import type { Role } from '@/contexts/AuthContext';
+
+/** Navbar avatar gradient classes per role */
+const AVATAR_GRADIENTS: Record<Role, string> = {
+  OWNER: 'bg-gradient-to-br from-purple-500 to-blue-500',
+  ADMIN: 'bg-gradient-to-br from-blue-500 to-cyan-400',
+  MEMBER: 'bg-gradient-to-br from-green-500 to-teal-400',
+  REGULATOR_READONLY: 'bg-gradient-to-br from-amber-500 to-orange-400',
+  SYSTEM: 'bg-gradient-to-br from-slate-500 to-gray-400',
+};
 
 interface NavbarProps {
   onMobileMenuToggle: () => void;
@@ -90,12 +100,15 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
             <div className="flex items-center space-x-2">
               <Link
-                to="/settings"
-                className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"
+                to="/profile"
+                className={cn(
+                  'h-8 w-8 rounded-full flex items-center justify-center shadow-sm hover:opacity-90 transition-opacity',
+                  AVATAR_GRADIENTS[user.role] || AVATAR_GRADIENTS.MEMBER,
+                )}
                 title={user.email}
                 aria-label="User profile"
               >
-                <span className="text-primary text-sm font-medium">{initials || 'U'}</span>
+                <span className="text-white text-sm font-medium">{initials || 'U'}</span>
               </Link>
               {!isDemoMode && (
                 <button

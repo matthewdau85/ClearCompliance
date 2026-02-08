@@ -1,0 +1,1019 @@
+/**
+ * Demo API Client for ClearCompliance
+ *
+ * Extends ApiClient and overrides all methods to return demo data
+ * without making any network requests. Used when VITE_DEMO_MODE=true.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import {
+  ApiClient,
+  ApiError,
+  type AuthResponse,
+  type OrgSettings,
+  type Period,
+  type LedgerEntry,
+  type Account,
+  type AllocationResult,
+  type ReconciliationResult,
+  type TaxAccountBalance,
+  type NextAction,
+  type AlertItem,
+  type ObligationItem,
+  type IncidentItem,
+  type ConnectorInfo,
+  type Integration,
+  type SyncLog,
+  type ExternalAccount,
+  type AccountMapping,
+  type ImportStats,
+  type SearchResult,
+  type BasReturn,
+  type AuditLogItem,
+  type AuditChainVerification,
+  type AiChatResponse,
+  type AiChatMessage,
+  type AiSearchResponse,
+  type AiCategorizeResponse,
+  type AiAnomaly,
+  type AiAnomalyScanResult,
+  type AiForecastResponse,
+  type LearnCourse,
+  type LearnLesson,
+  type LearnProgress,
+  type CourseProgressSummary,
+  type LearnCertificate,
+  type DemoDataset,
+  type DemoResetResult,
+  type RegulatorToken,
+} from './client';
+
+import {
+  DEMO_PERIODS,
+  DEMO_ACCOUNTS,
+  DEMO_LEDGER_ENTRIES,
+  DEMO_ALERTS,
+  DEMO_OBLIGATIONS,
+  DEMO_BAS_RETURNS,
+  DEMO_CONNECTORS,
+  DEMO_INTEGRATIONS,
+  DEMO_RECONCILIATION_RESULT,
+  DEMO_ALLOCATION_RESULT,
+  DEMO_TAX_ACCOUNT_BALANCES,
+  DEMO_NEXT_ACTIONS,
+  DEMO_INCIDENTS,
+  DEMO_AUDIT_LOGS,
+  DEMO_SEARCH_RESULTS,
+  DEMO_AI_ANOMALIES,
+  DEMO_AI_FORECAST,
+  DEMO_AI_CHAT_HISTORY,
+  DEMO_LEARN_COURSES,
+  DEMO_LEARN_CERTIFICATES,
+  DEMO_COURSE_PROGRESS_SUMMARIES,
+  DEMO_DATASETS,
+  DEMO_REGULATOR_TOKENS,
+  DEMO_AUDIT_CHAIN_VERIFICATION,
+} from './demoData';
+
+/**
+ * Demo API Client
+ *
+ * Returns static demo data for all methods. Mutation methods return
+ * reasonable mock responses without modifying the underlying data.
+ */
+export class DemoApiClient extends ApiClient {
+  constructor() {
+    super('demo_org_clearcompliance_v1', 'demo_user_admin');
+  }
+
+  // ============================================================================
+  // Auth
+  // ============================================================================
+
+  async signup(_orgName: string, _email: string, _password: string): Promise<AuthResponse> {
+    return {
+      user: {
+        id: 'demo_user_admin',
+        email: 'admin@demo.clearcompliance.au',
+        role: 'OWNER',
+        organisationId: 'demo_org_clearcompliance_v1',
+      },
+      organisation: {
+        id: 'demo_org_clearcompliance_v1',
+        name: 'Greenfield Consulting Pty Ltd',
+        learnModuleEnabled: true,
+        wizardCompletedAt: '2024-06-15T00:00:00.000Z',
+      },
+      tokens: {
+        accessToken: 'demo_access_token',
+        refreshToken: 'demo_refresh_token',
+      },
+    };
+  }
+
+  async login(_email: string, _password: string): Promise<AuthResponse> {
+    return this.signup('', '', '');
+  }
+
+  async refreshToken(_refreshToken: string): Promise<{ accessToken: string }> {
+    return { accessToken: 'demo_access_token_refreshed' };
+  }
+
+  async logout(_refreshToken: string): Promise<{ ok: boolean }> {
+    return { ok: true };
+  }
+
+  async getMe(): Promise<{
+    user: AuthResponse['user'];
+    organisation: AuthResponse['organisation'];
+  }> {
+    const auth = await this.signup('', '', '');
+    return { user: auth.user, organisation: auth.organisation };
+  }
+
+  // ============================================================================
+  // Organisation Settings
+  // ============================================================================
+
+  async getOrgSettings(): Promise<{ settings: OrgSettings }> {
+    return {
+      settings: {
+        id: 'demo_org_clearcompliance_v1',
+        name: 'Greenfield Consulting Pty Ltd',
+        learnModuleEnabled: true,
+        wizardCompletedAt: '2024-06-15T00:00:00.000Z',
+        reconciliationThresholdPercent: 2.0,
+      },
+    };
+  }
+
+  async updateOrgSettings(
+    data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
+  ): Promise<{ settings: OrgSettings }> {
+    const current = (await this.getOrgSettings()).settings;
+    return {
+      settings: { ...current, ...data },
+    };
+  }
+
+  // ============================================================================
+  // Health
+  // ============================================================================
+
+  async health(): Promise<{ ok: boolean }> {
+    return { ok: true };
+  }
+
+  // ============================================================================
+  // Periods
+  // ============================================================================
+
+  async listPeriods(): Promise<{ periods: Period[] }> {
+    return { periods: DEMO_PERIODS };
+  }
+
+  async getPeriod(periodId: string): Promise<{ period: Period }> {
+    const period = DEMO_PERIODS.find((p) => p.id === periodId);
+    if (!period) {
+      throw new ApiError('Period not found', 404);
+    }
+    return { period };
+  }
+
+  async createPeriod(data: {
+    periodType: 'QUARTERLY' | 'MONTHLY';
+    startDate: string;
+    endDate: string;
+  }): Promise<{ period: Period }> {
+    return {
+      period: {
+        id: `demo_period_${Date.now()}`,
+        organisationId: 'demo_org_clearcompliance_v1',
+        periodType: data.periodType,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: 'OPEN',
+        version: 1,
+        lockedAt: null,
+        lockedByUserId: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async lockPeriod(
+    periodId: string,
+    _force?: boolean,
+  ): Promise<{ period: Period; snapshot: unknown }> {
+    const { period } = await this.getPeriod(periodId);
+    return {
+      period: {
+        ...period,
+        status: 'LOCKED',
+        lockedAt: new Date().toISOString(),
+        lockedByUserId: 'demo_user_admin',
+        version: period.version + 1,
+      },
+      snapshot: { snapshotId: `demo_snapshot_${Date.now()}` },
+    };
+  }
+
+  async reopenPeriod(
+    periodId: string,
+    reason: string,
+  ): Promise<{ period: Period; reopenReason: string }> {
+    const { period } = await this.getPeriod(periodId);
+    return {
+      period: {
+        ...period,
+        status: 'OPEN',
+        lockedAt: null,
+        lockedByUserId: null,
+        version: period.version + 1,
+      },
+      reopenReason: reason,
+    };
+  }
+
+  // ============================================================================
+  // Ledger
+  // ============================================================================
+
+  async listEntries(periodId: string): Promise<{ entries: LedgerEntry[] }> {
+    const entries = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === periodId);
+    return { entries };
+  }
+
+  async postEntry(data: {
+    accountId: string;
+    periodId: string;
+    entryType: string;
+    amountCents: number;
+    description?: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<{ entry: LedgerEntry }> {
+    return {
+      entry: {
+        id: `demo_le_${Date.now()}`,
+        organisationId: 'demo_org_clearcompliance_v1',
+        accountId: data.accountId,
+        periodId: data.periodId,
+        entryType: data.entryType,
+        amountCents: data.amountCents,
+        description: data.description || null,
+        metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+        postedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  // ============================================================================
+  // Accounts
+  // ============================================================================
+
+  async listAccounts(): Promise<{ accounts: Account[] }> {
+    return { accounts: DEMO_ACCOUNTS };
+  }
+
+  async createAccount(data: {
+    code: string;
+    name: string;
+    accountType: string;
+    isDesignatedTaxAccount?: boolean;
+  }): Promise<{ account: Account }> {
+    return {
+      account: {
+        id: `demo_acct_${Date.now()}`,
+        organisationId: 'demo_org_clearcompliance_v1',
+        code: data.code,
+        name: data.name,
+        accountType: data.accountType,
+        isDesignatedTaxAccount: data.isDesignatedTaxAccount || false,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Allocations
+  // ============================================================================
+
+  async calculateAllocations(_periodId: string): Promise<{ allocation: AllocationResult }> {
+    return { allocation: DEMO_ALLOCATION_RESULT };
+  }
+
+  async executeAllocations(_data: {
+    periodId: string;
+    allocations: Array<{
+      taxType: string;
+      amountCents: number;
+      targetAccountId: string;
+    }>;
+  }): Promise<{ success: boolean; entriesCreated: number; entryIds: string[] }> {
+    return {
+      success: true,
+      entriesCreated: _data.allocations.length,
+      entryIds: _data.allocations.map((_, i) => `demo_alloc_entry_${Date.now()}_${i}`),
+    };
+  }
+
+  async getTaxAccountBalances(): Promise<{ balances: TaxAccountBalance[] }> {
+    return { balances: DEMO_TAX_ACCOUNT_BALANCES };
+  }
+
+  // ============================================================================
+  // Reconciliation
+  // ============================================================================
+
+  async reconcilePeriod(_periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
+    return { reconciliation: DEMO_RECONCILIATION_RESULT };
+  }
+
+  async getReconciliation(_periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
+    return { reconciliation: DEMO_RECONCILIATION_RESULT };
+  }
+
+  async canLockPeriod(_periodId: string): Promise<{ canLock: boolean; reason?: string }> {
+    return {
+      canLock: DEMO_RECONCILIATION_RESULT.canLock,
+      reason: DEMO_RECONCILIATION_RESULT.lockBlockReason,
+    };
+  }
+
+  // ============================================================================
+  // Evidence
+  // ============================================================================
+
+  async generateEvidence(periodId: string): Promise<{ pack: unknown; manifest: unknown }> {
+    return {
+      pack: {
+        id: `demo_evpack_${Date.now()}`,
+        periodId,
+        generatedAt: new Date().toISOString(),
+      },
+      manifest: {
+        entries: 10,
+        hashAlgorithm: 'SHA-256',
+        signatureValid: true,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Tax Calculations
+  // ============================================================================
+
+  async calculateTax(data: {
+    taxType: 'PAYGW' | 'GST' | 'SUPER';
+    amountCents: number;
+    effectiveDate: string;
+    options?: {
+      payPeriod?: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY';
+      claimsTaxFreeThreshold?: boolean;
+      isGstInclusive?: boolean;
+    };
+  }): Promise<{ calculation: unknown }> {
+    const rates: Record<string, number> = {
+      PAYGW: 0.31,
+      GST: 0.1,
+      SUPER: 0.115,
+    };
+    const rate = rates[data.taxType] || 0.1;
+    return {
+      calculation: {
+        taxType: data.taxType,
+        inputAmountCents: data.amountCents,
+        calculatedAmountCents: Math.round(data.amountCents * rate),
+        effectiveRate: rate,
+        effectiveDate: data.effectiveDate,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Next Actions
+  // ============================================================================
+
+  async getNextActions(): Promise<{ actions: NextAction[] }> {
+    return { actions: DEMO_NEXT_ACTIONS };
+  }
+
+  // ============================================================================
+  // Alerts
+  // ============================================================================
+
+  async listAlerts(params?: {
+    severity?: string;
+    acknowledged?: boolean;
+    periodId?: string;
+  }): Promise<{ alerts: AlertItem[] }> {
+    let alerts = [...DEMO_ALERTS];
+    if (params?.severity) {
+      alerts = alerts.filter((a) => a.severity === params.severity);
+    }
+    if (params?.acknowledged !== undefined) {
+      alerts = alerts.filter((a) => a.acknowledged === params.acknowledged);
+    }
+    if (params?.periodId) {
+      alerts = alerts.filter((a) => a.periodId === params.periodId);
+    }
+    return { alerts };
+  }
+
+  async getAlert(id: string): Promise<{ alert: AlertItem }> {
+    const alert = DEMO_ALERTS.find((a) => a.id === id);
+    if (!alert) {
+      throw new ApiError('Alert not found', 404);
+    }
+    return { alert };
+  }
+
+  async acknowledgeAlert(id: string, reason: string): Promise<{ alert: AlertItem }> {
+    const { alert } = await this.getAlert(id);
+    return {
+      alert: {
+        ...alert,
+        acknowledged: true,
+        acknowledgedAt: new Date().toISOString(),
+        acknowledgedByUserId: 'demo_user_admin',
+        acknowledgementReason: reason,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Obligations
+  // ============================================================================
+
+  async listObligations(params?: {
+    periodId?: string;
+    status?: string;
+  }): Promise<{ obligations: ObligationItem[] }> {
+    let obligations = [...DEMO_OBLIGATIONS];
+    if (params?.periodId) {
+      obligations = obligations.filter((o) => o.periodId === params.periodId);
+    }
+    if (params?.status) {
+      obligations = obligations.filter((o) => o.status === params.status);
+    }
+    return { obligations };
+  }
+
+  async getObligation(id: string): Promise<{ obligation: ObligationItem }> {
+    const obligation = DEMO_OBLIGATIONS.find((o) => o.id === id);
+    if (!obligation) {
+      throw new ApiError('Obligation not found', 404);
+    }
+    return { obligation };
+  }
+
+  async satisfyObligation(
+    id: string,
+    _data?: { evidencePackId?: string; notes?: string },
+  ): Promise<{ obligation: ObligationItem }> {
+    const { obligation } = await this.getObligation(id);
+    return {
+      obligation: {
+        ...obligation,
+        status: 'SATISFIED',
+        satisfiedAt: new Date().toISOString(),
+        satisfiedByUserId: 'demo_user_admin',
+      },
+    };
+  }
+
+  async waiveObligation(id: string, _reason: string): Promise<{ obligation: ObligationItem }> {
+    const { obligation } = await this.getObligation(id);
+    return {
+      obligation: {
+        ...obligation,
+        status: 'WAIVED',
+        notes: _reason,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Incidents
+  // ============================================================================
+
+  async listIncidents(params?: {
+    severity?: string;
+    resolved?: boolean;
+    incidentType?: string;
+  }): Promise<{ incidents: IncidentItem[] }> {
+    let incidents = [...DEMO_INCIDENTS];
+    if (params?.severity) {
+      incidents = incidents.filter((i) => i.severity === params.severity);
+    }
+    if (params?.resolved !== undefined) {
+      incidents = incidents.filter((i) => (i.resolvedAt !== null) === params.resolved);
+    }
+    if (params?.incidentType) {
+      incidents = incidents.filter((i) => i.incidentType === params.incidentType);
+    }
+    return { incidents };
+  }
+
+  async getIncident(id: string): Promise<{ incident: IncidentItem }> {
+    const incident = DEMO_INCIDENTS.find((i) => i.id === id);
+    if (!incident) {
+      throw new ApiError('Incident not found', 404);
+    }
+    return { incident };
+  }
+
+  async resolveIncident(
+    id: string,
+    data: { resolution: string; rootCause?: string },
+  ): Promise<{ incident: IncidentItem }> {
+    const { incident } = await this.getIncident(id);
+    return {
+      incident: {
+        ...incident,
+        resolution: data.resolution,
+        rootCause: data.rootCause || incident.rootCause,
+        resolvedAt: new Date().toISOString(),
+        resolvedByUserId: 'demo_user_admin',
+      },
+    };
+  }
+
+  // ============================================================================
+  // Connectors
+  // ============================================================================
+
+  async listConnectors(): Promise<{ connectors: ConnectorInfo[] }> {
+    return { connectors: DEMO_CONNECTORS };
+  }
+
+  async listIntegrations(): Promise<{ integrations: Integration[] }> {
+    return { integrations: DEMO_INTEGRATIONS };
+  }
+
+  async getIntegration(integrationId: string): Promise<{ integration: Integration }> {
+    const integration = DEMO_INTEGRATIONS.find((i) => i.id === integrationId);
+    if (!integration) {
+      throw new ApiError('Integration not found', 404);
+    }
+    return { integration };
+  }
+
+  async createIntegration(data: {
+    connectorType: string;
+    displayName: string;
+    credentialId?: string;
+    settings?: Record<string, unknown>;
+  }): Promise<{ integration: Integration }> {
+    return {
+      integration: {
+        id: `demo_integ_${Date.now()}`,
+        organisationId: 'demo_org_clearcompliance_v1',
+        connectorType: data.connectorType,
+        displayName: data.displayName,
+        status: 'PENDING_AUTHORIZATION',
+        syncCount: 0,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async authorizeIntegration(
+    _integrationId: string,
+    _data: { redirectUri: string; settings?: Record<string, unknown> },
+  ): Promise<{ status: string; authorizationUrl?: string; state?: string }> {
+    return {
+      status: 'REDIRECT',
+      authorizationUrl: 'https://demo.clearcompliance.au/oauth/authorize',
+      state: `demo_state_${Date.now()}`,
+    };
+  }
+
+  async syncIntegration(
+    _integrationId: string,
+    _data?: { fromDate?: string; toDate?: string; periodId?: string },
+  ): Promise<{
+    syncId: string;
+    status: string;
+    fetchedCount: number;
+    transactions: unknown[];
+  }> {
+    return {
+      syncId: `demo_sync_${Date.now()}`,
+      status: 'SUCCESS',
+      fetchedCount: 12,
+      transactions: [],
+    };
+  }
+
+  async getSyncHistory(_integrationId: string): Promise<{ history: SyncLog[] }> {
+    return {
+      history: [
+        {
+          id: 'demo_sync_log_001',
+          integrationId: _integrationId,
+          syncType: 'FULL',
+          status: 'SUCCESS',
+          fetchedCount: 12,
+          importedCount: 10,
+          skippedCount: 2,
+          failedCount: 0,
+          startedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+          completedAt: new Date(Date.now() - 24 * 60 * 60 * 1000 + 3200).toISOString(),
+          durationMs: 3200,
+        },
+      ],
+    };
+  }
+
+  async disconnectIntegration(_integrationId: string): Promise<void> {
+    // No-op in demo mode
+  }
+
+  async getExternalAccounts(_integrationId: string): Promise<{
+    externalAccounts: ExternalAccount[];
+    mappings: AccountMapping[];
+  }> {
+    return {
+      externalAccounts: [
+        {
+          internalAccountId: 'demo_acct_operating',
+          externalAccountId: 'ext_acct_001',
+          externalAccountName: 'Business Cheque Account',
+          isActive: true,
+        },
+      ],
+      mappings: [],
+    };
+  }
+
+  async getAccountMappings(_integrationId: string): Promise<{ mappings: AccountMapping[] }> {
+    return { mappings: [] };
+  }
+
+  async addAccountMapping(
+    integrationId: string,
+    data: {
+      internalAccountId: string;
+      externalAccountId: string;
+      externalAccountName?: string;
+    },
+  ): Promise<{ mapping: AccountMapping }> {
+    return {
+      mapping: {
+        id: `demo_mapping_${Date.now()}`,
+        integrationId,
+        organisationId: 'demo_org_clearcompliance_v1',
+        internalAccountId: data.internalAccountId,
+        externalAccountId: data.externalAccountId,
+        externalAccountName: data.externalAccountName,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async deleteAccountMapping(_integrationId: string, _mappingId: string): Promise<void> {
+    // No-op in demo mode
+  }
+
+  async getImportStats(_integrationId: string): Promise<{ stats: ImportStats }> {
+    return {
+      stats: {
+        totalImported: 142,
+        lastImportedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        lastTransactionDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+    };
+  }
+
+  // ============================================================================
+  // Search
+  // ============================================================================
+
+  async search(
+    q: string,
+    _types?: string,
+    _limit?: number,
+  ): Promise<{ query: string; results: SearchResult[]; totalResults: number }> {
+    const lower = q.toLowerCase();
+    const results = DEMO_SEARCH_RESULTS.filter(
+      (r) =>
+        r.title.toLowerCase().includes(lower) ||
+        (r.subtitle && r.subtitle.toLowerCase().includes(lower)) ||
+        r.type.toLowerCase().includes(lower),
+    );
+    return { query: q, results, totalResults: results.length };
+  }
+
+  // ============================================================================
+  // BAS
+  // ============================================================================
+
+  async prepareBas(data: {
+    periodId: string;
+    autoPayOnLodge?: boolean;
+  }): Promise<{ basReturn: BasReturn }> {
+    const existing = DEMO_BAS_RETURNS.find((b) => b.periodId === data.periodId);
+    if (existing) {
+      return { basReturn: existing };
+    }
+    return { basReturn: DEMO_BAS_RETURNS[0] };
+  }
+
+  async lodgeBas(
+    basId: string,
+    _data?: { autoPayOnLodge?: boolean },
+  ): Promise<{ basReturn: BasReturn }> {
+    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
+    if (existing) {
+      return {
+        basReturn: {
+          ...existing,
+          status: 'LODGED',
+          lodgedAt: new Date().toISOString(),
+          lodgedByUserId: 'demo_user_admin',
+          atoReferenceNumber: `BAS-DEMO-${Date.now()}`,
+        },
+      };
+    }
+    return {
+      basReturn: {
+        ...DEMO_BAS_RETURNS[0],
+        id: basId,
+        status: 'LODGED',
+        lodgedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async listBasReturns(_periodId?: string): Promise<{ basReturns: BasReturn[] }> {
+    if (_periodId) {
+      const filtered = DEMO_BAS_RETURNS.filter((b) => b.periodId === _periodId);
+      return { basReturns: filtered };
+    }
+    return { basReturns: DEMO_BAS_RETURNS };
+  }
+
+  async getBasReturn(basId: string): Promise<{ basReturn: BasReturn }> {
+    const basReturn = DEMO_BAS_RETURNS.find((b) => b.id === basId);
+    if (!basReturn) {
+      throw new ApiError('BAS return not found', 404);
+    }
+    return { basReturn };
+  }
+
+  // ============================================================================
+  // Audit
+  // ============================================================================
+
+  async listAuditLogs(_params?: {
+    entityType?: string;
+    entityId?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ auditLogs: AuditLogItem[] }> {
+    let logs = [...DEMO_AUDIT_LOGS];
+    if (_params?.entityType) {
+      logs = logs.filter((l) => l.entityType === _params.entityType);
+    }
+    if (_params?.entityId) {
+      logs = logs.filter((l) => l.entityId === _params.entityId);
+    }
+    const offset = _params?.offset || 0;
+    const limit = _params?.limit || logs.length;
+    logs = logs.slice(offset, offset + limit);
+    return { auditLogs: logs };
+  }
+
+  async verifyAuditChain(): Promise<AuditChainVerification> {
+    return DEMO_AUDIT_CHAIN_VERIFICATION;
+  }
+
+  // ============================================================================
+  // AI
+  // ============================================================================
+
+  async aiChat(_data: { message: string; sessionId?: string }): Promise<AiChatResponse> {
+    return {
+      role: 'assistant',
+      content:
+        'This is a demo response. In production, this would be powered by AI to answer your compliance questions based on your organisation data. Try asking about GST liability, PAYGW rates, or super guarantee obligations.',
+      sessionId: _data.sessionId || `demo_session_${Date.now()}`,
+    };
+  }
+
+  async aiChatHistory(
+    sessionId: string,
+  ): Promise<{ messages: AiChatMessage[]; sessionId: string }> {
+    return { messages: DEMO_AI_CHAT_HISTORY, sessionId };
+  }
+
+  async aiSearch(query: string): Promise<AiSearchResponse> {
+    return {
+      query,
+      interpretation: `Searching for entries matching "${query}"`,
+      results: DEMO_LEDGER_ENTRIES.slice(0, 5).map((e) => ({
+        id: e.id,
+        entryType: e.entryType,
+        amountCents: e.amountCents,
+        description: e.description,
+      })),
+    };
+  }
+
+  async aiCategorize(_data: {
+    description: string;
+    amountCents: number;
+    date: string;
+    reference?: string;
+  }): Promise<AiCategorizeResponse> {
+    return {
+      entryType: 'PAYROLL_GROSS',
+      confidence: 0.85,
+      reasoning:
+        'Based on the description and amount, this appears to be a payroll-related transaction. In demo mode, categorisation uses a static response.',
+      suggestedAccountCode: 'OPERATING',
+    };
+  }
+
+  async aiListAnomalies(acknowledged?: boolean): Promise<{ anomalies: AiAnomaly[] }> {
+    let anomalies = [...DEMO_AI_ANOMALIES];
+    if (acknowledged !== undefined) {
+      anomalies = anomalies.filter((a) => a.acknowledged === acknowledged);
+    }
+    return { anomalies };
+  }
+
+  async aiScanAnomalies(): Promise<AiAnomalyScanResult> {
+    return {
+      periodsAnalyzed: DEMO_PERIODS.length,
+      anomalies: DEMO_AI_ANOMALIES,
+      message: `Scanned ${DEMO_PERIODS.length} periods. Found ${DEMO_AI_ANOMALIES.length} anomalies.`,
+    };
+  }
+
+  async aiAcknowledgeAnomaly(id: string): Promise<{ anomaly: AiAnomaly }> {
+    const anomaly = DEMO_AI_ANOMALIES.find((a) => a.id === id);
+    if (!anomaly) {
+      throw new ApiError('Anomaly not found', 404);
+    }
+    return {
+      anomaly: { ...anomaly, acknowledged: true },
+    };
+  }
+
+  async aiForecast(): Promise<AiForecastResponse> {
+    return DEMO_AI_FORECAST;
+  }
+
+  // ============================================================================
+  // ClearLearn
+  // ============================================================================
+
+  async listCourses(category?: string): Promise<{ courses: LearnCourse[] }> {
+    let courses = [...DEMO_LEARN_COURSES];
+    if (category) {
+      courses = courses.filter((c) => c.category === category);
+    }
+    return { courses };
+  }
+
+  async getCourse(slug: string): Promise<{ course: LearnCourse }> {
+    const course = DEMO_LEARN_COURSES.find((c) => c.slug === slug);
+    if (!course) {
+      throw new ApiError('Course not found', 404);
+    }
+    return { course };
+  }
+
+  async getLesson(
+    courseSlug: string,
+    lessonSlug: string,
+  ): Promise<{ lesson: LearnLesson; course: LearnCourse }> {
+    const course = DEMO_LEARN_COURSES.find((c) => c.slug === courseSlug);
+    if (!course) {
+      throw new ApiError('Course not found', 404);
+    }
+    const lesson = course.lessons?.find((l) => l.slug === lessonSlug);
+    if (!lesson) {
+      throw new ApiError('Lesson not found', 404);
+    }
+    return { lesson, course };
+  }
+
+  async getCourseProgress(courseId: string): Promise<{ progress: CourseProgressSummary }> {
+    const progress = DEMO_COURSE_PROGRESS_SUMMARIES.find((p) => p.courseId === courseId);
+    if (!progress) {
+      return {
+        progress: {
+          courseId,
+          totalLessons: 0,
+          completedLessons: 0,
+          percentComplete: 0,
+          lessonProgress: [],
+        },
+      };
+    }
+    return { progress };
+  }
+
+  async updateLessonProgress(data: {
+    courseId: string;
+    lessonId: string;
+    status: 'IN_PROGRESS' | 'COMPLETED';
+    quizScore?: number;
+    timeSpentMinutes?: number;
+  }): Promise<{ progress: LearnProgress; certificate: LearnCertificate | null }> {
+    return {
+      progress: {
+        id: `demo_prog_${Date.now()}`,
+        userId: 'demo_user_admin',
+        organisationId: 'demo_org_clearcompliance_v1',
+        courseId: data.courseId,
+        lessonId: data.lessonId,
+        status: data.status,
+        quizScore: data.quizScore || null,
+        completedAt: data.status === 'COMPLETED' ? new Date().toISOString() : null,
+        timeSpentMinutes: data.timeSpentMinutes || 0,
+      },
+      certificate: null,
+    };
+  }
+
+  async listCertificates(): Promise<{ certificates: LearnCertificate[] }> {
+    return { certificates: DEMO_LEARN_CERTIFICATES };
+  }
+
+  async seedCourses(): Promise<{ seeded: number }> {
+    return { seeded: DEMO_LEARN_COURSES.length };
+  }
+
+  // ============================================================================
+  // Demo Data Management
+  // ============================================================================
+
+  async listDemoDatasets(): Promise<{ datasets: DemoDataset[] }> {
+    return { datasets: DEMO_DATASETS };
+  }
+
+  async resetDemoData(dataset: string): Promise<DemoResetResult> {
+    return {
+      dataset,
+      cleaned: true,
+      seeded: {
+        organisation: true,
+        users: 1,
+        accounts: DEMO_ACCOUNTS.length,
+        periods: DEMO_PERIODS.length,
+        ledgerEntries: DEMO_LEDGER_ENTRIES.length,
+        obligations: DEMO_OBLIGATIONS.length,
+        alerts: DEMO_ALERTS.length,
+        incidents: DEMO_INCIDENTS.length,
+        basReturns: DEMO_BAS_RETURNS.length,
+        connectorIntegrations: DEMO_INTEGRATIONS.length,
+        aiAnomalies: DEMO_AI_ANOMALIES.length,
+        courses: DEMO_LEARN_COURSES.length,
+      },
+    };
+  }
+
+  // ============================================================================
+  // Regulator Tokens
+  // ============================================================================
+
+  async listRegulatorTokens(): Promise<{ tokens: RegulatorToken[] }> {
+    return { tokens: DEMO_REGULATOR_TOKENS };
+  }
+
+  async issueRegulatorToken(data: {
+    name: string;
+    expiryDays?: number;
+  }): Promise<{ token: RegulatorToken & { plaintext: string }; warning: string }> {
+    const expiryDays = data.expiryDays || 90;
+    return {
+      token: {
+        id: `demo_regtoken_${Date.now()}`,
+        name: data.name,
+        issuedByUserId: 'demo_user_admin',
+        issuedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toISOString(),
+        revokedAt: null,
+        lastUsedAt: null,
+        useCount: 0,
+        isValid: true,
+        plaintext: 'demo_regulator_token_plaintext_value',
+      },
+      warning: 'Store this token securely. It will not be shown again.',
+    };
+  }
+
+  async revokeRegulatorToken(_tokenId: string): Promise<void> {
+    // No-op in demo mode
+  }
+}
