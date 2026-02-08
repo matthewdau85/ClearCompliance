@@ -234,7 +234,7 @@ export function LearnPage() {
         </Card>
       ) : (
         /* Course List */
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-tour="learn-courses">
           {coursesLoading ? (
             <p className="text-muted-foreground col-span-full" role="status" aria-busy="true">
               Loading courses...

@@ -10,6 +10,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTour } from '../tour/TourProvider';
 import {
   BookOpen,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
   DollarSign,
   FileCheck,
   LayoutDashboard,
+  Play,
   Shield,
   Sparkles,
   X,
@@ -85,6 +87,7 @@ const STEPS: GuideStep[] = [
 ];
 
 export function DemoGuide() {
+  const tour = useTour();
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(STORAGE_KEY) === 'true');
   const [expanded, setExpanded] = useState(true);
 
@@ -139,6 +142,16 @@ export function DemoGuide() {
             use ClearCompliance to manage PAYGW withholding, GST collection, BAS lodgement, and
             compliance evidence. Explore the features below:
           </p>
+
+          <div className="mb-3">
+            <button
+              onClick={() => tour.start()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
+            >
+              <Play className="h-4 w-4" />
+              Take the Interactive Tour
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {STEPS.map((step) => (
