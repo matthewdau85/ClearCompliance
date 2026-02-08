@@ -35,13 +35,23 @@ export function ConnectorConnectModal({
   const [customType, setCustomType] = useState('');
   const [customApiUrl, setCustomApiUrl] = useState('');
   const [customApiKey, setCustomApiKey] = useState('');
+  const [error, setError] = useState('');
 
   if (!connector && !isCustom) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
 
     if (isCustom) {
+      if (!customName.trim()) {
+        setError('Please enter a name for this connector.');
+        return;
+      }
+      if (customApiUrl && !/^https?:\/\/.+/.test(customApiUrl)) {
+        setError('API Base URL must be a valid URL starting with http:// or https://.');
+        return;
+      }
       const customConnector: ConnectorInfo = {
         type: customType || `custom-${Date.now()}`,
         name: customName,
@@ -66,6 +76,23 @@ export function ConnectorConnectModal({
     }
 
     if (!connector) return;
+
+    if (connector.authMethod === 'API_KEY' && !apiKey.trim()) {
+      setError(
+        `Please enter your ${connector.name} API key. You can find it in your ${connector.name} account settings.`,
+      );
+      return;
+    }
+    if (connector.authMethod === 'MACHINE_CREDENTIAL') {
+      if (!certificate.trim()) {
+        setError('Please provide the X.509 certificate in PEM format.');
+        return;
+      }
+      if (!privateKey.trim()) {
+        setError('Please provide the private key in PEM format.');
+        return;
+      }
+    }
 
     if (connector.authMethod === 'OAUTH2') {
       onConnect(connector, { clientId, clientSecret });
@@ -110,6 +137,14 @@ export function ConnectorConnectModal({
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div
+                className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                role="alert"
+              >
+                {error}
+              </div>
+            )}
             {/* Custom connector fields */}
             {isCustom && (
               <>

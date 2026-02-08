@@ -27,13 +27,31 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address (e.g. you@company.com).');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       await login(email, password);
       navigate(shouldShowWizard ? '/wizard' : '/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid email or password');
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Invalid email or password. Please check your credentials and try again.',
+      );
     } finally {
       setLoading(false);
     }

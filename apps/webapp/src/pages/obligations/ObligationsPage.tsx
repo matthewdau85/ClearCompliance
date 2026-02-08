@@ -16,7 +16,7 @@ import { HelpPanel, useToast } from '@/components/shared';
 import { useObligations, useSatisfyObligation, useWaiveObligation } from '@/api/hooks';
 import { createDemoClient, type ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency, formatDate, exportCsv } from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -87,6 +87,7 @@ export function ObligationsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
+  const [waiveError, setWaiveError] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
@@ -112,7 +113,14 @@ export function ObligationsPage() {
   };
 
   const handleWaive = async () => {
-    if (!waiveTarget || !waiveReason.trim()) return;
+    if (!waiveTarget) return;
+    if (!waiveReason.trim()) {
+      setWaiveError(
+        'Please provide a reason for waiving this obligation. This is required for audit purposes.',
+      );
+      return;
+    }
+    setWaiveError('');
     try {
       await waiveMutation.mutateAsync({
         id: waiveTarget,
@@ -121,6 +129,7 @@ export function ObligationsPage() {
       addToast({ type: 'success', title: 'Obligation waived' });
       setWaiveTarget(null);
       setWaiveReason('');
+      setWaiveError('');
     } catch {
       addToast({ type: 'error', title: 'Failed to waive obligation' });
     }
@@ -134,10 +143,10 @@ export function ObligationsPage() {
     obligations.forEach((o: any) => {
       counts[o.status] = (counts[o.status] || 0) + 1;
     });
-    return Object.entries(counts).map(([name, value]) => ({
-      name,
+    return Object.entries(counts).map(([key, value]) => ({
+      name: formatLabel(key),
       value,
-      fill: OBLIGATION_COLORS[name] || COLORS.slate,
+      fill: OBLIGATION_COLORS[key] || COLORS.slate,
     }));
   }, [obligations]);
 
@@ -146,10 +155,10 @@ export function ObligationsPage() {
     obligations.forEach((o: any) => {
       amounts[o.status] = (amounts[o.status] || 0) + (o.amountCents || 0);
     });
-    return Object.entries(amounts).map(([name, value]) => ({
-      name,
+    return Object.entries(amounts).map(([key, value]) => ({
+      name: formatLabel(key),
       amount: value,
-      fill: OBLIGATION_COLORS[name] || COLORS.slate,
+      fill: OBLIGATION_COLORS[key] || COLORS.slate,
     }));
   }, [obligations]);
 
@@ -202,7 +211,7 @@ export function ObligationsPage() {
                   setPage(0);
                 }}
               >
-                {s}
+                {formatLabel(s)}
               </Button>
             ))}
           </div>
@@ -307,7 +316,7 @@ export function ObligationsPage() {
                   <tbody>
                     {paginateArray(obligations, page, pageSize).map((obl) => (
                       <tr key={obl.id} className="border-b last:border-0">
-                        <td className="py-3 px-2">{obl.obligationType.replace(/_/g, ' ')}</td>
+                        <td className="py-3 px-2">{formatLabel(obl.obligationType)}</td>
                         <td className="py-3 px-2 text-muted-foreground">
                           {obl.period
                             ? `${obl.period.periodType} ${formatDate(obl.period.startDate)}`
@@ -379,14 +388,23 @@ export function ObligationsPage() {
                   Reason for waiver <span className="text-destructive">*</span>
                 </label>
                 <textarea
-                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm ${waiveError ? 'border-red-500' : ''}`}
                   rows={3}
                   value={waiveReason}
-                  onChange={(e) => setWaiveReason(e.target.value)}
+                  onChange={(e) => {
+                    setWaiveReason(e.target.value);
+                    if (waiveError) setWaiveError('');
+                  }}
                   placeholder="Provide a reason for waiving this obligation..."
                   aria-label="Reason for waiver"
                   aria-required="true"
+                  aria-invalid={!!waiveError}
                 />
+                {waiveError && (
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+                    {waiveError}
+                  </p>
+                )}
               </div>
               <div className="flex justify-end gap-2">
                 <Button

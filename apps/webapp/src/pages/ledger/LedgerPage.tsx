@@ -17,7 +17,7 @@ import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/h
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
-import { formatCurrency, formatDate, exportCsv } from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -114,6 +114,7 @@ export function LedgerPage() {
   const [entryType, setEntryType] = useState('PAYROLL_GROSS');
   const [entryAmountDollars, setEntryAmountDollars] = useState('');
   const [entryDescription, setEntryDescription] = useState('');
+  const [postError, setPostError] = useState('');
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(client, selectedPeriodId);
@@ -191,10 +192,10 @@ export function LedgerPage() {
     entries.forEach((e: any) => {
       counts[e.entryType] = (counts[e.entryType] || 0) + 1;
     });
-    return Object.entries(counts).map(([name, value]) => ({
-      name,
+    return Object.entries(counts).map(([key, value]) => ({
+      name: formatLabel(key),
       value,
-      fill: ENTRY_TYPE_COLORS[name] || COLORS.slate,
+      fill: ENTRY_TYPE_COLORS[key] || COLORS.slate,
     }));
   }, [entries]);
 
@@ -214,12 +215,20 @@ export function LedgerPage() {
   };
 
   const handlePostEntry = async () => {
-    if (!entryAccountId || !entryAmountDollars || !selectedPeriodId) return;
-    const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
-    if (amountCents === 0 || isNaN(amountCents)) {
-      showError('Validation Error', 'Amount must be a non-zero value.');
+    if (!entryAccountId) {
+      setPostError('Please select an account for this entry.');
       return;
     }
+    if (!entryAmountDollars) {
+      setPostError('Please enter an amount.');
+      return;
+    }
+    const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
+    if (isNaN(amountCents) || amountCents === 0) {
+      setPostError('Amount must be a non-zero numeric value (e.g. 1500.00 or -500.00).');
+      return;
+    }
+    setPostError('');
     try {
       await postEntry.mutateAsync({
         accountId: entryAccountId,
@@ -295,14 +304,25 @@ export function LedgerPage() {
               <CardTitle>Post Ledger Entry</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {postError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {postError}
+                </div>
+              )}
               <div>
                 <label htmlFor="entry-account" className="block text-sm font-medium mb-1">
-                  Account
+                  Account <span className="text-destructive">*</span>
                 </label>
                 <select
                   id="entry-account"
                   value={entryAccountId}
-                  onChange={(e) => setEntryAccountId(e.target.value)}
+                  onChange={(e) => {
+                    setEntryAccountId(e.target.value);
+                    if (postError) setPostError('');
+                  }}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
                 >
@@ -327,21 +347,24 @@ export function LedgerPage() {
                 >
                   {ENTRY_TYPES.map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {formatLabel(t)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label htmlFor="entry-amount" className="block text-sm font-medium mb-1">
-                  Amount ($)
+                  Amount ($) <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="entry-amount"
                   type="number"
                   step="0.01"
                   value={entryAmountDollars}
-                  onChange={(e) => setEntryAmountDollars(e.target.value)}
+                  onChange={(e) => {
+                    setEntryAmountDollars(e.target.value);
+                    if (postError) setPostError('');
+                  }}
                   placeholder="e.g. 1500.00 or -500.00"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
@@ -366,7 +389,7 @@ export function LedgerPage() {
                 </Button>
                 <Button
                   onClick={handlePostEntry}
-                  disabled={!entryAccountId || !entryAmountDollars || postEntry.isPending}
+                  disabled={postEntry.isPending}
                   loading={postEntry.isPending}
                 >
                   Post Entry
@@ -526,7 +549,7 @@ export function LedgerPage() {
                     setPage(0);
                   }}
                 >
-                  {type}
+                  {formatLabel(type)}
                 </Button>
               ))}
             </div>
@@ -537,7 +560,7 @@ export function LedgerPage() {
             <CardHeader>
               <CardTitle className="text-lg">
                 Ledger Entries
-                {filterType && ` - ${filterType}`}
+                {filterType && ` - ${formatLabel(filterType)}`}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -614,7 +637,7 @@ export function LedgerPage() {
                             <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
                             <td className="py-3">
                               <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
-                                {entry.entryType}
+                                {formatLabel(entry.entryType)}
                               </Badge>
                             </td>
                             <td className="py-3">{entry.account?.code || entry.accountId}</td>
