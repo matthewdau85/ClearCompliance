@@ -12,10 +12,17 @@ import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { usePeriods, useBasReturns, usePrepareBas, useLodgeBas, useApiClient } from '@/api/hooks';
+import {
+  usePeriods,
+  useBasReturns,
+  usePrepareBas,
+  useLodgeBas,
+  useConfirmAtoLodgement,
+  useApiClient,
+} from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
   AreaChart,
@@ -54,6 +61,422 @@ const statusLabels: Record<string, string> = {
   REJECTED: 'Rejected',
 };
 
+/* ─── Lifecycle helpers ─── */
+
+type LifecycleStep = 'prepare' | 'record' | 'lodge-ato' | 'payment';
+
+function getLifecycleStep(bas: BasReturn): LifecycleStep {
+  if (bas.status === 'DRAFT') return 'prepare';
+  if ((bas.status === 'LODGED' || bas.status === 'PAID') && bas.atoReferenceNumber)
+    return 'payment';
+  if (bas.status === 'LODGED' || bas.status === 'PAID') return 'lodge-ato';
+  return 'record';
+}
+
+const LIFECYCLE_STEPS: { key: LifecycleStep; label: string; description: string }[] = [
+  { key: 'prepare', label: 'Prepare', description: 'Calculate from locked period' },
+  { key: 'record', label: 'Record Internally', description: 'Create ledger entries' },
+  { key: 'lodge-ato', label: 'Lodge with ATO', description: 'Submit via ATO portal' },
+  { key: 'payment', label: 'Payment Tracked', description: 'ATO lodgement confirmed' },
+];
+
+function getStepIndex(step: LifecycleStep): number {
+  return LIFECYCLE_STEPS.findIndex((s) => s.key === step);
+}
+
+/* ─── Stepper component ─── */
+
+function LifecycleStepper({ currentStep }: { currentStep: LifecycleStep }) {
+  const currentIndex = getStepIndex(currentStep);
+
+  return (
+    <nav aria-label="BAS lifecycle progress">
+      <ol className="flex items-center w-full">
+        {LIFECYCLE_STEPS.map((step, i) => {
+          const isDone = i < currentIndex;
+          const isCurrent = i === currentIndex;
+
+          return (
+            <li key={step.key} className="flex-1 flex flex-col items-center relative">
+              {/* Connector line */}
+              {i > 0 && (
+                <div
+                  className={`absolute top-4 -left-1/2 w-full h-0.5 ${
+                    isDone ? 'bg-green-500' : 'bg-muted'
+                  }`}
+                  style={{ zIndex: 0 }}
+                />
+              )}
+              {/* Step circle */}
+              <div
+                className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold ${
+                  isDone
+                    ? 'bg-green-500 text-white'
+                    : isCurrent
+                      ? 'bg-blue-500 text-white ring-2 ring-blue-300'
+                      : 'bg-muted text-muted-foreground'
+                }`}
+                aria-current={isCurrent ? 'step' : undefined}
+              >
+                {isDone ? (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={3}
+                      d="M5 13l4 4L19 7"
+                    />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </div>
+              <span
+                className={`mt-1.5 text-xs text-center ${
+                  isDone
+                    ? 'text-green-600 dark:text-green-400 font-medium'
+                    : isCurrent
+                      ? 'text-blue-600 dark:text-blue-400 font-medium'
+                      : 'text-muted-foreground'
+                }`}
+              >
+                {step.label}
+              </span>
+              <span className="text-[10px] text-muted-foreground text-center hidden sm:block">
+                {step.description}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/* ─── ATO Lodgement Status Alert ─── */
+
+function AtoLodgementStatus({
+  bas,
+  onConfirmClick,
+}: {
+  bas: BasReturn;
+  onConfirmClick: () => void;
+}) {
+  if (bas.status === 'DRAFT') return null;
+
+  const hasAtoRef = !!bas.atoReferenceNumber;
+
+  if (hasAtoRef) {
+    return (
+      <div className="rounded-lg border border-green-300 bg-green-50 dark:bg-green-950/20 dark:border-green-700 p-4">
+        <div className="flex items-start gap-3">
+          <svg
+            className="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <div>
+            <p className="text-sm font-medium text-green-800 dark:text-green-300">
+              Lodged with ATO
+            </p>
+            <p className="text-sm text-green-700 dark:text-green-400 mt-1">
+              ATO Reference:{' '}
+              <span className="font-mono font-semibold">{bas.atoReferenceNumber}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 p-4">
+      <div className="flex items-start gap-3">
+        <svg
+          className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"
+          />
+        </svg>
+        <div className="flex-1">
+          <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            Recorded Internally — Not Yet Lodged with ATO
+          </p>
+          <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
+            This BAS has been recorded in your system but has not been lodged with the Australian
+            Taxation Office. You must lodge it separately via the ATO Business Portal or your
+            registered tax agent.
+          </p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <a
+              href="https://bp.ato.gov.au"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-900/40 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition-colors"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                />
+              </svg>
+              Open ATO Business Portal
+            </a>
+            <Button size="sm" variant="outline" onClick={onConfirmClick}>
+              Confirm ATO Lodgement
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Confirm ATO Lodgement Modal ─── */
+
+function ConfirmAtoModal({
+  basId,
+  onClose,
+  onConfirm,
+  isPending,
+}: {
+  basId: string;
+  onClose: () => void;
+  onConfirm: (basId: string, ref: string) => void;
+  isPending: boolean;
+}) {
+  const [refNumber, setRefNumber] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = () => {
+    const trimmed = refNumber.trim();
+    if (!trimmed) {
+      setError('Please enter the ATO reference number from your lodgement confirmation.');
+      return;
+    }
+    if (trimmed.length > 50) {
+      setError('Reference number must be 50 characters or fewer.');
+      return;
+    }
+    setError('');
+    onConfirm(basId, trimmed);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirm ATO lodgement"
+    >
+      <div className="bg-background rounded-lg shadow-lg w-full max-w-md mx-4 p-6 space-y-4">
+        <h2 className="text-lg font-semibold">Confirm ATO Lodgement</h2>
+        <p className="text-sm text-muted-foreground">
+          Enter the reference number you received after lodging this BAS via the{' '}
+          <a
+            href="https://bp.ato.gov.au"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            ATO Business Portal
+          </a>{' '}
+          or your tax agent.
+        </p>
+        <div>
+          <label htmlFor="ato-ref-input" className="block text-sm font-medium mb-1">
+            ATO Reference Number
+          </label>
+          <input
+            id="ato-ref-input"
+            type="text"
+            value={refNumber}
+            onChange={(e) => {
+              setRefNumber(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="e.g. BAS-2024Q1-78432"
+            className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+            autoFocus
+          />
+          {error && (
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={isPending}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={isPending} loading={isPending}>
+            Confirm Lodgement
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ATO Resources Card ─── */
+
+const ATO_RESOURCES = [
+  {
+    title: 'ATO Business Portal',
+    url: 'https://bp.ato.gov.au',
+    description: 'Lodge BAS, view account, manage tax obligations',
+  },
+  {
+    title: 'BAS Information',
+    url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas',
+    description: 'Official ATO guide to preparing and lodging BAS',
+  },
+  {
+    title: 'myGov',
+    url: 'https://my.gov.au',
+    description: 'Access linked ATO services via myGov',
+  },
+  {
+    title: 'ATO Messages',
+    url: 'https://bp.ato.gov.au/default.aspx#SuperStream/Messages',
+    description: 'View messages from the ATO about your lodgements',
+  },
+];
+
+function AtoResourcesCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-sm font-medium">ATO Resources</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {ATO_RESOURCES.map((r) => (
+            <a
+              key={r.url}
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-lg border p-3 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  {r.title}
+                </span>
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground group-hover:text-blue-500 transition-colors"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">{r.description}</p>
+            </a>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Integration Options Card ─── */
+
+function IntegrationOptionsCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-sm font-medium">ATO Integration Options</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-3">
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 mt-1">
+              <div className="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center">
+                <svg
+                  className="w-3.5 h-3.5 text-green-600 dark:text-green-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Manual Bridge (Current)</p>
+              <p className="text-xs text-muted-foreground">
+                Prepare BAS in ClearCompliance, lodge via ATO Business Portal, then confirm the
+                reference number here. Full audit trail maintained.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 mt-1">
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
+                <span className="text-[10px] font-bold text-muted-foreground">2</span>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">
+                SBR (Standard Business Reporting)
+              </p>
+              <p className="text-xs text-muted-foreground">
+                ATO's official XBRL-based API for direct BAS lodgement. Requires DSP registration
+                and SBR2 certification.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <div className="flex-shrink-0 mt-1">
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center">
+                <span className="text-[10px] font-bold text-muted-foreground">3</span>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Pre-fill Export</p>
+              <p className="text-xs text-muted-foreground">
+                Generate an ATO-compatible data file that can be imported into the ATO Business
+                Portal to pre-fill your BAS lodgement.
+              </p>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Main Page ─── */
+
 export function BasPage() {
   const client = useApiClient();
   const isReadOnly = useIsReadOnly();
@@ -62,11 +485,13 @@ export function BasPage() {
   const [selectedBas, setSelectedBas] = useState<BasReturn | null>(null);
   const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
+  const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
   const prepareBas = usePrepareBas(client);
   const lodgeBas = useLodgeBas(client);
+  const confirmAto = useConfirmAtoLodgement(client);
 
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
@@ -110,30 +535,68 @@ export function BasPage() {
     }
   };
 
+  const handleConfirmAto = async (basId: string, atoReferenceNumber: string) => {
+    try {
+      const result = await confirmAto.mutateAsync({ basId, atoReferenceNumber });
+      showSuccess(
+        'ATO Lodgement Confirmed',
+        `Reference ${atoReferenceNumber} recorded successfully.`,
+      );
+      setSelectedBas(result.basReturn);
+      setShowAtoConfirmModal(false);
+    } catch (err) {
+      showError(
+        'Confirmation Failed',
+        err instanceof Error ? err.message : 'Failed to confirm ATO lodgement',
+      );
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
           <p className="text-muted-foreground">
-            Prepare and record BAS returns with ledger payment tracking.
+            Prepare, record, and track BAS returns with ATO lodgement confirmation.
           </p>
         </div>
         <HelpPanel pageId="bas" />
       </div>
 
-      {/* ATO Disclaimer */}
+      {/* ATO Information Banner */}
       <div
-        className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700 p-4"
-        role="alert"
+        className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4"
+        role="status"
       >
-        <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-          This system does NOT submit BAS returns to the ATO. You must lodge your BAS via the{' '}
-          <span className="font-semibold">ATO Business Portal</span>,{' '}
-          <span className="font-semibold">Online services for business</span>, or your{' '}
-          <span className="font-semibold">registered tax agent</span>. Recording a BAS here creates
-          internal ledger entries for tracking purposes only.
-        </p>
+        <div className="flex items-start gap-3">
+          <svg
+            className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <p className="text-sm text-blue-800 dark:text-blue-300">
+            ClearCompliance prepares and records BAS returns internally. To complete your lodgement,
+            submit via the{' '}
+            <a
+              href="https://bp.ato.gov.au"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline hover:no-underline"
+            >
+              ATO Business Portal
+            </a>
+            , then confirm the reference number here for a complete audit trail.
+          </p>
+        </div>
       </div>
 
       {/* Prepare New BAS */}
@@ -194,6 +657,15 @@ export function BasPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Lifecycle Stepper */}
+            <LifecycleStepper currentStep={getLifecycleStep(selectedBas)} />
+
+            {/* ATO Lodgement Status */}
+            <AtoLodgementStatus
+              bas={selectedBas}
+              onConfirmClick={() => setShowAtoConfirmModal(true)}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* PAYGW Section */}
               <div className="space-y-3">
@@ -378,6 +850,7 @@ export function BasPage() {
                     <th className="py-3 text-left font-medium">Period</th>
                     <th className="py-3 text-left font-medium">Type</th>
                     <th className="py-3 text-left font-medium">Status</th>
+                    <th className="py-3 text-left font-medium">ATO Status</th>
                     <th className="py-3 text-right font-medium">PAYGW</th>
                     <th className="py-3 text-right font-medium">GST</th>
                     <th className="py-3 text-right font-medium">Total</th>
@@ -390,11 +863,20 @@ export function BasPage() {
                       <td className="py-3 text-sm">
                         {formatDate(bas.periodStart)} - {formatDate(bas.periodEnd)}
                       </td>
-                      <td className="py-3">{bas.periodType}</td>
+                      <td className="py-3">{formatLabel(bas.periodType)}</td>
                       <td className="py-3">
                         <Badge variant={statusColors[bas.status] || 'default'}>
                           {statusLabels[bas.status] || bas.status}
                         </Badge>
+                      </td>
+                      <td className="py-3">
+                        {bas.status === 'DRAFT' ? (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        ) : bas.atoReferenceNumber ? (
+                          <Badge variant="success">ATO Lodged</Badge>
+                        ) : (
+                          <Badge variant="warning">Awaiting ATO</Badge>
+                        )}
                       </td>
                       <td className="py-3 text-right">{formatCurrency(bas.w4TotalPAYGWCents)}</td>
                       <td className="py-3 text-right">{formatCurrency(bas.gstPayableCents)}</td>
@@ -414,6 +896,22 @@ export function BasPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* ATO Resources + Integration Options */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AtoResourcesCard />
+        <IntegrationOptionsCard />
+      </div>
+
+      {/* Confirm ATO Lodgement Modal */}
+      {showAtoConfirmModal && selectedBas && (
+        <ConfirmAtoModal
+          basId={selectedBas.id}
+          onClose={() => setShowAtoConfirmModal(false)}
+          onConfirm={handleConfirmAto}
+          isPending={confirmAto.isPending}
+        />
+      )}
     </div>
   );
 }

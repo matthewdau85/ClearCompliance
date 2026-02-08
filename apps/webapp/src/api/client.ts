@@ -674,6 +674,13 @@ export class ApiClient {
     return this.request('GET', `/bas/${basId}`);
   }
 
+  async confirmAtoLodgement(
+    basId: string,
+    data: { atoReferenceNumber: string },
+  ): Promise<{ basReturn: BasReturn }> {
+    return this.request('POST', `/bas/${basId}/confirm-ato`, data);
+  }
+
   // ============================================================================
   // Audit
   // ============================================================================

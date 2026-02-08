@@ -29,7 +29,7 @@ import {
   useBasReturns,
 } from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -174,15 +174,15 @@ export function Dashboard() {
     },
     {} as Record<string, number>,
   );
-  const alertSeverityData = Object.entries(alertsBySeverity).map(([name, value]) => ({
-    name,
+  const alertSeverityData = Object.entries(alertsBySeverity).map(([key, value]) => ({
+    name: formatLabel(key),
     value,
-    fill: SEVERITY_COLORS[name] || COLORS.slate,
+    fill: SEVERITY_COLORS[key] || COLORS.slate,
   }));
 
   // Tax account balances bar chart
   const balanceChartData = balances.map((b: any) => ({
-    name: b.accountCode,
+    name: formatLabel(b.accountCode),
     balance: b.balanceCents,
   }));
 
@@ -194,10 +194,10 @@ export function Dashboard() {
     },
     {} as Record<string, number>,
   );
-  const obligationStatusData = Object.entries(obligationsByStatus).map(([name, value]) => ({
-    name,
+  const obligationStatusData = Object.entries(obligationsByStatus).map(([key, value]) => ({
+    name: formatLabel(key),
     value,
-    fill: OBLIGATION_COLORS[name] || COLORS.slate,
+    fill: OBLIGATION_COLORS[key] || COLORS.slate,
   }));
 
   // BAS historical trend
@@ -303,7 +303,7 @@ export function Dashboard() {
                       <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
                       <div>
                         <p className="font-medium text-red-700 dark:text-red-400">
-                          OVERDUE: {o.obligationType}
+                          OVERDUE: {formatLabel(o.obligationType)}
                         </p>
                         <p className="text-sm text-red-600/80 dark:text-red-400/60">
                           Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
@@ -377,7 +377,7 @@ export function Dashboard() {
                     <div className="flex items-center gap-3">
                       <div className="h-3 w-3 rounded-full bg-blue-400" />
                       <div>
-                        <p className="font-medium">{o.obligationType}</p>
+                        <p className="font-medium">{formatLabel(o.obligationType)}</p>
                         <p className="text-sm text-muted-foreground">
                           Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
                         </p>

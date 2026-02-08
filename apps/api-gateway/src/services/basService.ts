@@ -396,6 +396,53 @@ export class BasService {
   }
 
   /**
+   * Confirm ATO lodgement by recording the ATO reference number.
+   * Called after the user has manually lodged the BAS via the ATO
+   * Business Portal and received a reference number.
+   */
+  async confirmAtoLodgement(
+    organisationId: string,
+    basReturnId: string,
+    atoReferenceNumber: string,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const basReturn = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+    });
+
+    if (!basReturn) {
+      throw new Error('BAS return not found');
+    }
+
+    if (basReturn.status !== 'LODGED' && basReturn.status !== 'PAID') {
+      throw new Error('Only LODGED or PAID BAS returns can have ATO lodgement confirmed');
+    }
+
+    if (basReturn.atoReferenceNumber) {
+      throw new Error('ATO reference number has already been recorded');
+    }
+
+    const updated = await this.prisma.basReturn.update({
+      where: { id: basReturnId },
+      data: { atoReferenceNumber },
+    });
+
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'BasReturn',
+      entityId: basReturnId,
+      action: 'UPDATE',
+      actorUserId,
+      requestId,
+      changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
+      metadata: { action: 'CONFIRM_ATO_LODGEMENT' },
+    });
+
+    return updated;
+  }
+
+  /**
    * List BAS returns, optionally filtered by period
    */
   async listBasReturns(organisationId: string, periodId?: string) {
