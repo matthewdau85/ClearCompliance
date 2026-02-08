@@ -41,6 +41,7 @@ export function AccountsPage() {
   const [newType, setNewType] = useState('REVENUE');
   const [newIsTax, setNewIsTax] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   const { data, isLoading } = useAccounts(client);
   const accounts = data?.accounts || [];
@@ -53,7 +54,15 @@ export function AccountsPage() {
   const taxAccounts = accounts.filter((a) => a.isDesignatedTaxAccount);
 
   const handleCreate = async () => {
-    if (!newCode.trim() || !newName.trim()) return;
+    if (!newCode.trim()) {
+      setCreateError('Please enter an account code (e.g. 4100).');
+      return;
+    }
+    if (!newName.trim()) {
+      setCreateError('Please enter an account name (e.g. Salary Expense).');
+      return;
+    }
+    setCreateError('');
     setCreating(true);
     try {
       await client.createAccount({
@@ -205,15 +214,26 @@ export function AccountsPage() {
               <CardTitle>New Account</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {createError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {createError}
+                </div>
+              )}
               <div>
                 <label htmlFor="account-code" className="block text-sm font-medium mb-1">
-                  Account Code
+                  Account Code <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="account-code"
                   type="text"
                   value={newCode}
-                  onChange={(e) => setNewCode(e.target.value)}
+                  onChange={(e) => {
+                    setNewCode(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
                   placeholder="e.g. 4100"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
@@ -221,13 +241,16 @@ export function AccountsPage() {
               </div>
               <div>
                 <label htmlFor="account-name" className="block text-sm font-medium mb-1">
-                  Account Name
+                  Account Name <span className="text-destructive">*</span>
                 </label>
                 <input
                   id="account-name"
                   type="text"
                   value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
+                  onChange={(e) => {
+                    setNewName(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
                   placeholder="e.g. Salary Expense"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
@@ -264,11 +287,7 @@ export function AccountsPage() {
                 <Button variant="outline" onClick={() => setShowCreate(false)}>
                   Cancel
                 </Button>
-                <Button
-                  onClick={handleCreate}
-                  disabled={!newCode.trim() || !newName.trim() || creating}
-                  loading={creating}
-                >
+                <Button onClick={handleCreate} disabled={creating} loading={creating}>
                   Create
                 </Button>
               </div>
