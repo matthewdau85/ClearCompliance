@@ -620,6 +620,123 @@ export const DEMO_LEDGER_ENTRIES: LedgerEntry[] = [
     postedAt: '2025-08-31T00:00:00.000Z',
     createdAt: '2025-08-31T00:00:00.000Z',
   },
+
+  // --- BAS Payments & Super Contributions (remittances to ATO / funds) ---
+  // Q1 FY25: GST remittance (PAYGW BAS_PAYMENT already exists as demo_le_006)
+  {
+    id: 'demo_le_035',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_gst',
+    periodId: 'demo_period_q1fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 2630000,
+    description: 'BAS payment - Q1 FY25 GST remittance to ATO',
+    metadata: null,
+    postedAt: '2024-10-28T00:00:00.000Z',
+    createdAt: '2024-10-28T00:00:00.000Z',
+  },
+  {
+    id: 'demo_le_036',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_super',
+    periodId: 'demo_period_q1fy25',
+    entryType: 'SUPER_CONTRIBUTION',
+    amountCents: 1437500,
+    description: 'SuperStream payment - Q1 FY25 to Australian Super, REST, Hostplus',
+    metadata: null,
+    postedAt: '2024-10-22T00:00:00.000Z',
+    createdAt: '2024-10-22T00:00:00.000Z',
+  },
+
+  // Q2 FY25: PAYGW + GST remittance + super payment
+  {
+    id: 'demo_le_037',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_paygw',
+    periodId: 'demo_period_q2fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 8587000,
+    description: 'BAS payment - Q2 FY25 PAYGW remittance to ATO',
+    metadata: null,
+    postedAt: '2025-02-20T03:00:00.000Z',
+    createdAt: '2025-02-20T03:00:00.000Z',
+  },
+  {
+    id: 'demo_le_038',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_gst',
+    periodId: 'demo_period_q2fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 3340000,
+    description: 'BAS payment - Q2 FY25 GST remittance to ATO',
+    metadata: null,
+    postedAt: '2025-02-20T03:00:00.000Z',
+    createdAt: '2025-02-20T03:00:00.000Z',
+  },
+  {
+    id: 'demo_le_039',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_super',
+    periodId: 'demo_period_q2fy25',
+    entryType: 'SUPER_CONTRIBUTION',
+    amountCents: 1518000,
+    description: 'SuperStream payment - Q2 FY25 super guarantee',
+    metadata: null,
+    postedAt: '2025-01-26T00:00:00.000Z',
+    createdAt: '2025-01-26T00:00:00.000Z',
+  },
+
+  // Q3 FY25: GST remittance + super payment (PAYGW BAS_PAYMENT already exists as demo_le_021)
+  {
+    id: 'demo_le_040',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_gst',
+    periodId: 'demo_period_q3fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 2370000,
+    description: 'BAS payment - Q3 FY25 GST remittance to ATO',
+    metadata: null,
+    postedAt: '2025-04-28T00:00:00.000Z',
+    createdAt: '2025-04-28T00:00:00.000Z',
+  },
+  {
+    id: 'demo_le_041',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_super',
+    periodId: 'demo_period_q3fy25',
+    entryType: 'SUPER_CONTRIBUTION',
+    amountCents: 1472000,
+    description: 'SuperStream payment - Q3 FY25 super guarantee',
+    metadata: null,
+    postedAt: '2025-04-24T00:00:00.000Z',
+    createdAt: '2025-04-24T00:00:00.000Z',
+  },
+
+  // Q4 FY25: PAYGW + GST remittance (super is OVERDUE - no payment)
+  {
+    id: 'demo_le_042',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_paygw',
+    periodId: 'demo_period_q4fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 4216000,
+    description: 'BAS payment - Q4 FY25 PAYGW remittance to ATO',
+    metadata: null,
+    postedAt: '2025-07-22T04:00:00.000Z',
+    createdAt: '2025-07-22T04:00:00.000Z',
+  },
+  {
+    id: 'demo_le_043',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_gst',
+    periodId: 'demo_period_q4fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 2630000,
+    description: 'BAS payment - Q4 FY25 GST remittance to ATO',
+    metadata: null,
+    postedAt: '2025-07-22T04:00:00.000Z',
+    createdAt: '2025-07-22T04:00:00.000Z',
+  },
 ];
 
 // ============================================================================
@@ -912,7 +1029,23 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     periodId: 'demo_period_q1fy26',
     obligationType: 'BAS_LODGEMENT',
     dueDate: '2025-10-28T00:00:00.000Z',
-    amountCents: 0,
+    amountCents: 6272000,
+    status: 'PENDING',
+    satisfiedAt: null,
+    satisfiedByUserId: null,
+    evidencePackId: null,
+    notes: 'Estimated: PAYGW $44,020 + net GST $18,700',
+    createdAt: '2025-09-30T00:00:00.000Z',
+    updatedAt: '2025-09-30T00:00:00.000Z',
+    period: { periodType: 'QUARTERLY', startDate: '2025-07-01', endDate: '2025-09-30' },
+  },
+  {
+    id: 'demo_obl_011',
+    organisationId: DEMO_ORG_ID,
+    periodId: 'demo_period_q1fy26',
+    obligationType: 'SUPER_PAYMENT',
+    dueDate: '2025-10-28T00:00:00.000Z',
+    amountCents: 1633000,
     status: 'PENDING',
     satisfiedAt: null,
     satisfiedByUserId: null,
@@ -971,7 +1104,7 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     atoReferenceNumber: 'BAS-2024Q1-78432',
     paymentDueDate: '2024-10-28T00:00:00.000Z',
     paidAt: '2024-10-25T04:00:00.000Z',
-    paymentEntryIds: ['demo_le_006'],
+    paymentEntryIds: ['demo_le_006', 'demo_le_035'],
     createdAt: '2024-10-20T00:00:00.000Z',
     updatedAt: '2024-10-25T04:00:00.000Z',
   },
@@ -1001,7 +1134,7 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     atoReferenceNumber: 'BAS-2024Q2-91205',
     paymentDueDate: '2025-02-28T00:00:00.000Z',
     paidAt: '2025-02-20T03:00:00.000Z',
-    paymentEntryIds: [],
+    paymentEntryIds: ['demo_le_037', 'demo_le_038'],
     createdAt: '2025-02-15T00:00:00.000Z',
     updatedAt: '2025-02-20T03:00:00.000Z',
   },
@@ -1031,7 +1164,7 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     atoReferenceNumber: null,
     paymentDueDate: '2025-04-28T00:00:00.000Z',
     paidAt: '2025-04-26T00:00:00.000Z',
-    paymentEntryIds: ['demo_le_021'],
+    paymentEntryIds: ['demo_le_021', 'demo_le_040'],
     createdAt: '2025-04-18T00:00:00.000Z',
     updatedAt: '2025-04-26T00:00:00.000Z',
   },
@@ -1039,7 +1172,7 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     id: 'demo_bas_q4fy25',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q4fy25',
-    status: 'DRAFT',
+    status: 'LODGED',
     periodType: 'QUARTERLY',
     periodStart: '2025-04-01',
     periodEnd: '2025-06-30',
@@ -1056,14 +1189,14 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     gstPayableCents: 2630000,
     totalPayableCents: 6846000,
     fieldMapping: null,
-    lodgedAt: null,
-    lodgedByUserId: null,
-    atoReferenceNumber: null,
+    lodgedAt: '2025-07-22T03:00:00.000Z',
+    lodgedByUserId: DEMO_USER_ID,
+    atoReferenceNumber: 'BAS-2025Q4-44891',
     paymentDueDate: '2025-07-28T00:00:00.000Z',
-    paidAt: null,
-    paymentEntryIds: null,
+    paidAt: '2025-07-22T04:00:00.000Z',
+    paymentEntryIds: ['demo_le_042', 'demo_le_043'],
     createdAt: '2025-07-15T00:00:00.000Z',
-    updatedAt: '2025-07-15T00:00:00.000Z',
+    updatedAt: '2025-07-22T04:00:00.000Z',
   },
 ];
 
@@ -1372,21 +1505,26 @@ export const DEMO_ALLOCATION_RESULT: AllocationResult = {
 // Tax Account Balances
 // ============================================================================
 
+// Balances = accrued - remitted. Only Q1 FY26 (OPEN) remains unremitted.
+// Q4 FY25 super is OVERDUE (not paid), so it also remains in the balance.
+// PAYGW: Q1 FY26 withheld 4,402,000 (no BAS yet)
+// GST:   Q1 FY26 collected 3,250,000 - paid 1,380,000 = 1,870,000
+// SUPER: Q4 FY25 overdue 1,564,000 + Q1 FY26 accrued 1,633,000 = 3,197,000
 export const DEMO_TAX_ACCOUNT_BALANCES: TaxAccountBalance[] = [
   {
     accountId: 'demo_acct_paygw',
     accountCode: 'PAYGW',
-    balanceCents: 4523000,
+    balanceCents: 4402000,
   },
   {
     accountId: 'demo_acct_gst',
     accountCode: 'GST',
-    balanceCents: 1287000,
+    balanceCents: 1870000,
   },
   {
     accountId: 'demo_acct_super',
     accountCode: 'SUPER',
-    balanceCents: 2845000,
+    balanceCents: 3197000,
   },
 ];
 
@@ -1422,9 +1560,9 @@ export const DEMO_NEXT_ACTIONS: NextAction[] = [
   {
     id: 'demo_action_004',
     priority: 'medium',
-    title: 'Lodge Q4 FY25 BAS',
+    title: 'Confirm Q3 FY25 ATO Lodgement',
     description:
-      'The BAS return for Q4 FY25 has been prepared but not yet lodged. Payment due date was 28 July 2025. Lodge and pay as soon as possible to minimise penalties.',
+      'The Q3 FY25 BAS has been recorded internally and paid but the ATO reference number has not been entered. Confirm lodgement with the ATO Business Portal reference.',
     targetPath: '/bas',
   },
   {
