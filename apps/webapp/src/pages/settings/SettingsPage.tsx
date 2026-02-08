@@ -188,7 +188,7 @@ export function SettingsPage() {
 
       {/* Feature Modules */}
       {(user.role === 'OWNER' || user.role === 'ADMIN') && (
-        <Card>
+        <Card data-tour="settings-features">
           <CardHeader>
             <CardTitle>Feature Modules</CardTitle>
           </CardHeader>
@@ -312,7 +312,7 @@ export function SettingsPage() {
       </Card>
 
       {/* Demo Data Management */}
-      <Card className="border-amber-200 dark:border-amber-900">
+      <Card className="border-amber-200 dark:border-amber-900" data-tour="settings-demo">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">

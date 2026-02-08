@@ -94,6 +94,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               )}
               title="Settings"
               aria-label="Settings"
+              data-tour="navbar-settings"
             >
               <Settings className="h-5 w-5" />
             </Link>

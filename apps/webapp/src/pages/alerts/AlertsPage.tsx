@@ -138,7 +138,7 @@ export function AlertsPage() {
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card data-tour="alerts-filters">
         <CardContent className="pt-6">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
@@ -204,7 +204,7 @@ export function AlertsPage() {
       ) : null}
 
       {/* Alert List */}
-      <Card>
+      <Card data-tour="alerts-list">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />

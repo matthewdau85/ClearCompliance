@@ -259,7 +259,7 @@ export function LedgerPage() {
   const canPost = selectedPeriod?.status === 'OPEN' && !isReadOnly;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" data-tour="ledger-content">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>

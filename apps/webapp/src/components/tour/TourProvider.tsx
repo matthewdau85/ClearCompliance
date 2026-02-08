@@ -1,0 +1,197 @@
+/**
+ * Tour Provider
+ *
+ * React context that manages tour state, cross-page navigation,
+ * and element seeking. Renders the TourOverlay when active.
+ *
+ * State machine: idle → navigating → seeking → active → idle
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { TourOverlay } from './TourOverlay';
+import { TOUR_STEPS } from './tourSteps';
+
+const STORAGE_KEY = 'cc_tour_completed';
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
+type TourStatus = 'idle' | 'navigating' | 'seeking' | 'active';
+
+interface TourContextValue {
+  isActive: boolean;
+  currentStep: number;
+  totalSteps: number;
+  start: () => void;
+  next: () => void;
+  prev: () => void;
+  skip: () => void;
+}
+
+const TourContext = createContext<TourContextValue>({
+  isActive: false,
+  currentStep: 0,
+  totalSteps: TOUR_STEPS.length,
+  start: () => {},
+  next: () => {},
+  prev: () => {},
+  skip: () => {},
+});
+
+export const useTour = () => useContext(TourContext);
+
+export function TourProvider({ children }: { children: React.ReactNode }) {
+  const [status, setStatus] = useState<TourStatus>('idle');
+  const [stepIndex, setStepIndex] = useState(0);
+  const [targetEl, setTargetEl] = useState<HTMLElement | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const seekTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const seekCountRef = useRef(0);
+
+  const isActive = status !== 'idle';
+  const step = TOUR_STEPS[stepIndex];
+
+  // Seek the target element on the current page
+  const seekTarget = useCallback(() => {
+    if (!step) return;
+    const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
+    if (el) {
+      // Scroll element into view if needed
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTargetEl(el);
+      setStatus('active');
+      seekCountRef.current = 0;
+    } else if (seekCountRef.current < 20) {
+      // Element not yet in DOM — retry (page may still be rendering)
+      seekCountRef.current++;
+      seekTimeoutRef.current = setTimeout(seekTarget, 150);
+    } else {
+      // Give up — show tooltip without spotlight
+      setTargetEl(null);
+      setStatus('active');
+      seekCountRef.current = 0;
+    }
+  }, [step]);
+
+  // Navigate to step's page if needed, then seek target
+  const goToStep = useCallback(
+    (index: number) => {
+      const nextStep = TOUR_STEPS[index];
+      if (!nextStep) return;
+
+      setStepIndex(index);
+      setTargetEl(null);
+      seekCountRef.current = 0;
+
+      if (location.pathname !== nextStep.page) {
+        setStatus('navigating');
+        navigate(nextStep.page);
+      } else {
+        setStatus('seeking');
+      }
+    },
+    [location.pathname, navigate],
+  );
+
+  // When status changes to 'seeking', start looking for the target
+  useEffect(() => {
+    if (status === 'seeking') {
+      // Small delay to let the page settle
+      seekTimeoutRef.current = setTimeout(seekTarget, 100);
+    }
+    return () => {
+      if (seekTimeoutRef.current) clearTimeout(seekTimeoutRef.current);
+    };
+  }, [status, seekTarget]);
+
+  // When location changes and we're navigating, start seeking
+  useEffect(() => {
+    if (status === 'navigating' && step && location.pathname === step.page) {
+      setStatus('seeking');
+    }
+  }, [location.pathname, status, step]);
+
+  const start = useCallback(() => {
+    goToStep(0);
+  }, [goToStep]);
+
+  const next = useCallback(() => {
+    if (stepIndex < TOUR_STEPS.length - 1) {
+      goToStep(stepIndex + 1);
+    } else {
+      // Tour complete
+      localStorage.setItem(STORAGE_KEY, 'true');
+      setStatus('idle');
+      setTargetEl(null);
+    }
+  }, [stepIndex, goToStep]);
+
+  const prev = useCallback(() => {
+    if (stepIndex > 0) {
+      goToStep(stepIndex - 1);
+    }
+  }, [stepIndex, goToStep]);
+
+  const skip = useCallback(() => {
+    localStorage.setItem(STORAGE_KEY, 'true');
+    setStatus('idle');
+    setTargetEl(null);
+  }, []);
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (!isActive) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prev();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        skip();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isActive, next, prev, skip]);
+
+  // Auto-start on first demo visit
+  useEffect(() => {
+    if (DEMO_MODE && localStorage.getItem(STORAGE_KEY) !== 'true') {
+      // Delay to let the page load fully
+      const timer = setTimeout(() => start(), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, []); // only on mount
+
+  const contextValue: TourContextValue = {
+    isActive,
+    currentStep: stepIndex,
+    totalSteps: TOUR_STEPS.length,
+    start,
+    next,
+    prev,
+    skip,
+  };
+
+  return (
+    <TourContext.Provider value={contextValue}>
+      {children}
+      {isActive && step && status === 'active' && (
+        <TourOverlay
+          step={step}
+          stepIndex={stepIndex}
+          totalSteps={TOUR_STEPS.length}
+          targetEl={targetEl}
+          onNext={next}
+          onPrev={prev}
+          onSkip={skip}
+        />
+      )}
+    </TourContext.Provider>
+  );
+}

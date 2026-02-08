@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DemoGuide, HelpPanel, NextActionsWidget } from '@/components/shared';
+import { useTour } from '@/components/tour/TourProvider';
 import {
   usePeriods,
   useTaxAccountBalances,
@@ -137,6 +138,7 @@ function ChartTooltip({ active, payload, label }: any) {
 // ============================================================================
 
 export function Dashboard() {
+  const tour = useTour();
   const client = useApiClient();
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
@@ -235,11 +237,18 @@ export function Dashboard() {
             Central compliance hub — your tax obligations at a glance.
           </p>
         </div>
-        <HelpPanel pageId="dashboard" />
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="dashboard" />
+          {import.meta.env.VITE_DEMO_MODE === 'true' && (
+            <Button variant="outline" size="sm" onClick={() => tour.start()}>
+              Start Tour
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-tour="dashboard-stats">
         <StatCard
           title="Open Periods"
           value={openPeriods.length}
@@ -275,7 +284,7 @@ export function Dashboard() {
       {/* ============================================================== */}
       {/* WHAT NEEDS DOING — Central Compliance Timeline                 */}
       {/* ============================================================== */}
-      <Card className="border-2 border-primary/20">
+      <Card className="border-2 border-primary/20" data-tour="dashboard-actions">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-primary" />
@@ -405,7 +414,7 @@ export function Dashboard() {
       {/* ============================================================== */}
       {/* CHARTS ROW 1: Period Status + Alert Severity + Obligation Status */}
       {/* ============================================================== */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3" data-tour="dashboard-charts">
         {/* Period Status Pie */}
         <Card>
           <CardHeader className="pb-2">
@@ -644,7 +653,7 @@ export function Dashboard() {
         </Card>
 
         {/* Quick Actions */}
-        <Card>
+        <Card data-tour="dashboard-quick-actions">
           <CardHeader>
             <CardTitle className="text-lg">Quick Actions</CardTitle>
           </CardHeader>

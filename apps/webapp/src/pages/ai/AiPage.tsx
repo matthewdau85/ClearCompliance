@@ -67,6 +67,9 @@ export function AiPage() {
             role="tab"
             aria-selected={activeTab === tab}
             aria-controls={`tabpanel-${tab}`}
+            data-tour={
+              tab === 'chatbot' ? 'ai-chatbot' : tab === 'anomalies' ? 'ai-anomaly' : 'ai-forecast'
+            }
           >
             {tab === 'chatbot'
               ? 'Chatbot'

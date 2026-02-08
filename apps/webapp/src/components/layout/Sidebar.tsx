@@ -134,6 +134,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       )}
       role="navigation"
       aria-label="Main navigation"
+      data-tour="sidebar-nav"
     >
       {/* Sidebar content */}
       <div className="flex-1 overflow-y-auto py-2">

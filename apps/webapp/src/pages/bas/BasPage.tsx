@@ -90,7 +90,7 @@ function LifecycleStepper({ currentStep }: { currentStep: LifecycleStep }) {
   const currentIndex = getStepIndex(currentStep);
 
   return (
-    <nav aria-label="BAS lifecycle progress">
+    <nav aria-label="BAS lifecycle progress" data-tour="bas-stepper">
       <ol className="flex items-center w-full">
         {LIFECYCLE_STEPS.map((step, i) => {
           const isDone = i < currentIndex;
@@ -600,7 +600,7 @@ export function BasPage() {
       </div>
 
       {/* Prepare New BAS */}
-      <Card>
+      <Card data-tour="bas-prepare">
         <CardHeader>
           <CardTitle>Prepare BAS</CardTitle>
         </CardHeader>
@@ -831,7 +831,7 @@ export function BasPage() {
       ) : null}
 
       {/* BAS History */}
-      <Card>
+      <Card data-tour="bas-history">
         <CardHeader>
           <CardTitle>BAS History</CardTitle>
         </CardHeader>

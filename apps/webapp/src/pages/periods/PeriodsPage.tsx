@@ -53,7 +53,7 @@ export function PeriodsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between" data-tour="periods-header">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Periods</h1>
           <p className="text-muted-foreground">
@@ -140,7 +140,7 @@ export function PeriodsPage() {
         </div>
       )}
 
-      <Card>
+      <Card data-tour="periods-table">
         <CardHeader>
           <CardTitle>All Periods</CardTitle>
         </CardHeader>
