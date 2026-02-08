@@ -100,6 +100,7 @@ export function SettingsPage() {
   const updateOrgSettings = useUpdateOrgSettings(client);
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
+  const payToEnabled = orgSettingsData?.settings?.payToEnabled ?? false;
 
   const selected = datasets.find((d) => d.id === selectedDataset);
 
@@ -108,6 +109,16 @@ export function SettingsPage() {
     try {
       await updateOrgSettings.mutateAsync({ learnModuleEnabled: newValue });
       showSuccess('Feature Updated', `ClearLearn has been ${newValue ? 'enabled' : 'disabled'}.`);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
+    }
+  };
+
+  const handlePayToToggle = async () => {
+    const newValue = !payToEnabled;
+    try {
+      await updateOrgSettings.mutateAsync({ payToEnabled: newValue });
+      showSuccess('Payments Updated', `PayTo has been ${newValue ? 'enabled' : 'disabled'}.`);
     } catch (err) {
       showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
     }
@@ -206,6 +217,53 @@ export function SettingsPage() {
                 {learnEnabled ? 'Enabled' : 'Disabled'}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Payments */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Payments</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-medium">PayTo Automatic Payments</h4>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Automatically pay BAS obligations via NPP PayTo mandates.
+                </p>
+              </div>
+              <Button
+                variant={payToEnabled ? 'default' : 'outline'}
+                size="sm"
+                onClick={handlePayToToggle}
+                disabled={updateOrgSettings.isPending}
+                loading={updateOrgSettings.isPending}
+              >
+                {payToEnabled ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+            {payToEnabled && (
+              <div className="rounded-lg bg-muted/50 p-3 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Trust Account BSB</span>
+                  <span className="font-mono text-xs">
+                    {orgSettingsData?.settings?.trustAccountBSB || 'Not configured'}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Trust Account</span>
+                  <span className="font-mono text-xs">
+                    {orgSettingsData?.settings?.trustAccountNumber || 'Not configured'}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground pt-1">
+                  Manage agreements and payments from the PayTo page.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

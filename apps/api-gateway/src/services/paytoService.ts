@@ -1,0 +1,267 @@
+/**
+ * PayTo Service
+ *
+ * Manages PayTo agreements and payments for ATO tax obligations.
+ *
+ * The PayTo engine:
+ * 1. Creates and manages PayTo mandates (agreements) with bank accounts
+ * 2. Submits payments against active agreements for BAS returns
+ * 3. In MOCK mode, auto-activates agreements and auto-settles payments
+ * 4. Maintains full audit trail throughout
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import type { PrismaClient } from '@prisma/client';
+import { sha256 } from '@clearcompliance/shared';
+import { AuditLogService } from './auditLogService.js';
+
+export class PayToService {
+  private auditService: AuditLogService;
+
+  constructor(private prisma: PrismaClient) {
+    this.auditService = new AuditLogService(prisma);
+  }
+
+  /**
+   * Create a PayTo agreement (mandate) for an organisation.
+   *
+   * In MOCK mode the agreement is auto-activated immediately.
+   * The account number is masked to show only the last 4 digits.
+   * A unique mandateId is generated as PAYTO-MOCK-{timestamp}-{random}.
+   */
+  async createAgreement(
+    organisationId: string,
+    data: {
+      provider: string;
+      debtorName: string;
+      debtorBSB: string;
+      debtorAccountNumber: string;
+      maxAmountCents: number;
+      frequency?: string;
+    },
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    // Generate a mock mandate ID
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substring(2, 8);
+    const mandateId = `PAYTO-MOCK-${timestamp}-${random}`;
+
+    // Mask account number: show only last 4 digits
+    const maskedAccountNumber =
+      data.debtorAccountNumber.length > 4
+        ? '****' + data.debtorAccountNumber.slice(-4)
+        : data.debtorAccountNumber;
+
+    // In MOCK mode, auto-activate the agreement
+    const status = 'ACTIVE';
+
+    const agreement = await this.prisma.payToAgreement.create({
+      data: {
+        organisationId,
+        provider: data.provider,
+        mandateId,
+        debtorName: data.debtorName,
+        debtorBSB: data.debtorBSB,
+        debtorAccountNumber: maskedAccountNumber,
+        status,
+        maxAmountCents: data.maxAmountCents,
+        frequency: data.frequency ?? 'QUARTERLY',
+      },
+    });
+
+    // Audit trail
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'PayToAgreement',
+      entityId: agreement.id,
+      action: 'CREATE',
+      actorUserId,
+      requestId,
+      metadata: {
+        provider: data.provider,
+        mandateId,
+        status,
+        maxAmountCents: data.maxAmountCents,
+        frequency: data.frequency ?? 'QUARTERLY',
+      },
+    });
+
+    return agreement;
+  }
+
+  /**
+   * List all PayTo agreements for an organisation.
+   */
+  async listAgreements(organisationId: string) {
+    return this.prisma.payToAgreement.findMany({
+      where: { organisationId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
+   * Get a single PayTo agreement by ID.
+   *
+   * @throws Error if agreement not found
+   */
+  async getAgreement(organisationId: string, agreementId: string) {
+    const agreement = await this.prisma.payToAgreement.findFirst({
+      where: { id: agreementId, organisationId },
+    });
+
+    if (!agreement) {
+      throw new Error('PayTo agreement not found');
+    }
+
+    return agreement;
+  }
+
+  /**
+   * Update agreement status to SUSPENDED or REVOKED.
+   *
+   * Only ACTIVE agreements can be suspended.
+   * Only ACTIVE or SUSPENDED agreements can be revoked.
+   *
+   * @throws Error if agreement not found or invalid status transition
+   */
+  async updateAgreementStatus(
+    organisationId: string,
+    agreementId: string,
+    status: string,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const agreement = await this.prisma.payToAgreement.findFirst({
+      where: { id: agreementId, organisationId },
+    });
+
+    if (!agreement) {
+      throw new Error('PayTo agreement not found');
+    }
+
+    // Validate status transitions
+    if (status === 'SUSPENDED' && agreement.status !== 'ACTIVE') {
+      throw new Error('Only ACTIVE agreements can be suspended');
+    }
+
+    if (status === 'REVOKED' && agreement.status !== 'ACTIVE' && agreement.status !== 'SUSPENDED') {
+      throw new Error('Only ACTIVE or SUSPENDED agreements can be revoked');
+    }
+
+    const oldStatus = agreement.status;
+
+    const updated = await this.prisma.payToAgreement.update({
+      where: { id: agreementId },
+      data: { status },
+    });
+
+    // Audit trail
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'PayToAgreement',
+      entityId: agreementId,
+      action: 'UPDATE',
+      actorUserId,
+      requestId,
+      changes: { status: { old: oldStatus, new: status } },
+      metadata: { mandateId: agreement.mandateId },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Submit a PayTo payment against an active agreement.
+   *
+   * In MOCK mode the payment is auto-settled immediately.
+   * Generates a unique payment reference, creates audit trail,
+   * and links the payment to the corresponding BAS return.
+   *
+   * @throws Error if agreement not found or not ACTIVE
+   */
+  async submitPayment(
+    organisationId: string,
+    agreementId: string,
+    basReturnId: string,
+    amountCents: number,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    // 1. Verify agreement exists and is ACTIVE
+    const agreement = await this.prisma.payToAgreement.findFirst({
+      where: { id: agreementId, organisationId },
+    });
+
+    if (!agreement) {
+      throw new Error('PayTo agreement not found');
+    }
+
+    if (agreement.status !== 'ACTIVE') {
+      throw new Error('PayTo agreement is not active');
+    }
+
+    if (amountCents > agreement.maxAmountCents) {
+      throw new Error(
+        `Amount ${amountCents} exceeds agreement maximum of ${agreement.maxAmountCents} cents`,
+      );
+    }
+
+    // 2. Generate payment reference
+    const paymentRef = `PAY-${sha256(`${agreementId}-${basReturnId}-${Date.now()}`).substring(0, 12).toUpperCase()}`;
+
+    // 3. In MOCK mode, auto-settle the payment
+    const now = new Date();
+
+    const payment = await this.prisma.payToPayment.create({
+      data: {
+        organisationId,
+        agreementId,
+        basReturnId,
+        amountCents,
+        status: 'SETTLED',
+        paymentRef,
+        submittedAt: now,
+        settledAt: now,
+      },
+    });
+
+    // 4. Link payment to BAS return
+    await this.prisma.basReturn.update({
+      where: { id: basReturnId },
+      data: { payToPaymentId: payment.id },
+    });
+
+    // 5. Audit trail
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'PayToPayment',
+      entityId: payment.id,
+      action: 'CREATE',
+      actorUserId,
+      requestId,
+      metadata: {
+        agreementId,
+        basReturnId,
+        amountCents,
+        paymentRef,
+        status: 'SETTLED',
+        mandateId: agreement.mandateId,
+      },
+    });
+
+    return payment;
+  }
+
+  /**
+   * List all PayTo payments for an organisation, including agreement details.
+   */
+  async listPayments(organisationId: string) {
+    return this.prisma.payToPayment.findMany({
+      where: { organisationId },
+      include: { agreement: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+}

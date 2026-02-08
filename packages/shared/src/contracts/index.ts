@@ -17,6 +17,7 @@ export * from './requests/ledger.js';
 export * from './requests/connector.js';
 export * from './requests/audit.js';
 export * from './requests/bas.js';
+export * from './requests/payto.js';
 
 // Responses
 export * from './responses/common.js';

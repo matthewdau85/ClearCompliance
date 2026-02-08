@@ -23,6 +23,8 @@ export * from './useDemo';
 export * from './useRegulatorTokens';
 export * from './useAuth';
 export * from './useOrgSettings';
+export * from './usePayTo';
+export * from './useTrustAccounts';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

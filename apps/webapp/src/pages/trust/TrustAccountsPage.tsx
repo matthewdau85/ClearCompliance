@@ -1,0 +1,317 @@
+/**
+ * Trust Accounts Page
+ *
+ * Overview of designated tax trust accounts with balances,
+ * funding capabilities, and balance trend charts.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { useState, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import {
+  useTrustAccounts,
+  useTrustAccountSummary,
+  useFundTrustAccount,
+  usePeriods,
+  useApiClient,
+} from '@/api/hooks';
+import { useToast } from '@/components/shared';
+import { formatCurrency } from '@/lib/utils';
+import { Vault, Shield, Receipt, Users } from 'lucide-react';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  purple: '#a855f7',
+};
+
+interface StatCardProps {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  description: string;
+  color: string;
+}
+
+function StatCard({ icon: Icon, label, value, description, color }: StatCardProps) {
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <div className="flex items-center gap-4">
+          <div className="p-3 rounded-lg" style={{ backgroundColor: `${color}15` }}>
+            <span style={{ color }}>
+              <Icon className="h-6 w-6" />
+            </span>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="text-2xl font-bold">{value}</p>
+            <p className="text-xs text-muted-foreground">{description}</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function TrustAccountsPage() {
+  const client = useApiClient();
+  const { success, error: showError } = useToast();
+
+  const { data: accountsData, isLoading: loadingAccounts } = useTrustAccounts(client);
+  const { data: summaryData, isLoading: loadingSummary } = useTrustAccountSummary(client);
+  const { data: periodsData } = usePeriods(client);
+  const fundAccount = useFundTrustAccount(client);
+
+  const accounts = accountsData?.accounts ?? [];
+  const summary = summaryData?.summary;
+  const periods = periodsData?.periods ?? [];
+
+  // Fund dialog state
+  const [showFundForm, setShowFundForm] = useState(false);
+  const [fundAccountId, setFundAccountId] = useState('');
+  const [fundAmount, setFundAmount] = useState('');
+  const [fundPeriodId, setFundPeriodId] = useState('');
+
+  // Compute per-designation balances from summary accounts
+  const paygwBalance = useMemo(
+    () =>
+      summary?.accounts.find((a) => a.code === '2310' || a.name.includes('PAYGW'))?.balanceCents ??
+      0,
+    [summary],
+  );
+  const gstBalance = useMemo(
+    () =>
+      summary?.accounts.find((a) => a.code === '2320' || a.name.includes('GST'))?.balanceCents ?? 0,
+    [summary],
+  );
+  const superBalance = useMemo(
+    () =>
+      summary?.accounts.find((a) => a.code === '2330' || a.name.includes('Super'))?.balanceCents ??
+      0,
+    [summary],
+  );
+
+  // Area chart data from accounts
+  const chartData = useMemo(() => {
+    if (!accounts.length) return [];
+    return accounts.map((a) => ({
+      name: a.name.replace(' Tax Obligation', '').replace(' Guarantee', ''),
+      balance: a.balanceCents / 100,
+    }));
+  }, [accounts]);
+
+  const handleFund = async () => {
+    if (!fundAccountId || !fundAmount || !fundPeriodId) {
+      showError('Validation Error', 'Please fill in all fields');
+      return;
+    }
+    try {
+      await fundAccount.mutateAsync({
+        accountId: fundAccountId,
+        amountCents: Math.round(parseFloat(fundAmount) * 100),
+        periodId: fundPeriodId,
+        description: 'Manual trust account funding',
+      });
+      success('Account Funded', 'Trust account has been funded successfully');
+      setShowFundForm(false);
+      setFundAccountId('');
+      setFundAmount('');
+      setFundPeriodId('');
+    } catch (err) {
+      showError('Funding Failed', err instanceof Error ? err.message : 'Unknown error');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Trust Accounts</h1>
+          <p className="text-muted-foreground">
+            Designated tax trust accounts holding funds for ATO obligations.
+          </p>
+        </div>
+        <Button onClick={() => setShowFundForm(!showFundForm)}>
+          {showFundForm ? 'Cancel' : 'Fund Account'}
+        </Button>
+      </div>
+
+      {/* Summary Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon={Vault}
+          label="Total Balance"
+          value={loadingSummary ? '...' : formatCurrency(summary?.totalBalanceCents ?? 0)}
+          description="Across all trust accounts"
+          color={COLORS.blue}
+        />
+        <StatCard
+          icon={Shield}
+          label="PAYGW Held"
+          value={loadingSummary ? '...' : formatCurrency(paygwBalance)}
+          description="Pay As You Go Withholding"
+          color={COLORS.green}
+        />
+        <StatCard
+          icon={Receipt}
+          label="GST Held"
+          value={loadingSummary ? '...' : formatCurrency(gstBalance)}
+          description="Goods & Services Tax"
+          color={COLORS.amber}
+        />
+        <StatCard
+          icon={Users}
+          label="Super Held"
+          value={loadingSummary ? '...' : formatCurrency(superBalance)}
+          description="Superannuation Guarantee"
+          color={COLORS.purple}
+        />
+      </div>
+
+      {/* Fund Form */}
+      {showFundForm && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Fund Trust Account</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Account</label>
+                <select
+                  value={fundAccountId}
+                  onChange={(e) => setFundAccountId(e.target.value)}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  <option value="">Select account...</option>
+                  {accounts.map((a) => (
+                    <option key={a.accountId} value={a.accountId}>
+                      {a.code} - {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Amount ($)</label>
+                <input
+                  type="number"
+                  value={fundAmount}
+                  onChange={(e) => setFundAmount(e.target.value)}
+                  placeholder="10000.00"
+                  min="0"
+                  step="0.01"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Period</label>
+                <select
+                  value={fundPeriodId}
+                  onChange={(e) => setFundPeriodId(e.target.value)}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  <option value="">Select period...</option>
+                  {periods
+                    .filter((p) => p.status === 'OPEN')
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.periodType} {new Date(p.startDate).toLocaleDateString('en-AU')} -{' '}
+                        {new Date(p.endDate).toLocaleDateString('en-AU')}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+            <div className="mt-4">
+              <Button onClick={handleFund} disabled={fundAccount.isPending}>
+                {fundAccount.isPending ? 'Processing...' : 'Fund Account'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Account Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Trust Account Balances</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingAccounts ? (
+            <p className="text-muted-foreground text-sm">Loading accounts...</p>
+          ) : accounts.length === 0 ? (
+            <p className="text-muted-foreground text-sm">No trust accounts found.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="pb-2 font-medium">Code</th>
+                    <th className="pb-2 font-medium">Name</th>
+                    <th className="pb-2 font-medium text-right">Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((account) => (
+                    <tr key={account.accountId} className="border-b">
+                      <td className="py-2 font-mono">{account.code}</td>
+                      <td className="py-2">{account.name}</td>
+                      <td className="py-2 text-right font-medium">
+                        {formatCurrency(account.balanceCents)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Balance Trend Chart */}
+      {chartData.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Trust Account Balances</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                <Tooltip
+                  formatter={(value: any) => [
+                    `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
+                    'Balance',
+                  ]}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="balance"
+                  stroke={COLORS.blue}
+                  fill={`${COLORS.blue}30`}
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

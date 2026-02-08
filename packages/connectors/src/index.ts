@@ -101,5 +101,9 @@ export { ANZConnector, CBAConnector, WestpacConnector, NABConnector } from './ba
 export { SquareConnector } from './pos/square.js';
 export { LightspeedConnector } from './pos/lightspeed.js';
 
+// Payment connectors
+export { PayToConnector } from './payments/payto.js';
+export type { PayToMandateResult, PayToPaymentResult } from './payments/payto.js';
+
 // Utilities
 export { normalizeTransaction, mapToLedgerEntry } from './utils/normalize.js';

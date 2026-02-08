@@ -80,12 +80,12 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('Test Org Pty Ltd');
   });
 
-  it('should render step indicators 1-4', () => {
+  it('should render step indicators 1-5', () => {
     const { container } = renderWizard();
 
     // Step indicators are circular divs with numbers
     const stepNumbers = container.querySelectorAll('.rounded-full');
-    expect(stepNumbers.length).toBeGreaterThanOrEqual(4);
+    expect(stepNumbers.length).toBeGreaterThanOrEqual(5);
   });
 
   it('should navigate to connect step on Get Started click', () => {
@@ -118,10 +118,20 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('API Key');
   });
 
+  it('should navigate to PayTo setup step', () => {
+    const { container } = renderWizard();
+
+    fireEvent.click(findButton(container, 'Get Started')!);
+    fireEvent.click(findButton(container, 'Continue')!);
+
+    expect(container.textContent).toContain('PayTo Automatic Payments');
+  });
+
   it('should navigate to education step', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
+    fireEvent.click(findButton(container, 'Continue')!);
     fireEvent.click(findButton(container, 'Continue')!);
 
     expect(container.textContent).toContain('ClearLearn Education Module');
@@ -131,6 +141,7 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
+    fireEvent.click(findButton(container, 'Continue')!);
     fireEvent.click(findButton(container, 'Continue')!);
 
     // Initially enabled
@@ -147,6 +158,7 @@ describe('StartupWizard', () => {
 
     fireEvent.click(findButton(container, 'Get Started')!);
     fireEvent.click(findButton(container, 'Continue')!);
+    fireEvent.click(findButton(container, 'Continue')!);
 
     expect(container.textContent).toContain('PAYGW Fundamentals');
     expect(container.textContent).toContain('GST Compliance');
@@ -159,6 +171,7 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
+    fireEvent.click(findButton(container, 'Continue')!);
     fireEvent.click(findButton(container, 'Continue')!);
     fireEvent.click(findButton(container, 'Continue')!);
 

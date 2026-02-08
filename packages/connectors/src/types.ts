@@ -13,7 +13,12 @@
 /**
  * Supported connector types
  */
-export type ConnectorType = 'BANK_FEED' | 'ACCOUNTING_SOFTWARE' | 'PAYROLL_SYSTEM' | 'ATO_PORTAL';
+export type ConnectorType =
+  | 'BANK_FEED'
+  | 'ACCOUNTING_SOFTWARE'
+  | 'PAYROLL_SYSTEM'
+  | 'ATO_PORTAL'
+  | 'PAYMENT_GATEWAY';
 
 /**
  * Authentication methods supported by connectors

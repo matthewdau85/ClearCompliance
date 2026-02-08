@@ -133,11 +133,20 @@ model Organisation {
   /// Tracks whether the first-run setup wizard has been completed
   wizardCompletedAt DateTime? @db.Timestamptz
 
-  evidencePacks EvidencePack[]
+  /// PayTo automatic payment: enabled/disabled per org
+  payToEnabled Boolean @default(false)
+
+  /// Trust account details for tax obligation payments
+  trustAccountBSB    String?
+  trustAccountNumber String?
+  trustAccountName   String?
+
+  evidencePacks    EvidencePack[]
   obligations   Obligation[]
   alerts        Alert[]
   incidents     Incident[]
-  basReturns    BasReturn[]
+  basReturns       BasReturn[]
+  payToAgreements  PayToAgreement[]
 
   @@map("organisations")
 }
@@ -615,6 +624,9 @@ model BasReturn {
   paidAt           DateTime? @db.Timestamptz
   paymentEntryIds  Json?     @db.JsonB // Array of BAS_PAYMENT ledger entry IDs
 
+  // PayTo payment tracking
+  payToPaymentId   String?
+
   createdAt        DateTime @default(now()) @db.Timestamptz
   updatedAt        DateTime @updatedAt @db.Timestamptz
 
@@ -624,6 +636,54 @@ model BasReturn {
   @@index([organisationId])
   @@index([periodId])
   @@map("bas_returns")
+}
+
+// ============================================================================
+// PAYTO: AGREEMENT & PAYMENT TRACKING
+// ============================================================================
+
+model PayToAgreement {
+  id                   String   @id @default(cuid())
+  organisationId       String
+  provider             String   // ZEPTO, MONOOVA, MOCK
+  mandateId            String   // External mandate ID from payment provider
+  debtorName           String   // Account holder name
+  debtorBSB            String   // BSB (6 digits)
+  debtorAccountNumber  String   // Masked account number (last 4 digits shown)
+  status               String   @default("PENDING") // PENDING, ACTIVE, SUSPENDED, REVOKED
+  maxAmountCents       Int      // Maximum debit per transaction
+  frequency            String   @default("QUARTERLY") // QUARTERLY, MONTHLY, AD_HOC
+  createdAt            DateTime @default(now()) @db.Timestamptz
+  updatedAt            DateTime @updatedAt @db.Timestamptz
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  payments     PayToPayment[]
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("payto_agreements")
+}
+
+model PayToPayment {
+  id               String    @id @default(cuid())
+  organisationId   String
+  agreementId      String
+  basReturnId      String?   // Link to the BAS return being paid
+  amountCents      Int
+  status           String    @default("PENDING") // PENDING, SUBMITTED, SETTLED, FAILED, REVERSED
+  paymentRef       String?   // External payment reference
+  submittedAt      DateTime? @db.Timestamptz
+  settledAt        DateTime? @db.Timestamptz
+  failedReason     String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  agreement PayToAgreement @relation(fields: [agreementId], references: [id])
+
+  @@index([organisationId])
+  @@index([agreementId])
+  @@index([basReturnId])
+  @@map("payto_payments")
 }
 
 // ============================================================================

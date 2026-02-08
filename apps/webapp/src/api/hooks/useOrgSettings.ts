@@ -17,8 +17,19 @@ export function useOrgSettings(client: ApiClient) {
 export function useUpdateOrgSettings(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>) =>
-      client.updateOrgSettings(data),
+    mutationFn: (
+      data: Partial<
+        Pick<
+          OrgSettings,
+          | 'learnModuleEnabled'
+          | 'wizardCompletedAt'
+          | 'payToEnabled'
+          | 'trustAccountBSB'
+          | 'trustAccountNumber'
+          | 'trustAccountName'
+        >
+      >,
+    ) => client.updateOrgSettings(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orgSettings'] });
     },
