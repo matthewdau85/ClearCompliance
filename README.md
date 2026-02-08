@@ -39,8 +39,8 @@ ClearCompliance/
 │   └── webapp/          # React + Vite frontend (port 5173)
 ├── packages/
 │   ├── shared/          # Shared types, contracts, tax calculators
-│   ├── plugins/         # Tax jurisdiction plugins (au-2024)
-│   └── connectors/      # External system connectors
+│   ├── plugins/         # Tax jurisdiction plugins (au-2024, au-2025)
+│   └── connectors/      # External system connectors (16 connectors)
 ├── infra/
 │   └── prisma/          # Database schema and migrations
 ├── scripts/             # Operational scripts
@@ -84,7 +84,11 @@ ClearCompliance/
 - Request logging middleware with auth context
 
 ### Webapp
-- React 18 + Vite 5 + TailwindCSS
+- React 18 + Vite 5 + TailwindCSS + Recharts visualizations
+- 20+ pages with collapsible sidebar navigation
+- Client-side demo mode (DemoApiClient with 25 data categories, no backend required)
+- Profile page with role-based gradient avatar
+- JWT auth (login/signup) with startup wizard (4-step onboarding)
 - UX-Compliance controls: ContextBar, GlobalSearch, HelpPanel, PeriodStateMachine
 - IrreversibleActionModal, ComplianceAlert, NextActionsWidget, ReadOnlyBanner
 - Regulator portal (read-only) with compliance overview
