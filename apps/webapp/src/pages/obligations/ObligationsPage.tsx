@@ -241,7 +241,7 @@ export function ObligationsPage() {
                     outerRadius={85}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, value }) => `${name} (${value})`}
+                    label={({ name }) => name}
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
