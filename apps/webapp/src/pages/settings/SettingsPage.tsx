@@ -12,7 +12,13 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
-import { useDemoDatasets, useResetDemoData, useApiClient, useUpdateOrgSettings } from '@/api/hooks';
+import {
+  useDemoDatasets,
+  useResetDemoData,
+  useApiClient,
+  useOrgSettings,
+  useUpdateOrgSettings,
+} from '@/api/hooks';
 import type { DemoDataset } from '@/api/client';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -90,12 +96,15 @@ export function SettingsPage() {
     }
   };
 
+  const { data: orgSettingsData } = useOrgSettings(client);
   const updateOrgSettings = useUpdateOrgSettings(client);
+  const learnEnabled =
+    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
 
   const selected = datasets.find((d) => d.id === selectedDataset);
 
   const handleLearnToggle = async () => {
-    const newValue = !organisation.learnModuleEnabled;
+    const newValue = !learnEnabled;
     try {
       await updateOrgSettings.mutateAsync({ learnModuleEnabled: newValue });
       showSuccess('Feature Updated', `ClearLearn has been ${newValue ? 'enabled' : 'disabled'}.`);
@@ -188,13 +197,13 @@ export function SettingsPage() {
                 </div>
               </div>
               <Button
-                variant={organisation.learnModuleEnabled !== false ? 'default' : 'outline'}
+                variant={learnEnabled ? 'default' : 'outline'}
                 size="sm"
                 onClick={handleLearnToggle}
                 disabled={updateOrgSettings.isPending}
                 loading={updateOrgSettings.isPending}
               >
-                {organisation.learnModuleEnabled !== false ? 'Enabled' : 'Disabled'}
+                {learnEnabled ? 'Enabled' : 'Disabled'}
               </Button>
             </div>
           </CardContent>

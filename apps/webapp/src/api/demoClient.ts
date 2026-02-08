@@ -83,6 +83,14 @@ import {
  * reasonable mock responses without modifying the underlying data.
  */
 export class DemoApiClient extends ApiClient {
+  private orgSettings: OrgSettings = {
+    id: 'demo_org_clearcompliance_v1',
+    name: 'Greenfield Consulting Pty Ltd',
+    learnModuleEnabled: true,
+    wizardCompletedAt: '2024-06-15T00:00:00.000Z',
+    reconciliationThresholdPercent: 2.0,
+  };
+
   constructor() {
     super('demo_org_clearcompliance_v1', 'demo_user_admin');
   }
@@ -137,24 +145,14 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async getOrgSettings(): Promise<{ settings: OrgSettings }> {
-    return {
-      settings: {
-        id: 'demo_org_clearcompliance_v1',
-        name: 'Greenfield Consulting Pty Ltd',
-        learnModuleEnabled: true,
-        wizardCompletedAt: '2024-06-15T00:00:00.000Z',
-        reconciliationThresholdPercent: 2.0,
-      },
-    };
+    return { settings: { ...this.orgSettings } };
   }
 
   async updateOrgSettings(
     data: Partial<Pick<OrgSettings, 'learnModuleEnabled' | 'wizardCompletedAt'>>,
   ): Promise<{ settings: OrgSettings }> {
-    const current = (await this.getOrgSettings()).settings;
-    return {
-      settings: { ...current, ...data },
-    };
+    Object.assign(this.orgSettings, data);
+    return { settings: { ...this.orgSettings } };
   }
 
   // ============================================================================
