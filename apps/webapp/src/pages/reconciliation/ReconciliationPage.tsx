@@ -20,6 +20,45 @@ import {
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  cyan: '#06b6d4',
+  indigo: '#6366f1',
+  rose: '#f43f5e',
+  slate: '#64748b',
+};
+
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border bg-card p-3 shadow-md">
+      {label && <p className="text-sm font-medium mb-1">{label}</p>}
+      {payload.map((entry: any, i: number) => (
+        <p key={i} className="text-sm" style={{ color: entry.color }}>
+          {entry.name}:{' '}
+          {typeof entry.value === 'number' && entry.value > 100
+            ? formatCurrency(entry.value)
+            : entry.value}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export function ReconciliationPage() {
   const client = useApiClient();
@@ -173,6 +212,45 @@ export function ReconciliationPage() {
                       </p>
                     </div>
                   </div>
+
+                  {/* Variance Bar Chart */}
+                  {recon.variances.length > 0 ? (
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium">
+                          Expected vs Actual by Tax Type
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ResponsiveContainer width="100%" height={280}>
+                          <BarChart
+                            data={recon.variances.map((v: any) => ({
+                              name: v.taxType,
+                              Expected: v.expectedCents,
+                              Actual: v.actualCents,
+                              Variance: Math.abs(v.varianceCents),
+                            }))}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                            <YAxis
+                              tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                              tick={{ fontSize: 11 }}
+                            />
+                            <Tooltip content={<ChartTooltip />} />
+                            <Legend />
+                            <Bar dataKey="Expected" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="Actual" fill={COLORS.green} radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="Variance" fill={COLORS.red} radius={[4, 4, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      No variance data to chart
+                    </p>
+                  )}
 
                   {/* Variance Table */}
                   {recon.variances.length > 0 && (

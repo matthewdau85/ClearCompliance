@@ -1,34 +1,102 @@
 /**
- * Dashboard Page
+ * Dashboard Page — Central Compliance Hub
  *
- * Overview of periods, allocations, and reconciliation status.
- * Includes UX-C4 Help Panel.
+ * Overview of compliance status with charts, upcoming deadlines,
+ * and a central "What Needs Doing" panel.
  *
  * @module @clearcompliance/webapp
  */
 
 import { Link } from 'react-router-dom';
-import { Calendar, DollarSign, CheckCircle, AlertTriangle } from 'lucide-react';
+import {
+  Calendar,
+  DollarSign,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  ArrowRight,
+  TrendingUp,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { HelpPanel, NextActionsWidget } from '@/components/shared';
-import { usePeriods, useTaxAccountBalances, useAlerts } from '@/api/hooks';
+import {
+  usePeriods,
+  useTaxAccountBalances,
+  useAlerts,
+  useObligations,
+  useBasReturns,
+} from '@/api/hooks';
 import { createDemoClient } from '@/api/client';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+  AreaChart,
+  Area,
+} from 'recharts';
 
-// Demo client for now
 const client = createDemoClient();
+
+// ============================================================================
+// Colour palette
+// ============================================================================
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  cyan: '#06b6d4',
+  indigo: '#6366f1',
+  rose: '#f43f5e',
+  slate: '#64748b',
+};
+
+const PERIOD_COLORS: Record<string, string> = {
+  OPEN: COLORS.blue,
+  LOCKED: COLORS.green,
+  ARCHIVED: COLORS.slate,
+};
+
+const SEVERITY_COLORS: Record<string, string> = {
+  CRITICAL: COLORS.red,
+  ERROR: COLORS.rose,
+  WARNING: COLORS.amber,
+  INFO: COLORS.blue,
+};
+
+const OBLIGATION_COLORS: Record<string, string> = {
+  PENDING: COLORS.blue,
+  OVERDUE: COLORS.red,
+  SATISFIED: COLORS.green,
+  WAIVED: COLORS.slate,
+};
+
+// ============================================================================
+// Stat Card
+// ============================================================================
 
 interface StatCardProps {
   title: string;
   value: string | number;
   description?: string;
   icon: React.ComponentType<{ className?: string }>;
-  trend?: 'up' | 'down' | 'neutral';
+  color?: string;
 }
 
-function StatCard({ title, value, description, icon: Icon }: StatCardProps) {
+function StatCard({ title, value, description, icon: Icon, color }: StatCardProps) {
   return (
     <Card role="region" aria-label={`${title}: ${value}`}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -36,34 +104,131 @@ function StatCard({ title, value, description, icon: Icon }: StatCardProps) {
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-2xl font-bold" style={color ? { color } : undefined}>
+          {value}
+        </div>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardContent>
     </Card>
   );
 }
 
+// ============================================================================
+// Custom Tooltip
+// ============================================================================
+
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border bg-card p-3 shadow-md">
+      {label && <p className="text-sm font-medium mb-1">{label}</p>}
+      {payload.map((entry: any, i: number) => (
+        <p key={i} className="text-sm" style={{ color: entry.color }}>
+          {entry.name}:{' '}
+          {typeof entry.value === 'number' && entry.value > 100
+            ? formatCurrency(entry.value)
+            : entry.value}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Dashboard
+// ============================================================================
+
 export function Dashboard() {
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
   const { data: alertsData } = useAlerts(client, { acknowledged: false });
+  const { data: obligationsData } = useObligations(client);
+  const { data: basData } = useBasReturns(client);
 
   const periods = periodsData?.periods || [];
   const balances = balancesData?.balances || [];
+  const alerts = alertsData?.alerts || [];
+  const obligations = obligationsData?.obligations || [];
+  const basReturns = basData?.basReturns || [];
 
-  const openPeriods = periods.filter((p) => p.status === 'OPEN');
-  const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
-  const totalTaxHeld = balances.reduce((sum, b) => sum + b.balanceCents, 0);
-  const unacknowledgedAlerts = alertsData?.alerts?.length || 0;
+  const openPeriods = periods.filter((p: any) => p.status === 'OPEN');
+  const lockedPeriods = periods.filter((p: any) => p.status === 'LOCKED');
+  const archivedPeriods = periods.filter((p: any) => p.status === 'ARCHIVED');
+  const totalTaxHeld = balances.reduce((sum: number, b: any) => sum + b.balanceCents, 0);
+  const unacknowledgedAlerts = alerts.length;
+
+  // --- Derived chart data ---
+
+  // Period status distribution
+  const periodStatusData = [
+    { name: 'Open', value: openPeriods.length, fill: PERIOD_COLORS.OPEN },
+    { name: 'Locked', value: lockedPeriods.length, fill: PERIOD_COLORS.LOCKED },
+    { name: 'Archived', value: archivedPeriods.length, fill: PERIOD_COLORS.ARCHIVED },
+  ].filter((d) => d.value > 0);
+
+  // Alert severity distribution
+  const alertsBySeverity = alerts.reduce(
+    (acc: Record<string, number>, a: any) => {
+      acc[a.severity] = (acc[a.severity] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+  const alertSeverityData = Object.entries(alertsBySeverity).map(([name, value]) => ({
+    name,
+    value,
+    fill: SEVERITY_COLORS[name] || COLORS.slate,
+  }));
+
+  // Tax account balances bar chart
+  const balanceChartData = balances.map((b: any) => ({
+    name: b.accountCode,
+    balance: b.balanceCents,
+  }));
+
+  // Obligation status distribution
+  const obligationsByStatus = obligations.reduce(
+    (acc: Record<string, number>, o: any) => {
+      acc[o.status] = (acc[o.status] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+  const obligationStatusData = Object.entries(obligationsByStatus).map(([name, value]) => ({
+    name,
+    value,
+    fill: OBLIGATION_COLORS[name] || COLORS.slate,
+  }));
+
+  // BAS historical trend
+  const basChartData = basReturns
+    .slice()
+    .sort((a: any, b: any) => new Date(a.periodStart).getTime() - new Date(b.periodStart).getTime())
+    .slice(-8)
+    .map((bas: any) => ({
+      period: formatDate(bas.periodStart),
+      PAYGW: bas.w4TotalPAYGWCents || 0,
+      GST: bas.gstPayableCents || 0,
+      Total: bas.totalPayableCents || 0,
+    }));
+
+  // Upcoming obligations (sorted by due date)
+  const upcomingObligations = obligations
+    .filter((o: any) => o.status === 'PENDING' || o.status === 'OVERDUE')
+    .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+    .slice(0, 6);
+
+  // Count overdue obligations
+  const overdueCount = obligations.filter((o: any) => o.status === 'OVERDUE').length;
 
   return (
-    <div className="space-y-4" role="main" aria-label="Dashboard">
+    <div className="space-y-6" role="main" aria-label="Dashboard">
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Overview of your compliance status and tax obligations.
+            Central compliance hub — your tax obligations at a glance.
           </p>
         </div>
         <HelpPanel pageId="dashboard" />
@@ -76,31 +241,358 @@ export function Dashboard() {
           value={openPeriods.length}
           description="Periods awaiting lock"
           icon={Calendar}
+          color={COLORS.blue}
         />
         <StatCard
           title="Locked Periods"
           value={lockedPeriods.length}
           description="Finalized periods"
           icon={CheckCircle}
+          color={COLORS.green}
         />
         <StatCard
           title="Tax Holdings"
           value={formatCurrency(totalTaxHeld)}
           description="Total in designated accounts"
           icon={DollarSign}
+          color={COLORS.purple}
         />
         <StatCard
           title="Alerts"
           value={unacknowledgedAlerts}
-          description="Unacknowledged alerts"
+          description={
+            overdueCount > 0 ? `${overdueCount} overdue obligations` : 'Unacknowledged alerts'
+          }
           icon={AlertTriangle}
+          color={unacknowledgedAlerts > 0 ? COLORS.red : COLORS.green}
         />
       </div>
+
+      {/* ============================================================== */}
+      {/* WHAT NEEDS DOING — Central Compliance Timeline                 */}
+      {/* ============================================================== */}
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg">What Needs Doing</CardTitle>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Upcoming deadlines and actions requiring your attention.
+          </p>
+        </CardHeader>
+        <CardContent>
+          {upcomingObligations.length === 0 &&
+          openPeriods.length === 0 &&
+          unacknowledgedAlerts === 0 ? (
+            <div className="flex items-center gap-2 text-green-600">
+              <CheckCircle className="h-5 w-5" />
+              <p className="font-medium">All clear! No pending actions.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Overdue items first */}
+              {obligations
+                .filter((o: any) => o.status === 'OVERDUE')
+                .map((o: any) => (
+                  <div
+                    key={o.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
+                      <div>
+                        <p className="font-medium text-red-700 dark:text-red-400">
+                          OVERDUE: {o.obligationType}
+                        </p>
+                        <p className="text-sm text-red-600/80 dark:text-red-400/60">
+                          Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
+                        </p>
+                      </div>
+                    </div>
+                    <Link to="/obligations">
+                      <Button size="sm" variant="outline" className="text-red-600 border-red-300">
+                        Action <ArrowRight className="ml-1 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                ))}
+
+              {/* Unacknowledged alerts */}
+              {unacknowledgedAlerts > 0 && (
+                <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+                  <div className="flex items-center gap-3">
+                    <div className="h-3 w-3 rounded-full bg-amber-500" />
+                    <div>
+                      <p className="font-medium text-amber-700 dark:text-amber-400">
+                        {unacknowledgedAlerts} Unacknowledged Alert
+                        {unacknowledgedAlerts > 1 ? 's' : ''}
+                      </p>
+                      <p className="text-sm text-amber-600/80 dark:text-amber-400/60">
+                        Review and acknowledge compliance alerts
+                      </p>
+                    </div>
+                  </div>
+                  <Link to="/alerts">
+                    <Button size="sm" variant="outline" className="text-amber-600 border-amber-300">
+                      Review <ArrowRight className="ml-1 h-3 w-3" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
+
+              {/* Open periods needing lock */}
+              {openPeriods.map((p: any) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="h-3 w-3 rounded-full bg-blue-500" />
+                    <div>
+                      <p className="font-medium text-blue-700 dark:text-blue-400">
+                        Period needs finalizing: {p.periodType}
+                      </p>
+                      <p className="text-sm text-blue-600/80 dark:text-blue-400/60">
+                        {formatDate(p.startDate)} — {formatDate(p.endDate)}
+                      </p>
+                    </div>
+                  </div>
+                  <Link to={`/periods/${p.id}`}>
+                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-300">
+                      View <ArrowRight className="ml-1 h-3 w-3" />
+                    </Button>
+                  </Link>
+                </div>
+              ))}
+
+              {/* Upcoming pending obligations */}
+              {upcomingObligations
+                .filter((o: any) => o.status === 'PENDING')
+                .map((o: any) => (
+                  <div
+                    key={o.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 rounded-full bg-blue-400" />
+                      <div>
+                        <p className="font-medium">{o.obligationType}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
+                        </p>
+                      </div>
+                    </div>
+                    <Link to="/obligations">
+                      <Button size="sm" variant="ghost">
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Next Actions (UX-C6) */}
       <NextActionsWidget />
 
-      {/* Recent Periods */}
+      {/* ============================================================== */}
+      {/* CHARTS ROW 1: Period Status + Alert Severity + Obligation Status */}
+      {/* ============================================================== */}
+      <div className="grid gap-4 md:grid-cols-3">
+        {/* Period Status Pie */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Period Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {periodsLoading || periods.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">
+                {periodsLoading ? 'Loading...' : 'No periods yet'}
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie
+                    data={periodStatusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={3}
+                    dataKey="value"
+                    label={({ name, value }) => `${name} (${value})`}
+                  >
+                    {periodStatusData.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Alert Severity Distribution */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Alert Severity</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {alertSeverityData.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8">
+                <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
+                <p className="text-sm text-muted-foreground">No active alerts</p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={alertSeverityData} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis type="number" allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 12 }} />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Bar dataKey="value" name="Alerts" radius={[0, 4, 4, 0]}>
+                    {alertSeverityData.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Obligation Status Pie */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Obligation Status</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {obligationStatusData.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No obligations</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie
+                    data={obligationStatusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={3}
+                    dataKey="value"
+                    label={({ name, value }) => `${name} (${value})`}
+                  >
+                    {obligationStatusData.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ============================================================== */}
+      {/* CHARTS ROW 2: Tax Holdings Bar + BAS Trend Area                */}
+      {/* ============================================================== */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {/* Tax Account Balances Bar Chart */}
+        <Card>
+          <CardHeader className="pb-2">
+            <div className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Tax Account Balances</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {balancesLoading || balanceChartData.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">
+                {balancesLoading ? 'Loading...' : 'No tax accounts'}
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={balanceChartData}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis
+                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                    tick={{ fontSize: 11 }}
+                  />
+                  <Tooltip formatter={(value: any) => [formatCurrency(value), 'Balance']} />
+                  <Bar
+                    dataKey="balance"
+                    name="Balance"
+                    fill={COLORS.purple}
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* BAS Historical Trend */}
+        <Card>
+          <CardHeader className="pb-2">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">BAS Payment Trend</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {basChartData.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={basChartData}>
+                  <defs>
+                    <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gradGST" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                  <YAxis
+                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                    tick={{ fontSize: 11 }}
+                  />
+                  <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey="PAYGW"
+                    stroke={COLORS.blue}
+                    fill="url(#gradPAYGW)"
+                    strokeWidth={2}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="GST"
+                    stroke={COLORS.green}
+                    fill="url(#gradGST)"
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ============================================================== */}
+      {/* BOTTOM: Recent Periods + Quick Actions                         */}
+      {/* ============================================================== */}
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
@@ -115,7 +607,7 @@ export function Dashboard() {
               <p className="text-sm text-muted-foreground">No periods found.</p>
             ) : (
               <div className="space-y-4">
-                {periods.slice(0, 5).map((period) => (
+                {periods.slice(0, 5).map((period: any) => (
                   <div
                     key={period.id}
                     className="flex items-center justify-between border-b pb-2 last:border-0"
@@ -143,57 +635,47 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Tax Account Balances */}
+        {/* Quick Actions */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Tax Account Balances</CardTitle>
+            <CardTitle className="text-lg">Quick Actions</CardTitle>
           </CardHeader>
           <CardContent>
-            {balancesLoading ? (
-              <p className="text-sm text-muted-foreground" role="status" aria-busy="true">
-                Loading...
-              </p>
-            ) : balances.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No tax accounts found.</p>
-            ) : (
-              <div className="space-y-4">
-                {balances.map((balance) => (
-                  <div
-                    key={balance.accountId}
-                    className="flex items-center justify-between border-b pb-2 last:border-0"
-                  >
-                    <div>
-                      <p className="font-medium">{balance.accountCode}</p>
-                      <p className="text-sm text-muted-foreground">Designated Tax Account</p>
-                    </div>
-                    <span className="font-semibold">{formatCurrency(balance.balanceCents)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3">
+              <Link to="/periods">
+                <Button className="w-full" size="sm">
+                  Manage Periods
+                </Button>
+              </Link>
+              <Link to="/ledger">
+                <Button variant="outline" className="w-full" size="sm">
+                  View Ledger
+                </Button>
+              </Link>
+              <Link to="/reconciliation">
+                <Button variant="outline" className="w-full" size="sm">
+                  Reconcile
+                </Button>
+              </Link>
+              <Link to="/bas">
+                <Button variant="outline" className="w-full" size="sm">
+                  Prepare BAS
+                </Button>
+              </Link>
+              <Link to="/evidence">
+                <Button variant="outline" className="w-full" size="sm">
+                  Evidence Packs
+                </Button>
+              </Link>
+              <Link to="/ai">
+                <Button variant="outline" className="w-full" size="sm">
+                  AI Insights
+                </Button>
+              </Link>
+            </nav>
           </CardContent>
         </Card>
       </div>
-
-      {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <nav aria-label="Quick actions" className="flex flex-wrap gap-4">
-            <Link to="/periods">
-              <Button>Manage Periods</Button>
-            </Link>
-            <Link to="/ledger">
-              <Button variant="outline">View Ledger</Button>
-            </Link>
-            <Link to="/evidence">
-              <Button variant="outline">Generate Evidence</Button>
-            </Link>
-          </nav>
-        </CardContent>
-      </Card>
     </div>
   );
 }
