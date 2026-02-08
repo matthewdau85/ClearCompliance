@@ -120,7 +120,7 @@ function createMockPrisma(
     };
   }>,
 ): PrismaClient {
-  return {
+  const mock: Record<string, any> = {
     period: {
       findFirst: overrides?.period?.findFirst ?? vi.fn().mockResolvedValue(mockPeriod),
     },
@@ -146,7 +146,10 @@ function createMockPrisma(
       findMany: overrides?.auditLog?.findMany ?? vi.fn().mockResolvedValue([]),
       create: overrides?.auditLog?.create ?? vi.fn().mockResolvedValue({ id: 'audit_001' }),
     },
-  } as unknown as PrismaClient;
+    $executeRaw: vi.fn().mockResolvedValue(0),
+  };
+  mock.$transaction = vi.fn().mockImplementation(async (cb: any) => cb(mock));
+  return mock as unknown as PrismaClient;
 }
 
 describe('AllocationService', () => {

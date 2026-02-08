@@ -175,12 +175,23 @@ export class DemoResetService {
         where: { id: { in: courseIds } },
       });
     }
+    await this.prisma.payToPayment.deleteMany({ where: orgFilter });
+    await this.prisma.payToAgreement.deleteMany({ where: orgFilter });
     await this.prisma.basReturn.deleteMany({ where: orgFilter });
-    await this.prisma.incident.deleteMany({ where: orgFilter });
-    await this.prisma.alert.deleteMany({ where: orgFilter });
-    await this.prisma.obligation.deleteMany({ where: orgFilter });
+    // Use raw SQL to bypass Prisma soft-delete middleware for these 4 models
+    await this.prisma
+      .$executeRaw`DELETE FROM "incidents" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+    await this.prisma
+      .$executeRaw`DELETE FROM "alerts" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+    await this.prisma
+      .$executeRaw`DELETE FROM "obligations" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
     await this.prisma.evidencePack.deleteMany({ where: orgFilter });
-    await this.prisma.ledgerEntry.deleteMany({ where: orgFilter });
+    // Use raw SQL to bypass Prisma immutability middleware + DB triggers
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" DISABLE TRIGGER USER');
+      await tx.$executeRaw`DELETE FROM "ledger_entries" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+      await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" ENABLE TRIGGER USER');
+    });
     await this.prisma.connectorAccountMapping.deleteMany({ where: orgFilter });
     await this.prisma.connectorSyncLog.deleteMany({
       where: { integration: { organisationId: { startsWith: DEMO_PREFIX } } },
@@ -191,9 +202,13 @@ export class DemoResetService {
       where: { period: { organisationId: { startsWith: DEMO_PREFIX } } },
     });
     await this.prisma.period.deleteMany({ where: orgFilter });
-    await this.prisma.account.deleteMany({ where: orgFilter });
+    // Use raw SQL to bypass Prisma soft-delete middleware for Account
+    await this.prisma
+      .$executeRaw`DELETE FROM "accounts" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
     await this.prisma.securityAuditLog.deleteMany({ where: orgFilter });
-    await this.prisma.auditLog.deleteMany({ where: orgFilter });
+    // Use raw SQL to bypass Prisma immutability middleware for AuditLog
+    await this.prisma
+      .$executeRaw`DELETE FROM "audit_logs" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
     await this.prisma.regulatorToken.deleteMany({ where: orgFilter });
     await this.prisma.idempotencyRecord.deleteMany({ where: orgFilter });
     await this.prisma.user.deleteMany({ where: { organisationId: { startsWith: DEMO_PREFIX } } });

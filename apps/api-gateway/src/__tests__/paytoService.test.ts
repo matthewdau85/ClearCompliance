@@ -80,7 +80,7 @@ function createMockPrisma(overrides?: {
     create?: ReturnType<typeof vi.fn>;
   };
 }): PrismaClient {
-  const prisma = {
+  const prisma: Record<string, any> = {
     payToAgreement: {
       create:
         overrides?.payToAgreement?.create ??
@@ -129,9 +129,11 @@ function createMockPrisma(overrides?: {
       findMany: overrides?.auditLog?.findMany ?? vi.fn().mockResolvedValue([]),
       create: overrides?.auditLog?.create ?? vi.fn().mockResolvedValue({ id: 'audit_001' }),
     },
-  } as unknown as PrismaClient;
+    $executeRaw: vi.fn().mockResolvedValue(0),
+  };
+  prisma.$transaction = vi.fn().mockImplementation(async (cb: any) => cb(prisma));
 
-  return prisma;
+  return prisma as unknown as PrismaClient;
 }
 
 describe('PayToService', () => {
