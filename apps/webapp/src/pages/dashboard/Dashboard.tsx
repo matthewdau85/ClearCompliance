@@ -422,7 +422,7 @@ export function Dashboard() {
                     outerRadius={80}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, value }) => `${name} (${value})`}
+                    label={({ name }) => name}
                   >
                     {periodStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
@@ -483,7 +483,7 @@ export function Dashboard() {
                     outerRadius={80}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, value }) => `${name} (${value})`}
+                    label={({ name }) => name}
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />

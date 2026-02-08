@@ -481,7 +481,7 @@ export function LedgerPage() {
                         outerRadius={85}
                         paddingAngle={3}
                         dataKey="value"
-                        label={({ name, value }) => `${name} (${value})`}
+                        label={({ name }) => name}
                       >
                         {entryTypeChartData.map((entry, index) => (
                           <Cell key={index} fill={entry.fill} />
