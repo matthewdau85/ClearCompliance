@@ -9,9 +9,7 @@
 
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { createDemoClient } from '@/api/client';
-
-const client = createDemoClient();
+import { useApiClient } from '@/api/context';
 
 export interface Period {
   id: string;
@@ -36,6 +34,7 @@ const PeriodContext = createContext<PeriodContextValue | null>(null);
 const SELECTED_PERIOD_KEY = 'clearcompliance:selectedPeriodId';
 
 export function PeriodProvider({ children }: { children: ReactNode }) {
+  const client = useApiClient();
   const [selectedPeriod, setSelectedPeriodState] = useState<Period | null>(null);
 
   const { data, isLoading } = useQuery({

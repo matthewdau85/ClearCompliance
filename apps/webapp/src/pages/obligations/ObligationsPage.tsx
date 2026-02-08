@@ -13,8 +13,13 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { HelpPanel, useToast } from '@/components/shared';
-import { useObligations, useSatisfyObligation, useWaiveObligation } from '@/api/hooks';
-import { createDemoClient, type ObligationItem } from '@/api/client';
+import {
+  useObligations,
+  useSatisfyObligation,
+  useWaiveObligation,
+  useApiClient,
+} from '@/api/hooks';
+import type { ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
 import {
@@ -66,8 +71,6 @@ function ChartTooltip({ active, payload, label }: any) {
   );
 }
 
-const client = createDemoClient();
-
 const STATUS_OPTIONS = ['ALL', 'PENDING', 'OVERDUE', 'SATISFIED', 'WAIVED'] as const;
 
 function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 'secondary' {
@@ -84,6 +87,7 @@ function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 
 }
 
 export function ObligationsPage() {
+  const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');

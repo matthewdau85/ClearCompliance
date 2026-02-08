@@ -20,8 +20,8 @@ import {
   type AlertEvidence,
 } from '@/components/shared/ComplianceAlert';
 import { HelpPanel } from '@/components/shared';
-import { useAlerts, useAcknowledgeAlert } from '@/api/hooks';
-import { createDemoClient, type AlertItem } from '@/api/client';
+import { useAlerts, useAcknowledgeAlert, useApiClient } from '@/api/hooks';
+import type { AlertItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatLabel } from '@/lib/utils';
 import {
@@ -53,8 +53,6 @@ const SEVERITY_COLORS: Record<string, string> = {
   WARNING: COLORS.amber,
   INFO: COLORS.blue,
 };
-
-const client = createDemoClient();
 
 const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'ERROR', 'WARNING', 'INFO'] as const;
 
@@ -94,6 +92,7 @@ function mapAlertToProps(
 }
 
 export function AlertsPage() {
+  const client = useApiClient();
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showAcknowledged, setShowAcknowledged] = useState(false);
   const [page, setPage] = useState(0);

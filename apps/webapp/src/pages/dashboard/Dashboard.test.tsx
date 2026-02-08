@@ -31,10 +31,7 @@ vi.mock('@/api/hooks', () => ({
   useAlerts: vi.fn(),
   useObligations: vi.fn(),
   useBasReturns: vi.fn(),
-}));
-
-vi.mock('@/api/client', () => ({
-  createDemoClient: vi.fn(() => ({})),
+  useApiClient: vi.fn(() => ({})),
 }));
 
 import {
