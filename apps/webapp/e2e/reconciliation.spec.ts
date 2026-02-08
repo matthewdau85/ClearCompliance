@@ -15,7 +15,7 @@ test.describe('Reconciliation View', () => {
       await page.waitForLoadState('networkidle');
 
       // Should show reconciliation section
-      const reconciliationCard = page.getByText(/Reconciliation|Variance|Expected vs Actual/i);
+      const reconciliationCard = page.getByRole('heading', { name: /Reconciliation/i }).first();
       await expect(reconciliationCard).toBeVisible();
     }
   });
@@ -62,7 +62,7 @@ test.describe('Allocation View', () => {
       await page.waitForLoadState('networkidle');
 
       // Should show allocation section
-      const allocationSection = page.getByText(/Allocation|Recommendations|Tax Type/i);
+      const allocationSection = page.getByRole('heading', { name: /Allocation Recommendations/i });
       await expect(allocationSection).toBeVisible();
     }
   });
