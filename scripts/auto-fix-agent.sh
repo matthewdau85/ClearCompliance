@@ -347,14 +347,14 @@ run_soak() {
     fi
   done
 
-  # Check for HTTP errors (non-2xx)
+  # Check for HTTP errors (non-2xx) — exclude W-test lines which mention status codes in descriptions
   local http_errors
-  http_errors=$(echo "$output" | grep -cP ': [45]\d{2} ' 2>/dev/null || true)
+  http_errors=$(echo "$output" | grep -vE 'PASS|W[0-9]' | grep -cP ': [45]\d{2} ' 2>/dev/null || true)
   http_errors=${http_errors:-0}
   error_count=$((error_count + http_errors))
 
   if [ "$error_count" -gt 0 ]; then
-    echo "$output" | grep -E 'FAIL|: [45]' | head -20 > "$REPORT_DIR/soak-failures.txt"
+    echo "$output" | grep -vE 'PASS' | grep -E 'FAIL|: [45][0-9]{2} ' | head -20 > "$REPORT_DIR/soak-failures.txt"
   else
     : > "$REPORT_DIR/soak-failures.txt"
   fi
@@ -425,9 +425,16 @@ Fix all failures listed above."
   changed=$( (git -C "$PROJECT_ROOT" diff --name-only; git -C "$PROJECT_ROOT" diff --cached --name-only) 2>/dev/null \
     | sort -u | grep -v '\.test\.' | grep -v '\.spec\.' || echo "")
   if [ -n "$changed" ]; then
+    # Map phase name to valid commitlint scope
+    local scope
+    case $phase in
+      unit|api_e2e|soak) scope="api" ;;
+      webapp_e2e)        scope="webapp" ;;
+      *)                 scope="api" ;;
+    esac
     echo "$changed" | xargs -I{} git -C "$PROJECT_ROOT" add "{}" 2>/dev/null
     git -C "$PROJECT_ROOT" commit -m "$(cat <<EOF
-fix($phase): auto-fix agent iteration $iteration
+fix($scope): auto-fix agent $phase iteration $iteration
 
 Co-Authored-By: Claude Code Auto-Fix Agent <noreply@anthropic.com>
 EOF
