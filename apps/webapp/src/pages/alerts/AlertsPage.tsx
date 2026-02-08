@@ -23,6 +23,7 @@ import { HelpPanel } from '@/components/shared';
 import { useAlerts, useAcknowledgeAlert } from '@/api/hooks';
 import { createDemoClient, type AlertItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { formatLabel } from '@/lib/utils';
 import {
   BarChart,
   Bar,
@@ -121,7 +122,7 @@ export function AlertsPage() {
     return ['CRITICAL', 'ERROR', 'WARNING', 'INFO']
       .filter((sev) => counts[sev])
       .map((sev) => ({
-        name: sev,
+        name: formatLabel(sev),
         count: counts[sev],
         fill: SEVERITY_COLORS[sev] || COLORS.slate,
       }));
@@ -153,7 +154,7 @@ export function AlertsPage() {
                     setPage(0);
                   }}
                 >
-                  {sev}
+                  {formatLabel(sev)}
                 </Button>
               ))}
             </div>

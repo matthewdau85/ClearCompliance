@@ -38,6 +38,29 @@ export function formatPercent(value: number): string {
 }
 
 /**
+ * Format enum/code label for display — replaces underscores with spaces
+ * and title-cases words while preserving known tax abbreviations.
+ */
+const PRESERVE_CASE = new Set([
+  'PAYGW',
+  'GST',
+  'BAS',
+  'FBT',
+  'SUPER',
+  'ATO',
+  'ABN',
+  'PAYGI',
+  'STSL',
+]);
+
+export function formatLabel(str: string): string {
+  return str
+    .split('_')
+    .map((word) => (PRESERVE_CASE.has(word) ? word : word.charAt(0) + word.slice(1).toLowerCase()))
+    .join(' ');
+}
+
+/**
  * Format date and time for display
  */
 export function formatDateTime(date: string | Date): string {

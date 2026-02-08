@@ -43,3 +43,14 @@ export function useLodgeBas(client: ApiClient) {
     },
   });
 }
+
+export function useConfirmAtoLodgement(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ basId, atoReferenceNumber }: { basId: string; atoReferenceNumber: string }) =>
+      client.confirmAtoLodgement(basId, { atoReferenceNumber }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+    },
+  });
+}

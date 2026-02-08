@@ -19,7 +19,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   BarChart,
   Bar,
@@ -225,7 +225,7 @@ export function ReconciliationPage() {
                         <ResponsiveContainer width="100%" height={280}>
                           <BarChart
                             data={recon.variances.map((v: any) => ({
-                              name: v.taxType,
+                              name: formatLabel(v.taxType),
                               Expected: v.expectedCents,
                               Actual: v.actualCents,
                               Variance: Math.abs(v.varianceCents),
@@ -271,7 +271,7 @@ export function ReconciliationPage() {
                           {recon.variances.map((v, i) => (
                             <tr key={i} className="border-b">
                               <td className="py-3">
-                                <Badge>{v.taxType}</Badge>
+                                <Badge>{formatLabel(v.taxType)}</Badge>
                               </td>
                               <td className="py-3 font-mono text-xs">{v.accountCode}</td>
                               <td className="py-3 text-right">{formatCurrency(v.expectedCents)}</td>

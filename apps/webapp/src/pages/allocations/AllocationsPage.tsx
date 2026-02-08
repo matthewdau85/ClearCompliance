@@ -19,7 +19,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   BarChart,
   Bar,
@@ -127,7 +127,7 @@ export function AllocationsPage() {
           {balances.map((b) => (
             <Card key={b.accountId}>
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground">{b.accountCode}</p>
+                <p className="text-sm text-muted-foreground">{formatLabel(b.accountCode)}</p>
                 <p className="text-2xl font-bold">{formatCurrency(b.balanceCents)}</p>
               </CardContent>
             </Card>
@@ -226,7 +226,7 @@ export function AllocationsPage() {
                       <ResponsiveContainer width="100%" height={280}>
                         <BarChart
                           data={allocation.recommendations.map((r: any) => ({
-                            name: r.taxType,
+                            name: formatLabel(r.taxType),
                             Allocated: r.currentAllocatedCents,
                             Recommended: r.recommendedAllocationCents,
                           }))}
@@ -279,7 +279,7 @@ export function AllocationsPage() {
                         {allocation.recommendations.map((rec) => (
                           <tr key={rec.taxType} className="border-b">
                             <td className="py-3">
-                              <Badge>{rec.taxType}</Badge>
+                              <Badge>{formatLabel(rec.taxType)}</Badge>
                             </td>
                             <td className="py-3 font-mono text-xs">{rec.targetAccountCode}</td>
                             <td className="py-3 text-right">
@@ -332,7 +332,7 @@ export function AllocationsPage() {
                   .filter((r) => r.recommendedAllocationCents > 0)
                   .map((r) => (
                     <div key={r.taxType} className="flex justify-between text-sm">
-                      <span>{r.taxType}</span>
+                      <span>{formatLabel(r.taxType)}</span>
                       <span className="font-medium">
                         {formatCurrency(r.recommendedAllocationCents)}
                       </span>

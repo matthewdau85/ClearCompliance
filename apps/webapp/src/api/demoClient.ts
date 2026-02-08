@@ -738,7 +738,7 @@ export class DemoApiClient extends ApiClient {
           status: 'LODGED',
           lodgedAt: new Date().toISOString(),
           lodgedByUserId: 'demo_user_admin',
-          atoReferenceNumber: `BAS-DEMO-${Date.now()}`,
+          atoReferenceNumber: null,
         },
       };
     }
@@ -766,6 +766,23 @@ export class DemoApiClient extends ApiClient {
       throw new ApiError('BAS return not found', 404);
     }
     return { basReturn };
+  }
+
+  async confirmAtoLodgement(
+    basId: string,
+    data: { atoReferenceNumber: string },
+  ): Promise<{ basReturn: BasReturn }> {
+    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
+    if (!existing) {
+      throw new ApiError('BAS return not found', 404);
+    }
+    return {
+      basReturn: {
+        ...existing,
+        atoReferenceNumber: data.atoReferenceNumber,
+        updatedAt: new Date().toISOString(),
+      },
+    };
   }
 
   // ============================================================================

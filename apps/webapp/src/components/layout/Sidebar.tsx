@@ -132,7 +132,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       aria-label="Main navigation"
     >
       {/* Sidebar content */}
-      <div className="flex-1 overflow-y-auto thin-scrollbar py-2">
+      <div className="flex-1 overflow-y-auto py-2">
         {filteredGroups.map((group) => (
           <div key={group.label} className="mb-1">
             {/* Group header */}
