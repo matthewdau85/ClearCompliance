@@ -26,7 +26,9 @@ describe('GlobalSearch', () => {
     await user.click(getTriggerButton());
 
     // The modal contains a text input with the search placeholder
-    expect(screen.getByPlaceholderText('Search periods, entries, evidence...')).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('Search pages, periods, entries, accounts, evidence...'),
+    ).toBeInTheDocument();
   });
 
   it('should close modal on Escape key', async () => {
@@ -36,13 +38,15 @@ describe('GlobalSearch', () => {
 
     // Open the modal
     await user.click(getTriggerButton());
-    expect(screen.getByPlaceholderText('Search periods, entries, evidence...')).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('Search pages, periods, entries, accounts, evidence...'),
+    ).toBeInTheDocument();
 
     // Press Escape to close
     await user.keyboard('{Escape}');
 
     expect(
-      screen.queryByPlaceholderText('Search periods, entries, evidence...'),
+      screen.queryByPlaceholderText('Search pages, periods, entries, accounts, evidence...'),
     ).not.toBeInTheDocument();
   });
 });

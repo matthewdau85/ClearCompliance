@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -17,6 +17,54 @@ import { useObligations, useSatisfyObligation, useWaiveObligation } from '@/api/
 import { createDemoClient, type ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatDate, exportCsv } from '@/lib/utils';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  cyan: '#06b6d4',
+  indigo: '#6366f1',
+  rose: '#f43f5e',
+  slate: '#64748b',
+};
+
+const OBLIGATION_COLORS: Record<string, string> = {
+  PENDING: COLORS.blue,
+  OVERDUE: COLORS.red,
+  SATISFIED: COLORS.green,
+  WAIVED: COLORS.slate,
+};
+
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border bg-card p-3 shadow-md">
+      {label && <p className="text-sm font-medium mb-1">{label}</p>}
+      {payload.map((entry: any, i: number) => (
+        <p key={i} className="text-sm" style={{ color: entry.color }}>
+          {entry.name}:{' '}
+          {typeof entry.value === 'number' && entry.value > 100
+            ? formatCurrency(entry.value)
+            : entry.value}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 const client = createDemoClient();
 
@@ -81,6 +129,30 @@ export function ObligationsPage() {
   const canAct = (obl: ObligationItem) =>
     !isReadOnly && (obl.status === 'PENDING' || obl.status === 'OVERDUE');
 
+  const obligationStatusData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    obligations.forEach((o: any) => {
+      counts[o.status] = (counts[o.status] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, value]) => ({
+      name,
+      value,
+      fill: OBLIGATION_COLORS[name] || COLORS.slate,
+    }));
+  }, [obligations]);
+
+  const obligationAmountData = useMemo(() => {
+    const amounts: Record<string, number> = {};
+    obligations.forEach((o: any) => {
+      amounts[o.status] = (amounts[o.status] || 0) + (o.amountCents || 0);
+    });
+    return Object.entries(amounts).map(([name, value]) => ({
+      name,
+      amount: value,
+      fill: OBLIGATION_COLORS[name] || COLORS.slate,
+    }));
+  }, [obligations]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -136,6 +208,70 @@ export function ObligationsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Obligation Charts */}
+      {obligations.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Status Donut */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Obligations by Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <Pie
+                    data={obligationStatusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={55}
+                    outerRadius={85}
+                    paddingAngle={3}
+                    dataKey="value"
+                    label={({ name, value }) => `${name} (${value})`}
+                  >
+                    {obligationStatusData.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Amounts by Status Bar */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Total Amounts by Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={obligationAmountData}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis
+                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                    tick={{ fontSize: 11 }}
+                  />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Bar dataKey="amount" name="Amount" radius={[4, 4, 0, 0]}>
+                    {obligationAmountData.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+      ) : !isLoading ? (
+        <Card>
+          <CardContent className="py-6">
+            <p className="text-sm text-muted-foreground text-center">No obligation data to chart</p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Obligations Table */}
       <Card>

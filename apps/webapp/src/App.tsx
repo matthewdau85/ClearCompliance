@@ -32,6 +32,7 @@ import { LearnPage } from '@/pages/learn/LearnPage';
 import { AuditPage } from '@/pages/audit/AuditPage';
 import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { HelpPage } from '@/pages/help/HelpPage';
 import { TaxCalculatorPage } from '@/pages/tax/TaxCalculatorPage';
 import { AccountsPage } from '@/pages/accounts/AccountsPage';
@@ -107,6 +108,7 @@ function App() {
                       <Route path="regulator" element={<RegulatorPortalPage />} />
                       <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
                       <Route path="settings" element={<SettingsPage />} />
+                      <Route path="profile" element={<ProfilePage />} />
                       <Route path="help" element={<HelpPage />} />
                       <Route path="*" element={<NotFound />} />
                     </Route>

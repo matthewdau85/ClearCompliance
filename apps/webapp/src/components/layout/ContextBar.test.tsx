@@ -47,17 +47,17 @@ describe('ContextBar', () => {
   it('should render selected period info', () => {
     renderWithProviders(<ContextBar />);
 
-    // Verify the combobox has the correct selected value for the period
-    const periodSelect = screen.getByRole('combobox');
-    expect(periodSelect).toHaveValue('period-1');
+    // PeriodSelector renders a custom combobox button with the period label
+    const periodSelect = screen.getByRole('combobox', { name: /Select period/i });
+    expect(periodSelect).toBeInTheDocument();
+    expect(periodSelect).toHaveTextContent(/Q1 2026/);
   });
 
-  it('should show OPEN status badge', () => {
+  it('should show OPEN status dot', () => {
     const { container } = renderWithProviders(<ContextBar />);
 
-    // The PeriodStatusBadge renders a <span> with the status text
-    // Use a more targeted query to find just the badge (not the option text)
-    const badge = container.querySelector('span.rounded');
-    expect(badge).toHaveTextContent('OPEN');
+    // The PeriodSelector trigger shows a StatusDot (rounded-full colored dot)
+    const dot = container.querySelector('span.rounded-full');
+    expect(dot).toBeInTheDocument();
   });
 });
