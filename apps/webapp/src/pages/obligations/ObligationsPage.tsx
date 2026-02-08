@@ -21,7 +21,13 @@ import {
 } from '@/api/hooks';
 import type { ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
+import {
+  formatCurrency,
+  formatCurrencyCompact,
+  formatDate,
+  exportCsv,
+  formatLabel,
+} from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -143,15 +149,17 @@ export function ObligationsPage() {
     !isReadOnly && (obl.status === 'PENDING' || obl.status === 'OVERDUE');
 
   const obligationStatusData = useMemo(() => {
-    const counts: Record<string, number> = {};
+    const amounts: Record<string, number> = {};
     obligations.forEach((o: any) => {
-      counts[o.status] = (counts[o.status] || 0) + 1;
+      amounts[o.status] = (amounts[o.status] || 0) + (o.amountCents || 0);
     });
-    return Object.entries(counts).map(([key, value]) => ({
-      name: formatLabel(key),
-      value,
-      fill: OBLIGATION_COLORS[key] || COLORS.slate,
-    }));
+    return Object.entries(amounts)
+      .filter(([, value]) => value > 0)
+      .map(([key, value]) => ({
+        name: formatLabel(key),
+        value,
+        fill: OBLIGATION_COLORS[key] || COLORS.slate,
+      }));
   }, [obligations]);
 
   const obligationAmountData = useMemo(() => {
@@ -241,7 +249,9 @@ export function ObligationsPage() {
                     outerRadius={85}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name }) => name}
+                    label={({ name, value, percent }: any) =>
+                      `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
+                    }
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />

@@ -19,6 +19,17 @@ export function formatCurrency(cents: number): string {
 }
 
 /**
+ * Format cents as compact currency for chart labels (e.g. $44K, $1.2M)
+ */
+export function formatCurrencyCompact(cents: number): string {
+  const dollars = Math.abs(cents) / 100;
+  const sign = cents < 0 ? '-' : '';
+  if (dollars >= 1_000_000) return `${sign}$${(dollars / 1_000_000).toFixed(1)}M`;
+  if (dollars >= 1_000) return `${sign}$${(dollars / 1_000).toFixed(0)}K`;
+  return `${sign}$${dollars.toFixed(0)}`;
+}
+
+/**
  * Format date for display
  */
 export function formatDate(date: string | Date): string {

@@ -17,7 +17,13 @@ import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/h
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useToast, HelpPanel } from '@/components/shared';
-import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
+import {
+  formatCurrency,
+  formatCurrencyCompact,
+  formatDate,
+  exportCsv,
+  formatLabel,
+} from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -188,15 +194,17 @@ export function LedgerPage() {
   }, [filteredEntries]);
 
   const entryTypeChartData = useMemo(() => {
-    const counts: Record<string, number> = {};
+    const amounts: Record<string, number> = {};
     entries.forEach((e: any) => {
-      counts[e.entryType] = (counts[e.entryType] || 0) + 1;
+      amounts[e.entryType] = (amounts[e.entryType] || 0) + Math.abs(e.amountCents || 0);
     });
-    return Object.entries(counts).map(([key, value]) => ({
-      name: formatLabel(key),
-      value,
-      fill: ENTRY_TYPE_COLORS[key] || COLORS.slate,
-    }));
+    return Object.entries(amounts)
+      .filter(([, value]) => value > 0)
+      .map(([key, value]) => ({
+        name: formatLabel(key),
+        value,
+        fill: ENTRY_TYPE_COLORS[key] || COLORS.slate,
+      }));
   }, [entries]);
 
   const debitCreditChartData = useMemo(() => {
@@ -481,7 +489,9 @@ export function LedgerPage() {
                         outerRadius={85}
                         paddingAngle={3}
                         dataKey="value"
-                        label={({ name }) => name}
+                        label={({ name, value, percent }: any) =>
+                          `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
+                        }
                       >
                         {entryTypeChartData.map((entry, index) => (
                           <Cell key={index} fill={entry.fill} />

@@ -29,7 +29,7 @@ import {
   useBasReturns,
   useApiClient,
 } from '@/api/hooks';
-import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
+import { formatCurrency, formatCurrencyCompact, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -185,19 +185,21 @@ export function Dashboard() {
     balance: b.balanceCents,
   }));
 
-  // Obligation status distribution
-  const obligationsByStatus = obligations.reduce(
+  // Obligation amounts by status
+  const obligationAmountsByStatus = obligations.reduce(
     (acc: Record<string, number>, o: any) => {
-      acc[o.status] = (acc[o.status] || 0) + 1;
+      acc[o.status] = (acc[o.status] || 0) + (o.amountCents || 0);
       return acc;
     },
     {} as Record<string, number>,
   );
-  const obligationStatusData = Object.entries(obligationsByStatus).map(([key, value]) => ({
-    name: formatLabel(key),
-    value,
-    fill: OBLIGATION_COLORS[key] || COLORS.slate,
-  }));
+  const obligationStatusData = Object.entries(obligationAmountsByStatus)
+    .filter(([, value]) => value > 0)
+    .map(([key, value]) => ({
+      name: formatLabel(key),
+      value,
+      fill: OBLIGATION_COLORS[key] || COLORS.slate,
+    }));
 
   // BAS historical trend
   const basChartData = basReturns
@@ -422,7 +424,9 @@ export function Dashboard() {
                     outerRadius={80}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name }) => name}
+                    label={({ name, percent }: any) =>
+                      `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+                    }
                   >
                     {periodStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
@@ -483,7 +487,9 @@ export function Dashboard() {
                     outerRadius={80}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name }) => name}
+                    label={({ name, value, percent }: any) =>
+                      `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
+                    }
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
