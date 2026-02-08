@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -23,6 +23,35 @@ import { HelpPanel } from '@/components/shared';
 import { useAlerts, useAcknowledgeAlert } from '@/api/hooks';
 import { createDemoClient, type AlertItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
+
+const COLORS = {
+  blue: '#3b82f6',
+  green: '#22c55e',
+  amber: '#f59e0b',
+  red: '#ef4444',
+  purple: '#a855f7',
+  cyan: '#06b6d4',
+  indigo: '#6366f1',
+  rose: '#f43f5e',
+  slate: '#64748b',
+};
+
+const SEVERITY_COLORS: Record<string, string> = {
+  CRITICAL: COLORS.red,
+  ERROR: COLORS.rose,
+  WARNING: COLORS.amber,
+  INFO: COLORS.blue,
+};
 
 const client = createDemoClient();
 
@@ -84,6 +113,20 @@ export function AlertsPage() {
     await acknowledgeMutation.mutateAsync({ id, reason });
   };
 
+  const alertsBySeverity = useMemo(() => {
+    const counts: Record<string, number> = {};
+    alerts.forEach((a: any) => {
+      counts[a.severity] = (counts[a.severity] || 0) + 1;
+    });
+    return ['CRITICAL', 'ERROR', 'WARNING', 'INFO']
+      .filter((sev) => counts[sev])
+      .map((sev) => ({
+        name: sev,
+        count: counts[sev],
+        fill: SEVERITY_COLORS[sev] || COLORS.slate,
+      }));
+  }, [alerts]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -129,6 +172,36 @@ export function AlertsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Alert Severity Chart */}
+      {alertsBySeverity.length > 0 ? (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Alerts by Severity</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={alertsBySeverity} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                <XAxis type="number" allowDecimals={false} />
+                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={(value: any) => [value, 'Alerts']} />
+                <Bar dataKey="count" name="Alerts" radius={[0, 4, 4, 0]}>
+                  {alertsBySeverity.map((entry, index) => (
+                    <Cell key={index} fill={entry.fill} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      ) : !isLoading ? (
+        <Card>
+          <CardContent className="py-6">
+            <p className="text-sm text-muted-foreground text-center">No alert data to chart</p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Alert List */}
       <Card>

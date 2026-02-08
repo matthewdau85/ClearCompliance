@@ -49,13 +49,16 @@ curl http://localhost:3000/health
 **What to show:**
 1. The **demo banner** at the top (acknowledges demo mode)
 2. The **context bar** showing: Tenant > Organisation > Period selection
-3. **Four stat cards**: Open Periods, Locked Periods, Tax Holdings, Alerts
-4. **Recent Periods** section showing Q4 2025 (LOCKED) and Q1 2026 (OPEN)
-5. **Tax Account Balances** — PAYGW: $40,500 and GST: $39,000
-6. **Next Actions Widget** — shows "Generate evidence pack for Q4 2025"
+3. **Stat cards**: Open Periods, Locked Periods, Tax Holdings, Alerts
+4. **"What Needs Doing" panel** — prioritised action items with severity badges
+5. **Period Status donut chart** — OPEN/LOCKED/ARCHIVED distribution
+6. **Alert Severity bar chart** — CRITICAL/HIGH/MEDIUM/LOW breakdown
+7. **Tax Account Balances bar chart** — PAYGW, GST, SUPER holdings
+8. **BAS Payment Trend area chart** — PAYGW vs GST over time
+9. **Role-based gradient avatar** in navbar (purple for OWNER, blue for ADMIN)
 
 **Script:**
-> "The dashboard shows our compliance overview. We have two periods — Q4 2025 is locked and Q1 2026 is currently open. Tax accounts show $40,500 in PAYGW withheld and $39,000 in GST collected. The system is prompting us to generate an evidence pack for the locked period."
+> "The dashboard shows our compliance overview with interactive charts. We have six periods across two financial years. The 'What Needs Doing' panel prioritises outstanding actions. The charts show period status distribution, alert severity breakdown, and tax account balances. The BAS trend shows payment patterns over time."
 
 ---
 
@@ -207,15 +210,17 @@ curl -s -X POST http://localhost:3000/v1/tax/calculate \
 
 ### SCENE 7: Integrations (7:30 - 8:00)
 
-**Click:** "Integrations" in the navbar
+**Click:** "Integrations" in the sidebar
 
 **What to show:**
-1. **Available Connectors** section showing connector types
-2. Categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL
-3. Capability badges on each connector
+1. **Available Connectors** section — 8 connectors across 4 categories
+2. Categories: Accounting Software (Xero, MYOB, QuickBooks, Reckon), Bank Feeds (ANZ, CommBank, NAB, Westpac), Payroll Systems, ATO Portal
+3. **Active Integrations** — Xero (CONNECTED), ANZ (CONNECTED), CommBank (PENDING)
+4. Status badges and last sync times
+5. Connect modal with auth-method-specific inputs (OAuth2 vs API Key)
 
 **Script:**
-> "The integrations page shows available connectors for banks, accounting software, payroll systems, and the ATO portal. Each connector declares its capabilities — transactions, accounts, push support, and real-time sync."
+> "The integrations page shows 8 available connectors grouped by category. We have active connections to Xero and ANZ Bank with a pending CommBank integration. Each connector shows its sync status and capabilities."
 
 ---
 
@@ -238,7 +243,7 @@ curl -s -X POST http://localhost:3000/v1/tax/calculate \
 **Navigate back to:** Dashboard (http://localhost:5173)
 
 **Script:**
-> "To summarise: ClearCompliance provides deterministic tax calculations using ATO-certified data, an immutable hash-chained ledger, cryptographically signed evidence packs, automated compliance alerts, and a full RBAC system with 5 roles and 43 actions. The system currently has 882 automated tests across 69 test files, with a 10-phase plan to reach 1,100+ tests covering 16 new controls."
+> "To summarise: ClearCompliance provides deterministic tax calculations using ATO-certified data, an immutable hash-chained ledger, cryptographically signed evidence packs, automated compliance alerts, and a full RBAC system with 5 roles. The system has 1,003 automated tests across 86 test files, 101 HTTP endpoints, 22 route modules, and a client-side demo mode with comprehensive mock data covering all 20+ pages."
 
 ---
 
@@ -246,13 +251,16 @@ curl -s -X POST http://localhost:3000/v1/tax/calculate \
 
 ### Key Numbers to Mention
 
-- **882 tests** across 69 test files
+- **1,003 tests** across 86 test files (538 api-gw, 265 shared, 79 plugins, 83 webapp, 38 connectors)
+- **101 HTTP endpoints** across 22 route modules under /v1/ prefix
+- **200 source files** (62 api-gw, 42 shared, 4 plugins, 76 webapp, 16 connectors)
 - **36 controls** (CC-001 through CC-036) documented
-- **16 route modules** under /v1/ prefix
-- **5 RBAC roles**, 43 actions
+- **5 RBAC roles** with capability-based authorization
 - **ATO NAT 1004** coefficient formula (y = ax - b)
 - **SHA-256** hash chains + **Ed25519** evidence signing
-- **3-layer tenant isolation**: middleware + RLS + AsyncLocalStorage
+- **3-layer tenant isolation**: Prisma middleware + AsyncLocalStorage + auth context
+- **Client-side demo mode**: DemoApiClient with 25 data categories, no backend required
+- **8 connectors**: Xero, MYOB, QuickBooks, Reckon, ANZ, CommBank, NAB, Westpac
 
 ### API Curl Commands for Terminal Demo
 

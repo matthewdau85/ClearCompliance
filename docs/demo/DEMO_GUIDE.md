@@ -28,7 +28,9 @@ pnpm prisma:generate
 pnpm prisma:migrate
 ```
 
-## One-Click Demo
+## Demo Options
+
+### Option 1: Full Stack (API + Database)
 
 Run the complete demo setup with a single command:
 
@@ -44,6 +46,30 @@ This script will:
 5. Start the API server
 6. Print demo credentials and endpoints
 
+Then start the webapp separately:
+```bash
+cd apps/webapp && pnpm dev
+```
+
+### Option 2: Client-Side Only (No Backend Required)
+
+For a quick demo without any database or API server:
+
+```bash
+cd apps/webapp
+echo "VITE_DEMO_MODE=true" > .env
+pnpm dev
+# → http://localhost:5173 with full mock data
+```
+
+The webapp's `DemoApiClient` provides comprehensive mock data for all 20+ pages:
+- 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
+- 8 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CommBank, NAB, Westpac)
+- 3 active integrations, 8 alerts, 10 obligations
+- AI anomaly alerts, BAS forecasts, compliance chat
+- 5 ClearLearn courses with lessons, progress, and certificates
+- Recharts visualizations on Dashboard, Alerts, Allocations, BAS, Ledger, Obligations, Reconciliation
+
 ## Short Demo Path (5-8 minutes)
 
 ### Step 1: Start the Demo Environment
@@ -54,21 +80,21 @@ This script will:
 
 ### Step 2: View Period Status
 ```bash
-curl -s http://localhost:3000/api/periods \
+curl -s http://localhost:3000/v1/periods \
   -H "Authorization: Bearer $DEMO_TOKEN" | jq
 ```
 **Say:** "Here we see Q1 2026 period in OPEN status, ready to receive transactions."
 
 ### Step 3: Review Ledger Entries
 ```bash
-curl -s "http://localhost:3000/api/periods/$PERIOD_ID/entries" \
+curl -s "http://localhost:3000/v1/periods/$PERIOD_ID/entries" \
   -H "Authorization: Bearer $DEMO_TOKEN" | jq
 ```
 **Say:** "The ledger shows payroll and sales entries imported from connected systems, each with cryptographic idempotency keys."
 
 ### Step 4: Lock the Period
 ```bash
-curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/lock" \
+curl -s -X POST "http://localhost:3000/v1/periods/$PERIOD_ID/lock" \
   -H "Authorization: Bearer $DEMO_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{}' | jq
@@ -77,7 +103,7 @@ curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/lock" \
 
 ### Step 5: Generate Evidence Pack
 ```bash
-curl -s -X POST "http://localhost:3000/api/evidence/generate" \
+curl -s -X POST "http://localhost:3000/v1/evidence/generate" \
   -H "Authorization: Bearer $DEMO_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"periodId\": \"$PERIOD_ID\"}" | jq
@@ -93,7 +119,7 @@ pnpm evidence:verify ./evidence-packs/latest.zip
 ### Step 7: Regulator Access
 ```bash
 # Create regulator token
-curl -s -X POST "http://localhost:3000/api/regulator/tokens" \
+curl -s -X POST "http://localhost:3000/v1/regulator/tokens" \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"organisationId\": \"$ORG_ID\", \"expiresInDays\": 30}" | jq
@@ -106,7 +132,7 @@ curl -s "http://localhost:3000/regulator/evidence/$EVIDENCE_ID" \
 
 ### Step 8: Show Audit Trail
 ```bash
-curl -s "http://localhost:3000/api/audit-logs?limit=10" \
+curl -s "http://localhost:3000/v1/audit?limit=10" \
   -H "Authorization: Bearer $DEMO_TOKEN" | jq
 ```
 **Say:** "Every action is recorded in a hash-chained audit log - immutable and cryptographically linked."
@@ -118,7 +144,7 @@ Includes all short demo steps plus:
 ### Step 9: Admin Audit Log Deep Dive
 ```bash
 # View audit log with hash chain verification
-curl -s "http://localhost:3000/api/audit-logs/verify" \
+curl -s "http://localhost:3000/v1/audit/verify" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 **Say:** "The audit log uses hash chaining - each entry links to the previous, making tampering detectable."
@@ -134,7 +160,7 @@ pnpm demo:scenario payroll
 ### Step 11: Reopen and Re-lock Period
 ```bash
 # Reopen the period (requires ADMIN role)
-curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/reopen" \
+curl -s -X POST "http://localhost:3000/v1/periods/$PERIOD_ID/reopen" \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"reason": "Adding late adjustment"}' | jq
@@ -143,7 +169,7 @@ curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/reopen" \
 
 ```bash
 # Add a correction entry
-curl -s -X POST "http://localhost:3000/api/ledger/entries" \
+curl -s -X POST "http://localhost:3000/v1/ledger/entries" \
   -H "Authorization: Bearer $DEMO_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -159,7 +185,7 @@ curl -s -X POST "http://localhost:3000/api/ledger/entries" \
 
 ```bash
 # Re-lock with new version
-curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/lock" \
+curl -s -X POST "http://localhost:3000/v1/periods/$PERIOD_ID/lock" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 **Say:** "Re-locking creates version 2 with a new root hash that includes all corrections."
@@ -167,7 +193,7 @@ curl -s -X POST "http://localhost:3000/api/periods/$PERIOD_ID/lock" \
 ### Step 12: Cross-Tenant Security Demo
 ```bash
 # Attempt to access another organisation's data (should fail)
-curl -s "http://localhost:3000/api/periods" \
+curl -s "http://localhost:3000/v1/periods" \
   -H "Authorization: Bearer $OTHER_ORG_TOKEN"
 # Returns empty array or 404 - no cross-tenant leakage
 ```
@@ -177,7 +203,7 @@ curl -s "http://localhost:3000/api/periods" \
 ```bash
 # Rapid requests trigger rate limiting
 for i in {1..50}; do
-  curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/api/health
+  curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/health
 done | sort | uniq -c
 ```
 **Say:** "Rate limiting protects the system - excessive requests receive 429 responses."

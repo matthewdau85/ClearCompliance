@@ -1207,7 +1207,8 @@ export interface RegulatorToken {
 }
 
 /**
- * Create an API client with demo credentials
+ * Create an API client with demo credentials (no auth token).
+ * For rich demo data, use DemoApiClient from ./demoClient instead.
  */
 export function createDemoClient(): ApiClient {
   return new ApiClient('demo_org_clearcompliance_v1', 'demo_user_admin');

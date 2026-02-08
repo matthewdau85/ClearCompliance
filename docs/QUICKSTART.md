@@ -96,14 +96,33 @@ docker compose up
 
 ---
 
+## Option D: Client-Side Demo Only (No Backend)
+
+Run the webapp with built-in demo data — no database or API server required:
+
+```bash
+cd apps/webapp
+echo "VITE_DEMO_MODE=true" > .env
+pnpm dev
+# → App running on http://localhost:5173 with full mock data
+```
+
+This uses `DemoApiClient` which returns comprehensive mock data for all pages
+including 6 periods, 8 accounts, 34 ledger entries, 8 connectors, 3 integrations,
+alerts, obligations, BAS returns, AI features, ClearLearn courses, and more.
+
+---
+
 ## Verify It Works
 
 ### Browser
 
 Open **http://localhost:5173** — you should see the ClearCompliance dashboard with:
-- 2 periods (Q4 2025 LOCKED, Q1 2026 OPEN)
-- 5 accounts
-- Tax holdings: $40,500 PAYGW + $39,000 GST
+- 6 periods (Q1 FY25 ARCHIVED through Q2 FY26 OPEN)
+- 8 accounts (OPERATING, PAYGW, GST, SUPER, REVENUE, EXPENSE, ASSET, LIABILITY)
+- Tax holdings with recharts visualizations
+- "What Needs Doing" action panel
+- Role-based gradient avatar in navbar
 
 ### API
 
@@ -169,7 +188,7 @@ To switch users, change the `X-User-Id` header or log in with email/password. Th
 ## Running Tests
 
 ```bash
-# All tests (882 across 69 files)
+# All tests (1,003 across 86 files)
 pnpm test
 
 # Specific packages
@@ -225,20 +244,20 @@ ClearCompliance/
 ├── apps/
 │   ├── api-gateway/          # Fastify REST API
 │   │   └── src/
-│   │       ├── routes/       # 16 route modules
+│   │       ├── routes/       # 22 route modules
 │   │       ├── services/     # Business logic
 │   │       ├── middleware/    # Auth, rate limit, tenant isolation
 │   │       └── utils/        # Helpers
 │   └── webapp/               # React + Vite + TailwindCSS
 │       └── src/
-│           ├── pages/        # 10 pages
+│           ├── pages/        # 20+ pages (auth, dashboard, periods, ledger, etc.)
 │           ├── components/   # Shared UI components
 │           ├── contexts/     # Auth + Period providers
 │           └── api/          # API client
 ├── packages/
 │   ├── shared/               # Tax calculators, types, contracts
-│   ├── plugins/              # Tax jurisdiction data (au-2024)
-│   └── connectors/           # External system connectors
+│   ├── plugins/              # Tax jurisdiction plugins (au-2024, au-2025)
+│   └── connectors/           # External system connectors (16 connectors)
 ├── infra/prisma/             # Database schema + migrations
 ├── fixtures/demo/            # Demo data fixtures
 ├── scripts/                  # Seed, cleanup, health-check

@@ -8,7 +8,8 @@
  */
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { ApiClient, createDemoClient } from './client';
+import { ApiClient } from './client';
+import { DemoApiClient } from './demoClient';
 
 interface ApiContextValue {
   client: ApiClient;
@@ -36,7 +37,7 @@ export function ApiProvider({ children, organisationId, userId }: ApiProviderPro
     if (organisationId && userId) {
       return new ApiClient(organisationId, userId);
     }
-    return createDemoClient();
+    return new DemoApiClient();
   }, [organisationId, userId]);
 
   return <ApiContext.Provider value={{ client }}>{children}</ApiContext.Provider>;

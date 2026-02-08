@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Client-side demo data engine: DemoApiClient (1,088 lines) with 25 data categories
+- Comprehensive demo seed data (2,332 lines): 6 periods, 8 accounts, 34 ledger entries,
+  8 connectors, 3 integrations, alerts, obligations, BAS, AI, ClearLearn data
+- Dedicated Profile page (/profile) with role-based gradient avatar (120px)
+- Recharts visualizations on 7 pages: Dashboard, Alerts, Allocations, BAS, Ledger,
+  Obligations, Reconciliation (donut charts, bar charts, area charts)
+- Dashboard "What Needs Doing" panel with priority-sorted action items
+- Role-based navbar avatar gradients (OWNER=purple, ADMIN=blue, MEMBER=green, REGULATOR=amber)
+
+### Fixed
+- 4 pre-existing test failures: ContextBar (custom combobox assertions),
+  GlobalSearch (updated placeholder text)
+- Circular dependency between client.ts and demoClient.ts (lazy loading via context)
+- All 83 webapp tests passing (81 pass, 2 skipped, 0 failures)
+
 ## [1.3.0] - 2026-02-08
 
 ### Added
