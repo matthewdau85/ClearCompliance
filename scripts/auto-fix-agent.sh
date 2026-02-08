@@ -309,8 +309,10 @@ run_webapp_e2e() {
 
   local json_file="$REPORT_DIR/playwright-webapp.json"
 
-  PLAYWRIGHT_JSON_OUTPUT_NAME="$json_file" \
-    pnpm --filter webapp test:e2e -- --reporter=json >/dev/null 2>&1 || true
+  # Run directly from webapp dir (pnpm -- passthrough breaks --reporter flag)
+  (cd "$PROJECT_ROOT/apps/webapp" && \
+    PLAYWRIGHT_JSON_OUTPUT_NAME="$json_file" \
+    npx playwright test --reporter=json) >/dev/null 2>&1 || true
 
   local failures=""
   if [ -f "$json_file" ]; then
