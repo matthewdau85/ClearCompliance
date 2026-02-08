@@ -37,7 +37,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   return (
     <nav className="border-b bg-card" role="banner">
       <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between">
+        <div className="flex h-28 items-center justify-between">
           {/* Left: hamburger (mobile) + logo */}
           <div className="flex items-center gap-3">
             <button
@@ -51,18 +51,16 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               <img
                 src="/ClearCompliance.png"
                 alt="ClearCompliance"
-                className="h-9 w-auto sm:h-10 lg:h-10"
+                className="h-20 w-auto sm:h-24 lg:h-24"
               />
             </Link>
           </div>
 
-          {/* Center: search */}
-          <div className="flex-1 flex justify-center max-w-xl mx-4">
-            <GlobalSearch />
-          </div>
-
-          {/* Right: help, settings, user */}
-          <div className="flex items-center space-x-2">
+          {/* Right: search, help, settings, user */}
+          <div className="flex items-center space-x-3">
+            <div className="max-w-sm">
+              <GlobalSearch />
+            </div>
             <Link
               to="/help"
               className={cn(

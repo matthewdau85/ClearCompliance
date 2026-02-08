@@ -62,7 +62,7 @@ export function StartupWizard() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-16 w-auto mb-6" />
+      <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-40 w-auto mb-6" />
 
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-6">

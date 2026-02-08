@@ -54,7 +54,7 @@ export function SignupPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="mb-8">
-        <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-20 w-auto mx-auto" />
+        <img src="/ClearCompliance.png" alt="ClearCompliance" className="h-48 w-auto mx-auto" />
         <p className="text-center text-muted-foreground text-sm mt-2">
           Tax obligations. Clearly handled.
         </p>
