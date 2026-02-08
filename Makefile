@@ -1,15 +1,16 @@
 # ClearCompliance Makefile
 # Common operations for development and deployment
 
-.PHONY: help install dev test build clean docker-up docker-down migrate seed
+.PHONY: help install dev demo test build clean docker-up docker-down migrate seed
 
 # Default target
 help:
 	@echo "ClearCompliance - Available Commands"
 	@echo ""
 	@echo "Development:"
+	@echo "  make demo        - One-command demo launch (API + webapp + seed)"
 	@echo "  make install     - Install dependencies"
-	@echo "  make dev         - Start development server"
+	@echo "  make dev         - Start development server (API only)"
 	@echo "  make dev-db      - Start development database (Docker)"
 	@echo "  make test        - Run all tests"
 	@echo "  make typecheck   - Run TypeScript type checking"
@@ -39,6 +40,12 @@ install:
 
 dev:
 	pnpm dev
+
+demo:
+	./scripts/demo-up.sh
+
+demo-skip-seed:
+	./scripts/demo-up.sh --skip-seed
 
 dev-webapp:
 	cd apps/webapp && pnpm dev
