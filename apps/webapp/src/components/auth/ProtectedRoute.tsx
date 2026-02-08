@@ -19,7 +19,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
           <img
             src="/ClearCompliance.png"
             alt="ClearCompliance"
-            className="h-16 w-auto mx-auto mb-4 animate-pulse"
+            className="h-40 w-auto mx-auto mb-4 animate-pulse"
           />
           <p className="text-muted-foreground text-sm">Loading...</p>
         </div>
