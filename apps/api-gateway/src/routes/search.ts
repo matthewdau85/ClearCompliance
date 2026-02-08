@@ -43,6 +43,26 @@ export async function searchRoutes(app: FastifyInstance) {
    */
   app.get(
     '/search',
+    {
+      schema: {
+        tags: ['search'],
+        summary: 'Global search',
+        description:
+          'Search across all indexed compliance objects (periods, ledger entries, evidence packs, audit logs, accounts, obligations, alerts, incidents).',
+        querystring: {
+          type: 'object',
+          required: ['q'],
+          properties: {
+            q: { type: 'string', minLength: 2, description: 'Search query (min 2 characters)' },
+            types: {
+              type: 'string',
+              description: 'Comma-separated type filter (e.g. Period,LedgerEntry)',
+            },
+            limit: { type: 'integer', default: 20, description: 'Max results to return' },
+          },
+        },
+      },
+    },
     async (request: FastifyRequest<{ Querystring: SearchQuery }>, reply: FastifyReply) => {
       const auth = requireAuth(request);
       const { q, types, limit = 20 } = request.query;

@@ -95,7 +95,7 @@ async function main() {
       info: {
         title: 'ClearCompliance APGMS API',
         description: 'Tax obligations. Clearly handled. — Automated PAYGW & GST Management System',
-        version: '1.1.0',
+        version: '1.4.0',
       },
       servers: [{ url: '/v1', description: 'API v1' }],
       tags: [

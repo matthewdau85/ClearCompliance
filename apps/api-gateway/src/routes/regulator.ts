@@ -16,149 +16,209 @@ export async function regulatorRoutes(fastify: FastifyInstance) {
    * GET /regulator/periods
    * List all locked periods (evidence available)
    */
-  fastify.get('/regulator/periods', async (request) => {
-    const auth = requireRegulatorAuth(request);
-
-    const periods = await fastify.prisma.period.findMany({
-      where: {
-        organisationId: auth.organisationId,
-        status: 'LOCKED',
+  fastify.get(
+    '/regulator/periods',
+    {
+      schema: {
+        tags: ['regulator'],
+        summary: 'List locked periods',
+        description: 'List all locked periods with available evidence (regulator access).',
       },
-      orderBy: { startDate: 'desc' },
-      select: {
-        id: true,
-        periodType: true,
-        startDate: true,
-        endDate: true,
-        status: true,
-        version: true,
-        lockedAt: true,
-      },
-    });
+    },
+    async (request) => {
+      const auth = requireRegulatorAuth(request);
 
-    return {
-      periods: periods.map((p) => ({
-        id: p.id,
-        periodType: p.periodType,
-        startDate: p.startDate.toISOString(),
-        endDate: p.endDate.toISOString(),
-        status: p.status,
-        version: p.version,
-        lockedAt: p.lockedAt?.toISOString() ?? null,
-      })),
-    };
-  });
+      const periods = await fastify.prisma.period.findMany({
+        where: {
+          organisationId: auth.organisationId,
+          status: 'LOCKED',
+        },
+        orderBy: { startDate: 'desc' },
+        select: {
+          id: true,
+          periodType: true,
+          startDate: true,
+          endDate: true,
+          status: true,
+          version: true,
+          lockedAt: true,
+        },
+      });
+
+      return {
+        periods: periods.map((p) => ({
+          id: p.id,
+          periodType: p.periodType,
+          startDate: p.startDate.toISOString(),
+          endDate: p.endDate.toISOString(),
+          status: p.status,
+          version: p.version,
+          lockedAt: p.lockedAt?.toISOString() ?? null,
+        })),
+      };
+    },
+  );
 
   /**
    * GET /regulator/periods/:periodId
    * Get details of a specific locked period
    */
-  fastify.get('/regulator/periods/:periodId', async (request, reply) => {
-    const auth = requireRegulatorAuth(request);
-    const { periodId } = request.params as { periodId: string };
-
-    const period = await fastify.prisma.period.findFirst({
-      where: {
-        id: periodId,
-        organisationId: auth.organisationId,
-        status: 'LOCKED',
+  fastify.get(
+    '/regulator/periods/:periodId',
+    {
+      schema: {
+        tags: ['regulator'],
+        summary: 'Get locked period details',
+        description: 'Get details of a specific locked period (regulator access).',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
       },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireRegulatorAuth(request);
+      const { periodId } = request.params as { periodId: string };
 
-    if (!period) {
-      return reply.status(404).send({
-        error: 'Not Found',
-        message: 'Period not found or not locked',
+      const period = await fastify.prisma.period.findFirst({
+        where: {
+          id: periodId,
+          organisationId: auth.organisationId,
+          status: 'LOCKED',
+        },
       });
-    }
 
-    return {
-      period: {
-        id: period.id,
-        periodType: period.periodType,
-        startDate: period.startDate.toISOString(),
-        endDate: period.endDate.toISOString(),
-        status: period.status,
-        version: period.version,
-        lockedAt: period.lockedAt?.toISOString() ?? null,
-        lockedByUserId: period.lockedByUserId,
-      },
-    };
-  });
+      if (!period) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'Period not found or not locked',
+        });
+      }
+
+      return {
+        period: {
+          id: period.id,
+          periodType: period.periodType,
+          startDate: period.startDate.toISOString(),
+          endDate: period.endDate.toISOString(),
+          status: period.status,
+          version: period.version,
+          lockedAt: period.lockedAt?.toISOString() ?? null,
+          lockedByUserId: period.lockedByUserId,
+        },
+      };
+    },
+  );
 
   /**
    * GET /regulator/periods/:periodId/evidence
    * Get evidence pack for a locked period
    */
-  fastify.get('/regulator/periods/:periodId/evidence', async (request, reply) => {
-    const auth = requireRegulatorAuth(request);
-    const { periodId } = request.params as { periodId: string };
+  fastify.get(
+    '/regulator/periods/:periodId/evidence',
+    {
+      schema: {
+        tags: ['regulator'],
+        summary: 'Get evidence pack',
+        description: 'Get evidence pack for a locked period (regulator access).',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRegulatorAuth(request);
+      const { periodId } = request.params as { periodId: string };
 
-    const service = new EvidenceService(fastify.prisma);
+      const service = new EvidenceService(fastify.prisma);
 
-    try {
-      const pack = await service.generateEvidencePack(
-        auth.organisationId,
-        periodId,
-        null, // Regulator access, no user ID
-      );
+      try {
+        const pack = await service.generateEvidencePack(
+          auth.organisationId,
+          periodId,
+          null, // Regulator access, no user ID
+        );
 
-      // Convert files to parsed JSON objects
-      const filesObject: Record<string, unknown> = {};
-      for (const [path, content] of pack.files) {
-        filesObject[path] = JSON.parse(content);
-      }
-
-      return {
-        manifest: pack.manifest,
-        files: filesObject,
-      };
-    } catch (error) {
-      if (error instanceof Error) {
-        if (error.message === 'Period not found') {
-          return reply.status(404).send({
-            error: 'Not Found',
-            message: 'Period not found',
-          });
+        // Convert files to parsed JSON objects
+        const filesObject: Record<string, unknown> = {};
+        for (const [path, content] of pack.files) {
+          filesObject[path] = JSON.parse(content);
         }
-        if (error.message === 'Period must be locked to generate evidence pack') {
-          return reply.status(400).send({
-            error: 'Bad Request',
-            message: 'Period is not locked',
-          });
+
+        return {
+          manifest: pack.manifest,
+          files: filesObject,
+        };
+      } catch (error) {
+        if (error instanceof Error) {
+          if (error.message === 'Period not found') {
+            return reply.status(404).send({
+              error: 'Not Found',
+              message: 'Period not found',
+            });
+          }
+          if (error.message === 'Period must be locked to generate evidence pack') {
+            return reply.status(400).send({
+              error: 'Bad Request',
+              message: 'Period is not locked',
+            });
+          }
         }
+        throw error;
       }
-      throw error;
-    }
-  });
+    },
+  );
 
   /**
    * GET /regulator/audit
    * Get audit chain verification status
    */
-  fastify.get('/regulator/audit/verify', async (request) => {
-    const auth = requireRegulatorAuth(request);
+  fastify.get(
+    '/regulator/audit/verify',
+    {
+      schema: {
+        tags: ['regulator'],
+        summary: 'Verify audit chain',
+        description: 'Verify the audit chain integrity (regulator access).',
+      },
+    },
+    async (request) => {
+      const auth = requireRegulatorAuth(request);
 
-    const { AuditLogService } = await import('../services/auditLogService.js');
-    const auditService = new AuditLogService(fastify.prisma);
+      const { AuditLogService } = await import('../services/auditLogService.js');
+      const auditService = new AuditLogService(fastify.prisma);
 
-    const result = await auditService.verifyChain(auth.organisationId);
+      const result = await auditService.verifyChain(auth.organisationId);
 
-    return result;
-  });
+      return result;
+    },
+  );
 
   /**
    * GET /regulator/whoami
    * Return info about the current regulator token
    */
-  fastify.get('/regulator/whoami', async (request) => {
-    const auth = requireRegulatorAuth(request);
+  fastify.get(
+    '/regulator/whoami',
+    {
+      schema: {
+        tags: ['regulator'],
+        summary: 'Get regulator token info',
+        description: 'Return info about the current regulator token.',
+      },
+    },
+    async (request) => {
+      const auth = requireRegulatorAuth(request);
 
-    return {
-      type: 'regulator',
-      tokenId: auth.tokenId,
-      tokenName: auth.tokenName,
-      organisationId: auth.organisationId,
-    };
-  });
+      return {
+        type: 'regulator',
+        tokenId: auth.tokenId,
+        tokenName: auth.tokenName,
+        organisationId: auth.organisationId,
+      };
+    },
+  );
 }

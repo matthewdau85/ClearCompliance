@@ -28,104 +28,158 @@ export const alertsRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * List alerts for the current organisation
    */
-  fastify.get('/alerts', async (request) => {
-    const auth = requireAuth(request);
-    const query = ListAlertsQuerySchema.parse(request.query);
-
-    const alerts = await fastify.prisma.alert.findMany({
-      where: {
-        organisationId: auth.organisationId,
-        ...(query.severity && { severity: query.severity }),
-        ...(typeof query.acknowledged === 'boolean' && {
-          acknowledged: query.acknowledged,
-        }),
-        ...(query.periodId && { periodId: query.periodId }),
-      },
-      include: {
-        period: {
-          select: { periodType: true, startDate: true, endDate: true },
+  fastify.get(
+    '/alerts',
+    {
+      schema: {
+        tags: ['alerts'],
+        summary: 'List alerts',
+        description: 'List compliance alerts for the current organisation with optional filters.',
+        querystring: {
+          type: 'object',
+          properties: {
+            severity: { type: 'string', enum: ['INFO', 'WARNING', 'ERROR', 'CRITICAL'] },
+            acknowledged: { type: 'boolean' },
+            periodId: { type: 'string' },
+            limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+          },
         },
       },
-      orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
-      take: query.limit,
-    });
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const query = ListAlertsQuerySchema.parse(request.query);
 
-    return { alerts };
-  });
+      const alerts = await fastify.prisma.alert.findMany({
+        where: {
+          organisationId: auth.organisationId,
+          ...(query.severity && { severity: query.severity }),
+          ...(typeof query.acknowledged === 'boolean' && {
+            acknowledged: query.acknowledged,
+          }),
+          ...(query.periodId && { periodId: query.periodId }),
+        },
+        include: {
+          period: {
+            select: { periodType: true, startDate: true, endDate: true },
+          },
+        },
+        orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
+        take: query.limit,
+      });
+
+      return { alerts };
+    },
+  );
 
   /**
    * GET /alerts/:id
    *
    * Get a single alert by ID
    */
-  fastify.get('/alerts/:id', async (request, reply) => {
-    const auth = requireAuth(request);
-    const { id } = request.params as { id: string };
-
-    const alert = await fastify.prisma.alert.findFirst({
-      where: {
-        id,
-        organisationId: auth.organisationId,
+  fastify.get(
+    '/alerts/:id',
+    {
+      schema: {
+        tags: ['alerts'],
+        summary: 'Get alert by ID',
+        description: 'Retrieve a single alert by its ID.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { type: 'string' } },
+        },
       },
-      include: {
-        period: true,
-      },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const { id } = request.params as { id: string };
 
-    if (!alert) {
-      return reply.status(404).send({
-        error: 'Not Found',
-        message: 'Alert not found',
+      const alert = await fastify.prisma.alert.findFirst({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+        },
+        include: {
+          period: true,
+        },
       });
-    }
 
-    return { alert };
-  });
+      if (!alert) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'Alert not found',
+        });
+      }
+
+      return { alert };
+    },
+  );
 
   /**
    * POST /alerts/:id/acknowledge
    *
    * Acknowledge an alert with a reason
    */
-  fastify.post('/alerts/:id/acknowledge', async (request, reply) => {
-    const auth = requireRole(request, Action.ALERT_ACKNOWLEDGE);
-    const { id } = request.params as { id: string };
-    const body = AcknowledgeAlertBodySchema.parse(request.body);
-
-    const alert = await fastify.prisma.alert.findFirst({
-      where: {
-        id,
-        organisationId: auth.organisationId,
+  fastify.post(
+    '/alerts/:id/acknowledge',
+    {
+      schema: {
+        tags: ['alerts'],
+        summary: 'Acknowledge alert',
+        description: 'Acknowledge an alert with a reason.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          required: ['reason'],
+          properties: { reason: { type: 'string' } },
+        },
       },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ALERT_ACKNOWLEDGE);
+      const { id } = request.params as { id: string };
+      const body = AcknowledgeAlertBodySchema.parse(request.body);
 
-    if (!alert) {
-      return reply.status(404).send({
-        error: 'Not Found',
-        message: 'Alert not found',
+      const alert = await fastify.prisma.alert.findFirst({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+        },
       });
-    }
 
-    if (alert.acknowledged) {
-      return reply.status(400).send({
-        error: 'Bad Request',
-        message: 'Alert is already acknowledged',
+      if (!alert) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'Alert not found',
+        });
+      }
+
+      if (alert.acknowledged) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'Alert is already acknowledged',
+        });
+      }
+
+      const updated = await fastify.prisma.alert.update({
+        where: { id },
+        data: {
+          acknowledged: true,
+          acknowledgedAt: new Date(),
+          acknowledgedByUserId: auth.userId,
+          acknowledgementReason: body.reason,
+        },
+        include: {
+          period: true,
+        },
       });
-    }
 
-    const updated = await fastify.prisma.alert.update({
-      where: { id },
-      data: {
-        acknowledged: true,
-        acknowledgedAt: new Date(),
-        acknowledgedByUserId: auth.userId,
-        acknowledgementReason: body.reason,
-      },
-      include: {
-        period: true,
-      },
-    });
-
-    return { alert: updated };
-  });
+      return { alert: updated };
+    },
+  );
 };

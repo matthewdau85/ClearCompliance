@@ -74,21 +74,44 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Calculates tax based on type (PAYGW, GST, SUPER)
    */
-  fastify.post('/tax/calculate', async (request, _reply) => {
-    requireRole(request, Action.TAX_CALCULATE);
-    const body = CalculateTaxRequestSchema.parse(request.body);
+  fastify.post(
+    '/tax/calculate',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Calculate tax',
+        description: 'Calculate tax based on type (PAYGW, GST, SUPER, FBT, PAYGI, MEDICARE).',
+        body: {
+          type: 'object',
+          required: ['taxType', 'amountCents', 'effectiveDate'],
+          properties: {
+            taxType: {
+              type: 'string',
+              enum: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+            },
+            amountCents: { type: 'integer' },
+            effectiveDate: { type: 'string', format: 'date-time' },
+            options: { type: 'object' },
+          },
+        },
+      },
+    },
+    async (request, _reply) => {
+      requireRole(request, Action.TAX_CALCULATE);
+      const body = CalculateTaxRequestSchema.parse(request.body);
 
-    const result = await service.calculate({
-      taxType: body.taxType,
-      amountCents: body.amountCents,
-      effectiveDate: new Date(body.effectiveDate),
-      options: body.options,
-    });
+      const result = await service.calculate({
+        taxType: body.taxType,
+        amountCents: body.amountCents,
+        effectiveDate: new Date(body.effectiveDate),
+        options: body.options,
+      });
 
-    // Validate response
-    const response = CalculateTaxResponseSchema.parse({ calculation: result });
-    return response;
-  });
+      // Validate response
+      const response = CalculateTaxResponseSchema.parse({ calculation: result });
+      return response;
+    },
+  );
 
   /**
    * Get available tax plugins
@@ -96,15 +119,25 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns list of registered tax plugins
    */
-  fastify.get('/tax/plugins', async (request) => {
-    requireAuth(request);
+  fastify.get(
+    '/tax/plugins',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'List tax plugins',
+        description: 'Returns list of registered tax calculation plugins.',
+      },
+    },
+    async (request) => {
+      requireAuth(request);
 
-    const plugins = service.listPlugins();
+      const plugins = service.listPlugins();
 
-    // Validate response
-    const response = PluginsListResponseSchema.parse({ plugins });
-    return response;
-  });
+      // Validate response
+      const response = PluginsListResponseSchema.parse({ plugins });
+      return response;
+    },
+  );
 
   /**
    * Get effective plugin for a date
@@ -112,37 +145,54 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Query params: jurisdiction, date
    */
-  fastify.get('/tax/plugins/effective', async (request, reply) => {
-    requireAuth(request);
-
-    const query = request.query as { jurisdiction?: string; date?: string };
-    const jurisdiction = query.jurisdiction ?? 'AU';
-    const date = query.date ? new Date(query.date) : new Date();
-
-    const plugin = service.getEffectivePlugin(jurisdiction, date);
-
-    if (!plugin) {
-      reply.status(404);
-      return {
-        error: 'Not Found',
-        message: `No plugin found for ${jurisdiction} on ${date.toISOString().split('T')[0]}`,
-      };
-    }
-
-    return {
-      plugin: {
-        id: plugin.manifest.id,
-        name: plugin.manifest.name,
-        version: plugin.manifest.version,
-        jurisdiction: plugin.manifest.jurisdiction,
-        effectiveFrom: plugin.manifest.effectiveFrom,
-        effectiveTo: plugin.manifest.effectiveTo,
-        taxTypes: plugin.manifest.taxTypes,
-        gstRate: plugin.gstConfig.standardRate,
-        superRate: plugin.superConfig.guaranteeRate,
+  fastify.get(
+    '/tax/plugins/effective',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Get effective plugin',
+        description: 'Get the effective tax plugin for a given jurisdiction and date.',
+        querystring: {
+          type: 'object',
+          properties: {
+            jurisdiction: { type: 'string', default: 'AU' },
+            date: { type: 'string', format: 'date' },
+          },
+        },
       },
-    };
-  });
+    },
+    async (request, reply) => {
+      requireAuth(request);
+
+      const query = request.query as { jurisdiction?: string; date?: string };
+      const jurisdiction = query.jurisdiction ?? 'AU';
+      const date = query.date ? new Date(query.date) : new Date();
+
+      const plugin = service.getEffectivePlugin(jurisdiction, date);
+
+      if (!plugin) {
+        reply.status(404);
+        return {
+          error: 'Not Found',
+          message: `No plugin found for ${jurisdiction} on ${date.toISOString().split('T')[0]}`,
+        };
+      }
+
+      return {
+        plugin: {
+          id: plugin.manifest.id,
+          name: plugin.manifest.name,
+          version: plugin.manifest.version,
+          jurisdiction: plugin.manifest.jurisdiction,
+          effectiveFrom: plugin.manifest.effectiveFrom,
+          effectiveTo: plugin.manifest.effectiveTo,
+          taxTypes: plugin.manifest.taxTypes,
+          gstRate: plugin.gstConfig.standardRate,
+          superRate: plugin.superConfig.guaranteeRate,
+        },
+      };
+    },
+  );
 
   /**
    * Batch calculate taxes
@@ -150,26 +200,59 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Calculates multiple tax calculations in one request
    */
-  fastify.post('/tax/calculate/batch', async (request, _reply) => {
-    requireRole(request, Action.TAX_CALCULATE);
+  fastify.post(
+    '/tax/calculate/batch',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Batch calculate taxes',
+        description: 'Calculate multiple tax calculations in one request (max 100).',
+        body: {
+          type: 'object',
+          required: ['calculations'],
+          properties: {
+            calculations: {
+              type: 'array',
+              maxItems: 100,
+              items: {
+                type: 'object',
+                required: ['taxType', 'amountCents', 'effectiveDate'],
+                properties: {
+                  taxType: {
+                    type: 'string',
+                    enum: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+                  },
+                  amountCents: { type: 'integer' },
+                  effectiveDate: { type: 'string', format: 'date-time' },
+                  options: { type: 'object' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    async (request, _reply) => {
+      requireRole(request, Action.TAX_CALCULATE);
 
-    const BatchRequestSchema = z.object({
-      calculations: z.array(CalculateTaxRequestSchema).max(100),
-    });
+      const BatchRequestSchema = z.object({
+        calculations: z.array(CalculateTaxRequestSchema).max(100),
+      });
 
-    const body = BatchRequestSchema.parse(request.body);
+      const body = BatchRequestSchema.parse(request.body);
 
-    const results = await Promise.all(
-      body.calculations.map((calc) =>
-        service.calculate({
-          taxType: calc.taxType,
-          amountCents: calc.amountCents,
-          effectiveDate: new Date(calc.effectiveDate),
-          options: calc.options,
-        }),
-      ),
-    );
+      const results = await Promise.all(
+        body.calculations.map((calc) =>
+          service.calculate({
+            taxType: calc.taxType,
+            amountCents: calc.amountCents,
+            effectiveDate: new Date(calc.effectiveDate),
+            options: calc.options,
+          }),
+        ),
+      );
 
-    return { calculations: results };
-  });
+      return { calculations: results };
+    },
+  );
 };

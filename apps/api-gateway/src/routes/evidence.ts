@@ -30,95 +30,130 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
    *
    * Returns JSON object with manifest and files, or ZIP download
    */
-  fastify.get('/periods/:periodId/evidence', async (request, reply) => {
-    const auth = requireRole(request, Action.EVIDENCE_GENERATE);
-    const { periodId } = request.params as { periodId: string };
-    const query = GenerateEvidencePackQuerySchema.parse(request.query);
-
-    const service = new EvidenceService(fastify.prisma);
-
-    const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
-
-    // Calculate manifest hash for persistence
-    const manifestJson = canonicalJson(pack.manifest);
-    const manifestHash = createHash('sha256').update(manifestJson).digest('hex');
-
-    // Build files object for JSON response
-    const filesObject: Record<string, unknown> = {};
-    let totalSizeBytes = manifestJson.length;
-    for (const [path, content] of pack.files) {
-      filesObject[path] = JSON.parse(content);
-      totalSizeBytes += content.length;
-    }
-
-    // Persist EvidencePack record
-    const packId = randomUUID();
-    await fastify.prisma.evidencePack.create({
-      data: {
-        organisationId: auth.organisationId,
-        periodId,
-        packId,
-        format: query.format.toUpperCase(),
-        manifestHash,
-        fileCount: pack.manifest.files.length,
-        sizeBytes: totalSizeBytes,
-        generatedAt: new Date(),
-        generatedByUserId: auth.userId,
+  fastify.get(
+    '/periods/:periodId/evidence',
+    {
+      schema: {
+        tags: ['evidence'],
+        summary: 'Generate evidence pack',
+        description:
+          'Generate evidence pack for a locked period. Supports JSON (default) or ZIP format via ?format query param.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+        querystring: {
+          type: 'object',
+          properties: { format: { type: 'string', enum: ['json', 'zip'], default: 'json' } },
+        },
       },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.EVIDENCE_GENERATE);
+      const { periodId } = request.params as { periodId: string };
+      const query = GenerateEvidencePackQuerySchema.parse(request.query);
 
-    if (query.format === 'zip') {
+      const service = new EvidenceService(fastify.prisma);
+
+      const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
+
+      // Calculate manifest hash for persistence
+      const manifestJson = canonicalJson(pack.manifest);
+      const manifestHash = createHash('sha256').update(manifestJson).digest('hex');
+
+      // Build files object for JSON response
+      const filesObject: Record<string, unknown> = {};
+      let totalSizeBytes = manifestJson.length;
+      for (const [path, content] of pack.files) {
+        filesObject[path] = JSON.parse(content);
+        totalSizeBytes += content.length;
+      }
+
+      // Persist EvidencePack record
+      const packId = randomUUID();
+      await fastify.prisma.evidencePack.create({
+        data: {
+          organisationId: auth.organisationId,
+          periodId,
+          packId,
+          format: query.format.toUpperCase(),
+          manifestHash,
+          fileCount: pack.manifest.files.length,
+          sizeBytes: totalSizeBytes,
+          generatedAt: new Date(),
+          generatedByUserId: auth.userId,
+        },
+      });
+
+      if (query.format === 'zip') {
+        const archive = archiver('zip', { zlib: { level: 9 } });
+
+        reply.header('Content-Type', 'application/zip');
+        reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.zip"`);
+
+        // Add manifest.json
+        archive.append(manifestJson, { name: 'manifest.json' });
+
+        // Add each file to archive
+        for (const [path, content] of pack.files) {
+          archive.append(content, { name: path });
+        }
+
+        archive.finalize();
+        return reply.send(archive);
+      }
+
+      // JSON format: return manifest and file contents
+      return {
+        manifest: pack.manifest,
+        files: filesObject,
+        packId,
+      };
+    },
+  );
+
+  /**
+   * GET /periods/:periodId/evidence/download
+   * Download evidence pack as ZIP
+   */
+  fastify.get(
+    '/periods/:periodId/evidence/download',
+    {
+      schema: {
+        tags: ['evidence'],
+        summary: 'Download evidence pack as ZIP',
+        description: 'Download evidence pack as a ZIP archive.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.EVIDENCE_GENERATE);
+      const { periodId } = request.params as { periodId: string };
+
+      const service = new EvidenceService(fastify.prisma);
+
+      const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
+
+      const manifestJson = canonicalJson(pack.manifest);
       const archive = archiver('zip', { zlib: { level: 9 } });
 
       reply.header('Content-Type', 'application/zip');
       reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.zip"`);
 
-      // Add manifest.json
       archive.append(manifestJson, { name: 'manifest.json' });
-
-      // Add each file to archive
       for (const [path, content] of pack.files) {
         archive.append(content, { name: path });
       }
 
       archive.finalize();
       return reply.send(archive);
-    }
-
-    // JSON format: return manifest and file contents
-    return {
-      manifest: pack.manifest,
-      files: filesObject,
-      packId,
-    };
-  });
-
-  /**
-   * GET /periods/:periodId/evidence/download
-   * Download evidence pack as ZIP
-   */
-  fastify.get('/periods/:periodId/evidence/download', async (request, reply) => {
-    const auth = requireRole(request, Action.EVIDENCE_GENERATE);
-    const { periodId } = request.params as { periodId: string };
-
-    const service = new EvidenceService(fastify.prisma);
-
-    const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
-
-    const manifestJson = canonicalJson(pack.manifest);
-    const archive = archiver('zip', { zlib: { level: 9 } });
-
-    reply.header('Content-Type', 'application/zip');
-    reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.zip"`);
-
-    archive.append(manifestJson, { name: 'manifest.json' });
-    for (const [path, content] of pack.files) {
-      archive.append(content, { name: path });
-    }
-
-    archive.finalize();
-    return reply.send(archive);
-  });
+    },
+  );
 
   /**
    * POST /evidence/verify
@@ -127,57 +162,75 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
    * Accepts the same JSON structure returned by GET /periods/:periodId/evidence
    * and runs all verification checks (checksums, rootHash, audit chain, etc.)
    */
-  fastify.post('/evidence/verify', async (request, reply) => {
-    requireRole(request, Action.EVIDENCE_VERIFY);
+  fastify.post(
+    '/evidence/verify',
+    {
+      schema: {
+        tags: ['evidence'],
+        summary: 'Verify evidence pack',
+        description: 'Verify the integrity of an evidence pack (checksums, rootHash, audit chain).',
+        body: {
+          type: 'object',
+          required: ['manifest', 'files'],
+          properties: {
+            manifest: { type: 'object' },
+            files: { type: 'object' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      requireRole(request, Action.EVIDENCE_VERIFY);
 
-    const body = request.body as {
-      manifest?: unknown;
-      files?: Record<string, unknown>;
-    };
+      const body = request.body as {
+        manifest?: unknown;
+        files?: Record<string, unknown>;
+      };
 
-    if (!body?.manifest || !body?.files) {
-      return reply.status(400).send({
-        error: 'Bad Request',
-        message: 'Request body must contain "manifest" and "files" objects',
-      });
-    }
+      if (!body?.manifest || !body?.files) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'Request body must contain "manifest" and "files" objects',
+        });
+      }
 
-    const manifest = body.manifest as EvidenceManifest;
-    const files = body.files;
+      const manifest = body.manifest as EvidenceManifest;
+      const files = body.files;
 
-    // Check required files are present
-    const requiredFiles = [
-      'period.json',
-      'ledger_snapshot.json',
-      'audit_chain.json',
-      'run_metadata.json',
-    ];
-    const missingFiles = requiredFiles.filter((f) => !(f in files));
-    if (missingFiles.length > 0) {
-      return reply.status(400).send({
-        error: 'Bad Request',
-        message: `Missing required files: ${missingFiles.join(', ')}`,
-        requiredFiles,
-      });
-    }
+      // Check required files are present
+      const requiredFiles = [
+        'period.json',
+        'ledger_snapshot.json',
+        'audit_chain.json',
+        'run_metadata.json',
+      ];
+      const missingFiles = requiredFiles.filter((f) => !(f in files));
+      if (missingFiles.length > 0) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: `Missing required files: ${missingFiles.join(', ')}`,
+          requiredFiles,
+        });
+      }
 
-    // Build rawFiles map using canonicalJson to match how packs are generated
-    const rawFiles = new Map<string, Buffer>();
-    rawFiles.set('manifest.json', Buffer.from(canonicalJson(manifest), 'utf-8'));
-    for (const [path, content] of Object.entries(files)) {
-      rawFiles.set(path, Buffer.from(canonicalJson(content), 'utf-8'));
-    }
+      // Build rawFiles map using canonicalJson to match how packs are generated
+      const rawFiles = new Map<string, Buffer>();
+      rawFiles.set('manifest.json', Buffer.from(canonicalJson(manifest), 'utf-8'));
+      for (const [path, content] of Object.entries(files)) {
+        rawFiles.set(path, Buffer.from(canonicalJson(content), 'utf-8'));
+      }
 
-    const contents: EvidencePackContents = {
-      manifest,
-      period: files['period.json'] as EvidencePeriod,
-      ledgerSnapshot: files['ledger_snapshot.json'] as EvidenceLedgerSnapshot,
-      auditChain: files['audit_chain.json'] as EvidenceAuditChain,
-      runMetadata: files['run_metadata.json'] as EvidenceRunMetadata,
-      rawFiles,
-    };
+      const contents: EvidencePackContents = {
+        manifest,
+        period: files['period.json'] as EvidencePeriod,
+        ledgerSnapshot: files['ledger_snapshot.json'] as EvidenceLedgerSnapshot,
+        auditChain: files['audit_chain.json'] as EvidenceAuditChain,
+        runMetadata: files['run_metadata.json'] as EvidenceRunMetadata,
+        rawFiles,
+      };
 
-    const result = verifyEvidencePack(contents, 'api-verify');
-    return result;
-  });
+      const result = verifyEvidencePack(contents, 'api-verify');
+      return result;
+    },
+  );
 }

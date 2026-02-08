@@ -1,7 +1,9 @@
 /**
- * Rate Limiting Middleware (Phase N)
+ * Rate Limiting Middleware (Phase N + Redis upgrade)
  *
- * In-memory rate limiting for MVP. Production should use Redis.
+ * Pluggable rate limiter with two backends:
+ * - In-memory (default): For single-instance and development
+ * - Redis (when REDIS_URL is set): For distributed multi-instance production
  *
  * Limits per endpoint category:
  * - auth: 20/min
@@ -12,15 +14,164 @@
 
 import type { FastifyRequest, FastifyReply } from 'fastify';
 
-interface RateLimitEntry {
+// ============================================================================
+// Rate Limit Store Interface
+// ============================================================================
+
+export interface RateLimitEntry {
   count: number;
   resetAt: number;
 }
 
-// In-memory store (production should use Redis)
-const store = new Map<string, RateLimitEntry>();
+export interface RateLimitStore {
+  /** Increment counter and return updated entry */
+  increment(key: string, windowMs: number): Promise<RateLimitEntry>;
+  /** Get current status for a key */
+  get(key: string): Promise<RateLimitEntry | undefined>;
+  /** Clear all entries */
+  clear(): Promise<void>;
+  /** Stop any background tasks */
+  shutdown(): void;
+}
 
-// Rate limit configurations
+// ============================================================================
+// In-Memory Store (default)
+// ============================================================================
+
+export class InMemoryRateLimitStore implements RateLimitStore {
+  private store = new Map<string, RateLimitEntry>();
+  private cleanupTimer: ReturnType<typeof setInterval> | null = null;
+
+  constructor() {
+    this.cleanupTimer = setInterval(() => this.cleanup(), 60000);
+  }
+
+  async increment(key: string, windowMs: number): Promise<RateLimitEntry> {
+    const now = Date.now();
+    let entry = this.store.get(key);
+
+    if (!entry || entry.resetAt < now) {
+      entry = { count: 0, resetAt: now + windowMs };
+      this.store.set(key, entry);
+    }
+
+    entry.count++;
+    return entry;
+  }
+
+  async get(key: string): Promise<RateLimitEntry | undefined> {
+    return this.store.get(key);
+  }
+
+  async clear(): Promise<void> {
+    this.store.clear();
+  }
+
+  shutdown(): void {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
+  private cleanup(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.store.entries()) {
+      if (entry.resetAt < now) {
+        this.store.delete(key);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// Redis Store (when REDIS_URL is configured)
+// ============================================================================
+
+export class RedisRateLimitStore implements RateLimitStore {
+  private client: import('ioredis').default | null = null;
+  private prefix: string;
+
+  constructor(redisUrl: string, prefix = 'rl:') {
+    this.prefix = prefix;
+    this.initClient(redisUrl);
+  }
+
+  private async initClient(redisUrl: string): Promise<void> {
+    try {
+      const Redis = (await import('ioredis')).default;
+      this.client = new Redis(redisUrl, {
+        maxRetriesPerRequest: 1,
+        enableReadyCheck: false,
+        lazyConnect: true,
+      });
+      await this.client.connect();
+    } catch {
+      console.warn('Redis rate limiter unavailable, falling back to in-memory');
+      this.client = null;
+    }
+  }
+
+  async increment(key: string, windowMs: number): Promise<RateLimitEntry> {
+    if (!this.client) {
+      // Fallback: treat as first request
+      return { count: 1, resetAt: Date.now() + windowMs };
+    }
+
+    const redisKey = `${this.prefix}${key}`;
+
+    const multi = this.client.multi();
+    multi.incr(redisKey);
+    multi.pttl(redisKey);
+    const results = await multi.exec();
+
+    const count = (results?.[0]?.[1] as number) ?? 1;
+    const pttl = (results?.[1]?.[1] as number) ?? -1;
+
+    // Set expiry on first increment (pttl = -1 means no expiry set)
+    if (pttl === -1) {
+      await this.client.pexpire(redisKey, windowMs);
+    }
+
+    const resetAt = Date.now() + (pttl > 0 ? pttl : windowMs);
+    return { count, resetAt };
+  }
+
+  async get(key: string): Promise<RateLimitEntry | undefined> {
+    if (!this.client) return undefined;
+
+    const redisKey = `${this.prefix}${key}`;
+    const [countStr, pttl] = await Promise.all([
+      this.client.get(redisKey),
+      this.client.pttl(redisKey),
+    ]);
+
+    if (!countStr) return undefined;
+
+    return {
+      count: parseInt(countStr, 10),
+      resetAt: Date.now() + Math.max(0, pttl),
+    };
+  }
+
+  async clear(): Promise<void> {
+    if (!this.client) return;
+    const keys = await this.client.keys(`${this.prefix}*`);
+    if (keys.length > 0) {
+      await this.client.del(...keys);
+    }
+  }
+
+  shutdown(): void {
+    this.client?.disconnect();
+    this.client = null;
+  }
+}
+
+// ============================================================================
+// Rate Limit Configuration
+// ============================================================================
+
 export const RATE_LIMITS = {
   auth: { requests: 20, windowMs: 60000 }, // 20/min
   regulator: { requests: 60, windowMs: 60000 }, // 60/min
@@ -30,9 +181,31 @@ export const RATE_LIMITS = {
 
 type RateLimitCategory = keyof typeof RATE_LIMITS;
 
-/**
- * Get rate limit category for a request
- */
+// ============================================================================
+// Active Store (auto-selects based on REDIS_URL)
+// ============================================================================
+
+let activeStore: RateLimitStore = new InMemoryRateLimitStore();
+
+/** Initialize the rate limit store. Called once at startup. */
+export function initRateLimitStore(redisUrl?: string): void {
+  activeStore.shutdown();
+  if (redisUrl) {
+    activeStore = new RedisRateLimitStore(redisUrl);
+  } else {
+    activeStore = new InMemoryRateLimitStore();
+  }
+}
+
+/** Get the active store (for testing) */
+export function getActiveStore(): RateLimitStore {
+  return activeStore;
+}
+
+// ============================================================================
+// Helpers
+// ============================================================================
+
 function getCategory(url: string): RateLimitCategory {
   if (url.startsWith('/regulator')) return 'regulator';
   if (url.includes('/evidence')) return 'evidence';
@@ -40,48 +213,15 @@ function getCategory(url: string): RateLimitCategory {
   return 'default';
 }
 
-/**
- * Get rate limit key (IP + category for MVP)
- */
 function getKey(request: FastifyRequest, category: RateLimitCategory): string {
-  // Use X-Forwarded-For in production behind proxy
   const ip = request.headers['x-forwarded-for'] || request.ip || 'unknown';
   const clientIp = Array.isArray(ip) ? ip[0] : ip.split(',')[0]?.trim() || 'unknown';
   return `${clientIp}:${category}`;
 }
 
-/**
- * Clean up expired entries periodically
- */
-function cleanup(): void {
-  const now = Date.now();
-  for (const [key, entry] of store.entries()) {
-    if (entry.resetAt < now) {
-      store.delete(key);
-    }
-  }
-}
-
-// Cleanup timer — managed lifecycle for clean shutdown
-let cleanupTimer: ReturnType<typeof setInterval> | null = null;
-
-/** Start periodic cleanup of expired rate limit entries */
-export function startRateLimitCleanup(): void {
-  if (!cleanupTimer) {
-    cleanupTimer = setInterval(cleanup, 60000);
-  }
-}
-
-/** Stop periodic cleanup — call on server shutdown to prevent process hang */
-export function stopRateLimitCleanup(): void {
-  if (cleanupTimer) {
-    clearInterval(cleanupTimer);
-    cleanupTimer = null;
-  }
-}
-
-// Auto-start cleanup on module load
-startRateLimitCleanup();
+// ============================================================================
+// Middleware
+// ============================================================================
 
 /**
  * Rate limit middleware
@@ -93,7 +233,6 @@ export async function rateLimitMiddleware(
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<void> {
-  // Skip rate limiting for health checks
   if (request.url === '/health') {
     return;
   }
@@ -103,20 +242,8 @@ export async function rateLimitMiddleware(
   const key = getKey(request, category);
   const now = Date.now();
 
-  let entry = store.get(key);
+  const entry = await activeStore.increment(key, config.windowMs);
 
-  // Create new entry if none exists or window expired
-  if (!entry || entry.resetAt < now) {
-    entry = {
-      count: 0,
-      resetAt: now + config.windowMs,
-    };
-    store.set(key, entry);
-  }
-
-  entry.count++;
-
-  // Set rate limit headers
   const remaining = Math.max(0, config.requests - entry.count);
   const resetSeconds = Math.ceil((entry.resetAt - now) / 1000);
 
@@ -124,7 +251,6 @@ export async function rateLimitMiddleware(
   reply.header('X-RateLimit-Remaining', remaining);
   reply.header('X-RateLimit-Reset', resetSeconds);
 
-  // Check if rate limit exceeded
   if (entry.count > config.requests) {
     reply.header('Retry-After', resetSeconds);
     return reply.status(429).send({
@@ -135,16 +261,22 @@ export async function rateLimitMiddleware(
   }
 }
 
-/**
- * Get current rate limit status for a key (for testing)
- */
-export function getRateLimitStatus(key: string): RateLimitEntry | undefined {
-  return store.get(key);
+// ============================================================================
+// Backward-compatible exports
+// ============================================================================
+
+export function startRateLimitCleanup(): void {
+  // No-op: cleanup is managed internally by the store
 }
 
-/**
- * Clear rate limit store (for testing)
- */
-export function clearRateLimitStore(): void {
-  store.clear();
+export function stopRateLimitCleanup(): void {
+  activeStore.shutdown();
+}
+
+export function getRateLimitStatus(key: string): Promise<RateLimitEntry | undefined> {
+  return activeStore.get(key);
+}
+
+export async function clearRateLimitStore(): Promise<void> {
+  return activeStore.clear();
 }

@@ -215,7 +215,7 @@ describe('Reconciliation Routes', () => {
         url: '/reconciliation/config',
         payload: { varianceThresholdPercent: 1.5 },
       });
-      expect(res.statusCode).toBe(500); // Zod validation error
+      expect(res.statusCode).toBe(400); // Schema validation error
     });
   });
 

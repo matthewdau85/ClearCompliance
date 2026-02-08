@@ -69,31 +69,47 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Compares expected allocations against actual balances.
    */
-  fastify.post('/reconciliation/reconcile', async (request, _reply) => {
-    const auth = requireRole(request, Action.RECONCILIATION_RECONCILE);
+  fastify.post(
+    '/reconciliation/reconcile',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Reconcile a period',
+        description:
+          'Compare expected allocations against actual balances and record in audit log.',
+        body: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.RECONCILIATION_RECONCILE);
 
-    const BodySchema = z.object({
-      periodId: z.string().min(1),
-    });
+      const BodySchema = z.object({
+        periodId: z.string().min(1),
+      });
 
-    const body = BodySchema.parse(request.body);
+      const body = BodySchema.parse(request.body);
 
-    const service = await buildService(fastify.prisma, auth.organisationId);
-    const result = await service.reconcilePeriod(auth.organisationId, body.periodId);
+      const service = await buildService(fastify.prisma, auth.organisationId);
+      const result = await service.reconcilePeriod(auth.organisationId, body.periodId);
 
-    // Record the reconciliation in audit log
-    await service.recordReconciliation(
-      auth.organisationId,
-      body.periodId,
-      result,
-      auth.userId,
-      (request as any).requestId,
-    );
+      // Record the reconciliation in audit log
+      await service.recordReconciliation(
+        auth.organisationId,
+        body.periodId,
+        result,
+        auth.userId,
+        (request as any).requestId,
+      );
 
-    // Validate response
-    const response = ReconciliationResultSchema.parse(result);
-    return { reconciliation: response };
-  });
+      // Validate response
+      const response = ReconciliationResultSchema.parse(result);
+      return { reconciliation: response };
+    },
+  );
 
   /**
    * Get reconciliation for a period
@@ -101,22 +117,37 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns reconciliation result without recording in audit log.
    */
-  fastify.get('/reconciliation/:periodId', async (request, reply) => {
-    const auth = requireAuth(request);
-    const params = request.params as { periodId: string };
+  fastify.get(
+    '/reconciliation/:periodId',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Get reconciliation for period',
+        description: 'Returns reconciliation result without recording in audit log.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const params = request.params as { periodId: string };
 
-    if (!params.periodId) {
-      reply.status(400);
-      return { error: 'Bad Request', message: 'periodId is required' };
-    }
+      if (!params.periodId) {
+        reply.status(400);
+        return { error: 'Bad Request', message: 'periodId is required' };
+      }
 
-    const service = await buildService(fastify.prisma, auth.organisationId);
-    const result = await service.reconcilePeriod(auth.organisationId, params.periodId);
+      const service = await buildService(fastify.prisma, auth.organisationId);
+      const result = await service.reconcilePeriod(auth.organisationId, params.periodId);
 
-    // Validate response
-    const response = ReconciliationResultSchema.parse(result);
-    return { reconciliation: response };
-  });
+      // Validate response
+      const response = ReconciliationResultSchema.parse(result);
+      return { reconciliation: response };
+    },
+  );
 
   /**
    * Check if period can be locked
@@ -124,22 +155,37 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Quick check for lock eligibility.
    */
-  fastify.get('/reconciliation/:periodId/can-lock', async (request, reply) => {
-    const auth = requireAuth(request);
-    const params = request.params as { periodId: string };
+  fastify.get(
+    '/reconciliation/:periodId/can-lock',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Check if period can be locked',
+        description: 'Quick check for lock eligibility based on reconciliation status.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const params = request.params as { periodId: string };
 
-    if (!params.periodId) {
-      reply.status(400);
-      return { error: 'Bad Request', message: 'periodId is required' };
-    }
+      if (!params.periodId) {
+        reply.status(400);
+        return { error: 'Bad Request', message: 'periodId is required' };
+      }
 
-    const service = await buildService(fastify.prisma, auth.organisationId);
-    const result = await service.canLockPeriod(auth.organisationId, params.periodId);
+      const service = await buildService(fastify.prisma, auth.organisationId);
+      const result = await service.canLockPeriod(auth.organisationId, params.periodId);
 
-    // Validate response
-    const response = CanLockResultSchema.parse(result);
-    return response;
-  });
+      // Validate response
+      const response = CanLockResultSchema.parse(result);
+      return response;
+    },
+  );
 
   /**
    * Get reconciliation history for a period
@@ -147,20 +193,35 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns all reconciliation audit events for a period.
    */
-  fastify.get('/reconciliation/:periodId/history', async (request, reply) => {
-    const auth = requireAuth(request);
-    const params = request.params as { periodId: string };
+  fastify.get(
+    '/reconciliation/:periodId/history',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Get reconciliation history',
+        description: 'Returns all reconciliation audit events for a period.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const params = request.params as { periodId: string };
 
-    if (!params.periodId) {
-      reply.status(400);
-      return { error: 'Bad Request', message: 'periodId is required' };
-    }
+      if (!params.periodId) {
+        reply.status(400);
+        return { error: 'Bad Request', message: 'periodId is required' };
+      }
 
-    const service = await buildService(fastify.prisma, auth.organisationId);
-    const history = await service.getReconciliationHistory(auth.organisationId, params.periodId);
+      const service = await buildService(fastify.prisma, auth.organisationId);
+      const history = await service.getReconciliationHistory(auth.organisationId, params.periodId);
 
-    return { history };
-  });
+      return { history };
+    },
+  );
 
   /**
    * Get reconciliation configuration
@@ -168,14 +229,24 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Returns the current reconciliation thresholds for the caller's org.
    */
-  fastify.get('/reconciliation/config', async (request) => {
-    const auth = requireAuth(request);
+  fastify.get(
+    '/reconciliation/config',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Get reconciliation config',
+        description: 'Returns the current reconciliation thresholds for the organisation.',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
 
-    const service = await buildService(fastify.prisma, auth.organisationId);
-    const config = service.getConfig();
+      const service = await buildService(fastify.prisma, auth.organisationId);
+      const config = service.getConfig();
 
-    return { config };
-  });
+      return { config };
+    },
+  );
 
   /**
    * Update reconciliation configuration
@@ -183,49 +254,66 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
    *
    * Allows OWNER to update variance threshold for their organisation.
    */
-  fastify.put('/reconciliation/config', async (request, reply) => {
-    const auth = requireRole(request, Action.PERIOD_LOCK);
-
-    const BodySchema = z.object({
-      varianceThresholdPercent: z.number().min(0).max(1),
-    });
-
-    const body = BodySchema.parse(request.body);
-
-    const org = await fastify.prisma.organisation.findUnique({
-      where: { id: auth.organisationId },
-      select: { reconciliationThresholdPercent: true },
-    });
-    const oldThreshold = org?.reconciliationThresholdPercent ?? 0.01;
-
-    await fastify.prisma.organisation.update({
-      where: { id: auth.organisationId },
-      data: { reconciliationThresholdPercent: body.varianceThresholdPercent },
-    });
-
-    // Audit trail for config change
-    const auditService = new AuditLogService(fastify.prisma);
-    await auditService.emitAuditEvent({
-      organisationId: auth.organisationId,
-      entityType: 'Organisation',
-      entityId: auth.organisationId,
-      action: 'UPDATE',
-      actorUserId: auth.userId,
-      requestId: request.id,
-      changes: {
-        reconciliationThresholdPercent: {
-          old: oldThreshold,
-          new: body.varianceThresholdPercent,
+  fastify.put(
+    '/reconciliation/config',
+    {
+      schema: {
+        tags: ['reconciliation'],
+        summary: 'Update reconciliation config',
+        description: 'Update the variance threshold for the organisation (OWNER only).',
+        body: {
+          type: 'object',
+          required: ['varianceThresholdPercent'],
+          properties: {
+            varianceThresholdPercent: { type: 'number', minimum: 0, maximum: 1 },
+          },
         },
       },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.PERIOD_LOCK);
 
-    reply.status(200);
-    return {
-      config: {
-        varianceThresholdPercent: body.varianceThresholdPercent,
-        allowOverAllocation: true,
-      },
-    };
-  });
+      const BodySchema = z.object({
+        varianceThresholdPercent: z.number().min(0).max(1),
+      });
+
+      const body = BodySchema.parse(request.body);
+
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: { reconciliationThresholdPercent: true },
+      });
+      const oldThreshold = org?.reconciliationThresholdPercent ?? 0.01;
+
+      await fastify.prisma.organisation.update({
+        where: { id: auth.organisationId },
+        data: { reconciliationThresholdPercent: body.varianceThresholdPercent },
+      });
+
+      // Audit trail for config change
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        changes: {
+          reconciliationThresholdPercent: {
+            old: oldThreshold,
+            new: body.varianceThresholdPercent,
+          },
+        },
+      });
+
+      reply.status(200);
+      return {
+        config: {
+          varianceThresholdPercent: body.varianceThresholdPercent,
+          allowOverAllocation: true,
+        },
+      };
+    },
+  );
 };
