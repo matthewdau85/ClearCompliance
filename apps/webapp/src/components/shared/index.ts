@@ -16,6 +16,7 @@ export {
   TablePageSkeleton,
 } from './Skeleton';
 export { DemoBanner, DemoWatermark, isDemoMode } from './DemoBanner';
+export { DemoGuide } from './DemoGuide';
 export { ReadOnlyBanner } from './ReadOnlyBanner';
 export {
   IrreversibleActionModal,
