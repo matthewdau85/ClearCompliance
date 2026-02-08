@@ -13,12 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast, HelpPanel } from '@/components/shared';
-import { usePeriods, useGenerateEvidence } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
+import { usePeriods, useGenerateEvidence, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
-
-const client = createDemoClient();
 
 interface EvidenceManifest {
   periodId: string;
@@ -42,6 +39,7 @@ interface EvidencePack {
 }
 
 export function EvidencePage() {
+  const client = useApiClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedPeriodId = searchParams.get('periodId') || '';
   const [generatedPack, setGeneratedPack] = useState<EvidencePack | null>(null);

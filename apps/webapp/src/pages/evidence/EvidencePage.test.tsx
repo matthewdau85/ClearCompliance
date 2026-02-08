@@ -7,10 +7,7 @@ import { EvidencePage } from './EvidencePage';
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
   useGenerateEvidence: vi.fn(),
-}));
-
-vi.mock('@/api/client', () => ({
-  createDemoClient: vi.fn(() => ({})),
+  useApiClient: vi.fn(() => ({})),
 }));
 
 import { usePeriods, useGenerateEvidence } from '@/api/hooks';

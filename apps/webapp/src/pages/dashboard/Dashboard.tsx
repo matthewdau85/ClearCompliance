@@ -27,8 +27,8 @@ import {
   useAlerts,
   useObligations,
   useBasReturns,
+  useApiClient,
 } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
@@ -45,8 +45,6 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
-
-const client = createDemoClient();
 
 // ============================================================================
 // Colour palette
@@ -139,6 +137,7 @@ function ChartTooltip({ active, payload, label }: any) {
 // ============================================================================
 
 export function Dashboard() {
+  const client = useApiClient();
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
   const { data: alertsData } = useAlerts(client, { acknowledged: false });

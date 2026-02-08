@@ -15,10 +15,7 @@ import { Target, ArrowRight, AlertTriangle, FileCheck, Calculator } from 'lucide
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
-import { useNextActions, type NextAction } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
-
-const client = createDemoClient();
+import { useNextActions, useApiClient, type NextAction } from '@/api/hooks';
 
 const priorityStyles: Record<
   string,
@@ -78,6 +75,7 @@ function NextActionItem({ action }: { action: NextAction }) {
 }
 
 export function NextActionsWidget() {
+  const client = useApiClient();
   const { data, isLoading } = useNextActions(client);
   const actions = data?.actions ?? [];
 

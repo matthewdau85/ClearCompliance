@@ -33,13 +33,12 @@ import {
   useCalculateAllocations,
   useLedgerEntries,
 } from '@/api/hooks';
-import { createDemoClient } from '@/api/client';
+import { useApiClient } from '@/api/hooks';
 import { formatCurrency, formatDate, formatPercent } from '@/lib/utils';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 
-const client = createDemoClient();
-
 export function PeriodDetailPage() {
+  const client = useApiClient();
   const { periodId } = useParams<{ periodId: string }>();
   const [showReopenForm, setShowReopenForm] = useState(false);
   const [reopenReason, setReopenReason] = useState('');

@@ -13,12 +13,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { HelpPanel, useToast } from '@/components/shared';
-import { useIncidents, useResolveIncident } from '@/api/hooks';
-import { createDemoClient, type IncidentItem } from '@/api/client';
+import { useIncidents, useResolveIncident, useApiClient } from '@/api/hooks';
+import type { IncidentItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
-
-const client = createDemoClient();
 
 const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
 
@@ -35,6 +33,7 @@ function severityVariant(severity: string): 'destructive' | 'warning' | 'default
 }
 
 export function IncidentsPage() {
+  const client = useApiClient();
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showResolved, setShowResolved] = useState(false);
   const [resolveTarget, setResolveTarget] = useState<string | null>(null);

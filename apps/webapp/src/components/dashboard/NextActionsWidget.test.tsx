@@ -6,10 +6,7 @@ afterEach(cleanup);
 
 vi.mock('@/api/hooks', () => ({
   useNextActions: vi.fn(),
-}));
-
-vi.mock('@/api/client', () => ({
-  createDemoClient: vi.fn(() => ({})),
+  useApiClient: vi.fn(() => ({})),
 }));
 
 import { useNextActions } from '@/api/hooks';
