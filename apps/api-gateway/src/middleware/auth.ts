@@ -17,6 +17,7 @@ import {
   loadConfigOrExit,
 } from '@clearcompliance/shared';
 import { AuthService } from '../services/authService.js';
+import { setTenantContext } from './tenantIsolation.js';
 
 const config = loadConfigOrExit();
 
@@ -70,6 +71,9 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
         const authService = new AuthService(request.server.prisma, jwtSecret);
         const payload = authService.verifyAccessToken(token);
 
+        // Set tenant context before querying User (tenant-scoped model)
+        setTenantContext(payload.org);
+
         // Verify user still exists and belongs to org
         const user = await request.server.prisma.user.findUnique({
           where: { id: payload.sub },
@@ -110,6 +114,9 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   }
 
   try {
+    // Set tenant context before querying User (tenant-scoped model)
+    setTenantContext(orgId);
+
     const user = await request.server.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true, organisationId: true },
