@@ -1,0 +1,79 @@
+{
+  "name": "clearcompliance-desktop",
+  "version": "1.9.2",
+  "description": "ClearCompliance — Australian Tax Compliance Desktop App",
+  "main": "main.js",
+  "author": "ClearCompliance",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build": "node scripts/build.js",
+    "build:desktop": "node scripts/build.js",
+    "package": "electron-builder",
+    "package:mac": "electron-builder --mac",
+    "package:win": "electron-builder --win",
+    "package:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "electron-serve": "^2.1.1",
+    "embedded-postgres": "^16.4.0"
+  },
+  "devDependencies": {
+    "electron": "^33.4.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.clearcompliance.desktop",
+    "productName": "ClearCompliance",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "icons/**",
+      "webapp-dist/**",
+      "api-dist/**",
+      "prisma/**",
+      "node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "webapp-dist",
+        "to": "webapp-dist"
+      },
+      {
+        "from": "api-dist",
+        "to": "api-dist"
+      },
+      {
+        "from": "prisma",
+        "to": "prisma"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "icons/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "icons/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "icon": "icons/icon.png",
+      "category": "Office",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}
