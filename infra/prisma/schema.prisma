@@ -182,6 +182,7 @@ model AgentClientAccess {
   grantedByUserId    String?   // User who granted access
   revokedAt          DateTime? @db.Timestamptz
   revokedByUserId    String?
+  expiresAt          DateTime? @db.Timestamptz
   notes              String?   @db.Text
   createdAt          DateTime  @default(now()) @db.Timestamptz
   updatedAt          DateTime  @updatedAt @db.Timestamptz
@@ -192,6 +193,7 @@ model AgentClientAccess {
   @@unique([agentOrganisationId, clientOrganisationId], name: "agent_client_unique")
   @@index([agentOrganisationId, revokedAt])
   @@index([clientOrganisationId, revokedAt])
+  @@index([expiresAt])
   @@map("agent_client_access")
 }
 

@@ -86,6 +86,12 @@ export const Action = {
   // PayTo actions
   PAYTO_MANAGE: 'payto:manage',
   PAYTO_READ: 'payto:read',
+
+  // Agent client management actions
+  AGENT_CLIENT_GRANT: 'agent:client:grant',
+  AGENT_CLIENT_REVOKE: 'agent:client:revoke',
+  AGENT_CLIENT_UPDATE: 'agent:client:update',
+  AGENT_CLIENT_READ: 'agent:client:read',
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
@@ -97,6 +103,7 @@ export const Role = {
   OWNER: 'OWNER',
   ADMIN: 'ADMIN',
   MEMBER: 'MEMBER',
+  AGENT: 'AGENT',
   REGULATOR_READONLY: 'REGULATOR_READONLY',
   SYSTEM: 'SYSTEM',
 } as const;
@@ -290,6 +297,11 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_READ,
     // PayTo read only
     Action.PAYTO_READ,
+  ]),
+
+  [Role.AGENT]: new Set([
+    // Agent has full client data access (same as OWNER) + agent management
+    ...Object.values(Action),
   ]),
 
   [Role.SYSTEM]: new Set([
