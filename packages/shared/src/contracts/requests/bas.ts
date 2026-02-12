@@ -35,14 +35,14 @@ export const LodgeBASRequestSchema = z.object({
 export type LodgeBASRequest = z.infer<typeof LodgeBASRequestSchema>;
 
 /**
- * Confirm ATO Lodgement Request
+ * Confirm ATO Lodgment Request
  *
  * POST /bas/:id/confirm-ato
  *
  * Records the ATO reference number after manually lodging the BAS
  * via the ATO Business Portal or tax agent.
  */
-export const ConfirmAtoLodgementRequestSchema = z.object({
+export const ConfirmAtoLodgmentRequestSchema = z.object({
   atoReferenceNumber: z.string().min(1).max(50),
 });
-export type ConfirmAtoLodgementRequest = z.infer<typeof ConfirmAtoLodgementRequestSchema>;
+export type ConfirmAtoLodgmentRequest = z.infer<typeof ConfirmAtoLodgmentRequestSchema>;

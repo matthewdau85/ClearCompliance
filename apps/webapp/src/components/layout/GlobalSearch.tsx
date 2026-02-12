@@ -613,7 +613,7 @@ function getDemoResults(query: string): SearchResult[] {
     results.push({
       type: 'Incident',
       id: 'demo-incident-1',
-      title: 'Late PAYGW lodgement',
+      title: 'Late PAYGW lodgment',
       subtitle: 'Q3 2025 — Resolved',
     });
   }

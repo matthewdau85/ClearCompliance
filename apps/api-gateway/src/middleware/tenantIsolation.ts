@@ -93,6 +93,19 @@ export function tenantIsolationMiddleware(
     return next(params);
   }
 
+  // Special case: allow User queries without tenant context for authentication flows
+  // (signup email check, login email lookup). These queries must include the email filter.
+  if (params.model === 'User' && !orgId) {
+    const isAuthQuery =
+      (params.action === 'findUnique' || params.action === 'findFirst') &&
+      params.args?.where?.email;
+    const isCreateWithOrg = params.action === 'create' && params.args?.data?.organisationId;
+
+    if (isAuthQuery || isCreateWithOrg) {
+      return next(params);
+    }
+  }
+
   // Default-deny: tenant-scoped models require a tenant context
   if (!orgId) {
     throw new Error(

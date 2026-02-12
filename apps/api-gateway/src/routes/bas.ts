@@ -1,7 +1,7 @@
 /**
  * BAS Routes
  *
- * Endpoints for BAS preparation, lodgement, and auto-payment.
+ * Endpoints for BAS preparation, lodgment, and auto-payment.
  *
  * POST /bas/prepare    — Prepare BAS from locked period
  * POST /bas/:id/lodge  — Lodge BAS + optional auto-pay
@@ -15,7 +15,7 @@ import {
   Action,
   PrepareBASRequestSchema,
   LodgeBASRequestSchema,
-  ConfirmAtoLodgementRequestSchema,
+  ConfirmAtoLodgmentRequestSchema,
 } from '@clearcompliance/shared';
 import { BasService } from '../services/basService.js';
 
@@ -110,7 +110,7 @@ export async function basRoutes(fastify: FastifyInstance) {
   /**
    * POST /bas/:id/confirm-ato
    *
-   * Record the ATO reference number after manual lodgement
+   * Record the ATO reference number after manual lodgment
    * via the ATO Business Portal.
    */
   fastify.post(
@@ -118,7 +118,7 @@ export async function basRoutes(fastify: FastifyInstance) {
     {
       schema: {
         tags: ['bas'],
-        summary: 'Confirm ATO lodgement with reference number',
+        summary: 'Confirm ATO lodgment with reference number',
         description:
           'Records the ATO reference number after the user has manually lodged the BAS via the ATO Business Portal or their tax agent.',
         params: {
@@ -138,10 +138,10 @@ export async function basRoutes(fastify: FastifyInstance) {
     async (request, _reply) => {
       const auth = requireRole(request, Action.BAS_LODGE);
       const { id } = request.params as { id: string };
-      const body = ConfirmAtoLodgementRequestSchema.parse(request.body);
+      const body = ConfirmAtoLodgmentRequestSchema.parse(request.body);
 
       const service = new BasService(fastify.prisma);
-      const basReturn = await service.confirmAtoLodgement(
+      const basReturn = await service.confirmAtoLodgment(
         auth.organisationId,
         id,
         body.atoReferenceNumber,

@@ -184,7 +184,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       { field: 'Due Date', description: 'The ATO deadline for this obligation' },
     ],
     definitions: {
-      Obligation: 'A tax payment or lodgement requirement tied to a reporting period.',
+      Obligation: 'A tax payment or lodgment requirement tied to a reporting period.',
       Satisfy: 'Mark an obligation as fulfilled — links to evidence pack when available.',
       Waive: 'Exempt an obligation with a documented reason (e.g. nil activity period).',
       Overdue: 'Obligation past its due date that has not been satisfied or waived.',
@@ -254,7 +254,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       '1B (Label 1B)': 'GST on purchases — input tax credits you can claim.',
       'Label 9': 'Total amount payable or refundable (GST payable + PAYGW).',
       'Field Mapping': 'JSON traceability linking each BAS field to source ledger entry IDs.',
-      'Auto-Pay': 'Automatically creates BAS_PAYMENT ledger entries on lodgement.',
+      'Auto-Pay': 'Automatically creates BAS_PAYMENT ledger entries on lodgment.',
     },
     commonMistakes: [
       'Preparing BAS from an OPEN period (must be LOCKED first)',

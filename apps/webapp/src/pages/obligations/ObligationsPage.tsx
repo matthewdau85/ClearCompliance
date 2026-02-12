@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, useToast, ATOBanner } from '@/components/shared';
 import {
   useObligations,
   useSatisfyObligation,
@@ -207,6 +207,17 @@ export function ObligationsPage() {
           <HelpPanel pageId="obligations" />
         </div>
       </div>
+
+      {/* ATO Compliance Banner */}
+      <ATOBanner
+        variant="warning"
+        title="ATO Tax Obligation Requirements"
+        message="Tax obligations must be satisfied by their due date. Failure to lodge BAS, pay PAYG withholding, or remit GST on time may result in penalties and interest charges. The 'Satisfy' action marks an obligation as fulfilled after payment. The 'Waive' action should only be used in exceptional circumstances (e.g., ATO adjustment, error correction) and requires documented audit justification."
+        atoLink={{
+          url: 'https://www.ato.gov.au/businesses-and-organisations/paying-and-getting-help/paying-on-time',
+          text: 'View ATO payment deadlines and penalties',
+        }}
+      />
 
       {/* Filters */}
       <Card>

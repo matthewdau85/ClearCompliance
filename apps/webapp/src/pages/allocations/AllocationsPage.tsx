@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, useToast, markStepComplete, ATOBanner } from '@/components/shared';
 import {
   usePeriods,
   useCalculateAllocations,
@@ -99,8 +99,9 @@ export function AllocationsPage() {
       });
       showSuccess(
         'Allocations Executed',
-        `Created ${result.entriesCreated} ledger entries for tax allocations.`,
+        `Created ${result.entriesCreated} ledger entries for tax allocations. → Next: Run reconciliation to verify`,
       );
+      markStepComplete('calculated_allocations');
       setShowConfirm(false);
     } catch (err) {
       showError('Execution Failed', err instanceof Error ? err.message : 'Failed to execute');
@@ -120,6 +121,17 @@ export function AllocationsPage() {
         </div>
         <HelpPanel pageId="allocations" />
       </div>
+
+      {/* ATO Compliance Banner */}
+      <ATOBanner
+        variant="warning"
+        title="Tax Allocation Compliance"
+        message="Tax allocations must accurately reflect your actual tax obligations for PAYG withholding, GST, and superannuation. Once executed, these allocations create ledger entries that determine the amounts held in your tax accounts. The ATO requires that withheld amounts are correctly calculated and held in trust until payment. Incorrect allocations may result in underpayment penalties or overpayment of tax funds."
+        atoLink={{
+          url: 'https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/paying-amounts-you-withhold',
+          text: 'View ATO withholding and payment requirements',
+        }}
+      />
 
       {/* Tax Account Balances */}
       {balances.length > 0 && (

@@ -46,7 +46,8 @@ services:
       CACHE_ENABLED: 'true'
       PORT: 3000
       HOST: 0.0.0.0
-      NODE_ENV: production
+      NODE_ENV: development
+      JWT_SECRET: dev-jwt-secret-change-in-production-32-bytes-minimum
     ports:
       - '3000:3000'
     depends_on:

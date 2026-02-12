@@ -2,17 +2,19 @@
  * Profile Page
  *
  * Displays user profile, organisation info, security overview, and activity summary.
- * Features a role-based gradient avatar with initials.
+ * Features a role-based gradient avatar with initials. Allows editing organisation name.
  *
  * @module @clearcompliance/webapp
  */
 
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { HelpPanel } from '@/components/shared';
+import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth } from '@/contexts/AuthContext';
+import { useApiClient } from '@/api/context';
 import type { Role } from '@/contexts/AuthContext';
 import {
   Mail,
@@ -27,6 +29,9 @@ import {
   Hash,
   AlertTriangle,
   FileCheck,
+  Edit2,
+  Save,
+  X,
 } from 'lucide-react';
 
 /** Gradient colour pairs per role */
@@ -46,6 +51,11 @@ const ROLE_GRADIENTS: Record<Role, { from: string; to: string; ring: string }> =
     to: 'to-teal-400',
     ring: 'ring-green-300',
   },
+  AGENT: {
+    from: 'from-indigo-500',
+    to: 'to-violet-400',
+    ring: 'ring-indigo-300',
+  },
   REGULATOR_READONLY: {
     from: 'from-amber-500',
     to: 'to-orange-400',
@@ -62,6 +72,7 @@ const ROLE_LABELS: Record<string, string> = {
   OWNER: 'Owner',
   ADMIN: 'Administrator',
   MEMBER: 'Member',
+  AGENT: 'Tax Agent',
   REGULATOR_READONLY: 'Regulator (Read-only)',
   SYSTEM: 'System',
 };
@@ -70,13 +81,20 @@ const ROLE_BADGE_VARIANTS: Record<string, 'default' | 'secondary' | 'success' | 
   OWNER: 'success',
   ADMIN: 'default',
   MEMBER: 'secondary',
+  AGENT: 'default',
   REGULATOR_READONLY: 'warning',
   SYSTEM: 'default',
 };
 
 export function ProfilePage() {
   const navigate = useNavigate();
+  const client = useApiClient();
+  const { success: showSuccess, error: showError } = useToast();
   const { user, organisation, isDemoMode, logout } = useAuth();
+
+  const [isEditingOrg, setIsEditingOrg] = useState(false);
+  const [orgName, setOrgName] = useState(organisation.name);
+  const [isSaving, setIsSaving] = useState(false);
 
   const initials = user.email
     .split('@')[0]
@@ -90,6 +108,31 @@ export function ProfilePage() {
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const handleSaveOrg = async () => {
+    if (!orgName.trim()) {
+      showError('Validation Error', 'Organisation name cannot be empty');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await client.updateOrgSettings({ name: orgName.trim() });
+      showSuccess('Saved', 'Organisation name updated successfully');
+      setIsEditingOrg(false);
+      // Refresh the page to update the organisation context
+      window.location.reload();
+    } catch (err) {
+      showError('Save Failed', err instanceof Error ? err.message : 'Failed to update');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setOrgName(organisation.name);
+    setIsEditingOrg(false);
   };
 
   return (
@@ -167,19 +210,67 @@ export function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Organisation Info card */}
+      {/* Organisation Info card - now editable */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-muted-foreground" />
-            Organisation
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-muted-foreground" />
+              Organisation
+            </CardTitle>
+            {!isEditingOrg ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsEditingOrg(true)}
+                title="Edit organisation details"
+              >
+                <Edit2 className="h-4 w-4 mr-2" />
+                Edit
+              </Button>
+            ) : (
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCancelEdit}
+                  disabled={isSaving}
+                  title="Cancel editing"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={handleSaveOrg}
+                  disabled={isSaving}
+                  loading={isSaving}
+                  title="Save changes"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  Save
+                </Button>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Organisation Name</dt>
-              <dd className="mt-1 text-sm">{organisation.name}</dd>
+              {isEditingOrg ? (
+                <input
+                  type="text"
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  className="mt-1 w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  placeholder="Enter organisation name"
+                  autoFocus
+                />
+              ) : (
+                <dd className="mt-1 text-sm">{organisation.name}</dd>
+              )}
             </div>
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Organisation ID</dt>

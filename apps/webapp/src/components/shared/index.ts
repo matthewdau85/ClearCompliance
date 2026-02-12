@@ -16,7 +16,7 @@ export {
   TablePageSkeleton,
 } from './Skeleton';
 export { DemoBanner, DemoWatermark, isDemoMode } from './DemoBanner';
-export { DemoGuide } from './DemoGuide';
+export { DemoGuide, markStepComplete } from './DemoGuide';
 export { ReadOnlyBanner } from './ReadOnlyBanner';
 export {
   IrreversibleActionModal,
@@ -39,3 +39,4 @@ export {
   type ReconciliationVariance as FSMVariance,
 } from '../period/PeriodStateMachine';
 export { NextActionsWidget } from '../dashboard/NextActionsWidget';
+export { ATOBanner, type ATOBannerVariant } from './ATOBanner';

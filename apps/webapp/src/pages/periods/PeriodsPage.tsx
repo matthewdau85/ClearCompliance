@@ -14,7 +14,7 @@ import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { usePeriods, useCreatePeriod } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, ATOBanner } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 
 export function PeriodsPage() {
@@ -67,6 +67,17 @@ export function PeriodsPage() {
           </Button>
         </div>
       </div>
+
+      {/* ATO Compliance Banner */}
+      <ATOBanner
+        variant="info"
+        title="Tax Period Management"
+        message="Accounting periods align with your tax reporting obligations. Once a period is locked, ledger entries cannot be modified to ensure data integrity for ATO reporting. The ATO requires accurate record-keeping for each BAS period, and locked periods provide an audit trail of your tax position at lodgment time."
+        atoLink={{
+          url: 'https://www.ato.gov.au/businesses-and-organisations/keeping-records',
+          text: 'View ATO record-keeping requirements',
+        }}
+      />
 
       {/* Create Period Modal */}
       {showCreate && (

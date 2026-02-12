@@ -25,6 +25,7 @@ export * from './useAuth';
 export * from './useOrgSettings';
 export * from './usePayTo';
 export * from './useTrustAccounts';
+export * from './useOrganisations';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

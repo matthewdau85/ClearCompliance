@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Settings, Menu, HelpCircle, LogOut } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
+import { OrganisationSwitcher } from './OrganisationSwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Role } from '@/contexts/AuthContext';
 
@@ -19,6 +20,7 @@ const AVATAR_GRADIENTS: Record<Role, string> = {
   OWNER: 'bg-gradient-to-br from-purple-500 to-blue-500',
   ADMIN: 'bg-gradient-to-br from-blue-500 to-cyan-400',
   MEMBER: 'bg-gradient-to-br from-green-500 to-teal-400',
+  AGENT: 'bg-gradient-to-br from-indigo-500 to-violet-400',
   REGULATOR_READONLY: 'bg-gradient-to-br from-amber-500 to-orange-400',
   SYSTEM: 'bg-gradient-to-br from-slate-500 to-gray-400',
 };
@@ -45,7 +47,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   };
 
   return (
-    <nav className="border-b bg-card" role="banner">
+    <nav className="border-b bg-white" role="banner">
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex h-28 items-center justify-between">
           {/* Left: hamburger (mobile) + logo */}
@@ -64,6 +66,8 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
                 className="h-20 w-auto sm:h-24 lg:h-24"
               />
             </Link>
+            {/* Organisation switcher for agents */}
+            <OrganisationSwitcher />
           </div>
 
           {/* Right: search, help, settings, user */}
@@ -111,16 +115,14 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               >
                 <span className="text-white text-sm font-medium">{initials || 'U'}</span>
               </Link>
-              {!isDemoMode && (
-                <button
-                  onClick={handleLogout}
-                  className="p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                  title="Sign Out"
-                  aria-label="Sign Out"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              )}
+              <button
+                onClick={handleLogout}
+                className="p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                title={isDemoMode ? 'Exit Demo & Sign Up' : 'Sign Out'}
+                aria-label={isDemoMode ? 'Exit Demo & Sign Up' : 'Sign Out'}
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>

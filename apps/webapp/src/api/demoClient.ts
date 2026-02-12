@@ -91,6 +91,10 @@ import {
  * reasonable mock responses without modifying the underlying data.
  */
 export class DemoApiClient extends ApiClient {
+  // Mutable state for demo data that can be modified
+  private periods: Period[] = [...DEMO_PERIODS];
+  private ledgerEntries: LedgerEntry[] = [...DEMO_LEDGER_ENTRIES];
+
   private orgSettings: OrgSettings = {
     id: 'demo_org_clearcompliance_v1',
     name: 'Greenfield Consulting Pty Ltd',
@@ -164,6 +168,7 @@ export class DemoApiClient extends ApiClient {
     data: Partial<
       Pick<
         OrgSettings,
+        | 'name'
         | 'learnModuleEnabled'
         | 'wizardCompletedAt'
         | 'payToEnabled'
@@ -190,11 +195,11 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listPeriods(): Promise<{ periods: Period[] }> {
-    return { periods: DEMO_PERIODS };
+    return { periods: this.periods };
   }
 
   async getPeriod(periodId: string): Promise<{ period: Period }> {
-    const period = DEMO_PERIODS.find((p) => p.id === periodId);
+    const period = this.periods.find((p) => p.id === periodId);
     if (!period) {
       throw new ApiError('Period not found', 404);
     }
@@ -206,21 +211,22 @@ export class DemoApiClient extends ApiClient {
     startDate: string;
     endDate: string;
   }): Promise<{ period: Period }> {
-    return {
-      period: {
-        id: `demo_period_${Date.now()}`,
-        organisationId: 'demo_org_clearcompliance_v1',
-        periodType: data.periodType,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        status: 'OPEN',
-        version: 1,
-        lockedAt: null,
-        lockedByUserId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
+    const newPeriod: Period = {
+      id: `demo_period_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      periodType: data.periodType,
+      startDate: data.startDate,
+      endDate: data.endDate,
+      status: 'OPEN',
+      version: 1,
+      lockedAt: null,
+      lockedByUserId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
+    // Add to the mutable periods array so it appears in listPeriods()
+    this.periods.push(newPeriod);
+    return { period: newPeriod };
   }
 
   async lockPeriod(
@@ -228,14 +234,20 @@ export class DemoApiClient extends ApiClient {
     _force?: boolean,
   ): Promise<{ period: Period; snapshot: unknown }> {
     const { period } = await this.getPeriod(periodId);
+    const updatedPeriod: Period = {
+      ...period,
+      status: 'LOCKED',
+      lockedAt: new Date().toISOString(),
+      lockedByUserId: 'demo_user_admin',
+      version: period.version + 1,
+    };
+    // Update in the periods array
+    const index = this.periods.findIndex((p) => p.id === periodId);
+    if (index !== -1) {
+      this.periods[index] = updatedPeriod;
+    }
     return {
-      period: {
-        ...period,
-        status: 'LOCKED',
-        lockedAt: new Date().toISOString(),
-        lockedByUserId: 'demo_user_admin',
-        version: period.version + 1,
-      },
+      period: updatedPeriod,
       snapshot: { snapshotId: `demo_snapshot_${Date.now()}` },
     };
   }
@@ -245,14 +257,20 @@ export class DemoApiClient extends ApiClient {
     reason: string,
   ): Promise<{ period: Period; reopenReason: string }> {
     const { period } = await this.getPeriod(periodId);
+    const updatedPeriod: Period = {
+      ...period,
+      status: 'OPEN',
+      lockedAt: null,
+      lockedByUserId: null,
+      version: period.version + 1,
+    };
+    // Update in the periods array
+    const index = this.periods.findIndex((p) => p.id === periodId);
+    if (index !== -1) {
+      this.periods[index] = updatedPeriod;
+    }
     return {
-      period: {
-        ...period,
-        status: 'OPEN',
-        lockedAt: null,
-        lockedByUserId: null,
-        version: period.version + 1,
-      },
+      period: updatedPeriod,
       reopenReason: reason,
     };
   }
@@ -262,7 +280,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listEntries(periodId: string): Promise<{ entries: LedgerEntry[] }> {
-    const entries = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === periodId);
+    const entries = this.ledgerEntries.filter((e) => e.periodId === periodId);
     return { entries };
   }
 
@@ -274,20 +292,21 @@ export class DemoApiClient extends ApiClient {
     description?: string;
     metadata?: Record<string, unknown>;
   }): Promise<{ entry: LedgerEntry }> {
-    return {
-      entry: {
-        id: `demo_le_${Date.now()}`,
-        organisationId: 'demo_org_clearcompliance_v1',
-        accountId: data.accountId,
-        periodId: data.periodId,
-        entryType: data.entryType,
-        amountCents: data.amountCents,
-        description: data.description || null,
-        metadata: data.metadata ? JSON.stringify(data.metadata) : null,
-        postedAt: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
-      },
+    const newEntry: LedgerEntry = {
+      id: `demo_le_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      accountId: data.accountId,
+      periodId: data.periodId,
+      entryType: data.entryType,
+      amountCents: data.amountCents,
+      description: data.description || null,
+      metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+      postedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
     };
+    // Add to the mutable ledgerEntries array so it appears in listEntries()
+    this.ledgerEntries.push(newEntry);
+    return { entry: newEntry };
   }
 
   // ============================================================================
@@ -405,7 +424,7 @@ export class DemoApiClient extends ApiClient {
       calculation: {
         taxType: data.taxType,
         inputAmountCents: data.amountCents,
-        calculatedAmountCents: Math.round(data.amountCents * rate),
+        taxAmountCents: Math.round(data.amountCents * rate),
         effectiveRate: rate,
         effectiveDate: data.effectiveDate,
       },
@@ -788,7 +807,7 @@ export class DemoApiClient extends ApiClient {
     return { basReturn };
   }
 
-  async confirmAtoLodgement(
+  async confirmAtoLodgment(
     basId: string,
     data: { atoReferenceNumber: string },
   ): Promise<{ basReturn: BasReturn }> {

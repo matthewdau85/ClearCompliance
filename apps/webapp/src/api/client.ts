@@ -238,6 +238,33 @@ export class ApiClient {
   }
 
   // ============================================================================
+  // Organisations
+  // ============================================================================
+
+  async getAccessibleOrganisations(): Promise<{
+    organisations: Array<{
+      id: string;
+      name: string;
+      organisationType: 'CUSTOMER' | 'AGENT';
+      abn: string | null;
+      acn: string | null;
+      isHomeOrganisation: boolean;
+      accessLevel: string | null;
+      accessGrantedAt: string | null;
+    }>;
+  }> {
+    return this.request('GET', '/v1/organisations/accessible');
+  }
+
+  async switchOrganisation(targetOrgId: string): Promise<{
+    accessToken: string;
+    targetOrganisationId: string;
+    message: string;
+  }> {
+    return this.request('POST', `/v1/organisations/switch/${targetOrgId}`);
+  }
+
+  // ============================================================================
   // Auth
   // ============================================================================
 
@@ -276,6 +303,7 @@ export class ApiClient {
     data: Partial<
       Pick<
         OrgSettings,
+        | 'name'
         | 'learnModuleEnabled'
         | 'wizardCompletedAt'
         | 'payToEnabled'
@@ -730,7 +758,7 @@ export class ApiClient {
     return this.request('GET', `/bas/${basId}`);
   }
 
-  async confirmAtoLodgement(
+  async confirmAtoLodgment(
     basId: string,
     data: { atoReferenceNumber: string },
   ): Promise<{ basReturn: BasReturn }> {

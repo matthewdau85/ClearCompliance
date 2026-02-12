@@ -37,6 +37,7 @@ import { aiRoutes } from './routes/ai.js';
 import { demoRoutes } from './routes/demo.js';
 import { authRoutes } from './routes/auth.js';
 import { orgSettingsRoutes } from './routes/orgSettings.js';
+import { organisationsRoutes } from './routes/organisations.js';
 import { paytoRoutes } from './routes/payto.js';
 import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { parseCorsOrigin } from './utils/cors.js';
@@ -115,7 +116,7 @@ async function main() {
         { name: 'connectors', description: 'Data connector integrations' },
         { name: 'regulator', description: 'Regulator read-only access' },
         { name: 'search', description: 'Global search' },
-        { name: 'bas', description: 'BAS preparation, lodgement & auto-payment' },
+        { name: 'bas', description: 'BAS preparation, lodgment & auto-payment' },
         { name: 'learn', description: 'ClearLearn education module' },
         { name: 'ai', description: 'AI-powered compliance features' },
         { name: 'actions', description: 'Next compliance actions' },
@@ -192,6 +193,7 @@ async function main() {
       await v1.register(demoRoutes);
       await v1.register(authRoutes);
       await v1.register(orgSettingsRoutes);
+      await v1.register(organisationsRoutes, { prefix: '/organisations' });
       await v1.register(paytoRoutes);
       await v1.register(trustAccountsRoutes);
     },

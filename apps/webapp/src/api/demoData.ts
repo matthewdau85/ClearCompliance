@@ -754,9 +754,9 @@ export const DEMO_ALERTS: AlertItem[] = [
     periodId: 'demo_period_q1fy26',
     alertType: 'DEADLINE_APPROACHING',
     severity: 'WARNING',
-    title: 'BAS Lodgement Due 28 October 2025',
+    title: 'BAS Lodgment Due 28 October 2025',
     description:
-      'The Business Activity Statement for Q1 FY26 (Jul-Sep 2025) is due for lodgement by 28 October 2025. Ensure all transactions are reconciled before lodging.',
+      'The Business Activity Statement for Q1 FY26 (Jul-Sep 2025) is due for lodgment by 28 October 2025. Ensure all transactions are reconciled before lodging.',
     ruleId: 'rule_bas_deadline',
     evidence: { dueDate: '2025-10-28', daysRemaining: 14 },
     acknowledged: false,
@@ -903,7 +903,7 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     id: 'demo_obl_001',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q1fy25',
-    obligationType: 'BAS_LODGEMENT',
+    obligationType: 'BAS_LODGMENT',
     dueDate: '2024-10-28T00:00:00.000Z',
     amountCents: 6505000,
     status: 'SATISFIED',
@@ -935,7 +935,7 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     id: 'demo_obl_003',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q2fy25',
-    obligationType: 'BAS_LODGEMENT',
+    obligationType: 'BAS_LODGMENT',
     dueDate: '2025-02-28T00:00:00.000Z',
     amountCents: 11927000,
     status: 'SATISFIED',
@@ -967,7 +967,7 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     id: 'demo_obl_005',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q3fy25',
-    obligationType: 'BAS_LODGEMENT',
+    obligationType: 'BAS_LODGMENT',
     dueDate: '2025-04-28T00:00:00.000Z',
     amountCents: 10399000,
     status: 'SATISFIED',
@@ -999,7 +999,7 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     id: 'demo_obl_007',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q4fy25',
-    obligationType: 'BAS_LODGEMENT',
+    obligationType: 'BAS_LODGMENT',
     dueDate: '2025-07-28T00:00:00.000Z',
     amountCents: 6846000,
     status: 'SATISFIED',
@@ -1031,7 +1031,7 @@ export const DEMO_OBLIGATIONS: ObligationItem[] = [
     id: 'demo_obl_009',
     organisationId: DEMO_ORG_ID,
     periodId: 'demo_period_q1fy26',
-    obligationType: 'BAS_LODGEMENT',
+    obligationType: 'BAS_LODGMENT',
     dueDate: '2025-10-28T00:00:00.000Z',
     amountCents: 6272000,
     status: 'PENDING',
@@ -1550,7 +1550,7 @@ export const DEMO_NEXT_ACTIONS: NextAction[] = [
     priority: 'high',
     title: 'Resolve GST Variance',
     description:
-      'Q1 FY26 GST collections are 2.1% below expected. Review taxable supply classifications and input tax credit claims before BAS lodgement.',
+      'Q1 FY26 GST collections are 2.1% below expected. Review taxable supply classifications and input tax credit claims before BAS lodgment.',
     targetPath: '/reconciliation',
   },
   {
@@ -1564,9 +1564,9 @@ export const DEMO_NEXT_ACTIONS: NextAction[] = [
   {
     id: 'demo_action_004',
     priority: 'medium',
-    title: 'Confirm Q3 FY25 ATO Lodgement',
+    title: 'Confirm Q3 FY25 ATO Lodgment',
     description:
-      'The Q3 FY25 BAS has been recorded internally and paid but the ATO reference number has not been entered. Confirm lodgement with the ATO Business Portal reference.',
+      'The Q3 FY25 BAS has been recorded internally and paid but the ATO reference number has not been entered. Confirm lodgment with the ATO Business Portal reference.',
     targetPath: '/bas',
   },
   {
@@ -1692,7 +1692,7 @@ export const DEMO_AUDIT_LOGS: AuditLogItem[] = [
       status: { from: 'PREPARED', to: 'LODGED' },
       atoReferenceNumber: 'BAS-2025Q3-10438',
     }),
-    metadata: JSON.stringify({ lodgementMethod: 'SBR', channel: 'electronic' }),
+    metadata: JSON.stringify({ lodgmentMethod: 'SBR', channel: 'electronic' }),
     createdAt: '2025-04-25T01:45:00.000Z',
   },
   {
@@ -1917,7 +1917,7 @@ export const DEMO_AI_CHAT_HISTORY: AiChatMessage[] = [
     id: 'demo_chat_002',
     role: 'assistant',
     content:
-      'Based on the current Q1 FY26 data, the net GST position is:\n\n- **GST Collected**: $32,500.00 (on taxable supplies)\n- **GST Paid (Input Credits)**: $13,800.00 (on business purchases)\n- **Net GST Payable**: $18,700.00\n\nThis is a partial quarter figure (Jul-Aug). The full quarter estimate based on trends is approximately $24,800. The BAS lodgement deadline is 28 October 2025.\n\nNote: There is currently a 2.1% variance flagged on GST collections which you may want to review before lodgement.',
+      'Based on the current Q1 FY26 data, the net GST position is:\n\n- **GST Collected**: $32,500.00 (on taxable supplies)\n- **GST Paid (Input Credits)**: $13,800.00 (on business purchases)\n- **Net GST Payable**: $18,700.00\n\nThis is a partial quarter figure (Jul-Aug). The full quarter estimate based on trends is approximately $24,800. The BAS lodgment deadline is 28 October 2025.\n\nNote: There is currently a 2.1% variance flagged on GST collections which you may want to review before lodgment.',
     createdAt: '2025-10-01T02:00:05.000Z',
   },
   {
@@ -1991,7 +1991,7 @@ export const DEMO_LEARN_COURSES: LearnCourse[] = [
       {
         id: 'demo_lesson_paygw_04',
         slug: 'reporting-obligations',
-        title: 'Reporting and Lodgement Obligations',
+        title: 'Reporting and Lodgment Obligations',
         content:
           'Employers must report PAYGW amounts on their BAS (W1, W2, W4 labels) and through Single Touch Payroll (STP) reporting...',
         sortOrder: 4,
@@ -2408,13 +2408,13 @@ export const DEMO_DATASETS: DemoDataset[] = [
     id: 'standard',
     name: 'Standard Australian SME',
     description:
-      'A typical small-to-medium Australian business with 8 employees, quarterly BAS lodgement, and standard tax obligations. Includes 6 quarters of historical data, connected Xero and ANZ integrations, and realistic compliance alerts.',
+      'A typical small-to-medium Australian business with 8 employees, quarterly BAS lodgment, and standard tax obligations. Includes 6 quarters of historical data, connected Xero and ANZ integrations, and realistic compliance alerts.',
     features: [
       '8 employee payroll',
       '6 quarterly periods',
       'PAYGW, GST, Super obligations',
       'Xero + bank feed integrations',
-      'BAS lodgement history',
+      'BAS lodgment history',
       'AI anomaly detection data',
       'ClearLearn course progress',
     ],
@@ -2423,7 +2423,7 @@ export const DEMO_DATASETS: DemoDataset[] = [
     id: 'large',
     name: 'Enterprise with High Volume',
     description:
-      'A larger Australian enterprise with 45 employees across multiple divisions, monthly BAS lodgement, high transaction volumes, and complex multi-fund super obligations. Suitable for testing performance and scale.',
+      'A larger Australian enterprise with 45 employees across multiple divisions, monthly BAS lodgment, high transaction volumes, and complex multi-fund super obligations. Suitable for testing performance and scale.',
     features: [
       '45 employee payroll across 3 divisions',
       '18 monthly periods',

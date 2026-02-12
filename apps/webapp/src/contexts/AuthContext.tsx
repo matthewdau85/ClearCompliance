@@ -20,7 +20,9 @@ import {
 import { ApiClient } from '@/api/client';
 import type { AuthResponse } from '@/api/client';
 
-export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'REGULATOR_READONLY' | 'SYSTEM';
+export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' | 'SYSTEM';
+
+export type OrganisationType = 'CUSTOMER' | 'AGENT';
 
 export interface User {
   id: string;
@@ -32,6 +34,9 @@ export interface User {
 export interface Organisation {
   id: string;
   name: string;
+  organisationType?: OrganisationType;
+  abn?: string | null;
+  acn?: string | null;
   learnModuleEnabled?: boolean;
   wizardCompletedAt?: string | null;
 }
@@ -67,6 +72,7 @@ const CAPABILITY_MAP: Record<Role, Set<ActionType>> = {
     Action.EVIDENCE_READ,
     Action.AUDIT_READ,
   ]),
+  AGENT: new Set(Object.values(Action)), // Tax agents have full access to client orgs
   REGULATOR_READONLY: new Set([
     Action.PERIOD_READ,
     Action.LEDGER_READ,
@@ -89,6 +95,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (orgName: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  switchOrganisation: (targetOrgId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -279,6 +286,37 @@ export function AuthProvider({
     setShouldShowWizard(false);
   }, []);
 
+  const switchOrganisation = useCallback(async (targetOrgId: string) => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) throw new Error('No access token');
+
+    const client = new ApiClient();
+    client.setToken(token);
+
+    // Get new JWT with target org context
+    const result = await client.switchOrganisation(targetOrgId);
+
+    // Store new token
+    localStorage.setItem(TOKEN_KEY, result.accessToken);
+
+    // Fetch updated user/org info with new token
+    client.setToken(result.accessToken);
+    const meResult = await client.getMe();
+
+    setUser({
+      id: meResult.user.id,
+      email: meResult.user.email,
+      role: meResult.user.role as Role,
+      organisationId: meResult.user.organisationId,
+    });
+    setOrganisation({
+      id: meResult.organisation.id,
+      name: meResult.organisation.name,
+      learnModuleEnabled: meResult.organisation.learnModuleEnabled,
+      wizardCompletedAt: meResult.organisation.wizardCompletedAt,
+    });
+  }, []);
+
   const isReadOnly = user.role === 'REGULATOR_READONLY';
 
   const canPerform = useCallback(
@@ -303,6 +341,7 @@ export function AuthProvider({
       login,
       signup,
       logout,
+      switchOrganisation,
     }),
     [
       user,
@@ -317,6 +356,7 @@ export function AuthProvider({
       login,
       signup,
       logout,
+      switchOrganisation,
     ],
   );
 
