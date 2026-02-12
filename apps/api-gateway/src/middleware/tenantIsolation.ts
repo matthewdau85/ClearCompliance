@@ -54,8 +54,14 @@ const READ_OPERATIONS = [
 /** Operations that mutate data and need scoping */
 const WRITE_OPERATIONS = ['update', 'updateMany', 'delete', 'deleteMany', 'upsert'];
 
+/** Models that contain sensitive data — blocked for LIMITED access agents */
+const SENSITIVE_MODELS = ['ConnectorCredential', 'RegulatorToken', 'SecurityAuditLog'];
+
 /** Request-scoped tenant context via AsyncLocalStorage */
 const tenantStorage = new AsyncLocalStorage<string | null>();
+
+/** Request-scoped access level for agent users */
+const accessLevelStorage = new AsyncLocalStorage<string | null>();
 
 /** Set the current organisation context for subsequent Prisma operations */
 export function setTenantContext(organisationId: string | null): void {
@@ -65,6 +71,16 @@ export function setTenantContext(organisationId: string | null): void {
 /** Get the current organisation context */
 export function getTenantContext(): string | null {
   return tenantStorage.getStore() ?? null;
+}
+
+/** Set the agent access level for the current request */
+export function setAccessLevel(level: string | null): void {
+  accessLevelStorage.enterWith(level);
+}
+
+/** Get the agent access level for the current request */
+export function getAccessLevel(): string | null {
+  return accessLevelStorage.getStore() ?? null;
 }
 
 /**
@@ -91,6 +107,28 @@ export function tenantIsolationMiddleware(
   // Non-tenant-scoped models always pass through
   if (!params.model || !TENANT_SCOPED_MODELS.includes(params.model)) {
     return next(params);
+  }
+
+  // Enforce agent access level restrictions
+  const accessLevel = accessLevelStorage.getStore() ?? null;
+  if (accessLevel) {
+    const isWrite =
+      WRITE_OPERATIONS.includes(params.action) ||
+      params.action === 'create' ||
+      params.action === 'createMany';
+
+    if (accessLevel === 'READ_ONLY' && isWrite) {
+      throw new Error('Read-only access: write operations not permitted');
+    }
+
+    if (accessLevel === 'LIMITED') {
+      if (isWrite) {
+        throw new Error('Limited access: write operations not permitted');
+      }
+      if (SENSITIVE_MODELS.includes(params.model)) {
+        throw new Error('Limited access: operation not permitted on sensitive data');
+      }
+    }
   }
 
   // Special case: allow User queries without tenant context for authentication flows
