@@ -123,6 +123,10 @@ export class ReconciliationService {
       throw new Error('Period not found');
     }
 
+    if (period.status === 'ARCHIVED') {
+      throw new Error('Cannot reconcile an archived period');
+    }
+
     // Get expected allocations
     const allocations = await this.allocationService.calculateAllocations(organisationId, periodId);
 
@@ -142,7 +146,9 @@ export class ReconciliationService {
       const variancePercent =
         recommendation.expectedAmountCents > 0
           ? varianceCents / recommendation.expectedAmountCents
-          : 0;
+          : actualBalance !== 0
+            ? 1
+            : 0;
 
       let status: 'MATCHED' | 'UNDER' | 'OVER' = 'MATCHED';
       if (varianceCents < 0) status = 'UNDER';
