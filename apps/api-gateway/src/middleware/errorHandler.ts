@@ -86,6 +86,33 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
     return;
   }
 
+  // Tenant isolation violation (from Prisma middleware)
+  if (error instanceof Error && error.message.includes('Tenant context required')) {
+    reply.status(403).send(errorResponse(ErrorCode.AUTHORIZATION_ERROR, 'Access denied'));
+    return;
+  }
+
+  // Access level violations (READ_ONLY / LIMITED agent access)
+  if (
+    error instanceof Error &&
+    (error.message.startsWith('Read-only access:') || error.message.startsWith('Limited access:'))
+  ) {
+    reply.status(403).send(errorResponse(ErrorCode.AUTHORIZATION_ERROR, error.message));
+    return;
+  }
+
+  // Prisma P2025: Record not found on update/delete
+  if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+    reply.status(404).send(errorResponse(ErrorCode.NOT_FOUND, 'Record not found'));
+    return;
+  }
+
+  // Service-level "not found" errors → 404
+  if (error instanceof Error && /not found$/i.test(error.message)) {
+    reply.status(404).send(errorResponse(ErrorCode.NOT_FOUND, error.message));
+    return;
+  }
+
   // Fastify-shaped errors (rate limit, not found, etc.)
   const isFastifyError =
     typeof error === 'object' && error !== null && 'statusCode' in error && 'message' in error;
@@ -108,12 +135,10 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
     return;
   }
 
-  // Generic Error instances
+  // Generic Error instances — sanitize to avoid leaking internals
   if (error instanceof Error) {
     Sentry.captureException(error);
-    reply
-      .status(500)
-      .send(errorResponse(ErrorCode.INTERNAL_ERROR, error.message || 'Unexpected error'));
+    reply.status(500).send(errorResponse(ErrorCode.INTERNAL_ERROR, 'Internal server error'));
     return;
   }
 

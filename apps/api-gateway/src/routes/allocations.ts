@@ -209,17 +209,12 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const auth = requireAuth(request);
-      const params = request.params as { periodId: string };
-
-      if (!params.periodId) {
-        reply.status(400);
-        return { error: 'Bad Request', message: 'periodId is required' };
-      }
+      const { periodId } = request.params as { periodId: string };
 
       const service = new AllocationService(fastify.prisma);
-      const history = await service.getAllocationHistory(auth.organisationId, params.periodId);
+      const history = await service.getAllocationHistory(auth.organisationId, periodId);
 
       return { history };
     },
@@ -254,7 +249,7 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
 
       const ValidateWithdrawalSchema = z.object({
         accountId: z.string().min(1),
-        amountCents: z.number().int(),
+        amountCents: z.number().int().positive(),
         entryType: z.string().min(1),
       });
 

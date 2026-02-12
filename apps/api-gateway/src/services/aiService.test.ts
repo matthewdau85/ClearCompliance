@@ -144,6 +144,7 @@ function createMockPrisma(): PrismaClient {
     },
     aiAnomalyAlert: {
       create: vi.fn().mockImplementation((args) => ({ id: 'anomaly_new', ...args.data })),
+      findFirst: vi.fn().mockResolvedValue({ id: 'anomaly_001', acknowledged: false }),
       findMany: vi.fn().mockResolvedValue([]),
       update: vi.fn().mockImplementation((args) => ({ id: args.where.id, ...args.data })),
     },

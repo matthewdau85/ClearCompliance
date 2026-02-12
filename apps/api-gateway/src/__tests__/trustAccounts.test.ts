@@ -406,8 +406,7 @@ describe('Trust Account Routes', () => {
         },
       });
 
-      // Route throws Error which Fastify catches as 500
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toBe(404);
     });
 
     it('should verify period exists', async () => {
@@ -442,7 +441,7 @@ describe('Trust Account Routes', () => {
         },
       });
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toBe(404);
     });
 
     it('should generate an idempotency key', async () => {

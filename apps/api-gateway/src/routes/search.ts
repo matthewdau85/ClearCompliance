@@ -58,14 +58,21 @@ export async function searchRoutes(app: FastifyInstance) {
               type: 'string',
               description: 'Comma-separated type filter (e.g. Period,LedgerEntry)',
             },
-            limit: { type: 'integer', default: 20, description: 'Max results to return' },
+            limit: {
+              type: 'integer',
+              default: 20,
+              maximum: 100,
+              minimum: 1,
+              description: 'Max results to return (max 100)',
+            },
           },
         },
       },
     },
     async (request: FastifyRequest<{ Querystring: SearchQuery }>, reply: FastifyReply) => {
       const auth = requireAuth(request);
-      const { q, types, limit = 20 } = request.query;
+      const { q, types, limit: rawLimit = 20 } = request.query;
+      const limit = Math.min(Math.max(1, Number(rawLimit) || 20), 100);
 
       if (!q || q.length < 2) {
         return reply.status(400).send({

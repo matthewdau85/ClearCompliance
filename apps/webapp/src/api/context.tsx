@@ -10,6 +10,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { ApiClient } from './client';
 import { DemoApiClient } from './demoClient';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ApiContextValue {
   client: ApiClient;
@@ -17,28 +18,27 @@ interface ApiContextValue {
 
 const ApiContext = createContext<ApiContextValue | null>(null);
 
-interface ApiProviderProps {
-  children: ReactNode;
-  organisationId?: string;
-  userId?: string;
-}
+export function ApiProvider({ children }: { children: ReactNode }) {
+  const { user, organisation, isDemoMode, isAuthenticated } = useAuth();
 
-export function ApiProvider({ children, organisationId, userId }: ApiProviderProps) {
   const client = useMemo(() => {
-    const token = localStorage.getItem('cc_access_token');
+    // Demo mode — return static demo client
+    if (isDemoMode) {
+      return new DemoApiClient();
+    }
 
-    if (token) {
+    // Authenticated — create API client with current token
+    const token = localStorage.getItem('cc_access_token');
+    if (token && isAuthenticated) {
       const c = new ApiClient();
       c.setToken(token);
       return c;
     }
 
-    // Fallback to demo client for development
-    if (organisationId && userId) {
-      return new ApiClient(organisationId, userId);
-    }
+    // Fallback to demo client
     return new DemoApiClient();
-  }, [organisationId, userId]);
+    // Re-create client whenever user or org changes (login, switch org, logout)
+  }, [user.id, organisation.id, isDemoMode, isAuthenticated]);
 
   return <ApiContext.Provider value={{ client }}>{children}</ApiContext.Provider>;
 }
