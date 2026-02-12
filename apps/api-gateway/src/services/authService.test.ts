@@ -381,6 +381,33 @@ describe('AuthService', () => {
       expect(payload.role).toBe('OWNER');
     });
 
+    it('should round-trip homeOrg and accessLevel in JWT', () => {
+      prisma = createMockPrisma();
+      service = new AuthService(prisma, JWT_SECRET);
+
+      const token = service.generateAccessToken('user-1', 'client-org', 'AGENT' as any, {
+        homeOrg: 'agent-org',
+        accessLevel: 'READ_ONLY',
+      });
+      const payload = service.verifyAccessToken(token);
+
+      expect(payload.sub).toBe('user-1');
+      expect(payload.org).toBe('client-org');
+      expect(payload.homeOrg).toBe('agent-org');
+      expect(payload.accessLevel).toBe('READ_ONLY');
+    });
+
+    it('should omit homeOrg/accessLevel when not provided', () => {
+      prisma = createMockPrisma();
+      service = new AuthService(prisma, JWT_SECRET);
+
+      const token = service.generateAccessToken('user-1', 'org-1', 'OWNER' as any);
+      const payload = service.verifyAccessToken(token);
+
+      expect(payload.homeOrg).toBeUndefined();
+      expect(payload.accessLevel).toBeUndefined();
+    });
+
     it('should throw UnauthorizedError for invalid token', () => {
       prisma = createMockPrisma();
       service = new AuthService(prisma, JWT_SECRET);
