@@ -16,6 +16,8 @@ export interface JwtPayload {
   sub: string; // userId
   org: string; // organisationId
   role: Role;
+  homeOrg?: string; // agent's home org when switched to client org
+  accessLevel?: string; // agent's access level on client org
 }
 
 export interface TokenPair {
@@ -214,9 +216,15 @@ export class AuthService {
     }
   }
 
-  private generateAccessToken(userId: string, organisationId: string, role: Role): string {
+  generateAccessToken(
+    userId: string,
+    organisationId: string,
+    role: Role,
+    options?: { homeOrg?: string; accessLevel?: string },
+  ): string {
     const payload: JwtPayload = { sub: userId, org: organisationId, role };
-    // Parse expiry: convert string like '15m' to seconds for jwt.sign
+    if (options?.homeOrg) payload.homeOrg = options.homeOrg;
+    if (options?.accessLevel) payload.accessLevel = options.accessLevel;
     const expiresInSeconds = parseExpiry(this.jwtExpiresIn);
     return jwt.sign(payload, this.jwtSecret, { expiresIn: expiresInSeconds });
   }
