@@ -207,9 +207,11 @@ export function getActiveStore(): RateLimitStore {
 // ============================================================================
 
 function getCategory(url: string): RateLimitCategory {
-  if (url.startsWith('/regulator')) return 'regulator';
-  if (url.includes('/evidence')) return 'evidence';
-  if (url.startsWith('/auth')) return 'auth';
+  // Strip /v1/ prefix for category matching (routes are registered under /v1/)
+  const path = url.startsWith('/v1/') ? url.slice(3) : url;
+  if (path.startsWith('/regulator')) return 'regulator';
+  if (path.includes('/evidence')) return 'evidence';
+  if (path.startsWith('/auth')) return 'auth';
   return 'default';
 }
 

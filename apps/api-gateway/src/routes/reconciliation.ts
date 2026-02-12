@@ -131,17 +131,12 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const auth = requireAuth(request);
-      const params = request.params as { periodId: string };
-
-      if (!params.periodId) {
-        reply.status(400);
-        return { error: 'Bad Request', message: 'periodId is required' };
-      }
+      const { periodId } = request.params as { periodId: string };
 
       const service = await buildService(fastify.prisma, auth.organisationId);
-      const result = await service.reconcilePeriod(auth.organisationId, params.periodId);
+      const result = await service.reconcilePeriod(auth.organisationId, periodId);
 
       // Validate response
       const response = ReconciliationResultSchema.parse(result);
@@ -169,17 +164,12 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const auth = requireAuth(request);
-      const params = request.params as { periodId: string };
-
-      if (!params.periodId) {
-        reply.status(400);
-        return { error: 'Bad Request', message: 'periodId is required' };
-      }
+      const { periodId } = request.params as { periodId: string };
 
       const service = await buildService(fastify.prisma, auth.organisationId);
-      const result = await service.canLockPeriod(auth.organisationId, params.periodId);
+      const result = await service.canLockPeriod(auth.organisationId, periodId);
 
       // Validate response
       const response = CanLockResultSchema.parse(result);
@@ -207,17 +197,12 @@ export const reconciliationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const auth = requireAuth(request);
-      const params = request.params as { periodId: string };
-
-      if (!params.periodId) {
-        reply.status(400);
-        return { error: 'Bad Request', message: 'periodId is required' };
-      }
+      const { periodId } = request.params as { periodId: string };
 
       const service = await buildService(fastify.prisma, auth.organisationId);
-      const history = await service.getReconciliationHistory(auth.organisationId, params.periodId);
+      const history = await service.getReconciliationHistory(auth.organisationId, periodId);
 
       return { history };
     },

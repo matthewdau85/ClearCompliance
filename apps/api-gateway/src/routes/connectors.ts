@@ -656,12 +656,11 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
         return reply.redirect(`/integrations/${integration.id}?success=true`);
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Unknown error';
         fastify.log.error(
           { err, integrationId: integration?.id, connectorType: _type },
           'OAuth callback failed',
         );
-        return reply.redirect(`/integrations?error=${encodeURIComponent(message)}`);
+        return reply.redirect('/integrations?error=oauth_callback_failed');
       }
     },
   );
@@ -817,7 +816,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           durationMs: Date.now() - startTime,
         });
 
-        return reply.status(500).send({ error: message });
+        return reply.status(500).send({ error: 'Transaction sync failed' });
       }
     },
   );
@@ -853,7 +852,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       const history = await service.getSyncHistory(
         auth.organisationId,
         integrationId,
-        limit ? parseInt(limit, 10) : 20,
+        Math.min(Math.max(1, parseInt(limit ?? '', 10) || 20), 100),
       );
 
       return { history };
@@ -1094,10 +1093,13 @@ export async function connectorRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const auth = requireRole(request, Action.CONNECTOR_DELETE);
-      const { mappingId } = request.params as { mappingId: string };
+      const { integrationId, mappingId } = request.params as {
+        integrationId: string;
+        mappingId: string;
+      };
 
       const service = new ConnectorIntegrationService(fastify.prisma);
-      await service.deleteAccountMapping(auth.organisationId, mappingId);
+      await service.deleteAccountMapping(auth.organisationId, mappingId, integrationId);
 
       return reply.status(204).send();
     },

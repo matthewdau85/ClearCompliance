@@ -164,7 +164,9 @@ export async function trustAccountsRoutes(fastify: FastifyInstance) {
       });
 
       if (!account) {
-        throw new Error('Designated tax account not found');
+        return reply.status(404).send({
+          error: { code: 'NOT_FOUND', message: 'Designated tax account not found' },
+        });
       }
 
       // Verify the period exists
@@ -176,12 +178,14 @@ export async function trustAccountsRoutes(fastify: FastifyInstance) {
       });
 
       if (!period) {
-        throw new Error('Period not found');
+        return reply.status(404).send({
+          error: { code: 'NOT_FOUND', message: 'Period not found' },
+        });
       }
 
-      // Generate idempotency key
+      // Generate idempotency key (deterministic — same inputs produce same key)
       const idempotencyKey = sha256(
-        `fund_trust_${auth.organisationId}_${body.accountId}_${body.periodId}_${body.amountCents}_${Date.now()}`,
+        `fund_trust_${auth.organisationId}_${body.accountId}_${body.periodId}_${body.amountCents}`,
       );
 
       // Create FUNDING_ALLOCATED ledger entry

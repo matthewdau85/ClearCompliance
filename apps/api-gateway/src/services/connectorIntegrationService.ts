@@ -340,8 +340,13 @@ export class ConnectorIntegrationService {
   /**
    * Delete account mapping
    */
-  async deleteAccountMapping(_organisationId: string, mappingId: string) {
-    // organisationId available for future tenant isolation validation
+  async deleteAccountMapping(organisationId: string, mappingId: string, integrationId?: string) {
+    const mapping = await this.prisma.connectorAccountMapping.findFirst({
+      where: { id: mappingId, organisationId, ...(integrationId ? { integrationId } : {}) },
+    });
+    if (!mapping) {
+      throw new Error('Account mapping not found');
+    }
     return this.prisma.connectorAccountMapping.update({
       where: { id: mappingId },
       data: { isActive: false },

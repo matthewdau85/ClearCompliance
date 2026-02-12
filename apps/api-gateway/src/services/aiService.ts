@@ -202,7 +202,13 @@ export class AiService {
   /**
    * Acknowledge an anomaly alert
    */
-  async acknowledgeAnomaly(_organisationId: string, anomalyId: string) {
+  async acknowledgeAnomaly(organisationId: string, anomalyId: string) {
+    const existing = await this.prisma.aiAnomalyAlert.findFirst({
+      where: { id: anomalyId, organisationId },
+    });
+    if (!existing) {
+      throw new Error('Anomaly alert not found');
+    }
     return this.prisma.aiAnomalyAlert.update({
       where: { id: anomalyId },
       data: { acknowledged: true, acknowledgedAt: new Date() },
