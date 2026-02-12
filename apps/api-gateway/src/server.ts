@@ -38,6 +38,7 @@ import { demoRoutes } from './routes/demo.js';
 import { authRoutes } from './routes/auth.js';
 import { orgSettingsRoutes } from './routes/orgSettings.js';
 import { organisationsRoutes } from './routes/organisations.js';
+import { agentClientRoutes } from './routes/agentClients.js';
 import { paytoRoutes } from './routes/payto.js';
 import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { parseCorsOrigin } from './utils/cors.js';
@@ -194,6 +195,7 @@ async function main() {
       await v1.register(authRoutes);
       await v1.register(orgSettingsRoutes);
       await v1.register(organisationsRoutes, { prefix: '/organisations' });
+      await v1.register(agentClientRoutes, { prefix: '/organisations/clients' });
       await v1.register(paytoRoutes);
       await v1.register(trustAccountsRoutes);
     },
