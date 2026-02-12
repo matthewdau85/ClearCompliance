@@ -25,6 +25,8 @@ export interface AuthContext {
   organisationId: string;
   userId: string;
   role: Role;
+  homeOrgId?: string;
+  accessLevel?: string;
 }
 
 declare module 'fastify' {
@@ -71,24 +73,49 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
         const authService = new AuthService(request.server.prisma, jwtSecret);
         const payload = authService.verifyAccessToken(token);
 
-        // Set tenant context before querying User (tenant-scoped model)
-        setTenantContext(payload.org);
+        const isAgentSwitched = !!payload.homeOrg && payload.homeOrg !== payload.org;
 
-        // Verify user still exists and belongs to org
-        const user = await request.server.prisma.user.findUnique({
-          where: { id: payload.sub },
-          select: { id: true, role: true, organisationId: true },
-        });
+        if (isAgentSwitched) {
+          // Agent on client org: look up user in their home org via raw query
+          // (tenant isolation would filter by client org and miss the agent's User)
+          const users = await request.server.prisma.$queryRaw<
+            Array<{ id: string; role: string; organisationId: string }>
+          >`SELECT id, role, "organisationId" FROM users WHERE id = ${payload.sub} LIMIT 1`;
+          const user = users[0];
 
-        if (!user || user.organisationId !== payload.org) {
-          return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
+          if (!user || user.organisationId !== payload.homeOrg) {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
+          }
+
+          // Set tenant context to the client org for all subsequent queries
+          setTenantContext(payload.org);
+
+          request.auth = {
+            organisationId: payload.org,
+            userId: payload.sub,
+            role: user.role as Role,
+            homeOrgId: payload.homeOrg,
+            accessLevel: payload.accessLevel,
+          };
+        } else {
+          // Normal auth: user is on their home org
+          setTenantContext(payload.org);
+
+          const user = await request.server.prisma.user.findUnique({
+            where: { id: payload.sub },
+            select: { id: true, role: true, organisationId: true },
+          });
+
+          if (!user || user.organisationId !== payload.org) {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
+          }
+
+          request.auth = {
+            organisationId: payload.org,
+            userId: payload.sub,
+            role: user.role as Role,
+          };
         }
-
-        request.auth = {
-          organisationId: payload.org,
-          userId: payload.sub,
-          role: user.role as Role,
-        };
         return;
       } catch {
         return reply

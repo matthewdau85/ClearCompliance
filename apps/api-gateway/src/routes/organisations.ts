@@ -1,201 +1,207 @@
 /**
  * Organisation Management Routes
  *
- * Handles multi-org access for tax agents
+ * Handles multi-org access for tax agents: list accessible orgs and switch context.
  */
 
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
-import { authenticateJWT, requireRole } from '../middleware/auth.js';
-import { sendError, sendSuccess } from '../lib/response.js';
+import { loadConfigOrExit } from '@clearcompliance/shared';
+import { requireAuth } from '../middleware/auth.js';
+import { AuthService } from '../services/authService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
-const GetAccessibleOrganisationsResponseSchema = z.object({
-  organisations: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      organisationType: z.enum(['CUSTOMER', 'AGENT']),
-      abn: z.string().nullable(),
-      acn: z.string().nullable(),
-      isHomeOrganisation: z.boolean(),
-      accessLevel: z.string().nullable(),
-      accessGrantedAt: z.string().nullable(),
-    }),
-  ),
-});
+const config = loadConfigOrExit();
 
-export type GetAccessibleOrganisationsResponse = z.infer<
-  typeof GetAccessibleOrganisationsResponseSchema
->;
-
-export async function organisationsRoutes(server: FastifyInstance) {
+export async function organisationsRoutes(fastify: FastifyInstance) {
   /**
    * GET /organisations/accessible
    *
-   * Returns list of all organisations the user can access:
-   * - Their home organisation
-   * - Any client organisations they have agent access to (if they're an AGENT role)
+   * Returns all organisations the user can access:
+   * - Their home organisation (always)
+   * - Client organisations with active agent access (AGENT role only)
    */
-  server.get(
-    '/accessible',
-    {
-      onRequest: [authenticateJWT],
-    },
-    async (request, reply) => {
-      try {
-        const { userId, organisationId, role } = request.user!;
+  fastify.get('/accessible', async (request, reply) => {
+    const auth = requireAuth(request);
+    const homeOrgId = auth.homeOrgId ?? auth.organisationId;
 
-        // Get user's home organisation
-        const homeOrg = await server.prisma.organisation.findUnique({
-          where: { id: organisationId },
-          select: {
-            id: true,
-            name: true,
-            organisationType: true,
-            abn: true,
-            acn: true,
+    const homeOrg = await fastify.prisma.organisation.findUnique({
+      where: { id: homeOrgId },
+      select: {
+        id: true,
+        name: true,
+        organisationType: true,
+        abn: true,
+        acn: true,
+      },
+    });
+
+    if (!homeOrg) {
+      return reply.status(404).send({ error: 'Not Found', message: 'Organisation not found' });
+    }
+
+    const organisations: Array<{
+      id: string;
+      name: string;
+      organisationType: string;
+      abn: string | null;
+      acn: string | null;
+      isHomeOrganisation: boolean;
+      accessLevel: string | null;
+      accessGrantedAt: string | null;
+    }> = [
+      {
+        ...homeOrg,
+        isHomeOrganisation: true,
+        accessLevel: null,
+        accessGrantedAt: null,
+      },
+    ];
+
+    if (auth.role === 'AGENT') {
+      const agentAccess = await fastify.prisma.agentClientAccess.findMany({
+        where: {
+          agentOrganisationId: homeOrgId,
+          revokedAt: null,
+        },
+        include: {
+          clientOrganisation: {
+            select: {
+              id: true,
+              name: true,
+              organisationType: true,
+              abn: true,
+              acn: true,
+            },
           },
+        },
+        orderBy: { grantedAt: 'desc' },
+      });
+
+      for (const access of agentAccess) {
+        // Skip expired access
+        if (access.expiresAt && access.expiresAt < new Date()) continue;
+
+        organisations.push({
+          ...access.clientOrganisation,
+          isHomeOrganisation: false,
+          accessLevel: access.accessLevel,
+          accessGrantedAt: access.grantedAt.toISOString(),
         });
-
-        if (!homeOrg) {
-          return sendError(reply, 404, 'Organisation not found');
-        }
-
-        const organisations: GetAccessibleOrganisationsResponse['organisations'] = [
-          {
-            ...homeOrg,
-            isHomeOrganisation: true,
-            accessLevel: null,
-            accessGrantedAt: null,
-          },
-        ];
-
-        // If user is an AGENT, include client organisations they have access to
-        if (role === 'AGENT') {
-          const agentAccess = await server.prisma.agentClientAccess.findMany({
-            where: {
-              agentOrganisationId: organisationId,
-              revokedAt: null, // Only active access
-            },
-            include: {
-              clientOrganisation: {
-                select: {
-                  id: true,
-                  name: true,
-                  organisationType: true,
-                  abn: true,
-                  acn: true,
-                },
-              },
-            },
-            orderBy: {
-              grantedAt: 'desc',
-            },
-          });
-
-          for (const access of agentAccess) {
-            organisations.push({
-              ...access.clientOrganisation,
-              isHomeOrganisation: false,
-              accessLevel: access.accessLevel,
-              accessGrantedAt: access.grantedAt.toISOString(),
-            });
-          }
-        }
-
-        return sendSuccess(reply, { organisations });
-      } catch (error) {
-        server.log.error({ error }, 'Error fetching accessible organisations');
-        return sendError(reply, 500, 'Internal server error');
       }
-    },
-  );
+    }
+
+    return reply.send({ organisations });
+  });
 
   /**
    * POST /organisations/switch/:targetOrgId
    *
-   * Generates a new JWT token with the target organisation context.
-   * Only works if:
-   * - User is switching to their home org, OR
-   * - User is an AGENT with active access to the target client org
+   * Generates a new JWT with the target organisation context.
+   * Requires AGENT role + active AgentClientAccess for non-home orgs.
    */
-  server.post(
+  fastify.post<{ Params: { targetOrgId: string } }>(
     '/switch/:targetOrgId',
-    {
-      onRequest: [authenticateJWT],
-      schema: {
-        params: z.object({
-          targetOrgId: z.string().cuid(),
-        }),
-      },
-    },
     async (request, reply) => {
+      const auth = requireAuth(request);
+      const homeOrgId = auth.homeOrgId ?? auth.organisationId;
+      const { targetOrgId } = request.params;
+
+      const jwtSecret = config.security.jwtSecret;
+      if (!jwtSecret) {
+        return reply
+          .status(500)
+          .send({ error: 'Internal Server Error', message: 'JWT not configured' });
+      }
+
+      const authService = new AuthService(fastify.prisma, jwtSecret);
+
+      // Switching back to home org
+      if (targetOrgId === homeOrgId) {
+        const token = authService.generateAccessToken(auth.userId, homeOrgId, auth.role);
+        return reply.send({
+          accessToken: token,
+          targetOrganisationId: homeOrgId,
+          accessLevel: null,
+          message: 'Switched to home organisation',
+        });
+      }
+
+      // Switching to client org — requires AGENT role
+      if (auth.role !== 'AGENT') {
+        return reply
+          .status(403)
+          .send({
+            error: 'Forbidden',
+            message: 'Only AGENT users can switch to other organisations',
+          });
+      }
+
+      const access = await fastify.prisma.agentClientAccess.findUnique({
+        where: {
+          agent_client_unique: {
+            agentOrganisationId: homeOrgId,
+            clientOrganisationId: targetOrgId,
+          },
+        },
+      });
+
+      if (!access || access.revokedAt) {
+        return reply
+          .status(403)
+          .send({ error: 'Forbidden', message: 'You do not have access to this organisation' });
+      }
+
+      // Check expiry
+      if (access.expiresAt && access.expiresAt < new Date()) {
+        return reply
+          .status(403)
+          .send({ error: 'Forbidden', message: 'Access to this organisation has expired' });
+      }
+
+      const targetOrg = await fastify.prisma.organisation.findUnique({
+        where: { id: targetOrgId },
+        select: { id: true, name: true },
+      });
+
+      if (!targetOrg) {
+        return reply
+          .status(404)
+          .send({ error: 'Not Found', message: 'Target organisation not found' });
+      }
+
+      // Generate JWT with client org context + agent's home org for auth middleware
+      const token = authService.generateAccessToken(auth.userId, targetOrgId, auth.role, {
+        homeOrg: homeOrgId,
+        accessLevel: access.accessLevel,
+      });
+
+      // Audit the org switch in the client's audit log
       try {
-        const { userId, organisationId: homeOrgId, role, email } = request.user!;
-        const { targetOrgId } = request.params as { targetOrgId: string };
-
-        // Check if switching to home org
-        if (targetOrgId === homeOrgId) {
-          // Generate new token with home org context
-          const newToken = server.jwt.sign({
-            userId,
-            email,
-            role,
-            organisationId: homeOrgId,
-          });
-
-          return sendSuccess(reply, {
-            accessToken: newToken,
-            targetOrganisationId: homeOrgId,
-            message: 'Switched to home organisation',
-          });
-        }
-
-        // If not switching to home org, verify agent access
-        if (role !== 'AGENT') {
-          return sendError(reply, 403, 'Only AGENT users can switch to other organisations');
-        }
-
-        // Verify active agent access exists
-        const access = await server.prisma.agentClientAccess.findUnique({
-          where: {
-            agent_client_unique: {
-              agentOrganisationId: homeOrgId,
-              clientOrganisationId: targetOrgId,
-            },
+        const auditService = new AuditLogService(fastify.prisma);
+        await auditService.emitAuditEvent({
+          organisationId: targetOrgId,
+          entityType: 'AgentClientAccess',
+          entityId: access.id,
+          action: 'ACCESS',
+          actorUserId: auth.userId,
+          requestId: request.id,
+          metadata: {
+            eventType: 'ORG_SWITCH',
+            agentOrganisationId: homeOrgId,
+            accessLevel: access.accessLevel,
           },
         });
-
-        if (!access || access.revokedAt) {
-          return sendError(reply, 403, 'You do not have access to this organisation');
-        }
-
-        // Verify target org exists
-        const targetOrg = await server.prisma.organisation.findUnique({
-          where: { id: targetOrgId },
-        });
-
-        if (!targetOrg) {
-          return sendError(reply, 404, 'Target organisation not found');
-        }
-
-        // Generate new token with target org context
-        const newToken = server.jwt.sign({
-          userId,
-          email,
-          role,
-          organisationId: targetOrgId,
-        });
-
-        return sendSuccess(reply, {
-          accessToken: newToken,
-          targetOrganisationId: targetOrgId,
-          message: `Switched to ${targetOrg.name}`,
-        });
-      } catch (error) {
-        server.log.error({ error }, 'Error switching organisation');
-        return sendError(reply, 500, 'Internal server error');
+      } catch {
+        // Audit failure should not block the switch
+        fastify.log.warn('Failed to emit audit event for org switch');
       }
+
+      return reply.send({
+        accessToken: token,
+        targetOrganisationId: targetOrgId,
+        accessLevel: access.accessLevel,
+        message: `Switched to ${targetOrg.name}`,
+      });
     },
   );
 }
