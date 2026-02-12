@@ -136,6 +136,29 @@ export interface TrustAccountSummary {
   accounts: TrustAccount[];
 }
 
+export interface AgentClientAccess {
+  id: string;
+  agentOrganisationId: string;
+  clientOrganisationId: string;
+  accessLevel: string;
+  grantedAt: string;
+  grantedByUserId: string | null;
+  revokedAt: string | null;
+  revokedByUserId: string | null;
+  expiresAt: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  clientOrganisation: {
+    id: string;
+    name: string;
+    organisationType: string;
+    abn: string | null;
+    acn: string | null;
+  };
+  isExpired: boolean;
+}
+
 /**
  * API Error class
  */
@@ -262,6 +285,45 @@ export class ApiClient {
     message: string;
   }> {
     return this.request('POST', `/v1/organisations/switch/${targetOrgId}`);
+  }
+
+  // ============================================================================
+  // Agent Client Management
+  // ============================================================================
+
+  async getAgentClients(includeRevoked = false): Promise<{ clients: AgentClientAccess[] }> {
+    const qs = includeRevoked ? '?includeRevoked=true' : '';
+    return this.request('GET', `/v1/organisations/clients${qs}`);
+  }
+
+  async getAgentClientAccess(clientOrgId: string): Promise<{ access: AgentClientAccess }> {
+    return this.request('GET', `/v1/organisations/clients/${clientOrgId}`);
+  }
+
+  async grantAgentAccess(data: {
+    clientOrganisationId: string;
+    accessLevel?: 'FULL' | 'READ_ONLY' | 'LIMITED';
+    expiresAt?: string;
+    notes?: string;
+  }): Promise<{ access: AgentClientAccess }> {
+    return this.request('POST', '/v1/organisations/clients', data);
+  }
+
+  async updateAgentAccess(
+    clientOrgId: string,
+    data: {
+      accessLevel?: 'FULL' | 'READ_ONLY' | 'LIMITED';
+      expiresAt?: string | null;
+      notes?: string;
+    },
+  ): Promise<{ access: AgentClientAccess }> {
+    return this.request('PATCH', `/v1/organisations/clients/${clientOrgId}`, data);
+  }
+
+  async revokeAgentAccess(clientOrgId: string, reason?: string): Promise<{ message: string }> {
+    return this.request('POST', `/v1/organisations/clients/${clientOrgId}/revoke`, {
+      reason,
+    });
   }
 
   // ============================================================================

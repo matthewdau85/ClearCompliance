@@ -42,6 +42,7 @@ import { AllocationsPage } from '@/pages/allocations/AllocationsPage';
 import { ReconciliationPage } from '@/pages/reconciliation/ReconciliationPage';
 import { PayToPage } from '@/pages/payto/PayToPage';
 import { TrustAccountsPage } from '@/pages/trust/TrustAccountsPage';
+import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Create a React Query client with error handling
@@ -115,6 +116,7 @@ function App() {
                         <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
                         <Route path="settings" element={<SettingsPage />} />
                         <Route path="profile" element={<ProfilePage />} />
+                        <Route path="clients" element={<AgentClientsPage />} />
                         <Route path="help" element={<HelpPage />} />
                         <Route path="*" element={<NotFound />} />
                       </Route>

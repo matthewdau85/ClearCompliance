@@ -39,6 +39,7 @@ export interface Organisation {
   acn?: string | null;
   learnModuleEnabled?: boolean;
   wizardCompletedAt?: string | null;
+  accessLevel?: string | null;
 }
 
 export interface Tenant {
@@ -57,6 +58,10 @@ export const Action = {
   EVIDENCE_GENERATE: 'evidence:generate',
   EVIDENCE_READ: 'evidence:read',
   AUDIT_READ: 'audit:read',
+  AGENT_CLIENT_GRANT: 'agent:client:grant',
+  AGENT_CLIENT_REVOKE: 'agent:client:revoke',
+  AGENT_CLIENT_UPDATE: 'agent:client:update',
+  AGENT_CLIENT_READ: 'agent:client:read',
 } as const;
 
 export type ActionType = (typeof Action)[keyof typeof Action];
