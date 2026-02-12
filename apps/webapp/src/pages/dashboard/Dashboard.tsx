@@ -20,7 +20,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { DemoGuide, HelpPanel, NextActionsWidget } from '@/components/shared';
+import { HelpPanel, NextActionsWidget } from '@/components/shared';
 import { useTour } from '@/components/tour/TourProvider';
 import {
   usePeriods,
@@ -226,9 +226,6 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6" role="main" aria-label="Dashboard">
-      {/* Demo Guide */}
-      <DemoGuide />
-
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>

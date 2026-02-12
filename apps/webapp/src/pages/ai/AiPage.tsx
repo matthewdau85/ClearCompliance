@@ -22,6 +22,17 @@ import { useToast, HelpPanel } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/utils';
 import type { AiChatMessage } from '@/api/client';
+import {
+  MessageSquare,
+  AlertTriangle,
+  TrendingUp,
+  Bot,
+  Sparkles,
+  Search,
+  CheckCircle2,
+  ArrowUpRight,
+  ArrowDownRight,
+} from 'lucide-react';
 
 type Tab = 'chatbot' | 'anomalies' | 'forecast';
 
@@ -33,11 +44,17 @@ export function AiPage() {
 
   return (
     <div className="space-y-8">
+      {/* Header with gradient */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">AI Insights</h1>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500">
+              <Sparkles className="h-6 w-6 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight">AI Insights</h1>
+          </div>
           <p className="text-muted-foreground">
-            AI-powered anomaly detection, forecasting, and data analysis assistant.
+            AI-powered anomaly detection, forecasting, and intelligent data analysis assistant.
           </p>
         </div>
         <HelpPanel pageId="ai" />
@@ -45,39 +62,54 @@ export function AiPage() {
 
       {/* Advisory Disclaimer */}
       <div
-        className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4"
+        className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 dark:border-blue-800 p-4"
         role="note"
       >
-        <p className="text-sm text-blue-800 dark:text-blue-300">
-          <span className="font-semibold">Advisory only.</span> AI features provide automated
-          analysis based on your data. They do not constitute tax, financial, or legal advice.
-          Always consult a registered tax agent or qualified accountant before making compliance
-          decisions.
-        </p>
+        <div className="flex items-start gap-3">
+          <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 mt-0.5">
+            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <p className="text-sm text-blue-900 dark:text-blue-200 flex-1">
+            <span className="font-semibold">Advisory only.</span> AI features provide automated
+            analysis based on your data. They do not constitute tax, financial, or legal advice.
+            Always consult a registered tax agent or qualified accountant before making compliance
+            decisions.
+          </p>
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b pb-2" role="tablist" aria-label="AI features">
-        {(['chatbot', 'anomalies', 'forecast'] as Tab[]).map((tab) => (
-          <Button
-            key={tab}
-            variant={activeTab === tab ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setActiveTab(tab)}
-            role="tab"
-            aria-selected={activeTab === tab}
-            aria-controls={`tabpanel-${tab}`}
-            data-tour={
-              tab === 'chatbot' ? 'ai-chatbot' : tab === 'anomalies' ? 'ai-anomaly' : 'ai-forecast'
-            }
-          >
-            {tab === 'chatbot'
-              ? 'Chatbot'
-              : tab === 'anomalies'
-                ? 'Anomaly Detection'
-                : 'BAS Forecast'}
-          </Button>
-        ))}
+      {/* Tabs with icons */}
+      <div
+        className="flex gap-2 border-b border-gray-200 dark:border-gray-800 pb-2"
+        role="tablist"
+        aria-label="AI features"
+      >
+        {(
+          [
+            { key: 'chatbot', label: 'Chatbot', icon: MessageSquare },
+            { key: 'anomalies', label: 'Anomaly Detection', icon: Search },
+            { key: 'forecast', label: 'BAS Forecast', icon: TrendingUp },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
+          return (
+            <Button
+              key={tab.key}
+              variant={isActive ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setActiveTab(tab.key)}
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`tabpanel-${tab.key}`}
+              data-tour={`ai-${tab.key === 'chatbot' ? 'chatbot' : tab.key === 'anomalies' ? 'anomaly' : 'forecast'}`}
+              className={isActive ? '' : 'opacity-70 hover:opacity-100'}
+            >
+              <Icon className="h-4 w-4 mr-2" />
+              {tab.label}
+            </Button>
+          );
+        })}
       </div>
 
       {activeTab === 'chatbot' && (
@@ -148,17 +180,37 @@ function ChatbotSection({
   };
 
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Data Analysis Chatbot</CardTitle>
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500">
+            <Bot className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <CardTitle className="text-lg">Data Analysis Chatbot</CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Ask questions about your compliance position, BAS status, or obligations
+            </p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="border rounded-lg h-96 flex flex-col" role="log" aria-label="Chat messages">
+        <div
+          className="border rounded-xl h-96 flex flex-col bg-gradient-to-b from-background to-muted/20"
+          role="log"
+          aria-label="Chat messages"
+        >
           <div className="flex-1 overflow-y-auto p-4 space-y-4" aria-live="polite">
             {messages.length === 0 && (
-              <p className="text-center text-muted-foreground text-sm mt-8">
-                Ask questions about your tax compliance position, BAS status, or obligations.
-              </p>
+              <div className="text-center mt-16 space-y-3">
+                <div className="inline-flex p-3 rounded-full bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-900/40 dark:to-blue-900/40">
+                  <MessageSquare className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+                </div>
+                <p className="text-muted-foreground text-sm max-w-md mx-auto">
+                  Ask questions about your tax compliance position, BAS status, or obligations. I'm
+                  here to help!
+                </p>
+              </div>
             )}
             {messages.map((msg) => (
               <div
@@ -166,8 +218,10 @@ function ChatbotSection({
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-4 py-2 text-sm ${
-                    msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                  className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm shadow-sm ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white'
+                      : 'bg-white dark:bg-gray-800 border'
                   }`}
                 >
                   {msg.content}
@@ -176,7 +230,7 @@ function ChatbotSection({
             ))}
             <div ref={messagesEndRef} />
           </div>
-          <div className="border-t p-3 flex gap-2">
+          <div className="border-t bg-background p-3 flex gap-2">
             <input
               type="text"
               value={input}
@@ -185,7 +239,7 @@ function ChatbotSection({
               placeholder={
                 isReadOnly ? 'Chat is read-only for your role' : 'Ask about your compliance...'
               }
-              className="flex-1 rounded-md border px-3 py-2 text-sm bg-background"
+              className="flex-1 rounded-lg border px-3 py-2 text-sm bg-background focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               disabled={isReadOnly}
               aria-label="Chat message input"
             />
@@ -193,6 +247,7 @@ function ChatbotSection({
               onClick={handleSend}
               disabled={isReadOnly || !input.trim() || chat.isPending}
               loading={chat.isPending}
+              className="px-6"
             >
               Send
             </Button>
@@ -232,46 +287,84 @@ function AnomalySection({ client }: { client: ReturnType<typeof useApiClient> })
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="shadow-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Anomaly Detection</CardTitle>
-            <Button onClick={handleScan} disabled={scan.isPending} loading={scan.isPending}>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500">
+                <Search className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-lg">Anomaly Detection</CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Statistical analysis of unusual patterns in your data
+                </p>
+              </div>
+            </div>
+            <Button
+              onClick={handleScan}
+              disabled={scan.isPending}
+              loading={scan.isPending}
+              className="gap-2"
+            >
+              <Search className="h-4 w-4" />
               Run Scan
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground mb-4">
-            Statistical analysis comparing PAYGW rates and GST amounts across your periods. A{' '}
-            <span className="font-medium">Z-score</span> measures how far a value deviates from the
-            average — scores above 2.0 or below -2.0 indicate unusual activity worth investigating.
-            These are statistical flags, not compliance failures.
-          </p>
+          <div className="rounded-lg bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/20 dark:to-yellow-950/20 border border-amber-200 dark:border-amber-800 p-4 mb-4">
+            <p className="text-sm text-amber-900 dark:text-amber-200">
+              <span className="font-medium">Statistical Analysis:</span> A{' '}
+              <span className="font-semibold">Z-score</span> measures how far a value deviates from
+              the average. Scores above 2.0 or below -2.0 indicate unusual activity worth
+              investigating. These are statistical flags, not compliance failures.
+            </p>
+          </div>
           {isLoading ? (
             <p className="text-muted-foreground" role="status" aria-busy="true">
               Loading anomalies...
             </p>
           ) : anomalies.length === 0 ? (
-            <p className="text-muted-foreground">No anomalies detected. Run a scan to check.</p>
+            <div className="text-center py-12">
+              <div className="inline-flex p-3 rounded-full bg-green-100 dark:bg-green-900/40 mb-3">
+                <CheckCircle2 className="h-8 w-8 text-green-600 dark:text-green-400" />
+              </div>
+              <p className="text-muted-foreground">
+                No anomalies detected. Run a scan to analyze your periods.
+              </p>
+            </div>
           ) : (
             <div className="space-y-3">
               {anomalies.map((anomaly) => (
                 <div
                   key={anomaly.id}
-                  className="rounded-lg border p-4 flex items-start justify-between"
+                  className="rounded-xl border bg-gradient-to-r from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 p-4 flex items-start justify-between shadow-sm hover:shadow transition-shadow"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
-                      <Badge variant={severityColors[anomaly.severity] || 'default'}>
+                      <Badge
+                        variant={severityColors[anomaly.severity] || 'default'}
+                        className="gap-1"
+                      >
+                        <AlertTriangle className="h-3 w-3" />
                         {anomaly.anomalyType}
                       </Badge>
-                      {anomaly.acknowledged && <Badge variant="secondary">Acknowledged</Badge>}
+                      {anomaly.acknowledged && (
+                        <Badge variant="secondary" className="gap-1">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Acknowledged
+                        </Badge>
+                      )}
                     </div>
-                    <p className="text-sm">{anomaly.description}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Z-score: {anomaly.zScore?.toFixed(2)}
+                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                      {anomaly.description}
                     </p>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="font-mono bg-muted px-2 py-0.5 rounded">
+                        Z-score: {anomaly.zScore?.toFixed(2)}
+                      </span>
+                    </div>
                   </div>
                   {!anomaly.acknowledged && (
                     <Button
@@ -279,7 +372,9 @@ function AnomalySection({ client }: { client: ReturnType<typeof useApiClient> })
                       size="sm"
                       onClick={() => acknowledge.mutate(anomaly.id)}
                       disabled={acknowledge.isPending}
+                      className="gap-2 ml-4"
                     >
+                      <CheckCircle2 className="h-4 w-4" />
                       Acknowledge
                     </Button>
                   )}
@@ -297,15 +392,31 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
   const { data, isLoading } = useAiForecast(client);
 
   const trendColors: Record<string, string> = {
-    INCREASING: 'text-red-600',
-    DECREASING: 'text-green-600',
+    INCREASING: 'text-red-600 dark:text-red-400',
+    DECREASING: 'text-green-600 dark:text-green-400',
     STABLE: 'text-muted-foreground',
   };
 
+  const trendIcons: Record<string, any> = {
+    INCREASING: ArrowUpRight,
+    DECREASING: ArrowDownRight,
+    STABLE: null,
+  };
+
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>BAS Forecast</CardTitle>
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500">
+            <TrendingUp className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <CardTitle className="text-lg">BAS Forecast</CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Predictive analysis based on historical patterns
+            </p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -317,30 +428,44 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
         ) : data?.forecast ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-lg border p-4">
-                <p className="text-sm text-muted-foreground">Predicted PAYGW</p>
-                <p className="text-2xl font-bold">
+              <div className="rounded-xl border bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 p-4 shadow-sm">
+                <p className="text-sm text-muted-foreground mb-1">Predicted PAYGW</p>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {formatCurrency(data.forecast.nextPeriod.paygwCents)}
                 </p>
-                <p className={`text-sm ${trendColors[data.forecast.trends.paygw] || ''}`}>
+                <div
+                  className={`text-sm font-medium mt-2 flex items-center gap-1 ${trendColors[data.forecast.trends.paygw] || ''}`}
+                >
+                  {trendIcons[data.forecast.trends.paygw] &&
+                    (() => {
+                      const Icon = trendIcons[data.forecast.trends.paygw];
+                      return <Icon className="h-4 w-4" />;
+                    })()}
                   {data.forecast.trends.paygw}
-                </p>
+                </div>
               </div>
-              <div className="rounded-lg border p-4">
-                <p className="text-sm text-muted-foreground">Predicted GST</p>
-                <p className="text-2xl font-bold">
+              <div className="rounded-xl border bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 p-4 shadow-sm">
+                <p className="text-sm text-muted-foreground mb-1">Predicted GST</p>
+                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {formatCurrency(data.forecast.nextPeriod.gstCents)}
                 </p>
-                <p className={`text-sm ${trendColors[data.forecast.trends.gst] || ''}`}>
+                <div
+                  className={`text-sm font-medium mt-2 flex items-center gap-1 ${trendColors[data.forecast.trends.gst] || ''}`}
+                >
+                  {trendIcons[data.forecast.trends.gst] &&
+                    (() => {
+                      const Icon = trendIcons[data.forecast.trends.gst];
+                      return <Icon className="h-4 w-4" />;
+                    })()}
                   {data.forecast.trends.gst}
-                </p>
+                </div>
               </div>
-              <div className="rounded-lg border p-4">
-                <p className="text-sm text-muted-foreground">Total Predicted</p>
-                <p className="text-2xl font-bold">
+              <div className="rounded-xl border bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 p-4 shadow-sm">
+                <p className="text-sm text-muted-foreground mb-1">Total Predicted</p>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {formatCurrency(data.forecast.nextPeriod.totalCents)}
                 </p>
-                <Badge>{data.forecast.confidence} confidence</Badge>
+                <Badge className="mt-2">{data.forecast.confidence} confidence</Badge>
               </div>
             </div>
 

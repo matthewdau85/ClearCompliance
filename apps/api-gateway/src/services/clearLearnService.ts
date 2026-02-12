@@ -313,7 +313,7 @@ function getClearLearnCourseData() {
     {
       slug: 'gst-compliance',
       title: 'GST Compliance Essentials',
-      description: 'Master Goods and Services Tax reporting — from collection to BAS lodgement.',
+      description: 'Master Goods and Services Tax reporting — from collection to BAS lodgment.',
       category: 'GST',
       difficultyLevel: 'BEGINNER',
       estimatedMinutes: 40,
@@ -357,11 +357,11 @@ function getClearLearnCourseData() {
           ]),
         },
         {
-          slug: 'bas-lodgement',
-          title: 'BAS Lodgement Process',
+          slug: 'bas-lodgment',
+          title: 'BAS Lodgment Process',
           sortOrder: 3,
           estimatedMinutes: 15,
-          content: `# BAS Lodgement\n\n## ClearCompliance BAS Workflow\n\n1. **Lock the period** — ensures no more entries can be posted\n2. **Prepare BAS** — system aggregates ledger entries into BAS fields\n3. **Review field mapping** — verify W1, W2, 1A, 1B, Label 9 values\n4. **Lodge** — submit to ATO (framework until DSP registration)\n5. **Auto-pay** — system creates BAS_PAYMENT entries on tax accounts\n\n## Auto-Payment\n\nWhen BAS is lodged with autoPayOnLodge enabled:\n- Creates negative BAS_PAYMENT entry on PAYGW tax account for W2 amount\n- Creates negative BAS_PAYMENT entry on GST tax account for net GST amount\n- These are the ONLY entries that can withdraw from designated tax accounts\n\n## Field Mapping Traceability\n\nEvery BAS field links back to specific ledger entry IDs.\nThis creates a complete audit trail from BAS return → field → source entries.`,
+          content: `# BAS Lodgment\n\n## ClearCompliance BAS Workflow\n\n1. **Lock the period** — ensures no more entries can be posted\n2. **Prepare BAS** — system aggregates ledger entries into BAS fields\n3. **Review field mapping** — verify W1, W2, 1A, 1B, Label 9 values\n4. **Lodge** — submit to ATO (framework until DSP registration)\n5. **Auto-pay** — system creates BAS_PAYMENT entries on tax accounts\n\n## Auto-Payment\n\nWhen BAS is lodged with autoPayOnLodge enabled:\n- Creates negative BAS_PAYMENT entry on PAYGW tax account for W2 amount\n- Creates negative BAS_PAYMENT entry on GST tax account for net GST amount\n- These are the ONLY entries that can withdraw from designated tax accounts\n\n## Field Mapping Traceability\n\nEvery BAS field links back to specific ledger entry IDs.\nThis creates a complete audit trail from BAS return → field → source entries.`,
           quizQuestions: JSON.stringify([
             {
               question: 'What entry type can withdraw from designated tax accounts?',
@@ -539,7 +539,7 @@ function getClearLearnCourseData() {
           title: 'FBT Basics',
           sortOrder: 1,
           estimatedMinutes: 10,
-          content: `# Fringe Benefits Tax\n\nFBT is a tax paid by employers on non-cash benefits provided to employees.\n\n## Key Facts\n\n- **FBT Rate**: 47% (2024-25)\n- **FBT Year**: 1 April - 31 March\n- **Lodgement deadline**: 21 May (or 25 June via tax agent)\n\n## Common Fringe Benefits\n\n- Company cars / car parking\n- Entertainment and meals\n- Living-away-from-home allowances\n- Loan fringe benefits\n- Property fringe benefits\n\n## Gross-Up\n\nFBT is calculated on the \"grossed-up\" value:\n- **Type 1**: Employer can claim GST credits (gross-up rate: 2.0802)\n- **Type 2**: Employer cannot claim GST credits (gross-up rate: 1.8868)`,
+          content: `# Fringe Benefits Tax\n\nFBT is a tax paid by employers on non-cash benefits provided to employees.\n\n## Key Facts\n\n- **FBT Rate**: 47% (2024-25)\n- **FBT Year**: 1 April - 31 March\n- **Lodgment deadline**: 21 May (or 25 June via tax agent)\n\n## Common Fringe Benefits\n\n- Company cars / car parking\n- Entertainment and meals\n- Living-away-from-home allowances\n- Loan fringe benefits\n- Property fringe benefits\n\n## Gross-Up\n\nFBT is calculated on the \"grossed-up\" value:\n- **Type 1**: Employer can claim GST credits (gross-up rate: 2.0802)\n- **Type 2**: Employer cannot claim GST credits (gross-up rate: 1.8868)`,
           quizQuestions: JSON.stringify([
             {
               question: 'What is the FBT rate for 2024-25?',

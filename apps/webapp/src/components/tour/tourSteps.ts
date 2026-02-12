@@ -129,7 +129,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'bas-history',
     title: 'BAS History',
     content:
-      'View all past BAS returns with their status, ATO lodgement state, and amounts. Click any row to see full details.',
+      'View all past BAS returns with their status, ATO lodgment state, and amounts. Click any row to see full details.',
     placement: 'top',
   },
 
@@ -160,7 +160,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'obligations-content',
     title: 'Tax Obligations',
     content:
-      'Track upcoming ATO deadlines — BAS lodgement, PAYGW remittance, and Super guarantee payments. Overdue items are highlighted in red.',
+      'Track upcoming ATO deadlines — BAS lodgment, PAYGW remittance, and Super guarantee payments. Overdue items are highlighted in red.',
     placement: 'top',
   },
 

@@ -15,6 +15,7 @@ import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAccounts, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { AccountDetailModal } from '@/components/accounts/AccountDetailModal';
 
 const ACCOUNT_TYPES = ['ALL', 'REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'];
 
@@ -42,6 +43,7 @@ export function AccountsPage() {
   const [newIsTax, setNewIsTax] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
+  const [selectedAccount, setSelectedAccount] = useState<(typeof accounts)[0] | null>(null);
 
   const { data, isLoading } = useAccounts(client);
   const accounts = data?.accounts || [];
@@ -171,7 +173,19 @@ export function AccountsPage() {
                   </thead>
                   <tbody>
                     {paginateArray(filtered, page, pageSize).map((acc) => (
-                      <tr key={acc.id} className="border-b">
+                      <tr
+                        key={acc.id}
+                        className="border-b hover:bg-accent cursor-pointer transition-colors"
+                        onClick={() => setSelectedAccount(acc)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedAccount(acc);
+                          }
+                        }}
+                      >
                         <td className="py-3 font-mono">{acc.code}</td>
                         <td className="py-3">{acc.name}</td>
                         <td className="py-3">
@@ -294,6 +308,11 @@ export function AccountsPage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Account Detail Modal */}
+      {selectedAccount && (
+        <AccountDetailModal account={selectedAccount} onClose={() => setSelectedAccount(null)} />
       )}
     </div>
   );

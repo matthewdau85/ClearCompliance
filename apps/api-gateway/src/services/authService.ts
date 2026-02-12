@@ -43,9 +43,11 @@ export class AuthService {
   ) {}
 
   async signup(orgName: string, email: string, password: string): Promise<AuthResult> {
-    // Check if email already exists
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing) {
+    // Check if email already exists (use raw query to bypass tenant isolation)
+    const existing = await this.prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT COUNT(*) as count FROM users WHERE email = ${email}
+    `;
+    if (existing[0]?.count && existing[0].count > 0n) {
       throw new ConflictError('An account with this email already exists');
     }
 
@@ -90,7 +92,19 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<AuthResult> {
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    // Use raw query to bypass tenant isolation (no tenant context during login)
+    const users = await this.prisma.$queryRaw<
+      Array<{
+        id: string;
+        email: string;
+        passwordHash: string | null;
+        role: string;
+        organisationId: string;
+      }>
+    >`
+      SELECT id, email, "passwordHash", role, "organisationId" FROM users WHERE email = ${email} LIMIT 1
+    `;
+    const user = users[0];
     if (!user || !user.passwordHash) {
       throw new UnauthorizedError('Invalid email or password');
     }

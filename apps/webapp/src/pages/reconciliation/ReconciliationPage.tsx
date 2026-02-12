@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, useToast, markStepComplete } from '@/components/shared';
 import {
   usePeriods,
   useReconciliation,
@@ -81,8 +81,9 @@ export function ReconciliationPage() {
       await reconcileMutation.mutateAsync(selectedPeriodId);
       showSuccess(
         'Reconciliation Complete',
-        'Period has been reconciled and recorded in audit log.',
+        'Period has been reconciled and recorded in audit log. → Next: Submit your BAS',
       );
+      markStepComplete('reconciled_period');
     } catch (err) {
       showError(
         'Reconciliation Failed',

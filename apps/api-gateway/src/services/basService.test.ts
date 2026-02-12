@@ -1,7 +1,7 @@
 /**
  * BAS Service Tests
  *
- * Tests for BAS preparation, lodgement, auto-payment, and field mapping.
+ * Tests for BAS preparation, lodgment, auto-payment, and field mapping.
  *
  * @module @clearcompliance/api-gateway
  */

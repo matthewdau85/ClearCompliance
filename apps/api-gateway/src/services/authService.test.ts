@@ -9,6 +9,7 @@ function createMockPrisma(overrides?: {
   organisation?: Record<string, ReturnType<typeof vi.fn>>;
   refreshToken?: Record<string, ReturnType<typeof vi.fn>>;
   $transaction?: ReturnType<typeof vi.fn>;
+  $queryRaw?: ReturnType<typeof vi.fn>;
 }): PrismaClient {
   return {
     user: {
@@ -24,6 +25,7 @@ function createMockPrisma(overrides?: {
       findUnique: overrides?.refreshToken?.findUnique ?? vi.fn().mockResolvedValue(null),
       updateMany: overrides?.refreshToken?.updateMany ?? vi.fn().mockResolvedValue({ count: 1 }),
     },
+    $queryRaw: overrides?.$queryRaw ?? vi.fn().mockResolvedValue([{ count: 0n }]),
     $transaction:
       overrides?.$transaction ??
       vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
@@ -71,9 +73,7 @@ describe('AuthService', () => {
 
     it('should throw ConflictError if email already exists', async () => {
       prisma = createMockPrisma({
-        user: {
-          findUnique: vi.fn().mockResolvedValue({ id: 'existing', email: 'test@example.com' }),
-        },
+        $queryRaw: vi.fn().mockResolvedValue([{ count: 1n }]),
       });
       service = new AuthService(prisma, JWT_SECRET);
 
@@ -111,15 +111,15 @@ describe('AuthService', () => {
       const hash = await bcrypt.hash('correctpassword', 4);
 
       prisma = createMockPrisma({
-        user: {
-          findUnique: vi.fn().mockResolvedValue({
+        $queryRaw: vi.fn().mockResolvedValue([
+          {
             id: 'user-1',
             email: 'user@test.com',
             role: 'ADMIN',
             organisationId: 'org-1',
             passwordHash: hash,
-          }),
-        },
+          },
+        ]),
         organisation: {
           findUnique: vi.fn().mockResolvedValue({
             id: 'org-1',
@@ -141,7 +141,7 @@ describe('AuthService', () => {
 
     it('should throw UnauthorizedError for non-existent email', async () => {
       prisma = createMockPrisma({
-        user: { findUnique: vi.fn().mockResolvedValue(null) },
+        $queryRaw: vi.fn().mockResolvedValue([]),
       });
       service = new AuthService(prisma, JWT_SECRET);
 
@@ -153,15 +153,15 @@ describe('AuthService', () => {
       const hash = await bcrypt.hash('correctpassword', 4);
 
       prisma = createMockPrisma({
-        user: {
-          findUnique: vi.fn().mockResolvedValue({
+        $queryRaw: vi.fn().mockResolvedValue([
+          {
             id: 'user-1',
             email: 'user@test.com',
             role: 'ADMIN',
             organisationId: 'org-1',
             passwordHash: hash,
-          }),
-        },
+          },
+        ]),
       });
       service = new AuthService(prisma, JWT_SECRET);
 
@@ -172,15 +172,15 @@ describe('AuthService', () => {
 
     it('should throw UnauthorizedError if user has no passwordHash', async () => {
       prisma = createMockPrisma({
-        user: {
-          findUnique: vi.fn().mockResolvedValue({
+        $queryRaw: vi.fn().mockResolvedValue([
+          {
             id: 'user-1',
             email: 'user@test.com',
             role: 'ADMIN',
             organisationId: 'org-1',
             passwordHash: null,
-          }),
-        },
+          },
+        ]),
       });
       service = new AuthService(prisma, JWT_SECRET);
 
@@ -192,15 +192,15 @@ describe('AuthService', () => {
       const hash = await bcrypt.hash('pass', 4);
 
       prisma = createMockPrisma({
-        user: {
-          findUnique: vi.fn().mockResolvedValue({
+        $queryRaw: vi.fn().mockResolvedValue([
+          {
             id: 'u1',
             email: 'u@test.com',
             role: 'ADMIN',
             organisationId: 'org-missing',
             passwordHash: hash,
-          }),
-        },
+          },
+        ]),
         organisation: {
           findUnique: vi.fn().mockResolvedValue(null),
         },

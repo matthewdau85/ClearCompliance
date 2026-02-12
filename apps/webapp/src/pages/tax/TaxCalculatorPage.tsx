@@ -103,6 +103,7 @@ export function TaxCalculatorPage() {
                     size="sm"
                     onClick={() => {
                       setTaxType(t);
+                      setAmountDollars('');
                       setResult(null);
                     }}
                   >

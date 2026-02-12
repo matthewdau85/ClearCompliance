@@ -36,6 +36,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useOrgSettings, useApiClient } from '@/api/hooks';
 
 interface NavItem {
   label: string;
@@ -101,6 +102,8 @@ interface SidebarProps {
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const location = useLocation();
   const { organisation } = useAuth();
+  const client = useApiClient();
+  const { data: orgSettingsData } = useOrgSettings(client);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     Core: true,
     Finance: true,
@@ -117,13 +120,12 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const isActive = (href: string) =>
     href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
 
-  // Filter Learn if disabled
+  // Filter Learn if disabled - check orgSettings first, then fall back to organisation
+  const learnEnabled =
+    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const filteredGroups = navGroups.map((group) => ({
     ...group,
-    items:
-      organisation.learnModuleEnabled === false
-        ? group.items.filter((item) => item.href !== '/learn')
-        : group.items,
+    items: learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn'),
   }));
 
   return (
@@ -214,16 +216,18 @@ interface MobileSidebarProps {
 export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   const location = useLocation();
   const { organisation } = useAuth();
+  const client = useApiClient();
+  const { data: orgSettingsData } = useOrgSettings(client);
 
   const isActive = (href: string) =>
     href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
 
+  // Filter Learn if disabled - check orgSettings first, then fall back to organisation
+  const learnEnabled =
+    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const filteredGroups = navGroups.map((group) => ({
     ...group,
-    items:
-      organisation.learnModuleEnabled === false
-        ? group.items.filter((item) => item.href !== '/learn')
-        : group.items,
+    items: learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn'),
   }));
 
   if (!open) return null;

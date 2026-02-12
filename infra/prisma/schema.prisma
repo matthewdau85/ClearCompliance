@@ -101,8 +101,14 @@ enum Role {
   OWNER
   ADMIN
   MEMBER
+  AGENT           // Tax agent/accountant with multi-org access
   REGULATOR_READONLY
   SYSTEM
+}
+
+enum OrganisationType {
+  CUSTOMER        // Business managing their own tax compliance
+  AGENT           // Tax practice/accounting firm managing multiple clients
 }
 
 model User {
@@ -123,6 +129,13 @@ model Organisation {
   name      String
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz
+
+  /// Organisation type: CUSTOMER (business) or AGENT (tax practice)
+  organisationType OrganisationType @default(CUSTOMER)
+
+  /// ABN/ACN for Australian organisations
+  abn          String?
+  acn          String?
 
   /// Reconciliation variance threshold (e.g. 0.01 = 1%). Configurable per org.
   reconciliationThresholdPercent Float @default(0.01)
@@ -148,7 +161,38 @@ model Organisation {
   basReturns       BasReturn[]
   payToAgreements  PayToAgreement[]
 
+  /// Agent-client relationships (when this org is an agent)
+  agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
+  /// Agent-client relationships (when this org is a customer with agents)
+  clientAccess     AgentClientAccess[] @relation("ClientOrganisation")
+
   @@map("organisations")
+}
+
+// ============================================================================
+// AGENT-CLIENT ACCESS (Multi-Org Support for Tax Agents)
+// ============================================================================
+
+model AgentClientAccess {
+  id                 String    @id @default(cuid())
+  agentOrganisationId  String    // The tax agent/accounting firm
+  clientOrganisationId String    // The customer business being managed
+  accessLevel        String    @default("FULL") // FULL, READ_ONLY, LIMITED
+  grantedAt          DateTime  @default(now()) @db.Timestamptz
+  grantedByUserId    String?   // User who granted access
+  revokedAt          DateTime? @db.Timestamptz
+  revokedByUserId    String?
+  notes              String?   @db.Text
+  createdAt          DateTime  @default(now()) @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
+
+  agentOrganisation  Organisation @relation("AgentOrganisation", fields: [agentOrganisationId], references: [id], onDelete: Cascade)
+  clientOrganisation Organisation @relation("ClientOrganisation", fields: [clientOrganisationId], references: [id], onDelete: Cascade)
+
+  @@unique([agentOrganisationId, clientOrganisationId], name: "agent_client_unique")
+  @@index([agentOrganisationId, revokedAt])
+  @@index([clientOrganisationId, revokedAt])
+  @@map("agent_client_access")
 }
 
 // ============================================================================

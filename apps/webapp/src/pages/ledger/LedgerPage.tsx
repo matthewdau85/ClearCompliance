@@ -16,7 +16,7 @@ import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, markStepComplete } from '@/components/shared';
 import {
   formatCurrency,
   formatCurrencyCompact,
@@ -245,7 +245,11 @@ export function LedgerPage() {
         amountCents,
         description: entryDescription || undefined,
       });
-      showSuccess('Entry Posted', `${entryType} entry of ${formatCurrency(amountCents)} posted.`);
+      showSuccess(
+        'Entry Posted',
+        `${entryType} entry of ${formatCurrency(amountCents)} posted. → Next: Review your ledger balance`,
+      );
+      markStepComplete('posted_ledger_entry');
       setShowPostEntry(false);
       setEntryAccountId('');
       setEntryAmountDollars('');

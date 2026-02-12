@@ -13,7 +13,7 @@ import { Navbar } from './Navbar';
 import { ContextBar } from './ContextBar';
 import { Sidebar, MobileSidebar } from './Sidebar';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { DemoBanner, DemoWatermark, ReadOnlyBanner } from '@/components/shared';
+import { DemoBanner, DemoGuide, DemoWatermark, ReadOnlyBanner } from '@/components/shared';
 
 export function Layout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -44,6 +44,7 @@ export function Layout() {
           role="main"
         >
           <Breadcrumb />
+          <DemoGuide />
           <Outlet />
         </main>
       </div>

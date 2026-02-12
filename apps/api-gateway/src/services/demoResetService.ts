@@ -942,7 +942,7 @@ export class DemoResetService {
           status: 'CONNECTED',
           displayName: 'ATO Standard Business Reporting',
           lastSyncAt: new Date('2026-01-28T10:00:00Z'),
-          settings: JSON.stringify({ abn: '12345678901', lodgementGateway: 'SBR2' }),
+          settings: JSON.stringify({ abn: '12345678901', lodgmentGateway: 'SBR2' }),
         },
         {
           id: 'demo_integration_payroll',
@@ -1101,8 +1101,8 @@ export class DemoResetService {
           },
           {
             id: 'demo_lesson_gst_3',
-            slug: 'bas-lodgement',
-            title: 'BAS Lodgement',
+            slug: 'bas-lodgment',
+            title: 'BAS Lodgment',
             orderIndex: 2,
             estimatedMinutes: 14,
             content:
@@ -1302,7 +1302,7 @@ export class DemoResetService {
         userId: MEMBER2_ID,
         sessionId: 'demo_chat_session_002',
         role: 'user',
-        content: 'When is our next BAS lodgement due?',
+        content: 'When is our next BAS lodgment due?',
         createdAt: new Date('2026-02-04T14:30:00Z'),
       },
       {
@@ -1311,7 +1311,7 @@ export class DemoResetService {
         sessionId: 'demo_chat_session_002',
         role: 'assistant',
         content:
-          'Your next BAS lodgement for Q1 2026 (January-March) is due on **28 April 2026**. The current BAS for Q4 2025 is in DRAFT status and should be reviewed and lodged. There is also an outstanding PAYGW monthly remittance for January 2026 due on 21 February 2026.',
+          'Your next BAS lodgment for Q1 2026 (January-March) is due on **28 April 2026**. The current BAS for Q4 2025 is in DRAFT status and should be reviewed and lodged. There is also an outstanding PAYGW monthly remittance for January 2026 due on 21 February 2026.',
         contextSummary: JSON.stringify({
           orgId: ORG_ID,
           basStatus: 'DRAFT',

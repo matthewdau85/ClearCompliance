@@ -17,11 +17,11 @@ import {
   useBasReturns,
   usePrepareBas,
   useLodgeBas,
-  useConfirmAtoLodgement,
+  useConfirmAtoLodgment,
   useApiClient,
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, markStepComplete } from '@/components/shared';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
@@ -77,7 +77,7 @@ const LIFECYCLE_STEPS: { key: LifecycleStep; label: string; description: string 
   { key: 'prepare', label: 'Prepare', description: 'Calculate from locked period' },
   { key: 'record', label: 'Record Internally', description: 'Create ledger entries' },
   { key: 'lodge-ato', label: 'Lodge with ATO', description: 'Submit via ATO portal' },
-  { key: 'payment', label: 'Payment Tracked', description: 'ATO lodgement confirmed' },
+  { key: 'payment', label: 'Payment Tracked', description: 'ATO lodgment confirmed' },
 ];
 
 function getStepIndex(step: LifecycleStep): number {
@@ -153,9 +153,9 @@ function LifecycleStepper({ currentStep }: { currentStep: LifecycleStep }) {
   );
 }
 
-/* ─── ATO Lodgement Status Alert ─── */
+/* ─── ATO Lodgment Status Alert ─── */
 
-function AtoLodgementStatus({
+function AtoLodgmentStatus({
   bas,
   onConfirmClick,
 }: {
@@ -224,7 +224,7 @@ function AtoLodgementStatus({
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
             <a
-              href="https://bp.ato.gov.au"
+              href="https://onlineservices.ato.gov.au/business/Businesslogin.html"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md bg-amber-100 dark:bg-amber-900/40 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition-colors"
@@ -240,7 +240,7 @@ function AtoLodgementStatus({
               Open ATO Business Portal
             </a>
             <Button size="sm" variant="outline" onClick={onConfirmClick}>
-              Confirm ATO Lodgement
+              Confirm ATO Lodgment
             </Button>
           </div>
         </div>
@@ -249,7 +249,7 @@ function AtoLodgementStatus({
   );
 }
 
-/* ─── Confirm ATO Lodgement Modal ─── */
+/* ─── Confirm ATO Lodgment Modal ─── */
 
 function ConfirmAtoModal({
   basId,
@@ -268,7 +268,7 @@ function ConfirmAtoModal({
   const handleSubmit = () => {
     const trimmed = refNumber.trim();
     if (!trimmed) {
-      setError('Please enter the ATO reference number from your lodgement confirmation.');
+      setError('Please enter the ATO reference number from your lodgment confirmation.');
       return;
     }
     if (trimmed.length > 50) {
@@ -284,14 +284,14 @@ function ConfirmAtoModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       role="dialog"
       aria-modal="true"
-      aria-label="Confirm ATO lodgement"
+      aria-label="Confirm ATO lodgment"
     >
       <div className="bg-background rounded-lg shadow-lg w-full max-w-md mx-4 p-6 space-y-4">
-        <h2 className="text-lg font-semibold">Confirm ATO Lodgement</h2>
+        <h2 className="text-lg font-semibold">Confirm ATO Lodgment</h2>
         <p className="text-sm text-muted-foreground">
           Enter the reference number you received after lodging this BAS via the{' '}
           <a
-            href="https://bp.ato.gov.au"
+            href="https://onlineservices.ato.gov.au/business/Businesslogin.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 dark:text-blue-400 hover:underline"
@@ -327,7 +327,7 @@ function ConfirmAtoModal({
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isPending} loading={isPending}>
-            Confirm Lodgement
+            Confirm Lodgment
           </Button>
         </div>
       </div>
@@ -340,7 +340,7 @@ function ConfirmAtoModal({
 const ATO_RESOURCES = [
   {
     title: 'ATO Business Portal',
-    url: 'https://bp.ato.gov.au',
+    url: 'https://onlineservices.ato.gov.au/business/Businesslogin.html',
     description: 'Lodge BAS, view account, manage tax obligations',
   },
   {
@@ -355,8 +355,8 @@ const ATO_RESOURCES = [
   },
   {
     title: 'ATO Messages',
-    url: 'https://bp.ato.gov.au/default.aspx#SuperStream/Messages',
-    description: 'View messages from the ATO about your lodgements',
+    url: 'https://onlineservices.ato.gov.au/business/Businesslogin.html/default.aspx#SuperStream/Messages',
+    description: 'View messages from the ATO about your lodgments',
   },
 ];
 
@@ -450,8 +450,8 @@ function IntegrationOptionsCard() {
                 SBR (Standard Business Reporting)
               </p>
               <p className="text-xs text-muted-foreground">
-                ATO's official XBRL-based API for direct BAS lodgement. Requires DSP registration
-                and SBR2 certification.
+                ATO's official XBRL-based API for direct BAS lodgment. Requires DSP registration and
+                SBR2 certification.
               </p>
             </div>
           </div>
@@ -465,7 +465,7 @@ function IntegrationOptionsCard() {
               <p className="text-sm font-medium text-muted-foreground">Pre-fill Export</p>
               <p className="text-xs text-muted-foreground">
                 Generate an ATO-compatible data file that can be imported into the ATO Business
-                Portal to pre-fill your BAS lodgement.
+                Portal to pre-fill your BAS lodgment.
               </p>
             </div>
           </div>
@@ -491,7 +491,7 @@ export function BasPage() {
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
   const prepareBas = usePrepareBas(client);
   const lodgeBas = useLodgeBas(client);
-  const confirmAto = useConfirmAtoLodgement(client);
+  const confirmAto = useConfirmAtoLodgment(client);
 
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
@@ -539,15 +539,16 @@ export function BasPage() {
     try {
       const result = await confirmAto.mutateAsync({ basId, atoReferenceNumber });
       showSuccess(
-        'ATO Lodgement Confirmed',
-        `Reference ${atoReferenceNumber} recorded successfully.`,
+        'ATO Lodgment Confirmed',
+        `Reference ${atoReferenceNumber} recorded successfully. → Next: Check your compliance alerts`,
       );
+      markStepComplete('submitted_bas');
       setSelectedBas(result.basReturn);
       setShowAtoConfirmModal(false);
     } catch (err) {
       showError(
         'Confirmation Failed',
-        err instanceof Error ? err.message : 'Failed to confirm ATO lodgement',
+        err instanceof Error ? err.message : 'Failed to confirm ATO lodgment',
       );
     }
   };
@@ -558,7 +559,7 @@ export function BasPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
           <p className="text-muted-foreground">
-            Prepare, record, and track BAS returns with ATO lodgement confirmation.
+            Prepare, record, and track BAS returns with ATO lodgment confirmation.
           </p>
         </div>
         <HelpPanel pageId="bas" />
@@ -584,10 +585,10 @@ export function BasPage() {
             />
           </svg>
           <p className="text-sm text-blue-800 dark:text-blue-300">
-            ClearCompliance prepares and records BAS returns internally. To complete your lodgement,
+            ClearCompliance prepares and records BAS returns internally. To complete your lodgment,
             submit via the{' '}
             <a
-              href="https://bp.ato.gov.au"
+              href="https://onlineservices.ato.gov.au/business/Businesslogin.html"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold underline hover:no-underline"
@@ -660,8 +661,8 @@ export function BasPage() {
             {/* Lifecycle Stepper */}
             <LifecycleStepper currentStep={getLifecycleStep(selectedBas)} />
 
-            {/* ATO Lodgement Status */}
-            <AtoLodgementStatus
+            {/* ATO Lodgment Status */}
+            <AtoLodgmentStatus
               bas={selectedBas}
               onConfirmClick={() => setShowAtoConfirmModal(true)}
             />
@@ -903,7 +904,7 @@ export function BasPage() {
         <IntegrationOptionsCard />
       </div>
 
-      {/* Confirm ATO Lodgement Modal */}
+      {/* Confirm ATO Lodgment Modal */}
       {showAtoConfirmModal && selectedBas && (
         <ConfirmAtoModal
           basId={selectedBas.id}
