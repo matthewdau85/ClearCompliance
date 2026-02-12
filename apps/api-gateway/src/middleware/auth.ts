@@ -17,7 +17,7 @@ import {
   loadConfigOrExit,
 } from '@clearcompliance/shared';
 import { AuthService } from '../services/authService.js';
-import { setTenantContext } from './tenantIsolation.js';
+import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
 const config = loadConfigOrExit();
 
@@ -97,6 +97,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
             homeOrgId: payload.homeOrg,
             accessLevel: payload.accessLevel,
           };
+          setAccessLevel(payload.accessLevel ?? null);
         } else {
           // Normal auth: user is on their home org
           setTenantContext(payload.org);
