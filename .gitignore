@@ -32,7 +32,13 @@ _prompts/
 
 # Agent/automation artifacts
 agent_runs/
-desktop-app/
+
+# Desktop app build artefacts (source tracked; outputs ignored)
+desktop-app/webapp-dist/
+desktop-app/api-dist/
+desktop-app/prisma/
+desktop-app/dist/
+desktop-app/node_modules/
 
 # Test output
 playwright-report/

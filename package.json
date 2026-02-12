@@ -28,6 +28,7 @@
     "test:integration": "pnpm --filter @clearcompliance/api-gateway test",
     "clean": "rm -rf apps/*/dist packages/*/dist",
     "generate-key": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    "build:desktop": "cd desktop-app && node scripts/build.js",
     "prepare": "husky"
   },
   "devDependencies": {
