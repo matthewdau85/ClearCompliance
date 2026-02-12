@@ -29,3 +29,14 @@ _prompts/
 
 # Windows metadata
 *.Zone.Identifier
+
+# Agent/automation artifacts
+agent_runs/
+desktop-app/
+
+# Test output
+playwright-report/
+test-results/
+
+# Scratch files
+code.sh

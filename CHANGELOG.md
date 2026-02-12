@@ -1,0 +1,440 @@
+# Changelog
+
+All notable changes to ClearCompliance APGMS.
+
+## [unreleased]
+
+### Miscellaneous
+
+- *(ci)* Bump softprops/action-gh-release from 1 to 2 (#44)
+- *(ci)* Bump pnpm/action-setup from 2 to 4 (#45)
+- *(ci)* Bump actions/download-artifact from 4 to 7 (#46)
+- *(ci)* Bump orhun/git-cliff-action from 2 to 4 (#47)
+- *(ci)* Bump aws-actions/configure-aws-credentials from 4 to 6 (#48)
+
+## [1.9.0] - 2026-02-12
+
+### Bug Fixes
+
+- *(ci)* Overhaul auto-fix agent with 12 bug fixes and optimizations
+- *(api)* Add /actions route alias and fix soak false positives
+- *(ci)* Run webapp e2e directly via npx playwright
+- *(webapp)* Tour audit fixes - positioning bug, nav guard, a11y
+
+### Features
+
+- *(ci)* Add autonomous test-fix-iterate agent script
+- *(webapp)* One-command demo launch with rich seed data and guide
+- *(webapp)* Interactive guided tour with spotlight overlay
+- *(api,webapp)* Agent multi-org switching, bas auto-payment, demo ux
+
+## [1.8.2] - 2026-02-08
+
+### Bug Fixes
+
+- *(webapp)* Fix 12 e2e test selector strict-mode violations
+- *(api)* Address 5 code weaknesses found in soak testing
+
+## [1.8.1] - 2026-02-08
+
+### Bug Fixes
+
+- *(api)* Set tenant context in auth middleware before user queries
+
+## [1.8.0] - 2026-02-08
+
+### Features
+
+- *(api)* Add payto agreements, payments, and trust accounts
+
+## [1.7.1] - 2026-02-08
+
+### Bug Fixes
+
+- *(webapp)* Learn module toggle in settings now persists correctly
+
+## [1.7.0] - 2026-02-08
+
+### Bug Fixes
+
+- *(webapp)* Replace hardcoded demo clients with context-aware api client
+- *(webapp)* Make demo chart data match ledger entries and obligations
+- *(webapp)* Remove count in brackets from pie chart labels
+
+### Features
+
+- *(webapp)* Show aud amounts and percentages on all chart labels
+
+## [1.6.0] - 2026-02-08
+
+### Bug Fixes
+
+- *(webapp)* Add field validation with error messages to all forms
+
+### Features
+
+- *(webapp,api)* Bas/ato lodgement separation with lifecycle stepper
+
+## [1.5.0] - 2026-02-08
+
+### Documentation
+
+- Update demo instructions, test counts, and endpoint paths
+
+### Features
+
+- *(webapp)* Add recharts visualizations to all data pages
+- *(webapp)* Add demo data engine, profile page, and fix all test failures
+
+## [1.4.1] - 2026-02-08
+
+### Bug Fixes
+
+- *(api)* Resolve test failures, tenant isolation, signing key, ai disclaimers
+
+### Features
+
+- *(api)* Openapi schemas for all routes, pluggable rate limiter (closes #27, closes #31)
+
+### Styling
+
+- *(webapp)* Enlarge logo on all pages and move search bar to right
+
+## [1.4.0] - 2026-02-07
+
+### Documentation
+
+- Comprehensive assessment and doc accuracy updates
+
+### Features
+
+- *(webapp)* Viewport-contained layout, enhanced search, and ux polish
+- *(webapp,api)* Sidebar, breadcrumbs, period selector, sentry, a11y
+- *(shared)* Au-2025-26 plugin, medicare levy, payg instalments
+- *(plugins)* Add historical au-2021 to au-2023 plugins, fix au-2024 max base
+
+## [1.3.1] - 2026-02-07
+
+### Bug Fixes
+
+- *(api,webapp)* Code quality and archived status support
+- *(config)* Make docker compose stack fully buildable and healthy
+
+### Miscellaneous
+
+- *(ci)* Bump actions/checkout from 4 to 6
+- *(ci)* Bump actions/upload-artifact from 4 to 6
+- *(ci)* Bump codecov/codecov-action from 3 to 5
+- *(ci)* Bump azure/k8s-set-context from 3 to 4
+- *(ci)* Bump actions/setup-node from 4 to 6
+- *(deps)* Bump the minor-and-patch group across 1 directory with 4 updates
+- *(ci)* Bump actions/github-script from 7 to 8
+- *(ci)* Bump slackapi/slack-github-action from 1.24.0 to 2.1.1
+- *(ci)* Bump docker/build-push-action from 5 to 6
+- *(ci)* Bump github/codeql-action from 2 to 4
+
+## [1.3.0-rc1] - 2026-02-07
+
+### Bug Fixes
+
+- *(webapp)* Align learn module types with prisma schema
+- *(api,webapp)* Address audit findings, add diagrams, logos, and demo users
+
+### Features
+
+- *(webapp)* Add interactive quiz panel to learn module
+- *(webapp,api)* Add pagination, new pages, validation, and dark mode
+- *(api)* Add jwt auth service, routes, and learn module toggle
+- *(webapp)* Add login, signup, wizard, and auth-aware navbar
+- *(api,webapp)* Add 9 new connectors and auth-method connect modal
+
+### Testing
+
+- Add auth, connector, wizard, and login tests
+
+## [1.2.0] - 2026-02-07
+
+### Bug Fixes
+
+- *(shared)* Align cuidzod test with intentional any-string design
+- *(webapp)* Increase navbar logo size from h-8 to h-12
+- *(webapp)* Enlarge logo to h-14 and navbar to h-20
+- *(webapp)* Make logo visually dominant in navbar
+- *(webapp)* Align audit types with backend response schemas
+
+### Features
+
+- *(api,shared)* Add clearlearn and ai compliance features
+- *(webapp,api)* Brand app with logo, favicon, and tagline
+- *(webapp)* Wire all backend endpoints to frontend ui
+- *(webapp,api)* Add help system, help page, and demo data reset
+
+### Miscellaneous
+
+- *(release)* Merge dev into main for v1.2.0
+
+## [1.1.0-rc1] - 2026-02-06
+
+### Features
+
+- *(api,shared,docs)* Add bas preparation, lodgement and auto-payment
+
+## [1.0.1] - 2026-02-06
+
+### Bug Fixes
+
+- *(api)* P0 hardening — tenant create enforcement, occ, cors, release gate
+
+### Documentation
+
+- *(docs)* Correct all documentation for v1.0.0 release
+- *(docs)* Use placeholder for security contact email
+
+## [1.0.0] - 2026-02-06
+
+### CI/CD
+
+- Remove unnecessary build and browser-install steps from test pipeline
+
+## [1.0.0-rc2] - 2026-02-06
+
+### Bug Fixes
+
+- *(api)* Close cross-tenant data leak paths with async local storage
+- *(api)* Phase 2 correctness fixes for allocations, rate limiter, evidence
+- *(shared)* Verification hardening with warn status, structured errors, deep health
+- *(api)* Close g3/g13/swagger gaps with audit trail, e2e ci, and version fix
+
+### Build
+
+- *(ci)* Fix pipeline and add quality gates
+
+### Documentation
+
+- *(docs)* Add 7-phase documentation compliance audit
+- *(docs)* Stage 1 governance foundation (p0 + p1 documents)
+- *(docs)* Stages 2-3 compliance and operational maturity documents
+- *(docs)* Update audit reports post-documentation remediation
+
+### Features
+
+- *(ci)* Aws deployment architecture with ecs fargate, terraform iac, and ci/cd
+- *(shared,plugins)* Replace mock paygw brackets with ato-certified coefficient calculator
+- *(shared,plugins,api)* Add fbt calculator and fix flaky perf test
+
+### Miscellaneous
+
+- *(docs)* Consolidate audit docs, remove root-level duplicates
+
+### Refactor
+
+- *(docs)* Remove dual tenant isolation, consolidate phase docs into changelog
+
+## [1.0.0-rc1] - 2026-02-06
+
+### Bug Fixes
+
+- *(security)* Sprint 1 - RBAC enforcement, auth hardening, snapshot protection, evidence verification
+
+### CI/CD
+
+- Implement Phase Y - CI/CD pipeline
+
+### Documentation
+
+- Update roadmap - MVP COMPLETE (all 16 phases A-P done)
+- Add comprehensive APGMS audit report
+- Add UX-Compliance gap analysis and remediation planning documents
+- *(audit)* Sprint 10 full compliance audit + output artifacts
+
+### Features
+
+- *(plugins)* Implement Phase Q - plugin system + tax types
+- *(tax)* Implement Phase R - tax calculation engine
+- Complete Phase 2 (S-X) - allocation, reconciliation, webapp, docs
+- *(security)* Implement Phase Z - security audit & hardening
+- *(deploy)* Implement Phase AB - production deployment infrastructure
+- *(connectors)* Implement Phase AC - real connector integrations
+- *(ux)* Implement UX-Compliance controls (UX-C1 through UX-C8)
+- *(security)* Sprint 2 - ledger immutability, evidence signing, CORS restriction, UX tests
+- *(tests)* Sprint 3 - test coverage & read-only enforcement
+- *(compliance)* Sprint 4 - obligations, alerts, incidents & evidence packs
+- *(sprint5)* Route tests, frontend pages, gap report updates
+- *(tests)* Sprint 6 - core route integration tests
+- *(tests)* Sprint 7 - complete route test coverage (16/16 modules)
+- *(compliance)* Sprint 8 - Scale 1 tax, ledger immutability, configurable thresholds
+- *(compliance)* Sprint 9 - close all high-priority gaps, governance docs
+- *(compliance)* Sprint 10 - close all medium/low gaps, full alignment
+
+### Miscellaneous
+
+- Untrack tsbuildinfo files (in gitignore)
+
+### Performance
+
+- Implement Phase AA - performance testing & optimization
+
+## [0.1.15-phase-p] - 2026-01-30
+
+### Documentation
+
+- Update roadmap for Phase O completion
+
+### Features
+
+- *(demo)* Implement Phase P - demo docs, stress/edge-case harness
+
+## [0.1.14-phase-o] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase N complete, next Phase O
+
+### Features
+
+- *(connectors)* Implement Phase O - mock connectors and scheduler
+
+## [0.1.13-phase-n] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase M complete, next Phase N
+
+### Features
+
+- *(phase-n)* Rate limiting + evidence storage
+
+## [0.1.12-phase-m] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase L complete, next Phase M
+- *(phase-m)* Comprehensive documentation update
+
+## [0.1.11-phase-l] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase K complete, next Phase L
+
+### Features
+
+- *(rbac)* Implement Phase L - RBAC with central capability map
+
+## [0.1.10-phase-k] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase J complete, next Phase K
+
+### Features
+
+- *(config)* Implement Phase K - config schema validation fail-fast
+
+## [0.1.9-phase-j] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase I complete, next Phase J
+
+### Features
+
+- *(testing)* Implement Phase J - test floor with Playwright E2E
+
+## [0.1.8-phase-i] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase H complete, next Phase I
+
+### Features
+
+- *(demo)* Implement Phase I - demo seed with core identities
+
+## [0.1.7-phase-h] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase G complete, next Phase H
+
+### Features
+
+- *(regulator)* Implement Phase H - regulator tokens + evidence-only access
+
+## [0.1.6-phase-g] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase F complete, next Phase G
+
+### Features
+
+- *(evidence)* Implement Phase G - evidence pack generation + verify CLI
+
+## [0.1.5-phase-f] - 2026-01-30
+
+### Documentation
+
+- Update roadmap - Phase E complete, next Phase F
+
+### Features
+
+- *(audit)* Implement Phase F - audit log verification + requestId middleware
+
+## [0.1.4-phase-e] - 2026-01-30
+
+### Documentation
+
+- Add git workflow and tagging strategy documentation
+
+### Features
+
+- *(credentials)* Implement Phase E - encrypted connector credentials + audit events
+
+## [0.2.0-phase1] - 2026-01-28
+
+### Documentation
+
+- Fix phase numbering consistency (C=3rd, D=4th of A-P sequence)
+
+## [0.1.3-phase-d] - 2026-01-28
+
+### Features
+
+- *(contracts)* Implement Phase D - shared Zod contracts and validation
+
+## [0.1.2-phase-c] - 2026-01-28
+
+### Features
+
+- *(idempotency)* Implement Phase C - global idempotency and dedup
+
+## [0.1.1-phase-b] - 2026-01-28
+
+### Documentation
+
+- *(apgms)* Update roadmap with Phase A completion status
+
+### Features
+
+- *(ledger)* Implement Phase B - ledger with deterministic recompute
+
+### Miscellaneous
+
+- Remove obsolete repo bootstrap scaffolding
+
+## [0.1.0-phase-a] - 2026-01-28
+
+### Documentation
+
+- Add ClearCompliance APGMS docs pack
+- Wire docs navigation + authority rules
+
+### Features
+
+- *(domain)* Implement Phase A - periods, snapshots, and canonical hashing
+
+### Miscellaneous
+
+- Initial repo scaffold (no CI)
+
