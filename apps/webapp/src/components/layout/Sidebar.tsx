@@ -31,6 +31,7 @@ import {
   Scale,
   Vault,
   CreditCard,
+  Users,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -123,10 +124,17 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   // Filter Learn if disabled - check orgSettings first, then fall back to organisation
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
-  const filteredGroups = navGroups.map((group) => ({
-    ...group,
-    items: learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn'),
-  }));
+  const { user } = useAuth();
+  const filteredGroups = navGroups.map((group) => {
+    let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+
+    // Add Clients nav item for AGENT role users in Admin group
+    if (group.label === 'Admin' && user.role === 'AGENT') {
+      items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
+    }
+
+    return { ...group, items };
+  });
 
   return (
     <aside
@@ -215,7 +223,7 @@ interface MobileSidebarProps {
 
 export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   const location = useLocation();
-  const { organisation } = useAuth();
+  const { organisation, user } = useAuth();
   const client = useApiClient();
   const { data: orgSettingsData } = useOrgSettings(client);
 
@@ -225,10 +233,15 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   // Filter Learn if disabled - check orgSettings first, then fall back to organisation
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
-  const filteredGroups = navGroups.map((group) => ({
-    ...group,
-    items: learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn'),
-  }));
+  const filteredGroups = navGroups.map((group) => {
+    let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+
+    if (group.label === 'Admin' && user.role === 'AGENT') {
+      items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
+    }
+
+    return { ...group, items };
+  });
 
   if (!open) return null;
 
