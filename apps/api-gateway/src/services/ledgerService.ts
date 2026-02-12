@@ -85,8 +85,8 @@ export class LedgerService {
         throw new Error('Period not found');
       }
 
-      if (period.status === 'LOCKED') {
-        throw new Error('Cannot post to locked period');
+      if (period.status !== 'OPEN') {
+        throw new Error(`Cannot post to ${period.status.toLowerCase()} period`);
       }
 
       // Fetch account for designated tax account rules
