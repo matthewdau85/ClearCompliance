@@ -261,6 +261,215 @@ describe('TaxCalculationService', () => {
     });
   });
 
+  // ===========================================================================
+  // 2025-26 Tax Year Integration Tests
+  // ===========================================================================
+
+  describe('2025-26 plugin selection', () => {
+    it('should select au-2025 plugin for 2025-26 dates', () => {
+      const plugin = service.getEffectivePlugin('AU', new Date('2025-08-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin!.manifest.id).toBe('au-2025');
+      expect(plugin!.manifest.effectiveFrom).toBe('2025-07-01');
+      expect(plugin!.manifest.effectiveTo).toBe('2026-06-30');
+    });
+
+    it('should list au-2025 among registered plugins', () => {
+      const plugins = service.listPlugins();
+      const ids = plugins.map((p: { id: string }) => p.id);
+      expect(ids).toContain('au-2025');
+    });
+
+    it('should support all 6 tax types in au-2025 plugin', () => {
+      const plugin = service.getEffectivePlugin('AU', new Date('2025-08-15'));
+      expect(plugin!.manifest.taxTypes).toContain('PAYGW');
+      expect(plugin!.manifest.taxTypes).toContain('GST');
+      expect(plugin!.manifest.taxTypes).toContain('SUPER');
+      expect(plugin!.manifest.taxTypes).toContain('FBT');
+      expect(plugin!.manifest.taxTypes).toContain('PAYGI');
+      expect(plugin!.medicareLevyConfig).toBeDefined();
+      expect(plugin!.paygiConfig).toBeDefined();
+    });
+  });
+
+  describe('2025-26 PAYGW calculation', () => {
+    it('should calculate PAYGW with au-2025 plugin (coefficients unchanged)', async () => {
+      const result = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { payPeriod: 'WEEKLY', claimsTaxFreeThreshold: true },
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.taxAmountCents).toBe(14300); // Same as 2024-25
+      expect(result.details.tableId).toBe('SCALE2_2025');
+    });
+
+    it('should produce same PAYGW as 2024-25 (coefficients unchanged)', async () => {
+      const result2024 = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2024-08-15'),
+        options: { payPeriod: 'WEEKLY', claimsTaxFreeThreshold: true },
+      });
+
+      const result2025 = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { payPeriod: 'WEEKLY', claimsTaxFreeThreshold: true },
+      });
+
+      expect(result2024.taxAmountCents).toBe(result2025.taxAmountCents);
+      expect(result2024.pluginId).toBe('au-2024');
+      expect(result2025.pluginId).toBe('au-2025');
+    });
+  });
+
+  describe('2025-26 Super Guarantee at 12%', () => {
+    it('should calculate super at 12% with au-2025 plugin', async () => {
+      const result = await service.calculate({
+        taxType: 'SUPER',
+        amountCents: 5000000, // $50,000
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.taxAmountCents).toBe(600000); // 12% of $50,000
+      expect(result.effectiveRate).toBe(0.12);
+      expect(result.details.wasCapped).toBe(false);
+    });
+
+    it('should cap super at $62,500 max contribution base (2025-26)', async () => {
+      const result = await service.calculate({
+        taxType: 'SUPER',
+        amountCents: 10000000, // $100,000
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.wasCapped).toBe(true);
+      expect(result.details.cappedOteCents).toBe(6250000);
+      expect(result.taxAmountCents).toBe(750000); // 12% of $62,500
+    });
+
+    it('should calculate higher super for 2025-26 than 2024-25', async () => {
+      const result2024 = await service.calculate({
+        taxType: 'SUPER',
+        amountCents: 5000000,
+        effectiveDate: new Date('2024-08-15'),
+      });
+
+      const result2025 = await service.calculate({
+        taxType: 'SUPER',
+        amountCents: 5000000,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result2024.taxAmountCents).toBe(575000); // 11.5%
+      expect(result2025.taxAmountCents).toBe(600000); // 12%
+      expect(result2025.taxAmountCents).toBeGreaterThan(result2024.taxAmountCents);
+    });
+  });
+
+  describe('2025-26 Medicare Levy', () => {
+    it('should calculate Medicare Levy at 2% for income above threshold', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 8000000, // $80,000
+        effectiveDate: new Date('2025-08-15'),
+        options: { medicareCategory: 'full' },
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.taxAmountCents).toBe(160000); // 2% of $80,000
+      expect(result.details.levyRate).toBe(0.02);
+      expect(result.details.shadeInApplied).toBe(false);
+    });
+
+    it('should apply shade-in for income between $27,222 and $34,027', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 3000000, // $30,000
+        effectiveDate: new Date('2025-08-15'),
+        options: { medicareCategory: 'full' },
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.shadeInApplied).toBe(true);
+      expect(result.taxAmountCents).toBeGreaterThan(0);
+      expect(result.taxAmountCents).toBeLessThan(60000); // Less than full 2%
+    });
+
+    it('should return zero levy below $27,222', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 2500000, // $25,000
+        effectiveDate: new Date('2025-08-15'),
+        options: { medicareCategory: 'full' },
+      });
+
+      expect(result.taxAmountCents).toBe(0);
+    });
+
+    it('should apply surcharge for income above $93,001 without PHI', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 10000000, // $100,000
+        effectiveDate: new Date('2025-08-15'),
+        options: { medicareCategory: 'full', hasPrivateHealthInsurance: false },
+      });
+
+      expect(result.details.surchargeCents).toBeGreaterThan(0);
+      expect(result.details.surchargeRate).toBe(0.01); // Tier 1
+    });
+  });
+
+  describe('2025-26 PAYG Instalments', () => {
+    it('should calculate PAYGI with 4% GDP uplift', async () => {
+      const result = await service.calculate({
+        taxType: 'PAYGI',
+        amountCents: 10000000, // $100,000
+        effectiveDate: new Date('2025-08-15'),
+        options: { paygiMethod: 'rate', instalmentRate: 0.2 },
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.gdpUpliftFactor).toBe(1.04);
+      expect(result.taxAmountCents).toBeGreaterThan(0);
+    });
+  });
+
+  describe('2025-26 FBT', () => {
+    it('should calculate FBT at 47% with au-2025 plugin (unchanged)', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 1000000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { grossUpType: 2 },
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.fbtRate).toBe(0.47);
+      expect(result.details.grossUpRate).toBe(1.8868);
+    });
+  });
+
+  describe('2025-26 GST', () => {
+    it('should calculate GST at 10% with au-2025 plugin (unchanged)', async () => {
+      const result = await service.calculate({
+        taxType: 'GST',
+        amountCents: 10000,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.taxAmountCents).toBe(1000);
+      expect(result.effectiveRate).toBe(0.1);
+    });
+  });
+
   describe('determinism', () => {
     it('should produce identical PAYGW results', async () => {
       const input = {
