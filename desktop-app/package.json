@@ -1,7 +1,7 @@
 {
-  "name": "clearcompliance-desktop",
+  "name": "apgms-desktop",
   "version": "1.12.1",
-  "description": "ClearCompliance — Australian Tax Compliance Desktop App",
+  "description": "APGMS — Australian PAYGW & GST Management System",
   "main": "main.js",
   "author": {
     "name": "ClearCompliance",
@@ -20,15 +20,17 @@
   },
   "dependencies": {
     "electron-serve": "^2.1.1",
-    "embedded-postgres": "16.11.0-beta.16"
+    "embedded-postgres": "16.11.0-beta.16",
+    "javascript-obfuscator": "^4.1.1"
   },
   "devDependencies": {
     "electron": "^33.4.0",
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.clearcompliance.desktop",
-    "productName": "ClearCompliance",
+    "appId": "com.clearcompliance.apgms",
+    "productName": "APGMS",
+    "asar": true,
     "directories": {
       "output": "dist"
     },
@@ -67,9 +69,19 @@
     "win": {
       "icon": "icons/icon.ico",
       "target": [
-        "nsis",
-        "portable"
-      ]
+        "nsis"
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "icons/icon.ico",
+      "uninstallerIcon": "icons/icon.ico",
+      "installerHeaderIcon": "icons/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "APGMS"
     },
     "linux": {
       "icon": "icons/icon.png",

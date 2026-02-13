@@ -104,6 +104,48 @@ copyDir(
   path.join(prismaDestDir, 'migrations'),
 );
 
+// ---------------------------------------------------------------------------
+// 6. Obfuscate API JavaScript (makes source unreadable)
+// ---------------------------------------------------------------------------
+console.log('\n=== Step 6: Obfuscate API source ===');
+
+try {
+  const JavaScriptObfuscator = require('javascript-obfuscator');
+  const apiDistDir = path.join(DESKTOP, 'api-dist', 'dist');
+
+  function obfuscateDir(dir) {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    let count = 0;
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        count += obfuscateDir(fullPath);
+      } else if (entry.name.endsWith('.js')) {
+        const code = fs.readFileSync(fullPath, 'utf8');
+        const result = JavaScriptObfuscator.obfuscate(code, {
+          compact: true,
+          controlFlowFlattening: false,
+          deadCodeInjection: false,
+          stringArray: true,
+          stringArrayThreshold: 0.75,
+          stringArrayEncoding: ['base64'],
+          renameGlobals: false,
+          selfDefending: false,
+          identifierNamesGenerator: 'hexadecimal',
+        });
+        fs.writeFileSync(fullPath, result.getObfuscatedCode());
+        count++;
+      }
+    }
+    return count;
+  }
+
+  const obfuscated = obfuscateDir(apiDistDir);
+  console.log(`  Obfuscated ${obfuscated} JavaScript files`);
+} catch (err) {
+  console.warn('  Warning: javascript-obfuscator not available, skipping. Run: npm install');
+}
+
 console.log('\n=== Build complete ===');
 console.log('Run "npm run package" to create distributable packages.');
 console.log('Run "npm start" to launch in development mode.');
