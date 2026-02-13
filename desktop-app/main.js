@@ -79,7 +79,7 @@ function createSplash() {
 // Embedded PostgreSQL
 // ---------------------------------------------------------------------------
 async function startPostgres() {
-  const EmbeddedPostgres = require('embedded-postgres');
+  const { default: EmbeddedPostgres } = await import('embedded-postgres');
   const dataDir = path.join(USER_DATA, 'pgdata');
 
   embeddedPg = new EmbeddedPostgres({
