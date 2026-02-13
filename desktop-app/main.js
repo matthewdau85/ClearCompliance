@@ -90,10 +90,15 @@ async function startPostgres() {
     persistent: true,
   });
 
-  // Only initialise (initdb) if the data directory doesn't exist yet
+  // Only initialise (initdb) if not already done
   const fs = require('fs');
-  const pgDataExists = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
-  if (!pgDataExists) {
+  const pgVersionFile = path.join(dataDir, 'data', 'PG_VERSION');
+  const dataDirPath = path.join(dataDir, 'data');
+  if (fs.existsSync(dataDirPath) && !fs.existsSync(pgVersionFile)) {
+    // Corrupted partial init — wipe and retry
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+  if (!fs.existsSync(pgVersionFile)) {
     await embeddedPg.initialise();
   }
   await embeddedPg.start();
