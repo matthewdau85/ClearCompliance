@@ -18,6 +18,7 @@ import {
 } from '@/api/hooks/useIntegrations';
 import { useAccounts } from '@/api/hooks/useLedger';
 import { useApiClient } from '@/api/context';
+import { useToast } from '@/components/shared';
 import type { Integration } from '@/api/client';
 
 interface AccountMappingModalProps {
@@ -27,6 +28,7 @@ interface AccountMappingModalProps {
 
 export function AccountMappingModal({ integration, onClose }: AccountMappingModalProps) {
   const client = useApiClient();
+  const { error: showError } = useToast();
   const [selectedExternal, setSelectedExternal] = useState<string>('');
   const [selectedInternal, setSelectedInternal] = useState<string>('');
 
@@ -72,7 +74,7 @@ export function AccountMappingModal({ integration, onClose }: AccountMappingModa
       setSelectedExternal('');
       setSelectedInternal('');
     } catch (error) {
-      console.error('Failed to add mapping:', error);
+      showError('Mapping Error', error instanceof Error ? error.message : 'Failed to add mapping');
     }
   };
 
@@ -85,7 +87,10 @@ export function AccountMappingModal({ integration, onClose }: AccountMappingModa
         mappingId,
       });
     } catch (error) {
-      console.error('Failed to delete mapping:', error);
+      showError(
+        'Mapping Error',
+        error instanceof Error ? error.message : 'Failed to delete mapping',
+      );
     }
   };
 

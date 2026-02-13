@@ -301,11 +301,13 @@ export function SettingsPage() {
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Application details">
             <div>
               <dt className="text-sm font-medium text-muted-foreground">Version</dt>
-              <dd className="mt-1 text-sm">1.2.0</dd>
+              <dd className="mt-1 text-sm">{__APP_VERSION__}</dd>
             </div>
             <div>
               <dt className="text-sm font-medium text-muted-foreground">API Endpoint</dt>
-              <dd className="mt-1 text-sm font-mono text-xs">/v1</dd>
+              <dd className="mt-1 text-sm font-mono text-xs">
+                {import.meta.env.VITE_API_URL || '/v1'}
+              </dd>
             </div>
           </dl>
         </CardContent>

@@ -17,7 +17,12 @@ import { AuditLogService } from './auditLogService.js';
  */
 export interface ConnectorEvent {
   id: string;
-  connectorType: 'BANK' | 'PAYROLL' | 'POS' | 'INVOICE';
+  connectorType:
+    | 'BANK_FEED'
+    | 'ACCOUNTING_SOFTWARE'
+    | 'PAYROLL_SYSTEM'
+    | 'ATO_PORTAL'
+    | 'PAYMENT_GATEWAY';
   eventType: string;
   effectiveDate: string;
   data: Record<string, unknown>;
@@ -187,11 +192,11 @@ export class MockConnectorService {
     accountMap: Map<string, { id: string; code: string }>,
   ): NormalizedEntry[] {
     switch (event.connectorType) {
-      case 'PAYROLL':
+      case 'PAYROLL_SYSTEM':
         return this.normalizePayrollEvent(event, accountMap);
-      case 'POS':
+      case 'ACCOUNTING_SOFTWARE':
         return this.normalizeSalesEvent(event, accountMap);
-      case 'BANK':
+      case 'BANK_FEED':
         return this.normalizeBankEvent(event, accountMap);
       default:
         return [];

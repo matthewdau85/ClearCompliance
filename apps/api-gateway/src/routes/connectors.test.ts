@@ -111,7 +111,7 @@ function makeCredential(overrides: Record<string, unknown> = {}) {
     id: 'ccred000000000000001',
     organisationId: ORG_ID,
     name: 'Basiq API Key',
-    connectorType: 'BANK',
+    connectorType: 'BANK_FEED',
     keyVersion: 1,
     lastRotatedAt: null,
     isActive: true,
@@ -202,7 +202,7 @@ describe('Connector Routes', () => {
         url: '/connectors/credentials',
         payload: {
           name: 'Bank API Key',
-          connectorType: 'BANK',
+          connectorType: 'BANK_FEED',
           secret: 'sk_test_123',
         },
       });

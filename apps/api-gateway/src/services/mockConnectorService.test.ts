@@ -56,7 +56,7 @@ describe('MockConnectorService', () => {
         events: [
           {
             id: 'event-1',
-            connectorType: 'PAYROLL',
+            connectorType: 'PAYROLL_SYSTEM',
             eventType: 'PAYROLL_RUN',
             effectiveDate: '2026-01-15T00:00:00.000Z',
             data: {
@@ -149,7 +149,7 @@ describe('MockConnectorService', () => {
         events: [
           {
             id: 'event-1',
-            connectorType: 'PAYROLL',
+            connectorType: 'PAYROLL_SYSTEM',
             eventType: 'PAYROLL_RUN',
             effectiveDate: '2026-01-15T00:00:00.000Z',
             data: {

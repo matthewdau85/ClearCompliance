@@ -43,12 +43,20 @@ const COLORS = {
   slate: '#64748b',
 };
 
-function ChartTooltip({ active, payload, label }: any) {
+function ChartTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: { name: string; value: number; color: string }[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border bg-card p-3 shadow-md">
       {label && <p className="text-sm font-medium mb-1">{label}</p>}
-      {payload.map((entry: any, i: number) => (
+      {payload.map((entry, i: number) => (
         <p key={i} className="text-sm" style={{ color: entry.color }}>
           {entry.name}:{' '}
           {typeof entry.value === 'number' && entry.value > 100
