@@ -1,9 +1,13 @@
 {
   "name": "clearcompliance-desktop",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "ClearCompliance — Australian Tax Compliance Desktop App",
   "main": "main.js",
-  "author": "ClearCompliance",
+  "author": {
+    "name": "ClearCompliance",
+    "email": "support@clearcompliance.com.au"
+  },
+  "homepage": "https://github.com/matthewdau85/ClearCompliance",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
