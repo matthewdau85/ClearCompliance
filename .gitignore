@@ -39,6 +39,7 @@ desktop-app/api-dist/
 desktop-app/prisma/
 desktop-app/dist/
 desktop-app/node_modules/
+desktop-app/package-lock.json
 
 # Test output
 playwright-report/

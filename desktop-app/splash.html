@@ -9,9 +9,16 @@
         padding: 0;
         box-sizing: border-box;
       }
+      html,
+      body {
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+      }
       body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background: transparent;
+        background: #ffffff;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -20,41 +27,45 @@
         user-select: none;
       }
       .splash {
-        background: #0f172a;
-        border-radius: 16px;
-        padding: 48px 40px;
+        background: #ffffff;
         text-align: center;
-        width: 420px;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 48px 40px;
       }
       .logo {
-        width: 180px;
-        height: auto;
-        margin: 0 auto 24px;
+        width: 240px;
+        height: 240px;
+        object-fit: contain;
+        margin-bottom: 20px;
       }
       h1 {
-        color: #f1f5f9;
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: 4px;
-        margin-bottom: 8px;
+        color: #0f172a;
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: 6px;
+        margin-bottom: 6px;
       }
       .subtitle {
-        color: #94a3b8;
+        color: #64748b;
         font-size: 13px;
-        margin-bottom: 28px;
+        margin-bottom: 24px;
       }
       .progress-bar {
-        width: 100%;
+        width: 80%;
         height: 4px;
-        background: #1e293b;
+        background: #e2e8f0;
         border-radius: 2px;
         overflow: hidden;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
       }
       .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
         border-radius: 2px;
         animation: progress 12s ease-in-out;
         width: 90%;
@@ -83,7 +94,7 @@
         }
       }
       .status {
-        color: #64748b;
+        color: #94a3b8;
         font-size: 12px;
       }
       .status::after {

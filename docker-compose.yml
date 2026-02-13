@@ -1,26 +1,27 @@
-services:
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: clearcompliance-redis
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    ports:
-      - '6379:6379'
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 5s
-      retries: 5
+# ClearCompliance — Production Docker Compose
+#
+# Quick start:
+#   docker compose --profile migrate up migrate     # run migrations first
+#   docker compose up -d                             # start all services
+#
+# Or all at once:
+#   docker compose --profile migrate up -d
+#
+# View logs:
+#   docker compose logs -f api
+#
+# Rebuild after code changes:
+#   docker compose build && docker compose --profile migrate up -d
 
+services:
   # PostgreSQL Database
   db:
     image: postgres:15-alpine
     container_name: clearcompliance-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: clearcompliance
-      POSTGRES_PASSWORD: clearcompliance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clearcompliance}
       POSTGRES_DB: clearcompliance
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -32,22 +33,58 @@ services:
       timeout: 5s
       retries: 5
 
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: clearcompliance-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Database migrations (run once)
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+      target: builder
+    container_name: clearcompliance-migrate
+    environment:
+      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:-clearcompliance}@db:5432/clearcompliance
+    working_dir: /app
+    command: pnpm exec prisma migrate deploy --schema=infra/prisma/schema.prisma
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - migrate
+
   # API Gateway
   api:
     build:
       context: .
       dockerfile: apps/api-gateway/Dockerfile
     container_name: clearcompliance-api
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://clearcompliance:clearcompliance@db:5432/clearcompliance
+      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:-clearcompliance}@db:5432/clearcompliance
+      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dGVzdC1lbmNyeXB0aW9uLWtleS0zMi1ieXRlcw==}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-production-must-be-at-least-48-bytes-long}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CACHE_ENABLED: 'true'
       PORT: 3000
       HOST: 0.0.0.0
-      NODE_ENV: development
-      JWT_SECRET: dev-jwt-secret-change-in-production-32-bytes-minimum
+      NODE_ENV: ${NODE_ENV:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
     ports:
       - '3000:3000'
     depends_on:
@@ -59,9 +96,10 @@ services:
       test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:3000/health']
       interval: 30s
       timeout: 10s
+      start_period: 15s
       retries: 3
 
-  # Webapp
+  # Webapp (Nginx + React SPA)
   webapp:
     build:
       context: .
@@ -69,31 +107,17 @@ services:
       args:
         VITE_API_URL: /api
     container_name: clearcompliance-webapp
+    restart: unless-stopped
     ports:
       - '80:80'
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     healthcheck:
       test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:80/health']
       interval: 30s
       timeout: 10s
       retries: 3
-
-  # Database migrations (run once)
-  migrate:
-    build:
-      context: .
-      dockerfile: apps/api-gateway/Dockerfile
-      target: builder
-    container_name: clearcompliance-migrate
-    environment:
-      DATABASE_URL: postgresql://clearcompliance:clearcompliance@db:5432/clearcompliance
-    command: pnpm exec prisma migrate deploy --schema=infra/prisma/schema.prisma
-    depends_on:
-      db:
-        condition: service_healthy
-    profiles:
-      - migrate
 
 volumes:
   postgres_data:

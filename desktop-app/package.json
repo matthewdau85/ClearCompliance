@@ -13,12 +13,17 @@
     "start": "electron .",
     "build": "node scripts/build.js",
     "build:desktop": "node scripts/build.js",
-    "package": "electron-builder",
-    "package:mac": "electron-builder --mac",
-    "package:win": "electron-builder --win",
-    "package:linux": "electron-builder --linux"
+    "prepackage": "node scripts/validate-platform.js",
+    "prepackage:win": "node scripts/validate-platform.js win32",
+    "prepackage:mac": "node scripts/validate-platform.js darwin",
+    "prepackage:linux": "node scripts/validate-platform.js linux",
+    "package": "npm run prepackage && electron-builder",
+    "package:mac": "npm run prepackage:mac && electron-builder --mac",
+    "package:win": "npm run prepackage:win && electron-builder --win",
+    "package:linux": "npm run prepackage:linux && electron-builder --linux"
   },
   "dependencies": {
+    "@embedded-postgres/windows-x64": "^18.1.0-beta.16",
     "electron-serve": "^2.1.1",
     "embedded-postgres": "16.11.0-beta.16",
     "javascript-obfuscator": "^4.1.1"
@@ -38,11 +43,17 @@
       "main.js",
       "preload.js",
       "splash.html",
+      "lib/**",
       "icons/**",
       "webapp-dist/**",
       "api-dist/**",
       "prisma/**",
       "node_modules/**"
+    ],
+    "afterPack": "./scripts/after-pack.js",
+    "asarUnpack": [
+      "node_modules/@embedded-postgres/*/native/**",
+      "node_modules/embedded-postgres/dist/**"
     ],
     "extraResources": [
       {
@@ -64,6 +75,10 @@
       "target": [
         "dmg",
         "zip"
+      ],
+      "files": [
+        "!node_modules/@embedded-postgres/linux-*",
+        "!node_modules/@embedded-postgres/windows-*"
       ]
     },
     "win": {
@@ -71,7 +86,11 @@
       "target": [
         "nsis"
       ],
-      "requestedExecutionLevel": "asInvoker"
+      "requestedExecutionLevel": "asInvoker",
+      "files": [
+        "!node_modules/@embedded-postgres/linux-*",
+        "!node_modules/@embedded-postgres/darwin-*"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -89,6 +108,10 @@
       "target": [
         "AppImage",
         "deb"
+      ],
+      "files": [
+        "!node_modules/@embedded-postgres/darwin-*",
+        "!node_modules/@embedded-postgres/windows-*"
       ]
     }
   }
