@@ -1,6 +1,6 @@
 {
   "name": "clearcompliance-desktop",
-  "version": "1.9.2",
+  "version": "1.12.0",
   "description": "ClearCompliance — Australian Tax Compliance Desktop App",
   "main": "main.js",
   "author": "ClearCompliance",
@@ -61,7 +61,7 @@
       ]
     },
     "win": {
-      "icon": "icons/icon.png",
+      "icon": "icons/icon.ico",
       "target": [
         "nsis",
         "portable"

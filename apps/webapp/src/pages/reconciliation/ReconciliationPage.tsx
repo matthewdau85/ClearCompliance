@@ -43,12 +43,26 @@ const COLORS = {
   slate: '#64748b',
 };
 
-function ChartTooltip({ active, payload, label }: any) {
+interface TooltipEntry {
+  name: string;
+  value: number;
+  color: string;
+}
+
+function ChartTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string;
+}) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border bg-card p-3 shadow-md">
       {label && <p className="text-sm font-medium mb-1">{label}</p>}
-      {payload.map((entry: any, i: number) => (
+      {payload.map((entry, i) => (
         <p key={i} className="text-sm" style={{ color: entry.color }}>
           {entry.name}:{' '}
           {typeof entry.value === 'number' && entry.value > 100
@@ -225,12 +239,19 @@ export function ReconciliationPage() {
                       <CardContent>
                         <ResponsiveContainer width="100%" height={280}>
                           <BarChart
-                            data={recon.variances.map((v: any) => ({
-                              name: formatLabel(v.taxType),
-                              Expected: v.expectedCents,
-                              Actual: v.actualCents,
-                              Variance: Math.abs(v.varianceCents),
-                            }))}
+                            data={recon.variances.map(
+                              (v: {
+                                taxType: string;
+                                expectedCents: number;
+                                actualCents: number;
+                                varianceCents: number;
+                              }) => ({
+                                name: formatLabel(v.taxType),
+                                Expected: v.expectedCents,
+                                Actual: v.actualCents,
+                                Variance: Math.abs(v.varianceCents),
+                              }),
+                            )}
                           >
                             <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                             <XAxis dataKey="name" tick={{ fontSize: 11 }} />

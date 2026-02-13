@@ -48,7 +48,6 @@ export function OrganisationSwitcher() {
       // Page will reload due to query invalidation
     } catch (error) {
       toast.error('Failed to switch organisation');
-      console.error('Switch org error:', error);
     } finally {
       setIsSwitching(false);
     }

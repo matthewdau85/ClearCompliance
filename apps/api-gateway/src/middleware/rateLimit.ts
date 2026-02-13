@@ -107,7 +107,7 @@ export class RedisRateLimitStore implements RateLimitStore {
       });
       await this.client.connect();
     } catch {
-      console.warn('Redis rate limiter unavailable, falling back to in-memory');
+      // Redis unavailable — silently fall back to in-memory store
       this.client = null;
     }
   }
