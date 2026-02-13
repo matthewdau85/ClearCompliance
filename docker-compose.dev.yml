@@ -1,7 +1,7 @@
-version: '3.8'
-
-# Development configuration - database only
-# Use this for local development with hot-reloading
+# Development configuration — database + Redis only
+# Use this for local development with hot-reloading:
+#   docker compose -f docker-compose.dev.yml up -d
+#   pnpm dev
 
 services:
   db:
@@ -21,8 +21,23 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: clearcompliance-redis-dev
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data_dev:/data
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data_dev:
+  redis_data_dev:
 
 networks:
   default:

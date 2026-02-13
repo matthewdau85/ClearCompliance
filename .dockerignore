@@ -1,11 +1,13 @@
-# Dependencies
+# Dependencies (installed fresh inside container)
 node_modules
 **/node_modules
 
-# Build outputs
-**/dist
-**/.next
-**/.nuxt
+# Build outputs (rebuilt inside container)
+apps/*/dist
+packages/*/dist
+
+# Desktop app (not needed in Docker)
+desktop-app
 
 # Development files
 .git
@@ -32,9 +34,6 @@ pnpm-debug.log*
 # Test files
 **/*.test.ts
 **/*.spec.ts
-**/test
-**/tests
-**/__tests__
 **/coverage
 .nyc_output
 
@@ -49,7 +48,17 @@ _design_extract
 # Playwright
 playwright-report
 test-results
+playwright.config.ts
+
+# Agent runs
+agent_runs
+scripts/auto-fix-agent.sh
+
+# Kubernetes / Terraform (not needed in Docker build)
+k8s
+infra/terraform
 
 # Misc
 **/*.tsbuildinfo
 .turbo
+.claude
