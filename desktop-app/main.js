@@ -88,13 +88,17 @@ async function startPostgres() {
     password: DB_PASS,
     port: PG_PORT,
     persistent: true,
+    // Override en_US.UTF-8 locale hardcoded by the library — it may not
+    // be installed (e.g. minimal WSL2 / Docker images). The duplicate
+    // flag is appended after the library's own --lc-messages and wins.
+    initdbFlags: ['--lc-messages=C'],
   });
 
-  // Only initialise (initdb) if not already done
+  // Only initialise (initdb) if not already done.
+  // The library puts PG data directly in databaseDir (no subdirectory).
   const fs = require('fs');
-  const pgVersionFile = path.join(dataDir, 'data', 'PG_VERSION');
-  const dataDirPath = path.join(dataDir, 'data');
-  if (fs.existsSync(dataDirPath) && !fs.existsSync(pgVersionFile)) {
+  const pgVersionFile = path.join(dataDir, 'PG_VERSION');
+  if (fs.existsSync(dataDir) && !fs.existsSync(pgVersionFile)) {
     // Corrupted partial init — wipe and retry
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
