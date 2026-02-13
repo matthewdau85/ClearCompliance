@@ -90,7 +90,12 @@ async function startPostgres() {
     persistent: true,
   });
 
-  await embeddedPg.initialise();
+  // Only initialise (initdb) if the data directory doesn't exist yet
+  const fs = require('fs');
+  const pgDataExists = fs.existsSync(path.join(dataDir, 'PG_VERSION'));
+  if (!pgDataExists) {
+    await embeddedPg.initialise();
+  }
   await embeddedPg.start();
 
   // Create the database if it doesn't exist (ignore errors if it already exists)
