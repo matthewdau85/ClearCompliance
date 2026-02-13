@@ -123,3 +123,36 @@ export function authorizeOrThrow(
 export function isRegulatorAuth(auth: AuthContext | undefined): boolean {
   return auth?.role === 'REGULATOR_READONLY';
 }
+
+/**
+ * Actions that are considered privilege-sensitive and should be logged.
+ * Covers destructive, administrative, and financial operations.
+ */
+export const PRIVILEGE_SENSITIVE_ACTIONS: ReadonlySet<string> = new Set([
+  'period:lock',
+  'period:reopen',
+  'period:delete',
+  'period:archive',
+  'account:delete',
+  'ledger:create',
+  'ledger:recompute',
+  'evidence:generate',
+  'allocation:execute',
+  'reconciliation:reconcile',
+  'bas:prepare',
+  'bas:lodge',
+  'regulator-token:issue',
+  'regulator-token:revoke',
+  'org:users:manage',
+  'org:settings:manage',
+  'payto:manage',
+  'agent:client:grant',
+  'agent:client:revoke',
+]);
+
+/**
+ * Check if an action requires privilege audit logging.
+ */
+export function isPrivilegeSensitive(action: string): boolean {
+  return PRIVILEGE_SENSITIVE_ACTIONS.has(action);
+}

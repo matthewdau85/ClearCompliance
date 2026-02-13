@@ -102,23 +102,73 @@ describe('tenantIsolationMiddleware', () => {
     expect(passedParams.args.where.name).toBe('Test Org');
   });
 
-  it('should not override explicitly provided organisationId', async () => {
+  it('should allow matching explicit organisationId on read', async () => {
     setTenantContext('org-tenant-5');
     const next = vi.fn().mockResolvedValue([]);
 
     const params = makeParams({
       model: 'Alert',
       action: 'findMany',
-      args: { where: { organisationId: 'org-explicit', severity: 'CRITICAL' } },
+      args: { where: { organisationId: 'org-tenant-5', severity: 'CRITICAL' } },
     });
 
     await tenantIsolationMiddleware(params, next);
 
     expect(next).toHaveBeenCalledTimes(1);
     const passedParams = next.mock.calls[0][0];
-    // Should preserve the explicitly provided organisationId, not override it
-    expect(passedParams.args.where.organisationId).toBe('org-explicit');
+    expect(passedParams.args.where.organisationId).toBe('org-tenant-5');
     expect(passedParams.args.where.severity).toBe('CRITICAL');
+  });
+
+  it('should REJECT mismatched explicit organisationId on read (cross-tenant attack)', () => {
+    setTenantContext('org-tenant-5');
+    const next = vi.fn();
+
+    const params = makeParams({
+      model: 'Alert',
+      action: 'findMany',
+      args: { where: { organisationId: 'org-attacker', severity: 'CRITICAL' } },
+    });
+
+    expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+      'Tenant isolation violation on Alert.findMany',
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('should REJECT mismatched explicit organisationId on update (cross-tenant write)', () => {
+    setTenantContext('org-safe');
+    const next = vi.fn();
+
+    const params = makeParams({
+      model: 'Period',
+      action: 'update',
+      args: {
+        where: { id: 'period-1', organisationId: 'org-victim' },
+        data: { status: 'LOCKED' },
+      },
+    });
+
+    expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+      'Tenant isolation violation on Period.update',
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('should REJECT mismatched explicit organisationId on delete (cross-tenant delete)', () => {
+    setTenantContext('org-safe');
+    const next = vi.fn();
+
+    const params = makeParams({
+      model: 'Account',
+      action: 'delete',
+      args: { where: { id: 'account-1', organisationId: 'org-victim' } },
+    });
+
+    expect(() => tenantIsolationMiddleware(params, next)).toThrow(
+      'Tenant isolation violation on Account.delete',
+    );
+    expect(next).not.toHaveBeenCalled();
   });
 
   it('should throw when no tenant context is set for tenant-scoped models (default-deny)', () => {
@@ -307,6 +357,76 @@ describe('tenantIsolationMiddleware', () => {
       expect(next).toHaveBeenCalledTimes(1);
       const passedParams = next.mock.calls[0][0];
       expect(passedParams.args.data.organisationId).toBe('org-create-4');
+    });
+  });
+
+  describe('cross-tenant bypass attempts', () => {
+    it('should block findUnique with wrong organisationId', () => {
+      setTenantContext('org-legit');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'LedgerEntry',
+        action: 'findUnique',
+        args: { where: { id: 'entry-1', organisationId: 'org-evil' } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow('Tenant isolation violation');
+    });
+
+    it('should block updateMany with wrong organisationId', () => {
+      setTenantContext('org-legit');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'Obligation',
+        action: 'updateMany',
+        args: {
+          where: { organisationId: 'org-evil', status: 'PENDING' },
+          data: { status: 'WAIVED' },
+        },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow('Tenant isolation violation');
+    });
+
+    it('should block deleteMany with wrong organisationId', () => {
+      setTenantContext('org-legit');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'AuditLog',
+        action: 'deleteMany',
+        args: { where: { organisationId: 'org-evil' } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow('Tenant isolation violation');
+    });
+
+    it('should block count with wrong organisationId', () => {
+      setTenantContext('org-legit');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'BasReturn',
+        action: 'count',
+        args: { where: { organisationId: 'org-evil' } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow('Tenant isolation violation');
+    });
+
+    it('should block aggregate with wrong organisationId', () => {
+      setTenantContext('org-legit');
+      const next = vi.fn();
+
+      const params = makeParams({
+        model: 'LedgerEntry',
+        action: 'aggregate',
+        args: { where: { organisationId: 'org-evil' } },
+      });
+
+      expect(() => tenantIsolationMiddleware(params, next)).toThrow('Tenant isolation violation');
     });
   });
 

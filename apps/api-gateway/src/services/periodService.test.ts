@@ -4,7 +4,12 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PrismaClient } from '@prisma/client';
-import { PeriodService } from './periodService.js';
+import {
+  PeriodService,
+  VersionConflictError,
+  PeriodTransitionError,
+  assertValidTransition,
+} from './periodService.js';
 
 // Mock Prisma Client
 const mockPrisma = {
@@ -258,8 +263,315 @@ describe('PeriodService', () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
 
       await expect(service.reopenPeriod('period-1', 'org-1', 'Testing')).rejects.toThrow(
-        'Period must be LOCKED to reopen',
+        PeriodTransitionError,
       );
+    });
+  });
+
+  describe('Period lifecycle transition assertions', () => {
+    it('should allow OPEN → LOCKED', () => {
+      expect(() => assertValidTransition('OPEN', 'LOCKED')).not.toThrow();
+    });
+
+    it('should allow LOCKED → OPEN (reopen)', () => {
+      expect(() => assertValidTransition('LOCKED', 'OPEN')).not.toThrow();
+    });
+
+    it('should allow LOCKED → ARCHIVED', () => {
+      expect(() => assertValidTransition('LOCKED', 'ARCHIVED')).not.toThrow();
+    });
+
+    it('should reject OPEN → OPEN (no-op)', () => {
+      expect(() => assertValidTransition('OPEN', 'OPEN')).toThrow(PeriodTransitionError);
+    });
+
+    it('should reject OPEN → ARCHIVED (must lock first)', () => {
+      expect(() => assertValidTransition('OPEN', 'ARCHIVED')).toThrow(PeriodTransitionError);
+    });
+
+    it('should reject ARCHIVED → OPEN (irreversible)', () => {
+      expect(() => assertValidTransition('ARCHIVED', 'OPEN')).toThrow(PeriodTransitionError);
+    });
+
+    it('should reject ARCHIVED → LOCKED (irreversible)', () => {
+      expect(() => assertValidTransition('ARCHIVED', 'LOCKED')).toThrow(PeriodTransitionError);
+    });
+
+    it('should reject LOCKED → LOCKED (no-op)', () => {
+      expect(() => assertValidTransition('LOCKED', 'LOCKED')).toThrow(PeriodTransitionError);
+    });
+
+    it('PeriodTransitionError should have 400 statusCode', () => {
+      const err = new PeriodTransitionError('OPEN', 'ARCHIVED');
+      expect(err.statusCode).toBe(400);
+      expect(err.name).toBe('PeriodTransitionError');
+      expect(err.message).toContain('OPEN');
+      expect(err.message).toContain('ARCHIVED');
+    });
+  });
+
+  describe('VersionConflictError', () => {
+    it('should have 409 statusCode', () => {
+      const err = new VersionConflictError('Period', 1, 2);
+      expect(err.statusCode).toBe(409);
+      expect(err.name).toBe('VersionConflictError');
+      expect(err.message).toContain('expected version 1');
+      expect(err.message).toContain('found 2');
+    });
+  });
+
+  describe('Optimistic locking - lockPeriod', () => {
+    const mockOpenPeriod = {
+      id: 'period-1',
+      organisationId: 'org-1',
+      periodType: 'QUARTERLY',
+      startDate: new Date('2024-01-01T00:00:00.000Z'),
+      endDate: new Date('2024-03-31T23:59:59.999Z'),
+      status: 'OPEN',
+      version: 3,
+      lockedAt: null,
+      lockedByUserId: null,
+      createdAt: new Date('2024-01-01T00:00:00.000Z'),
+      updatedAt: new Date(),
+    };
+
+    it('should succeed when expectedVersion matches', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
+      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
+        id: 'snap-1',
+        periodId: 'period-1',
+        rootHash: 'abc',
+        canonicalManifest: '{}',
+        createdAt: new Date(),
+      });
+      vi.mocked(mockPrisma.period.update).mockResolvedValue({
+        ...mockOpenPeriod,
+        status: 'LOCKED',
+        version: 4,
+      });
+
+      const result = await service.lockPeriod('period-1', 'user-1', 'org-1', 3);
+      expect(result.period.status).toBe('LOCKED');
+      expect(result.period.version).toBe(4);
+    });
+
+    it('should reject when expectedVersion does not match (race condition)', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
+
+      // Client thinks version is 2, but DB has version 3
+      await expect(service.lockPeriod('period-1', 'user-1', 'org-1', 2)).rejects.toThrow(
+        VersionConflictError,
+      );
+
+      // Verify no update was attempted
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+    });
+
+    it('should skip version check when expectedVersion not provided', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
+      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
+        id: 'snap-1',
+        periodId: 'period-1',
+        rootHash: 'abc',
+        canonicalManifest: '{}',
+        createdAt: new Date(),
+      });
+      vi.mocked(mockPrisma.period.update).mockResolvedValue({
+        ...mockOpenPeriod,
+        status: 'LOCKED',
+        version: 4,
+      });
+
+      // No expectedVersion — should succeed without version check
+      const result = await service.lockPeriod('period-1', 'user-1', 'org-1');
+      expect(result.period.status).toBe('LOCKED');
+    });
+
+    it('should increment version in update data', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
+      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
+        id: 'snap-1',
+        periodId: 'period-1',
+        rootHash: 'abc',
+        canonicalManifest: '{}',
+        createdAt: new Date(),
+      });
+      vi.mocked(mockPrisma.period.update).mockResolvedValue({
+        ...mockOpenPeriod,
+        status: 'LOCKED',
+        version: 4,
+      });
+
+      await service.lockPeriod('period-1', 'user-1', 'org-1');
+
+      expect(mockPrisma.period.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            version: 4, // period.version (3) + 1
+          }),
+        }),
+      );
+    });
+  });
+
+  describe('Optimistic locking - reopenPeriod', () => {
+    const mockLockedPeriod = {
+      id: 'period-1',
+      organisationId: 'org-1',
+      periodType: 'QUARTERLY',
+      startDate: new Date('2024-01-01T00:00:00.000Z'),
+      endDate: new Date('2024-03-31T23:59:59.999Z'),
+      status: 'LOCKED',
+      version: 5,
+      lockedAt: new Date(),
+      lockedByUserId: 'user-1',
+      createdAt: new Date('2024-01-01T00:00:00.000Z'),
+      updatedAt: new Date(),
+    };
+
+    it('should succeed when expectedVersion matches', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockLockedPeriod);
+      vi.mocked(mockPrisma.period.update).mockResolvedValue({
+        ...mockLockedPeriod,
+        status: 'OPEN',
+        version: 6,
+        lockedAt: null,
+        lockedByUserId: null,
+      });
+
+      const result = await service.reopenPeriod('period-1', 'org-1', 'Testing', 5);
+      expect(result.status).toBe('OPEN');
+      expect(result.version).toBe(6);
+    });
+
+    it('should reject when expectedVersion does not match (race condition)', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockLockedPeriod);
+
+      // Client thinks version is 3, but DB has version 5
+      await expect(service.reopenPeriod('period-1', 'org-1', 'Testing', 3)).rejects.toThrow(
+        VersionConflictError,
+      );
+
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+    });
+
+    it('should skip version check when expectedVersion not provided', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockLockedPeriod);
+      vi.mocked(mockPrisma.period.update).mockResolvedValue({
+        ...mockLockedPeriod,
+        status: 'OPEN',
+        version: 6,
+        lockedAt: null,
+        lockedByUserId: null,
+      });
+
+      const result = await service.reopenPeriod('period-1', 'org-1', 'Testing');
+      expect(result.status).toBe('OPEN');
+    });
+  });
+
+  describe('Race simulation: concurrent lock + reopen', () => {
+    it('should reject lock when period was concurrently locked (status changed)', async () => {
+      // User B already locked the period — findFirst returns LOCKED status
+      const periodNowLocked = {
+        id: 'period-1',
+        organisationId: 'org-1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2024-01-01T00:00:00.000Z'),
+        endDate: new Date('2024-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 4,
+        lockedAt: new Date(),
+        lockedByUserId: 'user-B',
+        createdAt: new Date('2024-01-01T00:00:00.000Z'),
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(periodNowLocked);
+
+      // User A tries to lock with stale version — transition check rejects first
+      await expect(service.lockPeriod('period-1', 'user-A', 'org-1', 3)).rejects.toThrow(
+        PeriodTransitionError,
+      );
+
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject lock when version drifted but status still OPEN', async () => {
+      // Another user made a change that incremented version but kept OPEN
+      const periodDrifted = {
+        id: 'period-1',
+        organisationId: 'org-1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2024-01-01T00:00:00.000Z'),
+        endDate: new Date('2024-03-31T23:59:59.999Z'),
+        status: 'OPEN',
+        version: 4,
+        lockedAt: null,
+        lockedByUserId: null,
+        createdAt: new Date('2024-01-01T00:00:00.000Z'),
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(periodDrifted);
+
+      // Client has stale version 2, DB has version 4
+      await expect(service.lockPeriod('period-1', 'user-A', 'org-1', 2)).rejects.toThrow(
+        VersionConflictError,
+      );
+
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject reopen when period was concurrently reopened (status changed)', async () => {
+      // User B already reopened — findFirst returns OPEN status
+      const periodNowOpen = {
+        id: 'period-1',
+        organisationId: 'org-1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2024-01-01T00:00:00.000Z'),
+        endDate: new Date('2024-03-31T23:59:59.999Z'),
+        status: 'OPEN',
+        version: 6,
+        lockedAt: null,
+        lockedByUserId: null,
+        createdAt: new Date('2024-01-01T00:00:00.000Z'),
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(periodNowOpen);
+
+      // User A tries to reopen with stale version — transition check rejects
+      await expect(service.reopenPeriod('period-1', 'org-1', 'Testing', 5)).rejects.toThrow(
+        PeriodTransitionError,
+      );
+
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+    });
+
+    it('should reject reopen when version drifted but status still LOCKED', async () => {
+      const lockedDrifted = {
+        id: 'period-1',
+        organisationId: 'org-1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2024-01-01T00:00:00.000Z'),
+        endDate: new Date('2024-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 7,
+        lockedAt: new Date(),
+        lockedByUserId: 'user-1',
+        createdAt: new Date('2024-01-01T00:00:00.000Z'),
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(lockedDrifted);
+
+      // Client has stale version 5, DB has version 7
+      await expect(service.reopenPeriod('period-1', 'org-1', 'Testing', 5)).rejects.toThrow(
+        VersionConflictError,
+      );
+
+      expect(mockPrisma.period.update).not.toHaveBeenCalled();
     });
   });
 });

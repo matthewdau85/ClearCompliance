@@ -35,6 +35,9 @@ export {
   authorize,
   authorizeOrThrow,
   isRegulatorAuth,
+  isPrivilegeSensitive,
+  // Constants
+  PRIVILEGE_SENSITIVE_ACTIONS,
   // Errors
   AuthorizationError,
 } from './authorize.js';

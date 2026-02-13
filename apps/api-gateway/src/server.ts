@@ -56,6 +56,24 @@ if (config.nodeEnv === 'production' && !process.env.EVIDENCE_SIGNING_KEY) {
   process.exit(1);
 }
 
+// Fail-fast: JWT_SECRET is mandatory in production (header fallback is disabled)
+if (config.nodeEnv === 'production' && !config.security.jwtSecret) {
+  console.error(
+    'FATAL: JWT_SECRET is required in production. ' +
+      'Header-based authentication is disabled in production — only JWT Bearer tokens are accepted. ' +
+      'Generate with: openssl rand -base64 48',
+  );
+  process.exit(1);
+}
+
+// Startup warning: fallback auth mode
+if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
+  console.warn(
+    'WARNING: JWT_SECRET not configured. Header-based fallback auth is active. ' +
+      'This is acceptable for development but MUST NOT be used in production.',
+  );
+}
+
 // Initialize Sentry error monitoring (only if DSN is configured)
 const sentryDsn = process.env.SENTRY_DSN;
 if (sentryDsn) {

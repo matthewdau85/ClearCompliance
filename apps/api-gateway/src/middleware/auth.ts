@@ -15,11 +15,13 @@ import {
   type Action,
   authorizeOrThrow,
   loadConfigOrExit,
+  isPrivilegeSensitive,
 } from '@clearcompliance/shared';
 import { AuthService } from '../services/authService.js';
 import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
 const config = loadConfigOrExit();
+const isProduction = config.nodeEnv === 'production';
 
 export interface AuthContext {
   organisationId: string;
@@ -126,7 +128,15 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
     }
   }
 
-  // --- Path 2: Header-based mock auth (backward compat) ---
+  // --- Path 2: Header-based mock auth (development/testing ONLY) ---
+  // SECURITY: Disabled in production — Bearer token is mandatory.
+  if (isProduction) {
+    return reply.status(401).send({
+      error: 'Unauthorized',
+      message: 'Bearer token required. Header-based authentication is disabled in production.',
+    });
+  }
+
   const orgId =
     (request.headers['x-organisation-id'] as string) ||
     (request.headers['x-test-org-id'] as string);
@@ -195,10 +205,28 @@ export function requireAuth(request: FastifyRequest): AuthContext {
 /**
  * Require auth + authorization for a specific action.
  * Throws AuthorizationError (caught by errorHandler) if denied.
+ * Logs privilege-sensitive operations for audit trail.
  */
 export function requireRole(request: FastifyRequest, action: Action): AuthContext {
   const auth = requireAuth(request);
   authorizeOrThrow(auth, action);
+
+  // Log privilege-sensitive operations
+  if (isPrivilegeSensitive(action)) {
+    request.server?.log?.info(
+      {
+        event: 'privilege_check',
+        action,
+        userId: auth.userId,
+        organisationId: auth.organisationId,
+        role: auth.role,
+        homeOrgId: auth.homeOrgId,
+        requestId: request.id,
+      },
+      `Privilege-sensitive action: ${action} by ${auth.role} user ${auth.userId}`,
+    );
+  }
+
   return auth;
 }
 

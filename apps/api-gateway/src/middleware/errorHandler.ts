@@ -10,6 +10,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { ZodError } from 'zod';
 import * as Sentry from '@sentry/node';
 import { AuthorizationError } from '@clearcompliance/shared';
+import { VersionConflictError } from '../services/periodService.js';
 
 /**
  * Structured error codes for API responses.
@@ -45,6 +46,12 @@ function errorResponse(code: ErrorCodeType, message: string, details?: unknown) 
 }
 
 export function errorHandler(error: unknown, _request: FastifyRequest, reply: FastifyReply): void {
+  // Version conflict (optimistic locking)
+  if (error instanceof VersionConflictError) {
+    reply.status(error.statusCode).send(errorResponse(ErrorCode.CONFLICT, error.message));
+    return;
+  }
+
   // Authorization errors (RBAC)
   if (error instanceof AuthorizationError) {
     reply
@@ -87,7 +94,11 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
   }
 
   // Tenant isolation violation (from Prisma middleware)
-  if (error instanceof Error && error.message.includes('Tenant context required')) {
+  if (
+    error instanceof Error &&
+    (error.message.includes('Tenant context required') ||
+      error.message.includes('Tenant isolation violation'))
+  ) {
     reply.status(403).send(errorResponse(ErrorCode.AUTHORIZATION_ERROR, 'Access denied'));
     return;
   }

@@ -170,17 +170,41 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         const svc = new PeriodService(tx);
         const snapshot = await svc.createSnapshot(id, auth.userId, auth.organisationId);
 
-        const locked = await tx.period.update({
-          where: { id, organisationId: auth.organisationId },
+        // Optimistic concurrency control: use version in WHERE clause.
+        // If updateMany returns count=0 the row was concurrently modified.
+        const updated = await tx.period.updateMany({
+          where: {
+            id,
+            organisationId: auth.organisationId,
+            version: period.version,
+            status: 'OPEN',
+          },
           data: {
             status: 'LOCKED',
             lockedAt: new Date(),
             lockedByUserId: auth.userId,
+            version: period.version + 1,
           },
+        });
+
+        if (updated.count === 0) {
+          return null; // Concurrent modification
+        }
+
+        const locked = await tx.period.findFirst({
+          where: { id, organisationId: auth.organisationId },
         });
 
         return { locked, snapshot };
       });
+
+      if (!result) {
+        _reply.status(409);
+        return {
+          error: 'Conflict',
+          message: 'Period was concurrently modified. Refresh and retry.',
+        };
+      }
 
       // Validate response
       const response = PeriodWithSnapshotResponseSchema.parse({
