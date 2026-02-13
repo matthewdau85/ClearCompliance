@@ -158,6 +158,13 @@ export function tenantIsolationMiddleware(
     if (!params.args.where) params.args.where = {};
     if (!params.args.where.organisationId) {
       params.args.where.organisationId = orgId;
+    } else if (params.args.where.organisationId !== orgId) {
+      // SECURITY: reject cross-tenant reads with mismatched explicit organisationId
+      throw new Error(
+        `Tenant isolation violation on ${params.model}.${params.action}: ` +
+          `where.organisationId "${params.args.where.organisationId}" does not match ` +
+          `tenant context "${orgId}".`,
+      );
     }
     return next(params);
   }
@@ -168,6 +175,13 @@ export function tenantIsolationMiddleware(
     if (!params.args.where) params.args.where = {};
     if (!params.args.where.organisationId) {
       params.args.where.organisationId = orgId;
+    } else if (params.args.where.organisationId !== orgId) {
+      // SECURITY: reject cross-tenant writes with mismatched explicit organisationId
+      throw new Error(
+        `Tenant isolation violation on ${params.model}.${params.action}: ` +
+          `where.organisationId "${params.args.where.organisationId}" does not match ` +
+          `tenant context "${orgId}".`,
+      );
     }
     return next(params);
   }

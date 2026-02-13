@@ -59,6 +59,12 @@ export class AuthService {
     const { user, organisation } = await this.prisma.$transaction(async (tx) => {
       const org = await tx.organisation.create({
         data: { name: orgName },
+        select: {
+          id: true,
+          name: true,
+          learnModuleEnabled: true,
+          wizardCompletedAt: true,
+        },
       });
 
       const newUser = await tx.user.create({
@@ -85,9 +91,8 @@ export class AuthService {
       organisation: {
         id: organisation.id,
         name: organisation.name,
-        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
-        wizardCompletedAt: (organisation as Record<string, unknown>)
-          .wizardCompletedAt as Date | null,
+        learnModuleEnabled: organisation.learnModuleEnabled,
+        wizardCompletedAt: organisation.wizardCompletedAt,
       },
       tokens,
     };
@@ -118,6 +123,12 @@ export class AuthService {
 
     const organisation = await this.prisma.organisation.findUnique({
       where: { id: user.organisationId },
+      select: {
+        id: true,
+        name: true,
+        learnModuleEnabled: true,
+        wizardCompletedAt: true,
+      },
     });
     if (!organisation) {
       throw new UnauthorizedError('Organisation not found');
@@ -135,9 +146,8 @@ export class AuthService {
       organisation: {
         id: organisation.id,
         name: organisation.name,
-        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
-        wizardCompletedAt: (organisation as Record<string, unknown>)
-          .wizardCompletedAt as Date | null,
+        learnModuleEnabled: organisation.learnModuleEnabled,
+        wizardCompletedAt: organisation.wizardCompletedAt,
       },
       tokens,
     };
@@ -186,6 +196,12 @@ export class AuthService {
 
     const organisation = await this.prisma.organisation.findUnique({
       where: { id: organisationId },
+      select: {
+        id: true,
+        name: true,
+        learnModuleEnabled: true,
+        wizardCompletedAt: true,
+      },
     });
     if (!organisation) {
       throw new UnauthorizedError('Organisation not found');
@@ -201,9 +217,8 @@ export class AuthService {
       organisation: {
         id: organisation.id,
         name: organisation.name,
-        learnModuleEnabled: (organisation as Record<string, unknown>).learnModuleEnabled as boolean,
-        wizardCompletedAt: (organisation as Record<string, unknown>)
-          .wizardCompletedAt as Date | null,
+        learnModuleEnabled: organisation.learnModuleEnabled,
+        wizardCompletedAt: organisation.wizardCompletedAt,
       },
     };
   }

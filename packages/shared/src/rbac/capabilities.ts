@@ -300,8 +300,47 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
   ]),
 
   [Role.AGENT]: new Set([
-    // Agent has full client data access (same as OWNER) + agent management
-    ...Object.values(Action),
+    // Agent client management (exclusive to AGENT role)
+    Action.AGENT_CLIENT_GRANT,
+    Action.AGENT_CLIENT_REVOKE,
+    Action.AGENT_CLIENT_UPDATE,
+    Action.AGENT_CLIENT_READ,
+    // Read access to all client data
+    Action.PERIOD_READ,
+    Action.ACCOUNT_READ,
+    Action.LEDGER_READ,
+    Action.CONNECTOR_READ,
+    Action.AUDIT_READ,
+    Action.AUDIT_VERIFY,
+    Action.EVIDENCE_READ,
+    Action.EVIDENCE_VERIFY,
+    Action.ALLOCATION_READ,
+    Action.RECONCILIATION_READ,
+    Action.TAX_READ,
+    Action.OBLIGATION_READ,
+    Action.ALERT_READ,
+    Action.INCIDENT_READ,
+    Action.BAS_READ,
+    Action.PAYTO_READ,
+    Action.REGULATOR_TOKEN_LIST,
+    // Calculation capabilities (agents run calculations for clients)
+    Action.ALLOCATION_CALCULATE,
+    Action.RECONCILIATION_RECONCILE,
+    Action.TAX_CALCULATE,
+    // Write capabilities appropriate for agent work
+    Action.LEDGER_CREATE,
+    Action.ACCOUNT_CREATE,
+    Action.ACCOUNT_UPDATE,
+    Action.ALLOCATION_EXECUTE,
+    Action.BAS_PREPARE,
+    Action.BAS_LODGE,
+    Action.EVIDENCE_GENERATE,
+    Action.ALERT_ACKNOWLEDGE,
+    Action.OBLIGATION_UPDATE,
+    // Scoped out: PERIOD_CREATE, PERIOD_LOCK, PERIOD_REOPEN, PERIOD_DELETE,
+    // PERIOD_ARCHIVE, ACCOUNT_DELETE, CONNECTOR_CREATE, CONNECTOR_DELETE,
+    // LEDGER_RECOMPUTE, REGULATOR_TOKEN_ISSUE, REGULATOR_TOKEN_REVOKE,
+    // ORG_USERS_MANAGE, ORG_SETTINGS_MANAGE, PAYTO_MANAGE, INCIDENT_RESOLVE
   ]),
 
   [Role.SYSTEM]: new Set([

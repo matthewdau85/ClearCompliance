@@ -232,7 +232,110 @@ describe('MedicareLevyCalculator', () => {
     });
   });
 
-  describe('determinism', () => {
+  describe('boundary edge cases (Section E: compliance correctness)', () => {
+    it('should return 0 levy at exact low threshold, non-zero 1 cent above', () => {
+      const atThreshold = calc.calculate({
+        annualIncomeCents: 2722200,
+        category: 'full',
+      });
+      expect(atThreshold.levyCents).toBe(0);
+      expect(atThreshold.shadeInApplied).toBe(false);
+
+      const oneCentAbove = calc.calculate({
+        annualIncomeCents: 2722201,
+        category: 'full',
+      });
+      // 1 cent above threshold: shade-in = 1 * 0.10 = 0 (rounded)
+      expect(oneCentAbove.shadeInApplied).toBe(true);
+      expect(oneCentAbove.levyCents).toBe(Math.round(1 * 0.1));
+    });
+
+    it('should transition from shade-in to full rate at upper threshold', () => {
+      const atUpperThreshold = calc.calculate({
+        annualIncomeCents: 3402700,
+        category: 'full',
+      });
+      // At upper threshold: still shade-in
+      expect(atUpperThreshold.shadeInApplied).toBe(true);
+
+      const oneCentAbove = calc.calculate({
+        annualIncomeCents: 3402701,
+        category: 'full',
+      });
+      // Above upper threshold: full rate
+      expect(oneCentAbove.shadeInApplied).toBe(false);
+      expect(oneCentAbove.levyCents).toBe(Math.round(3402701 * 0.02));
+    });
+
+    it('should use halved thresholds for half-rate at exact boundaries', () => {
+      // Half low threshold = floor(2722200 / 2) = 1361100
+      const atHalfLow = calc.calculate({
+        annualIncomeCents: 1361100,
+        category: 'half',
+      });
+      expect(atHalfLow.levyCents).toBe(0);
+
+      const oneCentAboveHalfLow = calc.calculate({
+        annualIncomeCents: 1361101,
+        category: 'half',
+      });
+      expect(oneCentAboveHalfLow.shadeInApplied).toBe(true);
+
+      // Half upper threshold = round(3402700 / 2) = 1701350
+      const atHalfUpper = calc.calculate({
+        annualIncomeCents: 1701350,
+        category: 'half',
+      });
+      expect(atHalfUpper.shadeInApplied).toBe(true);
+
+      const aboveHalfUpper = calc.calculate({
+        annualIncomeCents: 1701351,
+        category: 'half',
+      });
+      expect(aboveHalfUpper.shadeInApplied).toBe(false);
+      expect(aboveHalfUpper.levyRate).toBe(0.01);
+    });
+
+    it('should apply surcharge at exact tier boundaries', () => {
+      // Just below Tier 1 (9,300,100 cents = $93,001)
+      const belowTier1 = calc.calculate({
+        annualIncomeCents: 9300099,
+        category: 'full',
+        hasPrivateHealthInsurance: false,
+      });
+      expect(belowTier1.surchargeRate).toBe(0);
+
+      // At exact Tier 1 boundary
+      const atTier1 = calc.calculate({
+        annualIncomeCents: 9300100,
+        category: 'full',
+        hasPrivateHealthInsurance: false,
+      });
+      expect(atTier1.surchargeRate).toBe(0.01);
+    });
+
+    it('should handle 1 cent income correctly', () => {
+      const result = calc.calculate({
+        annualIncomeCents: 1,
+        category: 'full',
+      });
+      expect(result.levyCents).toBe(0); // Below low-income threshold
+      expect(result.totalCents).toBe(0);
+    });
+
+    it('half-rate should never get surcharge even at very high income', () => {
+      const result = calc.calculate({
+        annualIncomeCents: 50000000, // $500,000
+        category: 'half',
+        hasPrivateHealthInsurance: false,
+      });
+      expect(result.surchargeCents).toBe(0);
+      expect(result.surchargeRate).toBe(0);
+      expect(result.levyCents).toBe(500000); // 1% of $500,000
+    });
+  });
+
+  describe('determinism (extended)', () => {
     it('should produce identical results for same inputs', () => {
       const input = {
         annualIncomeCents: 8500000,
@@ -242,6 +345,32 @@ describe('MedicareLevyCalculator', () => {
       const r1 = calc.calculate(input);
       const r2 = calc.calculate(input);
       expect(r1).toEqual(r2);
+    });
+
+    it('should produce identical results across all categories', () => {
+      for (const category of ['full', 'half', 'exempt'] as const) {
+        const input = {
+          annualIncomeCents: 5000000,
+          category,
+          hasPrivateHealthInsurance: false,
+        };
+        const results = Array.from({ length: 5 }, () => calc.calculate(input));
+        for (let i = 1; i < results.length; i++) {
+          expect(results[i]).toEqual(results[0]);
+        }
+      }
+    });
+
+    it('should produce identical results at shade-in boundaries', () => {
+      // Shade-in involves floating-point multiplication — must be deterministic
+      const input = {
+        annualIncomeCents: 3000000,
+        category: 'full' as const,
+      };
+      const results = Array.from({ length: 10 }, () => calc.calculate(input));
+      for (let i = 1; i < results.length; i++) {
+        expect(results[i].levyCents).toBe(results[0].levyCents);
+      }
     });
   });
 });

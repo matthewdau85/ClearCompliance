@@ -157,9 +157,10 @@ describe('Period Routes', () => {
 
   describe('POST /periods/:id/lock', () => {
     it('locks an open period', async () => {
-      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
-      const lockedPeriod = makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE });
-      prismaMock.period.update.mockResolvedValue(lockedPeriod);
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'OPEN' }))
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE, version: 2 }));
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
       expect(res.statusCode).toBe(200);
@@ -198,15 +199,16 @@ describe('Period Routes', () => {
     });
 
     it('allows force lock when reconciliation fails', async () => {
-      prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
+      prismaMock.period.findFirst
+        .mockResolvedValueOnce(makePeriod({ status: 'OPEN' }))
+        .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE, version: 2 }));
       vi.mocked(ReconciliationService).mockImplementation(
         () =>
           ({
             canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
           }) as any,
       );
-      const lockedPeriod = makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE });
-      prismaMock.period.update.mockResolvedValue(lockedPeriod);
+      prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({
         method: 'POST',
