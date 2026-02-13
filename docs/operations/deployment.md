@@ -1,0 +1,507 @@
+# Deployment Guide
+
+| Field | Value |
+|-------|-------|
+| **Document ID** | OPS-DEP-001 |
+| **Version** | 1.10.0 |
+| **Date** | 2026-02-13 |
+| **Classification** | Internal -- Operations |
+| **Owner** | Platform Engineering |
+
+---
+
+## Table of Contents
+
+1. [Local Development Environment](#1-local-development-environment)
+2. [AWS Production Architecture](#2-aws-production-architecture)
+3. [Terraform Infrastructure-as-Code](#3-terraform-infrastructure-as-code)
+4. [Environment Configuration](#4-environment-configuration)
+5. [Pre-Flight Checklist](#5-pre-flight-checklist)
+6. [CI/CD Pipeline](#6-cicd-pipeline)
+7. [Container Images](#7-container-images)
+8. [Deployment Procedures](#8-deployment-procedures)
+
+---
+
+## 1. Local Development Environment
+
+### 1.1 Docker Compose Services
+
+The local development environment is defined in `docker-compose.yml` at the repository root. It provisions five services across a dedicated `clearcompliance-network` Docker bridge network.
+
+| Service | Image | Container Name | Port | Purpose |
+|---------|-------|---------------|------|---------|
+| **redis** | `redis:7-alpine` | clearcompliance-redis | 6379:6379 | Rate limiting, caching |
+| **db** | `postgres:15-alpine` | clearcompliance-db | 5432:5432 | Primary datastore |
+| **api** | Custom (Dockerfile) | clearcompliance-api | 3000:3000 | Fastify API Gateway |
+| **webapp** | Custom (Dockerfile) | clearcompliance-webapp | 80:80 | React SPA (Nginx) |
+| **migrate** | Custom (builder stage) | clearcompliance-migrate | -- | One-shot migration runner |
+
+### 1.2 Service Dependency Chain
+
+```
+migrate ──depends──> db (healthy)
+api ──depends──> db (healthy) + redis (healthy)
+webapp ──depends──> api
+```
+
+The `migrate` service is assigned to the `migrate` profile and must be invoked explicitly:
+
+```bash
+docker compose --profile migrate up migrate
+```
+
+It runs `pnpm exec prisma migrate deploy --schema=infra/prisma/schema.prisma` against the database and exits upon completion.
+
+### 1.3 Health Checks
+
+Each service declares a Docker health check that the orchestrator uses for dependency readiness gating:
+
+| Service | Health Check Command | Interval | Timeout | Retries |
+|---------|---------------------|----------|---------|---------|
+| redis | `redis-cli ping` | 10s | 5s | 5 |
+| db | `pg_isready -U clearcompliance` | 10s | 5s | 5 |
+| api | `wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health` | 30s | 10s | 3 |
+| webapp | `wget --no-verbose --tries=1 --spider http://127.0.0.1:80/health` | 30s | 10s | 3 |
+
+### 1.4 Persistent Volumes
+
+| Volume | Mount Point | Purpose |
+|--------|------------|---------|
+| `postgres_data` | `/var/lib/postgresql/data` | PostgreSQL data files |
+| `redis_data` | `/data` | Redis AOF persistence |
+
+### 1.5 Common Commands
+
+```bash
+# Start all services (detached)
+docker compose up -d
+
+# Start with migration (first run or after schema changes)
+docker compose --profile migrate up migrate && docker compose up -d
+
+# View logs
+docker compose logs -f api
+
+# Stop all services
+docker compose down
+
+# Stop and remove volumes (full reset)
+docker compose down -v
+```
+
+### 1.6 Local API Environment Variables
+
+The `docker-compose.yml` pre-configures the API service with development defaults:
+
+| Variable | Default Value | Notes |
+|----------|--------------|-------|
+| `DATABASE_URL` | `postgresql://clearcompliance:clearcompliance@db:5432/clearcompliance` | Points to `db` service |
+| `REDIS_HOST` | `redis` | Points to `redis` service |
+| `REDIS_PORT` | `6379` | Standard Redis port |
+| `CACHE_ENABLED` | `true` | Enable Redis caching |
+| `PORT` | `3000` | API listen port |
+| `HOST` | `0.0.0.0` | Bind to all interfaces |
+| `NODE_ENV` | `development` | Enables header-based fallback auth |
+| `JWT_SECRET` | `dev-jwt-secret-change-in-production-32-bytes-minimum` | Development-only secret |
+| `ENCRYPTION_KEY` | Base64-encoded test key | Connector credential encryption |
+
+---
+
+## 2. AWS Production Architecture
+
+### 2.1 High-Level Topology
+
+```
+                        Internet
+                           |
+                    CloudFront CDN
+                     (S3 origin for static assets)
+                           |
+                  Application Load Balancer
+                    /               \
+            ECS Fargate           ECS Fargate
+            (API tasks)          (Webapp tasks)
+                |                      |
+        +-----------------+    +------------------+
+        |                 |    |                  |
+   RDS PostgreSQL    ElastiCache Redis       S3 Buckets
+   (Multi-AZ)       (cluster mode)     (evidence packs,
+                                        Terraform state)
+        |
+   Secrets Manager
+   (JWT_SECRET, DB credentials,
+    EVIDENCE_SIGNING_KEY,
+    CONNECTOR_SECRET_KEY)
+```
+
+### 2.2 Network Layout
+
+| Tier | Subnet Type | Resources | Internet Access |
+|------|------------|-----------|-----------------|
+| Public | Public subnets (multi-AZ) | ALB, NAT Gateway | Direct via IGW |
+| Application | Private subnets (multi-AZ) | ECS Fargate tasks, ElastiCache | Outbound via NAT |
+| Data | Isolated database subnets (multi-AZ) | RDS PostgreSQL | None |
+
+### 2.3 Security Groups
+
+| Security Group | Inbound | Outbound | Attached To |
+|---------------|---------|----------|-------------|
+| ALB SG | 443 (HTTPS) from 0.0.0.0/0 | ECS SG on 3000, 80 | Application Load Balancer |
+| ECS SG | 3000, 80 from ALB SG | RDS SG on 5432, ElastiCache SG on 6379 | ECS tasks |
+| RDS SG | 5432 from ECS SG | -- | RDS instance |
+| ElastiCache SG | 6379 from ECS SG | -- | ElastiCache cluster |
+
+### 2.4 RDS Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Engine | PostgreSQL 15 |
+| Instance Class | db.r6g.large (production) |
+| Multi-AZ | Enabled (automatic failover) |
+| Encryption | AES-256 at rest |
+| Backup Retention | 7 days (point-in-time recovery) |
+| Automated Backups | Enabled |
+| Performance Insights | Enabled |
+
+### 2.5 ECS Fargate Configuration
+
+| Parameter | API Tasks | Webapp Tasks |
+|-----------|-----------|-------------|
+| CPU | 1024 (1 vCPU) | 256 (0.25 vCPU) |
+| Memory | 2048 MB | 512 MB |
+| Desired Count | 2 (minimum) | 2 (minimum) |
+| Health Check Path | `/health` | `/health` |
+| Health Check Interval | 30s | 30s |
+| Container Registry | GHCR (`ghcr.io`) | GHCR (`ghcr.io`) |
+
+---
+
+## 3. Terraform Infrastructure-as-Code
+
+### 3.1 Module Structure
+
+The Terraform configuration resides in `infra/terraform/` and comprises 21 files across 5 modules and 2 environment configurations:
+
+```
+infra/terraform/
+  backend.tf.example              # S3 backend configuration template
+  environments/
+    production/
+      main.tf                     # Production module composition
+      variables.tf                # Production-specific variables
+      outputs.tf                  # Production outputs
+    staging/
+      main.tf                     # Staging module composition
+      variables.tf                # Staging-specific variables
+      outputs.tf                  # Staging outputs
+  modules/
+    vpc/
+      main.tf                     # VPC, Subnets, IGW, NAT, Route Tables
+      variables.tf                # VPC input variables
+      outputs.tf                  # VPC outputs (IDs, CIDRs)
+    ecs/
+      main.tf                     # ECS Cluster, Task Definitions, Services
+      variables.tf                # ECS input variables
+      outputs.tf                  # ECS outputs (cluster ARN, service names)
+    rds/
+      main.tf                     # RDS Instance, Subnet Group, Parameters
+      variables.tf                # RDS input variables
+      outputs.tf                  # RDS outputs (endpoint, ARN)
+    alb/
+      main.tf                     # ALB, Target Groups, Listeners
+      variables.tf                # ALB input variables
+      outputs.tf                  # ALB outputs (DNS name, ARN)
+    cdn/
+      main.tf                     # CloudFront Distribution, S3 Origin
+      variables.tf                # CDN input variables
+      outputs.tf                  # CDN outputs (domain name, distribution ID)
+```
+
+### 3.2 Module Descriptions
+
+| Module | Resources Created | Key Configuration |
+|--------|------------------|-------------------|
+| **vpc** | VPC, public/private/database subnets, IGW, NAT Gateway, route tables, DB subnet group, ElastiCache subnet group | Multi-AZ, configurable NAT (single or per-AZ), CIDR auto-calculation |
+| **ecs** | ECS Cluster, Task Definitions, ECS Services, Launch Template | Fargate launch type, CPU/memory per service, environment injection |
+| **rds** | RDS PostgreSQL instance, DB Subnet Group, Parameter Groups | Multi-AZ, encryption at rest, backup retention, performance insights |
+| **alb** | Application Load Balancer, Target Groups, HTTP/HTTPS Listeners | TLS termination, health check configuration, path-based routing |
+| **cdn** | CloudFront Distribution, S3 bucket for static assets | Custom domain, TLS certificate, caching policies, origin access control |
+
+### 3.3 Terraform Requirements
+
+| Requirement | Version |
+|-------------|---------|
+| Terraform | >= 1.0 |
+| AWS Provider | ~> 5.0 |
+
+### 3.4 State Management
+
+Terraform state is stored in S3 with DynamoDB locking. See `backend.tf.example` for the configuration template:
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket         = "clearcompliance-terraform-state"
+    key            = "env/production/terraform.tfstate"
+    region         = "ap-southeast-2"
+    dynamodb_table = "terraform-lock"
+    encrypt        = true
+  }
+}
+```
+
+---
+
+## 4. Environment Configuration
+
+### 4.1 Configuration Validation
+
+All environment variables are validated at startup using Zod schemas (defined in `packages/shared/src/config/schema.ts`). The API Gateway calls `loadConfigOrExit()` which:
+
+1. Reads environment variables and maps them to a structured configuration object.
+2. Validates against the `AppConfigSchema` Zod schema.
+3. On failure: prints detailed validation errors with field names, environment variable names, and received values, then calls `process.exit(1)`.
+4. On success: returns the validated, typed configuration object.
+
+This is a **fail-fast** design. The server will not start with invalid configuration.
+
+### 4.2 Environment Variable Reference
+
+| Variable | Required (Prod) | Required (Dev) | Default | Purpose |
+|----------|:-:|:-:|---------|---------|
+| `NODE_ENV` | Yes | No | `development` | Runtime environment (`development`, `test`, `production`) |
+| `DATABASE_URL` | Yes | No | -- | PostgreSQL connection string (must be valid URL) |
+| `JWT_SECRET` | Yes | No | -- | JWT signing secret (minimum 32 characters) |
+| `EVIDENCE_SIGNING_KEY` | Yes | No | -- | Ed25519 private key (base64-encoded) for evidence pack signing |
+| `CONNECTOR_SECRET_KEY` | No | No | -- | AES-256-GCM key for connector credential encryption (64-char hex) |
+| `HOST` | No | No | `0.0.0.0` | Server bind address |
+| `PORT` | No | No | `3000` | Server listen port (1-65535) |
+| `LOG_LEVEL` | No | No | `info` | Pino log level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`) |
+| `REDIS_HOST` | No | No | `localhost` | Redis server hostname |
+| `REDIS_PORT` | No | No | `6379` | Redis server port |
+| `CORS_ORIGIN` | No | No | `false` | CORS policy (`true` for all origins, `false` for same-origin, or comma-separated URLs) |
+| `ANTHROPIC_API_KEY` | No | No | -- | Anthropic Claude API key for AI features (graceful degradation without it) |
+| `SENTRY_DSN` | No | No | -- | Sentry error monitoring DSN |
+| `ENCRYPTION_KEY` | No | No | -- | Legacy encryption key for backward compatibility |
+| `CACHE_ENABLED` | No | No | -- | Enable Redis-based caching |
+| `DEMO_MODE` | No | No | `false` | Enable demo mode features |
+| `JWT_EXPIRES_IN` | No | No | `15m` | Access token expiry duration |
+| `JWT_REFRESH_EXPIRES_IN` | No | No | `7d` | Refresh token expiry duration |
+
+### 4.3 Production Mandatory Configuration
+
+The API Gateway enforces two hard requirements at startup in production (`NODE_ENV=production`):
+
+1. **`EVIDENCE_SIGNING_KEY`** -- If missing, the server prints a fatal error and exits. Evidence packs cannot be unsigned in production.
+2. **`JWT_SECRET`** -- If missing, the server prints a fatal error and exits. Header-based fallback authentication is disabled in production; only JWT Bearer tokens are accepted.
+
+### 4.4 Secrets Management (AWS)
+
+In production, sensitive configuration is stored in AWS Secrets Manager and injected into ECS task definitions as environment variables:
+
+| Secret | Secrets Manager Key | Rotation Policy |
+|--------|-------------------|-----------------|
+| `JWT_SECRET` | `clearcompliance/prod/jwt-secret` | Manual (see Runbook 3) |
+| `DATABASE_URL` | `clearcompliance/prod/database-url` | On credential rotation |
+| `EVIDENCE_SIGNING_KEY` | `clearcompliance/prod/evidence-signing-key` | Manual (see Failure Recovery) |
+| `CONNECTOR_SECRET_KEY` | `clearcompliance/prod/connector-secret-key` | Manual |
+| `ANTHROPIC_API_KEY` | `clearcompliance/prod/anthropic-api-key` | As needed |
+| `SENTRY_DSN` | `clearcompliance/prod/sentry-dsn` | N/A (not sensitive) |
+
+---
+
+## 5. Pre-Flight Checklist
+
+Before deploying to production for the first time, complete all items in order.
+
+### 5.1 Generate Cryptographic Material
+
+```bash
+# 1. JWT_SECRET (minimum 32 characters, base64-encoded 48 random bytes)
+openssl rand -base64 48
+
+# 2. EVIDENCE_SIGNING_KEY (Ed25519 key pair)
+# Use the utility from @clearcompliance/shared:
+node -e "import('@clearcompliance/shared').then(m => console.log(m.generateSigningKeyPair()))"
+
+# 3. CONNECTOR_SECRET_KEY (64-character hex string = 32 random bytes)
+openssl rand -hex 32
+```
+
+### 5.2 Provision Infrastructure
+
+```bash
+# Initialize Terraform (first time only)
+cd infra/terraform/environments/production
+cp ../../backend.tf.example backend.tf   # Edit with actual S3 bucket
+terraform init
+
+# Plan and review
+terraform plan -out=plan.tfplan
+
+# Apply
+terraform apply plan.tfplan
+```
+
+### 5.3 Store Secrets
+
+```bash
+# Store each secret in AWS Secrets Manager
+aws secretsmanager create-secret \
+  --name clearcompliance/prod/jwt-secret \
+  --secret-string "<generated-jwt-secret>"
+
+# Repeat for each secret listed in Section 4.4
+```
+
+### 5.4 Run Database Migrations
+
+```bash
+# Against production database (from a bastion host or CI runner)
+DATABASE_URL="<production-connection-string>" npx prisma migrate deploy
+```
+
+### 5.5 Verify Health Endpoints
+
+After deployment, confirm both health endpoints return HTTP 200:
+
+```bash
+# Liveness probe
+curl -f https://api.clearcompliance.example.com/health
+# Expected: {"ok":true}
+
+# Readiness probe (verifies DB connectivity)
+curl -f https://api.clearcompliance.example.com/health/ready
+# Expected: {"ok":true,"db":"connected"}
+```
+
+### 5.6 Verify Authentication
+
+```bash
+# Attempt unauthenticated access (should return 401)
+curl -s https://api.clearcompliance.example.com/v1/periods | jq .error
+# Expected: "Unauthorized"
+
+# Attempt header-based auth (should be rejected in production)
+curl -s -H "X-Organisation-Id: test" -H "X-User-Id: test" \
+  https://api.clearcompliance.example.com/v1/periods | jq .message
+# Expected: "Bearer token required. Header-based authentication is disabled in production."
+```
+
+---
+
+## 6. CI/CD Pipeline
+
+### 6.1 Workflow Overview
+
+The project uses 7 GitHub Actions workflows defined in `.github/workflows/`:
+
+| Workflow | File | Trigger | Purpose |
+|----------|------|---------|---------|
+| **Test** | `test.yml` | Push to `main`/`dev`, PRs | Lint, typecheck, format, unit tests, E2E tests, integration tests, commit lint |
+| **Build** | `build.yml` | Push to `main`/`dev` | Install, build, upload artifacts |
+| **Deploy** | `deploy.yml` | Push to `main`, manual dispatch | Deploy to staging or production (Kubernetes) |
+| **Deploy AWS** | `deploy-aws.yml` | Manual dispatch | Deploy to AWS ECS Fargate |
+| **Release** | `release.yml` | Push of `v*` tag | Test gate, create GitHub Release, build and push Docker images to GHCR |
+| **Security** | `security.yml` | Push to `main`/`dev`, PRs, weekly schedule | Dependency scan, CodeQL SAST, secret scan, container scan, license compliance |
+| **Terraform Plan** | `terraform-plan.yml` | Manual dispatch | Run `terraform plan` for infrastructure changes |
+
+### 6.2 Test Pipeline (`test.yml`)
+
+The test workflow runs 6 parallel jobs:
+
+```
+lint ──────────────────> (ESLint + TypeScript + Prettier)
+test-unit ─────────────> (Vitest unit tests with coverage)
+test-e2e ──────────────> (Playwright webapp E2E with Chromium)
+test-integration ──────> (Integration tests with live PostgreSQL)
+test-e2e-api ──────────> (API E2E tests with live PostgreSQL + seeded data)
+commitlint ────────────> (Conventional commit validation on PRs)
+```
+
+All jobs use:
+- **Node.js 20** with **pnpm 9**
+- `pnpm install --frozen-lockfile` for deterministic installs
+- Concurrency groups with `cancel-in-progress: true` to avoid redundant runs
+
+### 6.3 Release Pipeline (`release.yml`)
+
+Triggered on any tag push matching `v*`. The pipeline:
+
+1. **Test Gate**: Lint, typecheck, and unit tests must pass.
+2. **Create Release**: Generates changelog via `git-cliff`, creates a GitHub Release (pre-release if tag contains `-rc`, `-beta`, or `-alpha`).
+3. **Build Release Images**: Builds and pushes Docker images for `api-gateway` and `webapp` to GHCR with both version and `latest` tags.
+4. **Notify**: Posts to Slack on successful release.
+
+Container images are published to:
+- `ghcr.io/<owner>/clearcompliance/api-gateway:<version>`
+- `ghcr.io/<owner>/clearcompliance/webapp:<version>`
+
+### 6.4 Security Pipeline (`security.yml`)
+
+Runs on push, PRs, and weekly (Sunday at midnight):
+
+| Scan | Tool | Severity Threshold |
+|------|------|--------------------|
+| Dependency Scan | `pnpm audit` + Snyk | HIGH |
+| SAST | CodeQL (JavaScript/TypeScript) | security-extended + security-and-quality |
+| Secret Scan | Gitleaks + TruffleHog | Any verified secret |
+| Container Scan | Trivy + Grype | CRITICAL, HIGH |
+| License Compliance | license-checker | GPL, AGPL, LGPL, CPAL (fail on copyleft) |
+
+### 6.5 Deploy Pipeline (`deploy.yml`)
+
+Supports two deployment targets:
+
+| Target | Trigger | Strategy |
+|--------|---------|----------|
+| Staging | Automatic on push to `main`, or manual dispatch | Direct deployment + smoke tests |
+| Production | Manual dispatch only | Canary (20%) with 5-minute verification, then full promotion |
+
+Production deployment includes:
+1. Deploy canary at 20% traffic.
+2. Monitor error rate for 5 minutes (10 checks at 30-second intervals).
+3. If error rate > 1%, abort and trigger rollback.
+4. If healthy, promote to 100% and remove canary.
+5. Run production smoke tests against health endpoints.
+
+---
+
+## 7. Container Images
+
+### 7.1 API Gateway Dockerfile
+
+| Stage | Base Image | Purpose |
+|-------|-----------|---------|
+| `builder` | `node:20-alpine` | Install dependencies, generate Prisma client, compile TypeScript |
+| `runner` | `node:20-alpine` | Production runtime (non-root user, compiled JS only) |
+
+### 7.2 Webapp Dockerfile
+
+| Stage | Base Image | Purpose |
+|-------|-----------|---------|
+| `builder` | `node:20-alpine` | Install dependencies, build Vite production bundle |
+| `runner` | `nginx:alpine` | Serve static assets with Nginx |
+
+Build arguments:
+- `VITE_API_URL`: API endpoint URL (defaults to `/api` for reverse-proxy mode)
+
+### 7.3 Body Size Limit
+
+The API Gateway enforces a 1 MB request body size limit (`bodyLimit: 1048576`) at the Fastify level to prevent denial-of-service attacks via large payloads.
+
+---
+
+## 8. Deployment Procedures
+
+For step-by-step deployment procedures, refer to the following companion documents:
+
+- **Runbook 1: Deploy to Production** -- see `docs/operations/runbooks.md`
+- **Runbook 2: Database Migration** -- see `docs/operations/runbooks.md`
+- **Failure Recovery** -- see `docs/operations/failure-recovery.md`
+- **Monitoring** -- see `docs/operations/monitoring.md`
+
+---
+
+*End of document OPS-DEP-001*
