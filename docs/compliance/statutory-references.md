@@ -23,7 +23,7 @@ This document maps every tax calculation, compliance rule, and data-handling req
 | Feature | Legislation | Section/Division | Implementation | Effective From |
 |---------|------------|-------------------|----------------|----------------|
 | PAYGW withholding obligation | Income Tax Assessment Act 1997 (ITAA 1997) | Division 12, Subdivisions 12-B (employees), 12-C (voluntary agreements) | `paygwCalculator.ts` | Ongoing |
-| PAYGW coefficient tables | Tax Agent Services (Withholding Schedules) Instrument | NAT 1004, Schedule 1 (Regular payments) | `packages/plugins/` coefficient table data | Updated annually (current: 2024-25) |
+| PAYGW coefficient tables | Tax Agent Services (Withholding Schedules) Instrument | NAT 1004, Schedule 1 (Regular payments) | `packages/plugins/` coefficient table data | Updated annually (current: 2025-26; unchanged from 2024-25) |
 | PAYGW rounding rule | ATO NAT 1004 | "Round result to the nearest dollar; round 50 cents upwards" | `paygwCalculator.ts`, Step 8: `Math.round(periodTaxDollars)` | Ongoing |
 | PAYGW weekly equivalent conversion | ATO NAT 1004 | "Ignore cents in the result" (monthly: x3/13, fortnightly: /2) | `paygwCalculator.ts`, `toWeeklyX()` method | Ongoing |
 | PAYGW x-value preparation | ATO NAT 1004 | "Add 99 cents to the weekly earnings" | `paygwCalculator.ts`: `floor(weeklyDollars) + 0.99` | Ongoing |
@@ -67,10 +67,11 @@ This document maps every tax calculation, compliance rule, and data-handling req
 | Feature | Legislation | Section/Division | Implementation | Effective From |
 |---------|------------|-------------------|----------------|----------------|
 | SG obligation | Superannuation Guarantee (Administration) Act 1992 (SGAA) | s19 (superannuation guarantee charge) | `superCalculator.ts` | 1 July 1992 |
-| SG rate (11.5%) | SGAA | s19(2), as amended by Treasury Laws Amendment (2023 Measures No. 1) | `superCalculator.ts`, `config.guaranteeRate = 0.115` | 1 July 2024 |
-| SG 12% rate | SGAA | s19(2), legislated trajectory | Planned config update | 1 July 2025 |
+| SG rate (11.5%) | SGAA | s19(2), as amended by Treasury Laws Amendment (2023 Measures No. 1) | au-2024 plugin: `config.guaranteeRate = 0.115` | 1 July 2024 |
+| SG rate (12%) | SGAA | s19(2), legislated trajectory | au-2025 plugin: `config.guaranteeRate = 0.12` | 1 July 2025 |
 | SG charge percentage | SGAA | s23 (charge percentage) | `superCalculator.ts`, `config.guaranteeRate` | Ongoing |
-| Maximum contribution base | Superannuation Guarantee (Administration) Regulations 2018 | reg 7 (maximum contribution base) | `superCalculator.ts`, `config.maxContributionBaseCents = 6209000` | Q1 2024-25 |
+| Maximum contribution base (2024-25) | SG Regulations 2018 | reg 7 (maximum contribution base) | au-2024 plugin: `maxContributionBaseCents = 6507000` | Q1 2024-25 |
+| Maximum contribution base (2025-26) | SG Regulations 2018 | reg 7 (maximum contribution base) | au-2025 plugin: `maxContributionBaseCents = 6250000` | Q1 2025-26 |
 | OTE definition | SGAA | s6(1) (ordinary time earnings) | Input: `oteCents` represents OTE before PAYGW | Ongoing |
 | SG quarterly calculation | SGAA | Part 3, s19 (quarterly basis) | `superCalculator.ts`, `payPeriod: 'QUARTERLY'` | Ongoing |
 
@@ -97,9 +98,9 @@ This document maps every tax calculation, compliance rule, and data-handling req
 | Exempt category | MLA | s8 (exemption from levy) | `category: 'exempt'` returns zero levy | Ongoing |
 | Medicare Levy in PAYGW | ATO NAT 1004 | Coefficients include ML component | `TaxFacade.ts` comment: "NOT added to PAYGW (already included)" | Ongoing |
 | Medicare Levy Surcharge | A New Tax System (Medicare Levy Surcharge -- Fringe Benefits) Act 1999 | s8 (liability for surcharge) | `medicareLevyCalculator.ts`, `findSurchargeRate()` | Ongoing |
-| MLS Tier 1 (1%) | ANTSMLS Act 1999 | s12 (rate of surcharge) | `surchargeThresholds[0]`: 9300100 cents / 0.01 | 2024-25 |
-| MLS Tier 2 (1.25%) | ANTSMLS Act 1999 | s12 | `surchargeThresholds[1]`: 10800100 cents / 0.0125 | 2024-25 |
-| MLS Tier 3 (1.5%) | ANTSMLS Act 1999 | s12 | `surchargeThresholds[2]`: 14400100 cents / 0.015 | 2024-25 |
+| MLS Tier 1 (1%) | ANTSMLS Act 1999 | s12 (rate of surcharge) | `surchargeThresholds[0]`: 9300100 cents / 0.01 | 2025-26 |
+| MLS Tier 2 (1.25%) | ANTSMLS Act 1999 | s12 | `surchargeThresholds[1]`: 10800100 cents / 0.0125 | 2025-26 |
+| MLS Tier 3 (1.5%) | ANTSMLS Act 1999 | s12 | `surchargeThresholds[2]`: 14400100 cents / 0.015 | 2025-26 |
 | PHI exemption from surcharge | ANTSMLS Act 1999 | s8(5) (appropriate private health insurance) | `hasPrivateHealthInsurance` flag | Ongoing |
 
 ---
@@ -171,13 +172,13 @@ AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment
 
 ---
 
-## 6. Key Regulatory Thresholds (2024-25)
+## 6. Key Regulatory Thresholds (2025-26)
 
 | Threshold | Value | Authority | Implementation |
 |-----------|-------|-----------|----------------|
 | Tax-free threshold (annual) | $18,200 | ITAA 1997, s63-10 | Embedded in Scale 2 coefficients |
-| SG rate | 11.5% | SGAA, s19(2) | `superCalculator.ts` config |
-| SG max contribution base (quarterly) | $62,090 | SGA Regulations 2018, reg 7 | `superCalculator.ts` config |
+| SG rate | 12% | SGAA, s19(2) | au-2025 plugin: `guaranteeRate: 0.12` |
+| SG max contribution base (quarterly) | $62,500 | SGA Regulations 2018, reg 7 | au-2025 plugin: `maxContributionBaseCents: 6250000` |
 | FBT rate | 47% | FBTAA, s6(1) | `fbtCalculator.ts` config |
 | FBT Type 1 gross-up rate | 2.0802 | FBTAA, s136 | `fbtCalculator.ts` config |
 | FBT Type 2 gross-up rate | 1.8868 | FBTAA, s137 | `fbtCalculator.ts` config |

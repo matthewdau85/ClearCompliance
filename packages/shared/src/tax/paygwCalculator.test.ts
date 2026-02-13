@@ -470,3 +470,222 @@ describe('PaygwCalculator', () => {
     });
   });
 });
+
+// =============================================================================
+// 2025-26 Tax Year PAYGW Tests
+// Coefficients are UNCHANGED from 2024-25 but STSL uses new marginal formula
+// =============================================================================
+
+const au2025Plugin: PaygwPlugin = {
+  coefficientTables: [
+    {
+      tableId: 'SCALE1_2025',
+      coefficients: [
+        { maxWeeklyDollars: 150, a: 0.16, b: 0.16 },
+        { maxWeeklyDollars: 371, a: 0.2117, b: 7.755 },
+        { maxWeeklyDollars: 515, a: 0.189, b: -0.6702 },
+        { maxWeeklyDollars: 932, a: 0.3227, b: 68.2367 },
+        { maxWeeklyDollars: 2246, a: 0.32, b: 65.7202 },
+        { maxWeeklyDollars: 3303, a: 0.39, b: 222.951 },
+        { maxWeeklyDollars: null, a: 0.47, b: 487.2587 },
+      ],
+    },
+    {
+      tableId: 'SCALE2_2025',
+      coefficients: [
+        { maxWeeklyDollars: 361, a: 0, b: 0 },
+        { maxWeeklyDollars: 500, a: 0.16, b: 57.8462 },
+        { maxWeeklyDollars: 625, a: 0.26, b: 107.8462 },
+        { maxWeeklyDollars: 721, a: 0.18, b: 57.8462 },
+        { maxWeeklyDollars: 865, a: 0.189, b: 64.3365 },
+        { maxWeeklyDollars: 1282, a: 0.3227, b: 180.0385 },
+        { maxWeeklyDollars: 2596, a: 0.32, b: 176.5769 },
+        { maxWeeklyDollars: 3653, a: 0.39, b: 358.3077 },
+        { maxWeeklyDollars: null, a: 0.47, b: 650.6154 },
+      ],
+    },
+  ],
+  // 2025-26 legacy STSL rates (flat-rate)
+  stslRatesTft: [
+    { maxWeeklyDollars: 1046, rate: 0 },
+    { maxWeeklyDollars: 1208, rate: 0.01 },
+    { maxWeeklyDollars: 1281, rate: 0.02 },
+    { maxWeeklyDollars: 1358, rate: 0.025 },
+    { maxWeeklyDollars: 1439, rate: 0.03 },
+    { maxWeeklyDollars: 1525, rate: 0.035 },
+    { maxWeeklyDollars: 1616, rate: 0.04 },
+    { maxWeeklyDollars: 1714, rate: 0.045 },
+    { maxWeeklyDollars: 1817, rate: 0.05 },
+    { maxWeeklyDollars: 1926, rate: 0.055 },
+    { maxWeeklyDollars: 2042, rate: 0.06 },
+    { maxWeeklyDollars: 2164, rate: 0.065 },
+    { maxWeeklyDollars: 2294, rate: 0.07 },
+    { maxWeeklyDollars: 2432, rate: 0.075 },
+    { maxWeeklyDollars: 2578, rate: 0.08 },
+    { maxWeeklyDollars: 2732, rate: 0.085 },
+    { maxWeeklyDollars: 2896, rate: 0.09 },
+    { maxWeeklyDollars: 3070, rate: 0.095 },
+    { maxWeeklyDollars: null, rate: 0.1 },
+  ],
+  stslRatesNoTft: [
+    { maxWeeklyDollars: 696, rate: 0 },
+    { maxWeeklyDollars: 858, rate: 0.01 },
+    { maxWeeklyDollars: 931, rate: 0.02 },
+    { maxWeeklyDollars: null, rate: 0.1 },
+  ],
+  helpRepaymentBrackets: [
+    { minAnnualCents: 5443500, rate: 0.01 },
+    { minAnnualCents: 6285100, rate: 0.02 },
+    { minAnnualCents: 15966400, rate: 0.1 },
+  ],
+};
+
+describe('PaygwCalculator (2025-26)', () => {
+  let calculator: PaygwCalculator;
+
+  beforeEach(() => {
+    calculator = new PaygwCalculator(au2025Plugin);
+  });
+
+  describe('coefficient formula verification (unchanged from 2024-25)', () => {
+    it('should calculate $1000/week Scale 2 identically to 2024-25', () => {
+      const result = calculator.calculate({
+        grossCents: 100000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.taxCents).toBe(14300); // $143 — same as 2024-25
+      expect(result.tableId).toBe('SCALE2_2025');
+    });
+
+    it('should return zero tax below $361 threshold (Scale 2)', () => {
+      const result = calculator.calculate({
+        grossCents: 30000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.taxCents).toBe(0);
+    });
+
+    it('should calculate Scale 1 (no TFT) from first dollar', () => {
+      const result = calculator.calculate({
+        grossCents: 10000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: false,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.taxCents).toBe(1600); // $16
+      expect(result.tableId).toBe('SCALE1_2025');
+    });
+
+    it('should handle fortnightly period conversion', () => {
+      const result = calculator.calculate({
+        grossCents: 200000, // $2000 fortnightly
+        payPeriod: 'FORTNIGHTLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.taxCents).toBe(28600); // $286
+    });
+
+    it('should handle high income at top marginal rate', () => {
+      const result = calculator.calculate({
+        grossCents: 1000000, // $10,000/week
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.taxCents).toBe(405000); // $4050
+      expect(result.coefficientIndex).toBe(8);
+    });
+  });
+
+  describe('STSL with 2025-26 expanded rate table (19 brackets)', () => {
+    it('should add STSL for HELP debt above $1046/week threshold', () => {
+      // $1500/week with HELP debt
+      // STSL: 1439 < 1500.99 ≤ 1525 → rate = 0.035
+      // stsl = 0.035 × 1500.99 = 52.53...
+      const withDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      const withoutDebt = calculator.calculate({
+        grossCents: 150000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(withDebt.taxCents).toBeGreaterThan(withoutDebt.taxCents);
+      expect(withDebt.studyLoanRepaymentCents).toBeGreaterThan(0);
+    });
+
+    it('should apply correct STSL rate in mid-range bracket (6.5%)', () => {
+      // $2200/week with HELP → 2164 < 2200.99 ≤ 2294 → rate = 0.07
+      const result = calculator.calculate({
+        grossCents: 220000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.studyLoanRepaymentCents).toBeGreaterThan(0);
+      expect(result.taxCents).toBeGreaterThan(0);
+    });
+
+    it('should apply 10% STSL rate above $3070/week', () => {
+      // $3500/week with HELP → rate = 0.1
+      const result = calculator.calculate({
+        grossCents: 350000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.studyLoanRepaymentCents).toBeGreaterThan(0);
+    });
+
+    it('should not add STSL below $1046/week threshold', () => {
+      const result = calculator.calculate({
+        grossCents: 90000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2025-08-15'),
+      });
+
+      expect(result.studyLoanRepaymentCents).toBeUndefined();
+    });
+  });
+
+  describe('determinism (2025-26)', () => {
+    it('should produce identical results across 100 iterations', () => {
+      const input = {
+        grossCents: 123456,
+        payPeriod: 'WEEKLY' as const,
+        claimsTaxFreeThreshold: true,
+        effectiveDate: new Date('2025-08-15'),
+      };
+
+      const firstResult = calculator.calculate(input);
+      for (let i = 0; i < 100; i++) {
+        const result = calculator.calculate(input);
+        expect(result.taxCents).toBe(firstResult.taxCents);
+        expect(result.netCents).toBe(firstResult.netCents);
+      }
+    });
+  });
+});

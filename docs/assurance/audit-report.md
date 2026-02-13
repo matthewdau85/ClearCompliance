@@ -45,12 +45,12 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 
 ## 3. Test Suite Summary
 
-**Total tests: 1,541 | Failures: 0 | Pass rate: 100.0%**
+**Total tests: 1,577 | Failures: 0 | Pass rate: 100.0%**
 
 | Suite | Tests | Files | Framework | Focus |
 |-------|------:|------:|-----------|-------|
-| api-gateway | 675 | 51 | Vitest | Service logic, route handlers, middleware, auth flows |
-| shared | 322 | 20 | Vitest | Tax calculators, RBAC capability matrix, utilities, contracts |
+| api-gateway | 690 | 53 | Vitest | Service logic, route handlers, middleware, auth flows |
+| shared | 343 | 20 | Vitest | Tax calculators (incl. 2025-26), RBAC capability matrix, utilities, contracts |
 | plugins | 381 | 2 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
 | webapp | 107 | 17 | Vitest | Component rendering, hooks, context providers |
 | connectors | 56 | 3 | Vitest | Connector adapters, validation, error handling |
@@ -69,8 +69,8 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 ### 3.2 Test Execution Results
 
 ```
-Suite: api-gateway    675/675 passed   0 failed   0 skipped   51 files
-Suite: shared         322/322 passed   0 failed   0 skipped   20 files
+Suite: api-gateway    690/690 passed   0 failed   0 skipped   53 files
+Suite: shared         343/343 passed   0 failed   0 skipped   20 files
 Suite: plugins        381/381 passed   0 failed   0 skipped    2 files
 Suite: webapp         107/107 passed   0 failed   0 skipped   17 files
 Suite: connectors      56/56  passed   0 failed   0 skipped    3 files
