@@ -681,62 +681,351 @@ export function BasPage() {
               onConfirmClick={() => setShowAtoConfirmModal(true)}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* PAYGW Section */}
-              <div className="space-y-3">
-                <h3 className="font-semibold">PAYGW</h3>
-                <dl className="space-y-2 text-sm">
+            {/* PAYGW (W1-W5) */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">PAYGW (W1–W5)</h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">W1 Total Salary/Wages</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.w1TotalSalaryWagesCents)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">W2 Amount Withheld</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.w2AmountWithheldCents)}
+                  </dd>
+                </div>
+                {selectedBas.w3AbnWithholdingCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W1 Total Salary/Wages</dt>
+                    <dt className="text-muted-foreground">W3 ABN Withholding</dt>
                     <dd className="font-medium">
-                      {formatCurrency(selectedBas.w1TotalSalaryWagesCents)}
+                      {formatCurrency(selectedBas.w3AbnWithholdingCents)}
                     </dd>
                   </div>
+                )}
+                <div className="flex justify-between border-t pt-2">
+                  <dt className="font-medium">W4 Total PAYGW</dt>
+                  <dd className="font-bold">{formatCurrency(selectedBas.w4TotalPAYGWCents)}</dd>
+                </div>
+                {selectedBas.w5VoluntaryAgreementCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W2 Amount Withheld</dt>
+                    <dt className="text-muted-foreground">W5 Voluntary Agreement</dt>
                     <dd className="font-medium">
-                      {formatCurrency(selectedBas.w2AmountWithheldCents)}
+                      {formatCurrency(selectedBas.w5VoluntaryAgreementCents)}
                     </dd>
                   </div>
-                  <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">W4 Total PAYGW</dt>
-                    <dd className="font-bold">{formatCurrency(selectedBas.w4TotalPAYGWCents)}</dd>
-                  </div>
-                </dl>
-              </div>
+                )}
+              </dl>
+            </div>
 
-              {/* GST Section */}
-              <div className="space-y-3">
-                <h3 className="font-semibold">GST</h3>
-                <dl className="space-y-2 text-sm">
+            {/* GST on Sales (G1-G9, 1A) */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">GST on Sales (G1–G9, 1A)</h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">G1 Total Sales</dt>
+                  <dd className="font-medium">{formatCurrency(selectedBas.g1TotalSalesCents)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">G2 Export Sales</dt>
+                  <dd className="font-medium">{formatCurrency(selectedBas.g2ExportSalesCents)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">G3 Other GST-Free</dt>
+                  <dd className="font-medium">{formatCurrency(selectedBas.g3OtherGSTFreeCents)}</dd>
+                </div>
+                {selectedBas.g4InputTaxedSalesCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">1A GST on Sales</dt>
+                    <dt className="text-muted-foreground">G4 Input Taxed Sales</dt>
                     <dd className="font-medium">
-                      {formatCurrency(selectedBas.label1AGSTOnSalesCents)}
+                      {formatCurrency(selectedBas.g4InputTaxedSalesCents)}
                     </dd>
                   </div>
+                )}
+                {selectedBas.g5GSTFreeSubtotalCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">1B GST on Purchases</dt>
+                    <dt className="text-muted-foreground pl-2 italic">G5 GST-Free Subtotal</dt>
                     <dd className="font-medium">
-                      {formatCurrency(selectedBas.label1BGSTPurchasesCents)}
+                      {formatCurrency(selectedBas.g5GSTFreeSubtotalCents)}
                     </dd>
                   </div>
-                  <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">GST Payable</dt>
-                    <dd className="font-bold">{formatCurrency(selectedBas.gstPayableCents)}</dd>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground pl-2 italic">
+                    G6 Total Sales Subject to GST
+                  </dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.g6TotalSalesSubjectCents)}
+                  </dd>
+                </div>
+                {selectedBas.g7AdjustmentsCents !== 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">G7 Adjustments</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g7AdjustmentsCents)}
+                    </dd>
                   </div>
-                </dl>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground pl-2 italic">G8 Total Sales After Adj</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.g8TotalSalesAfterAdjCents)}
+                  </dd>
+                </div>
+                {selectedBas.g9ExportWithGSTCents > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">G9 Exports with GST</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g9ExportWithGSTCents)}
+                    </dd>
+                  </div>
+                )}
+                <div className="flex justify-between border-t pt-2">
+                  <dt className="font-medium">1A GST on Sales</dt>
+                  <dd className="font-bold">
+                    {formatCurrency(selectedBas.label1AGSTOnSalesCents)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* GST on Purchases (G10-G20, 1B) */}
+            <div className="space-y-3">
+              <h3 className="font-semibold">GST on Purchases (G10–G20, 1B)</h3>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">G10 Capital Purchases</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.g10CapitalPurchasesCents)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">G11 Non-Capital Purchases</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.g11NonCapitalPurchasesCents)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground pl-2 italic">G12 Total Purchases</dt>
+                  <dd className="font-medium">
+                    {formatCurrency(selectedBas.g12TotalPurchasesCents)}
+                  </dd>
+                </div>
+                {selectedBas.g13InputTaxedPurchasesCents > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">G13 Input Taxed Purchases</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g13InputTaxedPurchasesCents)}
+                    </dd>
+                  </div>
+                )}
+                {selectedBas.g17TotalPurchasesSubjectCents > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground pl-2 italic">
+                      G17 Total Purchases Subject to GST
+                    </dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g17TotalPurchasesSubjectCents)}
+                    </dd>
+                  </div>
+                )}
+                {selectedBas.g18AdjustmentsPurchCents !== 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">G18 Adjustments (Purchases)</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g18AdjustmentsPurchCents)}
+                    </dd>
+                  </div>
+                )}
+                {selectedBas.g20PurchasesGSTCents > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground pl-2 italic">G20 GST on Purchases</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.g20PurchasesGSTCents)}
+                    </dd>
+                  </div>
+                )}
+                <div className="flex justify-between border-t pt-2">
+                  <dt className="font-medium">1B GST on Purchases</dt>
+                  <dd className="font-bold">
+                    {formatCurrency(selectedBas.label1BGSTPurchasesCents)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* GST Payable */}
+            <div className="rounded-lg border p-3">
+              <div className="flex justify-between items-center text-sm">
+                <span className="font-medium">GST Payable (1A − 1B)</span>
+                <span className="font-bold">{formatCurrency(selectedBas.gstPayableCents)}</span>
               </div>
             </div>
 
-            {/* Total */}
+            {/* PAYG Instalment (T labels) — collapsed if all zero */}
+            {selectedBas.t9InstalmentAmountCents > 0 && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">PAYG Instalment (T1–T9)</summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">T1 Instalment Income</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.t1InstalmentIncomeCents)}
+                    </dd>
+                  </div>
+                  {selectedBas.t2InstalmentRateBasisPts > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">T2 Instalment Rate</dt>
+                      <dd className="font-medium">
+                        {(selectedBas.t2InstalmentRateBasisPts / 100).toFixed(2)}%
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.t4EstimatedTaxCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">T4 Estimated Tax</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.t4EstimatedTaxCents)}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t pt-2">
+                    <dt className="font-medium">T9 Instalment Amount</dt>
+                    <dd className="font-bold">
+                      {formatCurrency(selectedBas.t9InstalmentAmountCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            )}
+
+            {/* FBT Instalment (F labels) — collapsed if all zero */}
+            {selectedBas.f1AtoInstalmentCents > 0 && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">FBT Instalment (F1–F4)</summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">F1 ATO Instalment</dt>
+                    <dd className="font-medium">
+                      {formatCurrency(selectedBas.f1AtoInstalmentCents)}
+                    </dd>
+                  </div>
+                  {selectedBas.f2EstimatedTotalFBTCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">F2 Estimated Total FBT</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.f2EstimatedTotalFBTCents)}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.f3VariedAmountCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">F3 Varied Amount</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.f3VariedAmountCents)}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
+            )}
+
+            {/* Credits (5A-6B) — collapsed if all zero */}
+            {(selectedBas.label5AInstalmentCreditCents > 0 ||
+              selectedBas.label5BVariationCreditCents > 0 ||
+              selectedBas.label6ADeferredInstalmentCents > 0 ||
+              selectedBas.label6BDeferredCreditCents > 0) && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">Credits (5A–6B)</summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  {selectedBas.label5AInstalmentCreditCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">5A PAYG Instalment Credit</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.label5AInstalmentCreditCents)}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.label5BVariationCreditCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">5B Variation Credit</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.label5BVariationCreditCents)}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.label6ADeferredInstalmentCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">6A Deferred Instalment</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.label6ADeferredInstalmentCents)}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.label6BDeferredCreditCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">6B Deferred Credit</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.label6BDeferredCreditCents)}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
+            )}
+
+            {/* Fuel Tax Credits (7C-7D) — collapsed if all zero */}
+            {selectedBas.label7DFuelTaxCreditCents > 0 && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">Fuel Tax Credits (7C–7D)</summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">7C Eligible Litres</dt>
+                    <dd className="font-medium">
+                      {selectedBas.label7CEligibleLitres.toLocaleString()}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between border-t pt-2">
+                    <dt className="font-medium">7D Fuel Tax Credit</dt>
+                    <dd className="font-bold">
+                      {formatCurrency(selectedBas.label7DFuelTaxCreditCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            )}
+
+            {/* Label 9 — Total Payable */}
             <div className="rounded-lg bg-muted p-4">
               <div className="flex justify-between items-center">
-                <span className="text-lg font-semibold">Label 9 — Total Payable</span>
+                <div>
+                  <span className="text-lg font-semibold">Label 9 — Total Payable</span>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    GST payable + W4{selectedBas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}
+                    {selectedBas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}
+                    {selectedBas.label7DFuelTaxCreditCents > 0 ? ' − 7D' : ''}
+                    {selectedBas.label5AInstalmentCreditCents > 0 ||
+                    selectedBas.label5BVariationCreditCents > 0
+                      ? ' − credits'
+                      : ''}
+                  </p>
+                </div>
                 <span className="text-2xl font-bold">
                   {formatCurrency(selectedBas.totalPayableCents)}
                 </span>
               </div>
+              {selectedBas.paymentDueDate && (
+                <div className="text-xs text-muted-foreground mt-2">
+                  Payment due:{' '}
+                  {new Date(selectedBas.paymentDueDate).toLocaleDateString('en-AU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Actions */}

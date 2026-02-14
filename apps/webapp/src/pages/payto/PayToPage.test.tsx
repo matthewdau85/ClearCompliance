@@ -84,8 +84,10 @@ describe('PayToPage', () => {
     setupDefaults();
     const { container } = renderWithProviders(<PayToPage />);
 
-    // Use container.querySelector to avoid jsdom duplicates
-    expect(container.querySelector('h3')?.textContent).toContain('Active Agreements');
+    // Use querySelectorAll to find the correct h3 (ATOBanner also renders an h3)
+    const h3s = Array.from(container.querySelectorAll('h3'));
+    const activeAgreementsH3 = h3s.find((h) => h.textContent?.includes('Active Agreements'));
+    expect(activeAgreementsH3).toBeTruthy();
     const emptyMessages = screen.queryAllByText('No PayTo agreements found.');
     expect(emptyMessages.length).toBeGreaterThan(0);
   });
