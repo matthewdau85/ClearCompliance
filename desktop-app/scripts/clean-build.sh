@@ -86,7 +86,6 @@ echo "Build artifacts copied."
 echo ""
 echo "=== PHASE 4: INSTALL DEPENDENCIES ==="
 cd "$DESKTOP_DIR"
-npm install
 
 # Detect if we're cross-compiling (target OS != current OS)
 CURRENT_OS="$(uname -s)"
@@ -97,13 +96,19 @@ case "$PLATFORM" in
   linux)  [[ "$CURRENT_OS" != Linux* ]] && CROSS_COMPILE=true ;;
 esac
 
-# Force correct platform package for cross-compilation
 # npm rejects packages whose "os" field doesn't match the host OS,
 # so --force is required when cross-compiling (e.g. Windows target from WSL)
+if [ "$CROSS_COMPILE" = true ]; then
+  echo "Cross-compile detected ($CURRENT_OS -> $PLATFORM): using --force"
+  npm install --force
+else
+  npm install
+fi
+
+# Ensure correct platform package is installed
 if [ ! -d "node_modules/@embedded-postgres/$EP_PKG" ]; then
   echo "Installing target platform package: @embedded-postgres/$EP_PKG"
   if [ "$CROSS_COMPILE" = true ]; then
-    echo "  (cross-compile detected: using --force to override OS check)"
     npm install "@embedded-postgres/$EP_PKG" --force
   else
     npm install "@embedded-postgres/$EP_PKG"
