@@ -75,7 +75,7 @@ describe('AccountTypeZod', () => {
 });
 
 describe('LedgerEntryTypeZod', () => {
-  it('should accept all 9 entry types', () => {
+  it('should accept all 14 entry types', () => {
     const validTypes = [
       'FUNDING_ALLOCATED',
       'PAYROLL_GROSS',
@@ -86,6 +86,11 @@ describe('LedgerEntryTypeZod', () => {
       'BAS_PAYMENT',
       'ADJUSTMENT',
       'REVERSAL',
+      'ABN_WITHHOLDING',
+      'VOLUNTARY_WITHHOLDING',
+      'PAYG_INSTALMENT',
+      'FBT_INSTALMENT',
+      'FUEL_TAX_CREDIT',
     ];
 
     validTypes.forEach((type) => {

@@ -7,17 +7,60 @@
 import { z } from 'zod';
 import { CuidZod, IsoUtcZod } from '../validators/common.js';
 
+const BasFieldEntrySchema = z.object({
+  cents: z.number().int(),
+  sourceEntryIds: z.array(z.string()),
+});
+
+const BasFieldFormulaSchema = z.object({
+  cents: z.number().int(),
+  formula: z.string(),
+});
+
 /**
  * BAS field mapping — links each BAS field to its source ledger entry IDs
  */
 export const BASFieldMappingSchema = z.object({
-  w1: z.object({ cents: z.number().int(), sourceEntryIds: z.array(z.string()) }),
-  w2: z.object({ cents: z.number().int(), sourceEntryIds: z.array(z.string()) }),
-  w4: z.object({ cents: z.number().int(), sourceEntryIds: z.array(z.string()) }),
-  label1A: z.object({ cents: z.number().int(), sourceEntryIds: z.array(z.string()) }),
-  label1B: z.object({ cents: z.number().int(), sourceEntryIds: z.array(z.string()) }),
-  gstPayable: z.object({ cents: z.number().int(), formula: z.string() }),
-  label9: z.object({ cents: z.number().int(), formula: z.string() }),
+  // PAYGW
+  w1: BasFieldEntrySchema,
+  w2: BasFieldEntrySchema,
+  w3: BasFieldEntrySchema.optional(),
+  w4: BasFieldEntrySchema,
+  w5: BasFieldEntrySchema.optional(),
+
+  // GST on sales
+  label1A: BasFieldEntrySchema,
+  g4: BasFieldFormulaSchema.optional(),
+  g5: BasFieldFormulaSchema.optional(),
+  g6: BasFieldFormulaSchema.optional(),
+  g7: BasFieldFormulaSchema.optional(),
+  g8: BasFieldFormulaSchema.optional(),
+  g9: BasFieldFormulaSchema.optional(),
+
+  // GST on purchases
+  label1B: BasFieldEntrySchema,
+  g12: BasFieldFormulaSchema.optional(),
+  g13: BasFieldFormulaSchema.optional(),
+  g14: BasFieldFormulaSchema.optional(),
+  g15: BasFieldFormulaSchema.optional(),
+  g16: BasFieldFormulaSchema.optional(),
+  g17: BasFieldFormulaSchema.optional(),
+  g18: BasFieldFormulaSchema.optional(),
+  g19: BasFieldFormulaSchema.optional(),
+  g20: BasFieldFormulaSchema.optional(),
+
+  // PAYG Instalment
+  t9: BasFieldEntrySchema.optional(),
+
+  // FBT
+  f1: BasFieldEntrySchema.optional(),
+
+  // Fuel Tax Credit
+  label7D: BasFieldEntrySchema.optional(),
+
+  // Calculated
+  gstPayable: BasFieldFormulaSchema,
+  label9: BasFieldFormulaSchema,
 });
 export type BASFieldMapping = z.infer<typeof BASFieldMappingSchema>;
 
@@ -37,15 +80,56 @@ export const BasReturnSchema = z.object({
   g1TotalSalesCents: z.number().int(),
   g2ExportSalesCents: z.number().int(),
   g3OtherGSTFreeCents: z.number().int(),
+  g4InputTaxedSalesCents: z.number().int().default(0),
+  g5GSTFreeSubtotalCents: z.number().int().default(0),
+  g6TotalSalesSubjectCents: z.number().int().default(0),
+  g7AdjustmentsCents: z.number().int().default(0),
+  g8TotalSalesAfterAdjCents: z.number().int().default(0),
+  g9ExportWithGSTCents: z.number().int().default(0),
   g10CapitalPurchasesCents: z.number().int(),
   g11NonCapitalPurchasesCents: z.number().int(),
+  g12TotalPurchasesCents: z.number().int().default(0),
+  g13InputTaxedPurchasesCents: z.number().int().default(0),
+  g14SubtotalPurchasesCents: z.number().int().default(0),
+  g15PrivateUsePurchasesCents: z.number().int().default(0),
+  g16SubtotalPurchases2Cents: z.number().int().default(0),
+  g17TotalPurchasesSubjectCents: z.number().int().default(0),
+  g18AdjustmentsPurchCents: z.number().int().default(0),
+  g19TotalPurchasesAfterAdjCents: z.number().int().default(0),
+  g20PurchasesGSTCents: z.number().int().default(0),
   label1AGSTOnSalesCents: z.number().int(),
   label1BGSTPurchasesCents: z.number().int(),
 
   // PAYGW fields
   w1TotalSalaryWagesCents: z.number().int(),
   w2AmountWithheldCents: z.number().int(),
+  w3AbnWithholdingCents: z.number().int().default(0),
   w4TotalPAYGWCents: z.number().int(),
+  w5VoluntaryAgreementCents: z.number().int().default(0),
+
+  // PAYG Instalment (T labels)
+  t1InstalmentIncomeCents: z.number().int().default(0),
+  t2InstalmentRateBasisPts: z.number().int().default(0),
+  t4EstimatedTaxCents: z.number().int().default(0),
+  t7VariedAmountCents: z.number().int().default(0),
+  t8ReasonCode: z.string().nullable().optional(),
+  t9InstalmentAmountCents: z.number().int().default(0),
+
+  // FBT Instalment (F labels)
+  f1AtoInstalmentCents: z.number().int().default(0),
+  f2EstimatedTotalFBTCents: z.number().int().default(0),
+  f3VariedAmountCents: z.number().int().default(0),
+  f4ReasonCode: z.string().nullable().optional(),
+
+  // Credits (5A-5B, 6A-6B)
+  label5AInstalmentCreditCents: z.number().int().default(0),
+  label5BVariationCreditCents: z.number().int().default(0),
+  label6ADeferredInstalmentCents: z.number().int().default(0),
+  label6BDeferredCreditCents: z.number().int().default(0),
+
+  // Fuel Tax Credits (7C-7D)
+  label7CEligibleLitres: z.number().int().default(0),
+  label7DFuelTaxCreditCents: z.number().int().default(0),
 
   // Calculated
   gstPayableCents: z.number().int(),

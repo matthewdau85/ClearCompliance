@@ -10,6 +10,7 @@ export * from './utils/hash.js';
 export * from './utils/money.js';
 export * from './utils/encryption.js';
 export * from './utils/signing.js';
+export * from './utils/dueDateCalculator.js';
 
 // Contracts (Phase D) - Zod schemas with type inference
 export * from './contracts/index.js';
