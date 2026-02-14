@@ -316,6 +316,10 @@ pm.setLogger((msg) => console.log(`[ProcessManager] ${msg}`));
 const LOG_DIR = path.join(USER_DATA, 'logs');
 fs.mkdirSync(LOG_DIR, { recursive: true });
 
+// Initialize lifecycle logger (structured logging for process lifecycle events)
+const lifecycleLog = pm.createLogger('main', LOG_DIR);
+lifecycleLog.info(`APGMS starting (PID=${process.pid}, packaged=${IS_PACKAGED})`);
+
 const mainLogPath = path.join(LOG_DIR, 'main.log');
 const backendLogPath = path.join(LOG_DIR, 'backend.log');
 
@@ -1152,6 +1156,29 @@ app.whenReady().then(async () => {
     console.log('[Desktop] API is ready — launching UI');
     createMainWindow();
 
+    // Step 11: Start watchdog — monitors child processes and ports
+    console.log('[Desktop] Starting process watchdog...');
+    pm.watchdog.start({ intervalMs: 10000, ports: [PG_PORT, API_PORT] });
+
+    pm.watchdog.on('child-died', (name, pid) => {
+      console.error(`[Desktop] Watchdog: child process ${name} (PID=${pid}) died unexpectedly`);
+      lifecycleLog.error(`Watchdog detected child death: ${name} (PID=${pid})`);
+      if (name === 'postgres') {
+        dialog.showErrorBox(
+          'APGMS — Database Crashed',
+          `The embedded database process has stopped unexpectedly.\n\n` +
+          `The application will now close. Please restart APGMS.\n\n` +
+          `Logs: ${LOG_DIR}`,
+        );
+        app.quit();
+      }
+    });
+
+    pm.watchdog.on('port-lost', (port) => {
+      console.warn(`[Desktop] Watchdog: port ${port} stopped responding`);
+      lifecycleLog.warn(`Watchdog detected port loss: ${port}`);
+    });
+
     if (splashWindow) {
       splashWindow.close();
       splashWindow = null;
@@ -1238,50 +1265,27 @@ app.on('before-quit', (event) => {
 
 async function performCleanup() {
   console.log(`[Desktop] Performing cleanup (PID=${process.pid}, weStartedPostgres=${weStartedPostgres})`);
+  lifecycleLog.info('Shutdown sequence initiated');
 
-  // Step 1: Close all BrowserWindows to release renderer/GPU/WebView2
-  // processes and their file handles in the install directory.
-  const windows = BrowserWindow.getAllWindows();
-  if (windows.length > 0) {
-    console.log(`[Desktop] Closing ${windows.length} window(s)...`);
-    windows.forEach((w) => {
-      try { w.destroy(); } catch { /* already destroyed */ }
-    });
-  }
+  // Stop watchdog first — prevents it from firing during cleanup
+  pm.watchdog.stop();
 
-  // Step 2: Kill all registered child processes (API server, postgres)
-  // with escalation (SIGTERM → 2s → SIGKILL)
-  await pm.killAll(2000);
+  // Delegate to the shutdown controller (8-phase orchestrated shutdown)
+  const result = await pm.shutdown({
+    BrowserWindow,
+    embeddedPg,
+    weStartedPg: weStartedPostgres,
+    ports: [PG_PORT, API_PORT],
+    graceMs: 2000,
+  });
 
-  // Step 3: Stop embedded PostgreSQL via the library's graceful path.
-  // This uses pg_ctl stop which cleanly shuts down the database.
-  if (embeddedPg && weStartedPostgres) {
-    try {
-      console.log('[Desktop] Stopping embedded PostgreSQL...');
-      await Promise.race([
-        embeddedPg.stop(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('pg stop timeout')), 5000)),
-      ]);
-      console.log('[Desktop] PostgreSQL stopped');
-    } catch {
-      // Library stop failed — force-kill by port as fallback
-      console.warn('[Desktop] PostgreSQL graceful stop failed — force killing by port');
-      await pm.ensurePortFree(PG_PORT, 'postgres-cleanup');
-    }
-  } else if (!weStartedPostgres) {
-    console.log('[Desktop] Skipping PG shutdown — this instance did not start it');
-  }
-
-  // Step 4: Verify all ports are free
-  const state = await pm.verifyCleanState([PG_PORT, API_PORT]);
-  if (!state.clean) {
-    console.warn(`[Desktop] Post-cleanup state not clean: ${state.issues.join('; ')}`);
-    // Last resort: force clean everything
-    await pm.forceCleanAll([PG_PORT, API_PORT]);
-  }
-
-  // Step 5: Remove PID file
   pm.removePidFile();
+  lifecycleLog.info(`Shutdown complete: ${result.clean ? 'CLEAN' : `DIRTY — ${result.issues.join('; ')}`}`);
+  lifecycleLog.close();
+
+  if (!result.clean) {
+    console.warn(`[Desktop] Post-cleanup issues: ${result.issues.join('; ')}`);
+  }
   console.log('[Desktop] Cleanup complete');
 }
 
