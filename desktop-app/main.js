@@ -1040,19 +1040,25 @@ async function runMigrations() {
       // inside function/trigger bodies (e.g., BEGIN ... END;).
       const statements = splitSqlStatements(sql);
 
+      // Wrap all statements + the tracking INSERT in a single transaction.
+      // PostgreSQL supports transactional DDL, so if any statement fails the
+      // entire migration is rolled back cleanly. This prevents the partial-apply
+      // problem where some objects exist but the migration isn't recorded,
+      // causing duplicate-object errors on next launch.
       console.log(`[Desktop] Applying migration: ${dir.name} (${statements.length} statements)`);
-      for (const stmt of statements) {
-        await prisma.$executeRawUnsafe(stmt);
-      }
-
-      await prisma.$executeRawUnsafe(
-        `INSERT INTO "_prisma_migrations"
-         ("id", "checksum", "migration_name", "finished_at", "applied_steps_count")
-         VALUES ($1, $2, $3, NOW(), 1)`,
-        id,
-        checksum,
-        dir.name,
-      );
+      await prisma.$transaction(async (tx) => {
+        for (const stmt of statements) {
+          await tx.$executeRawUnsafe(stmt);
+        }
+        await tx.$executeRawUnsafe(
+          `INSERT INTO "_prisma_migrations"
+           ("id", "checksum", "migration_name", "finished_at", "applied_steps_count")
+           VALUES ($1, $2, $3, NOW(), 1)`,
+          id,
+          checksum,
+          dir.name,
+        );
+      }, { timeout: 60000 });
 
       appliedCount++;
     }
