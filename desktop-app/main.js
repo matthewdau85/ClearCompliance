@@ -450,6 +450,7 @@ let splashWindow = null;
 let embeddedPg = null;
 let weStartedPostgres = false; // true only if THIS instance started PG
 let isCleaningUp = false;
+let apiExited = null; // null while running, { code, signal, stderr } after exit
 
 // ---------------------------------------------------------------------------
 // Read tail of a log file for error dialogs
@@ -772,7 +773,10 @@ async function startPostgres() {
     const dataVersion = fs.readFileSync(pgVersionFile, 'utf8').trim();
     const binaryVersion = getEmbeddedPgMajorVersion();
 
-    if (binaryVersion && dataVersion !== binaryVersion) {
+    if (!binaryVersion) {
+      console.warn('[Desktop] PG version guard skipped — could not determine embedded binary version');
+      console.warn('[Desktop]   If PostgreSQL fails to start, try deleting: ' + dataDir);
+    } else if (dataVersion !== binaryVersion) {
       console.log(`[Desktop] PG version mismatch detected:`);
       console.log(`[Desktop]   Data directory version: PG ${dataVersion}`);
       console.log(`[Desktop]   Embedded binary version: PG ${binaryVersion}`);
@@ -833,6 +837,9 @@ async function startPostgres() {
 
   weStartedPostgres = true;
   console.log(`[Desktop] Embedded PostgreSQL started (PID=${process.pid}, port=${PG_PORT})`);
+  // Note: If PG logs show "database system was not properly shut down; automatic recovery
+  // in progress" above, this is normal — PG performs WAL recovery automatically after an
+  // unclean shutdown (e.g., force-quit, power loss) and the database is fully intact.
 
   // Register the postgres process in the process manager by PID.
   // embedded-postgres doesn't expose its ChildProcess handle, so we detect
@@ -1112,7 +1119,7 @@ async function runMigrations() {
           checksum,
           dir.name,
         );
-      }, { timeout: 60000 });
+      }, { timeout: Math.max(60000, statements.length * 5000) });
 
       appliedCount++;
     }
@@ -1156,6 +1163,7 @@ async function runMigrations() {
 // API server
 // ---------------------------------------------------------------------------
 function startApi() {
+  apiExited = null; // Reset for fresh health check
   const env = {
     ...process.env,
     DATABASE_URL,
@@ -1166,20 +1174,49 @@ function startApi() {
     ENCRYPTION_KEY,
     CONNECTOR_SECRET_KEY: crypto.randomBytes(32).toString('hex'),
     CACHE_ENABLED: 'false',
-    CORS_ORIGINS: `http://localhost:${API_PORT}`,
-    VITE_DEMO_MODE: 'true',
+    CORS_ORIGIN: 'true',
+    DEMO_MODE: 'true',
   };
 
   if (process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
     env.PRISMA_QUERY_ENGINE_LIBRARY = process.env.PRISMA_QUERY_ENGINE_LIBRARY;
   }
 
+  // Diagnostic: log key env vars (redact secrets)
+  console.log('[Desktop] API environment:');
+  console.log(`  DATABASE_URL = ${env.DATABASE_URL.replace(/:[^:@]+@/, ':***@')}`);
+  console.log(`  PORT = ${env.PORT}`);
+  console.log(`  HOST = ${env.HOST}`);
+  console.log(`  NODE_ENV = ${env.NODE_ENV}`);
+  console.log(`  CORS_ORIGINS = ${env.CORS_ORIGINS}`);
+  console.log(`  PRISMA_QUERY_ENGINE_LIBRARY = ${env.PRISMA_QUERY_ENGINE_LIBRARY || '(not set)'}`);
+  console.log(`  ELECTRON_RUN_AS_NODE = ${IS_PACKAGED ? '1' : '(not set — dev mode)'}`);
+  console.log(`  API_DIR (cwd) = ${API_DIR}`);
+
   let apiProcess;
 
   if (IS_PACKAGED) {
     const serverEntry = path.join(API_DIR, 'server.js');
+    const entryExists = fs.existsSync(serverEntry);
     console.log(`[Desktop] API command: ${process.execPath} ${serverEntry}`);
-    console.log('[Desktop] Using ELECTRON_RUN_AS_NODE=1');
+    console.log(`[Desktop] Server entry exists: ${entryExists}`);
+    console.log(`[Desktop] process.execPath: ${process.execPath}`);
+
+    if (!entryExists) {
+      let listing = '';
+      try {
+        const apiFiles = fs.readdirSync(API_DIR);
+        listing = `\nFiles in API_DIR: ${apiFiles.join(', ')}`;
+      } catch (e) {
+        listing = `\nCannot list API_DIR: ${e.message}`;
+      }
+      throw new Error(
+        `API entry point not found: ${serverEntry}\n` +
+        'The application may not have been built correctly.\n' +
+        'Run "node scripts/build.js" in the desktop-app directory and repackage.' +
+        listing,
+      );
+    }
 
     apiProcess = spawn(process.execPath, [serverEntry], {
       env: { ...env, ELECTRON_RUN_AS_NODE: '1' },
@@ -1201,12 +1238,17 @@ function startApi() {
     });
   }
 
+  console.log(`[Desktop] API process spawned (PID=${apiProcess.pid || 'unknown'})`);
+
   // Register in process manager for tracked shutdown
   pm.register('api-server', apiProcess);
 
   // Pipe API output to backend.log and console
   const backendLog = fs.createWriteStream(backendLogPath, { flags: 'a' });
   backendLog.write(`\n--- API server started at ${new Date().toISOString()} (PID=${apiProcess.pid}) ---\n`);
+  backendLog.write(`--- Command: ${IS_PACKAGED ? process.execPath : 'npx tsx'} ---\n`);
+  backendLog.write(`--- CWD: ${IS_PACKAGED ? API_DIR : ROOT} ---\n`);
+  backendLog.write(`--- PORT=${env.PORT} HOST=${env.HOST} ---\n`);
 
   apiProcess.stdout?.on('data', (d) => {
     const msg = d.toString();
@@ -1215,21 +1257,32 @@ function startApi() {
     if (trimmed) _origLog.call(console, `[API] ${trimmed}`);
   });
 
+  const recentStderr = [];
   apiProcess.stderr?.on('data', (d) => {
     const msg = d.toString();
     backendLog.write(msg);
     const trimmed = msg.trim();
-    if (trimmed) _origError.call(console, `[API] ${trimmed}`);
+    if (trimmed) {
+      _origError.call(console, `[API] ${trimmed}`);
+      recentStderr.push(trimmed);
+      if (recentStderr.length > 20) recentStderr.shift();
+    }
   });
 
   apiProcess.on('error', (err) => {
-    console.error('[API] Failed to start:', err);
+    console.error('[API] Failed to spawn:', err);
+    backendLog.write(`--- SPAWN ERROR: ${serializeError(err)} ---\n`);
+    apiExited = { code: -1, signal: null, stderr: err.message };
   });
 
   apiProcess.on('exit', (code, signal) => {
     console.log(`[API] Process exited (code=${code}, signal=${signal})`);
     backendLog.write(`--- API server exited (code=${code}, signal=${signal}) ---\n`);
     backendLog.end();
+    apiExited = { code, signal, stderr: recentStderr.join('\n') };
+    if (code !== null && code !== 0) {
+      console.error(`[Desktop] API server crashed with exit code ${code} — check ${backendLogPath}`);
+    }
   });
 
   // Update PID file with child info
@@ -1243,6 +1296,14 @@ function waitForApi(maxRetries = 60, intervalMs = 500) {
   return new Promise((resolve, reject) => {
     let attempt = 0;
     const check = () => {
+      // Early abort if API process already exited
+      if (apiExited) {
+        const detail = apiExited.stderr ? `\n\n${apiExited.stderr}` : '';
+        return reject(new Error(
+          `API server exited before becoming healthy (code=${apiExited.code}, signal=${apiExited.signal}).` +
+          `\nCheck ${backendLogPath} for details.${detail}`,
+        ));
+      }
       attempt++;
       const req = http.get(`http://127.0.0.1:${API_PORT}/health`, (res) => {
         if (res.statusCode === 200) return resolve();
