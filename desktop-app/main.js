@@ -140,9 +140,10 @@ let _pgRedirectTo = null;
   };
 })();
 
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
 const http = require('http');
 const crypto = require('crypto');
@@ -306,6 +307,22 @@ const USER_DATA = app.getPath('userData');
 // ---------------------------------------------------------------------------
 pm.setPidFileDir(USER_DATA);
 pm.setLogger((msg) => console.log(`[ProcessManager] ${msg}`));
+
+// ---------------------------------------------------------------------------
+// Custom 'app' protocol — SPA-aware static file serving for the webapp.
+// registerSchemesAsPrivileged() MUST be called before the app 'ready' event.
+// This replaces electron-serve (which is ESM-only and breaks require()).
+// ---------------------------------------------------------------------------
+protocol.registerSchemesAsPrivileged([{
+  scheme: 'app',
+  privileges: {
+    standard: true,
+    secure: true,
+    allowServiceWorkers: true,
+    supportFetchAPI: true,
+    corsEnabled: true,
+  },
+}]);
 
 // ---------------------------------------------------------------------------
 // File logging — GUI apps on Windows have no console; write to disk.
@@ -1325,13 +1342,6 @@ function waitForApi(maxRetries = 60, intervalMs = 500) {
 // Main window — load the pre-built webapp
 // ---------------------------------------------------------------------------
 function createMainWindow() {
-  let serve;
-  try {
-    serve = require('electron-serve');
-  } catch {
-    serve = null;
-  }
-
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
@@ -1347,12 +1357,9 @@ function createMainWindow() {
     },
   });
 
-  if (serve) {
-    const loadURL = serve({ directory: WEBAPP_DIR });
-    loadURL(mainWindow);
-  } else {
-    mainWindow.loadFile(path.join(WEBAPP_DIR, 'index.html'));
-  }
+  // Use the custom 'app' protocol registered in app.whenReady().
+  // This serves files from WEBAPP_DIR with SPA fallback to index.html.
+  mainWindow.loadURL('app://-/');
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http')) shell.openExternal(url);
@@ -1436,11 +1443,34 @@ app.whenReady().then(async () => {
     console.log('[Desktop] Waiting for API health check...');
     await waitForApi();
 
-    // Step 10: Launch UI
+    // Step 10: Register 'app' protocol handler for SPA-aware file serving
+    protocol.handle('app', async (request) => {
+      const url = new URL(request.url);
+      const decodedPath = decodeURIComponent(url.pathname);
+      const filePath = path.join(WEBAPP_DIR, decodedPath);
+
+      // Prevent path traversal outside WEBAPP_DIR
+      const relative = path.relative(WEBAPP_DIR, filePath);
+      if (relative.startsWith('..') || path.isAbsolute(relative)) {
+        return new Response('Not Found', { status: 404 });
+      }
+
+      try {
+        const stat = fs.statSync(filePath);
+        if (stat.isFile()) {
+          return net.fetch(pathToFileURL(filePath).toString());
+        }
+      } catch { /* file not found — fall through to SPA fallback */ }
+
+      // SPA fallback — serve index.html for any unmatched route
+      return net.fetch(pathToFileURL(path.join(WEBAPP_DIR, 'index.html')).toString());
+    });
+
+    // Step 11: Launch UI
     console.log('[Desktop] API is ready — launching UI');
     createMainWindow();
 
-    // Step 11: Start watchdog — monitors child processes and ports
+    // Step 12: Start watchdog — monitors child processes and ports
     console.log('[Desktop] Starting process watchdog...');
     pm.watchdog.start({ intervalMs: 10000, ports: [PG_PORT, API_PORT] });
 

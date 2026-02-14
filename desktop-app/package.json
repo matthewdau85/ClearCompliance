@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@embedded-postgres/windows-x64": "16.11.0-beta.16",
-    "electron-serve": "^2.1.1",
     "embedded-postgres": "16.11.0-beta.16"
   },
   "devDependencies": {
