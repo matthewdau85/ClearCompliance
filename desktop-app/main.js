@@ -595,16 +595,31 @@ function validateStartupRequirements() {
 function createSplash() {
   splashWindow = new BrowserWindow({
     width: 520,
-    height: 440,
+    height: 480,
     frame: false,
     resizable: false,
     transparent: false,
-    backgroundColor: '#ffffff',
+    show: true,
+    backgroundColor: '#f1f5f9',
     alwaysOnTop: true,
+    skipTaskbar: false,
     webPreferences: { nodeIntegration: false, contextIsolation: true },
   });
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
   splashWindow.center();
+  console.log('[Desktop] Splash window created');
+}
+
+/**
+ * Push a status update to the splash screen. Updates both the progress bar
+ * width and the descriptive status text via executeJavaScript (no IPC needed).
+ */
+function updateSplashStatus(percent, text) {
+  if (!splashWindow || splashWindow.isDestroyed()) return;
+  splashWindow.webContents.executeJavaScript(
+    `document.getElementById('progress-fill').style.width='${percent}%';` +
+    `document.getElementById('status').textContent=${JSON.stringify(text)};`,
+  ).catch(() => {});
 }
 
 // ---------------------------------------------------------------------------
@@ -1405,10 +1420,12 @@ app.whenReady().then(async () => {
 
   try {
     // Step 1: Clean up orphaned processes from previous crashed sessions
+    updateSplashStatus(5, 'Checking for previous sessions');
     console.log('[Desktop] Cleaning up orphaned processes...');
     await pm.cleanupOrphans([PG_PORT, API_PORT]);
 
     // Step 2: Validate all required files/binaries exist
+    updateSplashStatus(10, 'Validating installation files');
     const validationError = validateStartupRequirements();
     if (validationError) {
       throw new Error(validationError);
@@ -1418,6 +1435,7 @@ app.whenReady().then(async () => {
     checkNotAdmin();
 
     // Step 4: Extract PG binaries (Windows packaged builds)
+    updateSplashStatus(20, 'Preparing database engine');
     console.log('[Desktop] Preparing PostgreSQL binaries...');
     preparePgBinaries();
 
@@ -1425,6 +1443,7 @@ app.whenReady().then(async () => {
     pm.writePidFile();
 
     // Step 6: Start PostgreSQL (with port conflict resolution)
+    updateSplashStatus(30, 'Starting embedded database');
     console.log('[Desktop] Starting embedded PostgreSQL...');
     await startPostgres();
 
@@ -1432,14 +1451,17 @@ app.whenReady().then(async () => {
     pm.writePidFile();
 
     // Step 7: Run migrations
+    updateSplashStatus(50, 'Applying database updates');
     console.log('[Desktop] Running database migrations...');
     await runMigrations();
 
     // Step 8: Start API server
+    updateSplashStatus(65, 'Starting application server');
     console.log('[Desktop] Starting API server...');
     startApi();
 
     // Step 9: Wait for health check
+    updateSplashStatus(80, 'Verifying server health');
     console.log('[Desktop] Waiting for API health check...');
     await waitForApi();
 
@@ -1467,6 +1489,7 @@ app.whenReady().then(async () => {
     });
 
     // Step 11: Launch UI
+    updateSplashStatus(95, 'Loading interface');
     console.log('[Desktop] API is ready — launching UI');
     createMainWindow();
 
