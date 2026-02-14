@@ -130,15 +130,35 @@ echo ""
 echo "=== PHASE 5: PRE-PACKAGE VALIDATION ==="
 node scripts/validate-platform.js "$PLATFORM"
 
-# ── Phase 6: Package ───────────────────────────────────────────
+# ── Phase 6: Obfuscate source code ────────────────────────────
+# Prevents reading business logic from the installed app.
+# Back up source files that live in the repo so we can restore them
+# after electron-builder has bundled the obfuscated versions.
 echo ""
-echo "=== PHASE 6: PACKAGE ==="
+echo "=== PHASE 6: OBFUSCATE ==="
+cp main.js main.js.src
+cp preload.js preload.js.src
+if [ -d lib ]; then cp -r lib lib.src; fi
+node scripts/obfuscate.js
+
+# Restore originals after packaging (in a trap so it runs even on failure)
+restore_sources() {
+  cd "$DESKTOP_DIR"
+  [ -f main.js.src ] && mv main.js.src main.js
+  [ -f preload.js.src ] && mv preload.js.src preload.js
+  [ -d lib.src ] && rm -rf lib && mv lib.src lib
+}
+trap restore_sources EXIT
+
+# ── Phase 7: Package ───────────────────────────────────────────
+echo ""
+echo "=== PHASE 7: PACKAGE ==="
 npx electron-builder $EB_FLAG
 echo "Packaging complete."
 
-# ── Phase 7: Post-package verification ─────────────────────────
+# ── Phase 8: Post-package verification ─────────────────────────
 echo ""
-echo "=== PHASE 7: VERIFY ==="
+echo "=== PHASE 8: VERIFY ==="
 
 ERRORS=0
 
