@@ -73,7 +73,7 @@ echo "=== PHASE 2: BUILD APP SOURCES ==="
 cd "$REPO_ROOT"
 pnpm --filter shared build
 pnpm --filter api-gateway build
-VITE_API_URL=http://localhost:3210 VITE_DEMO_MODE=true pnpm --filter webapp build
+VITE_API_URL=http://localhost:3210 VITE_DEMO_MODE=true VITE_BASE_PATH=./ pnpm --filter webapp build
 echo "App sources built."
 
 # ── Phase 3: Copy build artifacts ───────────────────────────────
