@@ -11,6 +11,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { AtoMonitorService } from './atoMonitorService.js';
 
 export interface ScheduledTask {
   id: string;
@@ -145,6 +146,21 @@ export class SchedulerService {
       handler: async () => {
         // TODO: Implement evidence retention check
         console.log('Evidence retention check - not implemented');
+      },
+    });
+
+    // ATO page change monitor
+    this.registerTask({
+      id: 'ato-change-monitor',
+      name: 'ATO Page Change Monitor',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const monitor = new AtoMonitorService(this.prisma);
+        const result = await monitor.checkForChanges();
+        console.log(
+          `ATO monitor: checked ${result.checked} pages, ${result.changed} changes detected`,
+        );
       },
     });
 

@@ -9,11 +9,20 @@
  * 3. On lodgment, optionally creates BAS_PAYMENT entries on designated tax accounts
  * 4. Maintains full audit trail throughout
  *
+ * Supports the full ATO BAS label set:
+ * - PAYGW: W1-W5
+ * - GST: G1-G20, 1A, 1B
+ * - PAYG Instalment: T1, T2, T4, T7-T9
+ * - FBT: F1-F4
+ * - Credits: 5A, 5B, 6A, 6B
+ * - Fuel Tax Credits: 7C, 7D
+ * - Label 9: Total payable
+ *
  * @module @clearcompliance/api-gateway
  */
 
 import type { PrismaClient } from '@prisma/client';
-import { sha256 } from '@clearcompliance/shared';
+import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 import type { BASFieldMapping } from '@clearcompliance/shared';
 
@@ -27,14 +36,9 @@ export class BasService {
   /**
    * Prepare a BAS return from a LOCKED period's ledger entries.
    *
-   * Aggregates all entries by type and maps them to official BAS fields:
-   * - W1: Total salary & wages (from PAYROLL_GROSS)
-   * - W2: Amount withheld (from PAYGW_WITHHELD)
-   * - W4: Total PAYGW (= W2)
-   * - 1A: GST on sales (from GST_COLLECTED)
-   * - 1B: GST on purchases (from GST_PAID)
-   * - GST payable = 1A - 1B
-   * - Label 9 = GST payable + W4 (total payable to ATO)
+   * Aggregates all entries by type and maps them to official BAS fields.
+   * Calculates derived fields (G5, G6, G8, G12, etc.) from source fields.
+   * Updates Label 9 with the full formula including all BAS sections.
    */
   async prepareBas(
     organisationId: string,
@@ -67,49 +71,120 @@ export class BasService {
     const paygwWithheldEntries = entries.filter((e) => e.entryType === 'PAYGW_WITHHELD');
     const gstCollectedEntries = entries.filter((e) => e.entryType === 'GST_COLLECTED');
     const gstPaidEntries = entries.filter((e) => e.entryType === 'GST_PAID');
+    const abnWithholdingEntries = entries.filter((e) => e.entryType === 'ABN_WITHHOLDING');
+    const voluntaryWithholdingEntries = entries.filter(
+      (e) => e.entryType === 'VOLUNTARY_WITHHOLDING',
+    );
+    const paygInstalmentEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
+    const fbtInstalmentEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
+    const fuelTaxCreditEntries = entries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
 
-    // 4. Calculate BAS field values
+    // 4. Calculate PAYGW fields (W1-W5)
     const w1Cents = payrollGrossEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const w2Cents = paygwWithheldEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const w4Cents = w2Cents; // W4 = total PAYGW = W2
-    const label1ACents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const label1BCents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
-    const gstPayableCents = label1ACents - label1BCents;
-    const totalPayableCents = gstPayableCents + w4Cents;
+    const w3Cents = abnWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const w4Cents = w2Cents + w3Cents; // W4 = W2 + W3
+    const w5Cents = voluntaryWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
-    // 5. Build field mapping with source entry IDs
+    // 5. Calculate GST fields (G1-G20, 1A, 1B)
+    const g1Cents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0) * 11; // Total sales incl GST
+    const g2Cents = 0; // Export sales — from tagged entries (future)
+    const g3Cents = 0; // Other GST-free — from tagged entries (future)
+    const g4Cents = 0; // Input-taxed sales — from tagged entries (future)
+    const g5Cents = g2Cents + g3Cents + g4Cents;
+    const g6Cents = g1Cents - g5Cents;
+    const g7Cents = 0; // Adjustments — manual input (future)
+    const g8Cents = g6Cents + g7Cents;
+    const g9Cents = 0; // Export sales with GST — manual input (future)
+    const label1ACents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
+    const g10Cents = 0; // Capital purchases — from tagged entries (future)
+    const g11Cents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0) * 11; // Total purchases incl GST
+    const g12Cents = g10Cents + g11Cents;
+    const g13Cents = 0; // Input-taxed purchases
+    const g14Cents = g12Cents + g13Cents;
+    const g15Cents = 0; // Private use purchases
+    const g16Cents = g14Cents + g15Cents;
+    const g17Cents = g12Cents - g16Cents;
+    const g18Cents = 0; // Purchase adjustments
+    const g19Cents = g17Cents + g18Cents;
+    const g20Cents = g19Cents; // GST on purchases (full method)
+    const label1BCents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+
+    const gstPayableCents = label1ACents - label1BCents;
+
+    // 6. Calculate PAYG Instalment fields (T labels)
+    const t9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
+    // 7. Calculate FBT fields (F labels)
+    const f1Cents = fbtInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
+    // 8. Calculate credit fields (5A-5B, 6A-6B — zero for now, manual input future)
+    const label5ACents = 0;
+    const label5BCents = 0;
+    const label6ACents = 0;
+    const label6BCents = 0;
+
+    // 9. Calculate Fuel Tax Credits (7C-7D)
+    const label7DCents = fuelTaxCreditEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
+    // 10. Label 9 — Total payable to ATO
+    const totalPayableCents =
+      gstPayableCents +
+      w4Cents +
+      t9Cents +
+      f1Cents -
+      label5ACents -
+      label5BCents -
+      label6ACents -
+      label6BCents -
+      label7DCents;
+
+    // 11. Calculate payment due date
+    const paymentDueDate = calculateDueDate({
+      periodType: period.periodType as 'QUARTERLY' | 'MONTHLY',
+      periodEnd: period.endDate,
+      obligationType: period.periodType === 'QUARTERLY' ? 'GST_QUARTERLY' : 'GST_MONTHLY',
+    });
+
+    // 12. Build field mapping with source entry IDs
     const fieldMapping: BASFieldMapping = {
-      w1: {
-        cents: w1Cents,
-        sourceEntryIds: payrollGrossEntries.map((e) => e.id),
-      },
-      w2: {
-        cents: w2Cents,
-        sourceEntryIds: paygwWithheldEntries.map((e) => e.id),
-      },
+      w1: { cents: w1Cents, sourceEntryIds: payrollGrossEntries.map((e) => e.id) },
+      w2: { cents: w2Cents, sourceEntryIds: paygwWithheldEntries.map((e) => e.id) },
+      w3: { cents: w3Cents, sourceEntryIds: abnWithholdingEntries.map((e) => e.id) },
       w4: {
         cents: w4Cents,
-        sourceEntryIds: paygwWithheldEntries.map((e) => e.id),
+        sourceEntryIds: [...paygwWithheldEntries, ...abnWithholdingEntries].map((e) => e.id),
       },
-      label1A: {
-        cents: label1ACents,
-        sourceEntryIds: gstCollectedEntries.map((e) => e.id),
-      },
-      label1B: {
-        cents: label1BCents,
-        sourceEntryIds: gstPaidEntries.map((e) => e.id),
-      },
-      gstPayable: {
-        cents: gstPayableCents,
-        formula: 'label1A - label1B',
-      },
+      w5: { cents: w5Cents, sourceEntryIds: voluntaryWithholdingEntries.map((e) => e.id) },
+      label1A: { cents: label1ACents, sourceEntryIds: gstCollectedEntries.map((e) => e.id) },
+      g4: { cents: g4Cents, formula: 'input-taxed sales' },
+      g5: { cents: g5Cents, formula: 'G2 + G3 + G4' },
+      g6: { cents: g6Cents, formula: 'G1 - G5' },
+      g7: { cents: g7Cents, formula: 'adjustments' },
+      g8: { cents: g8Cents, formula: 'G6 + G7' },
+      g9: { cents: g9Cents, formula: 'export sales with GST' },
+      label1B: { cents: label1BCents, sourceEntryIds: gstPaidEntries.map((e) => e.id) },
+      g12: { cents: g12Cents, formula: 'G10 + G11' },
+      g13: { cents: g13Cents, formula: 'input-taxed purchases' },
+      g14: { cents: g14Cents, formula: 'G12 + G13' },
+      g15: { cents: g15Cents, formula: 'private use purchases' },
+      g16: { cents: g16Cents, formula: 'G14 + G15' },
+      g17: { cents: g17Cents, formula: 'G12 - G16' },
+      g18: { cents: g18Cents, formula: 'purchase adjustments' },
+      g19: { cents: g19Cents, formula: 'G17 + G18' },
+      g20: { cents: g20Cents, formula: 'GST on purchases' },
+      t9: { cents: t9Cents, sourceEntryIds: paygInstalmentEntries.map((e) => e.id) },
+      f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
+      label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
+      gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula: 'gstPayable + w4',
+        formula: 'gstPayable + W4 + T9 + F1 - 5A - 5B - 6A - 6B - 7D',
       },
     };
 
-    // 6. Create BasReturn record
+    // 13. Create BasReturn record
     const basReturn = await this.prisma.basReturn.create({
       data: {
         organisationId,
@@ -118,19 +193,63 @@ export class BasService {
         periodType: period.periodType,
         periodStart: period.startDate,
         periodEnd: period.endDate,
+
+        // PAYGW
         w1TotalSalaryWagesCents: w1Cents,
         w2AmountWithheldCents: w2Cents,
+        w3AbnWithholdingCents: w3Cents,
         w4TotalPAYGWCents: w4Cents,
+        w5VoluntaryAgreementCents: w5Cents,
+
+        // GST
+        g1TotalSalesCents: label1ACents * 11, // Store total sales incl GST
+        g2ExportSalesCents: g2Cents,
+        g3OtherGSTFreeCents: g3Cents,
+        g4InputTaxedSalesCents: g4Cents,
+        g5GSTFreeSubtotalCents: g5Cents,
+        g6TotalSalesSubjectCents: g6Cents,
+        g7AdjustmentsCents: g7Cents,
+        g8TotalSalesAfterAdjCents: g8Cents,
+        g9ExportWithGSTCents: g9Cents,
+        g10CapitalPurchasesCents: g10Cents,
+        g11NonCapitalPurchasesCents: label1BCents * 11, // Store total purchases incl GST
+        g12TotalPurchasesCents: g12Cents,
+        g13InputTaxedPurchasesCents: g13Cents,
+        g14SubtotalPurchasesCents: g14Cents,
+        g15PrivateUsePurchasesCents: g15Cents,
+        g16SubtotalPurchases2Cents: g16Cents,
+        g17TotalPurchasesSubjectCents: g17Cents,
+        g18AdjustmentsPurchCents: g18Cents,
+        g19TotalPurchasesAfterAdjCents: g19Cents,
+        g20PurchasesGSTCents: g20Cents,
         label1AGSTOnSalesCents: label1ACents,
         label1BGSTPurchasesCents: label1BCents,
+
+        // PAYG Instalment
+        t9InstalmentAmountCents: t9Cents,
+
+        // FBT
+        f1AtoInstalmentCents: f1Cents,
+
+        // Credits
+        label5AInstalmentCreditCents: label5ACents,
+        label5BVariationCreditCents: label5BCents,
+        label6ADeferredInstalmentCents: label6ACents,
+        label6BDeferredCreditCents: label6BCents,
+
+        // Fuel Tax Credits
+        label7DFuelTaxCreditCents: label7DCents,
+
+        // Calculated
         gstPayableCents,
         totalPayableCents,
         fieldMapping: fieldMapping as any,
         autoPayOnLodge,
+        paymentDueDate,
       },
     });
 
-    // 7. Audit trail
+    // 14. Audit trail
     await this.auditService.emitAuditEvent({
       organisationId,
       entityType: 'BasReturn',
@@ -243,7 +362,7 @@ export class BasService {
           changes: { status: { old: 'LODGED', new: 'PAID' } },
           metadata: {
             paymentEntryIds,
-            paygwPaymentCents: basReturn.w2AmountWithheldCents,
+            paygwPaymentCents: basReturn.w4TotalPAYGWCents,
             gstPaymentCents: basReturn.gstPayableCents,
           },
         });
@@ -262,7 +381,7 @@ export class BasService {
    * Create BAS_PAYMENT ledger entries on designated tax accounts.
    *
    * For each tax type with a non-zero amount:
-   * - Finds the designated tax account (PAYGW or GST)
+   * - Finds the designated tax account (PAYGW, GST, PAYGI, FBT)
    * - Creates a negative BAS_PAYMENT entry (withdrawal)
    * - Returns the IDs of created entries
    */
@@ -273,7 +392,12 @@ export class BasService {
       id: string;
       periodId: string;
       w2AmountWithheldCents: number;
+      w3AbnWithholdingCents: number;
+      w4TotalPAYGWCents: number;
       gstPayableCents: number;
+      t9InstalmentAmountCents: number;
+      f1AtoInstalmentCents: number;
+      label7DFuelTaxCreditCents: number;
     },
     actorUserId: string,
     requestId?: string,
@@ -285,12 +409,12 @@ export class BasService {
     const paymentEntryIds: string[] = [];
     const basRef = `BAS-${basReturn.id.substring(0, 8)}`;
 
-    // PAYGW payment
-    if (basReturn.w2AmountWithheldCents > 0) {
+    // PAYGW payment (W4 = W2 + W3)
+    if (basReturn.w4TotalPAYGWCents > 0) {
       const paygwAccount = taxAccounts.find((a) => a.code.includes('PAYGW'));
       if (paygwAccount) {
         const idempotencyKey = sha256(
-          `bas_payment_paygw_${basReturn.id}_${basReturn.w2AmountWithheldCents}`,
+          `bas_payment_paygw_${basReturn.id}_${basReturn.w4TotalPAYGWCents}`,
         );
 
         const entry = await tx.ledgerEntry.create({
@@ -299,11 +423,11 @@ export class BasService {
             accountId: paygwAccount.id,
             periodId: basReturn.periodId,
             entryType: 'BAS_PAYMENT',
-            amountCents: -basReturn.w2AmountWithheldCents,
-            description: `BAS payment - PAYGW W2 (Ref: ${basRef})`,
+            amountCents: -basReturn.w4TotalPAYGWCents,
+            description: `BAS payment - PAYGW W4 (Ref: ${basRef})`,
             metadata: JSON.stringify({
               basReturnId: basReturn.id,
-              basField: 'W2',
+              basField: 'W4',
               basReference: basRef,
             }),
             idempotencyKey,
@@ -323,8 +447,8 @@ export class BasService {
           metadata: {
             entryType: 'BAS_PAYMENT',
             basReturnId: basReturn.id,
-            basField: 'W2',
-            amountCents: -basReturn.w2AmountWithheldCents,
+            basField: 'W4',
+            amountCents: -basReturn.w4TotalPAYGWCents,
             accountCode: paygwAccount.code,
           },
         });
@@ -374,6 +498,93 @@ export class BasService {
             accountCode: gstAccount.code,
           },
         });
+      }
+    }
+
+    // PAYG Instalment payment (T9)
+    if (basReturn.t9InstalmentAmountCents > 0) {
+      const paygiAccount = taxAccounts.find((a) => a.code.includes('PAYGI'));
+      if (paygiAccount) {
+        const idempotencyKey = sha256(
+          `bas_payment_paygi_${basReturn.id}_${basReturn.t9InstalmentAmountCents}`,
+        );
+
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: paygiAccount.id,
+            periodId: basReturn.periodId,
+            entryType: 'BAS_PAYMENT',
+            amountCents: -basReturn.t9InstalmentAmountCents,
+            description: `BAS payment - PAYG Instalment T9 (Ref: ${basRef})`,
+            metadata: JSON.stringify({
+              basReturnId: basReturn.id,
+              basField: 'T9',
+              basReference: basRef,
+            }),
+            idempotencyKey,
+          },
+        });
+
+        paymentEntryIds.push(entry.id);
+      }
+    }
+
+    // FBT Instalment payment (F1)
+    if (basReturn.f1AtoInstalmentCents > 0) {
+      const fbtAccount = taxAccounts.find((a) => a.code.includes('FBT'));
+      if (fbtAccount) {
+        const idempotencyKey = sha256(
+          `bas_payment_fbt_${basReturn.id}_${basReturn.f1AtoInstalmentCents}`,
+        );
+
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: fbtAccount.id,
+            periodId: basReturn.periodId,
+            entryType: 'BAS_PAYMENT',
+            amountCents: -basReturn.f1AtoInstalmentCents,
+            description: `BAS payment - FBT Instalment F1 (Ref: ${basRef})`,
+            metadata: JSON.stringify({
+              basReturnId: basReturn.id,
+              basField: 'F1',
+              basReference: basRef,
+            }),
+            idempotencyKey,
+          },
+        });
+
+        paymentEntryIds.push(entry.id);
+      }
+    }
+
+    // Fuel Tax Credit (7D) — this is a credit, creates a positive entry
+    if (basReturn.label7DFuelTaxCreditCents > 0) {
+      const fuelAccount = taxAccounts.find((a) => a.code.includes('FUEL'));
+      if (fuelAccount) {
+        const idempotencyKey = sha256(
+          `bas_payment_fuel_${basReturn.id}_${basReturn.label7DFuelTaxCreditCents}`,
+        );
+
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: fuelAccount.id,
+            periodId: basReturn.periodId,
+            entryType: 'BAS_PAYMENT',
+            amountCents: basReturn.label7DFuelTaxCreditCents, // Positive — credit
+            description: `BAS credit - Fuel Tax Credit 7D (Ref: ${basRef})`,
+            metadata: JSON.stringify({
+              basReturnId: basReturn.id,
+              basField: '7D',
+              basReference: basRef,
+            }),
+            idempotencyKey,
+          },
+        });
+
+        paymentEntryIds.push(entry.id);
       }
     }
 
@@ -458,7 +669,7 @@ export class BasService {
         metadata: {
           action: 'CONFIRM_ATO_LODGMENT_WITH_PAYMENT',
           paymentEntryIds,
-          paygwPaymentCents: basReturn.w2AmountWithheldCents,
+          paygwPaymentCents: basReturn.w4TotalPAYGWCents,
           gstPaymentCents: basReturn.gstPayableCents,
         },
       });

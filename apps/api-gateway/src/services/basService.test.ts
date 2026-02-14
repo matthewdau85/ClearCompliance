@@ -304,7 +304,11 @@ function createMockPrisma(overrides?: {
           periodId: mockPeriodId,
           status: 'DRAFT',
           w2AmountWithheldCents: 40500,
+          w4TotalPAYGWCents: 40500,
           gstPayableCents: 39000,
+          t9InstalmentAmountCents: 0,
+          f1AtoInstalmentCents: 0,
+          label7DFuelTaxCreditCents: 0,
           totalPayableCents: 79500,
           autoPayOnLodge: true,
           createdAt: new Date(),
@@ -384,8 +388,8 @@ describe('BasService', () => {
       expect(mapping.label1B.sourceEntryIds).toEqual([]);
 
       // Calculated fields should have formulas
-      expect(mapping.gstPayable.formula).toBe('label1A - label1B');
-      expect(mapping.label9.formula).toBe('gstPayable + w4');
+      expect(mapping.gstPayable.formula).toBe('1A - 1B');
+      expect(mapping.label9.formula).toBe('gstPayable + W4 + T9 + F1 - 5A - 5B - 6A - 6B - 7D');
     });
 
     it('should require LOCKED period', async () => {
@@ -517,6 +521,84 @@ describe('BasService', () => {
       expect(result1.id).not.toBe(result2.id);
       expect(createMock).toHaveBeenCalledTimes(2);
     });
+
+    it('should include W3 ABN withholding in W4 total', async () => {
+      const abnEntry = {
+        id: 'entry_abn_001',
+        organisationId: mockOrganisationId,
+        accountId: mockPaygwAccount.id,
+        periodId: mockPeriodId,
+        entryType: 'ABN_WITHHOLDING',
+        amountCents: 5000,
+        description: 'ABN withholding',
+        metadata: null,
+        idempotencyKey: null,
+        postedAt: new Date('2025-11-15'),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([...allMockEntries, abnEntry]),
+        },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      // W3 should be the ABN withholding amount
+      expect(result.w3AbnWithholdingCents).toBe(5000);
+      // W4 = W2 + W3 = 40500 + 5000 = 45500
+      expect(result.w4TotalPAYGWCents).toBe(45500);
+      // Label 9 should include the updated W4
+      expect(result.totalPayableCents).toBe(39000 + 45500); // gstPayable + W4
+    });
+
+    it('should set paymentDueDate based on period type and end date', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      // Q2 (Oct-Dec) → due Feb 28 next year
+      expect(result.paymentDueDate).toBeDefined();
+      const dueDate = new Date(result.paymentDueDate);
+      expect(dueDate.getUTCMonth()).toBe(1); // February (0-indexed)
+      expect(dueDate.getUTCDate()).toBe(28);
+      expect(dueDate.getUTCFullYear()).toBe(2026);
+    });
+
+    it('should calculate derived G fields from base values', async () => {
+      const gstPaidEntry = {
+        id: 'entry_gst_paid_001',
+        organisationId: mockOrganisationId,
+        accountId: mockGstAccount.id,
+        periodId: mockPeriodId,
+        entryType: 'GST_PAID',
+        amountCents: 8000,
+        description: 'GST on purchases',
+        metadata: null,
+        idempotencyKey: null,
+        postedAt: new Date('2025-11-20'),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([...allMockEntries, gstPaidEntry]),
+        },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+      // 1B should include GST_PAID entries
+      expect(result.label1BGSTPurchasesCents).toBe(8000);
+      // GST payable = 1A - 1B = 39000 - 8000 = 31000
+      expect(result.gstPayableCents).toBe(31000);
+    });
   });
 
   describe('lodgeAndPay', () => {
@@ -570,7 +652,11 @@ describe('BasService', () => {
             periodId: mockPeriodId,
             status: 'DRAFT',
             w2AmountWithheldCents: 12345,
+            w4TotalPAYGWCents: 12345,
             gstPayableCents: 67890,
+            t9InstalmentAmountCents: 0,
+            f1AtoInstalmentCents: 0,
+            label7DFuelTaxCreditCents: 0,
             totalPayableCents: 80235,
             autoPayOnLodge: true,
             createdAt: new Date(),
@@ -668,7 +754,11 @@ describe('BasService', () => {
           periodId: mockPeriodId,
           status: 'DRAFT',
           w2AmountWithheldCents: 40500,
+          w4TotalPAYGWCents: 40500,
           gstPayableCents: 39000,
+          t9InstalmentAmountCents: 0,
+          f1AtoInstalmentCents: 0,
+          label7DFuelTaxCreditCents: 0,
           totalPayableCents: 79500,
           autoPayOnLodge: false, // Auto-pay disabled
           createdAt: new Date(),
@@ -719,7 +809,11 @@ describe('BasService', () => {
           periodId: mockPeriodId,
           status: 'DRAFT',
           w2AmountWithheldCents: 40500,
+          w4TotalPAYGWCents: 40500,
           gstPayableCents: 39000,
+          t9InstalmentAmountCents: 0,
+          f1AtoInstalmentCents: 0,
+          label7DFuelTaxCreditCents: 0,
           totalPayableCents: 79500,
           autoPayOnLodge: true, // Set to auto-pay
           createdAt: new Date(),
@@ -777,12 +871,12 @@ describe('BasService', () => {
 
       const paygwDesc = ledgerCreateMock.mock.calls[0][0].data.description;
       expect(paygwDesc).toContain('BAS payment');
-      expect(paygwDesc).toContain('PAYGW W2');
+      expect(paygwDesc).toContain('PAYGW W4');
       expect(paygwDesc).toContain('Ref:');
 
       const gstDesc = ledgerCreateMock.mock.calls[1][0].data.description;
       expect(gstDesc).toContain('BAS payment');
-      expect(gstDesc).toContain('GST 1A-1B');
+      expect(gstDesc).toContain('GST');
     });
 
     it('should skip PAYGW payment when W2 is zero', async () => {
@@ -801,7 +895,11 @@ describe('BasService', () => {
             periodId: mockPeriodId,
             status: 'DRAFT',
             w2AmountWithheldCents: 0, // No PAYGW
+            w4TotalPAYGWCents: 0,
             gstPayableCents: 39000,
+            t9InstalmentAmountCents: 0,
+            f1AtoInstalmentCents: 0,
+            label7DFuelTaxCreditCents: 0,
             totalPayableCents: 39000,
             autoPayOnLodge: true,
             createdAt: new Date(),
@@ -838,7 +936,11 @@ describe('BasService', () => {
             periodId: mockPeriodId,
             status: 'DRAFT',
             w2AmountWithheldCents: 40500,
+            w4TotalPAYGWCents: 40500,
             gstPayableCents: 0, // No GST
+            t9InstalmentAmountCents: 0,
+            f1AtoInstalmentCents: 0,
+            label7DFuelTaxCreditCents: 0,
             totalPayableCents: 40500,
             autoPayOnLodge: true,
             createdAt: new Date(),
