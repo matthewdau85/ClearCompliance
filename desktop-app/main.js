@@ -140,7 +140,7 @@ let _pgRedirectTo = null;
   };
 })();
 
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
@@ -1371,6 +1371,11 @@ app.whenReady().then(async () => {
     app.exit(1);
     return;
   }
+
+  // Remove the default Electron menu bar entirely. Copy/paste/undo/redo
+  // keyboard shortcuts (Ctrl+C/V/X/Z/Y, Cmd on macOS) are handled natively
+  // by Chromium in all input fields and textareas — no menu required.
+  Menu.setApplicationMenu(null);
 
   console.log(`[Desktop] ========================================`);
   console.log(`[Desktop] APGMS starting (PID=${process.pid})`);
