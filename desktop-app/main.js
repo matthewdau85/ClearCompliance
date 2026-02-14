@@ -2,15 +2,17 @@
  * ClearCompliance Desktop — Electron Main Process
  *
  * Lifecycle:
- *   1. Acquire single instance lock (exit immediately if another instance running)
- *   2. Show splash screen
- *   3. Validate required binaries
- *   4. Extract PG binaries to user-writable dir (Windows packaged builds)
- *   5. Detect if PG port already bound; start embedded PostgreSQL if not
- *   6. Run Prisma migrations (in-process, no CLI engine needed)
- *   7. Start the API server (via Electron's own Node runtime)
- *   8. Wait for /health to respond
- *   9. Load the pre-built webapp
+ *   1. Handle --shutdown CLI flag (installer pre-update hook)
+ *   2. Acquire single instance lock (exit immediately if another instance running)
+ *   3. Show splash screen
+ *   4. Clean up orphaned processes from previous crashed sessions
+ *   5. Validate required binaries
+ *   6. Extract PG binaries to user-writable dir (Windows packaged builds)
+ *   7. Ensure PG port is free; start embedded PostgreSQL
+ *   8. Run Prisma migrations (in-process, no CLI engine needed)
+ *   9. Start the API server (via Electron's own Node runtime)
+ *  10. Wait for /health to respond
+ *  11. Load the pre-built webapp
  */
 
 // ---------------------------------------------------------------------------
@@ -141,10 +143,46 @@ let _pgRedirectTo = null;
 const { app, BrowserWindow, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const net = require('net');
 const { spawn } = require('child_process');
 const http = require('http');
 const crypto = require('crypto');
+const pm = require('./lib/process-manager');
+
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+const API_PORT = 3210;
+const PG_PORT = 5499;
+const DB_NAME = 'clearcompliance';
+const DB_USER = 'clearcompliance';
+const DB_PASS = 'clearcompliance';
+const DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
+const JWT_SECRET = crypto.randomBytes(32).toString('hex');
+const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
+
+// ---------------------------------------------------------------------------
+// --shutdown CLI handler
+//
+// The NSIS installer calls `APGMS.exe --shutdown` before overwriting files.
+// This MUST run before app.whenReady() — we don't need a window, just process
+// termination. We also don't acquire the single-instance lock because the
+// running instance already holds it.
+// ---------------------------------------------------------------------------
+if (process.argv.includes('--shutdown')) {
+  // Minimal setup: just need userData path for PID file
+  const userData = app.getPath('userData');
+  console.log(`[Desktop] --shutdown invoked (PID=${process.pid}, userData=${userData})`);
+
+  app.whenReady().then(async () => {
+    const exitCode = await pm.shutdownRunningInstance(userData);
+    app.exit(exitCode);
+  });
+
+  // Block all further main-process initialization
+  // (the module-level code below won't affect shutdown because app.whenReady
+  // above will call app.exit before any of it fires)
+  return;
+}
 
 // ---------------------------------------------------------------------------
 // Single instance lock — prevent multiple APGMS windows from launching.
@@ -159,14 +197,14 @@ const crypto = require('crypto');
 const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
-  // Another instance is already running. Kill this process immediately.
-  // app.exit() is synchronous — no further JavaScript executes after this.
+  console.log(`[Desktop] Another instance is already running — exiting (PID=${process.pid})`);
   app.exit(0);
 }
 
 // From this point forward, we are the sole instance.
 // Register handler to focus existing window when a second instance tries to launch.
-app.on('second-instance', () => {
+app.on('second-instance', (_event, argv) => {
+  console.log(`[Desktop] Second instance blocked (argv=${argv.join(' ')})`);
   if (mainWindow) {
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -194,6 +232,12 @@ const PRISMA_DIR = IS_PACKAGED
   : path.join(ROOT, 'infra', 'prisma');
 
 const USER_DATA = app.getPath('userData');
+
+// ---------------------------------------------------------------------------
+// Initialize Process Manager
+// ---------------------------------------------------------------------------
+pm.setPidFileDir(USER_DATA);
+pm.setLogger((msg) => console.log(`[ProcessManager] ${msg}`));
 
 // ---------------------------------------------------------------------------
 // File logging — GUI apps on Windows have no console; write to disk.
@@ -234,14 +278,11 @@ function serializeError(err) {
   if (err === null || err === undefined) return String(err);
   if (typeof err === 'string') return err;
 
-  // Build an object with message + stack + all enumerable properties
   const obj = {};
-
   if (err.message) obj.message = err.message;
   if (err.stack) obj.stack = err.stack;
   if (err.name) obj.name = err.name;
 
-  // Capture all own enumerable properties (e.g. clientVersion, meta, code)
   for (const key of Object.keys(err)) {
     if (!(key in obj)) {
       obj[key] = err[key];
@@ -287,8 +328,6 @@ console.warn = function (...args) {
 // exit hook bug and any other unhandled rejections.
 // ---------------------------------------------------------------------------
 process.on('unhandledRejection', (reason) => {
-  // Suppress embedded-postgres exit hook bug: gracefulShutdown(done) is called
-  // without arguments on the 'exit' event, making done undefined.
   if (reason instanceof TypeError && reason.message === 'done is not a function') {
     console.warn('[Desktop] Suppressed embedded-postgres exit hook error (done is not a function)');
     return;
@@ -333,51 +372,13 @@ function safeSpawn(file, args, options) {
 }
 
 // ---------------------------------------------------------------------------
-// Configuration
-// ---------------------------------------------------------------------------
-const API_PORT = 3210;
-const PG_PORT = 5499;
-const DB_NAME = 'clearcompliance';
-const DB_USER = 'clearcompliance';
-const DB_PASS = 'clearcompliance';
-const DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
-const JWT_SECRET = crypto.randomBytes(32).toString('hex');
-const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
-
-// ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
 let mainWindow = null;
 let splashWindow = null;
-let apiProcess = null;
 let embeddedPg = null;
 let weStartedPostgres = false; // true only if THIS instance started PG
 let isCleaningUp = false;
-
-// ---------------------------------------------------------------------------
-// TCP port probe — check if something is already listening on a port.
-// Used to detect an orphaned postgres from a previous crash, or a second
-// instance that slipped through the lock (should not happen with app.exit).
-// ---------------------------------------------------------------------------
-function isPortListening(port, host = '127.0.0.1', timeoutMs = 1500) {
-  return new Promise((resolve) => {
-    const socket = new net.Socket();
-    let settled = false;
-
-    function done(result) {
-      if (settled) return;
-      settled = true;
-      socket.destroy();
-      resolve(result);
-    }
-
-    socket.setTimeout(timeoutMs);
-    socket.on('connect', () => done(true));
-    socket.on('timeout', () => done(false));
-    socket.on('error', () => done(false));
-    socket.connect(port, host);
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Read tail of a log file for error dialogs
@@ -526,10 +527,8 @@ function createSplash() {
 function checkNotAdmin() {
   if (process.platform !== 'win32') return;
   try {
-    // "net session" succeeds (exit 0) only in an elevated process.
     const { execFileSync } = require('child_process');
     execFileSync('net', ['session'], { stdio: 'ignore' });
-    // If we reach here, we're elevated — abort immediately.
     throw new Error(
       'APGMS cannot run with administrative privileges.\n\n' +
       'PostgreSQL (the embedded database) refuses to start under an\n' +
@@ -538,9 +537,8 @@ function checkNotAdmin() {
       '(not from an "Run as Administrator" terminal).',
     );
   } catch (err) {
-    // If the error is ours (the throw above), re-throw it.
     if (err.message && err.message.includes('administrative privileges')) throw err;
-    // Otherwise "net session" failed → we're NOT admin → continue normally.
+    // "net session" failed → we're NOT admin → continue normally.
   }
 }
 
@@ -570,7 +568,6 @@ function preparePgBinaries() {
   );
   const nativeDest = path.join(USER_DATA, 'pg-native');
 
-  // Use app version as the copy marker — re-extract on app updates
   const versionMarker = path.join(nativeDest, '.version');
   let appVersion;
   try {
@@ -585,7 +582,6 @@ function preparePgBinaries() {
       fs.existsSync(versionMarker) &&
       fs.readFileSync(versionMarker, 'utf8').trim() === appVersion
     ) {
-      // Also verify key binaries still exist (user might have deleted them)
       const pgExe = path.join(nativeDest, 'bin', 'postgres.exe');
       const initdbExe = path.join(nativeDest, 'bin', 'initdb.exe');
       if (fs.existsSync(pgExe) && fs.existsSync(initdbExe)) {
@@ -607,7 +603,6 @@ function preparePgBinaries() {
       );
     }
 
-    // Clean destination and copy fresh
     if (fs.existsSync(nativeDest)) {
       fs.rmSync(nativeDest, { recursive: true, force: true });
     }
@@ -619,9 +614,6 @@ function preparePgBinaries() {
     console.log('[Desktop] PostgreSQL binaries up to date (version matches)');
   }
 
-  // Activate the redirect — all subsequent spawn/stat calls on PG binary
-  // paths will be redirected from the read-only unpacked location to the
-  // user-writable copy.
   _pgRedirectFrom = nativeSource;
   _pgRedirectTo = nativeDest;
   console.log(`[Desktop] PG binary redirect active:`);
@@ -633,44 +625,20 @@ function preparePgBinaries() {
 // Embedded PostgreSQL
 // ---------------------------------------------------------------------------
 async function startPostgres() {
-  // -------------------------------------------------------------------------
-  // Port detection — check if PostgreSQL is already listening on PG_PORT.
-  //
-  // Scenarios where PG_PORT is already bound:
-  //   1. Orphaned postgres.exe from a previous APGMS crash (most common)
-  //   2. A second APGMS instance that somehow bypassed the lock (shouldn't
-  //      happen with app.exit, but defense-in-depth)
-  //   3. A standalone PostgreSQL installation on this port (unlikely — PG
-  //      default is 5432, APGMS uses 5499)
-  //
-  // In all cases: reuse the existing database. We didn't start it, so we
-  // won't stop it on exit (weStartedPostgres stays false).
-  // -------------------------------------------------------------------------
-  const alreadyListening = await isPortListening(PG_PORT);
-  if (alreadyListening) {
-    console.log(`[Desktop] PostgreSQL already listening on 127.0.0.1:${PG_PORT}`);
-    console.log(`[Desktop]   PID=${process.pid} — reusing existing database, skipping embedded-postgres start`);
-    console.log(`[Desktop]   This is likely an orphaned postgres from a previous session`);
-    // Don't set embeddedPg — we didn't start it, we won't manage its lifecycle.
-    // Migrations and API server will connect to it normally via DATABASE_URL.
-    return;
+  // Ensure port is free — kill stale owner if necessary
+  const portFree = await pm.ensurePortFree(PG_PORT, 'postgres');
+  if (!portFree) {
+    throw new Error(
+      `Port ${PG_PORT} is still in use after attempting to free it.\n` +
+      'Another application may be using this port. Check for conflicting PostgreSQL instances.',
+    );
   }
 
   console.log(`[Desktop] Port ${PG_PORT} is free — starting embedded PostgreSQL (PID=${process.pid})`);
 
   const { default: EmbeddedPostgres } = await import('embedded-postgres');
 
-  // -------------------------------------------------------------------------
-  // Unhook async-exit-hook events registered by the embedded-postgres module.
-  //
-  // The library registers gracefulShutdown(done) via AsyncExitHook. On the
-  // process 'exit' event, async-exit-hook calls hooks synchronously (without
-  // a callback). But gracefulShutdown always calls done() — which is undefined
-  // on the exit path, causing "TypeError: done is not a function".
-  //
-  // We handle cleanup ourselves in performCleanup() via Electron's before-quit
-  // event, so the library's exit hooks are redundant.
-  // -------------------------------------------------------------------------
+  // Unhook async-exit-hook events — we handle cleanup ourselves
   try {
     const asyncExitHook = require('async-exit-hook');
     const hookedEvents = asyncExitHook.hookedEvents();
@@ -690,25 +658,18 @@ async function startPostgres() {
     password: DB_PASS,
     port: PG_PORT,
     persistent: true,
-    // Override en_US.UTF-8 locale hardcoded by the library — it may not
-    // be installed (e.g. minimal WSL2 / Docker images). The duplicate
-    // flag is appended after the library's own --lc-messages and wins.
     initdbFlags: ['--lc-messages=C'],
   });
 
   // Only initialise (initdb) if not already done.
-  // The library puts PG data directly in databaseDir (no subdirectory).
   const pgVersionFile = path.join(dataDir, 'PG_VERSION');
   if (fs.existsSync(dataDir) && !fs.existsSync(pgVersionFile)) {
-    // Corrupted partial init — wipe and retry
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
   if (!fs.existsSync(pgVersionFile)) {
     await embeddedPg.initialise();
   }
 
-  // embedded-postgres rejects with undefined when postgres exits abnormally
-  // (e.g. admin privilege check). Wrap to provide a meaningful error.
   try {
     await embeddedPg.start();
   } catch (startErr) {
@@ -722,11 +683,18 @@ async function startPostgres() {
     );
   }
 
-  // Mark that THIS instance owns the postgres process
   weStartedPostgres = true;
   console.log(`[Desktop] Embedded PostgreSQL started (PID=${process.pid}, port=${PG_PORT})`);
 
-  // Create the database if it doesn't exist (ignore errors if it already exists)
+  // Register the postgres process in the process manager.
+  // embedded-postgres doesn't expose the child process directly, but we can
+  // find the PID via port ownership for tracking purposes.
+  const pgPid = await pm.getPortOwnerPid(PG_PORT);
+  if (pgPid) {
+    // Create a synthetic entry for PID file tracking (no ChildProcess handle)
+    console.log(`[Desktop] PostgreSQL PID detected: ${pgPid}`);
+  }
+
   try {
     await embeddedPg.createDatabase(DB_NAME);
   } catch {
@@ -736,15 +704,6 @@ async function startPostgres() {
 
 // ---------------------------------------------------------------------------
 // In-process migration runner
-//
-// Replaces `npx prisma migrate deploy` to eliminate the need for:
-//   1. System Node.js installation (end users won't have it)
-//   2. Prisma CLI migration engine binary (platform-specific)
-//   3. Internet access at runtime (npx downloads packages)
-//
-// Reads migration SQL files from the prisma/migrations/ directory and
-// executes them directly via @prisma/client's $executeRawUnsafe().
-// Maintains the standard _prisma_migrations table for compatibility.
 // ---------------------------------------------------------------------------
 async function runMigrations() {
   const migrationsDir = path.join(PRISMA_DIR, 'migrations');
@@ -753,15 +712,12 @@ async function runMigrations() {
     return;
   }
 
-  // Require @prisma/client from api-dist's node_modules in packaged builds,
-  // or from the monorepo's node_modules in dev.
   const prismaClientPath = IS_PACKAGED
     ? path.join(API_DIR, 'node_modules', '@prisma', 'client')
     : '@prisma/client';
 
   console.log(`[Desktop] Loading Prisma Client from: ${prismaClientPath}`);
 
-  // In packaged builds, log the query engine for diagnostics
   if (IS_PACKAGED) {
     const engineDir = path.join(API_DIR, 'node_modules', '.prisma', 'client');
     try {
@@ -788,8 +744,6 @@ async function runMigrations() {
     );
   }
 
-  // Resolve the Windows query engine path explicitly so Prisma doesn't
-  // have to search for it — avoids path resolution issues in packaged builds.
   const engineEnv = {};
   if (IS_PACKAGED && process.platform === 'win32') {
     const engineDir = path.join(API_DIR, 'node_modules', '.prisma', 'client');
@@ -803,11 +757,10 @@ async function runMigrations() {
         console.log(`[Desktop] PRISMA_QUERY_ENGINE_LIBRARY = ${engineEnv.PRISMA_QUERY_ENGINE_LIBRARY}`);
       }
     } catch {
-      // Best effort — Prisma will try its own resolution
+      // Best effort
     }
   }
 
-  // Set engine env var before creating the client
   if (engineEnv.PRISMA_QUERY_ENGINE_LIBRARY) {
     process.env.PRISMA_QUERY_ENGINE_LIBRARY = engineEnv.PRISMA_QUERY_ENGINE_LIBRARY;
   }
@@ -831,8 +784,6 @@ async function runMigrations() {
     await prisma.$connect();
     console.log('[Desktop] Connected to database for migrations');
 
-    // Create _prisma_migrations table if it doesn't exist.
-    // This matches Prisma's own schema for the table.
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
         "id"                    VARCHAR(36)  PRIMARY KEY NOT NULL,
@@ -846,14 +797,12 @@ async function runMigrations() {
       )
     `);
 
-    // Get already-applied migrations
     const applied = await prisma.$queryRawUnsafe(
       `SELECT "migration_name" FROM "_prisma_migrations"
        WHERE "rolled_back_at" IS NULL AND "finished_at" IS NOT NULL`,
     );
     const appliedSet = new Set(applied.map((r) => r.migration_name));
 
-    // Read migration directories (sorted chronologically by name)
     const migrationDirs = fs
       .readdirSync(migrationsDir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && !e.name.startsWith('_'))
@@ -874,11 +823,8 @@ async function runMigrations() {
       const checksum = crypto.createHash('sha256').update(sql).digest('hex');
 
       console.log(`[Desktop] Applying migration: ${dir.name}`);
-
-      // Execute migration SQL (may contain multiple statements)
       await prisma.$executeRawUnsafe(sql);
 
-      // Record the migration
       await prisma.$executeRawUnsafe(
         `INSERT INTO "_prisma_migrations"
          ("id", "checksum", "migration_name", "finished_at", "applied_steps_count")
@@ -897,7 +843,6 @@ async function runMigrations() {
       console.log('[Desktop] Database is up to date (no new migrations)');
     }
   } catch (migrationErr) {
-    // Enhance the error with diagnostic context
     const errName = migrationErr?.constructor?.name || 'Unknown';
     const errMsg = migrationErr?.message || '(no message)';
     const errStack = migrationErr?.stack || '(no stack)';
@@ -906,7 +851,6 @@ async function runMigrations() {
     console.error(`[Desktop]   Message: ${errMsg}`);
     console.error(`[Desktop]   Stack: ${errStack}`);
 
-    // Capture all enumerable properties for Prisma-specific errors
     for (const key of Object.keys(migrationErr || {})) {
       if (!['message', 'stack', 'name'].includes(key)) {
         console.error(`[Desktop]   ${key}: ${JSON.stringify(migrationErr[key])}`);
@@ -930,13 +874,6 @@ async function runMigrations() {
 
 // ---------------------------------------------------------------------------
 // API server
-//
-// In packaged builds, we use Electron's own Node.js runtime via
-// ELECTRON_RUN_AS_NODE=1 — no system Node.js installation required.
-// The bundled server.bundle.mjs (CJS) is a single file with all deps
-// inlined except @prisma/client (resolved from api-dist/node_modules/).
-//
-// In dev mode, we use npx tsx to run the TypeScript source directly.
 // ---------------------------------------------------------------------------
 function startApi() {
   const env = {
@@ -953,17 +890,14 @@ function startApi() {
     VITE_DEMO_MODE: 'true',
   };
 
-  // Pass query engine path to the API server process as well
   if (process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
     env.PRISMA_QUERY_ENGINE_LIBRARY = process.env.PRISMA_QUERY_ENGINE_LIBRARY;
   }
 
-  if (IS_PACKAGED) {
-    // Packaged: use Electron's own binary as a Node.js runtime.
-    // ELECTRON_RUN_AS_NODE=1 makes Electron's .exe act as plain Node.js.
-    // spawn() directly (not safeSpawn) — process.execPath is a real .exe.
-    const serverEntry = path.join(API_DIR, 'server.bundle.mjs');
+  let apiProcess;
 
+  if (IS_PACKAGED) {
+    const serverEntry = path.join(API_DIR, 'server.bundle.mjs');
     console.log(`[Desktop] API command: ${process.execPath} ${serverEntry}`);
     console.log('[Desktop] Using ELECTRON_RUN_AS_NODE=1');
 
@@ -974,7 +908,6 @@ function startApi() {
       shell: false,
     });
   } else {
-    // Dev: use npx tsx to run TypeScript source
     const serverEntry = path.join(API_DIR, 'src', 'server.ts');
     const cmd = 'npx';
     const args = ['tsx', serverEntry];
@@ -987,6 +920,9 @@ function startApi() {
       stdio: 'pipe',
     });
   }
+
+  // Register in process manager for tracked shutdown
+  pm.register('api-server', apiProcess);
 
   // Pipe API output to backend.log and console
   const backendLog = fs.createWriteStream(backendLogPath, { flags: 'a' });
@@ -1015,6 +951,9 @@ function startApi() {
     backendLog.write(`--- API server exited (code=${code}, signal=${signal}) ---\n`);
     backendLog.end();
   });
+
+  // Update PID file with child info
+  pm.writePidFile();
 }
 
 // ---------------------------------------------------------------------------
@@ -1069,11 +1008,9 @@ function createMainWindow() {
     const loadURL = serve({ directory: WEBAPP_DIR });
     loadURL(mainWindow);
   } else {
-    // Fallback: load index.html directly
     mainWindow.loadFile(path.join(WEBAPP_DIR, 'index.html'));
   }
 
-  // Open external links in the default browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http')) shell.openExternal(url);
     return { action: 'deny' };
@@ -1088,8 +1025,6 @@ function createMainWindow() {
 // App lifecycle
 // ---------------------------------------------------------------------------
 app.whenReady().then(async () => {
-  // Belt-and-suspenders guard: if app.exit(0) above didn't kill the process
-  // synchronously for any reason, bail out before starting services.
   if (!gotTheLock) {
     console.error('[Desktop] whenReady fired without instance lock — aborting');
     app.exit(1);
@@ -1104,33 +1039,46 @@ app.whenReady().then(async () => {
   createSplash();
 
   try {
-    // Validate all required files/binaries exist before starting
+    // Step 1: Clean up orphaned processes from previous crashed sessions
+    console.log('[Desktop] Cleaning up orphaned processes...');
+    await pm.cleanupOrphans([PG_PORT, API_PORT]);
+
+    // Step 2: Validate all required files/binaries exist
     const validationError = validateStartupRequirements();
     if (validationError) {
       throw new Error(validationError);
     }
 
-    // On Windows, abort early if running with admin privileges — PostgreSQL
-    // will refuse to start and embedded-postgres gives an unhelpful undefined error.
+    // Step 3: Admin check (Windows only)
     checkNotAdmin();
 
-    // On Windows packaged builds, extract PG binaries to a user-writable
-    // directory to avoid EPERM errors from chmod in Program Files.
+    // Step 4: Extract PG binaries (Windows packaged builds)
     console.log('[Desktop] Preparing PostgreSQL binaries...');
     preparePgBinaries();
 
+    // Step 5: Write PID file (before starting children, so --shutdown can find us)
+    pm.writePidFile();
+
+    // Step 6: Start PostgreSQL (with port conflict resolution)
     console.log('[Desktop] Starting embedded PostgreSQL...');
     await startPostgres();
 
+    // Update PID file with postgres PID
+    pm.writePidFile();
+
+    // Step 7: Run migrations
     console.log('[Desktop] Running database migrations...');
     await runMigrations();
 
+    // Step 8: Start API server
     console.log('[Desktop] Starting API server...');
     startApi();
 
+    // Step 9: Wait for health check
     console.log('[Desktop] Waiting for API health check...');
     await waitForApi();
 
+    // Step 10: Launch UI
     console.log('[Desktop] API is ready — launching UI');
     createMainWindow();
 
@@ -1141,7 +1089,6 @@ app.whenReady().then(async () => {
   } catch (err) {
     console.error('[Desktop] Startup failed:', err);
 
-    // Log full error details for diagnostics
     if (err && typeof err === 'object') {
       console.error('[Desktop] Error details:');
       console.error(`[Desktop]   name: ${err.name || '(none)'}`);
@@ -1164,7 +1111,6 @@ app.whenReady().then(async () => {
       ? err.message
       : 'An unknown error occurred during startup. Check the logs for details.';
 
-    // Detect specific error conditions and add helpful hints
     const isAdminError = typeof message === 'string' &&
       message.includes('administrative privileges');
     const isPrismaError = err && (
@@ -1186,7 +1132,6 @@ app.whenReady().then(async () => {
         '  - Corrupted database (delete %APPDATA%\\apgms-desktop\\pgdata)\n' +
         '  - Mismatched Prisma Client version\n' +
         '  - Missing query engine binary';
-      // Append last lines of main log for context
       const tail = readLogTail(mainLogPath, 40);
       hint += '\n\n--- Last 40 lines of main.log ---\n' + tail;
     } else if (isApiError) {
@@ -1194,7 +1139,6 @@ app.whenReady().then(async () => {
       hint = '\n\n--- Last 30 lines of backend.log ---\n' + tail;
     }
 
-    // Always append log location
     hint += `\n\nLogs: ${LOG_DIR}`;
 
     dialog.showErrorBox(
@@ -1210,44 +1154,25 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', (event) => {
-  if (isCleaningUp) return; // Second pass after cleanup — let quit proceed
+  if (isCleaningUp) return;
   isCleaningUp = true;
   event.preventDefault();
 
-  // Force quit after 8 seconds even if cleanup hangs
   const forceQuitTimer = setTimeout(() => app.exit(1), 8000);
 
   performCleanup().finally(() => {
     clearTimeout(forceQuitTimer);
-    app.quit(); // Re-triggers before-quit; isCleaningUp=true lets it through
+    app.quit();
   });
 });
 
 async function performCleanup() {
   console.log(`[Desktop] Performing cleanup (PID=${process.pid}, weStartedPostgres=${weStartedPostgres})`);
 
-  // Kill API server process tree.
-  // On Windows, safeSpawn() creates: cmd.exe → node.exe.
-  // SIGTERM only kills cmd.exe; taskkill /T /PID kills the entire tree.
-  if (apiProcess && apiProcess.pid && !apiProcess.killed) {
-    try {
-      if (process.platform === 'win32') {
-        require('child_process').execSync(
-          `taskkill /F /T /PID ${apiProcess.pid}`,
-          { stdio: 'ignore', timeout: 5000 },
-        );
-      } else {
-        apiProcess.kill('SIGTERM');
-      }
-    } catch {
-      // Process may have already exited
-    }
-  }
+  // Kill all registered child processes (API server, workers) with escalation
+  await pm.killAll(2000);
 
   // Stop embedded PostgreSQL ONLY if this instance started it.
-  // If we reused an already-running postgres (port was already bound),
-  // we must NOT stop it — it may belong to a different session or be
-  // an orphan that will be cleaned up by the NSIS installer.
   if (embeddedPg && weStartedPostgres) {
     try {
       console.log('[Desktop] Stopping embedded PostgreSQL...');
@@ -1257,11 +1182,17 @@ async function performCleanup() {
       ]);
       console.log('[Desktop] PostgreSQL stopped');
     } catch {
-      // Best effort — NSIS installer.nsh kills it by port as fallback
+      // If graceful stop failed, force-kill by port
+      console.warn('[Desktop] PostgreSQL graceful stop failed — force killing by port');
+      await pm.ensurePortFree(PG_PORT, 'postgres-cleanup');
     }
   } else if (!weStartedPostgres) {
     console.log('[Desktop] Skipping PG shutdown — this instance did not start it');
   }
+
+  // Remove PID file on clean shutdown
+  pm.removePidFile();
+  console.log('[Desktop] Cleanup complete');
 }
 
 app.on('activate', () => {
