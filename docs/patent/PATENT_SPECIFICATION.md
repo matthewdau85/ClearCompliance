@@ -29,19 +29,19 @@
 
 ## TECHNICAL FIELD
 
-[0001] The present invention relates to computer-implemented systems for automated tax compliance management. More particularly, the invention relates to a system and method for ingesting financial data from multiple heterogeneous source systems, computing regulatory obligation states in real-time, maintaining a cryptographically-verified immutable audit trail, and generating regulatory lodgement forms with full source-entry traceability.
+[0001] The present invention relates to computer-implemented systems for automated tax compliance management. More particularly, the invention relates to a system and method for ingesting financial data from multiple heterogeneous source systems, computing regulatory obligation states in real-time, maintaining a cryptographically-verified immutable audit trail, and generating regulatory lodgment forms with full source-entry traceability.
 
-[0002] The invention has particular application in the field of Australian taxation compliance, including Pay As You Go Withholding (PAYGW), Goods and Services Tax (GST), Superannuation Guarantee, Fringe Benefits Tax (FBT), and Business Activity Statement (BAS) preparation and lodgement, though the principles are applicable to tax compliance management in any jurisdiction.
+[0002] The invention has particular application in the field of Australian taxation compliance, including Pay As You Go Withholding (PAYGW), Goods and Services Tax (GST), Superannuation Guarantee, Fringe Benefits Tax (FBT), and Business Activity Statement (BAS) preparation and lodgment, though the principles are applicable to tax compliance management in any jurisdiction.
 
 ---
 
 ## BACKGROUND ART
 
-[0003] Businesses operating in Australia are subject to multiple concurrent tax obligations administered by the Australian Taxation Office (ATO). These obligations include PAYGW (withholding tax from employee wages), GST (consumption tax on goods and services), Superannuation Guarantee (mandatory employer contributions to employee retirement funds), FBT (tax on non-cash employee benefits), and PAYG Instalments (prepayment of income tax). Each obligation has distinct calculation rules, reporting periods, lodgement deadlines, and regulatory forms.
+[0003] Businesses operating in Australia are subject to multiple concurrent tax obligations administered by the Australian Taxation Office (ATO). These obligations include PAYGW (withholding tax from employee wages), GST (consumption tax on goods and services), Superannuation Guarantee (mandatory employer contributions to employee retirement funds), FBT (tax on non-cash employee benefits), and PAYG Instalments (prepayment of income tax). Each obligation has distinct calculation rules, reporting periods, lodgment deadlines, and regulatory forms.
 
 [0004] The current state of the art for managing these obligations typically involves one or more of the following approaches:
 
-[0005] First, manual processes where a bookkeeper or accountant extracts data from accounting software, payroll systems, and bank statements, manually calculates tax amounts, and manually prepares BAS forms for lodgement. This approach is error-prone, time-consuming, and provides no automated audit trail.
+[0005] First, manual processes where a bookkeeper or accountant extracts data from accounting software, payroll systems, and bank statements, manually calculates tax amounts, and manually prepares BAS forms for lodgment. This approach is error-prone, time-consuming, and provides no automated audit trail.
 
 [0006] Second, single-source accounting software (such as Xero, MYOB, or QuickBooks) that can prepare BAS from transactions recorded within that single system. However, these systems do not reconcile data across multiple source systems (e.g., a business using one system for accounting and a different system for payroll), cannot detect anomalies across data sources, and do not provide cryptographically-verified evidence of compliance.
 

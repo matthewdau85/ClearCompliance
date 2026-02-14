@@ -48,7 +48,7 @@ export type STPEventStatus = 'PENDING' | 'SUBMITTED' | 'ACCEPTED' | 'REJECTED' |
 export type BASPeriodType = 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
 /**
- * BAS Lodgement Status
+ * BAS Lodgment Status
  */
 export type BASStatus = 'DRAFT' | 'READY' | 'SUBMITTED' | 'ACCEPTED' | 'REJECTED' | 'AMENDED';
 
@@ -216,10 +216,10 @@ export interface BASData {
 }
 
 /**
- * BAS Lodgement result
+ * BAS Lodgment result
  */
-export interface BASLodgementResult {
-  /** Lodgement reference */
+export interface BASLodgmentResult {
+  /** Lodgment reference */
   referenceNumber: string;
   /** Status */
   status: BASStatus;
@@ -424,12 +424,12 @@ export class STPConnector extends BaseConnector {
 /**
  * ATO Business Activity Statement Connector
  *
- * Framework for BAS preparation and lodgement.
- * Requires DSP registration for electronic lodgement.
+ * Framework for BAS preparation and lodgment.
+ * Requires DSP registration for electronic lodgment.
  */
 export class BASConnector extends BaseConnector {
   readonly id = 'ato-bas';
-  readonly name = 'ATO BAS Lodgement';
+  readonly name = 'ATO BAS Lodgment';
   readonly type = 'ATO_PORTAL' as const;
   readonly version = '1.0.0';
 
@@ -449,7 +449,7 @@ export class BASConnector extends BaseConnector {
 
   static readonly info: ConnectorInfo = {
     type: 'ato-bas',
-    name: 'ATO BAS Lodgement',
+    name: 'ATO BAS Lodgment',
     description: 'Prepare and lodge Business Activity Statements',
     version: '1.0.0',
     category: 'ATO_PORTAL',
@@ -566,7 +566,7 @@ export class BASConnector extends BaseConnector {
    * NOTE: This is a framework implementation.
    * Production use requires valid DSP credentials.
    */
-  async lodgeBAS(basData: BASData): Promise<BASLodgementResult> {
+  async lodgeBAS(basData: BASData): Promise<BASLodgmentResult> {
     this.ensureConnected();
 
     // Validate BAS data
@@ -590,15 +590,15 @@ export class BASConnector extends BaseConnector {
         ? Math.abs(basData.calculated.label9TotalPayableOrRefundCents)
         : 0,
       errors: [
-        'This is a framework implementation. Production lodgement requires DSP registration with ATO.',
+        'This is a framework implementation. Production lodgment requires DSP registration with ATO.',
       ],
     };
   }
 
   /**
-   * Get BAS lodgement status
+   * Get BAS lodgment status
    */
-  async getLodgementStatus(referenceNumber: string): Promise<BASLodgementResult> {
+  async getLodgmentStatus(referenceNumber: string): Promise<BASLodgmentResult> {
     this.ensureConnected();
 
     return {

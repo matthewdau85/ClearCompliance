@@ -17,8 +17,9 @@ import {
   usePeriods,
   useApiClient,
 } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, DetailPanel, DetailRow } from '@/components/shared';
 import { formatCurrency } from '@/lib/utils';
+import type { TrustAccount } from '@/api/client';
 import { Vault, Shield, Receipt, Users } from 'lucide-react';
 import {
   AreaChart,
@@ -78,6 +79,9 @@ export function TrustAccountsPage() {
   const accounts = accountsData?.accounts ?? [];
   const summary = summaryData?.summary;
   const periods = periodsData?.periods ?? [];
+
+  // Detail panel state
+  const [selectedAccount, setSelectedAccount] = useState<TrustAccount | null>(null);
 
   // Fund dialog state
   const [showFundForm, setShowFundForm] = useState(false);
@@ -267,7 +271,11 @@ export function TrustAccountsPage() {
                 </thead>
                 <tbody>
                   {accounts.map((account) => (
-                    <tr key={account.accountId} className="border-b">
+                    <tr
+                      key={account.accountId}
+                      className="border-b cursor-pointer hover:bg-muted/50"
+                      onClick={() => setSelectedAccount(account)}
+                    >
                       <td className="py-2 font-mono">{account.code}</td>
                       <td className="py-2">{account.name}</td>
                       <td className="py-2 text-right font-medium">
@@ -312,6 +320,22 @@ export function TrustAccountsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Trust Account Detail Panel */}
+      <DetailPanel
+        open={!!selectedAccount}
+        onClose={() => setSelectedAccount(null)}
+        title="Trust Account Detail"
+      >
+        {selectedAccount && (
+          <dl>
+            <DetailRow label="Account Name" value={selectedAccount.name} />
+            <DetailRow label="Account Code" value={selectedAccount.code} mono />
+            <DetailRow label="Balance" value={formatCurrency(selectedAccount.balanceCents)} />
+            <DetailRow label="Account ID" value={selectedAccount.accountId} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

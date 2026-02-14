@@ -14,8 +14,9 @@ import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { usePeriods, useCreatePeriod } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel, ATOBanner } from '@/components/shared';
+import { useToast, HelpPanel, ATOBanner, DetailPanel, DetailRow } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
+import type { Period } from '@/api/client';
 
 export function PeriodsPage() {
   const client = useApiClient();
@@ -25,6 +26,7 @@ export function PeriodsPage() {
   const createPeriod = useCreatePeriod(client);
   const periods = data?.periods || [];
 
+  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [periodType, setPeriodType] = useState<'QUARTERLY' | 'MONTHLY'>('QUARTERLY');
   const [startDate, setStartDate] = useState('');
@@ -181,7 +183,11 @@ export function PeriodsPage() {
                 </thead>
                 <tbody>
                   {periods.map((period) => (
-                    <tr key={period.id} className="border-b">
+                    <tr
+                      key={period.id}
+                      className="border-b cursor-pointer hover:bg-muted/50"
+                      onClick={() => setSelectedPeriod(period)}
+                    >
                       <td className="py-3">{period.periodType}</td>
                       <td className="py-3">{formatDate(period.startDate)}</td>
                       <td className="py-3">{formatDate(period.endDate)}</td>
@@ -189,7 +195,7 @@ export function PeriodsPage() {
                         <PeriodStatusBadge status={period.status} />
                       </td>
                       <td className="py-3">v{period.version}</td>
-                      <td className="py-3">
+                      <td className="py-3" onClick={(e) => e.stopPropagation()}>
                         <Link to={`/periods/${period.id}`}>
                           <Button variant="ghost" size="sm">
                             View
@@ -204,6 +210,34 @@ export function PeriodsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedPeriod}
+        onClose={() => setSelectedPeriod(null)}
+        title="Period Detail"
+      >
+        {selectedPeriod && (
+          <dl>
+            <DetailRow label="Name" value={`${selectedPeriod.periodType} Period`} />
+            <DetailRow label="Type" value={selectedPeriod.periodType} />
+            <DetailRow
+              label="Status"
+              value={<PeriodStatusBadge status={selectedPeriod.status} />}
+            />
+            <DetailRow label="Start Date" value={formatDate(selectedPeriod.startDate)} />
+            <DetailRow label="End Date" value={formatDate(selectedPeriod.endDate)} />
+            <DetailRow label="Version" value={`v${selectedPeriod.version}`} />
+            <DetailRow label="Locked" value={selectedPeriod.lockedAt ? 'Yes' : 'No'} />
+            {selectedPeriod.lockedAt && (
+              <DetailRow label="Locked At" value={formatDate(selectedPeriod.lockedAt)} />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedPeriod.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedPeriod.updatedAt)} />
+            <DetailRow label="Period ID" value={selectedPeriod.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

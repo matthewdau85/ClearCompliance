@@ -233,7 +233,7 @@ ClearCompliance connects to the systems you already use:
 - **Bank Feeds** — Automatic transaction import
 - **Accounting Software** — Xero, MYOB, QuickBooks (via connector framework)
 - **Payroll Systems** — Automatic PAYGW and super calculation triggers
-- **ATO Portal** — Direct BAS lodgement preparation
+- **ATO Portal** — Direct BAS lodgment preparation
 
 All connectors use OAuth 2.0 with encrypted credential storage (AES-256-GCM).
 

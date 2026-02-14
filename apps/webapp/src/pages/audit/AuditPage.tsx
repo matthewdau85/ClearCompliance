@@ -11,8 +11,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useAuditLogs, useAuditChainVerification, useApiClient } from '@/api/hooks';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, DetailPanel, DetailRow } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
+import type { AuditLogItem } from '@/api/client';
 
 const ENTITY_TYPES = [
   'Period',
@@ -38,6 +39,7 @@ export function AuditPage() {
   const [entityType, setEntityType] = useState('');
   const [entityId, setEntityId] = useState('');
   const [page, setPage] = useState(0);
+  const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
   const pageSize = 50;
 
   const { data, isLoading, error } = useAuditLogs(client, {
@@ -179,7 +181,11 @@ export function AuditPage() {
                   </thead>
                   <tbody>
                     {logs.map((log) => (
-                      <tr key={log.id} className="border-b">
+                      <tr
+                        key={log.id}
+                        className="border-b cursor-pointer hover:bg-muted/50"
+                        onClick={() => setSelectedLog(log)}
+                      >
                         <td className="py-3 text-sm">{formatDate(log.createdAt)}</td>
                         <td className="py-3">
                           <Badge variant={actionColors[log.action] || 'default'}>
@@ -226,6 +232,49 @@ export function AuditPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedLog}
+        onClose={() => setSelectedLog(null)}
+        title="Audit Log Detail"
+      >
+        {selectedLog && (
+          <dl>
+            <DetailRow label="Timestamp" value={formatDate(selectedLog.createdAt)} />
+            <DetailRow label="Actor" value={selectedLog.actorUserId || 'System'} />
+            <DetailRow
+              label="Action"
+              value={
+                <Badge variant={actionColors[selectedLog.action] || 'default'}>
+                  {selectedLog.action}
+                </Badge>
+              }
+            />
+            <DetailRow label="Entity Type" value={selectedLog.entityType} />
+            <DetailRow label="Entity ID" value={selectedLog.entityId} mono />
+            <DetailRow
+              label="Details"
+              value={
+                selectedLog.changes ? (
+                  <pre className="text-xs font-mono whitespace-pre-wrap text-left max-h-48 overflow-y-auto bg-muted/50 rounded p-2">
+                    {JSON.stringify(JSON.parse(selectedLog.changes), null, 2)}
+                  </pre>
+                ) : (
+                  <span className="text-muted-foreground">No details</span>
+                )
+              }
+            />
+            <DetailRow label="Current Hash" value={selectedLog.currentHash} mono />
+            {selectedLog.previousHash && (
+              <DetailRow label="Previous Hash" value={selectedLog.previousHash} mono />
+            )}
+            {selectedLog.requestId && (
+              <DetailRow label="Request ID" value={selectedLog.requestId} mono />
+            )}
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

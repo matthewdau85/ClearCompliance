@@ -21,8 +21,9 @@ import {
 } from '@/api/hooks/useIntegrations';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, DetailPanel, DetailRow } from '@/components/shared';
 import type { ConnectorInfo, Integration } from '@/api/client';
+import { formatDate } from '@/lib/utils';
 import { AccountMappingModal } from './AccountMappingModal';
 import { ConnectorConnectModal } from './ConnectorConnectModal';
 
@@ -54,6 +55,7 @@ export function IntegrationsPage() {
   const [connectingConnector, setConnectingConnector] = useState<ConnectorInfo | null>(null);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
+  const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
 
   const isReadOnly = useIsReadOnly();
   const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
@@ -196,7 +198,11 @@ export function IntegrationsPage() {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {integrations.map((integration) => (
-                <div key={integration.id} className="rounded-lg border p-4 space-y-3">
+                <div
+                  key={integration.id}
+                  className="rounded-lg border p-4 space-y-3 cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => setSelectedIntegration(integration)}
+                >
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="font-medium">{integration.displayName}</h3>
@@ -477,6 +483,56 @@ export function IntegrationsPage() {
           </Card>
         </div>
       )}
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedIntegration}
+        onClose={() => setSelectedIntegration(null)}
+        title={selectedIntegration?.displayName || 'Integration Detail'}
+      >
+        {selectedIntegration && (
+          <dl>
+            <DetailRow label="Name" value={selectedIntegration.displayName} />
+            <DetailRow
+              label="Type"
+              value={
+                categoryLabels[selectedIntegration.connectorType] ||
+                selectedIntegration.connectorType
+              }
+            />
+            <DetailRow
+              label="Status"
+              value={<IntegrationStatusBadge status={selectedIntegration.status} />}
+            />
+            <DetailRow label="Connector" value={selectedIntegration.connectorType} />
+            <DetailRow
+              label="Last Sync"
+              value={
+                selectedIntegration.lastSyncAt
+                  ? formatDate(selectedIntegration.lastSyncAt)
+                  : 'Never synced'
+              }
+            />
+            {selectedIntegration.lastSyncStatus && (
+              <DetailRow label="Last Sync Status" value={selectedIntegration.lastSyncStatus} />
+            )}
+            <DetailRow label="Sync Count" value={selectedIntegration.syncCount.toString()} />
+            <DetailRow
+              label="Active"
+              value={
+                selectedIntegration.isActive ? (
+                  <Badge variant="success">Yes</Badge>
+                ) : (
+                  <Badge variant="secondary">No</Badge>
+                )
+              }
+            />
+            <DetailRow label="Created" value={formatDate(selectedIntegration.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedIntegration.updatedAt)} />
+            <DetailRow label="Connector ID" value={selectedIntegration.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

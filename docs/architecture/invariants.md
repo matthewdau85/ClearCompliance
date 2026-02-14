@@ -283,7 +283,7 @@ The `verifyChain(organisationId)` method walks all events in chronological order
 | Attribute | Detail |
 |---|---|
 | **What** | All mutating HTTP requests (`POST`, `PUT`, `PATCH`, `DELETE`) require an `Idempotency-Key` header. The key must be 8-128 characters. Duplicate submissions with the same key return the cached response without re-executing the operation. |
-| **Why** | Network failures, client retries, and user double-clicks can cause duplicate mutations. In a financial system, a duplicated ledger posting or BAS lodgement would produce incorrect balances and potentially double tax payments. Idempotency ensures exactly-once semantics for all write operations. |
+| **Why** | Network failures, client retries, and user double-clicks can cause duplicate mutations. In a financial system, a duplicated ledger posting or BAS lodgment would produce incorrect balances and potentially double tax payments. Idempotency ensures exactly-once semantics for all write operations. |
 | **Where** | `apps/api-gateway/src/middleware/idempotency.ts` (header enforcement); `infra/prisma/schema.prisma` (`IdempotencyRecord` model, lines 255-269) |
 | **Enforcement Mechanism** | |
 

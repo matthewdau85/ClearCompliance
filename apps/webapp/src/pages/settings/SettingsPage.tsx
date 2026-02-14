@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import {
   useDemoDatasets,
   useResetDemoData,
@@ -19,6 +20,7 @@ import {
   useOrgSettings,
   useUpdateOrgSettings,
 } from '@/api/hooks';
+import { useQuery } from '@tanstack/react-query';
 import type { DemoDataset } from '@/api/client';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -55,6 +57,112 @@ const roleBadgeVariants: Record<string, 'default' | 'secondary' | 'success' | 'w
   REGULATOR_READONLY: 'warning',
   SYSTEM: 'default',
 };
+
+function TaxSpecCard({
+  client,
+  showSuccess,
+  showError,
+}: {
+  client: ReturnType<typeof useApiClient>;
+  showSuccess: (title: string, msg: string) => void;
+  showError: (title: string, msg: string) => void;
+}) {
+  const { data: allPluginsData } = useQuery({
+    queryKey: ['taxPlugins'],
+    queryFn: () => client.getTaxPlugins(),
+  });
+  const { data: orgSettingsData } = useOrgSettings(client);
+  const updateOrgSettings = useUpdateOrgSettings(client);
+  const { activeSpecs } = useTaxSpec();
+
+  const allPlugins = allPluginsData?.plugins ?? [];
+  const currentActiveIds = orgSettingsData?.settings?.activeTaxSpecIds ?? [];
+
+  const handleToggleSpec = async (specId: string) => {
+    const isActive = currentActiveIds.length === 0 ? true : currentActiveIds.includes(specId);
+    let newIds: string[];
+    if (currentActiveIds.length === 0) {
+      // Currently "all active" — remove this one
+      newIds = allPlugins.map((p) => p.id).filter((id) => id !== specId);
+    } else if (isActive) {
+      newIds = currentActiveIds.filter((id) => id !== specId);
+    } else {
+      newIds = [...currentActiveIds, specId];
+    }
+    try {
+      await updateOrgSettings.mutateAsync({ activeTaxSpecIds: newIds });
+      showSuccess('Tax Specs Updated', `Active specifications updated.`);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update');
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Tax Specifications</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="text-xs text-muted-foreground">
+          Select which financial year tax specifications are active. Rates from the most recent
+          active spec are used across the app. Empty selection activates all.
+        </p>
+        <div className="space-y-2">
+          {allPlugins
+            .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))
+            .map((plugin) => {
+              const spec = activeSpecs.find((s) => s.id === plugin.id);
+              const isActive =
+                currentActiveIds.length === 0 || currentActiveIds.includes(plugin.id);
+              return (
+                <button
+                  key={plugin.id}
+                  onClick={() => handleToggleSpec(plugin.id)}
+                  className={`w-full text-left rounded-lg border-2 p-3 transition-all ${
+                    isActive
+                      ? 'border-primary bg-primary/5'
+                      : 'border-transparent bg-muted/30 opacity-60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="font-medium text-sm">{plugin.name}</span>
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {plugin.effectiveFrom} — {plugin.effectiveTo ?? 'current'}
+                      </span>
+                    </div>
+                    <Badge variant={isActive ? 'success' : 'secondary'}>
+                      {isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+                  {spec && (
+                    <div className="flex gap-3 mt-1.5">
+                      <span className="text-xs text-muted-foreground">
+                        GST {spec.rates.gst * 100}%
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        Super {spec.rates.super * 100}%
+                      </span>
+                      {spec.rates.fbt != null && (
+                        <span className="text-xs text-muted-foreground">
+                          FBT {spec.rates.fbt * 100}%
+                        </span>
+                      )}
+                      {spec.rates.medicareLevy != null && (
+                        <span className="text-xs text-muted-foreground">
+                          Medicare {spec.rates.medicareLevy * 100}%
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function SettingsPage() {
   const client = useApiClient();
@@ -219,6 +327,11 @@ export function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Tax Specifications */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+        <TaxSpecCard client={client} showSuccess={showSuccess} showError={showError} />
       )}
 
       {/* Payments */}

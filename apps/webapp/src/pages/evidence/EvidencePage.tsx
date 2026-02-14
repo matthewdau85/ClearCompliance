@@ -6,9 +6,9 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, FileCheck, Shield, AlertCircle } from 'lucide-react';
+import { Download, FileCheck, Shield, AlertCircle, FileJson, FileArchive } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -18,6 +18,8 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
+  DetailPanel,
+  DetailRow,
 } from '@/components/shared';
 import { usePeriods, useGenerateEvidence, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
@@ -49,6 +51,7 @@ export function EvidencePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedPeriodId = searchParams.get('periodId') || '';
   const [generatedPack, setGeneratedPack] = useState<EvidencePack | null>(null);
+  const [selectedPack, setSelectedPack] = useState<EvidencePack | null>(null);
   const toast = useToast();
   const isReadOnly = useIsReadOnly();
 
@@ -85,7 +88,10 @@ export function EvidencePage() {
     }
   };
 
-  const handleDownload = () => {
+  const [downloadFormat, setDownloadFormat] = useState<'json' | 'zip'>('zip');
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadJson = useCallback(() => {
     if (!generatedPack) return;
 
     try {
@@ -100,11 +106,45 @@ export function EvidencePage() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success('Download started', 'Evidence pack is being downloaded.');
-    } catch (error) {
+      toast.success('Download started', 'JSON evidence pack is being downloaded.');
+    } catch {
       toast.error('Download failed', 'Could not download the evidence pack.');
     }
-  };
+  }, [generatedPack, selectedPeriodId, toast]);
+
+  const handleDownloadZip = useCallback(async () => {
+    if (!selectedPeriodId) return;
+    setIsDownloading(true);
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || ''}/v1/periods/${selectedPeriodId}/evidence/download`,
+        { credentials: 'include' },
+      );
+      if (!response.ok) throw new Error('ZIP download failed');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `evidence-pack-${selectedPeriodId}-${new Date().toISOString().split('T')[0]}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success('Download started', 'ZIP evidence pack is being downloaded.');
+    } catch {
+      toast.error('Download failed', 'Could not download the ZIP evidence pack.');
+    } finally {
+      setIsDownloading(false);
+    }
+  }, [selectedPeriodId, toast]);
+
+  const handleDownload = useCallback(() => {
+    if (downloadFormat === 'zip') {
+      handleDownloadZip();
+    } else {
+      handleDownloadJson();
+    }
+  }, [downloadFormat, handleDownloadJson, handleDownloadZip]);
 
   return (
     <div className="space-y-8" data-tour="evidence-content">
@@ -214,7 +254,10 @@ export function EvidencePage() {
 
       {/* Generated Pack */}
       {generatedPack && (
-        <Card>
+        <Card
+          className="cursor-pointer hover:bg-muted/50 transition-colors"
+          onClick={() => setSelectedPack(generatedPack)}
+        >
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <FileCheck className="h-5 w-5 text-green-600" aria-hidden="true" />
@@ -265,11 +308,42 @@ export function EvidencePage() {
               </Badge>
             </div>
 
-            {/* Download Button */}
-            <Button onClick={handleDownload}>
-              <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-              Download Evidence Pack
-            </Button>
+            {/* Download Controls */}
+            <div className="flex items-center gap-3">
+              <div className="flex rounded-md border overflow-hidden">
+                <button
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
+                    downloadFormat === 'zip'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-muted'
+                  }`}
+                  onClick={() => setDownloadFormat('zip')}
+                >
+                  <FileArchive className="h-3.5 w-3.5" aria-hidden="true" />
+                  ZIP
+                </button>
+                <button
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm border-l transition-colors ${
+                    downloadFormat === 'json'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-background hover:bg-muted'
+                  }`}
+                  onClick={() => setDownloadFormat('json')}
+                >
+                  <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
+                  JSON
+                </button>
+              </div>
+              <Button onClick={handleDownload} disabled={isDownloading}>
+                <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+                {isDownloading ? 'Downloading...' : `Download ${downloadFormat.toUpperCase()}`}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {downloadFormat === 'zip'
+                ? 'ZIP includes manifest, period data, ledger entries (JSON + CSV), audit trail, and README.'
+                : 'JSON includes the full evidence pack in a single file.'}
+            </p>
 
             {/* Raw Manifest */}
             <div>
@@ -311,6 +385,64 @@ export function EvidencePage() {
           </p>
         </CardContent>
       </Card>
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedPack}
+        onClose={() => setSelectedPack(null)}
+        title="Evidence Pack Detail"
+      >
+        {selectedPack && (
+          <dl>
+            <DetailRow
+              label="Period"
+              value={
+                selectedPeriod
+                  ? `${selectedPeriod.periodType} — ${formatDate(selectedPeriod.startDate)} to ${formatDate(selectedPeriod.endDate)}`
+                  : selectedPack.manifest?.periodType || 'N/A'
+              }
+            />
+            <DetailRow label="Status" value={<Badge variant="success">Generated</Badge>} />
+            <DetailRow
+              label="Created"
+              value={formatDate(selectedPack.manifest?.generatedAt || new Date().toISOString())}
+            />
+            <DetailRow
+              label="Entry Count"
+              value={(selectedPack.manifest?.entryCount || 0).toString()}
+            />
+            <DetailRow label="Manifest Hash" value={selectedPack.manifest?.hash || 'N/A'} mono />
+            <DetailRow
+              label="Snapshot Hash"
+              value={selectedPack.manifest?.snapshotHash || 'N/A'}
+              mono
+            />
+            {selectedPack.manifest?.previousHash && (
+              <DetailRow label="Previous Hash" value={selectedPack.manifest.previousHash} mono />
+            )}
+            <DetailRow
+              label="Download"
+              value={
+                <Button
+                  size="sm"
+                  onClick={(e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    handleDownload();
+                  }}
+                >
+                  <Download className="h-3 w-3 mr-1" aria-hidden="true" />
+                  Download
+                </Button>
+              }
+            />
+            <DetailRow
+              label="Evidence Pack ID"
+              value={selectedPack.manifest?.periodId || 'N/A'}
+              mono
+            />
+          </dl>
+        )}
+      </DetailPanel>
 
       <LegalDisclaimer />
     </div>

@@ -14,6 +14,7 @@ import { TourProvider } from '@/components/tour/TourProvider';
 import { ApiProvider } from '@/api/context';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { PeriodProvider } from '@/contexts/PeriodContext';
+import { TaxSpecProvider } from '@/contexts/TaxSpecContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
@@ -66,64 +67,66 @@ function App() {
         <AuthProvider>
           <ApiProvider>
             <PeriodProvider>
-              <ToastProvider>
-                <BrowserRouter>
-                  <TourProvider>
-                    <Routes>
-                      {/* Public routes */}
-                      <Route path="/login" element={<LoginPage />} />
-                      <Route path="/signup" element={<SignupPage />} />
+              <TaxSpecProvider>
+                <ToastProvider>
+                  <BrowserRouter>
+                    <TourProvider>
+                      <Routes>
+                        {/* Public routes */}
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/signup" element={<SignupPage />} />
 
-                      {/* Wizard (protected, no Layout) */}
-                      <Route
-                        path="/wizard"
-                        element={
-                          <ProtectedRoute>
-                            <StartupWizard />
-                          </ProtectedRoute>
-                        }
-                      />
+                        {/* Wizard (protected, no Layout) */}
+                        <Route
+                          path="/wizard"
+                          element={
+                            <ProtectedRoute>
+                              <StartupWizard />
+                            </ProtectedRoute>
+                          }
+                        />
 
-                      {/* Protected routes with Layout */}
-                      <Route
-                        path="/"
-                        element={
-                          <ProtectedRoute>
-                            <Layout />
-                          </ProtectedRoute>
-                        }
-                      >
-                        <Route index element={<Dashboard />} />
-                        <Route path="periods" element={<PeriodsPage />} />
-                        <Route path="periods/:periodId" element={<PeriodDetailPage />} />
-                        <Route path="ledger" element={<LedgerPage />} />
-                        <Route path="bas" element={<BasPage />} />
-                        <Route path="tax" element={<TaxCalculatorPage />} />
-                        <Route path="accounts" element={<AccountsPage />} />
-                        <Route path="allocations" element={<AllocationsPage />} />
-                        <Route path="reconciliation" element={<ReconciliationPage />} />
-                        <Route path="payto" element={<PayToPage />} />
-                        <Route path="trust" element={<TrustAccountsPage />} />
-                        <Route path="evidence" element={<EvidencePage />} />
-                        <Route path="integrations" element={<IntegrationsPage />} />
-                        <Route path="obligations" element={<ObligationsPage />} />
-                        <Route path="alerts" element={<AlertsPage />} />
-                        <Route path="incidents" element={<IncidentsPage />} />
-                        <Route path="ai" element={<AiPage />} />
-                        <Route path="learn" element={<LearnPage />} />
-                        <Route path="audit" element={<AuditPage />} />
-                        <Route path="regulator" element={<RegulatorPortalPage />} />
-                        <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
-                        <Route path="settings" element={<SettingsPage />} />
-                        <Route path="profile" element={<ProfilePage />} />
-                        <Route path="clients" element={<AgentClientsPage />} />
-                        <Route path="help" element={<HelpPage />} />
-                        <Route path="*" element={<NotFound />} />
-                      </Route>
-                    </Routes>
-                  </TourProvider>
-                </BrowserRouter>
-              </ToastProvider>
+                        {/* Protected routes with Layout */}
+                        <Route
+                          path="/"
+                          element={
+                            <ProtectedRoute>
+                              <Layout />
+                            </ProtectedRoute>
+                          }
+                        >
+                          <Route index element={<Dashboard />} />
+                          <Route path="periods" element={<PeriodsPage />} />
+                          <Route path="periods/:periodId" element={<PeriodDetailPage />} />
+                          <Route path="ledger" element={<LedgerPage />} />
+                          <Route path="bas" element={<BasPage />} />
+                          <Route path="tax" element={<TaxCalculatorPage />} />
+                          <Route path="accounts" element={<AccountsPage />} />
+                          <Route path="allocations" element={<AllocationsPage />} />
+                          <Route path="reconciliation" element={<ReconciliationPage />} />
+                          <Route path="payto" element={<PayToPage />} />
+                          <Route path="trust" element={<TrustAccountsPage />} />
+                          <Route path="evidence" element={<EvidencePage />} />
+                          <Route path="integrations" element={<IntegrationsPage />} />
+                          <Route path="obligations" element={<ObligationsPage />} />
+                          <Route path="alerts" element={<AlertsPage />} />
+                          <Route path="incidents" element={<IncidentsPage />} />
+                          <Route path="ai" element={<AiPage />} />
+                          <Route path="learn" element={<LearnPage />} />
+                          <Route path="audit" element={<AuditPage />} />
+                          <Route path="regulator" element={<RegulatorPortalPage />} />
+                          <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
+                          <Route path="settings" element={<SettingsPage />} />
+                          <Route path="profile" element={<ProfilePage />} />
+                          <Route path="clients" element={<AgentClientsPage />} />
+                          <Route path="help" element={<HelpPage />} />
+                          <Route path="*" element={<NotFound />} />
+                        </Route>
+                      </Routes>
+                    </TourProvider>
+                  </BrowserRouter>
+                </ToastProvider>
+              </TaxSpecProvider>
             </PeriodProvider>
           </ApiProvider>
         </AuthProvider>

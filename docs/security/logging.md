@@ -451,9 +451,9 @@ Under the Taxation Administration Act 1953 (Cth), taxpayers and their agents mus
 
 | Record Type                        | Retention Period |
 |------------------------------------|-----------------|
-| Income tax records                 | 5 years from date of lodgement |
-| BAS and GST records                | 5 years from date of lodgement |
-| FBT records                        | 5 years from date of lodgement |
+| Income tax records                 | 5 years from date of lodgment |
+| BAS and GST records                | 5 years from date of lodgment |
+| FBT records                        | 5 years from date of lodgment |
 | Capital gains records              | 5 years from disposal date (or longer if asset held) |
 | Superannuation guarantee records   | 5 years from date of contribution |
 
@@ -517,7 +517,7 @@ ClearCompliance applies a **5-year minimum retention** to all audit log records,
 |------------|------------------------------------------------|--------------------------------------------|
 | On-demand  | Regulator audit request                        | Full chain verification via API            |
 | Daily      | Automated health check (cron or scheduled task)| Verify chain, alert on failure             |
-| On BAS lodgement | `bas:lodge` action triggered              | Verify chain for the period being lodged   |
+| On BAS lodgment | `bas:lodge` action triggered              | Verify chain for the period being lodged   |
 | On evidence generation | `evidence:generate` triggered       | Verify chain for included periods          |
 
 ### 8.3 Investigation Procedure for Chain Break

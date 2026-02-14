@@ -15,7 +15,7 @@ ClearCompliance is production-ready. The platform has undergone a comprehensive 
 
 ## 2. What the Platform Does
 
-ClearCompliance automates Australian tax compliance obligations for organisations. It calculates PAYGW withholding (using ATO-certified NAT 1004 coefficients), GST, Superannuation Guarantee, FBT, and Medicare Levy. It tracks compliance through period-based workflows, maintains an immutable ledger of all financial entries, generates evidence packs for regulatory audit, and prepares Business Activity Statements for lodgement.
+ClearCompliance automates Australian tax compliance obligations for organisations. It calculates PAYGW withholding (using ATO-certified NAT 1004 coefficients), GST, Superannuation Guarantee, FBT, and Medicare Levy. It tracks compliance through period-based workflows, maintains an immutable ledger of all financial entries, generates evidence packs for regulatory audit, and prepares Business Activity Statements for lodgment.
 
 The platform supports a multi-organisation agent model where accounting firms can manage multiple client organisations with granular access controls (full access, read-only, or limited).
 
@@ -46,7 +46,7 @@ The platform's calculation methodologies align with:
 - **Superannuation Guarantee (Administration) Act 1992** (SG rate and thresholds)
 - **Fringe Benefits Tax Assessment Act 1986** (FBT rates and gross-up factors)
 - **Medicare Levy Act 1986** (levy rates, thresholds, surcharge)
-- **Taxation Administration Act 1953** (BAS lodgement requirements)
+- **Taxation Administration Act 1953** (BAS lodgment requirements)
 
 ## 5. Technology Stack
 

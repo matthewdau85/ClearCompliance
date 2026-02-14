@@ -106,6 +106,7 @@ export class DemoApiClient extends ApiClient {
     trustAccountBSB: null,
     trustAccountNumber: null,
     trustAccountName: null,
+    activeTaxSpecIds: [],
   };
 
   constructor() {
@@ -405,6 +406,68 @@ export class DemoApiClient extends ApiClient {
   // Tax Calculations
   // ============================================================================
 
+  async getTaxPlugins(): Promise<{
+    plugins: Array<{
+      id: string;
+      name: string;
+      version: string;
+      jurisdiction: string;
+      effectiveFrom: string;
+      effectiveTo: string | null;
+      taxTypes: string[];
+    }>;
+  }> {
+    return {
+      plugins: [
+        {
+          id: 'au-2025',
+          name: 'Australia 2025-26',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2025-07-01',
+          effectiveTo: null,
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+        },
+        {
+          id: 'au-2024',
+          name: 'Australia 2024-25',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2024-07-01',
+          effectiveTo: '2025-06-30',
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+        },
+        {
+          id: 'au-2023',
+          name: 'Australia 2023-24',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2023-07-01',
+          effectiveTo: '2024-06-30',
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+        },
+        {
+          id: 'au-2022',
+          name: 'Australia 2022-23',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2022-07-01',
+          effectiveTo: '2023-06-30',
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT'],
+        },
+        {
+          id: 'au-2021',
+          name: 'Australia 2021-22',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2021-07-01',
+          effectiveTo: '2022-06-30',
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT'],
+        },
+      ],
+    };
+  }
+
   async calculateTax(data: {
     taxType: 'PAYGW' | 'GST' | 'SUPER';
     amountCents: number;
@@ -429,6 +492,34 @@ export class DemoApiClient extends ApiClient {
         effectiveRate: rate,
         effectiveDate: data.effectiveDate,
       },
+    };
+  }
+
+  async getActiveTaxSpecs(): Promise<{ specs: import('./client').TaxSpec[]; activeIds: string[] }> {
+    return {
+      specs: [
+        {
+          id: 'au-2025',
+          name: 'Australia 2025-26',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2025-07-01',
+          effectiveTo: null,
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+          rates: { gst: 0.1, super: 0.12, fbt: 0.47, medicareLevy: 0.02 },
+        },
+        {
+          id: 'au-2024',
+          name: 'Australia 2024-25',
+          version: '1.0.0',
+          jurisdiction: 'AU',
+          effectiveFrom: '2024-07-01',
+          effectiveTo: '2025-06-30',
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+          rates: { gst: 0.1, super: 0.115, fbt: 0.47, medicareLevy: 0.02 },
+        },
+      ],
+      activeIds: ['au-2025', 'au-2024'],
     };
   }
 

@@ -367,4 +367,11 @@ export class TaxCalculationService {
   getEffectivePlugin(jurisdiction: string, date: Date) {
     return pluginLoader.getEffective(jurisdiction, date);
   }
+
+  /**
+   * Get plugin by ID
+   */
+  getPluginById(id: string): Plugin | undefined {
+    return pluginLoader.get(id);
+  }
 }

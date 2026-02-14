@@ -1,7 +1,7 @@
 /**
  * ATO Due Date Calculator
  *
- * Calculates lodgement and payment due dates based on the ATO lodgement
+ * Calculates lodgment and payment due dates based on the ATO lodgment
  * program. Rules sourced from:
  * https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program
  *
@@ -16,9 +16,9 @@ export interface DueDateInput {
 }
 
 /**
- * Calculate ATO lodgement due date for a given period and obligation type.
+ * Calculate ATO lodgment due date for a given period and obligation type.
  *
- * ATO lodgement program rules:
+ * ATO lodgment program rules:
  * - Quarterly BAS: 28th of the month after the quarter ends
  *   - Q1 Jul-Sep → Oct 28, Q2 Oct-Dec → Feb 28, Q3 Jan-Mar → Apr 28, Q4 Apr-Jun → Jul 28
  * - Monthly BAS: 21st of the following month

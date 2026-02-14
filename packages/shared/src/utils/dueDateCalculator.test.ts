@@ -1,7 +1,7 @@
 /**
  * Tests for ATO Due Date Calculator
  *
- * Validates lodgement due dates per ATO lodgement program rules.
+ * Validates lodgment due dates per ATO lodgment program rules.
  */
 
 import { describe, it, expect } from 'vitest';

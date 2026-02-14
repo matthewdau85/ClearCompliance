@@ -20,7 +20,7 @@ The current wizard is 5 steps: Welcome (info) → Connect Software (discovery) �
 
 | Field | Source | Why |
 |---|---|---|
-| ABN | User input → validated via ABR API | Primary ATO identifier for all lodgements |
+| ABN | User input → validated via ABR API | Primary ATO identifier for all lodgments |
 | Entity name | ABR response (auto-fill) | Must match ATO records exactly |
 | Entity type | ABR response | Sole trader / Company / Partnership / Trust / Super fund — affects tax obligations |
 | ACN | ABR response (companies only) | ASIC identifier, stored but not required for BAS/STP |
@@ -53,35 +53,35 @@ The current wizard is 5 steps: Welcome (info) → Connect Software (discovery) �
 
 ### A3. BAS Reporting Configuration
 
-**Current state**: Demo seeds quarterly periods. No user configuration of reporting frequency or lodgement schedule.
+**Current state**: Demo seeds quarterly periods. No user configuration of reporting frequency or lodgment schedule.
 
 **Wizard should collect**:
 
 | Field | Options | Why |
 |---|---|---|
 | BAS reporting frequency | Monthly / Quarterly | Monthly if GST turnover >$20M or voluntary election |
-| BAS lodgement method | Self-lodge / Tax agent / BAS agent | Determines due date extensions |
+| BAS lodgment method | Self-lodge / Tax agent / BAS agent | Determines due date extensions |
 | Financial year end | 30 June (standard) / Other (SIS entities) | Period boundary calculation |
 | First BAS period | Auto-calculated from GST registration date | Seed initial periods correctly |
 | Simpler BAS election | Boolean | Under $10M turnover: only G1, 1A, 1B required |
 
-**What changes**: On wizard completion, the system should auto-create the first 4 open periods (current + 3 future quarters, or 12 months if monthly) with correct date boundaries and lodgement due dates.
+**What changes**: On wizard completion, the system should auto-create the first 4 open periods (current + 3 future quarters, or 12 months if monthly) with correct date boundaries and lodgment due dates.
 
-### A4. ATO Lodgement Due Dates
+### A4. ATO Lodgment Due Dates
 
 **Current state**: Obligations have manual due dates. No automatic due date calculation.
 
-**Production must enforce the ATO lodgement program**:
+**Production must enforce the ATO lodgment program**:
 
 | Obligation | Due Date | Extension (Tax Agent) |
 |---|---|---|
-| Monthly BAS | 21st of following month | Per BAS Agent Lodgement Program |
+| Monthly BAS | 21st of following month | Per BAS Agent Lodgment Program |
 | Quarterly BAS Q1 (Jul-Sep) | 28 October | 25 November |
 | Quarterly BAS Q2 (Oct-Dec) | 28 February | 28 February (no extension) |
 | Quarterly BAS Q3 (Jan-Mar) | 28 April | 26 May |
 | Quarterly BAS Q4 (Apr-Jun) | 28 July | 25 August |
 | STP Finalisation | 14 July | 31 July |
-| FBT Return | 21 May | Per Tax Agent Lodgement Program |
+| FBT Return | 21 May | Per Tax Agent Lodgment Program |
 | Super Guarantee Q1 | 28 October | No extension |
 | Super Guarantee Q2 | 28 January | No extension |
 | Super Guarantee Q3 | 28 April | No extension |
@@ -172,7 +172,7 @@ stpBranchNumber         String?
 stpBmsId                String?
 defaultSuperFundAbn     String?
 defaultSuperFundUsi     String?
-lodgementMethod         String?    // SELF, TAX_AGENT, BAS_AGENT
+lodgmentMethod         String?    // SELF, TAX_AGENT, BAS_AGENT
 taxAgentNumber          String?
 abnVerifiedAt           DateTime?
 abnEntityName           String?    // As returned by ABR
@@ -226,7 +226,7 @@ The ATO External Vendor Testing Environment uses a stubbing tool (not live ATO b
 
 | Service | Test Type | Status |
 |---|---|---|
-| BAS Lodgement | SBR2 conformance | Not started |
+| BAS Lodgment | SBR2 conformance | Not started |
 | STP Phase 2 (PAYEVNT.0004) | SBR2 conformance + ECT | Not started |
 | ABN Lookup | HTTP/SOAP conformance | Not started (simple) |
 | M2M Authentication | OAuth 2.0 token flow | Not started |
@@ -328,7 +328,7 @@ EVTE and OSF can run simultaneously.
 | Requirement | Current State | Production Need |
 |---|---|---|
 | HTTPS everywhere | Configured for production | Enforce TLS 1.2+ with valid certificate |
-| Uptime SLA | No SLA defined | 99.9% for STP lodgement windows (especially EOFY) |
+| Uptime SLA | No SLA defined | 99.9% for STP lodgment windows (especially EOFY) |
 | Backup & recovery | Not implemented | Daily encrypted DB backups, tested recovery procedure |
 | Monitoring & alerting | Basic health check only | APM, error tracking, ATO submission failure alerts |
 | Incident response | No playbook | Documented IR procedure (required by OSF) |
@@ -349,7 +349,7 @@ EVTE and OSF can run simultaneously.
 | Data Retention Policy | Audit trail retention proof | OSF + client trust |
 | Privacy Policy (APP-compliant) | TFN handling, PII protection | Privacy Act 1988 |
 | TFN Security Policy | How TFNs are stored, accessed, masked | Taxation Administration Act |
-| Business Continuity Plan | Disaster recovery for lodgement-critical services | OSF self-assessment |
+| Business Continuity Plan | Disaster recovery for lodgment-critical services | OSF self-assessment |
 | Penetration Test Report | Evidence of security testing | OSF self-assessment (annual) |
 | DSP Conditions of Use acceptance | Legal agreement with ATO | DSP registration |
 | Product security architecture | System design for assessor review | OSF evidence |
@@ -364,7 +364,7 @@ EVTE and OSF can run simultaneously.
 2. Implement ABN Lookup integration (B7)
 3. Redesign wizard: Welcome → ABN Verify → Tax Profile → Account Setup → Integrations → Ready
 4. Auto-create accounts based on tax registrations (A7)
-5. Auto-calculate obligation due dates from ATO lodgement program (A4)
+5. Auto-calculate obligation due dates from ATO lodgment program (A4)
 6. Auto-create initial periods based on BAS frequency (A3)
 
 ### Phase 2 — BAS Full Label Support (2-3 weeks)
@@ -399,7 +399,7 @@ EVTE and OSF can run simultaneously.
 3. Incident response procedures
 4. Rate limiting for ATO endpoints
 5. Webhook signature verification
-6. Load testing for EOFY STP lodgement surge
+6. Load testing for EOFY STP lodgment surge
 
 ---
 
@@ -426,7 +426,7 @@ These areas are production-ready as-is:
 - [ATO Software Developers Portal](https://softwaredevelopers.ato.gov.au/getting_started)
 - [ATO DSP Operational Security Framework](https://softwaredevelopers.ato.gov.au/operational_framework)
 - [ATO STP Phase 2 Specification](https://softwaredevelopers.ato.gov.au/STP)
-- [ATO BAS Lodgement Program 2025-26](https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program)
+- [ATO BAS Lodgment Program 2025-26](https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program)
 - [ABN Lookup Web Services](https://abr.business.gov.au/Tools/WebServices)
 - [ATO M2M Authentication](https://softwaredevelopers.ato.gov.au/M2M)
 - [ATO Cloud Software CAA](https://softwaredevelopers.ato.gov.au/Cloud_Software_Authentication_and_Authorisation)

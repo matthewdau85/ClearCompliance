@@ -19,11 +19,11 @@ import {
   type AlertSeverity,
   type AlertEvidence,
 } from '@/components/shared/ComplianceAlert';
-import { HelpPanel } from '@/components/shared';
+import { HelpPanel, DetailPanel, DetailRow } from '@/components/shared';
 import { useAlerts, useAcknowledgeAlert, useApiClient } from '@/api/hooks';
 import type { AlertItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatLabel } from '@/lib/utils';
+import { formatLabel, formatDate } from '@/lib/utils';
 import {
   BarChart,
   Bar,
@@ -96,6 +96,7 @@ export function AlertsPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showAcknowledged, setShowAcknowledged] = useState(false);
   const [page, setPage] = useState(0);
+  const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
 
@@ -223,10 +224,13 @@ export function AlertsPage() {
             <>
               <div className="space-y-3" role="list" aria-label="Compliance alerts">
                 {paginateArray(alerts, page, pageSize).map((alert) => (
-                  <ComplianceAlert
+                  <div
                     key={alert.id}
-                    {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)}
-                  />
+                    className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
+                    onClick={() => setSelectedAlert(alert)}
+                  >
+                    <ComplianceAlert {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)} />
+                  </div>
                 ))}
               </div>
               <Pagination
@@ -239,6 +243,61 @@ export function AlertsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedAlert}
+        onClose={() => setSelectedAlert(null)}
+        title={selectedAlert?.title || 'Alert Detail'}
+      >
+        {selectedAlert && (
+          <dl>
+            <DetailRow label="Title" value={selectedAlert.title} />
+            <DetailRow
+              label="Severity"
+              value={
+                <Badge
+                  variant={
+                    selectedAlert.severity === 'CRITICAL' || selectedAlert.severity === 'ERROR'
+                      ? 'destructive'
+                      : selectedAlert.severity === 'WARNING'
+                        ? 'warning'
+                        : 'secondary'
+                  }
+                >
+                  {selectedAlert.severity}
+                </Badge>
+              }
+            />
+            <DetailRow label="Type" value={formatLabel(selectedAlert.alertType)} />
+            <DetailRow label="Description" value={selectedAlert.description} />
+            {selectedAlert.period && (
+              <DetailRow
+                label="Period"
+                value={`${selectedAlert.period.periodType} — ${formatDate(selectedAlert.period.startDate)} to ${formatDate(selectedAlert.period.endDate)}`}
+              />
+            )}
+            <DetailRow
+              label="Acknowledged"
+              value={
+                selectedAlert.acknowledged ? (
+                  <Badge variant="success">Yes</Badge>
+                ) : (
+                  <Badge variant="secondary">No</Badge>
+                )
+              }
+            />
+            {selectedAlert.acknowledgedAt && (
+              <DetailRow label="Acknowledged At" value={formatDate(selectedAlert.acknowledgedAt)} />
+            )}
+            {selectedAlert.acknowledgementReason && (
+              <DetailRow label="Reason" value={selectedAlert.acknowledgementReason} />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedAlert.createdAt)} />
+            <DetailRow label="Alert ID" value={selectedAlert.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

@@ -57,7 +57,7 @@
 |----------|------------------------------|-------------------------------------|------------|--------------|
 | TA-01    | External attacker            | Financial gain, data theft          | High       | Unauthenticated, network access |
 | TA-02    | Malicious insider            | Data exfiltration, sabotage         | High       | Authenticated, role-based access |
-| TA-03    | Compromised agent account    | Cross-client data access, fraudulent lodgement | Medium | AGENT role with multi-org switching |
+| TA-03    | Compromised agent account    | Cross-client data access, fraudulent lodgment | Medium | AGENT role with multi-org switching |
 | TA-04    | Regulatory impersonator      | Unauthorized access to compliance data | Medium  | Forged regulator tokens or credentials |
 | TA-05    | Automated bot / script       | Credential stuffing, enumeration    | Medium     | Unauthenticated, high-volume |
 | TA-06    | Supply chain attacker        | Dependency compromise               | High       | Indirect via compromised packages |

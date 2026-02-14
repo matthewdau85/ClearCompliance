@@ -154,6 +154,9 @@ model Organisation {
   /// PayTo automatic payment: enabled/disabled per org
   payToEnabled Boolean @default(false)
 
+  /// Active tax specification plugin IDs (e.g. ["au-2025"]). Empty = all available.
+  activeTaxSpecIds String[] @default([])
+
   /// Trust account details for tax obligation payments
   trustAccountBSB    String?
   trustAccountNumber String?

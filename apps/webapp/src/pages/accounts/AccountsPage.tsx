@@ -12,10 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, useToast, DetailPanel, DetailRow } from '@/components/shared';
 import { useAccounts, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { AccountDetailModal } from '@/components/accounts/AccountDetailModal';
 
 const ACCOUNT_TYPES = ['ALL', 'REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'];
 
@@ -310,10 +309,38 @@ export function AccountsPage() {
         </div>
       )}
 
-      {/* Account Detail Modal */}
-      {selectedAccount && (
-        <AccountDetailModal account={selectedAccount} onClose={() => setSelectedAccount(null)} />
-      )}
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedAccount}
+        onClose={() => setSelectedAccount(null)}
+        title="Account Detail"
+      >
+        {selectedAccount && (
+          <dl>
+            <DetailRow label="Name" value={selectedAccount.name} />
+            <DetailRow label="Code" value={selectedAccount.code} mono />
+            <DetailRow
+              label="Type"
+              value={
+                <Badge variant={typeVariant[selectedAccount.accountType] || 'default'}>
+                  {selectedAccount.accountType.replace(/_/g, ' ')}
+                </Badge>
+              }
+            />
+            <DetailRow
+              label="Tax Designation"
+              value={
+                selectedAccount.isDesignatedTaxAccount ? (
+                  <Badge variant="success">Tax Holding</Badge>
+                ) : (
+                  'Standard Account'
+                )
+              }
+            />
+            <DetailRow label="Account ID" value={selectedAccount.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

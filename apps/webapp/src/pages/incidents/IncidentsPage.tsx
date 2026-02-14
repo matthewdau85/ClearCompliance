@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, useToast, DetailPanel, DetailRow } from '@/components/shared';
 import { useIncidents, useResolveIncident, useApiClient } from '@/api/hooks';
 import type { IncidentItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
@@ -39,6 +39,7 @@ export function IncidentsPage() {
   const [resolveTarget, setResolveTarget] = useState<string | null>(null);
   const [resolution, setResolution] = useState('');
   const [rootCause, setRootCause] = useState('');
+  const [selectedIncident, setSelectedIncident] = useState<IncidentItem | null>(null);
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
@@ -139,12 +140,17 @@ export function IncidentsPage() {
             <>
               <div className="space-y-4" role="list" aria-label="Security incidents">
                 {paginateArray(incidents, page, pageSize).map((incident) => (
-                  <IncidentCard
+                  <div
                     key={incident.id}
-                    incident={incident}
-                    isReadOnly={isReadOnly}
-                    onResolve={() => setResolveTarget(incident.id)}
-                  />
+                    className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
+                    onClick={() => setSelectedIncident(incident)}
+                  >
+                    <IncidentCard
+                      incident={incident}
+                      isReadOnly={isReadOnly}
+                      onResolve={() => setResolveTarget(incident.id)}
+                    />
+                  </div>
                 ))}
               </div>
               <Pagination
@@ -218,6 +224,50 @@ export function IncidentsPage() {
           </Card>
         </div>
       )}
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedIncident}
+        onClose={() => setSelectedIncident(null)}
+        title={selectedIncident?.title || 'Incident Detail'}
+      >
+        {selectedIncident && (
+          <dl>
+            <DetailRow label="Title" value={selectedIncident.title} />
+            <DetailRow
+              label="Severity"
+              value={
+                <Badge variant={severityVariant(selectedIncident.severity)}>
+                  {selectedIncident.severity}
+                </Badge>
+              }
+            />
+            <DetailRow label="Type" value={selectedIncident.incidentType.replace(/_/g, ' ')} />
+            <DetailRow label="Description" value={selectedIncident.description} />
+            <DetailRow
+              label="Status"
+              value={
+                selectedIncident.resolvedAt ? (
+                  <Badge variant="success">Resolved</Badge>
+                ) : (
+                  <Badge variant="warning">Open</Badge>
+                )
+              }
+            />
+            {selectedIncident.resolution && (
+              <DetailRow label="Resolution" value={selectedIncident.resolution} />
+            )}
+            {selectedIncident.rootCause && (
+              <DetailRow label="Root Cause" value={selectedIncident.rootCause} />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedIncident.createdAt)} />
+            {selectedIncident.resolvedAt && (
+              <DetailRow label="Resolved" value={formatDate(selectedIncident.resolvedAt)} />
+            )}
+            <DetailRow label="Incident ID" value={selectedIncident.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

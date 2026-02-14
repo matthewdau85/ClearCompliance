@@ -36,7 +36,7 @@ The *entire value proposition* — "automated PAYGW and GST compliance" — requ
 
 ---
 
-## 2. BAS CALCULATIONS ARE INCOMPLETE FOR REAL LODGEMENT
+## 2. BAS CALCULATIONS ARE INCOMPLETE FOR REAL LODGMENT
 
 The BAS engine is the core product. It has real issues:
 

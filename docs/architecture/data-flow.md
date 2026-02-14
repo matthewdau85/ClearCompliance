@@ -26,7 +26,7 @@ These flows govern how data enters, moves through, is transformed by, and exits 
 | Authentication | DF-001 | Yes (all authenticated operations depend on this) | SecurityAuditLog |
 | Ledger Posting | DF-002 | Yes (financial record creation) | AuditLog (hash-chained) |
 | Period Locking | DF-003 | Yes (freezes financial data for reporting) | AuditLog (hash-chained) |
-| BAS Preparation & Lodgement | DF-004 | Yes (ATO tax return submission) | AuditLog (hash-chained) |
+| BAS Preparation & Lodgment | DF-004 | Yes (ATO tax return submission) | AuditLog (hash-chained) |
 | Evidence Pack Generation | DF-005 | Yes (compliance artefact production) | AuditLog (hash-chained) |
 | Tax Calculation Pipeline | DF-006 | Yes (PAYGW/GST/Super determination) | None (stateless computation) |
 | Agent Organisation Switching | DF-007 | Yes (multi-org access control) | SecurityAuditLog |
@@ -383,7 +383,7 @@ Browser                    API Gateway                        PostgreSQL
 
 ---
 
-### DF-004: BAS Preparation and Lodgement
+### DF-004: BAS Preparation and Lodgment
 
 #### 3.4.1 BAS Preparation
 
@@ -453,7 +453,7 @@ Browser                    API Gateway                        PostgreSQL
 | GST payable | Net GST | (derived) | -- | `1A - 1B` |
 | Label 9 | Total payable to ATO | (derived) | -- | `GST payable + W4` |
 
-#### 3.4.2 BAS Lodgement with Auto-Pay
+#### 3.4.2 BAS Lodgment with Auto-Pay
 
 ```
 Browser                    API Gateway                        PostgreSQL
@@ -564,7 +564,7 @@ Browser                    API Gateway                        PostgreSQL
 | BAS lookup | Not found | `404 Not Found` |
 | Status check | Not DRAFT | `400 Bad Request` |
 | Tax account lookup | No designated tax account found | Payment skipped (no error; 0 entries created) |
-| Transaction failure | Any step fails | Entire transaction rolls back; no partial lodgement |
+| Transaction failure | Any step fails | Entire transaction rolls back; no partial lodgment |
 
 ---
 

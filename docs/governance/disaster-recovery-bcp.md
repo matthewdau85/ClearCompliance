@@ -32,7 +32,7 @@ This plan covers:
 
 | Service/Component | Business Function | Impact of Loss | Maximum Tolerable Downtime |
 |-------------------|------------------|----------------|---------------------------|
-| **API Gateway** | Tax calculation, period management, compliance operations | Users cannot perform compliance operations; BAS lodgement may be delayed | 4 hours (outside filing windows); 1 hour (during filing windows) |
+| **API Gateway** | Tax calculation, period management, compliance operations | Users cannot perform compliance operations; BAS lodgment may be delayed | 4 hours (outside filing windows); 1 hour (during filing windows) |
 | **PostgreSQL Database** | All persistent data storage | Total service outage; data loss risk | 1 hour |
 | **Webapp** | User interface for all operations | Users cannot access platform (API still available for integrations) | 4 hours |
 | **Evidence Pack Storage** | Regulatory audit evidence | Cannot generate or download evidence packs; existing packs unavailable | 8 hours |
@@ -44,7 +44,7 @@ This plan covers:
 
 | Objective | Target | Justification |
 |-----------|--------|---------------|
-| **RTO (Recovery Time Objective)** | 4 hours (standard); 1 hour (filing window) | BAS lodgement deadlines require platform availability; non-filing periods have more tolerance |
+| **RTO (Recovery Time Objective)** | 4 hours (standard); 1 hour (filing window) | BAS lodgment deadlines require platform availability; non-filing periods have more tolerance |
 | **RPO (Recovery Point Objective)** | 1 hour | Automated backups with Point-in-Time Recovery (PITR); maximum 1 hour data loss |
 | **MTPD (Maximum Tolerable Period of Disruption)** | 24 hours | Beyond 24 hours, manual compliance processes may be needed |
 

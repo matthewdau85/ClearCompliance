@@ -193,13 +193,13 @@ As a platform handling Australian tax obligations, ClearCompliance must meet ATO
 
 | Requirement | Description | Status | Evidence |
 |-------------|------------|--------|----------|
-| Tax Agent Portals | Integration capability with ATO portals | Designed | BAS lodgement API structure |
+| Tax Agent Portals | Integration capability with ATO portals | Designed | BAS lodgment API structure |
 | Data Security | Encryption of taxpayer data at rest and in transit | Implemented | AES-256-GCM, TLS 1.2+, RDS encryption |
 | Access Controls | Role-based access to taxpayer information | Implemented | RBAC with BAS_READ, BAS_PREPARE, BAS_LODGE |
 | Audit Trail | Complete audit trail of tax-related operations | Implemented | Immutable AuditLog, hash chain |
 | Data Retention | 5-year minimum retention for tax records | Implemented | Soft delete (no permanent deletion), retention policies |
 | Calculation Accuracy | Tax calculations match ATO published rates and thresholds | Implemented | NAT 1004 coefficient tables, 381 tests |
-| BAS Compliance | BAS preparation and lodgement per ATO specifications | Implemented | BAS field mapping with source traceability |
+| BAS Compliance | BAS preparation and lodgment per ATO specifications | Implemented | BAS field mapping with source traceability |
 | Privacy | Australian Privacy Principles (APP) compliance | Partial | Data minimisation, access controls; formal PIA not completed |
 
 ---

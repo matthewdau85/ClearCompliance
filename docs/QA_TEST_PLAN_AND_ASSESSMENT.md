@@ -647,7 +647,7 @@ The Australian RegTech market reached **USD $316M in 2024**, projected to reach 
 
 | Product | Type | Strengths | Weaknesses vs ClearCompliance |
 |---------|------|-----------|------------------------------|
-| **Xero** | General accounting | ~60%+ AU accountant preference, BAS lodgement, STP Phase 2, bank feeds | Editable transactions, no immutable ledger, no hash chains, no evidence packs, no reconciliation gating. Did a blockchain PoC with Tierion/Chainpoint in 2018 — never productised. |
+| **Xero** | General accounting | ~60%+ AU accountant preference, BAS lodgment, STP Phase 2, bank feeds | Editable transactions, no immutable ledger, no hash chains, no evidence packs, no reconciliation gating. Did a blockchain PoC with Tierion/Chainpoint in 2018 — never productised. |
 | **MYOB** | General accounting | Deep ATO integration, auto GST, super tracking, STP Phase 2 | Same as Xero — lacks immutability and cryptographic proof |
 | **QuickBooks (Intuit)** | General accounting | Global scale. LODGEiT powers QuickBooks Tax in AU. | US-focused. AU features adapted, not built from scratch. No compliance proof. |
 | **Reckon** | Accounting | ASX-listed, only AU-owned accounting software co on ASX | Legacy architecture, limited API |
@@ -667,8 +667,8 @@ The Australian RegTech market reached **USD $316M in 2024**, projected to reach 
 |---------|------|-----------|------------------------------|
 | **PwC Tax Automate** | Enterprise platform | Modular income tax automation, Indirect Tax Edge (GST), Swift Classifier (ML-based FBT) | Consulting engagement, not self-serve SaaS. Custom pricing. |
 | **Thomson Reuters ONESOURCE** | Corporate tax | GST, VAT, e-invoicing, income tax, real-time authority updates | Enterprise-only, expensive, not AU-PAYGW specific |
-| **Wolters Kluwer CCH iFirm Tax** | Compliance workflow | Individual/Company/Trust/SMSF/FBT returns, BAS lodgement | Lodgement-focused, no immutable audit chain |
-| **LODGEiT** | BAS/SBR lodgement | Pioneer in AU Standard Business Reporting, powers QuickBooks Tax | Lodgement only — no calculation engine, no audit trail |
+| **Wolters Kluwer CCH iFirm Tax** | Compliance workflow | Individual/Company/Trust/SMSF/FBT returns, BAS lodgment | Lodgment-focused, no immutable audit chain |
+| **LODGEiT** | BAS/SBR lodgment | Pioneer in AU Standard Business Reporting, powers QuickBooks Tax | Lodgment only — no calculation engine, no audit trail |
 | **Symmetry Software** | Payroll tax engine | 7,040 US jurisdictions, 1B+ paychecks calculated, embeddable SDK | **US only.** Does not handle ATO coefficients. No immutability features. |
 | **Vertex / Sovos** | Tax compliance | Enterprise scale, global indirect tax | Very expensive. Not AU-specific PAYGW. |
 
@@ -688,7 +688,7 @@ The Australian RegTech market reached **USD $316M in 2024**, projected to reach 
 |-----------|:----------:|:----------:|:----------:|:----------:|:----------:|
 | PAYGW calculation | Hidden | Hidden | N/A | Hidden | **NAT 1004 transparent** |
 | GST calculation | Yes | N/A | N/A | Yes | **Yes** |
-| BAS lodgement | Yes | N/A | N/A | Yes | Planned |
+| BAS lodgment | Yes | N/A | N/A | Yes | Planned |
 | STP Phase 2 | Yes | Yes | N/A | Enterprise | Planned |
 | Immutable ledger | No | No | No | No | **Yes** |
 | Hash-chained audit | No | No | No | No | **Yes (SHA-256)** |
@@ -701,7 +701,7 @@ The Australian RegTech market reached **USD $316M in 2024**, projected to reach 
 
 ### The Core Insight
 
-**Every player focuses on calculation and lodgement. Nobody focuses on provability.**
+**Every player focuses on calculation and lodgment. Nobody focuses on provability.**
 
 No Australian accounting, payroll, or compliance platform provides:
 1. Hash-chained audit logs where each event contains `previousHash` / `currentHash`

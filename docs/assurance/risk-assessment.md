@@ -47,7 +47,7 @@ ClearCompliance is a multi-tenant financial compliance platform operating under 
 
 - **Confidentiality**: Taxpayer data isolated per tenant, encrypted at rest and in transit
 - **Integrity**: Tax calculations deterministic and auditable, ledger entries immutable
-- **Availability**: Service uptime sufficient for quarterly BAS lodgement deadlines
+- **Availability**: Service uptime sufficient for quarterly BAS lodgment deadlines
 
 ### 2.3 Stakeholders
 
@@ -296,7 +296,7 @@ D
 |-----------|-------|
 | **ID** | R-004 |
 | **Category** | Compliance |
-| **Description** | The platform produces incorrect PAYGW withholding, GST, FBT, or Super Guarantee calculations, leading to incorrect BAS lodgement and potential ATO penalties for clients |
+| **Description** | The platform produces incorrect PAYGW withholding, GST, FBT, or Super Guarantee calculations, leading to incorrect BAS lodgment and potential ATO penalties for clients |
 | **Threat Agent** | Software bug, outdated coefficient tables |
 | **Likelihood** | Low |
 | **Impact** | Critical |
@@ -308,7 +308,7 @@ D
 | **Owner** | Engineering Team |
 | **Target Date** | Ongoing (annual review) |
 
-#### R-010: BAS Lodgement Error
+#### R-010: BAS Lodgment Error
 
 | Attribute | Value |
 |-----------|-------|
@@ -319,10 +319,10 @@ D
 | **Likelihood** | Low |
 | **Impact** | High |
 | **Inherent Risk** | Medium |
-| **Existing Controls** | BAS field mapping with full source entry traceability; reconciliation gate requiring balanced accounts before lodgement; BAS preparation review workflow (PREPARE then LODGE as separate actions with separate RBAC) |
+| **Existing Controls** | BAS field mapping with full source entry traceability; reconciliation gate requiring balanced accounts before lodgment; BAS preparation review workflow (PREPARE then LODGE as separate actions with separate RBAC) |
 | **Residual Risk** | Medium |
-| **Residual Justification** | ATO API integration not yet live; lodgement is currently manual or via export. Live API integration adds additional failure modes |
-| **Treatment** | Mitigate: Implement BAS validation checksums against ATO field specifications; add pre-lodgement comparison report |
+| **Residual Justification** | ATO API integration not yet live; lodgment is currently manual or via export. Live API integration adds additional failure modes |
+| **Treatment** | Mitigate: Implement BAS validation checksums against ATO field specifications; add pre-lodgment comparison report |
 | **Owner** | Engineering Team |
 | **Target Date** | 2026-Q3 |
 
@@ -352,7 +352,7 @@ D
 |-----------|-------|
 | **ID** | R-008 |
 | **Category** | Operational |
-| **Description** | The platform becomes unavailable during a critical period (e.g., BAS lodgement deadline), preventing clients from preparing or lodging statements |
+| **Description** | The platform becomes unavailable during a critical period (e.g., BAS lodgment deadline), preventing clients from preparing or lodging statements |
 | **Threat Agent** | Infrastructure failure, deployment error, DDoS |
 | **Likelihood** | Medium |
 | **Impact** | Medium |
@@ -482,7 +482,7 @@ The following table shows the distribution of risks after mitigating controls ar
 | MA-005 | R-006 | Implement automated daily hash chain verification with alerting | Medium | Engineering | 2026-Q3 | Planned |
 | MA-006 | R-007 | Implement Ed25519 signing key rotation with key ID tracking | Medium | Engineering | 2026-Q3 | Planned |
 | MA-007 | R-008 | Deploy multi-region architecture with Route 53 failover | Medium | Infrastructure | 2026-Q4 | Planned |
-| MA-008 | R-010 | Implement BAS validation checksums and pre-lodgement comparison | Medium | Engineering | 2026-Q3 | Planned |
+| MA-008 | R-010 | Implement BAS validation checksums and pre-lodgment comparison | Medium | Engineering | 2026-Q3 | Planned |
 | MA-009 | R-012 | Implement dual-approval for FULL agent access grants | Low | Product | 2026-Q3 | Planned |
 | MA-010 | R-014 | Implement quarterly automated backup restoration tests | Medium | Infrastructure | 2026-Q3 | Planned |
 
@@ -516,7 +516,7 @@ ClearCompliance operates with the following risk appetite:
 | Security | Very Low | Financial data requires the highest level of protection; any security breach could result in regulatory action and loss of trust |
 | Data Integrity | Very Low | Tax calculations and audit trails must be accurate and immutable; errors directly impact client obligations to the ATO |
 | Compliance | Very Low | Platform operates under ATO regulatory oversight; non-compliance risks penalties for clients and loss of DSP status |
-| Operational | Low | Service availability is important but not life-critical; short outages outside lodgement deadlines are tolerable |
+| Operational | Low | Service availability is important but not life-critical; short outages outside lodgment deadlines are tolerable |
 | Regulatory | Very Low | Must maintain compliance with all applicable legislation; proactive monitoring of regulatory changes required |
 
 ---
@@ -625,7 +625,7 @@ A review of this risk assessment must be triggered by any of the following event
 | R-007 | Evidence pack tampering | Data Integrity | Very Low | High | Medium | Low | Mitigate |
 | R-008 | Service unavailability | Operational | Medium | Medium | Medium | Medium | Mitigate |
 | R-009 | Privilege escalation | Security | Low | High | Medium | Low | Monitor |
-| R-010 | BAS lodgement error | Compliance | Low | High | Medium | Medium | Mitigate |
+| R-010 | BAS lodgment error | Compliance | Low | High | Medium | Medium | Mitigate |
 | R-011 | Concurrent modification | Data Integrity | Medium | Medium | Medium | Low | Accept |
 | R-012 | Agent access abuse | Security | Medium | Medium | Medium | Medium | Mitigate |
 | R-013 | Dependency vulnerability | Security | Medium | Medium | Medium | Medium | Transfer |

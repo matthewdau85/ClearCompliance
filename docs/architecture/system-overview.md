@@ -160,7 +160,7 @@ Graceful degradation to in-memory stores when Redis unavailable.
 
 | System | Protocol | Purpose |
 |--------|----------|---------|
-| ATO | REST API (future) | BAS lodgement |
+| ATO | REST API (future) | BAS lodgment |
 | Xero | OAuth 2.0 | Accounting data import |
 | QuickBooks | OAuth 2.0 | Accounting data import |
 | MYOB | OAuth 2.0 | Accounting data import |

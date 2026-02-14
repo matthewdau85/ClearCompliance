@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar,
   DollarSign,
@@ -30,7 +30,7 @@ import {
   useBasReturns,
   useApiClient,
 } from '@/api/hooks';
-import { formatCurrency, formatCurrencyCompact, formatDate, formatLabel } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -93,11 +93,20 @@ interface StatCardProps {
   description?: string;
   icon: React.ComponentType<{ className?: string }>;
   color?: string;
+  to?: string;
 }
 
-function StatCard({ title, value, description, icon: Icon, color }: StatCardProps) {
-  return (
-    <Card role="region" aria-label={`${title}: ${value}`}>
+function StatCard({ title, value, description, icon: Icon, color, to }: StatCardProps) {
+  const content = (
+    <Card
+      role="region"
+      aria-label={`${title}: ${value}`}
+      className={
+        to
+          ? 'cursor-pointer transition-shadow hover:shadow-md hover:ring-1 hover:ring-primary/20'
+          : ''
+      }
+    >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -110,6 +119,14 @@ function StatCard({ title, value, description, icon: Icon, color }: StatCardProp
       </CardContent>
     </Card>
   );
+  if (to) {
+    return (
+      <Link to={to} className="block no-underline">
+        {content}
+      </Link>
+    );
+  }
+  return content;
 }
 
 // ============================================================================
@@ -147,6 +164,7 @@ function ChartTooltip({
 
 export function Dashboard() {
   const tour = useTour();
+  const navigate = useNavigate();
   const client = useApiClient();
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
@@ -262,6 +280,7 @@ export function Dashboard() {
           description="Periods awaiting lock"
           icon={Calendar}
           color={COLORS.blue}
+          to="/periods?status=OPEN"
         />
         <StatCard
           title="Locked Periods"
@@ -269,6 +288,7 @@ export function Dashboard() {
           description="Finalized periods"
           icon={CheckCircle}
           color={COLORS.green}
+          to="/periods?status=LOCKED"
         />
         <StatCard
           title="Tax Holdings"
@@ -276,6 +296,7 @@ export function Dashboard() {
           description="Total in designated accounts"
           icon={DollarSign}
           color={COLORS.purple}
+          to="/accounts"
         />
         <StatCard
           title="Alerts"
@@ -285,6 +306,7 @@ export function Dashboard() {
           }
           icon={AlertTriangle}
           color={unacknowledgedAlerts > 0 ? COLORS.red : COLORS.green}
+          to="/alerts"
         />
       </div>
 
@@ -440,12 +462,18 @@ export function Dashboard() {
                     cx="50%"
                     cy="50%"
                     innerRadius={50}
-                    outerRadius={80}
+                    outerRadius={70}
                     paddingAngle={3}
                     dataKey="value"
                     label={({ name, percent }: any) =>
                       `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
                     }
+                    style={{ fontSize: 12 }}
+                    cursor="pointer"
+                    onClick={(_: any, index: number) => {
+                      const status = ['OPEN', 'LOCKED', 'ARCHIVED'][index];
+                      if (status) navigate(`/periods?status=${status}`);
+                    }}
                   >
                     {periodStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
@@ -473,10 +501,16 @@ export function Dashboard() {
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={alertSeverityData} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis type="number" allowDecimals={false} />
+                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
                   <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 12 }} />
                   <Tooltip content={<ChartTooltip />} />
-                  <Bar dataKey="value" name="Alerts" radius={[0, 4, 4, 0]}>
+                  <Bar
+                    dataKey="value"
+                    name="Alerts"
+                    radius={[0, 4, 4, 0]}
+                    cursor="pointer"
+                    onClick={() => navigate('/alerts')}
+                  >
                     {alertSeverityData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
                     ))}
@@ -503,18 +537,24 @@ export function Dashboard() {
                     cx="50%"
                     cy="50%"
                     innerRadius={50}
-                    outerRadius={80}
+                    outerRadius={70}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, value, percent }: any) =>
-                      `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
+                    label={({ name, percent }: any) =>
+                      `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
                     }
+                    style={{ fontSize: 12 }}
+                    cursor="pointer"
+                    onClick={() => navigate('/obligations')}
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip content={<ChartTooltip />} />
+                  <Tooltip
+                    content={<ChartTooltip />}
+                    formatter={(value: any, name: any) => [formatCurrency(value), name]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -540,10 +580,20 @@ export function Dashboard() {
                 {balancesLoading ? 'Loading...' : 'No tax accounts'}
               </p>
             ) : (
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={balanceChartData}>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart
+                  data={balanceChartData}
+                  margin={{ top: 5, right: 10, left: 10, bottom: 40 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11 }}
+                    angle={-35}
+                    textAnchor="end"
+                    interval={0}
+                    height={60}
+                  />
                   <YAxis
                     tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
                     tick={{ fontSize: 11 }}
@@ -554,6 +604,8 @@ export function Dashboard() {
                     name="Balance"
                     fill={COLORS.purple}
                     radius={[4, 4, 0, 0]}
+                    cursor="pointer"
+                    onClick={() => navigate('/accounts')}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -573,8 +625,8 @@ export function Dashboard() {
             {basChartData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
             ) : (
-              <ResponsiveContainer width="100%" height={240}>
-                <AreaChart data={basChartData}>
+              <ResponsiveContainer width="100%" height={260}>
+                <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 40 }}>
                   <defs>
                     <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
@@ -586,7 +638,14 @@ export function Dashboard() {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                  <XAxis
+                    dataKey="period"
+                    tick={{ fontSize: 10 }}
+                    angle={-35}
+                    textAnchor="end"
+                    interval={0}
+                    height={60}
+                  />
                   <YAxis
                     tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
                     tick={{ fontSize: 11 }}
@@ -632,9 +691,10 @@ export function Dashboard() {
             ) : (
               <div className="space-y-4">
                 {periods.slice(0, 5).map((period: any) => (
-                  <div
+                  <Link
                     key={period.id}
-                    className="flex items-center justify-between border-b pb-2 last:border-0"
+                    to={`/periods/${period.id}`}
+                    className="flex items-center justify-between border-b pb-2 last:border-0 rounded-md px-2 -mx-2 py-1 hover:bg-muted/50 transition-colors cursor-pointer no-underline"
                   >
                     <div>
                       <p className="font-medium">{period.periodType} Period</p>
@@ -645,7 +705,7 @@ export function Dashboard() {
                     <span role="status">
                       <PeriodStatusBadge status={period.status} />
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

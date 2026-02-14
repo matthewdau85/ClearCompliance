@@ -20,7 +20,7 @@ ClearCompliance is an Australian tax compliance management platform designed for
 | **Tax Calculation** | ATO-certified PAYGW (NAT 1004 Schedule 1), GST (1/11th method), Super Guarantee (11.5% FY2025), FBT (47% rate, Type 1/2 gross-up), Medicare Levy (2%/1%/exempt with shade-in and surcharge), PAYG Instalments |
 | **Period Management** | Quarterly and monthly compliance periods with full lifecycle (OPEN -> LOCKED -> ARCHIVED), optimistic concurrency control, cryptographic snapshots |
 | **Ledger** | Immutable append-only ledger with 8 entry types, automatic balance reconciliation, cross-entry validation |
-| **BAS** | Business Activity Statement preparation, lodgement workflow, auto-payment scheduling |
+| **BAS** | Business Activity Statement preparation, lodgment workflow, auto-payment scheduling |
 | **Reconciliation** | Automated reconciliation of PAYGW, GST, and Super obligations against ledger entries |
 | **Evidence Packs** | Cryptographically-signed evidence packs for regulator review with canonical JSON and SHA-256 hashing |
 | **Multi-Tenancy** | Full tenant isolation with AsyncLocalStorage-based context propagation and Prisma middleware enforcement |

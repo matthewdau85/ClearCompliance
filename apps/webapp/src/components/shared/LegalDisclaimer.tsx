@@ -58,7 +58,7 @@ export function LegalDisclaimer({ compact = false, className = '' }: LegalDiscla
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             <strong>Your responsibility:</strong> You are solely responsible for verifying that all
-            amounts, payment receipts, lodgement dates, and tax calculations presented by this
+            amounts, payment receipts, lodgment dates, and tax calculations presented by this
             software are accurate and complete before relying on them for any purpose. You must
             independently verify all information using official ATO resources and confirm that
             payments have been received by the ATO.
@@ -112,95 +112,108 @@ export function LegalDisclaimer({ compact = false, className = '' }: LegalDiscla
  * Page-specific ATO educational banners.
  * Each returns an ATOBanner + LegalDisclaimer appropriate for the page context.
  */
-export const ATO_PAGE_CONTEXT = {
-  taxCalculator: {
-    title: 'ATO Tax Calculation Reference',
-    message:
-      'Tax calculations use rates from ATO published schedules (NAT 1004 for PAYGW, current GST rate of 10%, Super Guarantee rate of 11.5%). These rates are updated annually. Always verify calculations against official ATO tools before lodging.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/tax-rates-and-codes/tax-table-for-daily-and-casual-workers',
-      text: 'ATO Tax Tables',
+/**
+ * Build page context with dynamic rates from TaxSpecContext.
+ * Pass rates as percentages (e.g. 10, 12, 47).
+ */
+export function getAtoPageContext(rates?: { gst?: number; super?: number }) {
+  const gst = rates?.gst ?? 10;
+  const sg = rates?.super ?? 12;
+  return ATO_PAGE_CONTEXT_STATIC(gst, sg);
+}
+
+function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
+  return {
+    taxCalculator: {
+      title: 'ATO Tax Calculation Reference',
+      message: `Tax calculations use rates from ATO published schedules (NAT 1004 for PAYGW, current GST rate of ${gstRate}%, Super Guarantee rate of ${superRate}%). These rates are updated annually. Always verify calculations against official ATO tools before lodging.`,
+      atoLink: {
+        url: 'https://www.ato.gov.au/tax-rates-and-codes/tax-table-for-daily-and-casual-workers',
+        text: 'ATO Tax Tables',
+      },
     },
-  },
-  bas: {
-    title: 'BAS Lodgement Responsibility',
-    message:
-      'BAS amounts shown are calculated from your ledger entries. You must verify all fields (W1-W5, 1A, 1B, Label 9) are correct before lodging with the ATO. Incorrect lodgement may result in penalties. If in doubt, consult a registered BAS agent or tax agent.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas',
-      text: 'ATO BAS Information',
+    bas: {
+      title: 'BAS Lodgment Responsibility',
+      message:
+        'BAS amounts shown are calculated from your ledger entries. You must verify all fields (W1-W5, 1A, 1B, Label 9) are correct before lodging with the ATO. Incorrect lodgment may result in penalties. If in doubt, consult a registered BAS agent or tax agent.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas',
+        text: 'ATO BAS Information',
+      },
     },
-  },
-  obligations: {
-    title: 'Lodgement Due Dates',
-    message:
-      'Due dates shown follow the standard ATO lodgement program. If you use a registered tax agent or BAS agent, extended due dates may apply. Late lodgement and payment may attract penalties and interest (General Interest Charge). Check the ATO lodgement program for your specific circumstances.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program',
-      text: 'ATO Lodgement Program',
+    obligations: {
+      title: 'Lodgment Due Dates',
+      message:
+        'Due dates shown follow the standard ATO lodgment program. If you use a registered tax agent or BAS agent, extended due dates may apply. Late lodgment and payment may attract penalties and interest (General Interest Charge). Check the ATO lodgment program for your specific circumstances.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program',
+        text: 'ATO Lodgment Program',
+      },
     },
-  },
-  allocations: {
-    title: 'Tax Account Allocations',
-    message:
-      'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgement time.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
-      text: 'ATO Payment Options',
+    allocations: {
+      title: 'Tax Account Allocations',
+      message:
+        'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgment time.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
+        text: 'ATO Payment Options',
+      },
     },
-  },
-  evidence: {
-    title: 'Record-Keeping Requirements',
-    message:
-      'The ATO requires businesses to keep records for 5 years from when you prepared or obtained them, or completed the transactions (whichever is later). Evidence packs generated by this system assist with record-keeping but do not replace your obligation to retain source documents.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business',
-      text: 'ATO Record Keeping Guide',
+    evidence: {
+      title: 'Record-Keeping Requirements',
+      message:
+        'The ATO requires businesses to keep records for 5 years from when you prepared or obtained them, or completed the transactions (whichever is later). Evidence packs generated by this system assist with record-keeping but do not replace your obligation to retain source documents.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business',
+        text: 'ATO Record Keeping Guide',
+      },
     },
-  },
-  ledger: {
-    title: 'Financial Record Accuracy',
-    message:
-      'Ledger entries form the basis of your tax calculations and BAS preparation. Ensure all entries are accurate and supported by source documents. Entries cannot be modified once posted — corrections are made via reversal entries to maintain a complete audit trail.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/how-to-keep-your-records',
-      text: 'ATO How to Keep Records',
+    ledger: {
+      title: 'Financial Record Accuracy',
+      message:
+        'Ledger entries form the basis of your tax calculations and BAS preparation. Ensure all entries are accurate and supported by source documents. Entries cannot be modified once posted — corrections are made via reversal entries to maintain a complete audit trail.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/how-to-keep-your-records',
+        text: 'ATO How to Keep Records',
+      },
     },
-  },
-  reconciliation: {
-    title: 'Reconciliation Before Lodgement',
-    message:
-      'Reconcile your accounts before locking a period and preparing your BAS. Unresolved variances may indicate missing transactions, duplicate entries, or data entry errors that could lead to incorrect lodgement.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-reporting-and-paying/gst-reconciliation-tool',
-      text: 'ATO GST Reconciliation Tool',
+    reconciliation: {
+      title: 'Reconciliation Before Lodgment',
+      message:
+        'Reconcile your accounts before locking a period and preparing your BAS. Unresolved variances may indicate missing transactions, duplicate entries, or data entry errors that could lead to incorrect lodgment.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-reporting-and-paying/gst-reconciliation-tool',
+        text: 'ATO GST Reconciliation Tool',
+      },
     },
-  },
-  superannuation: {
-    title: 'Super Guarantee Obligations',
-    message:
-      'Employers must pay super for eligible employees at the current rate (11.5% from 1 July 2024, 12% from 1 July 2025) on ordinary time earnings up to the maximum contribution base. Super must be paid at least quarterly by the 28th of the month after the quarter ends. Late payment attracts the Super Guarantee Charge (SGC).',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-contributions/how-much-super-to-pay',
-      text: 'ATO Super Guarantee Rate',
+    superannuation: {
+      title: 'Super Guarantee Obligations',
+      message: `Employers must pay super for eligible employees at the current rate (${superRate}%) on ordinary time earnings up to the maximum contribution base. Super must be paid at least quarterly by the 28th of the month after the quarter ends. Late payment attracts the Super Guarantee Charge (SGC).`,
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-contributions/how-much-super-to-pay',
+        text: 'ATO Super Guarantee Rate',
+      },
     },
-  },
-  gst: {
-    title: 'GST Registration and Reporting',
-    message:
-      'You must register for GST if your business has a GST turnover of $75,000 or more ($150,000 for non-profits). Once registered, you must lodge BAS and report GST collected and paid. The current GST rate is 10%.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
-      text: 'ATO GST Registration',
+    gst: {
+      title: 'GST Registration and Reporting',
+      message:
+        'You must register for GST if your business has a GST turnover of $75,000 or more ($150,000 for non-profits). Once registered, you must lodge BAS and report GST collected and paid. The current GST rate is 10%.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
+        text: 'ATO GST Registration',
+      },
     },
-  },
-  payto: {
-    title: 'Payment Verification',
-    message:
-      'Always verify that payments initiated through this system have been received by the ATO. Payment processing times vary. Check your ATO account via the ATO Business Portal or myGov to confirm receipt before the due date.',
-    atoLink: {
-      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay',
-      text: 'ATO How to Pay',
+    payto: {
+      title: 'Payment Verification',
+      message:
+        'Always verify that payments initiated through this system have been received by the ATO. Payment processing times vary. Check your ATO account via the ATO Business Portal or myGov to confirm receipt before the due date.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay',
+        text: 'ATO How to Pay',
+      },
     },
-  },
-} as const;
+  };
+}
+
+/** Static fallback for non-context usage */
+export const ATO_PAGE_CONTEXT = getAtoPageContext();

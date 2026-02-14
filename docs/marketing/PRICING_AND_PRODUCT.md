@@ -266,7 +266,7 @@ Enterprise:   $999+  custom (target: accounting firms, RegTech)
 ## Frequently Asked Questions
 
 **Q: Is ClearCompliance approved by the ATO?**
-A: ClearCompliance uses ATO-published coefficients from NAT 1004 for PAYGW calculations. We are applying for ATO Digital Service Provider status. The system produces BAS-ready data; lodgement occurs through existing ATO channels.
+A: ClearCompliance uses ATO-published coefficients from NAT 1004 for PAYGW calculations. We are applying for ATO Digital Service Provider status. The system produces BAS-ready data; lodgment occurs through existing ATO channels.
 
 **Q: Can I import my existing data?**
 A: Yes. The ledger accepts entries via the REST API. Bank feed and accounting software connectors can import historical transactions. Contact support for bulk migration assistance.

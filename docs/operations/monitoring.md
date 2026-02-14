@@ -110,7 +110,7 @@ Every Fastify request log entry includes:
 
 ### 2.4 Privilege-Sensitive Operation Logging
 
-When a privilege-sensitive RBAC action is performed (e.g., BAS lodgement, period locking, regulator token creation), the auth middleware emits an additional structured log entry:
+When a privilege-sensitive RBAC action is performed (e.g., BAS lodgment, period locking, regulator token creation), the auth middleware emits an additional structured log entry:
 
 | Field | Type | Description |
 |-------|------|-------------|

@@ -199,6 +199,25 @@ export interface OrgSettings {
   trustAccountBSB: string | null;
   trustAccountNumber: string | null;
   trustAccountName: string | null;
+  activeTaxSpecIds: string[];
+}
+
+export interface TaxSpecRates {
+  gst: number;
+  super: number;
+  fbt: number | null;
+  medicareLevy: number | null;
+}
+
+export interface TaxSpec {
+  id: string;
+  name: string;
+  version: string;
+  jurisdiction: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  taxTypes: string[];
+  rates: TaxSpecRates;
 }
 
 export class ApiClient {
@@ -373,10 +392,15 @@ export class ApiClient {
         | 'trustAccountBSB'
         | 'trustAccountNumber'
         | 'trustAccountName'
+        | 'activeTaxSpecIds'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
     return this.request('PATCH', '/v1/org/settings', data);
+  }
+
+  async getActiveTaxSpecs(): Promise<{ specs: TaxSpec[]; activeIds: string[] }> {
+    return this.request('GET', '/v1/tax/active-specs');
   }
 
   // ============================================================================
@@ -571,6 +595,20 @@ export class ApiClient {
     };
   }): Promise<{ calculation: unknown }> {
     return this.request('POST', '/tax/calculate', data);
+  }
+
+  async getTaxPlugins(): Promise<{
+    plugins: Array<{
+      id: string;
+      name: string;
+      version: string;
+      jurisdiction: string;
+      effectiveFrom: string;
+      effectiveTo: string | null;
+      taxTypes: string[];
+    }>;
+  }> {
+    return this.request('GET', '/v1/tax/plugins');
   }
 
   // ============================================================================
@@ -1266,7 +1304,7 @@ export interface BasReturn {
   // Auto-pay
   autoPayOnLodge?: boolean;
 
-  // Lodgement tracking
+  // Lodgment tracking
   lodgedAt: string | null;
   lodgedByUserId: string | null;
   atoReferenceNumber: string | null;

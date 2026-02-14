@@ -47,7 +47,7 @@ ClearCompliance commits to:
 
 1. **Protect client data** — Ensure confidentiality of payroll, tax, and financial data entrusted to the platform by client organisations
 2. **Maintain data integrity** — Preserve the accuracy and completeness of tax calculations, ledger entries, audit trails, and evidence packs through deterministic processing and cryptographic verification
-3. **Ensure service availability** — Maintain platform availability to meet compliance filing deadlines (BAS lodgement, STP reporting)
+3. **Ensure service availability** — Maintain platform availability to meet compliance filing deadlines (BAS lodgment, STP reporting)
 4. **Comply with regulations** — Meet all obligations under the Privacy Act 1988, ATO DSP requirements, and applicable industry standards
 5. **Continuously improve** — Regularly assess and improve security controls through monitoring, testing, and review
 

@@ -22,7 +22,7 @@ This document defines the change management procedures for the ClearCompliance p
 | **Standard** | Routine changes that follow established patterns and have been pre-approved | No additional approval | Bug fixes, dependency patches, documentation updates |
 | **Normal** | Changes that modify behaviour, add features, or alter data structures | Engineering Lead review | New endpoints, schema migrations, calculation changes |
 | **Emergency** | Changes required to resolve P0/P1 incidents in production | Post-hoc review acceptable | Security patches, data integrity fixes, hotfixes |
-| **Compliance-Critical** | Changes affecting tax calculations, BAS figures, or regulatory reporting | Engineering Lead + compliance review | Calculator changes, lodgement logic, evidence generation |
+| **Compliance-Critical** | Changes affecting tax calculations, BAS figures, or regulatory reporting | Engineering Lead + compliance review | Calculator changes, lodgment logic, evidence generation |
 
 ### 2.2 Risk Assessment
 

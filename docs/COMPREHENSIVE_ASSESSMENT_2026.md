@@ -127,7 +127,7 @@ All calculations verified against official ATO publications for 2024-25 financia
 | Type 2 gross-up | 1.8868 | 1.8868 (2024-25) | CORRECT |
 | FBT year | 1 Apr - 31 Mar | 1 Apr - 31 Mar | CORRECT |
 
-#### BAS Lodgement Dates
+#### BAS Lodgment Dates
 
 | Quarter | Due Date | ATO Standard | Status |
 |---|---|---|---|
@@ -188,7 +188,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 | Evidence pack generation | Done | SHA-256 integrity, canonical JSON, signed manifests |
 | Regulator read-only access | Done | Token-based, scoped to locked periods |
 | 5-year data retention | Supported | No hard deletes on compliance data |
-| BAS preparation & lodgement | Done | Auto-populate from ledger, submit workflow |
+| BAS preparation & lodgment | Done | Auto-populate from ledger, submit workflow |
 | STP compatibility | Not Done | No Single Touch Payroll integration |
 
 ### 2.4 ATO Score Breakdown
@@ -582,7 +582,7 @@ Plus E2E tests (Playwright):
 
 11. **Mobile app / PWA** — On-site compliance checks
 12. **Custom report builder** — Drag-and-drop reports
-13. **ATO direct lodgement** — API integration for BAS
+13. **ATO direct lodgment** — API integration for BAS
 14. **SBOM generation** — Software Bill of Materials for supply chain
 
 ---

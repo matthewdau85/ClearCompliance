@@ -8,7 +8,7 @@ Demonstrate a fully functional compliance platform with rich demo data:
 - Period selection (quarterly default, monthly optional)
 - Deterministic ledger + obligations + allocations + reconciliation
 - Evidence pack generation tied to locked period
-- BAS preparation, lodgement, and payment
+- BAS preparation, lodgment, and payment
 - ClearLearn education module
 - AI compliance features (anomaly detection, forecasting, chatbot)
 - Regulator read-only access token flow
@@ -57,7 +57,7 @@ Never use "today"-relative fixtures.
 5) Navigate sidebar: Periods, Ledger, Accounts, Tax Calculator
 6) View obligations, allocations, reconciliation with charts
 7) Lock period and generate evidence pack
-8) Show BAS preparation and lodgement flow
+8) Show BAS preparation and lodgment flow
 9) Open ClearLearn — browse courses, track progress
 10) Open AI Intelligence — anomaly detection, BAS forecasting, chatbot
 11) Show Integrations page — 8 connectors, 3 active integrations
