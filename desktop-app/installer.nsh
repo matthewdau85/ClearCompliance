@@ -1,21 +1,20 @@
 ; ---------------------------------------------------------------------------
-; APGMS Custom NSIS Include — Process Tree Kill
+; APGMS Custom NSIS Include — Installer-Safe Shutdown
 ;
 ; Overrides electron-builder's default CHECK_APP_RUNNING macro.
-; The default macro uses `taskkill /im APGMS.exe` which kills ONLY the
-; Electron process. APGMS spawns two persistent child processes:
+;
+; APGMS spawns persistent child processes that survive a simple taskkill:
 ;
 ;   1. node.exe  — Fastify API server (child of cmd.exe, child of APGMS.exe)
 ;   2. postgres.exe — Embedded PostgreSQL (detached daemon via pg_ctl)
 ;
-; Without /T (tree kill), these survive and hold file handles in the install
-; directory, blocking the installer from writing files.
+; This custom macro uses a two-phase shutdown strategy:
 ;
-; This custom macro:
-;   Phase 1: Kills the APGMS.exe process tree (/T flag)
-;   Phase 2: Kills orphaned postgres on port 5499 (APGMS-specific)
-;   Phase 3: Kills orphaned API server on port 3210 (APGMS-specific)
-;   Phase 4: Waits for Windows to release file handles
+;   Phase 1: Graceful — call APGMS.exe --shutdown which reads the PID file,
+;            sends SIGTERM to children, waits, then SIGKILL survivors.
+;   Phase 2: Force — if graceful shutdown fails, kill the APGMS.exe process
+;            tree and orphaned postgres/node by port number.
+;   Phase 3: Wait for Windows to release file handles.
 ; ---------------------------------------------------------------------------
 
 !include "getProcessInfo.nsh"
@@ -41,37 +40,61 @@ Var pid
       DetailPrint `Closing "${PRODUCT_NAME}" and child processes...`
 
       ; ---------------------------------------------------------------
-      ; Phase 1: Kill the APGMS.exe process tree with /T flag.
-      ; This catches cmd.exe -> node.exe children spawned via safeSpawn.
+      ; Phase 1: Graceful shutdown via --shutdown CLI flag.
+      ;
+      ; APGMS.exe --shutdown reads the PID file, kills children with
+      ; escalation (SIGTERM → wait → SIGKILL), kills by port, and
+      ; cleans up the PID file. Timeout after 10 seconds.
       ; ---------------------------------------------------------------
+      DetailPrint `Requesting graceful shutdown...`
+      nsExec::ExecToLog `"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --shutdown`
+      Pop $R2
+      DetailPrint `Graceful shutdown exit code: $R2`
+
+      ; Brief wait for --shutdown to complete its work
+      Sleep 2000
+
+      ; Check if APGMS.exe is still running after graceful shutdown
+      !insertmacro FIND_PROCESS "${APP_EXECUTABLE_FILENAME}" $R0
+      ${if} $R0 == 0
+        DetailPrint `Graceful shutdown incomplete — using force kill`
+        Goto _cc_forceKill
+      ${else}
+        DetailPrint `Graceful shutdown succeeded`
+        Goto _cc_waitHandles
+      ${endIf}
+
+      ; ---------------------------------------------------------------
+      ; Phase 2: Force kill — process tree + orphaned children by port.
+      ;
+      ; This is the fallback if --shutdown failed or timed out.
+      ; ---------------------------------------------------------------
+      _cc_forceKill:
+      DetailPrint `Force killing "${PRODUCT_NAME}" process tree...`
+
+      ; Kill the APGMS.exe process tree with /T flag.
+      ; This catches cmd.exe → node.exe children spawned via safeSpawn.
       !ifdef INSTALL_MODE_PER_ALL_USERS
         nsExec::Exec `taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid"`
       !else
         nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid" /FI "USERNAME eq %USERNAME%"`
       !endif
 
-      ; ---------------------------------------------------------------
-      ; Phase 2: Kill orphaned embedded-postgres (detached daemon).
-      ; postgres.exe is started by pg_ctl which exits after launch,
-      ; so it is NOT in the APGMS.exe process tree.
-      ; Target by APGMS-specific port 5499 to avoid killing any
-      ; standalone PostgreSQL installations the user may have.
-      ; Requires Windows 10+ (PowerShell 5+ with Get-NetTCPConnection).
-      ; ---------------------------------------------------------------
+      ; Kill orphaned embedded-postgres (detached daemon not in process tree).
+      ; Target by APGMS-specific port 5499 to avoid killing standalone PostgreSQL.
       nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Stop-Process -Id (Get-NetTCPConnection -LocalPort 5499 -State Listen -ErrorAction SilentlyContinue).OwningProcess -Force -ErrorAction SilentlyContinue"`
 
-      ; ---------------------------------------------------------------
-      ; Phase 3: Kill orphaned API server on APGMS-specific port 3210,
-      ; in case node.exe survived the tree kill (e.g. if cmd.exe exited
-      ; before node.exe was added to its job object).
-      ; ---------------------------------------------------------------
+      ; Kill orphaned API server on APGMS-specific port 3210.
       nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Stop-Process -Id (Get-NetTCPConnection -LocalPort 3210 -State Listen -ErrorAction SilentlyContinue).OwningProcess -Force -ErrorAction SilentlyContinue"`
 
       ; ---------------------------------------------------------------
-      ; Phase 4: Wait for Windows to fully release file handles.
+      ; Phase 3: Wait for Windows to release file handles.
+      ;
       ; After process termination, the kernel asynchronously closes
       ; handles. 3 seconds is the empirical safe margin.
       ; ---------------------------------------------------------------
+      _cc_waitHandles:
+      DetailPrint `Waiting for file handles to be released...`
       Sleep 3000
 
       ; Retry loop — verify APGMS.exe is gone
