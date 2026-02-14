@@ -23,7 +23,6 @@
     "package:linux": "npm run prepackage:linux && electron-builder --linux"
   },
   "dependencies": {
-    "@embedded-postgres/windows-x64": "^18.1.0-beta.16",
     "electron-serve": "^2.1.1",
     "embedded-postgres": "16.11.0-beta.16",
     "javascript-obfuscator": "^4.1.1"
@@ -93,7 +92,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
       "include": "installer.nsh",
       "installerIcon": "icons/icon.ico",
       "uninstallerIcon": "icons/icon.ico",

@@ -247,6 +247,45 @@ try {
   console.warn('  Warning: javascript-obfuscator not available, skipping. Run: npm install');
 }
 
+// ---------------------------------------------------------------------------
+// 9. Final verification — ensure all packaged artifacts exist
+// ---------------------------------------------------------------------------
+console.log('\n=== Step 9: Verify packaged artifacts ===');
+
+const verifyPaths = [
+  [path.join(apiDistDir, 'server.bundle.mjs'), 'API bundle'],
+  [path.join(apiDistDir, 'node_modules', '.prisma', 'client', 'index.js'), 'Prisma Client'],
+  [path.join(apiDistDir, 'node_modules', '@prisma', 'client', 'index.js'), '@prisma/client'],
+  [path.join(prismaDestDir, 'schema.prisma'), 'Prisma schema'],
+  [path.join(prismaDestDir, 'migrations'), 'Prisma migrations dir'],
+  [path.join(DESKTOP, 'webapp-dist', 'index.html'), 'Webapp index.html'],
+];
+
+// Find Windows query engine
+const clientDir = path.join(apiDistDir, 'node_modules', '.prisma', 'client');
+const engineFiles = fs.readdirSync(clientDir).filter(
+  (f) => (f.startsWith('query_engine-') || f.startsWith('query-engine-')) && f.includes('windows'),
+);
+if (engineFiles.length > 0) {
+  verifyPaths.push([path.join(clientDir, engineFiles[0]), 'Windows query engine']);
+} else {
+  throw new Error('Windows query engine binary NOT found in .prisma/client/');
+}
+
+let allOk = true;
+for (const [p, label] of verifyPaths) {
+  const exists = fs.existsSync(p);
+  const icon = exists ? '✓' : '✗';
+  console.log(`  ${icon} ${label}: ${path.relative(DESKTOP, p)}`);
+  if (!exists) allOk = false;
+}
+
+if (!allOk) {
+  throw new Error('Build verification FAILED — some artifacts are missing. See above.');
+}
+
+console.log('  All artifacts verified');
+
 console.log('\n=== Build complete ===');
 console.log('Run "npm run package" to create distributable packages.');
 console.log('Run "npm start" to launch in development mode.');
