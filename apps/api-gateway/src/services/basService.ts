@@ -26,6 +26,30 @@ import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 import type { BASFieldMapping } from '@clearcompliance/shared';
 
+/**
+ * Manual override fields for BAS labels that require user input.
+ *
+ * These cover GST classification fields (G2-G4, G7, G9, G13, G15, G18),
+ * instalment/deferred credits (5A, 5B, 6A, 6B), and fuel tax (7C).
+ * All values in cents except label7CEligibleLitres (integer litres).
+ */
+export interface BasOverrides {
+  g2ExportSalesCents?: number;
+  g3OtherGSTFreeCents?: number;
+  g4InputTaxedSalesCents?: number;
+  g7AdjustmentsCents?: number;
+  g9ExportWithGSTCents?: number;
+  g10CapitalPurchasesCents?: number;
+  g13InputTaxedPurchasesCents?: number;
+  g15PrivateUsePurchasesCents?: number;
+  g18AdjustmentsPurchCents?: number;
+  label5AInstalmentCreditCents?: number;
+  label5BVariationCreditCents?: number;
+  label6ADeferredInstalmentCents?: number;
+  label6BDeferredCreditCents?: number;
+  label7CEligibleLitres?: number;
+}
+
 export class BasService {
   private auditService: AuditLogService;
 
@@ -46,6 +70,7 @@ export class BasService {
     actorUserId: string,
     autoPayOnLodge: boolean = true,
     requestId?: string,
+    overrides?: BasOverrides,
   ) {
     // 1. Verify period exists and is LOCKED
     const period = await this.prisma.period.findFirst({
@@ -87,29 +112,34 @@ export class BasService {
     const w5Cents = voluntaryWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
     // 5. Calculate GST fields (G1-G20, 1A, 1B)
-    const g1Cents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0) * 11; // Total sales incl GST
-    const g2Cents = 0; // Export sales — from tagged entries (future)
-    const g3Cents = 0; // Other GST-free — from tagged entries (future)
-    const g4Cents = 0; // Input-taxed sales — from tagged entries (future)
+    //
+    // GST entries store the GST component only (1/11 of GST-inclusive price at 10%).
+    // G1 = total sales including GST = GST amount × 11.
+    // Manual override fields (G2-G4, G7, G9, G10, G13, G15, G18) allow users to
+    // provide classification data that isn't available from ledger entry types alone.
+    const label1ACents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const g1Cents = label1ACents * 11;
+    const g2Cents = overrides?.g2ExportSalesCents ?? 0;
+    const g3Cents = overrides?.g3OtherGSTFreeCents ?? 0;
+    const g4Cents = overrides?.g4InputTaxedSalesCents ?? 0;
     const g5Cents = g2Cents + g3Cents + g4Cents;
     const g6Cents = g1Cents - g5Cents;
-    const g7Cents = 0; // Adjustments — manual input (future)
+    const g7Cents = overrides?.g7AdjustmentsCents ?? 0;
     const g8Cents = g6Cents + g7Cents;
-    const g9Cents = 0; // Export sales with GST — manual input (future)
-    const label1ACents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const g9Cents = overrides?.g9ExportWithGSTCents ?? 0;
 
-    const g10Cents = 0; // Capital purchases — from tagged entries (future)
-    const g11Cents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0) * 11; // Total purchases incl GST
+    const label1BCents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const g10Cents = overrides?.g10CapitalPurchasesCents ?? 0;
+    const g11Cents = label1BCents * 11;
     const g12Cents = g10Cents + g11Cents;
-    const g13Cents = 0; // Input-taxed purchases
+    const g13Cents = overrides?.g13InputTaxedPurchasesCents ?? 0;
     const g14Cents = g12Cents + g13Cents;
-    const g15Cents = 0; // Private use purchases
+    const g15Cents = overrides?.g15PrivateUsePurchasesCents ?? 0;
     const g16Cents = g14Cents + g15Cents;
     const g17Cents = g12Cents - g16Cents;
-    const g18Cents = 0; // Purchase adjustments
+    const g18Cents = overrides?.g18AdjustmentsPurchCents ?? 0;
     const g19Cents = g17Cents + g18Cents;
     const g20Cents = g19Cents; // GST on purchases (full method)
-    const label1BCents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
 
     const gstPayableCents = label1ACents - label1BCents;
 
@@ -119,13 +149,14 @@ export class BasService {
     // 7. Calculate FBT fields (F labels)
     const f1Cents = fbtInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
-    // 8. Calculate credit fields (5A-5B, 6A-6B — zero for now, manual input future)
-    const label5ACents = 0;
-    const label5BCents = 0;
-    const label6ACents = 0;
-    const label6BCents = 0;
+    // 8. Calculate credit fields (5A-5B, 6A-6B — from manual overrides)
+    const label5ACents = overrides?.label5AInstalmentCreditCents ?? 0;
+    const label5BCents = overrides?.label5BVariationCreditCents ?? 0;
+    const label6ACents = overrides?.label6ADeferredInstalmentCents ?? 0;
+    const label6BCents = overrides?.label6BDeferredCreditCents ?? 0;
 
     // 9. Calculate Fuel Tax Credits (7C-7D)
+    const label7CLitres = overrides?.label7CEligibleLitres ?? 0;
     const label7DCents = fuelTaxCreditEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
     // 10. Label 9 — Total payable to ATO
@@ -202,7 +233,7 @@ export class BasService {
         w5VoluntaryAgreementCents: w5Cents,
 
         // GST
-        g1TotalSalesCents: label1ACents * 11, // Store total sales incl GST
+        g1TotalSalesCents: g1Cents,
         g2ExportSalesCents: g2Cents,
         g3OtherGSTFreeCents: g3Cents,
         g4InputTaxedSalesCents: g4Cents,
@@ -212,7 +243,7 @@ export class BasService {
         g8TotalSalesAfterAdjCents: g8Cents,
         g9ExportWithGSTCents: g9Cents,
         g10CapitalPurchasesCents: g10Cents,
-        g11NonCapitalPurchasesCents: label1BCents * 11, // Store total purchases incl GST
+        g11NonCapitalPurchasesCents: g11Cents,
         g12TotalPurchasesCents: g12Cents,
         g13InputTaxedPurchasesCents: g13Cents,
         g14SubtotalPurchasesCents: g14Cents,
@@ -238,6 +269,7 @@ export class BasService {
         label6BDeferredCreditCents: label6BCents,
 
         // Fuel Tax Credits
+        label7CEligibleLitres: label7CLitres,
         label7DFuelTaxCreditCents: label7DCents,
 
         // Calculated
@@ -692,6 +724,124 @@ export class BasService {
       requestId,
       changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
       metadata: { action: 'CONFIRM_ATO_LODGMENT' },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Update manual adjustment fields on a DRAFT BAS return.
+   *
+   * Recalculates all derived GST fields (G5, G6, G8, G12, G14-G19, G20)
+   * and Label 9 from the new override values combined with existing
+   * auto-calculated fields.
+   */
+  async updateBasAdjustments(
+    organisationId: string,
+    basReturnId: string,
+    overrides: BasOverrides,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const basReturn = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+    });
+
+    if (!basReturn) {
+      throw new Error('BAS return not found');
+    }
+
+    if (basReturn.status !== 'DRAFT') {
+      throw new Error('Only DRAFT BAS returns can be adjusted');
+    }
+
+    // Recalculate GST-derived fields from base + overrides
+    const g1 = basReturn.g1TotalSalesCents;
+    const g2 = overrides.g2ExportSalesCents ?? basReturn.g2ExportSalesCents;
+    const g3 = overrides.g3OtherGSTFreeCents ?? basReturn.g3OtherGSTFreeCents;
+    const g4 = overrides.g4InputTaxedSalesCents ?? basReturn.g4InputTaxedSalesCents;
+    const g5 = g2 + g3 + g4;
+    const g6 = g1 - g5;
+    const g7 = overrides.g7AdjustmentsCents ?? basReturn.g7AdjustmentsCents;
+    const g8 = g6 + g7;
+    const g9 = overrides.g9ExportWithGSTCents ?? basReturn.g9ExportWithGSTCents;
+
+    const g10 = overrides.g10CapitalPurchasesCents ?? basReturn.g10CapitalPurchasesCents;
+    const g11 = basReturn.g11NonCapitalPurchasesCents;
+    const g12 = g10 + g11;
+    const g13 = overrides.g13InputTaxedPurchasesCents ?? basReturn.g13InputTaxedPurchasesCents;
+    const g14 = g12 + g13;
+    const g15 = overrides.g15PrivateUsePurchasesCents ?? basReturn.g15PrivateUsePurchasesCents;
+    const g16 = g14 + g15;
+    const g17 = g12 - g16;
+    const g18 = overrides.g18AdjustmentsPurchCents ?? basReturn.g18AdjustmentsPurchCents;
+    const g19 = g17 + g18;
+    const g20 = g19;
+
+    // Credit fields
+    const label5A =
+      overrides.label5AInstalmentCreditCents ?? basReturn.label5AInstalmentCreditCents;
+    const label5B = overrides.label5BVariationCreditCents ?? basReturn.label5BVariationCreditCents;
+    const label6A =
+      overrides.label6ADeferredInstalmentCents ?? basReturn.label6ADeferredInstalmentCents;
+    const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
+    const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
+
+    // Recalculate Label 9
+    const totalPayableCents =
+      basReturn.gstPayableCents +
+      basReturn.w4TotalPAYGWCents +
+      basReturn.t9InstalmentAmountCents +
+      basReturn.f1AtoInstalmentCents -
+      label5A -
+      label5B -
+      label6A -
+      label6B -
+      basReturn.label7DFuelTaxCreditCents;
+
+    const updated = await this.prisma.basReturn.update({
+      where: { id: basReturnId },
+      data: {
+        g2ExportSalesCents: g2,
+        g3OtherGSTFreeCents: g3,
+        g4InputTaxedSalesCents: g4,
+        g5GSTFreeSubtotalCents: g5,
+        g6TotalSalesSubjectCents: g6,
+        g7AdjustmentsCents: g7,
+        g8TotalSalesAfterAdjCents: g8,
+        g9ExportWithGSTCents: g9,
+        g10CapitalPurchasesCents: g10,
+        g12TotalPurchasesCents: g12,
+        g13InputTaxedPurchasesCents: g13,
+        g14SubtotalPurchasesCents: g14,
+        g15PrivateUsePurchasesCents: g15,
+        g16SubtotalPurchases2Cents: g16,
+        g17TotalPurchasesSubjectCents: g17,
+        g18AdjustmentsPurchCents: g18,
+        g19TotalPurchasesAfterAdjCents: g19,
+        g20PurchasesGSTCents: g20,
+        label5AInstalmentCreditCents: label5A,
+        label5BVariationCreditCents: label5B,
+        label6ADeferredInstalmentCents: label6A,
+        label6BDeferredCreditCents: label6B,
+        label7CEligibleLitres: label7C,
+        totalPayableCents,
+      },
+    });
+
+    // Audit the adjustment
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'BasReturn',
+      entityId: basReturnId,
+      action: 'UPDATE',
+      actorUserId,
+      requestId,
+      metadata: {
+        action: 'MANUAL_ADJUSTMENT',
+        overrides,
+        newTotalPayableCents: totalPayableCents,
+      },
     });
 
     return updated;

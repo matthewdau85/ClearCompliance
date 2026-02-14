@@ -46,3 +46,38 @@ export const ConfirmAtoLodgmentRequestSchema = z.object({
   atoReferenceNumber: z.string().min(1).max(50),
 });
 export type ConfirmAtoLodgmentRequest = z.infer<typeof ConfirmAtoLodgmentRequestSchema>;
+
+/**
+ * BAS Overrides Schema
+ *
+ * Manual override fields for BAS labels that require user input.
+ * Used at prepare time and for adjustments on DRAFT returns.
+ */
+export const BasOverridesSchema = z.object({
+  g2ExportSalesCents: z.number().int().min(0).optional(),
+  g3OtherGSTFreeCents: z.number().int().min(0).optional(),
+  g4InputTaxedSalesCents: z.number().int().min(0).optional(),
+  g7AdjustmentsCents: z.number().int().optional(),
+  g9ExportWithGSTCents: z.number().int().min(0).optional(),
+  g10CapitalPurchasesCents: z.number().int().min(0).optional(),
+  g13InputTaxedPurchasesCents: z.number().int().min(0).optional(),
+  g15PrivateUsePurchasesCents: z.number().int().min(0).optional(),
+  g18AdjustmentsPurchCents: z.number().int().optional(),
+  label5AInstalmentCreditCents: z.number().int().min(0).optional(),
+  label5BVariationCreditCents: z.number().int().min(0).optional(),
+  label6ADeferredInstalmentCents: z.number().int().min(0).optional(),
+  label6BDeferredCreditCents: z.number().int().min(0).optional(),
+  label7CEligibleLitres: z.number().int().min(0).optional(),
+});
+export type BasOverrides = z.infer<typeof BasOverridesSchema>;
+
+/**
+ * Update BAS Adjustments Request
+ *
+ * PATCH /bas/:id/adjustments
+ *
+ * Updates manual override fields on a DRAFT BAS return and
+ * recalculates all derived GST fields and Label 9.
+ */
+export const UpdateBasAdjustmentsRequestSchema = BasOverridesSchema;
+export type UpdateBasAdjustmentsRequest = z.infer<typeof UpdateBasAdjustmentsRequestSchema>;
