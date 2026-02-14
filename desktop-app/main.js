@@ -1359,6 +1359,16 @@ function createMainWindow() {
     return { action: 'deny' };
   });
 
+  // Re-enable DevTools shortcut (Ctrl+Shift+I / Cmd+Option+I) since we
+  // removed the default menu which normally provides the accelerator.
+  mainWindow.webContents.on('before-input-event', (_event, input) => {
+    const devToolsShortcut =
+      (input.control || input.meta) && input.shift && input.key.toLowerCase() === 'i';
+    if (devToolsShortcut && input.type === 'keyDown') {
+      mainWindow.webContents.toggleDevTools();
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
