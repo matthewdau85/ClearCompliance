@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1577%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-1622%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -65,7 +65,7 @@ ClearCompliance/
 
 **Current:** v1.13.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 1,577 tests passing across 95 files
+**Test Coverage:** 1,622+ tests passing across 95 files
 
 | Package | Tests | Files |
 |---------|-------|-------|

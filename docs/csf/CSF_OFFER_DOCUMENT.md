@@ -36,7 +36,7 @@ Australian businesses face complex, recurring tax compliance obligations. Errors
 
 ClearCompliance provides a purpose-built compliance control plane:
 
-- **Deterministic Tax Engine** — PAYGW (Scale 1 + 2), GST (inclusive/exclusive), Superannuation Guarantee (12% SG rate), HELP/SFSS debt loading. All calculations use ATO-published bracket tables and are independently verifiable.
+- **Deterministic Tax Engine** — PAYGW (Scale 1 + 2), GST (inclusive/exclusive), Superannuation Guarantee (11.5% SG rate, 2024-25), HELP/SFSS debt loading. All calculations use ATO-published bracket tables and are independently verifiable.
 - **Immutable Ledger** — Double-entry ledger with SHA-256 hash-chained entries. Append-only enforcement at the database middleware layer prevents retrospective alteration.
 - **Period Locking** — Accounting periods must be reconciled (all expected taxes allocated, variance within threshold) before locking. Once locked, the period is tamper-evident.
 - **Evidence Packs** — Cryptographically signed (ED25519) bundles containing ledger snapshots, audit chains, period data, and integrity proofs. Suitable for ATO audit response.
@@ -187,7 +187,7 @@ All software is proprietary (not open source). Key IP includes:
 
 | Use | Amount | % |
 |-----|--------|---|
-| Product development (JWT auth, connector integrations) | [NEED] | [NEED] |
+| Product development (connector integrations) | [NEED] | [NEED] |
 | ATO DSP registration and compliance certification | [NEED] | [NEED] |
 | Go-to-market (sales, marketing, customer onboarding) | [NEED] | [NEED] |
 | Cloud infrastructure (AWS hosting for 12 months) | [NEED] | [NEED] |
@@ -218,7 +218,7 @@ Investors should carefully consider the following risks before investing. This i
 
 | Risk | Description | Mitigation |
 |------|-------------|------------|
-| **Mock authentication in production** | The platform currently uses header-based authentication suitable for development only. Production deployment requires JWT implementation. | JWT implementation is the top priority in the development backlog. ALB-level Cognito auth can serve as an interim layer. |
+| **~~Mock authentication in production~~** | ~~The platform currently uses header-based authentication suitable for development only.~~ JWT authentication was completed in v1.3.0 (access tokens + refresh tokens with bcrypt password hashing). | Resolved. |
 | **Tax table currency** | PAYGW bracket tables are hardcoded to ATO 2024/25 rates. Annual updates are required. | Tax engine designed with pluggable bracket tables. Annual update process is documented. |
 | **Connector dependency** | Real-world use requires integration connectors (Xero, MYOB, etc.) that are currently framework-only. | Connector framework and specification are complete. Implementation is a funded development priority. |
 | **Single-instance rate limiting** | Rate limiting uses in-memory storage that won't scale horizontally. | Redis-backed rate limiting is planned for production deployment. |
@@ -280,9 +280,9 @@ The company is governed by its constitution and applicable laws. Key governance 
 
 ### 8.1 Development Status
 
-The platform is at version 1.0.0-rc1 with 805+ automated tests passing and 98% specification alignment. The core tax engine, ledger, evidence pack system, RBAC, and multi-tenant architecture are implemented and tested. The following items are required before production deployment:
+The platform is at version 1.0.0-rc1 with 1,622+ automated tests passing and 100% specification alignment. The core tax engine, ledger, evidence pack system, RBAC, and multi-tenant architecture are implemented and tested. The following items are required before production deployment:
 
-1. JWT authentication implementation (replacing mock auth)
+1. ~~JWT authentication implementation~~ (completed in v1.3.0)
 2. Connector integrations for at least one payroll/accounting platform
 3. ATO DSP registration application and approval
 4. First external penetration test
@@ -298,7 +298,7 @@ Production AWS architecture is designed and Terraform IaC is written for 3 envir
 ### 8.3 Assumptions and Dependencies
 
 - ATO DSP registration will be granted based on current compliance posture
-- JWT authentication can be implemented within 2-4 weeks
+- JWT authentication has been implemented (completed in v1.3.0)
 - At least one connector integration (Xero or MYOB) can be completed within 8-12 weeks
 - AWS ap-southeast-2 region will remain available and within estimated cost ranges
 - No material changes to PAYGW, GST, or Superannuation Guarantee legislation in the near term

@@ -8,7 +8,7 @@
 ## 1. EOI (Expression of Interest) Page Copy
 
 ### Headline
-**ClearCompliance — Regulator-Grade Tax Compliance for Australian Businesses**
+**ClearCompliance — Audit-Ready Tax Compliance for Australian Businesses**
 
 ### Subheadline
 Automating PAYGW, GST, and Superannuation compliance with cryptographically verified evidence packs.
@@ -26,7 +26,7 @@ The platform enforces period locking — once a period is reconciled and locked,
 - Immutable ledger with SHA-256 hash chains
 - ED25519 signed evidence packs
 - Multi-tenant architecture with database-level isolation
-- 805+ automated tests, 98% specification alignment
+- 1,622+ automated tests, 100% specification alignment
 - AWS production infrastructure designed and coded
 
 **What's next:**
@@ -49,15 +49,15 @@ The platform enforces period locking — once a period is reconciled and locked,
 
 ### Summary Paragraph
 
-ClearCompliance is raising up to [NEED: maximum raise amount] to bring its Automated PAYGW and GST Management System to market. The platform is built, tested (805+ automated tests), and production-ready pending JWT authentication and connector integrations. Funds will be used for ATO DSP registration, go-to-market activities, and payroll/accounting system integrations.
+ClearCompliance is raising up to [NEED: maximum raise amount] to bring its Automated PAYGW and GST Management System to market. The platform is built, tested (1,622+ automated tests), and production-ready pending connector integrations. Funds will be used for ATO DSP registration, go-to-market activities, and payroll/accounting system integrations.
 
 ### Key Metrics Bar
 
 | Metric | Value |
 |--------|-------|
 | Stage | Pre-revenue, product complete |
-| Tests | 805+ passing |
-| Spec alignment | 98% |
+| Tests | 1,622+ passing |
+| Spec alignment | 100% |
 | Tax engines | PAYGW, GST, Super, HELP, SFSS |
 | Security | AES-256-GCM, ED25519, RBAC, tenant isolation |
 | DSP domains compliant | 7 of 12 |
@@ -73,7 +73,7 @@ ClearCompliance automates Australian tax compliance — specifically PAYGW (Pay 
 
 ### What stage is the product at?
 
-The core platform is built and tested with 805+ automated tests and 98% specification alignment. It is at version 1.0.0-rc1. Production deployment requires JWT authentication implementation (replacing the development authentication system) and at least one payroll/accounting connector integration.
+The core platform is built and tested with 1,622+ automated tests and 100% specification alignment. JWT authentication was completed in v1.3.0. Production deployment requires at least one payroll/accounting connector integration.
 
 ### What is an evidence pack?
 
@@ -101,7 +101,7 @@ An ATO Digital Service Provider (DSP) registration allows the platform to intera
 
 ### What are the main risks?
 
-The main risks include: (1) the company is pre-revenue with no established customer base; (2) ATO DSP registration may be delayed or refused; (3) the platform requires JWT authentication before production use; (4) connector integrations for payroll/accounting systems are not yet complete; (5) shares will not be listed and may be illiquid. See the full risk section in the offer document for details.
+The main risks include: (1) the company is pre-revenue with no established customer base; (2) ATO DSP registration may be delayed or refused; (3) connector integrations for payroll/accounting systems are not yet complete; (5) shares will not be listed and may be illiquid. See the full risk section in the offer document for details.
 
 ### Can I sell my shares?
 

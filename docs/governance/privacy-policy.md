@@ -11,7 +11,7 @@
 
 ## 1. Introduction
 
-ClearCompliance Pty Ltd (ABN [to be inserted]) ("ClearCompliance", "we", "our", "us") operates the ClearCompliance Australian PAYGW and GST Management System (APGMS). We are committed to protecting the privacy of personal information in accordance with the Australian Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs).
+ClearCompliance Pty Ltd (ABN pending registration) ("ClearCompliance", "we", "our", "us") operates the ClearCompliance Australian PAYGW and GST Management System (APGMS). We are committed to protecting the privacy of personal information in accordance with the Australian Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs).
 
 This Privacy Policy explains how we collect, use, disclose, store, and protect personal information when you use our platform.
 
