@@ -71,19 +71,12 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
   // Prisma known errors
   if (error instanceof PrismaClientKnownRequestError) {
     if (error.code === 'P2002') {
-      reply
-        .status(409)
-        .send(
-          errorResponse(ErrorCode.CONFLICT, 'Unique constraint violation', error.meta ?? undefined),
-        );
+      reply.status(409).send(errorResponse(ErrorCode.CONFLICT, 'Resource already exists'));
       return;
     }
 
-    reply.status(400).send(
-      errorResponse(ErrorCode.DATABASE_ERROR, 'Database request error', {
-        prismaCode: error.code,
-      }),
-    );
+    _request.log.error({ prismaCode: error.code, meta: error.meta }, 'Database request error');
+    reply.status(400).send(errorResponse(ErrorCode.DATABASE_ERROR, 'Database request error'));
     return;
   }
 
@@ -118,9 +111,10 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
     return;
   }
 
-  // Service-level "not found" errors → 404
+  // Service-level "not found" errors → 404 (sanitized to prevent entity enumeration)
   if (error instanceof Error && /not found$/i.test(error.message)) {
-    reply.status(404).send(errorResponse(ErrorCode.NOT_FOUND, error.message));
+    _request.log.info({ detail: error.message }, 'Resource not found');
+    reply.status(404).send(errorResponse(ErrorCode.NOT_FOUND, 'Resource not found'));
     return;
   }
 
