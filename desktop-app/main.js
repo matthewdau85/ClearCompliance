@@ -151,6 +151,7 @@ const pm = require('./lib/process-manager');
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
+const APP_VERSION = require('./package.json').version;
 const API_PORT = 3210;
 const PG_PORT = 5499;
 const DB_NAME = 'clearcompliance';
@@ -1342,6 +1343,7 @@ function createMainWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: [`--app-version=${APP_VERSION}`],
     },
   });
 
