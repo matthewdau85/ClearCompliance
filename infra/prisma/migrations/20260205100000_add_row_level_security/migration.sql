@@ -5,6 +5,10 @@
 --   SET LOCAL app.current_org = 'organisation-id-here';
 --
 -- This provides defense-in-depth beyond application-level checks.
+--
+-- NOTE: All CREATE POLICY statements are wrapped in DO blocks with pg_policies
+-- guards because PostgreSQL does not support CREATE POLICY IF NOT EXISTS.
+-- This makes the migration idempotent (safe to re-run after partial apply).
 
 -- ============================================================================
 -- ENABLE ROW LEVEL SECURITY ON MULTI-TENANT TABLES
@@ -43,145 +47,104 @@ ALTER TABLE idempotency_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE idempotency_records FORCE ROW LEVEL SECURITY;
 
 -- ============================================================================
--- CREATE RLS POLICIES
+-- CREATE RLS POLICIES (idempotent via pg_policies guard)
 -- ============================================================================
 
 -- Policy: periods_tenant_isolation
--- Users can only see periods belonging to their organisation
-CREATE POLICY periods_tenant_isolation ON periods
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"  -- Fallback for migrations/superuser
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'periods_tenant_isolation' AND tablename = 'periods') THEN
+    CREATE POLICY periods_tenant_isolation ON periods
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: ledger_entries_tenant_isolation
-CREATE POLICY ledger_entries_tenant_isolation ON ledger_entries
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'ledger_entries_tenant_isolation' AND tablename = 'ledger_entries') THEN
+    CREATE POLICY ledger_entries_tenant_isolation ON ledger_entries
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: accounts_tenant_isolation
-CREATE POLICY accounts_tenant_isolation ON accounts
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'accounts_tenant_isolation' AND tablename = 'accounts') THEN
+    CREATE POLICY accounts_tenant_isolation ON accounts
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: users_tenant_isolation
-CREATE POLICY users_tenant_isolation ON users
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'users_tenant_isolation' AND tablename = 'users') THEN
+    CREATE POLICY users_tenant_isolation ON users
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: connector_credentials_tenant_isolation
-CREATE POLICY connector_credentials_tenant_isolation ON connector_credentials
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'connector_credentials_tenant_isolation' AND tablename = 'connector_credentials') THEN
+    CREATE POLICY connector_credentials_tenant_isolation ON connector_credentials
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: regulator_tokens_tenant_isolation
-CREATE POLICY regulator_tokens_tenant_isolation ON regulator_tokens
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'regulator_tokens_tenant_isolation' AND tablename = 'regulator_tokens') THEN
+    CREATE POLICY regulator_tokens_tenant_isolation ON regulator_tokens
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: audit_logs_tenant_isolation
-CREATE POLICY audit_logs_tenant_isolation ON audit_logs
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'audit_logs_tenant_isolation' AND tablename = 'audit_logs') THEN
+    CREATE POLICY audit_logs_tenant_isolation ON audit_logs
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- Policy: idempotency_records_tenant_isolation
-CREATE POLICY idempotency_records_tenant_isolation ON idempotency_records
-    FOR ALL
-    USING (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    )
-    WITH CHECK (
-        "organisationId" = COALESCE(
-            NULLIF(current_setting('app.current_org', true), ''),
-            "organisationId"
-        )
-    );
-
--- ============================================================================
--- BYPASS POLICY FOR SUPERUSER/MIGRATIONS
--- ============================================================================
-
--- Note: The COALESCE pattern above allows operations when app.current_org is not set,
--- which is necessary for migrations and administrative tasks.
--- In production, consider creating a dedicated app user with restricted permissions.
+DO $guard$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'idempotency_records_tenant_isolation' AND tablename = 'idempotency_records') THEN
+    CREATE POLICY idempotency_records_tenant_isolation ON idempotency_records
+      FOR ALL
+      USING ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"))
+      WITH CHECK ("organisationId" = COALESCE(NULLIF(current_setting('app.current_org', true), ''), "organisationId"));
+  END IF;
+END
+$guard$;
 
 -- ============================================================================
 -- HELPER FUNCTION FOR SETTING TENANT CONTEXT
