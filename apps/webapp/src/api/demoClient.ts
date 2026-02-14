@@ -825,6 +825,23 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
+  async updateBasAdjustments(
+    basId: string,
+    overrides: Record<string, number>,
+  ): Promise<{ basReturn: BasReturn }> {
+    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
+    if (!existing) {
+      throw new ApiError('BAS return not found', 404);
+    }
+    return {
+      basReturn: {
+        ...existing,
+        ...overrides,
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
   // ============================================================================
   // Audit
   // ============================================================================

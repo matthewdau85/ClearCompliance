@@ -827,6 +827,13 @@ export class ApiClient {
     return this.request('POST', `/bas/${basId}/confirm-ato`, data);
   }
 
+  async updateBasAdjustments(
+    basId: string,
+    overrides: Record<string, number>,
+  ): Promise<{ basReturn: BasReturn }> {
+    return this.request('PATCH', `/bas/${basId}/adjustments`, overrides);
+  }
+
   // ============================================================================
   // Audit
   // ============================================================================
