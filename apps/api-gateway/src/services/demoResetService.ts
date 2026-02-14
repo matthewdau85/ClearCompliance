@@ -8,6 +8,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { calculateDueDate } from '@clearcompliance/shared';
 import { DemoSeedService } from './demoSeedService.js';
 import { MockConnectorService } from './mockConnectorService.js';
 import { AuditLogService } from './auditLogService.js';
@@ -590,7 +591,11 @@ export class DemoResetService {
         id: 'demo_obligation_paygw_q1',
         obligationType: 'PAYGW_QUARTERLY',
         notes: 'PAYGW quarterly remittance — Q1 2026',
-        dueDate: new Date('2026-04-28'),
+        dueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd: new Date('2026-03-31'),
+          obligationType: 'PAYGW_QUARTERLY',
+        }),
         amountCents: 405000,
         status: 'PENDING',
         periodId: 'demo_period_2026_q1',
@@ -599,7 +604,11 @@ export class DemoResetService {
         id: 'demo_obligation_gst_q1',
         obligationType: 'GST_QUARTERLY',
         notes: 'GST quarterly BAS — Q1 2026',
-        dueDate: new Date('2026-04-28'),
+        dueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd: new Date('2026-03-31'),
+          obligationType: 'GST_QUARTERLY',
+        }),
         amountCents: 390000,
         status: 'PENDING',
         periodId: 'demo_period_2026_q1',
@@ -608,7 +617,11 @@ export class DemoResetService {
         id: 'demo_obligation_paygw_q4',
         obligationType: 'PAYGW_QUARTERLY',
         notes: 'PAYGW quarterly remittance — Q4 2025',
-        dueDate: new Date('2026-01-28'),
+        dueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd: new Date('2025-12-31'),
+          obligationType: 'PAYGW_QUARTERLY',
+        }),
         amountCents: 140000,
         status: 'SATISFIED',
         periodId: 'demo_period_2025_q4',
@@ -618,7 +631,11 @@ export class DemoResetService {
         id: 'demo_obligation_gst_q4',
         obligationType: 'GST_QUARTERLY',
         notes: 'GST quarterly BAS — Q4 2025',
-        dueDate: new Date('2026-01-28'),
+        dueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd: new Date('2025-12-31'),
+          obligationType: 'GST_QUARTERLY',
+        }),
         amountCents: 180000,
         status: 'SATISFIED',
         periodId: 'demo_period_2025_q4',
@@ -641,7 +658,11 @@ export class DemoResetService {
           id: 'demo_obligation_paygw_jan',
           obligationType: 'PAYGW_MONTHLY',
           notes: 'PAYGW monthly remittance — January 2026',
-          dueDate: new Date('2026-02-21'),
+          dueDate: calculateDueDate({
+            periodType: 'MONTHLY',
+            periodEnd: new Date('2026-01-31'),
+            obligationType: 'PAYGW_MONTHLY',
+          }),
           amountCents: 125000,
           status: 'PENDING',
           periodId: 'demo_period_2026_jan',
@@ -841,6 +862,7 @@ export class DemoResetService {
   // ── BAS Returns ────────────────────────────────────────────────
 
   private async seedBasDraft(): Promise<void> {
+    const periodEnd = new Date('2025-12-31');
     await this.prisma.basReturn.create({
       data: {
         id: 'demo_bas_2025_q4_draft',
@@ -849,26 +871,52 @@ export class DemoResetService {
         status: 'DRAFT',
         periodType: 'QUARTERLY',
         periodStart: new Date('2025-10-01'),
-        periodEnd: new Date('2025-12-31'),
+        periodEnd,
+        // PAYGW
         w1TotalSalaryWagesCents: 5600000,
         w2AmountWithheldCents: 1400000,
+        w3AbnWithholdingCents: 0,
         w4TotalPAYGWCents: 1400000,
+        w5VoluntaryAgreementCents: 0,
+        // GST on sales
+        g1TotalSalesCents: 1980000,
+        g2ExportSalesCents: 0,
+        g3OtherGSTFreeCents: 0,
+        g4InputTaxedSalesCents: 0,
+        g5GSTFreeSubtotalCents: 0,
+        g6TotalSalesSubjectCents: 1980000,
+        g7AdjustmentsCents: 0,
+        g8TotalSalesAfterAdjCents: 1980000,
+        g9ExportWithGSTCents: 0,
         label1AGSTOnSalesCents: 180000,
+        // GST on purchases
+        g10CapitalPurchasesCents: 0,
+        g11NonCapitalPurchasesCents: 0,
+        g12TotalPurchasesCents: 0,
         label1BGSTPurchasesCents: 0,
+        // Totals
         gstPayableCents: 180000,
         totalPayableCents: 1580000,
+        paymentDueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd,
+          obligationType: 'BAS',
+        }),
         fieldMapping: JSON.stringify({
-          w1: { cents: 5600000, sourceEntryCount: 3 },
-          w2: { cents: 1400000, sourceEntryCount: 3 },
-          label1A: { cents: 180000, sourceEntryCount: 1 },
-          label1B: { cents: 0, sourceEntryCount: 0 },
-          label9: { cents: 1580000, formula: 'gstPayable + w4' },
+          w1: { cents: 5600000, sourceEntryIds: [] },
+          w2: { cents: 1400000, sourceEntryIds: [] },
+          w4: { cents: 1400000, sourceEntryIds: [] },
+          label1A: { cents: 180000, sourceEntryIds: [] },
+          label1B: { cents: 0, sourceEntryIds: [] },
+          gstPayable: { cents: 180000, formula: '1A - 1B' },
+          label9: { cents: 1580000, formula: 'gstPayable + W4' },
         }),
       },
     });
   }
 
   private async seedBasLodged(): Promise<void> {
+    const periodEnd = new Date('2025-09-30');
     // Lodged & paid BAS for Q3 (archived period)
     await this.prisma.basReturn.create({
       data: {
@@ -878,26 +926,46 @@ export class DemoResetService {
         status: 'PAID',
         periodType: 'QUARTERLY',
         periodStart: new Date('2025-07-01'),
-        periodEnd: new Date('2025-09-30'),
+        periodEnd,
+        // PAYGW
         w1TotalSalaryWagesCents: 3100000,
         w2AmountWithheldCents: 775000,
+        w3AbnWithholdingCents: 0,
         w4TotalPAYGWCents: 775000,
+        w5VoluntaryAgreementCents: 0,
+        // GST on sales
+        g1TotalSalesCents: 1650000,
+        g2ExportSalesCents: 0,
+        g3OtherGSTFreeCents: 0,
+        g6TotalSalesSubjectCents: 1650000,
+        g8TotalSalesAfterAdjCents: 1650000,
         label1AGSTOnSalesCents: 150000,
+        // GST on purchases
+        g10CapitalPurchasesCents: 110000,
+        g11NonCapitalPurchasesCents: 220000,
+        g12TotalPurchasesCents: 330000,
         label1BGSTPurchasesCents: 30000,
+        // Totals
         gstPayableCents: 120000,
         totalPayableCents: 895000,
         lodgedAt: new Date('2025-10-20'),
         lodgedByUserId: ADMIN_ID,
         atoReferenceNumber: 'ATO-BAS-2025Q3-DEMO-001',
-        paymentDueDate: new Date('2025-11-20'),
+        paymentDueDate: calculateDueDate({
+          periodType: 'QUARTERLY',
+          periodEnd,
+          obligationType: 'BAS',
+        }),
         paidAt: new Date('2025-10-22'),
         paymentEntryIds: JSON.stringify(['demo_bas_payment_q3_paygw', 'demo_bas_payment_q3_gst']),
         fieldMapping: JSON.stringify({
-          w1: { cents: 3100000, sourceEntryCount: 2 },
-          w2: { cents: 775000, sourceEntryCount: 2 },
-          label1A: { cents: 150000, sourceEntryCount: 1 },
-          label1B: { cents: 30000, sourceEntryCount: 1 },
-          label9: { cents: 895000, formula: 'gstPayable + w4' },
+          w1: { cents: 3100000, sourceEntryIds: [] },
+          w2: { cents: 775000, sourceEntryIds: [] },
+          w4: { cents: 775000, sourceEntryIds: [] },
+          label1A: { cents: 150000, sourceEntryIds: [] },
+          label1B: { cents: 30000, sourceEntryIds: [] },
+          gstPayable: { cents: 120000, formula: '1A - 1B' },
+          label9: { cents: 895000, formula: 'gstPayable + W4' },
         }),
       },
     });
