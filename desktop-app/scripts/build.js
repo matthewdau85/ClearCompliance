@@ -247,6 +247,29 @@ if (!windowsEngine) {
 }
 console.log(`  Windows query engine: ${windowsEngine}`);
 
+// Also clean non-Windows engines from @prisma/engines and prisma CLI dirs.
+// These are installed by npm as transitive deps and contain Linux/macOS binaries.
+const extraEngineDirs = [
+  path.join(apiDistDir, 'node_modules', '@prisma', 'engines'),
+  path.join(apiDistDir, 'node_modules', 'prisma'),
+];
+for (const dir of extraEngineDirs) {
+  if (!fs.existsSync(dir)) continue;
+  for (const entry of fs.readdirSync(dir)) {
+    if (entry.startsWith('libquery_engine-') || entry.startsWith('libquery-engine-')) {
+      fs.rmSync(path.join(dir, entry), { force: true });
+      console.log(`  Removed non-Windows engine: ${path.basename(dir)}/${entry}`);
+    }
+    if (
+      (entry.startsWith('query-engine-') || entry.startsWith('query_engine-')) &&
+      !entry.includes('windows')
+    ) {
+      fs.rmSync(path.join(dir, entry), { force: true });
+      console.log(`  Removed non-Windows engine: ${path.basename(dir)}/${entry}`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 8. Copy workspace packages into api-dist/node_modules
 //
