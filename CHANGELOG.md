@@ -4,8 +4,91 @@ All notable changes to ClearCompliance APGMS.
 
 ## [unreleased]
 
+### Bug Fixes
+
+- *(webapp)* Use relative paths for logo in Electron file:// context
+- *(webapp)* Add missing org/agent methods to demo API client
+- *(webapp)* Correct search API path after VITE_API_URL fix
+- *(config)* Add webapp API URL verification to desktop build
+- *(config)* Re-enable DevTools keyboard shortcut after menu removal
+- *(config)* Fix sandboxed preload require and version passing
+- *(config)* Remove non-Windows Prisma engines from all locations
+- *(config)* Detect cross-compile before npm install in clean-build
+- *(config)* Harden desktop app startup robustness (6 fixes)
+
+### Features
+
+- *(config)* Remove default Electron menu bar (menus removed, Ctrl+Shift+I preserved)
+
+## [1.13.0] - 2026-02-14
+
+### Features
+
+- *(config)* Desktop ASAR packaging, Docker hardening, convenience scripts
+- *(config)* APGMS branding, NSIS installer, code obfuscation
+
+### Bug Fixes
+
+- *(config)* Override en_US.UTF-8 locale for embedded-postgres initdb
+- *(config)* Handle corrupted Postgres data directory on startup
+- *(config)* Skip Postgres initdb when data directory already exists
+- *(config)* Use dynamic import for ESM-only embedded-postgres
+- *(config)* Add author email and homepage for electron-builder deb
+- *(config)* Pin embedded-postgres to 16.11.0-beta.16
+
+## [1.12.1] - 2026-02-14
+
+### Bug Fixes
+
+- *(config)* Pin embedded-postgres to 16.11.0-beta.16
+
+## [1.12.0] - 2026-02-14
+
+### Bug Fixes
+
+- *(api,webapp,shared)* Full audit — align connector enums, fix types, improve desktop packaging
+
+### Testing
+
+- *(api,shared)* Add 2025-26 tax year integration tests and update assessment
+
+## [1.11.0] - 2026-02-13
+
+### Documentation
+
+- Add architecture, security, governance, and operations documentation
+
+### Bug Fixes
+
+- *(api,shared)* Security hardening across auth, tenant isolation, and RBAC
+
 ### Miscellaneous
 
+- *(ci)* Expand GitHub templates and add code of conduct
+
+## [1.10.0] - 2026-02-13
+
+### Features
+
+- *(config)* Add Electron desktop app packaging
+- *(api)* Agent client management service and routes
+- *(api)* Enforce agent access levels in tenant isolation
+- *(shared,db)* Add AGENT role to RBAC, access expiry, and client contracts
+- *(webapp)* Agent client management UI
+
+### Bug Fixes
+
+- *(api)* Block writes to non-open periods and fix variance calc
+- *(api,webapp)* Comprehensive audit fixes across 12 files
+- *(api)* Rewrite org routes and fix auth middleware for agent switching
+
+### Testing
+
+- *(api)* Add agent client service and JWT round-trip tests
+
+### Miscellaneous
+
+- *(config)* Add changelog and update gitignore for artifacts
 - *(ci)* Bump softprops/action-gh-release from 1 to 2 (#44)
 - *(ci)* Bump pnpm/action-setup from 2 to 4 (#45)
 - *(ci)* Bump actions/download-artifact from 4 to 7 (#46)

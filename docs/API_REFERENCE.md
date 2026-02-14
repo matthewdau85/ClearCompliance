@@ -1,8 +1,8 @@
 # API Reference
 
-**Document Version:** 1.2
-**Last Updated:** 2026-02-08
-**Base URL:** `http://localhost:3000/v1`
+**Document Version:** 1.3
+**Last Updated:** 2026-02-15
+**Base URL:** `http://localhost:3000/v1` (web) or `http://localhost:3210/v1` (desktop)
 
 ---
 
