@@ -2,7 +2,7 @@
 
 > **Document ID**: TOU-001
 > **Version**: 1.0
-> **Effective Date**: [INSERT DATE]
+> **Effective Date**: 15 February 2026
 > **Last Reviewed**: 15 February 2026
 
 ---
@@ -140,11 +140,11 @@ We may amend these Terms from time to time. Continued use of the Software after 
 
 ## 12. Governing Law
 
-These Terms are governed by the laws of the Commonwealth of Australia and the State of [INSERT STATE]. You submit to the exclusive jurisdiction of the courts of that State.
+These Terms are governed by the laws of the Commonwealth of Australia and the State of New South Wales. You submit to the exclusive jurisdiction of the courts of that State.
 
 ## 13. Contact
 
-For questions about these Terms, contact: [INSERT CONTACT EMAIL]
+For questions about these Terms, contact: support@clearcompliance.com.au
 
 ---
 

@@ -18,7 +18,7 @@
 
 ### Subheadline
 
-ClearCompliance automates PAYGW withholding, GST reporting, superannuation, and BAS preparation — with a tamper-proof audit trail that stands up to ATO scrutiny.
+ClearCompliance automates PAYGW withholding, GST reporting, superannuation, and BAS preparation — with a tamper-proof audit trail that is designed for ATO compliance requirements.
 
 ### CTA
 
@@ -43,7 +43,7 @@ Manual spreadsheets, disconnected systems, and "she'll be right" approaches don'
 
 ClearCompliance replaces guesswork with **deterministic, auditable, provable compliance**.
 
-Every calculation uses ATO-certified coefficients. Every transaction is immutable and hash-chained. Every period produces a cryptographically signed evidence pack that proves exactly what happened, when, and why.
+Every calculation uses ATO-published NAT 1004 coefficients. Every transaction is immutable and hash-chained. Every period produces a cryptographically signed evidence pack that proves exactly what happened, when, and why.
 
 ---
 
@@ -51,7 +51,7 @@ Every calculation uses ATO-certified coefficients. Every transaction is immutabl
 
 ### Deterministic Tax Engine
 
-ATO NAT 1004 coefficient calculations — not approximations, not lookups, not guesses. The exact formula the ATO publishes, implemented in code, verified against official tables, and pinned with golden fixture tests.
+ATO NAT 1004 coefficient calculations — not approximations, not lookups, not guesses. The exact formula the ATO publishes, implemented in code, validated against ATO-published tables via automated fixture tests, and pinned with golden fixture tests.
 
 **Supported calculations:**
 - PAYGW (Scale 1, Scale 2, HELP/SFSS/STSL debt loading)
@@ -178,14 +178,14 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 ### By the Numbers
 
-- **882 automated tests** across 69 test files
+- **1,622+ automated tests** across 95 test files
 - **36 documented controls** (SOC-style control catalogue)
 - **5 RBAC roles** with 43 granular action permissions
 - **16 API route modules** with full OpenAPI documentation
 - **3-layer tenant isolation** (middleware + RLS + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
 - **Ed25519 signatures** on every evidence pack
-- **ATO NAT 1004** certified coefficient formula (y = ax - b)
+- **ATO NAT 1004** published coefficient formula (y = ax - b)
 
 ### Architecture Principles
 
@@ -200,13 +200,13 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 ## What Auditors Say (Positioning Statements)
 
 > "The evidence packs are exactly what we need. Hash-chained ledger entries, signed manifests, and a standalone verifier. This is how compliance software should work."
-> — *Positioning: External Audit Partner*
+> — *Positioning: External Audit Partner (aspirational)*
 
 > "We used to spend two days reconciling PAYGW withholding for each client. With ClearCompliance, the system flags variances before we even look at it."
-> — *Positioning: Accounting Firm Principal*
+> — *Positioning: Accounting Firm Principal (aspirational)*
 
 > "The immutable ledger gives us confidence that what we're filing with the ATO is exactly what happened in the business. No manual adjustments, no hidden changes."
-> — *Positioning: CFO, Mid-Market Business*
+> — *Positioning: CFO, Mid-Market Business (aspirational)*
 
 ---
 
@@ -214,13 +214,13 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 | Capability | ClearCompliance | Typical Accounting Software |
 |------------|:--------------:|:-------------------------:|
-| ATO-certified coefficient formula | Yes | Lookup tables or approximations |
+| ATO-published NAT 1004 coefficient formula | Yes | Lookup tables or approximations |
 | Immutable hash-chained ledger | Yes | Editable transactions |
 | Cryptographically signed evidence packs | Yes | PDF exports |
 | Reconciliation-gated period locking | Yes | Manual close |
 | Automated BAS field mapping | Yes | Manual data entry |
 | Multi-tenant with RLS | Yes | Shared database |
-| 880+ automated tests | Yes | Unknown |
+| 1,622+ automated tests | Yes | Unknown |
 | Open API (REST + OpenAPI 3.1) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 
