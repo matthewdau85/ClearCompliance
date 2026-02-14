@@ -1190,25 +1190,84 @@ export interface BasReturn {
   periodType: string;
   periodStart: string;
   periodEnd: string;
+
+  // PAYGW (W labels)
+  w1TotalSalaryWagesCents: number;
+  w2AmountWithheldCents: number;
+  w3AbnWithholdingCents: number;
+  w4TotalPAYGWCents: number;
+  w5VoluntaryAgreementCents: number;
+
+  // GST on Sales (G1-G9, 1A)
   g1TotalSalesCents: number;
   g2ExportSalesCents: number;
   g3OtherGSTFreeCents: number;
+  g4InputTaxedSalesCents: number;
+  g5GSTFreeSubtotalCents: number;
+  g6TotalSalesSubjectCents: number;
+  g7AdjustmentsCents: number;
+  g8TotalSalesAfterAdjCents: number;
+  g9ExportWithGSTCents: number;
+  label1AGSTOnSalesCents: number;
+
+  // GST on Purchases (G10-G20, 1B)
   g10CapitalPurchasesCents: number;
   g11NonCapitalPurchasesCents: number;
-  label1AGSTOnSalesCents: number;
+  g12TotalPurchasesCents: number;
+  g13InputTaxedPurchasesCents: number;
+  g14SubtotalPurchasesCents: number;
+  g15PrivateUsePurchasesCents: number;
+  g16SubtotalPurchases2Cents: number;
+  g17TotalPurchasesSubjectCents: number;
+  g18AdjustmentsPurchCents: number;
+  g19TotalPurchasesAfterAdjCents: number;
+  g20PurchasesGSTCents: number;
   label1BGSTPurchasesCents: number;
-  w1TotalSalaryWagesCents: number;
-  w2AmountWithheldCents: number;
-  w4TotalPAYGWCents: number;
+
+  // PAYG Instalment (T labels)
+  t1InstalmentIncomeCents: number;
+  t2InstalmentRateBasisPts: number;
+  t4EstimatedTaxCents: number;
+  t7VariedAmountCents: number;
+  t8ReasonCode: string | null;
+  t9InstalmentAmountCents: number;
+
+  // FBT Instalment (F labels)
+  f1AtoInstalmentCents: number;
+  f2EstimatedTotalFBTCents: number;
+  f3VariedAmountCents: number;
+  f4ReasonCode: string | null;
+
+  // Credits (5A-5B, 6A-6B)
+  label5AInstalmentCreditCents: number;
+  label5BVariationCreditCents: number;
+  label6ADeferredInstalmentCents: number;
+  label6BDeferredCreditCents: number;
+
+  // Fuel Tax Credits (7C-7D)
+  label7CEligibleLitres: number;
+  label7DFuelTaxCreditCents: number;
+
+  // Calculated
   gstPayableCents: number;
   totalPayableCents: number;
+
+  // Source mapping
   fieldMapping: Record<string, unknown> | null;
+
+  // Auto-pay
+  autoPayOnLodge?: boolean;
+
+  // Lodgement tracking
   lodgedAt: string | null;
   lodgedByUserId: string | null;
   atoReferenceNumber: string | null;
   paymentDueDate: string | null;
+
+  // Payment tracking
   paidAt: string | null;
   paymentEntryIds: string[] | null;
+
   createdAt: string;
   updatedAt: string;
 }
