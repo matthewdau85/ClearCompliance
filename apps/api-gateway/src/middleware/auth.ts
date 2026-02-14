@@ -78,12 +78,15 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
         const isAgentSwitched = !!payload.homeOrg && payload.homeOrg !== payload.org;
 
         if (isAgentSwitched) {
-          // Agent on client org: look up user in their home org via raw query
-          // (tenant isolation would filter by client org and miss the agent's User)
-          const users = await request.server.prisma.$queryRaw<
-            Array<{ id: string; role: string; organisationId: string }>
-          >`SELECT id, role, "organisationId" FROM users WHERE id = ${payload.sub} LIMIT 1`;
-          const user = users[0];
+          // Agent on client org: look up user in their home org.
+          // Temporarily set tenant context to agent's home org so Prisma
+          // middleware allows the query (tenant isolation would otherwise
+          // filter by client org and miss the agent's User record).
+          setTenantContext(payload.homeOrg!); // Guard above ensures homeOrg is truthy
+          const user = await request.server.prisma.user.findUnique({
+            where: { id: payload.sub },
+            select: { id: true, role: true, organisationId: true },
+          });
 
           if (!user || user.organisationId !== payload.homeOrg) {
             return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
