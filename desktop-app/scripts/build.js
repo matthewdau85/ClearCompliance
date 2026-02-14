@@ -106,6 +106,8 @@ copyDir(
 // we ship the tsc-compiled JS output. Workspace packages are copied
 // AFTER npm install (Step 8) to avoid npm pruning them as extraneous.
 // ---------------------------------------------------------------------------
+const workspacePackages = ['shared', 'plugins', 'connectors'];
+
 console.log('\n=== Step 6: Copy compiled API server ===');
 
 const apiDistDir = path.join(DESKTOP, 'api-dist');
@@ -252,8 +254,6 @@ console.log(`  Windows query engine: ${windowsEngine}`);
 // packages that aren't in package.json dependencies.
 // ---------------------------------------------------------------------------
 console.log('\n=== Step 8: Copy workspace packages ===');
-
-const workspacePackages = ['shared', 'plugins', 'connectors'];
 for (const pkg of workspacePackages) {
   const pkgSrc = path.join(ROOT, 'packages', pkg);
   const pkgDest = path.join(apiDistDir, 'node_modules', '@clearcompliance', pkg);
