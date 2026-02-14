@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, markStepComplete, useToast } from '@/components/shared';
+import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
 import {
   useDemoDatasets,
