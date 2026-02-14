@@ -16,6 +16,8 @@ import {
   PrepareBASRequestSchema,
   LodgeBASRequestSchema,
   ConfirmAtoLodgmentRequestSchema,
+  BasOverridesSchema,
+  UpdateBasAdjustmentsRequestSchema,
 } from '@clearcompliance/shared';
 import { BasService } from '../services/basService.js';
 
@@ -47,6 +49,8 @@ export async function basRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const auth = requireRole(request, Action.BAS_PREPARE);
       const body = PrepareBASRequestSchema.parse(request.body);
+      const rawBody = request.body as Record<string, unknown>;
+      const overrides = rawBody.overrides ? BasOverridesSchema.parse(rawBody.overrides) : undefined;
 
       const service = new BasService(fastify.prisma);
       const basReturn = await service.prepareBas(
@@ -55,6 +59,7 @@ export async function basRoutes(fastify: FastifyInstance) {
         auth.userId,
         body.autoPayOnLodge,
         request.id,
+        overrides,
       );
 
       return reply.status(201).send({ basReturn });
@@ -145,6 +150,45 @@ export async function basRoutes(fastify: FastifyInstance) {
         auth.organisationId,
         id,
         body.atoReferenceNumber,
+        auth.userId,
+        request.id,
+      );
+
+      return { basReturn };
+    },
+  );
+
+  /**
+   * PATCH /bas/:id/adjustments
+   *
+   * Update manual override fields on a DRAFT BAS return.
+   * Recalculates derived GST fields and Label 9.
+   */
+  fastify.patch(
+    '/bas/:id/adjustments',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Update BAS manual adjustments',
+        description:
+          'Updates manual classification and credit fields on a DRAFT BAS return. Recalculates all derived GST fields (G5-G8, G12-G20) and Label 9.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { id } = request.params as { id: string };
+      const overrides = UpdateBasAdjustmentsRequestSchema.parse(request.body);
+
+      const service = new BasService(fastify.prisma);
+      const basReturn = await service.updateBasAdjustments(
+        auth.organisationId,
+        id,
+        overrides,
         auth.userId,
         request.id,
       );
