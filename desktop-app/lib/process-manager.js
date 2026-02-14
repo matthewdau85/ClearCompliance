@@ -7,11 +7,15 @@
  *   - Spawn tracking: every child process is registered with its PID, name,
  *     and start time.
  *   - Escalated shutdown: SIGTERM → grace period → SIGKILL, with verification.
- *   - PID file: writes the main process PID to disk so the NSIS installer and
- *     --shutdown flag can locate and signal the running instance.
+ *   - PID file: writes the main process PID + all child PIDs to disk so the
+ *     NSIS installer and --shutdown flag can locate and signal them.
  *   - Orphan detection: finds stale APGMS / postgres / node processes from
  *     previous crashed sessions and terminates them.
  *   - Port-owner kill: identifies the process listening on a port and kills it.
+ *   - Shutdown verification: polls until all ports are free and all processes
+ *     are dead before declaring success.
+ *   - IPC-aware shutdown: uses Electron's single-instance lock to signal the
+ *     running instance via second-instance event, with force-kill fallback.
  *
  * All methods are synchronous-safe or return Promises. No external dependencies
  * beyond Node.js built-ins.
@@ -19,7 +23,7 @@
 
 'use strict';
 
-const { execSync, execFileSync } = require('child_process');
+const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const net = require('net');
@@ -28,11 +32,16 @@ const net = require('net');
 // Process Registry
 // ---------------------------------------------------------------------------
 
-/** @type {Map<string, { pid: number, process: ChildProcess|null, name: string, startedAt: string }>} */
+/**
+ * @typedef {{ pid: number, process: import('child_process').ChildProcess|null, name: string, startedAt: string }} RegistryEntry
+ */
+
+/** @type {Map<string, RegistryEntry>} */
 const registry = new Map();
 
 /**
- * Register a child process in the global registry.
+ * Register a spawned child process in the global registry.
+ * The process is auto-unregistered when it exits.
  *
  * @param {string} name   - Logical name (e.g. 'postgres', 'api-server')
  * @param {import('child_process').ChildProcess} proc - The spawned process
@@ -47,11 +56,28 @@ function register(name, proc) {
   registry.set(name, entry);
   log(`Registered child: ${name} (PID=${proc.pid})`);
 
-  // Auto-unregister on exit
   proc.on('exit', (code, signal) => {
     log(`Child exited: ${name} (PID=${entry.pid}, code=${code}, signal=${signal})`);
     registry.delete(name);
   });
+}
+
+/**
+ * Register an external process by PID (not spawned by us).
+ * Used for postgres whose ChildProcess handle we don't own.
+ *
+ * @param {string} name
+ * @param {number} pid
+ */
+function registerPid(name, pid) {
+  const entry = {
+    pid,
+    process: null,
+    name,
+    startedAt: new Date().toISOString(),
+  };
+  registry.set(name, entry);
+  log(`Registered external PID: ${name} (PID=${pid})`);
 }
 
 /**
@@ -101,16 +127,14 @@ async function killPid(pid, label, graceMs = 2000) {
   log(`Kill phase 1 (graceful): ${label} PID=${pid}`);
 
   if (process.platform === 'win32') {
-    // taskkill /T kills the process tree (cmd.exe → node.exe children)
+    // /T kills the process tree (cmd.exe → node.exe children)
     safeExec(`taskkill /T /PID ${pid}`);
   } else {
     safeKill(pid, 'SIGTERM');
   }
 
-  // Wait for grace period
   await sleep(graceMs);
 
-  // Check if it died
   if (!isProcessAlive(pid)) {
     log(`Kill success (graceful): ${label} PID=${pid}`);
     return true;
@@ -134,9 +158,12 @@ async function killPid(pid, label, graceMs = 2000) {
 
 /**
  * Kill all registered child processes with escalation.
- * Returns after all are terminated or force-killed.
+ * Phase 1: SIGTERM all.
+ * Phase 2: Wait graceMs.
+ * Phase 3: SIGKILL survivors.
+ * Phase 4: Verify all dead.
  *
- * @param {number} [graceMs=2000] - Grace period between SIGTERM and SIGKILL
+ * @param {number} [graceMs=2000]
  * @returns {Promise<void>}
  */
 async function killAll(graceMs = 2000) {
@@ -153,14 +180,17 @@ async function killAll(graceMs = 2000) {
     if (!entry.pid || !isProcessAlive(entry.pid)) continue;
 
     log(`  SIGTERM → ${name} (PID=${entry.pid})`);
+    if (entry.process && !entry.process.killed) {
+      // Use ChildProcess.kill for processes we own
+      try { entry.process.kill('SIGTERM'); } catch { /* already dead */ }
+    }
     if (process.platform === 'win32') {
       safeExec(`taskkill /T /PID ${entry.pid}`);
-    } else {
+    } else if (!entry.process) {
       safeKill(entry.pid, 'SIGTERM');
     }
   }
 
-  // Wait grace period
   await sleep(graceMs);
 
   // Phase 2: SIGKILL survivors
@@ -175,7 +205,6 @@ async function killAll(graceMs = 2000) {
     }
   }
 
-  // Brief wait for OS to release handles
   await sleep(500);
 
   // Verify
@@ -205,7 +234,7 @@ function setPidFileDir(userDataDir) {
 
 /**
  * Write the current process PID + child PIDs to the PID file.
- * Format: one JSON object per file with main PID and child entries.
+ * Called at each lifecycle stage so the file always reflects current state.
  */
 function writePidFile() {
   if (!_pidFilePath) return;
@@ -216,14 +245,14 @@ function writePidFile() {
   };
   try {
     fs.writeFileSync(_pidFilePath, JSON.stringify(data, null, 2));
-    log(`PID file written: ${_pidFilePath}`);
+    log(`PID file written: ${_pidFilePath} (main=${process.pid}, children=${data.children.length})`);
   } catch (err) {
     log(`PID file write failed: ${err.message}`);
   }
 }
 
 /**
- * Read the PID file from a previous session (if it exists).
+ * Read the PID file from a previous session.
  * @returns {{ main: number, startedAt: string, children: { name: string, pid: number }[] } | null}
  */
 function readPidFile() {
@@ -262,9 +291,10 @@ function removePidFile() {
  *   1. Read the PID file from the previous session.
  *   2. Kill any child PIDs that are still alive.
  *   3. Kill the main PID if still alive.
- *   4. Kill any process listening on APGMS-specific ports (5499, 3210).
+ *   4. Kill any process listening on APGMS-specific ports.
+ *   5. On Windows, kill any APGMS.exe processes (except ourselves).
  *
- * @param {number[]} [ports=[5499, 3210]] - Ports to check for orphans
+ * @param {number[]} [ports=[5499, 3210]]
  * @returns {Promise<number>} Number of processes killed
  */
 async function cleanupOrphans(ports = [5499, 3210]) {
@@ -304,9 +334,13 @@ async function cleanupOrphans(ports = [5499, 3210]) {
     }
   }
 
+  // Phase 3: On Windows, kill any remaining APGMS.exe (except ourselves)
+  if (process.platform === 'win32') {
+    safeExec(`taskkill /F /T /IM "APGMS.exe" /FI "PID ne ${process.pid}"`);
+  }
+
   if (killed > 0) {
     log(`Orphan cleanup: killed ${killed} process(es)`);
-    // Wait for OS to release port bindings
     await sleep(1000);
   } else {
     log('Orphan cleanup: no orphans found');
@@ -316,16 +350,14 @@ async function cleanupOrphans(ports = [5499, 3210]) {
 }
 
 // ---------------------------------------------------------------------------
-// Port Conflict Resolution
+// Port Operations
 // ---------------------------------------------------------------------------
 
 /**
  * Check if a port is in use. If so, find the owner PID and kill it.
- * Returns true if the port is free (either was free or we freed it).
- *
  * @param {number} port
- * @param {string} [label='unknown'] - For logging
- * @returns {Promise<boolean>}
+ * @param {string} [label='unknown']
+ * @returns {Promise<boolean>} true if port is free
  */
 async function ensurePortFree(port, label = 'unknown') {
   const ownerPid = await getPortOwnerPid(port);
@@ -343,7 +375,6 @@ async function ensurePortFree(port, label = 'unknown') {
   const killed = await killPid(ownerPid, `port-conflict:${label}`, 2000);
 
   if (killed) {
-    // Wait for OS to release the port binding
     await sleep(1000);
     return true;
   }
@@ -381,19 +412,15 @@ function isPortListening(port, host = '127.0.0.1', timeoutMs = 1500) {
 
 /**
  * Get the PID of the process listening on a given port.
- * Returns null if no process is listening or if detection fails.
- *
  * @param {number} port
  * @returns {Promise<number|null>}
  */
 async function getPortOwnerPid(port) {
-  // First check if anything is listening at all
   const listening = await isPortListening(port);
   if (!listening) return null;
 
   try {
     if (process.platform === 'win32') {
-      // PowerShell: Get-NetTCPConnection is reliable on Windows 10+
       const out = execSync(
         `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ` +
         `"(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue).OwningProcess"`,
@@ -402,7 +429,6 @@ async function getPortOwnerPid(port) {
       const pid = parseInt(out, 10);
       return pid > 0 ? pid : null;
     } else {
-      // Linux/macOS: lsof
       const out = execSync(`lsof -ti :${port}`, {
         encoding: 'utf8',
         timeout: 5000,
@@ -417,40 +443,181 @@ async function getPortOwnerPid(port) {
 }
 
 // ---------------------------------------------------------------------------
+// Shutdown Verification
+// ---------------------------------------------------------------------------
+
+/**
+ * Poll until all specified ports are free OR timeout expires.
+ *
+ * @param {number[]} ports
+ * @param {number} timeoutMs - Total time to wait
+ * @param {number} [intervalMs=500] - Poll interval
+ * @returns {Promise<boolean>} true if all ports free before timeout
+ */
+async function waitForPortsFree(ports, timeoutMs, intervalMs = 500) {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
+    let allFree = true;
+    for (const port of ports) {
+      if (await isPortListening(port, '127.0.0.1', 500)) {
+        allFree = false;
+        break;
+      }
+    }
+
+    if (allFree) {
+      log(`waitForPortsFree: all ports [${ports.join(',')}] are free`);
+      return true;
+    }
+
+    await sleep(intervalMs);
+  }
+
+  // Log which ports are still occupied
+  for (const port of ports) {
+    if (await isPortListening(port, '127.0.0.1', 500)) {
+      log(`waitForPortsFree: port ${port} still occupied after ${timeoutMs}ms`);
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Verify that the system is in a clean state: no APGMS processes running,
+ * no ports bound. Returns a diagnostic object.
+ *
+ * @param {number[]} [ports=[5499, 3210]]
+ * @returns {Promise<{ clean: boolean, issues: string[] }>}
+ */
+async function verifyCleanState(ports = [5499, 3210]) {
+  const issues = [];
+
+  // Check ports
+  for (const port of ports) {
+    if (await isPortListening(port, '127.0.0.1', 500)) {
+      const ownerPid = await getPortOwnerPid(port);
+      issues.push(`Port ${port} still bound (PID=${ownerPid || 'unknown'})`);
+    }
+  }
+
+  // Check PID file
+  const prev = readPidFile();
+  if (prev) {
+    if (prev.main && isProcessAlive(prev.main)) {
+      issues.push(`Main process still alive (PID=${prev.main})`);
+    }
+    if (prev.children) {
+      for (const child of prev.children) {
+        if (child.pid && isProcessAlive(child.pid)) {
+          issues.push(`Child ${child.name} still alive (PID=${child.pid})`);
+        }
+      }
+    }
+  }
+
+  const clean = issues.length === 0;
+  log(`verifyCleanState: ${clean ? 'CLEAN' : `DIRTY — ${issues.join('; ')}`}`);
+  return { clean, issues };
+}
+
+// ---------------------------------------------------------------------------
+// Force Clean All — nuclear option for installer shutdown
+// ---------------------------------------------------------------------------
+
+/**
+ * Aggressively kill everything APGMS-related.
+ * Used as a last resort when graceful shutdown and PID-based kill both fail.
+ *
+ * Strategy (Windows):
+ *   1. taskkill /F /T /IM APGMS.exe (kills entire process tree)
+ *   2. Kill by port 5499 (postgres)
+ *   3. Kill by port 3210 (API server)
+ *   4. Wait for handle release
+ *   5. Verify
+ *
+ * @param {number[]} [ports=[5499, 3210]]
+ * @returns {Promise<{ clean: boolean, issues: string[] }>}
+ */
+async function forceCleanAll(ports = [5499, 3210]) {
+  log('forceCleanAll: beginning nuclear cleanup');
+
+  // Step 1: Kill all APGMS.exe processes except ourselves
+  if (process.platform === 'win32') {
+    safeExec(`taskkill /F /T /IM "APGMS.exe" /FI "PID ne ${process.pid}"`);
+    await sleep(1000);
+  }
+
+  // Step 2: Kill by port
+  for (const port of ports) {
+    const ownerPid = await getPortOwnerPid(port);
+    if (ownerPid && ownerPid !== process.pid) {
+      log(`  forceCleanAll: killing port ${port} owner (PID=${ownerPid})`);
+      await killPid(ownerPid, `force-clean:port-${port}`, 1500);
+    }
+  }
+
+  // Step 3: On Windows, kill any postgres.exe listening on port 5499
+  if (process.platform === 'win32') {
+    safeExec(
+      `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ` +
+      `"$p = Get-NetTCPConnection -LocalPort 5499 -State Listen -EA SilentlyContinue; ` +
+      `if ($p) { Stop-Process -Id $p.OwningProcess -Force -EA SilentlyContinue }"`,
+    );
+    safeExec(
+      `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ` +
+      `"$p = Get-NetTCPConnection -LocalPort 3210 -State Listen -EA SilentlyContinue; ` +
+      `if ($p) { Stop-Process -Id $p.OwningProcess -Force -EA SilentlyContinue }"`,
+    );
+  }
+
+  // Step 4: Wait for Windows handle release
+  await sleep(2000);
+
+  // Step 5: Verify
+  const state = await verifyCleanState(ports);
+  log(`forceCleanAll: ${state.clean ? 'SUCCESS' : `INCOMPLETE — ${state.issues.join('; ')}`}`);
+  return state;
+}
+
+// ---------------------------------------------------------------------------
 // --shutdown handler (called by NSIS installer)
 // ---------------------------------------------------------------------------
 
 /**
- * Send a shutdown signal to the running APGMS instance via PID file.
- * Called when the process is started with --shutdown flag.
+ * Shut down the running APGMS instance. Called when the process is started
+ * with --shutdown flag.
+ *
+ * This function does NOT use Electron's single-instance IPC — that's handled
+ * by the caller in main.js. This function is the force-kill fallback.
  *
  * Flow:
  *   1. Read PID file to get main + child PIDs.
  *   2. Kill children (postgres, API server) with escalation.
  *   3. Kill main process with escalation.
  *   4. Kill anything on APGMS ports as fallback.
- *   5. Remove PID file.
- *   6. Exit with code 0 on success, 1 on failure.
+ *   5. Kill all APGMS.exe by name (Windows).
+ *   6. Remove PID file.
+ *   7. Verify clean state.
  *
- * @param {string} userDataDir - Electron's userData path
+ * @param {string} userDataDir
  * @returns {Promise<number>} exit code (0 = success)
  */
 async function shutdownRunningInstance(userDataDir) {
   setPidFileDir(userDataDir);
 
-  console.log('[shutdown] Reading PID file...');
+  log('shutdownRunningInstance: starting force shutdown');
   const prev = readPidFile();
 
-  if (!prev) {
-    console.log('[shutdown] No PID file found — checking ports');
-  } else {
-    console.log(`[shutdown] Found running instance: main PID=${prev.main}, children=${JSON.stringify(prev.children)}`);
+  if (prev) {
+    log(`  Found PID file: main=${prev.main}, children=${JSON.stringify(prev.children)}`);
 
     // Kill children first
     if (prev.children && Array.isArray(prev.children)) {
       for (const child of prev.children) {
         if (child.pid && isProcessAlive(child.pid)) {
-          console.log(`[shutdown] Killing ${child.name} (PID=${child.pid})...`);
+          log(`  Killing ${child.name} (PID=${child.pid})...`);
           await killPid(child.pid, child.name, 2000);
         }
       }
@@ -458,46 +625,25 @@ async function shutdownRunningInstance(userDataDir) {
 
     // Kill main
     if (prev.main && isProcessAlive(prev.main)) {
-      console.log(`[shutdown] Killing main process (PID=${prev.main})...`);
+      log(`  Killing main process (PID=${prev.main})...`);
       await killPid(prev.main, 'main', 2000);
     }
+  } else {
+    log('  No PID file found');
   }
 
-  // Fallback: kill by port
-  const ports = [5499, 3210];
-  for (const port of ports) {
-    const ownerPid = await getPortOwnerPid(port);
-    if (ownerPid) {
-      console.log(`[shutdown] Killing port ${port} owner (PID=${ownerPid})...`);
-      await killPid(ownerPid, `port:${port}`, 2000);
-    }
-  }
-
-  // Kill any remaining APGMS.exe processes (Windows-specific)
-  if (process.platform === 'win32') {
-    // Kill all APGMS.exe except ourselves
-    safeExec(`taskkill /F /T /IM "APGMS.exe" /FI "PID ne ${process.pid}"`);
-    await sleep(1000);
-  }
+  // Force clean everything as fallback
+  const state = await forceCleanAll([5499, 3210]);
 
   removePidFile();
 
-  // Verify ports are free
-  let allFree = true;
-  for (const port of ports) {
-    if (await isPortListening(port)) {
-      console.error(`[shutdown] WARNING: port ${port} still in use`);
-      allFree = false;
-    }
+  if (state.clean) {
+    log('shutdownRunningInstance: SUCCESS');
+    return 0;
+  } else {
+    log(`shutdownRunningInstance: INCOMPLETE — ${state.issues.join('; ')}`);
+    return 1;
   }
-
-  // Wait for Windows file handle release
-  if (process.platform === 'win32') {
-    await sleep(2000);
-  }
-
-  console.log(`[shutdown] ${allFree ? 'Success' : 'Partial — some ports still occupied'}`);
-  return allFree ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -516,7 +662,7 @@ function sleep(ms) {
  */
 function isProcessAlive(pid) {
   try {
-    process.kill(pid, 0); // Signal 0 = existence check, doesn't kill
+    process.kill(pid, 0); // Signal 0 = existence check
     return true;
   } catch {
     return false;
@@ -524,7 +670,7 @@ function isProcessAlive(pid) {
 }
 
 /**
- * Send a signal to a PID, ignoring errors (process may have already exited).
+ * Send a signal to a PID, ignoring errors.
  * @param {number} pid
  * @param {string} signal
  */
@@ -542,7 +688,7 @@ function safeKill(pid, signal) {
  */
 function safeExec(cmd) {
   try {
-    execSync(cmd, { stdio: 'ignore', timeout: 5000 });
+    execSync(cmd, { stdio: 'ignore', timeout: 10000 });
   } catch {
     // Best effort
   }
@@ -570,6 +716,7 @@ function log(msg) {
 module.exports = {
   // Registry
   register,
+  registerPid,
   unregister,
   snapshot,
 
@@ -588,6 +735,11 @@ module.exports = {
   ensurePortFree,
   isPortListening,
   getPortOwnerPid,
+
+  // Verification
+  waitForPortsFree,
+  verifyCleanState,
+  forceCleanAll,
 
   // Shutdown
   shutdownRunningInstance,
