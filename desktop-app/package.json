@@ -29,8 +29,10 @@
     "javascript-obfuscator": "^4.1.1"
   },
   "devDependencies": {
+    "esbuild": "^0.24.2",
     "electron": "^33.4.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "prisma": "5.22.0"
   },
   "build": {
     "appId": "com.clearcompliance.apgms",
@@ -45,9 +47,6 @@
       "splash.html",
       "lib/**",
       "icons/**",
-      "webapp-dist/**",
-      "api-dist/**",
-      "prisma/**",
       "node_modules/**"
     ],
     "afterPack": "./scripts/after-pack.js",
@@ -95,6 +94,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
+      "include": "installer.nsh",
       "installerIcon": "icons/icon.ico",
       "uninstallerIcon": "icons/icon.ico",
       "installerHeaderIcon": "icons/icon.ico",
