@@ -61,7 +61,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
             </button>
             <Link to="/" className="block flex-shrink-0">
               <img
-                src="/ClearCompliance.png"
+                src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
                 alt="ClearCompliance"
                 className="h-20 w-auto sm:h-24 lg:h-24"
               />
