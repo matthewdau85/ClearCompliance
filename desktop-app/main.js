@@ -973,8 +973,19 @@ async function runMigrations() {
       const id = crypto.randomUUID();
       const checksum = crypto.createHash('sha256').update(sql).digest('hex');
 
-      console.log(`[Desktop] Applying migration: ${dir.name}`);
-      await prisma.$executeRawUnsafe(sql);
+      // PostgreSQL's prepared statement protocol (used by Prisma) rejects
+      // multi-statement queries. Migration files contain many DDL statements
+      // separated by semicolons. Split into individual statements and
+      // execute each one sequentially.
+      const statements = sql
+        .split(/;[\t ]*\r?\n/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
+      console.log(`[Desktop] Applying migration: ${dir.name} (${statements.length} statements)`);
+      for (const stmt of statements) {
+        await prisma.$executeRawUnsafe(stmt);
+      }
 
       await prisma.$executeRawUnsafe(
         `INSERT INTO "_prisma_migrations"
