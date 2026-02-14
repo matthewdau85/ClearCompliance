@@ -1,5 +1,5 @@
 ; ---------------------------------------------------------------------------
-; APGMS Custom NSIS Include — Installer-Safe Shutdown
+; APGMS Custom NSIS Include — Bulletproof Installer Shutdown
 ;
 ; Overrides electron-builder's default CHECK_APP_RUNNING macro.
 ;
@@ -7,14 +7,33 @@
 ;
 ;   1. node.exe  — Fastify API server (child of cmd.exe, child of APGMS.exe)
 ;   2. postgres.exe — Embedded PostgreSQL (detached daemon via pg_ctl)
+;   3. GPU/renderer helpers — Chromium subprocesses for WebView2
 ;
-; This custom macro uses a two-phase shutdown strategy:
+; Shutdown strategy (4 phases, each progressively more aggressive):
 ;
-;   Phase 1: Graceful — call APGMS.exe --shutdown which reads the PID file,
-;            sends SIGTERM to children, waits, then SIGKILL survivors.
-;   Phase 2: Force — if graceful shutdown fails, kill the APGMS.exe process
-;            tree and orphaned postgres/node by port number.
-;   Phase 3: Wait for Windows to release file handles.
+;   Phase 1: IPC Graceful — APGMS.exe --shutdown uses Electron's
+;            single-instance IPC to tell the running instance to quit.
+;            The running instance closes windows, kills children, stops
+;            postgres, removes PID file. Cleanest path.
+;
+;   Phase 2: Process Tree Kill — taskkill /F /T kills APGMS.exe and
+;            all descendant processes (cmd.exe → node.exe children).
+;
+;   Phase 3: Port-Based Kill — PowerShell finds processes listening on
+;            APGMS-specific ports (5499, 3210) and kills them. Catches
+;            orphaned postgres (detached, not in process tree).
+;
+;   Phase 4: Handle Release Wait — 3 second pause for the Windows kernel
+;            to asynchronously close file handles after process death.
+;
+;   Verification: after each kill attempt, re-check if APGMS.exe is
+;   still running. Only proceed to install when verified dead.
+;
+; Why each phase exists:
+;   Phase 1 prevents file locks by having the app close its own windows.
+;   Phase 2 catches cases where --shutdown hangs or the app ignores IPC.
+;   Phase 3 catches postgres (pg_ctl forks and exits, leaving postgres detached).
+;   Phase 4 prevents "file in use" errors from async handle cleanup.
 ; ---------------------------------------------------------------------------
 
 ; Suppress warning 6000 (unknown variable/constant "IsPowerShellAvailable")
@@ -41,67 +60,99 @@ Var pid
       Quit
 
       _cc_doStop:
-      DetailPrint `Closing "${PRODUCT_NAME}" and child processes...`
+      DetailPrint `Closing "${PRODUCT_NAME}" and all child processes...`
 
       ; ---------------------------------------------------------------
-      ; Phase 1: Graceful shutdown via --shutdown CLI flag.
+      ; Phase 1: IPC Graceful Shutdown
       ;
-      ; APGMS.exe --shutdown reads the PID file, kills children with
-      ; escalation (SIGTERM → wait → SIGKILL), kills by port, and
-      ; cleans up the PID file. Timeout after 10 seconds.
+      ; APGMS.exe --shutdown tries to acquire the single-instance lock.
+      ; If the lock is held, Electron delivers our argv to the running
+      ; instance's second-instance handler, which calls app.quit().
+      ; The running instance then closes windows, kills API server,
+      ; stops postgres, and removes the PID file.
+      ;
+      ; nsExec::ExecToLog blocks until the --shutdown process exits.
+      ; The --shutdown process waits up to 10s for ports to clear,
+      ; then force-kills as fallback before exiting.
       ; ---------------------------------------------------------------
-      DetailPrint `Requesting graceful shutdown...`
+      DetailPrint `Phase 1: Requesting graceful IPC shutdown...`
       nsExec::ExecToLog `"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --shutdown`
       Pop $R2
-      DetailPrint `Graceful shutdown exit code: $R2`
+      DetailPrint `Phase 1 exit code: $R2`
 
-      ; Brief wait for --shutdown to complete its work
+      ; Wait for any remaining handle cleanup
       Sleep 2000
 
-      ; Check if APGMS.exe is still running after graceful shutdown
+      ; Verify APGMS.exe is gone
       !insertmacro FIND_PROCESS "${APP_EXECUTABLE_FILENAME}" $R0
-      ${if} $R0 == 0
-        DetailPrint `Graceful shutdown incomplete — using force kill`
-        Goto _cc_forceKill
-      ${else}
-        DetailPrint `Graceful shutdown succeeded`
+      ${if} $R0 != 0
+        ; Phase 1 succeeded — skip to handle wait
+        DetailPrint `Phase 1 succeeded — process terminated`
         Goto _cc_waitHandles
       ${endIf}
 
+      ; Still running — fall through to Phase 2
+      DetailPrint `Phase 1 incomplete — escalating to force kill`
+
       ; ---------------------------------------------------------------
-      ; Phase 2: Force kill — process tree + orphaned children by port.
+      ; Phase 2: Process Tree Kill
       ;
-      ; This is the fallback if --shutdown failed or timed out.
+      ; taskkill /F /T kills APGMS.exe and its entire process tree.
+      ; This catches cmd.exe → node.exe API server children that were
+      ; spawned via safeSpawn. The /F flag forces immediate termination.
       ; ---------------------------------------------------------------
       _cc_forceKill:
-      DetailPrint `Force killing "${PRODUCT_NAME}" process tree...`
+      DetailPrint `Phase 2: Force killing process tree...`
 
-      ; Kill the APGMS.exe process tree with /T flag.
-      ; This catches cmd.exe → node.exe children spawned via safeSpawn.
       !ifdef INSTALL_MODE_PER_ALL_USERS
         nsExec::Exec `taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid"`
       !else
         nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid" /FI "USERNAME eq %USERNAME%"`
       !endif
 
-      ; Kill orphaned embedded-postgres (detached daemon not in process tree).
-      ; Target by APGMS-specific port 5499 to avoid killing standalone PostgreSQL.
-      nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Stop-Process -Id (Get-NetTCPConnection -LocalPort 5499 -State Listen -ErrorAction SilentlyContinue).OwningProcess -Force -ErrorAction SilentlyContinue"`
-
-      ; Kill orphaned API server on APGMS-specific port 3210.
-      nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Stop-Process -Id (Get-NetTCPConnection -LocalPort 3210 -State Listen -ErrorAction SilentlyContinue).OwningProcess -Force -ErrorAction SilentlyContinue"`
+      Sleep 1000
 
       ; ---------------------------------------------------------------
-      ; Phase 3: Wait for Windows to release file handles.
+      ; Phase 3: Port-Based Kill
       ;
-      ; After process termination, the kernel asynchronously closes
-      ; handles. 3 seconds is the empirical safe margin.
+      ; postgres.exe is started by pg_ctl which forks and exits.
+      ; This makes postgres a DETACHED process — it is NOT in the
+      ; APGMS.exe process tree, so taskkill /T cannot find it.
+      ;
+      ; We use PowerShell to find the process listening on APGMS-specific
+      ; ports and kill it. Port 5499 = postgres, Port 3210 = API server.
+      ; Standard PostgreSQL uses 5432, so this won't hit user installs.
+      ; ---------------------------------------------------------------
+      DetailPrint `Phase 3: Killing orphaned processes by port...`
+
+      ; Kill postgres on port 5499
+      nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$p = Get-NetTCPConnection -LocalPort 5499 -State Listen -EA SilentlyContinue; if ($p) { Stop-Process -Id $p.OwningProcess -Force -EA SilentlyContinue }"`
+
+      ; Kill API server on port 3210
+      nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$p = Get-NetTCPConnection -LocalPort 3210 -State Listen -EA SilentlyContinue; if ($p) { Stop-Process -Id $p.OwningProcess -Force -EA SilentlyContinue }"`
+
+      ; ---------------------------------------------------------------
+      ; Phase 4: Handle Release Wait
+      ;
+      ; After all process termination, the Windows kernel asynchronously
+      ; closes file handles (DLLs, .exe image, memory-mapped files).
+      ; 3 seconds is the empirical safe margin for handle release.
+      ;
+      ; Without this wait, the installer may get "file in use" errors
+      ; when trying to overwrite APGMS.exe or app.asar in the next step.
       ; ---------------------------------------------------------------
       _cc_waitHandles:
-      DetailPrint `Waiting for file handles to be released...`
+      DetailPrint `Phase 4: Waiting for file handle release...`
       Sleep 3000
 
-      ; Retry loop — verify APGMS.exe is gone
+      ; ---------------------------------------------------------------
+      ; Verification Loop
+      ;
+      ; After all kill phases, verify APGMS.exe is actually gone.
+      ; If it persists, retry the force kill sequence. After 3 retries,
+      ; show an error dialog — this should never happen in practice
+      ; because the 4-phase sequence is comprehensive.
+      ; ---------------------------------------------------------------
       StrCpy $R1 0
 
       _cc_loop:
@@ -109,20 +160,23 @@ Var pid
 
         !insertmacro FIND_PROCESS "${APP_EXECUTABLE_FILENAME}" $R0
         ${if} $R0 == 0
-          Sleep 1000
-          ; Re-attempt full tree kill
+          DetailPrint `Verification: "${PRODUCT_NAME}" still running (attempt $R1)`
+
+          ; Retry kill sequence
           !ifdef INSTALL_MODE_PER_ALL_USERS
             nsExec::Exec `taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid"`
           !else
             nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $pid" /FI "USERNAME eq %USERNAME%"`
           !endif
-          ; Re-kill orphaned children by port
-          nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Stop-Process -Id (Get-NetTCPConnection -LocalPort 5499,3210 -State Listen -ErrorAction SilentlyContinue).OwningProcess -Force -ErrorAction SilentlyContinue"`
+
+          ; Retry port kill
+          nsExec::Exec `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$p = Get-NetTCPConnection -LocalPort 5499,3210 -State Listen -EA SilentlyContinue; if ($p) { Stop-Process -Id $p.OwningProcess -Force -EA SilentlyContinue }"`
+
           Sleep 2000
 
           !insertmacro FIND_PROCESS "${APP_EXECUTABLE_FILENAME}" $R0
           ${If} $R0 == 0
-            DetailPrint `Waiting for "${PRODUCT_NAME}" to close.`
+            DetailPrint `Still running after retry $R1`
             Sleep 2000
           ${else}
             Goto _cc_notRunning
@@ -137,7 +191,9 @@ Var pid
         ${else}
           Goto _cc_loop
         ${endIf}
+
       _cc_notRunning:
+      DetailPrint `"${PRODUCT_NAME}" successfully terminated`
     ${endIf}
   ${endIf}
 !macroend

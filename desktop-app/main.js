@@ -164,23 +164,72 @@ const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
 // --shutdown CLI handler
 //
 // The NSIS installer calls `APGMS.exe --shutdown` before overwriting files.
-// This MUST run before app.whenReady() — we don't need a window, just process
-// termination. We also don't acquire the single-instance lock because the
-// running instance already holds it.
+//
+// Strategy:
+//   1. Try to acquire the single-instance lock.
+//   2. If acquired: no running instance — clean up orphans/ports, exit.
+//   3. If NOT acquired: a running instance holds the lock. Electron's IPC
+//      delivers our argv (containing '--shutdown') to the running instance's
+//      'second-instance' event handler, which triggers app.quit() → cleanup.
+//      We wait for ports to clear, then force-kill as fallback.
+//
+// This is superior to the old approach (external PID kill) because the
+// running instance shuts itself down — it knows its own children, closes
+// BrowserWindows (releasing GPU/renderer handles), and stops postgres
+// through the library's graceful shutdown path.
 // ---------------------------------------------------------------------------
 if (process.argv.includes('--shutdown')) {
-  // Minimal setup: just need userData path for PID file
   const userData = app.getPath('userData');
   console.log(`[Desktop] --shutdown invoked (PID=${process.pid}, userData=${userData})`);
 
-  app.whenReady().then(async () => {
-    const exitCode = await pm.shutdownRunningInstance(userData);
-    app.exit(exitCode);
-  });
+  const gotShutdownLock = app.requestSingleInstanceLock();
+
+  if (gotShutdownLock) {
+    // We got the lock — no running instance. Clean up stale state only.
+    app.releaseSingleInstanceLock();
+    console.log('[Desktop] --shutdown: no running instance found, cleaning orphans');
+
+    app.whenReady().then(async () => {
+      pm.setPidFileDir(userData);
+      await pm.cleanupOrphans([PG_PORT, API_PORT]);
+      pm.removePidFile();
+      console.log('[Desktop] --shutdown: orphan cleanup complete');
+      app.exit(0);
+    });
+  } else {
+    // Lock held by running instance. Our argv was delivered via IPC —
+    // the running instance's second-instance handler will see '--shutdown'
+    // and call app.quit(), triggering its full cleanup sequence.
+    console.log('[Desktop] --shutdown: running instance detected, IPC signal sent');
+
+    app.whenReady().then(async () => {
+      pm.setPidFileDir(userData);
+
+      // Wait up to 10 seconds for the running instance to shut down
+      // (measured by ports becoming free).
+      const portsCleared = await pm.waitForPortsFree([PG_PORT, API_PORT], 10000);
+
+      if (portsCleared) {
+        console.log('[Desktop] --shutdown: graceful IPC shutdown succeeded');
+      } else {
+        // Graceful shutdown failed — force kill everything
+        console.log('[Desktop] --shutdown: IPC timeout, falling back to force kill');
+        await pm.shutdownRunningInstance(userData);
+      }
+
+      // Final verification
+      const state = await pm.verifyCleanState([PG_PORT, API_PORT]);
+      if (!state.clean) {
+        console.error(`[Desktop] --shutdown: WARNING — ${state.issues.join('; ')}`);
+      }
+
+      pm.removePidFile();
+      console.log('[Desktop] --shutdown: complete');
+      app.exit(state.clean ? 0 : 1);
+    });
+  }
 
   // Block all further main-process initialization
-  // (the module-level code below won't affect shutdown because app.whenReady
-  // above will call app.exit before any of it fires)
   return;
 }
 
@@ -202,9 +251,27 @@ if (!gotTheLock) {
 }
 
 // From this point forward, we are the sole instance.
-// Register handler to focus existing window when a second instance tries to launch.
+// Register handler to focus existing window OR handle --shutdown from installer.
 app.on('second-instance', (_event, argv) => {
-  console.log(`[Desktop] Second instance blocked (argv=${argv.join(' ')})`);
+  console.log(`[Desktop] Second instance argv: ${argv.join(' ')}`);
+
+  // If the second instance was launched with --shutdown, initiate graceful
+  // shutdown of THIS (the running) instance. This is the IPC path — the
+  // installer's --shutdown process sent us this signal.
+  if (argv.includes('--shutdown')) {
+    console.log('[Desktop] Shutdown requested via installer IPC — closing all windows and quitting');
+    // Close all BrowserWindows first. This releases renderer/GPU/WebView2
+    // processes and their file handles in the install directory.
+    BrowserWindow.getAllWindows().forEach((w) => {
+      try { w.close(); } catch { /* already closed */ }
+    });
+    // app.quit() triggers before-quit → performCleanup() which kills
+    // children with escalation and stops postgres.
+    app.quit();
+    return;
+  }
+
+  // Normal second-instance: focus existing window
   if (mainWindow) {
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -686,13 +753,16 @@ async function startPostgres() {
   weStartedPostgres = true;
   console.log(`[Desktop] Embedded PostgreSQL started (PID=${process.pid}, port=${PG_PORT})`);
 
-  // Register the postgres process in the process manager.
-  // embedded-postgres doesn't expose the child process directly, but we can
-  // find the PID via port ownership for tracking purposes.
+  // Register the postgres process in the process manager by PID.
+  // embedded-postgres doesn't expose its ChildProcess handle, so we detect
+  // the PID via port ownership and register it for PID file tracking.
+  // This ensures --shutdown can find and kill postgres.
   const pgPid = await pm.getPortOwnerPid(PG_PORT);
   if (pgPid) {
-    // Create a synthetic entry for PID file tracking (no ChildProcess handle)
-    console.log(`[Desktop] PostgreSQL PID detected: ${pgPid}`);
+    pm.registerPid('postgres', pgPid);
+    console.log(`[Desktop] PostgreSQL registered in process manager (PID=${pgPid})`);
+  } else {
+    console.warn('[Desktop] Could not detect PostgreSQL PID — it will not be tracked in PID file');
   }
 
   try {
@@ -1169,10 +1239,22 @@ app.on('before-quit', (event) => {
 async function performCleanup() {
   console.log(`[Desktop] Performing cleanup (PID=${process.pid}, weStartedPostgres=${weStartedPostgres})`);
 
-  // Kill all registered child processes (API server, workers) with escalation
+  // Step 1: Close all BrowserWindows to release renderer/GPU/WebView2
+  // processes and their file handles in the install directory.
+  const windows = BrowserWindow.getAllWindows();
+  if (windows.length > 0) {
+    console.log(`[Desktop] Closing ${windows.length} window(s)...`);
+    windows.forEach((w) => {
+      try { w.destroy(); } catch { /* already destroyed */ }
+    });
+  }
+
+  // Step 2: Kill all registered child processes (API server, postgres)
+  // with escalation (SIGTERM → 2s → SIGKILL)
   await pm.killAll(2000);
 
-  // Stop embedded PostgreSQL ONLY if this instance started it.
+  // Step 3: Stop embedded PostgreSQL via the library's graceful path.
+  // This uses pg_ctl stop which cleanly shuts down the database.
   if (embeddedPg && weStartedPostgres) {
     try {
       console.log('[Desktop] Stopping embedded PostgreSQL...');
@@ -1182,7 +1264,7 @@ async function performCleanup() {
       ]);
       console.log('[Desktop] PostgreSQL stopped');
     } catch {
-      // If graceful stop failed, force-kill by port
+      // Library stop failed — force-kill by port as fallback
       console.warn('[Desktop] PostgreSQL graceful stop failed — force killing by port');
       await pm.ensurePortFree(PG_PORT, 'postgres-cleanup');
     }
@@ -1190,7 +1272,15 @@ async function performCleanup() {
     console.log('[Desktop] Skipping PG shutdown — this instance did not start it');
   }
 
-  // Remove PID file on clean shutdown
+  // Step 4: Verify all ports are free
+  const state = await pm.verifyCleanState([PG_PORT, API_PORT]);
+  if (!state.clean) {
+    console.warn(`[Desktop] Post-cleanup state not clean: ${state.issues.join('; ')}`);
+    // Last resort: force clean everything
+    await pm.forceCleanAll([PG_PORT, API_PORT]);
+  }
+
+  // Step 5: Remove PID file
   pm.removePidFile();
   console.log('[Desktop] Cleanup complete');
 }
