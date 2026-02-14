@@ -20,7 +20,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { HelpPanel, NextActionsWidget } from '@/components/shared';
+import { DemoGuide, HelpPanel, NextActionsWidget } from '@/components/shared';
 import { useTour } from '@/components/tour/TourProvider';
 import {
   usePeriods,
@@ -251,6 +251,8 @@ export function Dashboard() {
           )}
         </div>
       </div>
+
+      <DemoGuide />
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-tour="dashboard-stats">
