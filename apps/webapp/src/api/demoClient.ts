@@ -51,6 +51,7 @@ import {
   type PayToPayment,
   type TrustAccount,
   type TrustAccountSummary,
+  type AgentClientAccess,
 } from './client';
 
 import {
@@ -1160,5 +1161,83 @@ export class DemoApiClient extends ApiClient {
         createdAt: new Date().toISOString(),
       },
     };
+  }
+
+  // ============================================================================
+  // Organisations (multi-org / agent access)
+  // ============================================================================
+
+  async getAccessibleOrganisations(): Promise<{
+    organisations: Array<{
+      id: string;
+      name: string;
+      organisationType: 'CUSTOMER' | 'AGENT';
+      abn: string | null;
+      acn: string | null;
+      isHomeOrganisation: boolean;
+      accessLevel: string | null;
+      accessGrantedAt: string | null;
+    }>;
+  }> {
+    return {
+      organisations: [
+        {
+          id: 'demo_org_clearcompliance_v1',
+          name: 'Greenfield Consulting Pty Ltd',
+          organisationType: 'CUSTOMER',
+          abn: '51 824 753 556',
+          acn: null,
+          isHomeOrganisation: true,
+          accessLevel: null,
+          accessGrantedAt: null,
+        },
+      ],
+    };
+  }
+
+  async switchOrganisation(
+    _targetOrgId: string,
+  ): Promise<{ accessToken: string; targetOrganisationId: string; message: string }> {
+    return {
+      accessToken: 'demo_access_token',
+      targetOrganisationId: _targetOrgId,
+      message: 'Switched organisation (demo)',
+    };
+  }
+
+  // ============================================================================
+  // Agent Client Management
+  // ============================================================================
+
+  async getAgentClients(_includeRevoked = false): Promise<{ clients: AgentClientAccess[] }> {
+    return { clients: [] };
+  }
+
+  async getAgentClientAccess(_clientOrgId: string): Promise<{ access: AgentClientAccess }> {
+    throw new ApiError('No agent client access in demo mode', 404);
+  }
+
+  async grantAgentAccess(_data: {
+    clientOrganisationId: string;
+    accessLevel?: 'FULL' | 'READ_ONLY' | 'LIMITED';
+    expiresAt?: string;
+    notes?: string;
+  }): Promise<{ access: AgentClientAccess }> {
+    throw new ApiError('Agent access management unavailable in demo mode', 403);
+  }
+
+  async updateAgentAccess(
+    _clientOrgId: string,
+    _data: {
+      accessLevel?: 'FULL' | 'READ_ONLY' | 'LIMITED';
+      expiresAt?: string | null;
+      notes?: string;
+    },
+  ): Promise<{ access: AgentClientAccess }> {
+    throw new ApiError('Agent access management unavailable in demo mode', 403);
+  }
+
+  async revokeAgentAccess(_clientOrgId: string, _reason?: string): Promise<{ message: string }> {
+    return { message: 'Agent access revoked (demo)' };
   }
 }
