@@ -91,7 +91,7 @@ exports.default = async function afterPack(context) {
   const apiDistDir = path.join(resourcesDir, 'api-dist');
   const prismaClientIndex = path.join(apiDistDir, 'node_modules', '.prisma', 'client', 'index.js');
   const prismaSchema = path.join(resourcesDir, 'prisma', 'schema.prisma');
-  const serverBundle = path.join(apiDistDir, 'server.bundle.mjs');
+  const serverBundle = path.join(apiDistDir, 'server.js');
   const webappIndex = path.join(resourcesDir, 'webapp-dist', 'index.html');
 
   const requiredFiles = [

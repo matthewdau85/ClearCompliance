@@ -12,10 +12,15 @@
  *   3. Builds the webapp (vite build) with VITE_API_URL pointing to the embedded API
  *   4. Copies webapp-dist into desktop-app for packaging
  *   5. Copies the Prisma schema + migrations for runtime migrate deploy
- *   6. Bundles the API server into a single file via esbuild (all deps inlined
- *      except @prisma/client which has native binaries)
- *   7. Installs @prisma/client in api-dist with the Windows query engine
- *   8. Obfuscates the bundled API server
+ *   6. Copies compiled API server + workspace packages into api-dist
+ *   7. Installs all production dependencies (including @prisma/client with
+ *      Windows query engine) in api-dist/node_modules
+ *   8. Verifies all packaged artifacts exist
+ *
+ * Architecture: The API server is shipped as compiled JS (NOT bundled).
+ * Bundling Node.js backends with esbuild breaks dynamic require() used by
+ * fastify, pino, and other ecosystem packages. Instead we ship the tsc
+ * output + node_modules, launched via ELECTRON_RUN_AS_NODE=1.
  */
 
 const { execSync } = require('child_process');
@@ -45,7 +50,7 @@ console.log('\n=== Step 1: Build shared package ===');
 run('pnpm --filter shared build');
 
 // ---------------------------------------------------------------------------
-// 2. Build API gateway (tsc → apps/api-gateway/dist/)
+// 2. Build API gateway (tsc -> apps/api-gateway/dist/)
 // ---------------------------------------------------------------------------
 console.log('\n=== Step 2: Build API gateway ===');
 run('pnpm --filter api-gateway build');
@@ -94,13 +99,13 @@ copyDir(
 );
 
 // ---------------------------------------------------------------------------
-// 6. Bundle API server with esbuild
+// 6. Copy compiled API server + workspace packages
 //
-// All dependencies are inlined EXCEPT @prisma/client (native query engine
-// binary can't be bundled). Workspace packages (@clearcompliance/shared,
-// plugins, connectors) export .ts files — esbuild handles them natively.
+// Instead of bundling (which breaks dynamic require in fastify/pino),
+// we ship the tsc-compiled JS output and resolve workspace packages
+// by copying their compiled output into api-dist/node_modules/.
 // ---------------------------------------------------------------------------
-console.log('\n=== Step 6: Bundle API server with esbuild ===');
+console.log('\n=== Step 6: Copy compiled API server ===');
 
 const apiDistDir = path.join(DESKTOP, 'api-dist');
 if (fs.existsSync(apiDistDir)) {
@@ -108,37 +113,94 @@ if (fs.existsSync(apiDistDir)) {
 }
 fs.mkdirSync(apiDistDir, { recursive: true });
 
-const entryPoint = path.join(ROOT, 'apps', 'api-gateway', 'dist', 'server.js');
-const outfile = path.join(apiDistDir, 'server.bundle.mjs');
+// Copy compiled API gateway output (server.js + routes/ + services/ + etc.)
+const apiCompiledDir = path.join(ROOT, 'apps', 'api-gateway', 'dist');
+const apiEntries = fs.readdirSync(apiCompiledDir, { withFileTypes: true });
+for (const entry of apiEntries) {
+  const src = path.join(apiCompiledDir, entry.name);
+  const dest = path.join(apiDistDir, entry.name);
+  if (entry.isDirectory()) {
+    fs.cpSync(src, dest, { recursive: true });
+  } else if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
+    // Copy only JS files (skip .d.ts, .d.ts.map, .js.map for smaller package)
+    fs.cpSync(src, dest);
+  }
+}
+console.log(`  Copied compiled API server (${apiEntries.filter(e => e.name.endsWith('.js')).length} top-level JS files)`);
 
-const esbuild = require('esbuild');
-esbuild.buildSync({
-  entryPoints: [entryPoint],
-  bundle: true,
-  outfile,
-  format: 'esm',
-  platform: 'node',
-  target: 'node18',
-  // @prisma/client has native binaries — keep external, resolve from api-dist/node_modules/
-  external: ['@prisma/client'],
-  logLevel: 'warning',
-});
+// Copy workspace packages into api-dist/node_modules/@clearcompliance/
+// Each package needs: compiled JS (dist/) + package.json (for "exports"/"main")
+const workspacePackages = ['shared', 'plugins', 'connectors'];
+for (const pkg of workspacePackages) {
+  const pkgSrc = path.join(ROOT, 'packages', pkg);
+  const pkgDest = path.join(apiDistDir, 'node_modules', '@clearcompliance', pkg);
+  fs.mkdirSync(pkgDest, { recursive: true });
 
-const bundleSize = (fs.statSync(outfile).size / 1024).toFixed(0);
-console.log(`  Bundled API server → api-dist/server.bundle.mjs (${bundleSize} KB)`);
+  // Copy compiled JS output
+  const distSrc = path.join(pkgSrc, 'dist');
+  if (fs.existsSync(distSrc)) {
+    fs.cpSync(distSrc, path.join(pkgDest, 'dist'), { recursive: true });
+  }
+
+  // Write a package.json that points to compiled output (not .ts source)
+  const origPkg = JSON.parse(fs.readFileSync(path.join(pkgSrc, 'package.json'), 'utf8'));
+  const runtimePkg = {
+    name: origPkg.name,
+    version: origPkg.version,
+    type: origPkg.type,
+    main: './dist/index.js',
+    exports: { '.': './dist/index.js' },
+  };
+  fs.writeFileSync(
+    path.join(pkgDest, 'package.json'),
+    JSON.stringify(runtimePkg, null, 2),
+  );
+
+  console.log(`  Copied @clearcompliance/${pkg} (compiled dist + runtime package.json)`);
+}
 
 // ---------------------------------------------------------------------------
-// 7. Install @prisma/client in api-dist with Windows query engine
+// 7. Install production dependencies
 //
-// Create a minimal package.json, install @prisma/client, then run
-// prisma generate to download the Windows query engine binary.
-// The schema has binaryTargets = ["native", "linux-musl-openssl-3.0.x", "windows"]
-// so prisma generate downloads engines for all three targets.
+// Merge all production deps from api-gateway + workspace packages into a
+// single package.json. Run npm install to get a flat node_modules tree.
+// Also install @prisma/client + prisma CLI and generate the Windows engine.
 // ---------------------------------------------------------------------------
-console.log('\n=== Step 7: Install Prisma Client for desktop ===');
+console.log('\n=== Step 7: Install production dependencies ===');
 
-// Minimal package.json for api-dist with both prisma CLI and @prisma/client.
-// Both at the same version prevents prisma generate's auto-install behavior.
+// Read all production dependencies
+const apiGatewayPkg = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'apps', 'api-gateway', 'package.json'), 'utf8'),
+);
+
+const allDeps = {};
+
+// API gateway dependencies (skip workspace: references)
+for (const [name, version] of Object.entries(apiGatewayPkg.dependencies || {})) {
+  if (!version.startsWith('workspace:')) {
+    allDeps[name] = version;
+  }
+}
+
+// Workspace package dependencies (e.g., shared depends on zod)
+for (const pkg of workspacePackages) {
+  const pkgJson = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'packages', pkg, 'package.json'), 'utf8'),
+  );
+  for (const [name, version] of Object.entries(pkgJson.dependencies || {})) {
+    if (!version.startsWith('workspace:') && !allDeps[name]) {
+      allDeps[name] = version;
+    }
+  }
+}
+
+// Ensure prisma CLI is included (same version as @prisma/client)
+if (!allDeps.prisma) {
+  allDeps.prisma = allDeps['@prisma/client'] || '5.22.0';
+}
+
+// Write api-dist/package.json. Must be ESM ("type": "module") to match
+// the compiled API output which uses import/export syntax.
 fs.writeFileSync(
   path.join(apiDistDir, 'package.json'),
   JSON.stringify(
@@ -146,22 +208,21 @@ fs.writeFileSync(
       name: 'apgms-api-dist',
       private: true,
       version: '0.0.0',
-      dependencies: {
-        '@prisma/client': '5.22.0',
-        'prisma': '5.22.0',
-      },
+      type: 'module',
+      dependencies: allDeps,
     },
     null,
     2,
   ),
 );
 
+console.log(`  Dependencies: ${Object.keys(allDeps).length} packages`);
+console.log(`  ${Object.entries(allDeps).map(([n, v]) => `${n}@${v}`).join(', ')}`);
+
 run('npm install', { cwd: apiDistDir });
 
-// Generate Prisma client. The prisma CLI resolves @prisma/client relative
-// to the schema file, NOT the CWD. To ensure it finds api-dist's local copy
-// (not the monorepo-root pnpm symlink), put the schema INSIDE api-dist so
-// node_modules resolution walks through api-dist/node_modules/ first.
+// Generate Prisma Client with Windows query engine.
+// Place schema inside api-dist so node_modules resolution finds the local copy.
 const apiSchemaDir = path.join(apiDistDir, 'prisma');
 fs.mkdirSync(apiSchemaDir, { recursive: true });
 fs.cpSync(
@@ -172,27 +233,22 @@ run(
   'npx prisma generate --schema prisma/schema.prisma',
   { cwd: apiDistDir },
 );
-// Clean up the temp schema copy (the real copy is in desktop-app/prisma/)
 fs.rmSync(apiSchemaDir, { recursive: true });
 
-// Verify the generated client exists
+// Verify Prisma Client generated
 const generatedClient = path.join(apiDistDir, 'node_modules', '.prisma', 'client', 'index.js');
 if (!fs.existsSync(generatedClient)) {
   throw new Error(`Prisma Client was not generated at: ${generatedClient}`);
 }
 
-// Remove non-Windows query engines to save space in the package.
-// Prisma 5.x engine naming: query_engine-<target>.dll.node (Windows),
-// libquery_engine-<target>.so.node (Linux), libquery_engine-<target>.dylib.node (macOS).
+// Remove non-Windows query engines to save space
 const prismaClientDir = path.join(apiDistDir, 'node_modules', '.prisma', 'client');
-const entries = fs.readdirSync(prismaClientDir);
-for (const entry of entries) {
-  // Remove Linux engines (lib prefix)
+const engineEntries = fs.readdirSync(prismaClientDir);
+for (const entry of engineEntries) {
   if (entry.startsWith('libquery_engine-')) {
     fs.rmSync(path.join(prismaClientDir, entry), { force: true });
     console.log(`  Removed non-Windows engine: ${entry}`);
   }
-  // Remove non-Windows query-engine or query_engine variants (hyphen and underscore)
   if (
     (entry.startsWith('query-engine-') || entry.startsWith('query_engine-')) &&
     !entry.includes('windows')
@@ -202,7 +258,7 @@ for (const entry of entries) {
   }
 }
 
-// Verify the Windows query engine binary survived the cleanup
+// Verify Windows query engine survived
 const remainingFiles = fs.readdirSync(prismaClientDir);
 const windowsEngine = remainingFiles.find(
   (f) => (f.startsWith('query_engine-') || f.startsWith('query-engine-')) && f.includes('windows'),
@@ -218,50 +274,26 @@ if (!windowsEngine) {
   );
 }
 console.log(`  Windows query engine: ${windowsEngine}`);
-console.log('  Prisma Client installed with Windows query engine');
 
 // ---------------------------------------------------------------------------
-// 8. Obfuscate the bundled API server
+// 8. Final verification
 // ---------------------------------------------------------------------------
-console.log('\n=== Step 8: Obfuscate API bundle ===');
-
-try {
-  const JavaScriptObfuscator = require('javascript-obfuscator');
-  const code = fs.readFileSync(outfile, 'utf8');
-  const result = JavaScriptObfuscator.obfuscate(code, {
-    compact: true,
-    controlFlowFlattening: false,
-    deadCodeInjection: false,
-    stringArray: true,
-    stringArrayThreshold: 0.75,
-    stringArrayEncoding: ['base64'],
-    renameGlobals: false,
-    selfDefending: false,
-    identifierNamesGenerator: 'hexadecimal',
-  });
-  fs.writeFileSync(outfile, result.getObfuscatedCode());
-
-  const obfSize = (fs.statSync(outfile).size / 1024).toFixed(0);
-  console.log(`  Obfuscated server.bundle.mjs (${obfSize} KB)`);
-} catch (err) {
-  console.warn('  Warning: javascript-obfuscator not available, skipping. Run: npm install');
-}
-
-// ---------------------------------------------------------------------------
-// 9. Final verification — ensure all packaged artifacts exist
-// ---------------------------------------------------------------------------
-console.log('\n=== Step 9: Verify packaged artifacts ===');
+console.log('\n=== Step 8: Verify packaged artifacts ===');
 
 const verifyPaths = [
-  [path.join(apiDistDir, 'server.bundle.mjs'), 'API bundle'],
+  [path.join(apiDistDir, 'server.js'), 'API server entry'],
   [path.join(apiDistDir, 'node_modules', '.prisma', 'client', 'index.js'), 'Prisma Client'],
   [path.join(apiDistDir, 'node_modules', '@prisma', 'client', 'index.js'), '@prisma/client'],
+  [path.join(apiDistDir, 'node_modules', '@clearcompliance', 'shared', 'dist', 'index.js'), '@clearcompliance/shared'],
+  [path.join(apiDistDir, 'node_modules', '@clearcompliance', 'plugins', 'dist', 'index.js'), '@clearcompliance/plugins'],
+  [path.join(apiDistDir, 'node_modules', '@clearcompliance', 'connectors', 'dist', 'index.js'), '@clearcompliance/connectors'],
+  [path.join(apiDistDir, 'node_modules', 'fastify', 'fastify.js'), 'fastify'],
   [path.join(prismaDestDir, 'schema.prisma'), 'Prisma schema'],
   [path.join(prismaDestDir, 'migrations'), 'Prisma migrations dir'],
   [path.join(DESKTOP, 'webapp-dist', 'index.html'), 'Webapp index.html'],
 ];
 
-// Find Windows query engine
+// Windows query engine
 const clientDir = path.join(apiDistDir, 'node_modules', '.prisma', 'client');
 const engineFiles = fs.readdirSync(clientDir).filter(
   (f) => (f.startsWith('query_engine-') || f.startsWith('query-engine-')) && f.includes('windows'),
@@ -275,15 +307,26 @@ if (engineFiles.length > 0) {
 let allOk = true;
 for (const [p, label] of verifyPaths) {
   const exists = fs.existsSync(p);
-  const icon = exists ? '✓' : '✗';
+  const icon = exists ? '\u2713' : '\u2717';
   console.log(`  ${icon} ${label}: ${path.relative(DESKTOP, p)}`);
   if (!exists) allOk = false;
 }
 
 if (!allOk) {
-  throw new Error('Build verification FAILED — some artifacts are missing. See above.');
+  throw new Error('Build verification FAILED -- some artifacts are missing. See above.');
 }
 
+// Print api-dist size
+let totalSize = 0;
+function dirSize(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) dirSize(full);
+    else totalSize += fs.statSync(full).size;
+  }
+}
+dirSize(apiDistDir);
+console.log(`  API dist total size: ${(totalSize / 1024 / 1024).toFixed(1)} MB`);
 console.log('  All artifacts verified');
 
 console.log('\n=== Build complete ===');

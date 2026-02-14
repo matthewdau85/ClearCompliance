@@ -488,7 +488,7 @@ function validateStartupRequirements() {
 
   // Check API server entry — bundled in packaged builds, .ts in dev
   const serverEntry = IS_PACKAGED
-    ? path.join(API_DIR, 'server.bundle.mjs')
+    ? path.join(API_DIR, 'server.js')
     : path.join(API_DIR, 'src', 'server.ts');
   if (!fs.existsSync(serverEntry)) {
     issues.push(`API server not found: ${serverEntry}`);
@@ -1177,7 +1177,7 @@ function startApi() {
   let apiProcess;
 
   if (IS_PACKAGED) {
-    const serverEntry = path.join(API_DIR, 'server.bundle.mjs');
+    const serverEntry = path.join(API_DIR, 'server.js');
     console.log(`[Desktop] API command: ${process.execPath} ${serverEntry}`);
     console.log('[Desktop] Using ELECTRON_RUN_AS_NODE=1');
 
