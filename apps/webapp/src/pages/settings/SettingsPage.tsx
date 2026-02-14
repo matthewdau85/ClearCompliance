@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, useToast } from '@/components/shared';
+import { HelpPanel, markStepComplete, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
 import {
   useDemoDatasets,
@@ -324,6 +324,28 @@ export function SettingsPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
+          {/* Demo Workflow Reset */}
+          <div className="flex items-center justify-between rounded-lg bg-muted/50 p-4">
+            <div>
+              <h4 className="text-sm font-medium">Demo Workflow Checklist</h4>
+              <p className="text-xs text-muted-foreground mt-1">
+                Reset all progress in the dashboard workflow guide so you can walk through it again.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                localStorage.removeItem('cc_demo_guide_dismissed');
+                localStorage.removeItem('cc_demo_progress');
+                window.dispatchEvent(new CustomEvent('demo-progress-updated'));
+                showSuccess('Workflow Reset', 'Demo workflow checklist has been reset.');
+              }}
+            >
+              Reset Workflow
+            </Button>
+          </div>
+
           <p className="text-sm text-muted-foreground">
             Reset the demo environment with a pre-built dataset. This will replace all current demo
             data with the selected dataset.
