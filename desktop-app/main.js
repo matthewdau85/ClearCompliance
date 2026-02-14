@@ -598,13 +598,14 @@ function createSplash() {
     height: 480,
     frame: false,
     resizable: false,
-    transparent: false,
-    show: true,
-    backgroundColor: '#f1f5f9',
+    transparent: true,
+    show: false,
     alwaysOnTop: true,
     skipTaskbar: false,
+    hasShadow: false,
     webPreferences: { nodeIntegration: false, contextIsolation: true },
   });
+  splashWindow.once('ready-to-show', () => splashWindow.show());
   splashWindow.loadFile(path.join(__dirname, 'splash.html'));
   splashWindow.center();
   console.log('[Desktop] Splash window created');

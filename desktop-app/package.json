@@ -98,6 +98,10 @@
       "installerIcon": "icons/icon.ico",
       "uninstallerIcon": "icons/icon.ico",
       "installerHeaderIcon": "icons/icon.ico",
+      "installerHeader": "icons/installerHeader.bmp",
+      "installerSidebar": "icons/installerSidebar.bmp",
+      "uninstallerHeader": "icons/installerHeader.bmp",
+      "uninstallerSidebar": "icons/installerSidebar.bmp",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "APGMS"
