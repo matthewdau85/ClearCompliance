@@ -17,7 +17,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <img
-            src="/ClearCompliance.png"
+            src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
             alt="ClearCompliance"
             className="h-40 w-auto mx-auto mb-4 animate-pulse"
           />
