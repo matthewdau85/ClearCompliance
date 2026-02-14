@@ -333,6 +333,11 @@ export class XeroConnector extends OAuthConnector {
 
   /**
    * Fetch bank transactions
+   *
+   * Xero returns max 100 BankTransactions per page. This method paginates
+   * through all available pages, appending results until fewer than 100
+   * results are returned (indicating the last page). A safety cap of 50
+   * pages (5,000 transactions) prevents infinite loops.
    */
   async fetchTransactions(options: FetchOptions): Promise<TransactionPage> {
     this.ensureConnected();
@@ -340,36 +345,65 @@ export class XeroConnector extends OAuthConnector {
     this.ensureTenant();
 
     const transactions: Transaction[] = [];
+    const XERO_PAGE_SIZE = 100;
+    const MAX_PAGES = 50;
 
     try {
-      // Build query
+      // Build date filter query
       const fromDate = options.fromDate.toISOString().split('T')[0];
       const toDate = options.toDate.toISOString().split('T')[0];
+      const whereClause = `Date >= DateTime(${fromDate}) && Date <= DateTime(${toDate})`;
 
-      const params = new URLSearchParams({
-        where: `Date >= DateTime(${fromDate}) && Date <= DateTime(${toDate})`,
-      });
+      let page = 1;
+      let hasMore = true;
 
-      if (options.limit) {
-        params.set('page', '1');
-        // Xero uses page-based pagination, not limit
+      while (hasMore && page <= MAX_PAGES) {
+        const params = new URLSearchParams({
+          where: whereClause,
+          page: String(page),
+        });
+
+        const response = await this.apiRequest<XeroResponse<XeroBankTransaction>>(
+          `${this.apiUrl}/BankTransactions?${params}`,
+        );
+
+        const bankTransactions = response.BankTransactions as XeroBankTransaction[] | undefined;
+
+        if (bankTransactions && bankTransactions.length > 0) {
+          for (const txn of bankTransactions) {
+            transactions.push(this.mapTransaction(txn));
+          }
+
+          // If fewer than XERO_PAGE_SIZE results, this is the last page
+          if (bankTransactions.length < XERO_PAGE_SIZE) {
+            hasMore = false;
+          } else {
+            page++;
+          }
+        } else {
+          // No results on this page — done
+          hasMore = false;
+        }
+
+        // Respect caller's limit if provided
+        if (options.limit && transactions.length >= options.limit) {
+          return {
+            transactions: transactions.slice(0, options.limit),
+            nextCursor: page <= MAX_PAGES ? String(page) : null,
+          };
+        }
       }
 
-      const response = await this.apiRequest<XeroResponse<XeroBankTransaction>>(
-        `${this.apiUrl}/BankTransactions?${params}`,
-      );
-
-      const bankTransactions = response.BankTransactions as XeroBankTransaction[] | undefined;
-
-      if (bankTransactions) {
-        for (const txn of bankTransactions) {
-          transactions.push(this.mapTransaction(txn));
-        }
+      if (page > MAX_PAGES) {
+        this.log(
+          'warn',
+          `Pagination safety cap reached (${MAX_PAGES} pages, ${transactions.length} transactions)`,
+        );
       }
 
       return {
         transactions,
-        nextCursor: null, // TODO: Implement pagination
+        nextCursor: null,
       };
     } catch (error) {
       this.log('error', 'Failed to fetch transactions', { error });
@@ -382,6 +416,18 @@ export class XeroConnector extends OAuthConnector {
 
   /**
    * Push journal entry to Xero
+   *
+   * Xero ManualJournals require that JournalLines have equal debits and
+   * credits (i.e. total positive LineAmounts must equal total negative
+   * LineAmounts). This method creates a balanced journal with:
+   *
+   *   1. A primary line on the specified accountCode
+   *   2. A balancing contra line on the contra account
+   *
+   * The contra account code can be provided in entry.metadata.contraAccountCode.
+   * If not provided, it defaults to '999' (a common Xero suspense / clearing
+   * account code). Callers should set metadata.contraAccountCode to the
+   * appropriate account for their chart of accounts.
    */
   override async pushEntry(entry: LedgerEntryPush): Promise<PushResult> {
     this.ensureConnected();
@@ -389,20 +435,28 @@ export class XeroConnector extends OAuthConnector {
     this.ensureTenant();
 
     try {
-      // Create manual journal
       const dateStr = entry.date.toISOString().split('T')[0];
+      const amount = entry.amountCents / 100;
+      const contraAccountCode = (entry.metadata?.contraAccountCode as string) || '999';
+
+      // Build balanced journal lines:
+      //   - Primary line: positive amount = debit, negative = credit
+      //   - Contra line:  opposite sign to balance the journal
       const journal: XeroManualJournal = {
         Narration: entry.description,
         Date: dateStr ?? '',
         Status: 'POSTED',
         JournalLines: [
           {
-            LineAmount: entry.amountCents / 100,
+            LineAmount: amount,
             AccountCode: entry.accountCode,
             Description: entry.reference || entry.description,
           },
-          // Balancing entry (would need to be specified)
-          // For now, this is a simplified example
+          {
+            LineAmount: -amount,
+            AccountCode: contraAccountCode,
+            Description: `Contra: ${entry.reference || entry.description}`,
+          },
         ],
       };
 
