@@ -854,43 +854,97 @@ async function startPostgres() {
 }
 
 // ---------------------------------------------------------------------------
-// SQL statement splitter — respects dollar-quoted strings
+// SQL statement splitter — respects comments, strings, and dollar-quotes
 //
-// PostgreSQL uses $tag$ ... $tag$ (commonly $$ ... $$) for function bodies,
-// DO blocks, and trigger definitions. These blocks contain semicolons that
-// are NOT statement boundaries. A naive split on ";" would break these.
+// Splits SQL on semicolons that are actual statement boundaries, ignoring
+// semicolons inside:
+//   - Single-line comments (-- ... \n)
+//   - String literals ('...')
+//   - Dollar-quoted blocks ($tag$ ... $tag$, commonly $$ ... $$)
 //
-// This parser tracks whether we're inside a dollar-quoted block and only
-// splits on semicolons that are outside all quoting.
+// This is critical because migration SQL contains comments with semicolons
+// (e.g., "-- Keep the filter in the query; the planner...") and function
+// bodies with semicolons inside $$ blocks.
 // ---------------------------------------------------------------------------
 function splitSqlStatements(sql) {
   const statements = [];
   let current = '';
   let i = 0;
-  let inDollarQuote = null; // null or the tag string (e.g. "$$" or "$fn$")
+  let inDollarQuote = null; // null or the tag string (e.g. "$$" or "$guard$")
+  let inLineComment = false;
+  let inString = false;
 
   while (i < sql.length) {
-    // Check for dollar-quote start/end: $tag$ where tag is [a-zA-Z0-9_]*
-    if (sql[i] === '$' && !inDollarQuote) {
-      const tagMatch = sql.slice(i).match(/^\$([a-zA-Z0-9_]*)\$/);
-      if (tagMatch) {
-        inDollarQuote = tagMatch[0]; // e.g. "$$" or "$fn$"
-        current += inDollarQuote;
-        i += inDollarQuote.length;
-        continue;
+    // --- Line comment: -- until end of line ---
+    if (inLineComment) {
+      current += sql[i];
+      if (sql[i] === '\n') {
+        inLineComment = false;
       }
-    } else if (inDollarQuote && sql[i] === '$') {
-      // Check for closing dollar-quote
-      if (sql.slice(i, i + inDollarQuote.length) === inDollarQuote) {
+      i++;
+      continue;
+    }
+
+    // --- String literal: '...' with '' escape ---
+    if (inString) {
+      current += sql[i];
+      if (sql[i] === "'" && sql[i + 1] === "'") {
+        // Escaped quote inside string — consume both
+        current += sql[i + 1];
+        i += 2;
+      } else if (sql[i] === "'") {
+        inString = false;
+        i++;
+      } else {
+        i++;
+      }
+      continue;
+    }
+
+    // --- Dollar-quoted block ---
+    if (inDollarQuote) {
+      if (sql[i] === '$' && sql.slice(i, i + inDollarQuote.length) === inDollarQuote) {
         current += inDollarQuote;
         i += inDollarQuote.length;
         inDollarQuote = null;
+      } else {
+        current += sql[i];
+        i++;
+      }
+      continue;
+    }
+
+    // --- Outside all quoting: check for new quote/comment starts ---
+
+    // Start of line comment
+    if (sql[i] === '-' && sql[i + 1] === '-') {
+      inLineComment = true;
+      current += sql[i];
+      i++;
+      continue;
+    }
+
+    // Start of string literal
+    if (sql[i] === "'") {
+      inString = true;
+      current += sql[i];
+      i++;
+      continue;
+    }
+
+    // Start of dollar-quote
+    if (sql[i] === '$') {
+      const tagMatch = sql.slice(i).match(/^\$([a-zA-Z0-9_]*)\$/);
+      if (tagMatch) {
+        inDollarQuote = tagMatch[0];
+        current += inDollarQuote;
+        i += inDollarQuote.length;
         continue;
       }
     }
 
-    // Semicolon outside dollar-quote = statement boundary
-    if (sql[i] === ';' && !inDollarQuote) {
+    // Semicolon = statement boundary
+    if (sql[i] === ';') {
       const trimmed = current.trim();
       if (trimmed.length > 0) {
         statements.push(trimmed);
