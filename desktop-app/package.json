@@ -29,6 +29,7 @@
   "devDependencies": {
     "electron": "^33.4.0",
     "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.1.1",
     "prisma": "5.22.0"
   },
   "build": {
