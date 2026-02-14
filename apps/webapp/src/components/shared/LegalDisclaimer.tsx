@@ -135,16 +135,16 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
     bas: {
       title: 'BAS Lodgment Responsibility',
       message:
-        'BAS amounts shown are calculated from your ledger entries. You must verify all fields (W1-W5, 1A, 1B, Label 9) are correct before lodging with the ATO. Incorrect lodgment may result in penalties. If in doubt, consult a registered BAS agent or tax agent.',
+        'BAS amounts shown are calculated from your ledger entries. You must verify all fields (W1-W5, 1A, 1B, Label 9) are correct before lodging with the ATO. Failure to lodge on time incurs a penalty of one penalty unit for each 28-day period or part thereof (up to 5 periods). Late payment attracts the General Interest Charge (GIC), which compounds daily. If in doubt, consult a registered BAS agent or tax agent.',
       atoLink: {
         url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas',
         text: 'ATO BAS Information',
       },
     },
     obligations: {
-      title: 'Lodgment Due Dates',
+      title: 'Lodgment Due Dates & Penalty Consequences',
       message:
-        'Due dates shown follow the standard ATO lodgment program. If you use a registered tax agent or BAS agent, extended due dates may apply. Late lodgment and payment may attract penalties and interest (General Interest Charge). Check the ATO lodgment program for your specific circumstances.',
+        'Due dates shown follow the standard ATO lodgment program. If you use a registered tax agent or BAS agent, extended due dates may apply. Late payment attracts the General Interest Charge (GIC), which compounds daily on the unpaid amount. Administrative penalties may also apply. Super obligations not met on time trigger the Super Guarantee Charge (SGC): the shortfall amount plus 10% nominal interest plus a $20 administration fee per employee per quarter — and the SGC is not tax deductible.',
       atoLink: {
         url: 'https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program',
         text: 'ATO Lodgment Program',
@@ -153,7 +153,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
     allocations: {
       title: 'Tax Account Allocations',
       message:
-        'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgment time.',
+        'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgment time. Under-allocated super triggers the Super Guarantee Charge (SGC): the SG shortfall + 10% nominal interest + $20 admin fee per employee per quarter. The SGC is not tax deductible.',
       atoLink: {
         url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
         text: 'ATO Payment Options',
@@ -210,6 +210,15 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       atoLink: {
         url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay',
         text: 'ATO How to Pay',
+      },
+    },
+    trust: {
+      title: 'Tax Trust Account Funding',
+      message:
+        'Trust accounts hold funds earmarked for tax obligations. Ensuring adequate trust account balances before payment due dates avoids the General Interest Charge (GIC) on any shortfall. GIC compounds daily on unpaid tax debts. Regularly review trust account balances against upcoming obligations.',
+      atoLink: {
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
+        text: 'ATO Paying the ATO',
       },
     },
   };

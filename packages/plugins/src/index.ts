@@ -45,6 +45,7 @@ export type {
   MedicareLevyConfig,
   MedicareSurchargeThreshold,
   PaygiConfig,
+  PenaltyConfig,
 } from './types.js';
 
 // Plugin loader

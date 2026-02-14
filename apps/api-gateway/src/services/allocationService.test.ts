@@ -111,7 +111,11 @@ const mockGstEntry = {
 function createMockPrisma(
   overrides?: Partial<{
     period: { findFirst: ReturnType<typeof vi.fn> };
-    ledgerEntry: { findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
+    ledgerEntry: {
+      findMany: ReturnType<typeof vi.fn>;
+      findFirst: ReturnType<typeof vi.fn>;
+      create: ReturnType<typeof vi.fn>;
+    };
     account: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
     auditLog: {
       findFirst: ReturnType<typeof vi.fn>;
@@ -126,6 +130,7 @@ function createMockPrisma(
     },
     ledgerEntry: {
       findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue([]),
+      findFirst: overrides?.ledgerEntry?.findFirst ?? vi.fn().mockResolvedValue(null),
       create:
         overrides?.ledgerEntry?.create ??
         vi.fn().mockImplementation((data) => ({

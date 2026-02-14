@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { PeriodService } from '../services/periodService.js';
 import { ReconciliationService } from '../services/reconciliationService.js';
+import { AutoSweepService } from '../services/autoSweepService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
@@ -153,7 +154,16 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         return { error: 'Bad Request', message: 'Period is not OPEN' };
       }
 
-      // Phase T: Check reconciliation before locking
+      // Auto-sweep: allocate tax obligations before locking
+      const autoSweepService = new AutoSweepService(fastify.prisma);
+      const sweepResult = await autoSweepService.sweep(
+        auth.organisationId,
+        id,
+        auth.userId,
+        (request as any).id,
+      );
+
+      // Phase T: Check reconciliation before locking (allocations now in place)
       const reconciliationService = new ReconciliationService(fastify.prisma);
       const canLock = await reconciliationService.canLockPeriod(auth.organisationId, id);
 
@@ -211,7 +221,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         period: result.locked,
         snapshot: result.snapshot,
       });
-      return response;
+      return { ...response, autoSweep: sweepResult };
     },
   );
 

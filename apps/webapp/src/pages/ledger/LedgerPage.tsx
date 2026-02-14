@@ -6,14 +6,33 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowUp, ArrowDown, ArrowUpDown, Plus } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  Plus,
+  Sparkles,
+  CheckCircle2,
+  Upload,
+  Search,
+  X,
+  AlertCircle,
+  CheckCircle,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
-import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  usePeriods,
+  useLedgerEntries,
+  usePostEntry,
+  useAccounts,
+  useAiCategorize,
+} from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import {
@@ -120,8 +139,103 @@ const entryTypeColors: Record<string, 'default' | 'success' | 'warning' | 'destr
   REVERSAL: 'destructive',
 };
 
+/**
+ * Parse CSV text into a 2D array of strings, handling quoted fields.
+ */
+function parseCSV(text: string): string[][] {
+  const rows: string[][] = [];
+  const lines = text.split('\n');
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cells: string[] = [];
+    let current = '';
+    let inQuotes = false;
+    for (const char of line) {
+      if (char === '"') {
+        inQuotes = !inQuotes;
+        continue;
+      }
+      if (char === ',' && !inQuotes) {
+        cells.push(current.trim());
+        current = '';
+        continue;
+      }
+      current += char;
+    }
+    cells.push(current.trim());
+    rows.push(cells);
+  }
+  return rows;
+}
+
+interface CsvRow {
+  date: string;
+  entryType: string;
+  description: string;
+  amount: string;
+  accountCode: string;
+  valid: boolean;
+  errors: string[];
+  posted?: boolean;
+  postError?: string;
+}
+
+/**
+ * Validate and parse raw CSV rows into structured CsvRow objects.
+ * Expected columns: date, entryType, description, amount, accountCode
+ */
+function validateCsvRows(rawRows: string[][], accountCodes: string[]): CsvRow[] {
+  // Skip header row if first row looks like a header
+  let dataRows = rawRows;
+  if (dataRows.length > 0) {
+    const firstRow = dataRows[0].map((c) => c.toLowerCase());
+    if (
+      firstRow.includes('date') ||
+      firstRow.includes('entrytype') ||
+      firstRow.includes('amount')
+    ) {
+      dataRows = dataRows.slice(1);
+    }
+  }
+
+  return dataRows.map((cells) => {
+    const errors: string[] = [];
+    const date = cells[0] || '';
+    const entryType = (cells[1] || '').toUpperCase().replace(/\s+/g, '_');
+    const description = cells[2] || '';
+    const amount = cells[3] || '';
+    const accountCode = cells[4] || '';
+
+    if (!date) errors.push('Missing date');
+    else if (isNaN(Date.parse(date))) errors.push('Invalid date format');
+
+    if (!entryType) errors.push('Missing entryType');
+    else if (!ENTRY_TYPES.includes(entryType)) errors.push(`Unknown entry type: ${entryType}`);
+
+    if (!amount) errors.push('Missing amount');
+    else {
+      const parsed = parseFloat(amount);
+      if (isNaN(parsed) || parsed === 0) errors.push('Amount must be non-zero number');
+    }
+
+    if (!accountCode) errors.push('Missing accountCode');
+    else if (!accountCodes.includes(accountCode)) errors.push(`Unknown account: ${accountCode}`);
+
+    return {
+      date,
+      entryType,
+      description,
+      amount,
+      accountCode,
+      valid: errors.length === 0,
+      errors,
+    };
+  });
+}
+
 export function LedgerPage() {
   const client = useApiClient();
+  const queryClient = useQueryClient();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -132,6 +246,17 @@ export function LedgerPage() {
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
+
+  // Search state (6b)
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // CSV Import state (6a)
+  const [showCsvImport, setShowCsvImport] = useState(false);
+  const [csvRows, setCsvRows] = useState<CsvRow[]>([]);
+  const [csvImporting, setCsvImporting] = useState(false);
+  const [csvProgress, setCsvProgress] = useState({ current: 0, total: 0 });
+  const [csvDone, setCsvDone] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Post entry form state
   const [showPostEntry, setShowPostEntry] = useState(false);
@@ -145,6 +270,12 @@ export function LedgerPage() {
   const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(client, selectedPeriodId);
   const { data: accountsData } = useAccounts(client);
   const postEntry = usePostEntry(client);
+  const aiCategorize = useAiCategorize(client);
+  const [aiSuggestion, setAiSuggestion] = useState<{
+    entryType: string;
+    confidence: number;
+    reasoning: string;
+  } | null>(null);
 
   const periods = periodsData?.periods || [];
   const entries = ledgerData?.entries || [];
@@ -152,6 +283,12 @@ export function LedgerPage() {
 
   const filteredEntries = useMemo(() => {
     let result = filterType ? entries.filter((e) => e.entryType === filterType) : [...entries];
+
+    // Apply search filter (6b)
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter((e) => (e.description || '').toLowerCase().includes(q));
+    }
 
     result.sort((a, b) => {
       let comparison = 0;
@@ -175,7 +312,7 @@ export function LedgerPage() {
     });
 
     return result;
-  }, [entries, filterType, sortColumn, sortDirection]);
+  }, [entries, filterType, searchQuery, sortColumn, sortDirection]);
 
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
@@ -241,6 +378,112 @@ export function LedgerPage() {
     setPage(0);
   };
 
+  const handleAiSuggest = async () => {
+    if (!entryDescription && !entryAmountDollars) return;
+    const amountCents = entryAmountDollars ? Math.round(parseFloat(entryAmountDollars) * 100) : 0;
+    try {
+      const result = await aiCategorize.mutateAsync({
+        description: entryDescription || 'Unknown transaction',
+        amountCents: isNaN(amountCents) ? 0 : amountCents,
+        date: new Date().toISOString().slice(0, 10),
+      });
+      setAiSuggestion({
+        entryType: result.entryType,
+        confidence: result.confidence,
+        reasoning: result.reasoning,
+      });
+    } catch {
+      // Silently fail — AI suggestion is optional
+    }
+  };
+
+  // CSV Import handlers (6a)
+  const handleCsvFileSelect = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        const rawRows = parseCSV(text);
+        const accountCodes = accounts.map((a) => a.code);
+        const validated = validateCsvRows(rawRows, accountCodes);
+        setCsvRows(validated);
+        setCsvDone(false);
+        setCsvProgress({ current: 0, total: 0 });
+      };
+      reader.readAsText(file);
+      // Reset so same file can be re-selected
+      e.target.value = '';
+    },
+    [accounts],
+  );
+
+  const handleCsvPostAll = useCallback(async () => {
+    const validRows = csvRows.filter((r) => r.valid && !r.posted);
+    if (validRows.length === 0) return;
+
+    setCsvImporting(true);
+    setCsvProgress({ current: 0, total: validRows.length });
+
+    let successCount = 0;
+    const updatedRows = [...csvRows];
+
+    for (let i = 0; i < updatedRows.length; i++) {
+      const row = updatedRows[i];
+      if (!row.valid || row.posted) continue;
+
+      const account = accounts.find((a) => a.code === row.accountCode);
+      if (!account) {
+        updatedRows[i] = { ...row, postError: 'Account not found' };
+        continue;
+      }
+
+      try {
+        const amountCents = Math.round(parseFloat(row.amount) * 100);
+        await client.postEntry({
+          accountId: account.id,
+          periodId: selectedPeriodId,
+          entryType: row.entryType,
+          amountCents,
+          description: row.description || undefined,
+        });
+        updatedRows[i] = { ...row, posted: true };
+        successCount++;
+      } catch (err) {
+        updatedRows[i] = {
+          ...row,
+          postError: err instanceof Error ? err.message : 'Failed to post',
+        };
+      }
+
+      setCsvProgress({ current: successCount, total: validRows.length });
+      setCsvRows([...updatedRows]);
+    }
+
+    setCsvImporting(false);
+    setCsvDone(true);
+
+    // Invalidate ledger queries to refresh the table
+    queryClient.invalidateQueries({ queryKey: ['ledger', selectedPeriodId] });
+    queryClient.invalidateQueries({ queryKey: ['allocations', selectedPeriodId] });
+    queryClient.invalidateQueries({ queryKey: ['reconciliation', selectedPeriodId] });
+
+    if (successCount > 0) {
+      showSuccess(
+        'CSV Import Complete',
+        `${successCount} of ${validRows.length} entries posted successfully.`,
+      );
+    }
+  }, [csvRows, accounts, client, selectedPeriodId, queryClient, showSuccess]);
+
+  const closeCsvModal = useCallback(() => {
+    setShowCsvImport(false);
+    setCsvRows([]);
+    setCsvDone(false);
+    setCsvProgress({ current: 0, total: 0 });
+  }, []);
+
   const handlePostEntry = async () => {
     if (!entryAccountId) {
       setPostError('Please select an account for this entry.');
@@ -273,6 +516,7 @@ export function LedgerPage() {
       setEntryAccountId('');
       setEntryAmountDollars('');
       setEntryDescription('');
+      setAiSuggestion(null);
     } catch (err) {
       showError('Post Failed', err instanceof Error ? err.message : 'Failed to post entry');
     }
@@ -313,10 +557,16 @@ export function LedgerPage() {
             </Button>
           )}
           {selectedPeriodId && canPost && (
-            <Button onClick={() => setShowPostEntry(true)}>
-              <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
-              Post Entry
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => setShowCsvImport(true)}>
+                <Upload className="h-4 w-4 mr-2" aria-hidden="true" />
+                Import CSV
+              </Button>
+              <Button onClick={() => setShowPostEntry(true)}>
+                <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
+                Post Entry
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -336,7 +586,13 @@ export function LedgerPage() {
           aria-modal="true"
           aria-label="Post Ledger Entry"
         >
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowPostEntry(false)} />
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => {
+              setShowPostEntry(false);
+              setAiSuggestion(null);
+            }}
+          />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
               <CardTitle>Post Ledger Entry</CardTitle>
@@ -416,13 +672,74 @@ export function LedgerPage() {
                   id="entry-description"
                   type="text"
                   value={entryDescription}
-                  onChange={(e) => setEntryDescription(e.target.value)}
+                  onChange={(e) => {
+                    setEntryDescription(e.target.value);
+                    setAiSuggestion(null);
+                  }}
                   placeholder="Optional description"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                 />
               </div>
+              {/* AI Suggest */}
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAiSuggest}
+                  disabled={aiCategorize.isPending || (!entryDescription && !entryAmountDollars)}
+                  loading={aiCategorize.isPending}
+                  className="gap-2 text-purple-600 border-purple-200 hover:bg-purple-50 dark:text-purple-400 dark:border-purple-800 dark:hover:bg-purple-950/30"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  AI Suggest Entry Type
+                </Button>
+              </div>
+              {aiSuggestion && (
+                <div className="rounded-lg border border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20 dark:border-purple-800 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                      <span className="text-sm font-medium text-purple-900 dark:text-purple-200">
+                        AI Suggestion
+                      </span>
+                    </div>
+                    <Badge
+                      variant="default"
+                      className="bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
+                    >
+                      {Math.round(aiSuggestion.confidence * 100)}% confidence
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-purple-800 dark:text-purple-300">
+                    Suggested type:{' '}
+                    <span className="font-semibold">{formatLabel(aiSuggestion.entryType)}</span>
+                  </p>
+                  <p className="text-xs text-purple-700 dark:text-purple-400">
+                    {aiSuggestion.reasoning}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEntryType(aiSuggestion.entryType);
+                      setAiSuggestion(null);
+                    }}
+                    className="gap-2 bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Accept Suggestion
+                  </Button>
+                </div>
+              )}
               <div className="flex gap-2 justify-end">
-                <Button variant="outline" onClick={() => setShowPostEntry(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowPostEntry(false);
+                    setAiSuggestion(null);
+                  }}
+                >
                   Cancel
                 </Button>
                 <Button
@@ -432,6 +749,161 @@ export function LedgerPage() {
                 >
                   Post Entry
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* CSV Import Modal (6a) */}
+      {showCsvImport && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Import CSV"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={closeCsvModal} />
+          <Card className="relative z-10 max-w-3xl w-full mx-4 max-h-[80vh] flex flex-col">
+            <CardHeader>
+              <CardTitle>Import CSV to Ledger</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 overflow-y-auto">
+              {/* File Picker */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Expected columns:{' '}
+                  <code className="text-xs bg-muted px-1 py-0.5 rounded">
+                    date, entryType, description, amount, accountCode
+                  </code>
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv"
+                  onChange={handleCsvFileSelect}
+                  className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
+                />
+              </div>
+
+              {/* Progress Indicator */}
+              {csvImporting && (
+                <div
+                  className="rounded-md bg-blue-50 dark:bg-blue-950/20 p-3 text-sm text-blue-700 dark:text-blue-300"
+                  role="status"
+                >
+                  Posting {csvProgress.current} of {csvProgress.total} entries...
+                  <div className="mt-2 h-2 bg-blue-100 dark:bg-blue-900 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-blue-600 rounded-full transition-all"
+                      style={{
+                        width: `${csvProgress.total > 0 ? (csvProgress.current / csvProgress.total) * 100 : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Done Summary */}
+              {csvDone && (
+                <div
+                  className="rounded-md bg-green-50 dark:bg-green-950/20 p-3 text-sm text-green-700 dark:text-green-300"
+                  role="status"
+                >
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4" />
+                    Import complete: {csvRows.filter((r) => r.posted).length} posted,{' '}
+                    {csvRows.filter((r) => r.postError).length} failed,{' '}
+                    {csvRows.filter((r) => !r.valid).length} invalid.
+                  </div>
+                </div>
+              )}
+
+              {/* Preview Table */}
+              {csvRows.length > 0 && (
+                <div className="overflow-x-auto border rounded-lg">
+                  <table className="w-full text-sm" aria-label="CSV preview">
+                    <thead>
+                      <tr className="border-b bg-muted/50">
+                        <th className="py-2 px-3 text-left font-medium">Status</th>
+                        <th className="py-2 px-3 text-left font-medium">Date</th>
+                        <th className="py-2 px-3 text-left font-medium">Type</th>
+                        <th className="py-2 px-3 text-left font-medium">Description</th>
+                        <th className="py-2 px-3 text-right font-medium">Amount</th>
+                        <th className="py-2 px-3 text-left font-medium">Account</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {csvRows.map((row, i) => (
+                        <tr
+                          key={i}
+                          className={`border-b ${!row.valid ? 'bg-destructive/5' : row.posted ? 'bg-green-50 dark:bg-green-950/10' : row.postError ? 'bg-red-50 dark:bg-red-950/10' : ''}`}
+                        >
+                          <td className="py-2 px-3">
+                            {row.posted ? (
+                              <CheckCircle className="h-4 w-4 text-green-600" />
+                            ) : row.postError ? (
+                              <span className="flex items-center gap-1 text-destructive text-xs">
+                                <AlertCircle className="h-4 w-4" />
+                                {row.postError}
+                              </span>
+                            ) : !row.valid ? (
+                              <span className="flex items-center gap-1 text-destructive text-xs">
+                                <AlertCircle className="h-4 w-4" />
+                                {row.errors.join(', ')}
+                              </span>
+                            ) : (
+                              <Badge variant="default" className="text-xs">
+                                Ready
+                              </Badge>
+                            )}
+                          </td>
+                          <td className="py-2 px-3">{row.date}</td>
+                          <td className="py-2 px-3">
+                            <Badge
+                              variant={entryTypeColors[row.entryType] || 'default'}
+                              className="text-xs"
+                            >
+                              {row.entryType ? formatLabel(row.entryType) : '-'}
+                            </Badge>
+                          </td>
+                          <td className="py-2 px-3 text-muted-foreground">
+                            {row.description || '-'}
+                          </td>
+                          <td className="py-2 px-3 text-right font-mono">
+                            {row.amount ? `$${row.amount}` : '-'}
+                          </td>
+                          <td className="py-2 px-3">{row.accountCode || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {csvRows.length > 0 && !csvDone && (
+                <p className="text-sm text-muted-foreground">
+                  {csvRows.filter((r) => r.valid).length} of {csvRows.length} rows valid and ready
+                  to post.
+                </p>
+              )}
+
+              {/* Actions */}
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={closeCsvModal}>
+                  {csvDone ? 'Close' : 'Cancel'}
+                </Button>
+                {csvRows.length > 0 && !csvDone && (
+                  <Button
+                    onClick={handleCsvPostAll}
+                    disabled={
+                      csvImporting || csvRows.filter((r) => r.valid && !r.posted).length === 0
+                    }
+                    loading={csvImporting}
+                  >
+                    Post All ({csvRows.filter((r) => r.valid && !r.posted).length} entries)
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -594,6 +1066,33 @@ export function LedgerPage() {
               ))}
             </div>
           )}
+
+          {/* Search Filter (6b) */}
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              placeholder="Search entries by description..."
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(0);
+              }}
+              className="w-full rounded-md border pl-10 pr-10 py-2 text-sm bg-background"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
           {/* Entries Table */}
           <Card>

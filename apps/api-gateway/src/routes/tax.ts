@@ -116,6 +116,7 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
               fbt: fullPlugin.fbtConfig?.rate ?? null,
               medicareLevy: fullPlugin.medicareLevyConfig?.standardRate ?? null,
             },
+            penaltyConfig: fullPlugin.penaltyConfig ?? null,
           };
         })
         .filter(Boolean);

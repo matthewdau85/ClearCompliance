@@ -107,6 +107,7 @@ export class DemoApiClient extends ApiClient {
     trustAccountNumber: null,
     trustAccountName: null,
     activeTaxSpecIds: [],
+    autoSweepEnabled: true,
   };
 
   constructor() {
@@ -177,6 +178,7 @@ export class DemoApiClient extends ApiClient {
         | 'trustAccountBSB'
         | 'trustAccountNumber'
         | 'trustAccountName'
+        | 'autoSweepEnabled'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
@@ -234,7 +236,16 @@ export class DemoApiClient extends ApiClient {
   async lockPeriod(
     periodId: string,
     _force?: boolean,
-  ): Promise<{ period: Period; snapshot: unknown }> {
+  ): Promise<{
+    period: Period;
+    snapshot: unknown;
+    autoSweep?: {
+      swept: boolean;
+      allocationsCreated: number;
+      totalSweptCents: number;
+      byTaxType: Record<string, number>;
+    };
+  }> {
     const { period } = await this.getPeriod(periodId);
     const updatedPeriod: Period = {
       ...period,
@@ -251,6 +262,14 @@ export class DemoApiClient extends ApiClient {
     return {
       period: updatedPeriod,
       snapshot: { snapshotId: `demo_snapshot_${Date.now()}` },
+      autoSweep: this.orgSettings.autoSweepEnabled
+        ? {
+            swept: true,
+            allocationsCreated: 3,
+            totalSweptCents: 2_845_00,
+            byTaxType: { PAYGW: 1_550_00, GST: 820_00, SUPER: 475_00 },
+          }
+        : undefined,
     };
   }
 
@@ -507,6 +526,27 @@ export class DemoApiClient extends ApiClient {
           effectiveTo: null,
           taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
           rates: { gst: 0.1, super: 0.12, fbt: 0.47, medicareLevy: 0.02 },
+          penaltyConfig: {
+            gicAnnualRate: 0.1122,
+            gicDailyRate: 0.1122 / 365,
+            gicEffectiveFrom: '2026-01-01',
+            ftlPenaltyUnitDollars: 330,
+            ftlMaxPeriods: 5,
+            sgcNominalInterestRate: 0.1,
+            sgcAdminFeePerEmployeeCents: 2000,
+            atoLinks: {
+              gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
+              failureToLodge:
+                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+              administrativePenalties:
+                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+              sgCharge:
+                'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+              penaltiesOverview:
+                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+              paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+            },
+          },
         },
         {
           id: 'au-2024',
@@ -517,6 +557,7 @@ export class DemoApiClient extends ApiClient {
           effectiveTo: '2025-06-30',
           taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
           rates: { gst: 0.1, super: 0.115, fbt: 0.47, medicareLevy: 0.02 },
+          penaltyConfig: null,
         },
       ],
       activeIds: ['au-2025', 'au-2024'],

@@ -8,7 +8,7 @@
 import { createContext, useContext, useState, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApiClient } from '@/api/hooks';
-import type { TaxSpec } from '@/api/client';
+import type { TaxSpec, PenaltyConfig } from '@/api/client';
 
 interface TaxSpecContextValue {
   /** All active tax specs for the org */
@@ -25,6 +25,8 @@ interface TaxSpecContextValue {
   fbtRate: number;
   /** Convenience: current Medicare Levy rate as percentage (e.g. 2) */
   medicareRate: number;
+  /** Penalty and interest charge configuration from active spec */
+  penaltyConfig: PenaltyConfig | null;
   /** Whether data is still loading */
   isLoading: boolean;
 }
@@ -37,6 +39,7 @@ const defaultRates: TaxSpecContextValue = {
   superRate: 12,
   fbtRate: 47,
   medicareRate: 2,
+  penaltyConfig: null,
   isLoading: true,
 };
 
@@ -76,6 +79,7 @@ export function TaxSpecProvider({ children }: { children: ReactNode }) {
       superRate: rates ? rates.super * 100 : 12,
       fbtRate: rates?.fbt != null ? rates.fbt * 100 : 47,
       medicareRate: rates?.medicareLevy != null ? rates.medicareLevy * 100 : 2,
+      penaltyConfig: currentSpec?.penaltyConfig ?? null,
       isLoading,
     };
   }, [activeSpecs, currentSpec, isLoading]);

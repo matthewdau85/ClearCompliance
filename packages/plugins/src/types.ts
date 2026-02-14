@@ -224,6 +224,42 @@ export interface PaygiConfig {
 }
 
 /**
+ * Penalty and interest charge configuration
+ *
+ * Rates for General Interest Charge (GIC), Failure to Lodge (FTL) penalties,
+ * Super Guarantee Charge (SGC), and links to official ATO penalty guidance.
+ *
+ * GIC: Compounded daily on unpaid tax debts. Rate = base interest rate + 7%.
+ * FTL: Penalty unit applied per 28-day period (max 5 periods).
+ * SGC: Nominal interest + admin fee per employee for late super.
+ */
+export interface PenaltyConfig {
+  /** Annual GIC rate as decimal (e.g. 0.1122 = 11.22%) */
+  gicAnnualRate: number;
+  /** Daily GIC rate (annualRate / 365) */
+  gicDailyRate: number;
+  /** ISO date when this GIC rate became effective */
+  gicEffectiveFrom: string;
+  /** FTL penalty unit in dollars (e.g. 330) */
+  ftlPenaltyUnitDollars: number;
+  /** Maximum number of 28-day FTL periods (typically 5) */
+  ftlMaxPeriods: number;
+  /** SGC nominal interest rate as decimal (e.g. 0.10 = 10%) */
+  sgcNominalInterestRate: number;
+  /** SGC administration fee per employee in cents (e.g. 2000 = $20) */
+  sgcAdminFeePerEmployeeCents: number;
+  /** Official ATO links for penalty and interest guidance */
+  atoLinks: {
+    gicRates: string;
+    failureToLodge: string;
+    administrativePenalties: string;
+    sgCharge: string;
+    penaltiesOverview: string;
+    paymentPlans: string;
+  };
+}
+
+/**
  * Complete plugin containing all regulatory knowledge for a tax year
  */
 export interface Plugin {
@@ -251,4 +287,6 @@ export interface Plugin {
   medicareLevyConfig?: MedicareLevyConfig;
   /** PAYG Instalments configuration (optional) */
   paygiConfig?: PaygiConfig;
+  /** Penalty and interest charge configuration (optional) */
+  penaltyConfig?: PenaltyConfig;
 }

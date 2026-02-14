@@ -16,11 +16,12 @@ import {
   useAiScanAnomalies,
   useAiAcknowledgeAnomaly,
   useAiForecast,
+  useAiSearch,
   useApiClient,
 } from '@/api/hooks';
 import { useToast, HelpPanel } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, formatLabel } from '@/lib/utils';
 import type { AiChatMessage } from '@/api/client';
 import {
   MessageSquare,
@@ -34,7 +35,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react';
 
-type Tab = 'chatbot' | 'anomalies' | 'forecast';
+type Tab = 'chatbot' | 'anomalies' | 'forecast' | 'search';
 
 export function AiPage() {
   const client = useApiClient();
@@ -89,6 +90,7 @@ export function AiPage() {
             { key: 'chatbot', label: 'Chatbot', icon: MessageSquare },
             { key: 'anomalies', label: 'Anomaly Detection', icon: Search },
             { key: 'forecast', label: 'BAS Forecast', icon: TrendingUp },
+            { key: 'search', label: 'Search', icon: Sparkles },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -125,6 +127,11 @@ export function AiPage() {
       {activeTab === 'forecast' && (
         <div role="tabpanel" id="tabpanel-forecast" aria-label="BAS Forecast">
           <ForecastSection client={client} />
+        </div>
+      )}
+      {activeTab === 'search' && (
+        <div role="tabpanel" id="tabpanel-search" aria-label="AI Search">
+          <SearchSection client={client} />
         </div>
       )}
     </div>
@@ -499,6 +506,128 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
           </div>
         ) : (
           <p className="text-muted-foreground">No forecast data available.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SearchSection({ client }: { client: ReturnType<typeof useApiClient> }) {
+  const [query, setQuery] = useState('');
+  const search = useAiSearch(client);
+
+  const handleSearch = async () => {
+    if (!query.trim()) return;
+    search.mutate(query.trim());
+  };
+
+  const entryTypeBadgeColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
+    FUNDING_ALLOCATED: 'default',
+    PAYROLL_GROSS: 'warning',
+    PAYGW_WITHHELD: 'success',
+    GST_COLLECTED: 'success',
+    GST_PAID: 'destructive',
+    BAS_PAYMENT: 'destructive',
+    ADJUSTMENT: 'default',
+    REVERSAL: 'destructive',
+  };
+
+  return (
+    <Card className="shadow-sm">
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-500">
+            <Sparkles className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <CardTitle className="text-lg">AI-Powered Search</CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Search ledger entries using natural language queries
+            </p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            placeholder="e.g., Show all GST entries over $5,000 in Q4"
+            className="flex-1 rounded-lg border px-3 py-2 text-sm bg-background focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            aria-label="AI search query"
+          />
+          <Button
+            onClick={handleSearch}
+            disabled={!query.trim() || search.isPending}
+            loading={search.isPending}
+            className="px-6 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600"
+          >
+            <Search className="h-4 w-4 mr-2" />
+            Search
+          </Button>
+        </div>
+
+        {search.data && (
+          <div className="space-y-4">
+            {/* Interpretation box */}
+            <div className="rounded-lg border border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20 dark:border-purple-800 p-4">
+              <div className="flex items-start gap-2">
+                <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-purple-900 dark:text-purple-200">
+                  <span className="font-semibold">Interpretation:</span>{' '}
+                  {search.data.interpretation}
+                </p>
+              </div>
+            </div>
+
+            {/* Results list */}
+            {search.data.results.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">No matching entries found.</p>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">
+                  {search.data.results.length} result{search.data.results.length !== 1 ? 's' : ''}{' '}
+                  found
+                </p>
+                {search.data.results.map((result) => (
+                  <div
+                    key={result.id}
+                    className="rounded-xl border bg-gradient-to-r from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 p-4 flex items-center justify-between shadow-sm hover:shadow transition-shadow"
+                  >
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <Badge variant={entryTypeBadgeColors[result.entryType] || 'default'}>
+                        {formatLabel(result.entryType)}
+                      </Badge>
+                      <span className="text-sm text-muted-foreground truncate">
+                        {result.description || 'No description'}
+                      </span>
+                    </div>
+                    <span
+                      className={`font-medium text-sm ml-4 whitespace-nowrap ${
+                        result.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
+                      {formatCurrency(result.amountCents)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!search.data && !search.isPending && (
+          <div className="text-center py-12">
+            <div className="inline-flex p-3 rounded-full bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-900/40 dark:to-indigo-900/40 mb-3">
+              <Search className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+            </div>
+            <p className="text-muted-foreground text-sm max-w-md mx-auto">
+              Use natural language to search your ledger entries. Try queries like &ldquo;GST
+              entries over $5,000&rdquo; or &ldquo;all payroll entries in January&rdquo;.
+            </p>
+          </div>
         )}
       </CardContent>
     </Card>

@@ -30,25 +30,30 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   dashboard: {
     title: 'Dashboard',
     purpose:
-      'Overview of your compliance status, tax obligations, and quick access to key actions. Monitor open periods, locked periods, tax holdings, and alerts that need attention.',
+      'Overview of your compliance status, tax obligations, and quick access to key actions. Monitor open periods, locked periods, tax holdings, and alerts that need attention. The AI Insights widget surfaces anomaly alerts and BAS forecasts. KPI cards and charts are clickable — click to navigate directly to the relevant detail page.',
     requiredInputs: undefined,
     definitions: {
       'Open Periods': 'Periods that are still accepting ledger entries and have not been sealed.',
       'Locked Periods': 'Periods that have been finalized with an immutable snapshot.',
       'Tax Holdings': 'Total balance in designated tax holding accounts.',
       Alerts: 'Compliance issues requiring attention, such as under-allocated tax accounts.',
+      'AI Insights':
+        'Widget showing anomaly detection alerts and BAS forecast predictions powered by statistical analysis and Claude AI.',
+      'KPI Cards':
+        'Clickable summary cards that navigate to the relevant page (e.g. click "Open Periods" to go to Periods).',
     },
     commonMistakes: [
       'Ignoring alerts for extended periods',
       'Not reviewing reconciliation status before quarter end',
       'Missing BAS payment deadlines',
+      'Overlooking AI anomaly alerts in the Insights widget',
     ],
     acceptanceConditions: 'Dashboard is informational - no specific acceptance criteria.',
   },
   periods: {
     title: 'Periods',
     purpose:
-      'Manage accounting periods for tax compliance. Each period captures transactions and obligations for a specific date range (quarter or month).',
+      'Manage accounting periods for tax compliance. Each period captures transactions and obligations for a specific date range (quarter or month). When auto-sweep is enabled, locking a period automatically allocates tax funds from operating to designated tax accounts.',
     requiredInputs: [
       { field: 'Period Type', description: 'QUARTERLY (3 months) or MONTHLY' },
       { field: 'Start Date', description: 'First day of the period (inclusive)' },
@@ -59,12 +64,15 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       LOCKED: 'Period is sealed with an immutable cryptographic snapshot.',
       Snapshot: 'Cryptographic record of all period data at the time of locking.',
       Version: 'Increments each time a period is reopened, creating an audit trail.',
+      'Auto-Sweep':
+        'When enabled in Settings, locking a period triggers automatic tax allocation before the snapshot is created.',
     },
     commonMistakes: [
       'Creating overlapping periods',
       'Locking periods before reconciliation is complete',
       'Force-locking periods with significant tax under-allocation',
       'Forgetting to generate evidence packs after locking',
+      'Not verifying auto-sweep results after locking',
     ],
     acceptanceConditions:
       'A period is ready to lock when all tax accounts are within the variance threshold (default 1%).',
@@ -133,19 +141,31 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   evidence: {
     title: 'Evidence Packs',
     purpose:
-      'Generate and download cryptographically signed evidence packs for compliance audits. These provide tamper-evident proof of your compliance records.',
-    requiredInputs: [{ field: 'Period', description: 'Must be LOCKED to generate evidence' }],
+      'Generate and download cryptographically signed evidence packs for compliance audits. These provide tamper-evident proof of your compliance records. Choose between ZIP (compressed archive) and JSON (machine-readable) download formats.',
+    requiredInputs: [
+      { field: 'Period', description: 'Must be LOCKED to generate evidence' },
+      {
+        field: 'Format',
+        description:
+          'ZIP (compressed archive for storage) or JSON (machine-readable for integrations)',
+      },
+    ],
     definitions: {
       'Evidence Pack': 'Bundle of files containing period data with cryptographic verification.',
       Manifest: 'Index file listing all pack contents with SHA-256 checksums.',
       'Root Hash': 'Cryptographic fingerprint of all ledger entries and balances.',
       'Audit Chain': 'Hash-linked sequence of audit events proving data integrity.',
+      'ZIP Format':
+        'Compressed archive containing all evidence files — ideal for archival and manual review.',
+      'JSON Format':
+        'Machine-readable format suitable for automated processing and integration with external audit tools.',
     },
     commonMistakes: [
       'Attempting to generate for unlocked periods',
       'Not storing evidence packs securely',
       'Modifying evidence pack files (invalidates checksums)',
       'Deleting evidence packs without backup',
+      'Using JSON format when ZIP is needed for submission to auditors',
     ],
     acceptanceConditions:
       'Evidence pack is valid when all checksums match and audit chain is intact.',
@@ -244,7 +264,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   bas: {
     title: 'Business Activity Statement (BAS)',
     purpose:
-      'Prepare, lodge, and auto-pay BAS returns. The system aggregates PAYGW and GST from your ledger entries and maps each BAS field to its source transactions for full traceability.',
+      'Prepare, lodge, and auto-pay BAS returns. The system aggregates PAYGW and GST from your ledger entries and maps each BAS field to its source transactions for full traceability. AI forecast integration predicts next-period BAS amounts using linear regression on historical locked periods.',
     requiredInputs: [{ field: 'Period', description: 'A LOCKED period to prepare the BAS from' }],
     definitions: {
       W1: 'Total salary, wages and other payments (gross payroll).',
@@ -255,11 +275,14 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Label 9': 'Total amount payable or refundable (GST payable + PAYGW).',
       'Field Mapping': 'JSON traceability linking each BAS field to source ledger entry IDs.',
       'Auto-Pay': 'Automatically creates BAS_PAYMENT ledger entries on lodgment.',
+      'AI Forecast':
+        'Predicts next-period PAYGW and GST amounts using linear regression on historical locked periods. Requires at least 3 locked periods for meaningful predictions.',
     },
     commonMistakes: [
       'Preparing BAS from an OPEN period (must be LOCKED first)',
       'Lodging without reviewing the field breakdown',
       'Not checking that tax account balances cover the total payable',
+      'Treating AI forecast predictions as exact — always verify against actual figures',
     ],
     acceptanceConditions:
       'BAS is ready to lodge when all fields reconcile to source entries and the period is LOCKED.',
@@ -351,7 +374,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   settings: {
     title: 'Settings',
     purpose:
-      'View and manage your organisation, user profile, and application configuration. Reset the demo environment with pre-built datasets.',
+      'View and manage your organisation, user profile, and application configuration. Reset the demo environment with pre-built datasets. Configure auto-sweep (automatic tax allocation on period lock) and select the applicable tax specification for PAYGW coefficient calculations.',
     definitions: {
       'Organisation ID': 'Unique identifier for your organisation in the system.',
       Role: 'Your access level: OWNER (full access), ADMIN (manage), MEMBER (view/create), REGULATOR (read-only).',
@@ -359,13 +382,333 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       'Demo Reset':
         'Replace all demo data with a pre-built dataset. Choose from Fresh Start, Active Business, or Full Compliance.',
       Dataset: 'A curated set of demo records covering specific features and scenarios.',
+      'Auto-Sweep':
+        'When enabled, locking a period automatically allocates tax amounts from operating to designated tax accounts.',
+      'Tax Specification':
+        'The ATO tax table version used for PAYGW coefficient calculations (e.g. NAT 1004).',
     },
     commonMistakes: [
       'Resetting demo data during a walkthrough — all current demo data is replaced',
       'Not selecting a dataset before clicking reset',
+      'Disabling auto-sweep without a manual allocation workflow in place',
     ],
     acceptanceConditions:
       'Settings page is informational. Demo reset requires OWNER or ADMIN role.',
+  },
+  tax: {
+    title: 'Tax Calculator',
+    purpose:
+      'Calculate PAYGW withholding using ATO-certified NAT 1004 Schedule 1 coefficients, FBT gross-up amounts (Type 1 and Type 2 at 47% rate), and Medicare levy adjustments. Use this tool to verify payroll withholding amounts before posting ledger entries.',
+    requiredInputs: [
+      { field: 'Gross Earnings', description: 'Weekly gross pay amount for the employee' },
+      {
+        field: 'Tax Scale',
+        description: 'Scale 1 (with TFN) or Scale 2 (no TFN / foreign resident)',
+      },
+      {
+        field: 'STSL Flag',
+        description: 'Whether the employee has a Study and Training Support Loan',
+      },
+      {
+        field: 'Tax-Free Threshold',
+        description: 'Whether the employee has claimed the tax-free threshold (TFT)',
+      },
+    ],
+    definitions: {
+      'Scale 1':
+        'Standard resident employees who have provided a TFN. Rates vary by income bracket and TFT claim.',
+      'Scale 2':
+        'Employees who have not provided a TFN, or foreign residents. Higher withholding rates apply.',
+      TFT: 'Tax-Free Threshold — the first $18,200 of annual income is tax-free for Australian residents who claim it.',
+      STSL: 'Study and Training Support Loan (formerly HELP/HECS). Additional withholding applies above repayment thresholds.',
+      'Coefficient Formula':
+        'y = ax - b, where a and b are ATO-published coefficients for the income bracket, x is weekly earnings, and y is weekly withholding.',
+      'FBT Gross-Up':
+        'Converts the taxable value of a fringe benefit to its pre-tax equivalent. Type 1 (GST credits available) = value x 2.0802; Type 2 (no GST credits) = value x 1.8868.',
+      'Medicare Levy':
+        'Additional 2% levy on taxable income, with reduced rates for low-income earners and exemptions for specific categories.',
+      'NAT 1004':
+        'ATO publication "Schedule 1 — Statement of formulas for calculating amounts to be withheld" containing official coefficient tables.',
+    },
+    commonMistakes: [
+      'Using Scale 2 rates for employees who have provided a valid TFN',
+      'Forgetting to apply STSL loading when the employee has a study loan',
+      'Applying tax-free threshold when the employee has not claimed it on their TFN declaration',
+      'Using annual coefficients on weekly amounts without converting the pay period',
+      'Not rounding withholding to the nearest dollar as required by ATO rules',
+      'Confusing Type 1 and Type 2 FBT gross-up rates',
+    ],
+    acceptanceConditions:
+      'Calculator output matches ATO tax tables for the selected pay period, scale, and income bracket.',
+  },
+  accounts: {
+    title: 'Account Management',
+    purpose:
+      'Create and manage financial accounts used throughout ClearCompliance. Accounts are categorised by type and can be designated as tax holding accounts with restricted withdrawal rules.',
+    requiredInputs: [
+      {
+        field: 'Account Name',
+        description: 'Descriptive name for the account (e.g. "PAYGW Holding")',
+      },
+      {
+        field: 'Account Type',
+        description: 'OPERATING, TAX_OBLIGATION, REVENUE, EXPENSE, ASSET, or LIABILITY',
+      },
+      {
+        field: 'Designated Tax Account',
+        description: 'Whether this account holds ring-fenced tax funds',
+      },
+    ],
+    definitions: {
+      OPERATING: 'General business operating account for day-to-day transactions.',
+      TAX_OBLIGATION: 'Account tracking a specific tax liability (PAYGW, GST, Super).',
+      REVENUE: 'Income-related account for tracking business revenue.',
+      EXPENSE: 'Expense-related account for tracking business costs.',
+      ASSET: 'Account representing business assets.',
+      LIABILITY: 'Account representing business liabilities other than tax.',
+      isDesignatedTaxAccount:
+        'Boolean flag that marks an account as a ring-fenced tax holding account. Once set, only BAS_PAYMENT entries can withdraw funds — all other debits are rejected.',
+      'One-Way Withdrawal Rule':
+        'Designated tax accounts only allow withdrawals via BAS_PAYMENT ledger entries, ensuring tax funds cannot be diverted for other purposes.',
+    },
+    commonMistakes: [
+      'Not marking tax holding accounts as designated — funds can be accidentally withdrawn',
+      'Attempting to withdraw from a designated tax account with a non-BAS_PAYMENT entry type',
+      'Creating duplicate accounts for the same tax obligation',
+      'Using OPERATING type for accounts that should be TAX_OBLIGATION',
+    ],
+    acceptanceConditions:
+      'Account is correctly typed and designated tax flag is set appropriately for its intended purpose.',
+  },
+  allocations: {
+    title: 'Tax Allocations',
+    purpose:
+      'Calculate and execute tax allocation recommendations for a period. The system analyses PAYGW_WITHHELD, GST_COLLECTED, and SUPER_CONTRIBUTED entries to determine how much should be moved from operating accounts to designated tax accounts. Auto-sweep performs this automatically when a period is locked.',
+    requiredInputs: [
+      { field: 'Period', description: 'An OPEN period with ledger entries to allocate from' },
+      { field: 'Source Account', description: 'Operating account to transfer funds from' },
+      { field: 'Target Account', description: 'Designated tax account to receive allocated funds' },
+    ],
+    definitions: {
+      'Allocation Recommendation':
+        'System-calculated suggestion for how much tax to allocate based on ledger entries in the period.',
+      PAYGW_WITHHELD:
+        'Pay As You Go Withholding — tax deducted from employee wages that must be remitted to the ATO.',
+      GST_COLLECTED:
+        'Goods and Services Tax collected on sales, which must be remitted to the ATO (net of input credits).',
+      SUPER_CONTRIBUTED:
+        'Superannuation guarantee contributions that must be paid to employee super funds.',
+      'Auto-Sweep':
+        'When enabled in Settings, locking a period automatically executes all pending allocation recommendations, moving tax funds to designated accounts.',
+    },
+    commonMistakes: [
+      'Executing allocations before all payroll entries for the period are posted',
+      'Allocating to non-designated accounts (funds will not be protected)',
+      'Running allocations on a LOCKED period (entries cannot be posted)',
+      'Ignoring allocation recommendations and manually calculating amounts',
+    ],
+    acceptanceConditions:
+      'All tax obligations for the period are fully allocated — reconciliation variance is within the 1% threshold.',
+  },
+  reconciliation: {
+    title: 'Period Reconciliation',
+    purpose:
+      'Compare expected tax obligations against actual allocations for a period. Reconciliation checks whether the correct amount of PAYGW, GST, and Super has been set aside. Periods must pass reconciliation (within variance threshold) before they can be locked.',
+    requiredInputs: [{ field: 'Period', description: 'The period to reconcile' }],
+    definitions: {
+      'Expected Amount':
+        'Total tax obligation calculated from source entries (e.g. total PAYGW_WITHHELD in the period).',
+      'Actual Amount': 'Total funds allocated to the corresponding designated tax account.',
+      Variance:
+        'Difference between expected and actual amounts, expressed as a percentage. Positive = over-allocated, negative = under-allocated.',
+      'Variance Threshold':
+        'Maximum acceptable variance (default 1%). Periods with variance exceeding this cannot be locked without force-lock.',
+      BALANCED: 'Reconciliation status when all variances are within the threshold.',
+      UNBALANCED: 'Reconciliation status when one or more variances exceed the threshold.',
+      'Lock Eligibility':
+        'A period can be locked when reconciliation status is BALANCED. Force-lock overrides this check but requires documented approval.',
+    },
+    commonMistakes: [
+      'Assuming reconciliation is automatic — you must run it explicitly or enable auto-sweep',
+      'Ignoring small variances that accumulate over multiple periods',
+      'Force-locking unbalanced periods without investigating the root cause',
+      'Not re-running reconciliation after posting additional entries',
+    ],
+    acceptanceConditions:
+      'Reconciliation passes when all tax account variances are within the configured threshold (default 1%).',
+  },
+  payto: {
+    title: 'PayTo Agreements',
+    purpose:
+      'Manage PayTo payment agreements for ATO tax payments. PayTo enables pre-authorised real-time payments from your bank account, replacing manual BAS payment transfers. Create mandates with BSB/account details and payment frequencies.',
+    requiredInputs: [
+      { field: 'Agreement Name', description: 'Descriptive name for the payment agreement' },
+      { field: 'BSB', description: '6-digit Bank-State-Branch number for the source account' },
+      { field: 'Account Number', description: 'Bank account number to debit payments from' },
+      {
+        field: 'Frequency',
+        description: 'Payment frequency: WEEKLY, FORTNIGHTLY, MONTHLY, or QUARTERLY',
+      },
+      { field: 'Amount', description: 'Maximum payment amount per transaction' },
+    ],
+    definitions: {
+      'PayTo Agreement':
+        'A pre-authorised mandate allowing ClearCompliance to initiate real-time payments to the ATO on your behalf.',
+      PENDING: 'Agreement created but not yet activated — awaiting bank confirmation.',
+      ACTIVE: 'Agreement confirmed and ready to process payments.',
+      SUSPENDED: 'Agreement temporarily paused — no payments will be processed.',
+      REVOKED: 'Agreement permanently cancelled — must create a new agreement to resume payments.',
+      Mandate:
+        'The authorisation record that defines payment terms (amount, frequency, account details).',
+      'Real-Time Payment':
+        'PayTo payments settle instantly via the New Payments Platform (NPP), unlike traditional direct debits.',
+    },
+    commonMistakes: [
+      'Setting up agreements with incorrect BSB or account numbers',
+      'Not checking agreement status before relying on auto-payment',
+      'Revoking an agreement instead of suspending when a temporary pause is needed',
+      'Creating duplicate agreements for the same tax obligation',
+    ],
+    acceptanceConditions:
+      'PayTo agreement is ACTIVE and linked to the correct bank account with appropriate payment limits.',
+  },
+  trust: {
+    title: 'Trust Accounts',
+    purpose:
+      'Manage designated tax holding (trust) accounts that ring-fence tax funds until they are paid to the ATO. Trust accounts enforce a one-way withdrawal rule — only BAS_PAYMENT entries can withdraw funds. The auto-sweep feature automatically funds trust accounts when periods are locked.',
+    requiredInputs: [
+      { field: 'Trust Account BSB', description: 'BSB for the designated trust account' },
+      { field: 'Trust Account Number', description: 'Account number for the trust account' },
+      { field: 'Trust Account Name', description: 'Descriptive name (e.g. "ATO Tax Holding")' },
+    ],
+    definitions: {
+      'Trust Account':
+        'A designated holding account where tax funds are ring-fenced until ATO payment is due.',
+      'One-Way Withdrawal Rule':
+        'Only BAS_PAYMENT ledger entries can withdraw from trust accounts. All other debit attempts are rejected by the system.',
+      'Auto-Sweep':
+        'Automatically transfers calculated tax amounts from operating accounts to trust accounts when a period is locked.',
+      Funding:
+        'The process of transferring money into a trust account, either manually or via auto-sweep.',
+      'Ring-Fencing': 'Isolating tax funds so they cannot be used for operational expenses.',
+    },
+    commonMistakes: [
+      'Attempting to withdraw trust funds for non-tax purposes (system will reject)',
+      'Not enabling auto-sweep, leading to unfunded trust accounts',
+      'Confusing trust account balances with available operating funds',
+      'Setting up trust accounts without the designated tax flag',
+    ],
+    acceptanceConditions:
+      'Trust account is funded with sufficient balance to cover upcoming BAS obligations.',
+  },
+  agents: {
+    title: 'Agent Client Management',
+    purpose:
+      'Manage API agent access for tax agents who oversee multiple client organisations. Agents receive scoped JWT tokens that grant access to specific client data. Configure access levels to control what each agent can view and modify.',
+    requiredInputs: [
+      { field: 'Agent Name', description: 'Name of the tax agent or firm' },
+      {
+        field: 'Access Level',
+        description: 'Scope of access: read-only, prepare, or full management',
+      },
+      { field: 'Client Organisations', description: 'Which organisations the agent can access' },
+    ],
+    definitions: {
+      'API Agent':
+        'An external user (typically a tax agent) with programmatic access to client compliance data.',
+      'Scoped Token':
+        'A JWT token that restricts access to specific organisations and permission levels.',
+      'Access Level':
+        'Controls what the agent can do: view data, prepare BAS, or manage the full compliance workflow.',
+      'Client Management':
+        'The ability for a tax agent to manage compliance across multiple client organisations from a single interface.',
+    },
+    commonMistakes: [
+      'Granting full management access when read-only would suffice',
+      'Not revoking agent tokens when the engagement ends',
+      'Sharing agent credentials between multiple staff members',
+      'Forgetting to scope tokens to specific client organisations',
+    ],
+    acceptanceConditions:
+      'Agent has correctly scoped access to only their assigned client organisations with appropriate permission levels.',
+  },
+  tokens: {
+    title: 'Regulator Tokens',
+    purpose:
+      'Create and manage read-only access tokens for ATO auditors and other regulators. These tokens provide transparent access to compliance data without the ability to modify records, supporting regulatory oversight requirements.',
+    requiredInputs: [
+      {
+        field: 'Token Name',
+        description: 'Descriptive label for the token (e.g. "ATO Audit Q3 2026")',
+      },
+      {
+        field: 'Expiry',
+        description: 'Token expiration date — should match the audit engagement period',
+      },
+    ],
+    definitions: {
+      'Regulator Token': 'A read-only JWT token that grants auditors access to compliance data.',
+      'Read-Only Access':
+        'Token holders can view all compliance data but cannot create, update, or delete any records.',
+      Expiry: 'Tokens automatically become invalid after their expiration date.',
+      Revocation:
+        'Manually invalidate a token before its expiry date if access is no longer needed.',
+    },
+    commonMistakes: [
+      'Setting token expiry too far in the future — use the audit engagement end date',
+      'Not revoking tokens after the audit is complete',
+      'Issuing tokens with broader access than the regulator requires',
+      'Losing track of active tokens — review the token list regularly',
+    ],
+    acceptanceConditions:
+      'Token is active, correctly scoped to the audit period, and provides read-only access only.',
+  },
+  profile: {
+    title: 'User Profile',
+    purpose:
+      'View your user profile including name, email, assigned role, and a summary of your permissions. Understand what actions your role allows within the system.',
+    definitions: {
+      OWNER:
+        'Full system access including organisation settings, user management, and all compliance operations. Can manage org settings (ORG_SETTINGS_MANAGE is OWNER-only).',
+      ADMIN:
+        'Can manage users, prepare and lodge BAS, manage PayTo agreements, and perform most compliance operations.',
+      MEMBER:
+        'Can view data, create ledger entries, and perform day-to-day compliance tasks. Cannot manage users or organisation settings.',
+      REGULATOR:
+        'Read-only access to all compliance data. Cannot create, update, or delete any records.',
+      Permissions:
+        'The specific actions your role allows, such as BAS_PREPARE, BAS_LODGE, PAYTO_MANAGE, etc.',
+    },
+    commonMistakes: [
+      'Assuming ADMIN has the same permissions as OWNER (OWNER has exclusive org settings access)',
+      'Not checking your role before attempting restricted actions',
+      'Requesting a higher role than needed for your responsibilities',
+    ],
+    acceptanceConditions: 'Profile displays accurate role and permissions for the current user.',
+  },
+  wizard: {
+    title: 'Startup Wizard',
+    purpose:
+      'Five-step onboarding wizard that guides new users through initial setup: Welcome, Connect (integrations), PayTo Setup (payment agreements), Education (ClearLearn courses), and Ready (go-live checklist). Complete all steps to unlock the full dashboard.',
+    definitions: {
+      'Step 1 — Welcome':
+        'Introduction to ClearCompliance and overview of what the wizard will configure.',
+      'Step 2 — Connect':
+        'Connect your accounting software, bank feeds, and payroll system via the integrations panel.',
+      'Step 3 — PayTo Setup': 'Configure PayTo payment agreements for automated ATO tax payments.',
+      'Step 4 — Education':
+        'Recommended ClearLearn courses to build compliance knowledge before going live.',
+      'Step 5 — Ready':
+        'Final checklist confirming all setup steps are complete. Marks wizardCompletedAt on the organisation.',
+    },
+    commonMistakes: [
+      'Skipping the Connect step — integrations can be added later but data import will be delayed',
+      'Skipping PayTo setup — manual BAS payments will be required until configured',
+      'Not completing the Education step — foundational compliance knowledge reduces errors',
+      'Re-running the wizard after completion (it only needs to run once)',
+    ],
+    acceptanceConditions:
+      'All five steps are completed and wizardCompletedAt is set on the organisation record.',
   },
 };
 

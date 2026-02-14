@@ -200,6 +200,7 @@ export interface OrgSettings {
   trustAccountNumber: string | null;
   trustAccountName: string | null;
   activeTaxSpecIds: string[];
+  autoSweepEnabled: boolean;
 }
 
 export interface TaxSpecRates {
@@ -207,6 +208,24 @@ export interface TaxSpecRates {
   super: number;
   fbt: number | null;
   medicareLevy: number | null;
+}
+
+export interface PenaltyConfig {
+  gicAnnualRate: number;
+  gicDailyRate: number;
+  gicEffectiveFrom: string;
+  ftlPenaltyUnitDollars: number;
+  ftlMaxPeriods: number;
+  sgcNominalInterestRate: number;
+  sgcAdminFeePerEmployeeCents: number;
+  atoLinks: {
+    gicRates: string;
+    failureToLodge: string;
+    administrativePenalties: string;
+    sgCharge: string;
+    penaltiesOverview: string;
+    paymentPlans: string;
+  };
 }
 
 export interface TaxSpec {
@@ -218,6 +237,7 @@ export interface TaxSpec {
   effectiveTo: string | null;
   taxTypes: string[];
   rates: TaxSpecRates;
+  penaltyConfig: PenaltyConfig | null;
 }
 
 export class ApiClient {
@@ -230,7 +250,11 @@ export class ApiClient {
     baseUrl?: string,
   ) {
     // Desktop app injects the actual API URL (port may differ from build-time default)
-    this.baseUrl = baseUrl || window.desktop?.apiUrl || import.meta.env.VITE_API_URL || '';
+    this.baseUrl =
+      baseUrl ||
+      (typeof window !== 'undefined' && window.desktop?.apiUrl) ||
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+      '';
   }
 
   setToken(token: string | null) {
@@ -393,6 +417,7 @@ export class ApiClient {
         | 'trustAccountNumber'
         | 'trustAccountName'
         | 'activeTaxSpecIds'
+        | 'autoSweepEnabled'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
@@ -449,7 +474,16 @@ export class ApiClient {
   async lockPeriod(
     periodId: string,
     force?: boolean,
-  ): Promise<{ period: Period; snapshot: unknown }> {
+  ): Promise<{
+    period: Period;
+    snapshot: unknown;
+    autoSweep?: {
+      swept: boolean;
+      allocationsCreated: number;
+      totalSweptCents: number;
+      byTaxType: Record<string, number>;
+    };
+  }> {
     const query = force ? '?force=true' : '';
     return this.request('POST', `/periods/${periodId}/lock${query}`);
   }
