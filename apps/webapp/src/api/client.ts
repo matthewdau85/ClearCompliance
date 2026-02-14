@@ -210,7 +210,8 @@ export class ApiClient {
     private userId: string = '',
     baseUrl?: string,
   ) {
-    this.baseUrl = baseUrl || import.meta.env.VITE_API_URL || '';
+    // Desktop app injects the actual API URL (port may differ from build-time default)
+    this.baseUrl = baseUrl || window.desktop?.apiUrl || import.meta.env.VITE_API_URL || '';
   }
 
   setToken(token: string | null) {

@@ -1419,8 +1419,12 @@ function createMainWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: false, // Required: sandboxed preload can't resolve package.json inside asar
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: [`--app-version=${APP_VERSION}`],
+      additionalArguments: [
+        `--app-version=${APP_VERSION}`,
+        `--api-port=${API_PORT}`,
+      ],
     },
   });
 

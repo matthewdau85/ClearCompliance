@@ -260,7 +260,7 @@ export function GlobalSearch() {
     const search = async () => {
       setIsLoading(true);
       try {
-        const baseUrl = import.meta.env.VITE_API_URL || '';
+        const baseUrl = window.desktop?.apiUrl || import.meta.env.VITE_API_URL || '';
         const response = await fetch(
           `${baseUrl}/v1/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`,
           {

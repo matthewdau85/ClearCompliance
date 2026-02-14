@@ -9,3 +9,16 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** Injected by desktop-app/preload.js when running in Electron */
+interface DesktopBridge {
+  isDesktop: true;
+  platform: string;
+  version: string;
+  apiPort: number;
+  apiUrl: string;
+}
+
+declare interface Window {
+  desktop?: DesktopBridge;
+}
