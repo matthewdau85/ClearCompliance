@@ -18,8 +18,16 @@ import {
   usePayToPayments,
   useApiClient,
 } from '@/api/hooks';
-import { useToast, ATOBanner, LegalDisclaimer, ATO_PAGE_CONTEXT } from '@/components/shared';
-import { formatCurrency, formatLabel } from '@/lib/utils';
+import {
+  useToast,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+  DetailPanel,
+  DetailRow,
+} from '@/components/shared';
+import { formatCurrency, formatLabel, formatDate } from '@/lib/utils';
+import type { PayToAgreement, PayToPayment } from '@/api/client';
 import {
   PieChart,
   Pie,
@@ -67,6 +75,10 @@ export function PayToPage() {
 
   const agreements = agreementsData?.agreements ?? [];
   const payments = paymentsData?.payments ?? [];
+
+  // Detail panel state
+  const [selectedAgreement, setSelectedAgreement] = useState<PayToAgreement | null>(null);
+  const [selectedPayment, setSelectedPayment] = useState<PayToPayment | null>(null);
 
   // Form state
   const [provider, setProvider] = useState<string>('MONOOVA');
@@ -166,7 +178,8 @@ export function PayToPage() {
               {agreements.map((agreement) => (
                 <div
                   key={agreement.id}
-                  className="flex items-center justify-between p-3 border rounded-lg"
+                  className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-muted/50"
+                  onClick={() => setSelectedAgreement(agreement)}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -191,7 +204,10 @@ export function PayToPage() {
                     <Button
                       variant="destructive"
                       size="sm"
-                      onClick={() => handleRevoke(agreement.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRevoke(agreement.id);
+                      }}
                       disabled={updateAgreement.isPending}
                     >
                       Revoke
@@ -315,7 +331,11 @@ export function PayToPage() {
                 </thead>
                 <tbody>
                   {payments.map((payment) => (
-                    <tr key={payment.id} className="border-b">
+                    <tr
+                      key={payment.id}
+                      className="border-b cursor-pointer hover:bg-muted/50"
+                      onClick={() => setSelectedPayment(payment)}
+                    >
                       <td className="py-2">
                         {new Date(payment.createdAt).toLocaleDateString('en-AU')}
                       </td>
@@ -398,6 +418,75 @@ export function PayToPage() {
       )}
 
       <LegalDisclaimer />
+
+      {/* Agreement Detail Panel */}
+      <DetailPanel
+        open={!!selectedAgreement}
+        onClose={() => setSelectedAgreement(null)}
+        title="Agreement Detail"
+      >
+        {selectedAgreement && (
+          <dl>
+            <DetailRow label="Debtor Name" value={selectedAgreement.debtorName} />
+            <DetailRow
+              label="Status"
+              value={
+                <Badge variant={statusVariant[selectedAgreement.status] || 'secondary'}>
+                  {formatLabel(selectedAgreement.status)}
+                </Badge>
+              }
+            />
+            <DetailRow label="Provider" value={formatLabel(selectedAgreement.provider)} />
+            <DetailRow label="BSB" value={selectedAgreement.debtorBSB} mono />
+            <DetailRow label="Account Number" value={selectedAgreement.debtorAccountNumber} mono />
+            <DetailRow
+              label="Max Amount"
+              value={formatCurrency(selectedAgreement.maxAmountCents)}
+            />
+            <DetailRow label="Frequency" value={formatLabel(selectedAgreement.frequency)} />
+            <DetailRow label="Mandate ID" value={selectedAgreement.mandateId} mono />
+            <DetailRow label="Created" value={formatDate(selectedAgreement.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedAgreement.updatedAt)} />
+            <DetailRow label="Agreement ID" value={selectedAgreement.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
+
+      {/* Payment Detail Panel */}
+      <DetailPanel
+        open={!!selectedPayment}
+        onClose={() => setSelectedPayment(null)}
+        title="Payment Detail"
+      >
+        {selectedPayment && (
+          <dl>
+            <DetailRow label="Amount" value={formatCurrency(selectedPayment.amountCents)} />
+            <DetailRow
+              label="Status"
+              value={
+                <Badge variant={statusVariant[selectedPayment.status] || 'secondary'}>
+                  {formatLabel(selectedPayment.status)}
+                </Badge>
+              }
+            />
+            <DetailRow label="Payment Ref" value={selectedPayment.paymentRef || '-'} mono />
+            <DetailRow label="BAS Return ID" value={selectedPayment.basReturnId || '-'} mono />
+            <DetailRow label="Agreement ID" value={selectedPayment.agreementId} mono />
+            {selectedPayment.submittedAt && (
+              <DetailRow label="Submitted At" value={formatDate(selectedPayment.submittedAt)} />
+            )}
+            {selectedPayment.settledAt && (
+              <DetailRow label="Settled At" value={formatDate(selectedPayment.settledAt)} />
+            )}
+            {selectedPayment.failedReason && (
+              <DetailRow label="Failed Reason" value={selectedPayment.failedReason} />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedPayment.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedPayment.updatedAt)} />
+            <DetailRow label="Payment ID" value={selectedPayment.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

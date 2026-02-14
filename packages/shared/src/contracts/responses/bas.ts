@@ -1,7 +1,7 @@
 /**
  * BAS Response Schemas
  *
- * Response validation for BAS preparation and lodgement endpoints
+ * Response validation for BAS preparation and lodgment endpoints
  */
 
 import { z } from 'zod';
@@ -141,7 +141,7 @@ export const BasReturnSchema = z.object({
   // Auto-pay
   autoPayOnLodge: z.boolean(),
 
-  // Lodgement tracking
+  // Lodgment tracking
   lodgedAt: IsoUtcZod.nullable().optional(),
   lodgedByUserId: z.string().nullable().optional(),
   atoReferenceNumber: z.string().nullable().optional(),

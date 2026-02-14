@@ -45,7 +45,7 @@ Read-only role restricted to evidence, audit log, and period data. Cannot create
 
 ### 3.5 AGENT
 
-Multi-organisation agent role for accounting firms managing client organisations. Has scoped capabilities including: client management (grant, revoke, update, read), read access to all client data types, BAS preparation and lodgement, tax calculations, and allocation execution. Explicitly excluded from: period lifecycle management (create, lock, reopen, delete, archive), organisation administration, connector management, regulator token operations, PayTo management, and incident resolution.
+Multi-organisation agent role for accounting firms managing client organisations. Has scoped capabilities including: client management (grant, revoke, update, read), read access to all client data types, BAS preparation and lodgment, tax calculations, and allocation execution. Explicitly excluded from: period lifecycle management (create, lock, reopen, delete, archive), organisation administration, connector management, regulator token operations, PayTo management, and incident resolution.
 
 **Intended for:** External accounting firms, BAS agents, tax agent practices.
 

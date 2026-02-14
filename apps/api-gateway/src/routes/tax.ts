@@ -69,6 +69,62 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
   const service = new TaxCalculationService();
 
   /**
+   * Get active tax specifications for the organisation
+   * GET /api/tax/active-specs
+   *
+   * Returns the org's active specs with key rates and config data.
+   * If org has no explicit specs, returns all available.
+   */
+  fastify.get(
+    '/tax/active-specs',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Get active tax specifications',
+        description: 'Returns the active tax specs for the current organisation with rates.',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: { activeTaxSpecIds: true },
+      });
+
+      const allPlugins = service.listPlugins();
+      const activeIds = org?.activeTaxSpecIds?.length
+        ? org.activeTaxSpecIds
+        : allPlugins.map((p) => p.id);
+
+      const specs = activeIds
+        .map((id) => {
+          const fullPlugin = service.getPluginById(id);
+          if (!fullPlugin) return null;
+
+          return {
+            id: fullPlugin.manifest.id,
+            name: fullPlugin.manifest.name,
+            version: fullPlugin.manifest.version,
+            jurisdiction: fullPlugin.manifest.jurisdiction,
+            effectiveFrom: fullPlugin.manifest.effectiveFrom,
+            effectiveTo: fullPlugin.manifest.effectiveTo,
+            taxTypes: fullPlugin.manifest.taxTypes,
+            rates: {
+              gst: fullPlugin.gstConfig.standardRate,
+              super: fullPlugin.superConfig.guaranteeRate,
+              fbt: fullPlugin.fbtConfig?.rate ?? null,
+              medicareLevy: fullPlugin.medicareLevyConfig?.standardRate ?? null,
+            },
+          };
+        })
+        .filter(Boolean);
+
+      return { specs, activeIds };
+    },
+  );
+
+  /**
    * Calculate tax
    * POST /api/tax/calculate
    *

@@ -111,7 +111,7 @@ This document maps every tax calculation, compliance rule, and data-handling req
 
 | Feature | Legislation | Section/Division | Implementation | Effective From |
 |---------|------------|-------------------|----------------|----------------|
-| BAS lodgement obligation | TAA 1953 | Division 388 (Activity statements) | `basService.ts`, `lodgeAndPay()` | Ongoing |
+| BAS lodgment obligation | TAA 1953 | Division 388 (Activity statements) | `basService.ts`, `lodgeAndPay()` | Ongoing |
 | BAS payment obligation | TAA 1953 | Division 16 (PAYGW), Division 31 (GST) | `basService.ts`, auto-payment mechanism | Ongoing |
 | BAS W1 field (gross wages) | ATO BAS form | Label W1 | `basService.ts`: `PAYROLL_GROSS` entries | Ongoing |
 | BAS W2 field (PAYGW withheld) | ATO BAS form | Label W2 | `basService.ts`: `PAYGW_WITHHELD` entries | Ongoing |

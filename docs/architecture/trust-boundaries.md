@@ -241,7 +241,7 @@ All external API credentials are encrypted at rest using AES-256-GCM before stor
 | Service | Purpose | Credential Type | Status |
 |---|---|---|---|
 | Anthropic Claude API | AI features (anomaly detection, NL search, chatbot) | API key (`ANTHROPIC_API_KEY`) | Active (optional) |
-| ATO Business Portal | BAS lodgement | OAuth 2.0 | Planned |
+| ATO Business Portal | BAS lodgment | OAuth 2.0 | Planned |
 | Xero | Accounting data import | OAuth 2.0 | Connector framework ready |
 | QuickBooks | Accounting data import | OAuth 2.0 | Connector framework ready |
 | MYOB | Accounting data import | OAuth 2.0 | Connector framework ready |

@@ -53,7 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.1.0] - 2026-02-07
 
 ### Added
-- BAS preparation, lodgement, and auto-payment
+- BAS preparation, lodgment, and auto-payment
 - ATO-certified PAYGW coefficient calculator (NAT 1004 Schedule 1)
 - FBT calculator (47% rate, Type 1/Type 2 gross-up)
 - AWS deployment architecture (ECS Fargate, Terraform IaC)

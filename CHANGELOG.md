@@ -15,10 +15,23 @@ All notable changes to ClearCompliance APGMS.
 - *(config)* Remove non-Windows Prisma engines from all locations
 - *(config)* Detect cross-compile before npm install in clean-build
 - *(config)* Harden desktop app startup robustness (6 fixes)
+- *(docs)* Standardise "lodgment" spelling across all source and documentation
 
 ### Features
 
 - *(config)* Remove default Electron menu bar (menus removed, Ctrl+Shift+I preserved)
+- *(db,api)* Tax spec selection — `activeTaxSpecIds` on Organisation, `GET /v1/tax/active-specs`
+- *(webapp)* TaxSpecContext provides dynamic rates (GST, Super, FBT, Medicare) app-wide
+- *(webapp)* Settings page tax specification selector with rate display
+- *(webapp)* Dynamic rate text replacement in LegalDisclaimer and TaxCalculator
+- *(webapp)* Universal row detail panels — slide-out drawer on every table/list page
+- *(webapp)* Dashboard KPI cards link to filtered views (Periods, Accounts, Alerts)
+- *(webapp)* Dashboard chart segments clickable for navigation
+- *(webapp)* Recent Periods rows navigate to period detail
+- *(webapp)* Chart text fitting — angled X-axis labels, proper margins, responsive font sizes
+- *(api)* Evidence packs include README.txt and ledger_entries.csv in ZIP downloads
+- *(webapp)* Evidence page format selector (ZIP/JSON) with professional download UX
+- *(docs)* Learning Framework with 21 courses, 4 competency levels, and 4 learning paths
 
 ## [1.13.0] - 2026-02-14
 
@@ -156,7 +169,7 @@ All notable changes to ClearCompliance APGMS.
 
 ### Features
 
-- *(webapp,api)* Bas/ato lodgement separation with lifecycle stepper
+- *(webapp,api)* Bas/ato lodgment separation with lifecycle stepper
 
 ## [1.5.0] - 2026-02-08
 
@@ -260,7 +273,7 @@ All notable changes to ClearCompliance APGMS.
 
 ### Features
 
-- *(api,shared,docs)* Add bas preparation, lodgement and auto-payment
+- *(api,shared,docs)* Add bas preparation, lodgment and auto-payment
 
 ## [1.0.1] - 2026-02-06
 

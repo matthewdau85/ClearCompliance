@@ -28,6 +28,8 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
+  DetailPanel,
+  DetailRow,
 } from '@/components/shared';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
@@ -490,6 +492,7 @@ export function BasPage() {
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBas, setSelectedBas] = useState<BasReturn | null>(null);
+  const [selectedHistoryBas, setSelectedHistoryBas] = useState<BasReturn | null>(null);
   const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
@@ -1377,7 +1380,11 @@ export function BasPage() {
                 </thead>
                 <tbody>
                   {basReturns.map((bas) => (
-                    <tr key={bas.id} className="border-b">
+                    <tr
+                      key={bas.id}
+                      className="border-b cursor-pointer hover:bg-muted/50 transition-colors"
+                      onClick={() => setSelectedHistoryBas(bas)}
+                    >
                       <td className="py-3 text-sm">
                         {formatDate(bas.periodStart)} - {formatDate(bas.periodEnd)}
                       </td>
@@ -1430,6 +1437,73 @@ export function BasPage() {
           isPending={confirmAto.isPending}
         />
       )}
+
+      {/* History Detail Panel */}
+      <DetailPanel
+        open={!!selectedHistoryBas}
+        onClose={() => setSelectedHistoryBas(null)}
+        title="BAS Return Detail"
+      >
+        {selectedHistoryBas && (
+          <dl>
+            <DetailRow
+              label="Period"
+              value={`${formatDate(selectedHistoryBas.periodStart)} - ${formatDate(selectedHistoryBas.periodEnd)}`}
+            />
+            <DetailRow label="Period Type" value={formatLabel(selectedHistoryBas.periodType)} />
+            <DetailRow
+              label="Status"
+              value={
+                <Badge variant={statusColors[selectedHistoryBas.status] || 'default'}>
+                  {statusLabels[selectedHistoryBas.status] || selectedHistoryBas.status}
+                </Badge>
+              }
+            />
+            <DetailRow
+              label="1A GST on Sales"
+              value={formatCurrency(selectedHistoryBas.label1AGSTOnSalesCents)}
+            />
+            <DetailRow
+              label="1B GST on Purchases"
+              value={formatCurrency(selectedHistoryBas.label1BGSTPurchasesCents)}
+            />
+            <DetailRow
+              label="GST Payable"
+              value={formatCurrency(selectedHistoryBas.gstPayableCents)}
+            />
+            <DetailRow
+              label="W4 Total PAYGW"
+              value={formatCurrency(selectedHistoryBas.w4TotalPAYGWCents)}
+            />
+            <DetailRow
+              label="Label 9 Total Payable"
+              value={
+                <span className="font-bold">
+                  {formatCurrency(selectedHistoryBas.totalPayableCents)}
+                </span>
+              }
+            />
+            <DetailRow
+              label="ATO Status"
+              value={
+                selectedHistoryBas.status === 'DRAFT' ? (
+                  <span className="text-muted-foreground">--</span>
+                ) : selectedHistoryBas.atoReferenceNumber ? (
+                  <Badge variant="success">ATO Lodged</Badge>
+                ) : (
+                  <Badge variant="warning">Awaiting ATO</Badge>
+                )
+              }
+            />
+            {selectedHistoryBas.atoReferenceNumber && (
+              <DetailRow label="ATO Reference" value={selectedHistoryBas.atoReferenceNumber} mono />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedHistoryBas.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedHistoryBas.updatedAt)} />
+            <DetailRow label="BAS Return ID" value={selectedHistoryBas.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
 
       <LegalDisclaimer />
     </div>

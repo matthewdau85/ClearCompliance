@@ -30,7 +30,7 @@ Nothing in the Software constitutes, or is intended to constitute:
 - Financial product advice within the meaning of the Corporations Act 2001 (Cth)
 - Legal advice of any kind
 
-**You must not rely solely on the Software for any tax lodgement, payment, or compliance decision.**
+**You must not rely solely on the Software for any tax lodgment, payment, or compliance decision.**
 
 ## 4. Your Responsibilities
 
@@ -46,14 +46,14 @@ You are solely responsible for:
 - Confirming that the correct tax rates, scales, and thresholds apply to your specific circumstances
 - Verifying that all BAS field amounts (W1-W5, 1A, 1B, Label 9, and all other applicable labels) are correct before lodging
 
-### 4.3 Lodgement and Payment
+### 4.3 Lodgment and Payment
 - Lodging all activity statements, BAS, STP reports, and other tax documents with the ATO by the applicable due dates
 - Making all tax payments to the ATO by the applicable due dates
-- Confirming that the ATO has received your lodgements and payments
-- The Software does not guarantee that any lodgement has been accepted by the ATO unless you independently verify acceptance through the ATO Business Portal, myGov, or your registered tax agent
+- Confirming that the ATO has received your lodgments and payments
+- The Software does not guarantee that any lodgment has been accepted by the ATO unless you independently verify acceptance through the ATO Business Portal, myGov, or your registered tax agent
 
 ### 4.4 Due Dates
-- Confirming all lodgement and payment due dates shown in the Software against the ATO's current lodgement program
+- Confirming all lodgment and payment due dates shown in the Software against the ATO's current lodgment program
 - Due dates may differ if you use a registered tax agent or BAS agent
 - Due dates may change if the ATO grants extensions or if public holidays affect standard dates
 
@@ -93,10 +93,10 @@ You must verify that data imported from connected systems is accurate and comple
 ### 7.1 No Liability for Tax Outcomes
 To the maximum extent permitted by law, ClearCompliance, its operators, directors, employees, and agents accept no liability for:
 - Incorrect tax calculations, even where the error originates in the Software
-- Late lodgement or late payment penalties
+- Late lodgment or late payment penalties
 - ATO penalties, interest charges (including General Interest Charge), or shortfall penalties
 - Under-payment or over-payment of tax
-- Rejected lodgements
+- Rejected lodgments
 - Any loss, damage, or cost arising from reliance on information produced by the Software
 
 ### 7.2 Consumer Guarantees
@@ -129,7 +129,7 @@ For authoritative guidance on your tax obligations, consult the following ATO re
 | Superannuation for Employers | https://www.ato.gov.au/businesses-and-organisations/super-for-employers |
 | FBT | https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/fringe-benefits-tax |
 | Record Keeping | https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business |
-| Lodgement Program | https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program |
+| Lodgment Program | https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program |
 | Tax Rates and Codes | https://www.ato.gov.au/tax-rates-and-codes |
 | Payment Options | https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato |
 | Find a Tax Agent | https://www.tpb.gov.au/public-register |

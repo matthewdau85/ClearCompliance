@@ -81,7 +81,7 @@ An evidence pack is a digitally signed bundle of documents (ledger snapshot, per
 
 ### What is ATO DSP registration?
 
-An ATO Digital Service Provider (DSP) registration allows the platform to interact with ATO systems for Single Touch Payroll (STP) reporting and BAS lodgement. The company has prepared 30 governance and compliance documents aligned to the DSP Operational Security Framework. [NEED: Application timeline]
+An ATO Digital Service Provider (DSP) registration allows the platform to interact with ATO systems for Single Touch Payroll (STP) reporting and BAS lodgment. The company has prepared 30 governance and compliance documents aligned to the DSP Operational Security Framework. [NEED: Application timeline]
 
 ### Who are the customers?
 
@@ -133,7 +133,7 @@ Shares issued under this CSF offer will not be listed on any securities exchange
 
 > **Q: What happens if you don't get DSP registration?**
 >
-> This is an important risk we've disclosed in our offer document. Without DSP registration, we cannot directly interact with ATO systems for STP reporting or BAS lodgement. However, the platform's core value — deterministic tax calculations and cryptographic evidence packs — remains useful even without direct ATO connectivity. We could operate alongside existing DSP-registered software, providing the compliance verification layer. That said, DSP registration is a key milestone and we've invested significantly in compliance preparation (30 governance documents, 7 of 12 DSP OSF domains already Compliant).
+> This is an important risk we've disclosed in our offer document. Without DSP registration, we cannot directly interact with ATO systems for STP reporting or BAS lodgment. However, the platform's core value — deterministic tax calculations and cryptographic evidence packs — remains useful even without direct ATO connectivity. We could operate alongside existing DSP-registered software, providing the compliance verification layer. That said, DSP registration is a key milestone and we've invested significantly in compliance preparation (30 governance documents, 7 of 12 DSP OSF domains already Compliant).
 
 ### Template: Team Question
 

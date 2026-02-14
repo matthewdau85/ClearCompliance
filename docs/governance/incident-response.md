@@ -20,7 +20,7 @@ This document defines the incident response procedures for security events, data
 | Level | Name | Definition | Response Time | Escalation |
 |-------|------|-----------|---------------|------------|
 | P0 | Critical | Data breach, cross-tenant data exposure, authentication bypass, financial calculation error affecting lodged BAS | Immediate (< 15 min) | Engineering Lead + CEO |
-| P1 | High | Service outage, partial data integrity loss, privilege escalation, failed BAS lodgement | < 1 hour | Engineering Lead |
+| P1 | High | Service outage, partial data integrity loss, privilege escalation, failed BAS lodgment | < 1 hour | Engineering Lead |
 | P2 | Medium | Degraded performance, non-critical feature failure, single-user access issue | < 4 hours | On-call Engineer |
 | P3 | Low | Minor UI defect, non-blocking issue, documentation gap | Next business day | Backlog |
 
@@ -62,7 +62,7 @@ This document defines the incident response procedures for security events, data
 1. Acknowledge the incident and notify the Engineering Lead
 2. If data breach confirmed: isolate affected tenant(s) by revoking all active refresh tokens
 3. If authentication bypass: deploy emergency patch or enable maintenance mode
-4. If calculation error: identify affected periods and prevent further BAS lodgements
+4. If calculation error: identify affected periods and prevent further BAS lodgments
 
 **Investigation (15-60 minutes):**
 1. Collect audit logs for the affected time window
@@ -134,7 +134,7 @@ The immutability of the AuditLog and LedgerEntry models ensures that evidence ca
 
 ### 7.1 ATO Notification
 
-If a compliance incident results in incorrect tax withholding amounts, BAS figures, or lodgement data:
+If a compliance incident results in incorrect tax withholding amounts, BAS figures, or lodgment data:
 
 1. Calculate the financial impact across all affected organisations and periods
 2. Prepare corrected calculations with supporting evidence

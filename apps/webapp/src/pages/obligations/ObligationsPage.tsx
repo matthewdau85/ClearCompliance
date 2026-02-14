@@ -18,6 +18,8 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
+  DetailPanel,
+  DetailRow,
 } from '@/components/shared';
 import {
   useObligations,
@@ -109,6 +111,7 @@ function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 
 export function ObligationsPage() {
   const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [selectedObligation, setSelectedObligation] = useState<ObligationItem | null>(null);
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
   const [waiveError, setWaiveError] = useState('');
@@ -350,7 +353,11 @@ export function ObligationsPage() {
                   </thead>
                   <tbody>
                     {paginateArray(obligations, page, pageSize).map((obl) => (
-                      <tr key={obl.id} className="border-b last:border-0">
+                      <tr
+                        key={obl.id}
+                        className="border-b last:border-0 cursor-pointer hover:bg-muted/50"
+                        onClick={() => setSelectedObligation(obl)}
+                      >
                         <td className="py-3 px-2">{formatLabel(obl.obligationType)}</td>
                         <td className="py-3 px-2 text-muted-foreground">
                           {obl.period
@@ -373,7 +380,10 @@ export function ObligationsPage() {
                               <div className="flex justify-end gap-2">
                                 <Button
                                   size="sm"
-                                  onClick={() => handleSatisfy(obl.id)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSatisfy(obl.id);
+                                  }}
                                   disabled={satisfyMutation.isPending}
                                 >
                                   Satisfy
@@ -381,7 +391,10 @@ export function ObligationsPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => setWaiveTarget(obl.id)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setWaiveTarget(obl.id);
+                                  }}
                                 >
                                   Waive
                                 </Button>
@@ -462,6 +475,46 @@ export function ObligationsPage() {
           </Card>
         </div>
       )}
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedObligation}
+        onClose={() => setSelectedObligation(null)}
+        title="Obligation Detail"
+      >
+        {selectedObligation && (
+          <dl>
+            <DetailRow label="Type" value={formatLabel(selectedObligation.obligationType)} />
+            <DetailRow label="Amount" value={formatCurrency(selectedObligation.amountCents)} />
+            <DetailRow label="Due Date" value={formatDate(selectedObligation.dueDate)} />
+            <DetailRow
+              label="Status"
+              value={
+                <Badge variant={statusVariant(selectedObligation.status)}>
+                  {selectedObligation.status}
+                </Badge>
+              }
+            />
+            <DetailRow
+              label="Period"
+              value={
+                selectedObligation.period
+                  ? `${selectedObligation.period.periodType} ${formatDate(selectedObligation.period.startDate)}`
+                  : 'N/A'
+              }
+            />
+            {selectedObligation.satisfiedAt && (
+              <DetailRow label="Satisfied At" value={formatDate(selectedObligation.satisfiedAt)} />
+            )}
+            {selectedObligation.notes && (
+              <DetailRow label="Notes" value={selectedObligation.notes} />
+            )}
+            <DetailRow label="Created" value={formatDate(selectedObligation.createdAt)} />
+            <DetailRow label="Updated" value={formatDate(selectedObligation.updatedAt)} />
+            <DetailRow label="Obligation ID" value={selectedObligation.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
 
       <LegalDisclaimer />
     </div>

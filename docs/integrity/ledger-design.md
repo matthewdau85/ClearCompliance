@@ -245,7 +245,7 @@ GST_COLLECTED -----> accumulates --> GST tax account balance
                        +---+----------+
                        |   Period Lock (reconciliation check)
                        v
-              BAS_PAYMENT (withdrawal from tax accounts on BAS lodgement)
+              BAS_PAYMENT (withdrawal from tax accounts on BAS lodgment)
 ```
 
 ---
@@ -481,7 +481,7 @@ This serializes concurrent audit writes within the same organisation, ensuring t
 
 ### 9.4 BAS Payment Metadata
 
-When a `BAS_PAYMENT` entry is created as part of BAS lodgement, the entry's `metadata` field includes:
+When a `BAS_PAYMENT` entry is created as part of BAS lodgment, the entry's `metadata` field includes:
 
 ```json
 {

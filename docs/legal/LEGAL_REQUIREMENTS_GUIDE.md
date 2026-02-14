@@ -73,7 +73,7 @@ ClearCompliance is a **software tool**, not a tax agent or BAS agent. The platfo
 - Performs **calculations** using ATO-published rates and schedules
 - Assists with **record keeping** and data organisation
 - Prepares BAS data for **review by the business owner or their registered agent**
-- Does **not** lodge BAS on behalf of clients (lodgement is via ATO portal, myGov, or registered agent)
+- Does **not** lodge BAS on behalf of clients (lodgment is via ATO portal, myGov, or registered agent)
 - Does **not** provide tax advice, opinions, or recommendations
 
 This positions ClearCompliance as a tool analogous to a calculator or spreadsheet, not as a provider of "tax agent services" under TASA.
@@ -105,7 +105,7 @@ The following disclaimers are legally required or strongly advisable:
 | Marketing copy could imply ClearCompliance "does your BAS" | High | Review all marketing for TASA-compliant language before publication |
 | ATO DSP registration could be mistaken for tax agent registration | Medium | Add explicit disclaimer: "DSP registration is not tax agent registration" |
 | ClearLearn courses could be construed as providing tax advice | Medium | Add course disclaimer: "For educational purposes only, not tax advice" |
-| BAS lodgement feature could cross into BAS agent territory | High | Ensure lodgement is user-initiated, not automated; disclaim agent status |
+| BAS lodgment feature could cross into BAS agent territory | High | Ensure lodgment is user-initiated, not automated; disclaim agent status |
 
 ---
 
@@ -239,7 +239,7 @@ The ACL provides consumer guarantees that cannot be excluded by contract for ser
 |-----------|---------|-----------|-------------------|
 | Services supplied with due care and skill | s60 | Tax calculations must be performed competently | TOU-001 s7.2 preserves consumer guarantees |
 | Services fit for a particular purpose | s61 | Platform must be reasonably fit for tax compliance | TOU-001 s7.2 preserves consumer guarantees |
-| Services supplied within a reasonable time | s62 | Platform must be available for BAS lodgement deadlines | Not explicitly addressed |
+| Services supplied within a reasonable time | s62 | Platform must be available for BAS lodgment deadlines | Not explicitly addressed |
 
 ### 5.3 ACL Compliance in Terms of Use
 
@@ -279,7 +279,7 @@ Section 18 of the ACL prohibits misleading or deceptive conduct in trade or comm
 
 ### 6.1 Registration Requirements
 
-ATO DSP registration is required for any software that directly interacts with ATO systems (STP reporting, BAS lodgement via Standard Business Reporting). Registration involves:
+ATO DSP registration is required for any software that directly interacts with ATO systems (STP reporting, BAS lodgment via Standard Business Reporting). Registration involves:
 
 | Requirement | Description | Status |
 |-------------|-------------|--------|
@@ -490,7 +490,7 @@ These placeholders are in documents that must be completed before any capital ra
 | 32 | Governance documents -- sign-off | All frameworks | All governance docs | **Partial** | All governance documents (ISP, RMF, PP, SDLC, DRP, VMP, AUP, PTP) have "Pending" sign-off |
 | 33 | External penetration test | DSP OSF D7, ISO 27001 A.5.35 | `docs/governance/penetration-testing-process.md` | **Gap** | No external pen test conducted; target Q2 2026 |
 | 34 | Vendor formal assessment | DSP OSF D8, ISO 27001 A.5.19 | `docs/governance/vendor-management-policy.md` | **Partial** | Policy documented; no formal vendor assessments completed |
-| 35 | BAS lodgement TASA boundary | TASA s50-10 | None | **Gap** | Document legal analysis of whether BAS lodgement feature crosses into BAS agent territory |
+| 35 | BAS lodgment TASA boundary | TASA s50-10 | None | **Gap** | Document legal analysis of whether BAS lodgment feature crosses into BAS agent territory |
 
 ---
 
@@ -522,7 +522,7 @@ These placeholders are in documents that must be completed before any capital ra
 16. **Implement MFA** (ASD Essential Eight gap)
 17. **Assess cross-border disclosure** for AI API features under APP 8
 18. **Complete governance document sign-offs** (all documents currently show "Pending")
-19. **Document BAS lodgement legal boundary** analysis under TASA
+19. **Document BAS lodgment legal boundary** analysis under TASA
 
 ### 10.4 Ongoing
 

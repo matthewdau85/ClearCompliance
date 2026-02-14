@@ -20,6 +20,7 @@ const UpdateSettingsSchema = z.object({
     .optional(),
   trustAccountNumber: z.string().min(4).max(20).optional(),
   trustAccountName: z.string().max(200).optional(),
+  activeTaxSpecIds: z.array(z.string().regex(/^au-\d{4}$/)).optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -45,6 +46,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           trustAccountBSB: true,
           trustAccountNumber: true,
           trustAccountName: true,
+          activeTaxSpecIds: true,
         },
       });
       if (!org) {
@@ -96,6 +98,9 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.trustAccountName !== undefined) {
         data.trustAccountName = body.trustAccountName;
       }
+      if (body.activeTaxSpecIds !== undefined) {
+        data.activeTaxSpecIds = body.activeTaxSpecIds;
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -110,6 +115,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           trustAccountBSB: true,
           trustAccountNumber: true,
           trustAccountName: true,
+          activeTaxSpecIds: true,
         },
       });
 

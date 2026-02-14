@@ -34,7 +34,7 @@ ClearCompliance adopts a **conservative risk appetite** for information security
 |---------------|----------|-----------|
 | **Data confidentiality** | Very Low | Client payroll and tax data must be protected; any breach would undermine trust and regulatory standing |
 | **Data integrity** | Very Low | Tax calculations and evidence packs must be deterministic and tamper-evident; errors have regulatory consequences |
-| **Service availability** | Low | Platform must be available for BAS lodgement deadlines; temporary outages tolerable outside filing windows |
+| **Service availability** | Low | Platform must be available for BAS lodgment deadlines; temporary outages tolerable outside filing windows |
 | **Regulatory compliance** | Very Low | DSP registration and ATO relationship depend on demonstrated compliance |
 | **Reputational** | Low | As an early-stage platform, any security incident would disproportionately damage market positioning |
 | **Operational** | Moderate | Operational inefficiencies are tolerable while scaling; security takes priority over convenience |
@@ -182,7 +182,7 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | Tax calculations produce inconsistent results due to floating-point errors, race conditions, or incorrect ATO table application, leading to incorrect BAS lodgement |
+| **Description** | Tax calculations produce inconsistent results due to floating-point errors, race conditions, or incorrect ATO table application, leading to incorrect BAS lodgment |
 | **Category** | Data Integrity |
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 4 (Major) |

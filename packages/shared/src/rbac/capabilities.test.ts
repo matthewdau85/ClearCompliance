@@ -155,7 +155,7 @@ describe('AGENT role scoped permissions (Section C: Privilege Governance)', () =
     expect(agentCaps.has(Action.PAYTO_READ)).toBe(true);
   });
 
-  it('should have BAS preparation and lodgement capabilities', () => {
+  it('should have BAS preparation and lodgment capabilities', () => {
     expect(agentCaps.has(Action.BAS_PREPARE)).toBe(true);
     expect(agentCaps.has(Action.BAS_LODGE)).toBe(true);
   });

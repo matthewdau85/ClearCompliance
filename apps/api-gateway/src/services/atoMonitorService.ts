@@ -25,7 +25,7 @@ const ATO_MONITORED_URLS = [
   },
   {
     url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/bas-lodgment-and-payment-dates',
-    name: 'BAS Lodgement Dates',
+    name: 'BAS Lodgment Dates',
   },
   {
     url: 'https://softwaredevelopers.ato.gov.au/',

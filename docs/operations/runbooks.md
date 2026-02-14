@@ -267,7 +267,7 @@ Any transactions committed after the recovery point timestamp are lost. To asses
 
 ## Runbook 6: Scale for Load
 
-**Trigger**: Anticipated traffic increase (e.g., BAS lodgement deadline period) or observed performance degradation.
+**Trigger**: Anticipated traffic increase (e.g., BAS lodgment deadline period) or observed performance degradation.
 
 **Prerequisites**: Current resource utilization metrics from CloudWatch.
 

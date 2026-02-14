@@ -23,7 +23,10 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
+  DetailPanel,
+  DetailRow,
 } from '@/components/shared';
+import type { LedgerEntry } from '@/api/client';
 import {
   formatCurrency,
   formatCurrencyCompact,
@@ -128,6 +131,7 @@ export function LedgerPage() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [page, setPage] = useState(0);
   const pageSize = 25;
+  const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
 
   // Post entry form state
   const [showPostEntry, setShowPostEntry] = useState(false);
@@ -669,7 +673,11 @@ export function LedgerPage() {
                       </thead>
                       <tbody>
                         {paginateArray(filteredEntries, page, pageSize).map((entry) => (
-                          <tr key={entry.id} className="border-b">
+                          <tr
+                            key={entry.id}
+                            className="border-b cursor-pointer hover:bg-muted/50"
+                            onClick={() => setSelectedEntry(entry)}
+                          >
                             <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
                             <td className="py-3">
                               <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
@@ -714,6 +722,56 @@ export function LedgerPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Detail Panel */}
+      <DetailPanel
+        open={!!selectedEntry}
+        onClose={() => setSelectedEntry(null)}
+        title="Ledger Entry Detail"
+      >
+        {selectedEntry && (
+          <dl>
+            <DetailRow
+              label="Entry Type"
+              value={
+                <Badge variant={entryTypeColors[selectedEntry.entryType] || 'default'}>
+                  {formatLabel(selectedEntry.entryType)}
+                </Badge>
+              }
+            />
+            <DetailRow
+              label="Amount"
+              value={
+                <span
+                  className={selectedEntry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'}
+                >
+                  {formatCurrency(selectedEntry.amountCents)}
+                </span>
+              }
+            />
+            <DetailRow label="Description" value={selectedEntry.description || 'No description'} />
+            <DetailRow
+              label="Account"
+              value={
+                selectedEntry.account
+                  ? `${selectedEntry.account.code} - ${selectedEntry.account.name}`
+                  : selectedEntry.accountId
+              }
+            />
+            <DetailRow
+              label="Period"
+              value={
+                selectedPeriod
+                  ? `${selectedPeriod.periodType} - ${formatDate(selectedPeriod.startDate)}`
+                  : selectedEntry.periodId
+              }
+            />
+            <DetailRow label="Posted At" value={formatDate(selectedEntry.postedAt)} />
+            <DetailRow label="Created" value={formatDate(selectedEntry.createdAt)} />
+            <DetailRow label="Entry ID" value={selectedEntry.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
 
       <LegalDisclaimer />
     </div>

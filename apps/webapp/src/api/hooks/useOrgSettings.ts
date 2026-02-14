@@ -27,11 +27,13 @@ export function useUpdateOrgSettings(client: ApiClient) {
           | 'trustAccountBSB'
           | 'trustAccountNumber'
           | 'trustAccountName'
+          | 'activeTaxSpecIds'
         >
       >,
     ) => client.updateOrgSettings(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['orgSettings'] });
+      queryClient.invalidateQueries({ queryKey: ['activeTaxSpecs'] });
     },
   });
 }

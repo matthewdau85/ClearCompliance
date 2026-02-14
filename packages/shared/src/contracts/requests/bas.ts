@@ -1,7 +1,7 @@
 /**
  * BAS Request Schemas
  *
- * Request validation for BAS preparation and lodgement endpoints
+ * Request validation for BAS preparation and lodgment endpoints
  */
 
 import { z } from 'zod';

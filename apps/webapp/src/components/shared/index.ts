@@ -40,4 +40,5 @@ export {
 } from '../period/PeriodStateMachine';
 export { NextActionsWidget } from '../dashboard/NextActionsWidget';
 export { ATOBanner, type ATOBannerVariant } from './ATOBanner';
-export { LegalDisclaimer, ATO_PAGE_CONTEXT } from './LegalDisclaimer';
+export { LegalDisclaimer, ATO_PAGE_CONTEXT, getAtoPageContext } from './LegalDisclaimer';
+export { DetailPanel, DetailRow } from './DetailPanel';

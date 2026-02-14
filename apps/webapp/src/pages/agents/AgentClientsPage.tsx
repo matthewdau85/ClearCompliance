@@ -13,6 +13,7 @@ import {
   useRevokeAgentAccess,
   useApiClient,
 } from '@/api/hooks';
+import { DetailPanel, DetailRow } from '@/components/shared';
 import type { AgentClientAccess } from '@/api/client';
 
 type AccessLevel = 'FULL' | 'READ_ONLY' | 'LIMITED';
@@ -23,6 +24,7 @@ export function AgentClientsPage() {
   const [showGrantModal, setShowGrantModal] = useState(false);
   const [editingClient, setEditingClient] = useState<AgentClientAccess | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<AgentClientAccess | null>(null);
+  const [selectedClient, setSelectedClient] = useState<AgentClientAccess | null>(null);
 
   const { data, isLoading, error } = useAgentClients(client, includeRevoked);
   const grantMutation = useGrantAgentAccess(client);
@@ -114,7 +116,11 @@ export function AgentClientsPage() {
             </thead>
             <tbody className="divide-y">
               {clients.map((c) => (
-                <tr key={c.id} className="hover:bg-muted/30">
+                <tr
+                  key={c.id}
+                  className="hover:bg-muted/30 cursor-pointer"
+                  onClick={() => setSelectedClient(c)}
+                >
                   <td className="px-4 py-3 text-sm font-medium">{c.clientOrganisation.name}</td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">
                     {c.clientOrganisation.abn ?? '-'}
@@ -132,13 +138,19 @@ export function AgentClientsPage() {
                     {!c.revokedAt && !c.isExpired && (
                       <>
                         <button
-                          onClick={() => setEditingClient(c)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingClient(c);
+                          }}
                           className="text-sm text-primary hover:underline"
                         >
                           Edit
                         </button>
                         <button
-                          onClick={() => setRevokeTarget(c)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRevokeTarget(c);
+                          }}
                           className="text-sm text-destructive hover:underline"
                         >
                           Revoke
@@ -196,6 +208,49 @@ export function AgentClientsPage() {
           isLoading={revokeMutation.isPending}
         />
       )}
+
+      {/* Client Detail Panel */}
+      <DetailPanel
+        open={!!selectedClient}
+        onClose={() => setSelectedClient(null)}
+        title="Client Detail"
+      >
+        {selectedClient && (
+          <dl>
+            <DetailRow label="Organisation" value={selectedClient.clientOrganisation.name} />
+            <DetailRow
+              label="Organisation Type"
+              value={selectedClient.clientOrganisation.organisationType}
+            />
+            <DetailRow label="ABN" value={selectedClient.clientOrganisation.abn ?? '-'} mono />
+            <DetailRow label="ACN" value={selectedClient.clientOrganisation.acn ?? '-'} mono />
+            <DetailRow
+              label="Access Level"
+              value={<AccessLevelBadge level={selectedClient.accessLevel} />}
+            />
+            <DetailRow label="Status" value={<StatusBadge access={selectedClient} />} />
+            <DetailRow
+              label="Granted"
+              value={new Date(selectedClient.grantedAt).toLocaleDateString()}
+            />
+            {selectedClient.expiresAt && (
+              <DetailRow
+                label="Expires"
+                value={new Date(selectedClient.expiresAt).toLocaleDateString()}
+              />
+            )}
+            {selectedClient.revokedAt && (
+              <DetailRow
+                label="Revoked"
+                value={new Date(selectedClient.revokedAt).toLocaleDateString()}
+              />
+            )}
+            {selectedClient.notes && <DetailRow label="Notes" value={selectedClient.notes} />}
+            <DetailRow label="Client Org ID" value={selectedClient.clientOrganisationId} mono />
+            <DetailRow label="Access ID" value={selectedClient.id} mono />
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

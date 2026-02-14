@@ -104,7 +104,7 @@ ClearCompliance/
 - PayTo mandate management (create, activate, suspend, revoke)
 - PayTo payment processing (submit, settle, reverse)
 - Trust account management with fund tracking
-- BAS preparation, lodgement, and auto-payment
+- BAS preparation, lodgment, and auto-payment
 
 ### AI Features
 - Anomaly detection (Z-score analysis on PAYGW rates and GST amounts)

@@ -19,9 +19,9 @@ import {
   useSeedCourses,
   useApiClient,
 } from '@/api/hooks';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, DetailPanel, DetailRow } from '@/components/shared';
 import { QuizPanel } from '@/components/learn/QuizPanel';
-import type { LearnLesson } from '@/api/client';
+import type { LearnLesson, LearnCourse } from '@/api/client';
 
 const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
   BEGINNER: 'success',
@@ -34,6 +34,7 @@ export function LearnPage() {
   const { success: showSuccess, error: showError } = useToast();
   const [selectedCourse, setSelectedCourse] = useState<string>('');
   const [selectedLesson, setSelectedLesson] = useState<LearnLesson | null>(null);
+  const [detailCourse, setDetailCourse] = useState<LearnCourse | null>(null);
 
   const { data: coursesData, isLoading: coursesLoading } = useCourses(client);
   const { data: courseData } = useCourse(client, selectedCourse);
@@ -248,12 +249,12 @@ export function LearnPage() {
               <Card
                 key={c.id}
                 className="cursor-pointer hover:shadow-md transition-shadow"
-                onClick={() => setSelectedCourse(c.slug)}
+                onClick={() => setDetailCourse(c)}
                 role="button"
-                aria-label={`Open course: ${c.title}`}
+                aria-label={`View course details: ${c.title}`}
                 tabIndex={0}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setSelectedCourse(c.slug);
+                  if (e.key === 'Enter' || e.key === ' ') setDetailCourse(c);
                 }}
               >
                 <CardHeader>
@@ -278,6 +279,61 @@ export function LearnPage() {
           )}
         </div>
       )}
+
+      {/* Course Detail Panel */}
+      <DetailPanel
+        open={!!detailCourse}
+        onClose={() => setDetailCourse(null)}
+        title={detailCourse?.title || 'Course Detail'}
+      >
+        {detailCourse && (
+          <dl>
+            <DetailRow label="Title" value={detailCourse.title} />
+            <DetailRow label="Description" value={detailCourse.description} />
+            <DetailRow
+              label="Difficulty"
+              value={
+                <Badge variant={difficultyColors[detailCourse.difficultyLevel] || 'default'}>
+                  {detailCourse.difficultyLevel}
+                </Badge>
+              }
+            />
+            <DetailRow label="Category" value={detailCourse.category} />
+            <DetailRow label="Lessons" value={`${detailCourse.lessons?.length || 0} lessons`} />
+            <DetailRow label="Estimated Time" value={`~${detailCourse.estimatedMinutes} min`} />
+            <DetailRow
+              label="Published"
+              value={
+                <Badge variant={detailCourse.isPublished ? 'success' : 'secondary'}>
+                  {detailCourse.isPublished ? 'Yes' : 'No'}
+                </Badge>
+              }
+            />
+            <DetailRow
+              label="Certificate"
+              value={
+                hasCertificate(detailCourse.id) ? (
+                  <Badge variant="success">Earned</Badge>
+                ) : (
+                  <Badge variant="secondary">Not yet</Badge>
+                )
+              }
+            />
+            <DetailRow label="Course ID" value={detailCourse.id} mono />
+            <div className="pt-4">
+              <Button
+                className="w-full"
+                onClick={() => {
+                  setSelectedCourse(detailCourse.slug);
+                  setDetailCourse(null);
+                }}
+              >
+                Open Course
+              </Button>
+            </div>
+          </dl>
+        )}
+      </DetailPanel>
     </div>
   );
 }

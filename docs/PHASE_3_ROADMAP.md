@@ -1727,7 +1727,7 @@ export class STPConnector implements Connector {
 // BAS (Business Activity Statement) Preparation
 export class BASConnector implements Connector {
   id = 'ato-bas';
-  name = 'ATO BAS Lodgement';
+  name = 'ATO BAS Lodgment';
   type = 'ATO_PORTAL' as const;
   version = '1.0.0';
 

@@ -40,7 +40,7 @@
 
 | # | Risk | Rating | Description | Mitigation | Status |
 |---|------|--------|-------------|------------|--------|
-| R1 | **DSP registration** | HIGH | ATO DSP registration required for STP/BAS lodgement. May be delayed or refused. | 30 governance documents prepared. 7 of 12 DSP OSF domains Compliant, 5 Partially Compliant. | In progress |
+| R1 | **DSP registration** | HIGH | ATO DSP registration required for STP/BAS lodgment. May be delayed or refused. | 30 governance documents prepared. 7 of 12 DSP OSF domains Compliant, 5 Partially Compliant. | In progress |
 | R2 | **Regulatory change** | MEDIUM | Changes to ATO requirements, tax rates, or compliance frameworks could require significant platform changes. | Modular architecture with pluggable tax rules engine designed for regulatory change. | Monitoring |
 | R3 | **Privacy / data breach** | MEDIUM | Platform handles sensitive payroll and financial data. Breach could result in regulatory action. | AES-256-GCM encryption, ED25519 signing, RBAC (5 roles, 80+ permissions), database-level tenant isolation across 16 models. | Controls in place |
 | R4 | **Privacy Act compliance** | LOW | Must comply with Australian Privacy Principles for handling personal information. | Privacy Policy (PP-001) aligned to APPs. Data Retention Policy (DRP-001) with 7-year minimum for tax records. | Controls in place |

@@ -31,7 +31,7 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 - Tax calculation engines (PAYGW, GST, FBT, Super Guarantee, Medicare Levy)
 - Ledger immutability and audit trail integrity
 - Evidence pack generation and cryptographic verification
-- BAS preparation, lodgement, and reconciliation workflows
+- BAS preparation, lodgment, and reconciliation workflows
 - CI/CD pipeline configuration and enforcement
 
 ### 2.2 Out of Scope
@@ -178,7 +178,7 @@ TOTAL               1,541/1,541       0 failed   0 skipped   93 files
 
 ```
 Account, Alert, AiAnomalyAlert, AiChatMessage, Allocation, AuditLog,
-BASLodgement, BASPayment, BASPreparation, Connector, Employee,
+BASLodgment, BASPayment, BASPreparation, Connector, Employee,
 Incident, LearnCertificate, LearnProgress, LedgerEntry, Obligation,
 Organisation, PayToAgreement, PayToPayment, Period, Reconciliation,
 TaxWithholding, User
@@ -270,7 +270,7 @@ TaxWithholding, User
 | F-004 | Period state machine prevents all invalid transitions with explicit error types | Informational | Data Integrity |
 | F-005 | Evidence packs are cryptographically signed (Ed25519) with SHA-256 content checksums, enabling independent verification | Informational | Data Integrity |
 | F-006 | RBAC capability matrix fully implemented: 94 actions across 6 roles with compile-time type safety | Informational | Security |
-| F-007 | BAS field mapping maintains full traceability from lodgement fields back to source ledger entries | Informational | Compliance |
+| F-007 | BAS field mapping maintains full traceability from lodgment fields back to source ledger entries | Informational | Compliance |
 | F-008 | PayTo payment processing includes double-submit prevention and agreement lifecycle management | Informational | Operational |
 
 ### 7.2 Observations

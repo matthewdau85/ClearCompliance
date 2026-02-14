@@ -10,8 +10,9 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, ATOBanner, LegalDisclaimer, ATO_PAGE_CONTEXT } from '@/components/shared';
+import { HelpPanel, ATOBanner, LegalDisclaimer, getAtoPageContext } from '@/components/shared';
 import { useApiClient } from '@/api/hooks';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
 
 type TaxType = 'PAYGW' | 'GST' | 'SUPER';
@@ -26,6 +27,8 @@ interface CalcResult {
 
 export function TaxCalculatorPage() {
   const client = useApiClient();
+  const { gstRate, superRate } = useTaxSpec();
+  const pageContext = getAtoPageContext({ gst: gstRate, super: superRate });
   const [taxType, setTaxType] = useState<TaxType>('PAYGW');
   const [amountDollars, setAmountDollars] = useState('');
   const [payPeriod, setPayPeriod] = useState<'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY'>(
@@ -87,9 +90,9 @@ export function TaxCalculatorPage() {
 
       <ATOBanner
         variant="info"
-        title={ATO_PAGE_CONTEXT.taxCalculator.title}
-        message={ATO_PAGE_CONTEXT.taxCalculator.message}
-        atoLink={ATO_PAGE_CONTEXT.taxCalculator.atoLink}
+        title={pageContext.taxCalculator.title}
+        message={pageContext.taxCalculator.message}
+        atoLink={pageContext.taxCalculator.atoLink}
       />
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -248,9 +251,9 @@ export function TaxCalculatorPage() {
         role="note"
       >
         <p className="text-sm text-blue-800 dark:text-blue-300">
-          Calculations use ATO-certified rates (NAT 1004 Schedule 1 for PAYGW, 10% for GST, 11.5%
-          for Super Guarantee). Results are for estimation only — consult your tax agent for
-          compliance purposes.
+          Calculations use ATO-published rates (NAT 1004 Schedule 1 for PAYGW, {gstRate}% for GST,{' '}
+          {superRate}% for Super Guarantee). Results are for estimation only — consult your tax
+          agent for compliance purposes.
         </p>
       </div>
 
