@@ -256,7 +256,46 @@ Var pid
       DetailPrint `"${PRODUCT_NAME}" shutdown complete`
       DetailPrint `========================================`
     ${endIf}
+
+    ; -------------------------------------------------------------------
+    ; Pre-emptive: Delete old uninstaller exe
+    ;
+    ; After customCheckAppRunning returns, installSection.nsh calls
+    ; uninstallOldVersion which runs the OLD uninstaller from disk.
+    ; The OLD uninstaller was compiled WITHOUT our customRemoveFiles
+    ; override — it uses atomicRMDir which fails on any locked file
+    ; and triggers the "APGMS cannot be closed" retry dialog.
+    ;
+    ; By deleting the old uninstaller exe BEFORE uninstallOldVersion
+    ; runs, the ExecWait calls fail immediately → DoesNotExist path →
+    ; graceful return with no error dialog. The new installer then
+    ; overwrites files individually (which succeeds) and writes a
+    ; fresh uninstaller with our customRemoveFiles override.
+    ;
+    ; Safe: Delete on non-existent file is a no-op (first install).
+    ; -------------------------------------------------------------------
+    Delete `$INSTDIR\Uninstall ${PRODUCT_NAME}.exe`
+
   ${endIf}
+!macroend
+
+; ===========================================================================
+; customUnInstallCheck — Safety net for handleUninstallResult
+;
+; Called by handleUninstallResult (installUtil.nsh line 113) AFTER
+; uninstallOldVersion returns. If the old uninstaller returned non-zero
+; (e.g. atomicRMDir failed), the default behavior is to show an error
+; dialog and QUIT the installer.
+;
+; Our override: clear errors and return. The installer continues to
+; extract new files over old ones, which works via individual file
+; overwrites (MoveFile with MOVEFILE_REPLACE_EXISTING).
+; ===========================================================================
+!macro customUnInstallCheck
+  ${if} $R0 != 0
+    DetailPrint `Old uninstaller returned code $R0 — continuing with overwrite`
+  ${endIf}
+  ClearErrors
 !macroend
 
 ; ===========================================================================
