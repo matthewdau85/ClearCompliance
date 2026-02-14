@@ -153,14 +153,65 @@ const pm = require('./lib/process-manager');
 // Configuration
 // ---------------------------------------------------------------------------
 const APP_VERSION = require('./package.json').version;
-const API_PORT = 3210;
-const PG_PORT = 5499;
+const PREFERRED_API_PORT = 3210;
+const PREFERRED_PG_PORT = 5499;
+let API_PORT = PREFERRED_API_PORT;
+let PG_PORT = PREFERRED_PG_PORT;
 const DB_NAME = 'clearcompliance';
 const DB_USER = 'clearcompliance';
 const DB_PASS = 'clearcompliance';
-const DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
+let DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
 const JWT_SECRET = crypto.randomBytes(32).toString('hex');
 const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
+
+// ---------------------------------------------------------------------------
+// Port availability scanner
+//
+// Tries the preferred port first. If it is occupied by a process that is NOT
+// one of ours (i.e. not a stale APGMS process — those are cleaned up earlier),
+// increments by 1 up to MAX_PORT_ATTEMPTS times.
+//
+// Uses a simple net.createServer().listen() probe — if listen succeeds the
+// port is free; if it fails with EADDRINUSE the port is taken.
+// ---------------------------------------------------------------------------
+const MAX_PORT_ATTEMPTS = 10;
+
+function probePort(port) {
+  return new Promise((resolve) => {
+    const srv = require('net').createServer();
+    srv.once('error', () => resolve(false));
+    srv.once('listening', () => {
+      srv.close(() => resolve(true));
+    });
+    srv.listen(port, '127.0.0.1');
+  });
+}
+
+/**
+ * Find an available port starting from `preferred`, trying up to
+ * MAX_PORT_ATTEMPTS consecutive ports. Returns the first free port.
+ *
+ * @param {number} preferred — the port to try first
+ * @param {string} label     — human-readable label for log messages
+ * @returns {Promise<number>}
+ */
+async function findAvailablePort(preferred, label) {
+  for (let i = 0; i < MAX_PORT_ATTEMPTS; i++) {
+    const candidate = preferred + i;
+    const free = await probePort(candidate);
+    if (free) {
+      if (i > 0) {
+        console.log(`[Desktop] ${label}: preferred port ${preferred} in use, using ${candidate} instead`);
+      }
+      return candidate;
+    }
+    console.log(`[Desktop] ${label}: port ${candidate} in use, trying next...`);
+  }
+  throw new Error(
+    `Could not find a free port for ${label} after ${MAX_PORT_ATTEMPTS} attempts ` +
+    `(tried ${preferred}–${preferred + MAX_PORT_ATTEMPTS - 1}).`,
+  );
+}
 
 // ---------------------------------------------------------------------------
 // --shutdown CLI handler
@@ -237,7 +288,7 @@ if (process.argv.includes('--shutdown')) {
 
 // ---------------------------------------------------------------------------
 // Single instance lock — prevent multiple APGMS windows from launching.
-// Each instance tries to start PostgreSQL on port 5499, causing conflicts.
+// Each instance tries to start PostgreSQL on the same port range, causing conflicts.
 //
 // CRITICAL: app.quit() is asynchronous and does NOT stop JS execution.
 // app.exit(0) is synchronous and kills the process immediately.
@@ -864,7 +915,7 @@ async function startPostgres() {
       'PostgreSQL failed to start (the embedded-postgres library returned no details).\n' +
       'Common causes:\n' +
       '  - Running with administrative/elevated privileges\n' +
-      '  - Port 5499 already in use\n' +
+      `  - Port ${PG_PORT} already in use\n` +
       '  - Corrupted data directory (try deleting ' + dataDir + ')',
     );
   }
@@ -1423,7 +1474,14 @@ app.whenReady().then(async () => {
     // Step 1: Clean up orphaned processes from previous crashed sessions
     updateSplashStatus(5, 'Checking for previous sessions');
     console.log('[Desktop] Cleaning up orphaned processes...');
-    await pm.cleanupOrphans([PG_PORT, API_PORT]);
+    await pm.cleanupOrphans([PREFERRED_PG_PORT, PREFERRED_API_PORT]);
+
+    // Step 1b: Discover available ports (after orphan cleanup, before starting services)
+    updateSplashStatus(8, 'Finding available ports');
+    PG_PORT = await findAvailablePort(PREFERRED_PG_PORT, 'PostgreSQL');
+    API_PORT = await findAvailablePort(PREFERRED_API_PORT, 'API');
+    DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
+    console.log(`[Desktop] Ports resolved: PG=${PG_PORT}, API=${API_PORT}`);
 
     // Step 2: Validate all required files/binaries exist
     updateSplashStatus(10, 'Validating installation files');
