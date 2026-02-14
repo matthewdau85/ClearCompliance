@@ -1,0 +1,206 @@
+/**
+ * Legal Disclaimer Component
+ *
+ * Global disclaimer and page-specific legal notices.
+ * Protects the operator by clearly stating this software is not a substitute
+ * for professional tax advice and that the user is responsible for verifying
+ * accuracy of all data, payments, and dates.
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { Scale, ExternalLink } from 'lucide-react';
+
+interface LegalDisclaimerProps {
+  /** Compact single-line variant for footers/sidebars */
+  compact?: boolean;
+  className?: string;
+}
+
+/**
+ * Full legal disclaimer shown on tax-sensitive pages (BAS, Tax Calculator,
+ * Obligations, Allocations, Evidence, Ledger).
+ */
+export function LegalDisclaimer({ compact = false, className = '' }: LegalDisclaimerProps) {
+  if (compact) {
+    return (
+      <p className={`text-[11px] text-muted-foreground leading-tight ${className}`}>
+        ClearCompliance is not a registered tax agent and does not provide tax, financial, or legal
+        advice. This software is a tool to assist with record-keeping and calculations only. You are
+        solely responsible for verifying the accuracy of all information. Always consult the{' '}
+        <a
+          href="https://www.ato.gov.au"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-foreground"
+        >
+          ATO
+        </a>{' '}
+        or a registered tax agent for guidance.
+      </p>
+    );
+  }
+
+  return (
+    <div
+      className={`rounded-lg border border-muted bg-muted/30 p-4 ${className}`}
+      role="contentinfo"
+      aria-label="Legal disclaimer"
+    >
+      <div className="flex items-start gap-3">
+        <Scale className="h-4 w-4 flex-shrink-0 mt-0.5 text-muted-foreground" />
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <strong>Important:</strong> ClearCompliance is a compliance record-keeping and
+            calculation tool only. It is <strong>not a substitute</strong> for advice from the
+            Australian Taxation Office (ATO) or a registered tax agent. All tax rates, thresholds,
+            and due dates are sourced from published ATO schedules but may change without notice.
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <strong>Your responsibility:</strong> You are solely responsible for verifying that all
+            amounts, payment receipts, lodgement dates, and tax calculations presented by this
+            software are accurate and complete before relying on them for any purpose. You must
+            independently verify all information using official ATO resources and confirm that
+            payments have been received by the ATO.
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            This software does not lodge documents with the ATO on your behalf unless you have
+            explicitly configured and authorised ATO integration. No liability is accepted for
+            errors, omissions, or losses arising from use of this software.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <a
+              href="https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              ATO BAS Guide <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              ATO PAYGW Guide <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://www.ato.gov.au/businesses-and-organisations/super-for-employers"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              ATO Super for Employers <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/your-practice/digital-service-providers"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              ATO DSP Information <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Page-specific ATO educational banners.
+ * Each returns an ATOBanner + LegalDisclaimer appropriate for the page context.
+ */
+export const ATO_PAGE_CONTEXT = {
+  taxCalculator: {
+    title: 'ATO Tax Calculation Reference',
+    message:
+      'Tax calculations use rates from ATO published schedules (NAT 1004 for PAYGW, current GST rate of 10%, Super Guarantee rate of 11.5%). These rates are updated annually. Always verify calculations against official ATO tools before lodging.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/tax-rates-and-codes/tax-table-for-daily-and-casual-workers',
+      text: 'ATO Tax Tables',
+    },
+  },
+  bas: {
+    title: 'BAS Lodgement Responsibility',
+    message:
+      'BAS amounts shown are calculated from your ledger entries. You must verify all fields (W1-W5, 1A, 1B, Label 9) are correct before lodging with the ATO. Incorrect lodgement may result in penalties. If in doubt, consult a registered BAS agent or tax agent.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas',
+      text: 'ATO BAS Information',
+    },
+  },
+  obligations: {
+    title: 'Lodgement Due Dates',
+    message:
+      'Due dates shown follow the standard ATO lodgement program. If you use a registered tax agent or BAS agent, extended due dates may apply. Late lodgement and payment may attract penalties and interest (General Interest Charge). Check the ATO lodgement program for your specific circumstances.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program',
+      text: 'ATO Lodgement Program',
+    },
+  },
+  allocations: {
+    title: 'Tax Account Allocations',
+    message:
+      'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgement time.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
+      text: 'ATO Payment Options',
+    },
+  },
+  evidence: {
+    title: 'Record-Keeping Requirements',
+    message:
+      'The ATO requires businesses to keep records for 5 years from when you prepared or obtained them, or completed the transactions (whichever is later). Evidence packs generated by this system assist with record-keeping but do not replace your obligation to retain source documents.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business',
+      text: 'ATO Record Keeping Guide',
+    },
+  },
+  ledger: {
+    title: 'Financial Record Accuracy',
+    message:
+      'Ledger entries form the basis of your tax calculations and BAS preparation. Ensure all entries are accurate and supported by source documents. Entries cannot be modified once posted — corrections are made via reversal entries to maintain a complete audit trail.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/how-to-keep-your-records',
+      text: 'ATO How to Keep Records',
+    },
+  },
+  reconciliation: {
+    title: 'Reconciliation Before Lodgement',
+    message:
+      'Reconcile your accounts before locking a period and preparing your BAS. Unresolved variances may indicate missing transactions, duplicate entries, or data entry errors that could lead to incorrect lodgement.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-reporting-and-paying/gst-reconciliation-tool',
+      text: 'ATO GST Reconciliation Tool',
+    },
+  },
+  superannuation: {
+    title: 'Super Guarantee Obligations',
+    message:
+      'Employers must pay super for eligible employees at the current rate (11.5% from 1 July 2024, 12% from 1 July 2025) on ordinary time earnings up to the maximum contribution base. Super must be paid at least quarterly by the 28th of the month after the quarter ends. Late payment attracts the Super Guarantee Charge (SGC).',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-contributions/how-much-super-to-pay',
+      text: 'ATO Super Guarantee Rate',
+    },
+  },
+  gst: {
+    title: 'GST Registration and Reporting',
+    message:
+      'You must register for GST if your business has a GST turnover of $75,000 or more ($150,000 for non-profits). Once registered, you must lodge BAS and report GST collected and paid. The current GST rate is 10%.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
+      text: 'ATO GST Registration',
+    },
+  },
+  payto: {
+    title: 'Payment Verification',
+    message:
+      'Always verify that payments initiated through this system have been received by the ATO. Payment processing times vary. Check your ATO account via the ATO Business Portal or myGov to confirm receipt before the due date.',
+    atoLink: {
+      url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay',
+      text: 'ATO How to Pay',
+    },
+  },
+} as const;

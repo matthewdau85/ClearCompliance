@@ -21,7 +21,14 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel, markStepComplete } from '@/components/shared';
+import {
+  useToast,
+  HelpPanel,
+  markStepComplete,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+} from '@/components/shared';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
@@ -565,6 +572,13 @@ export function BasPage() {
         <HelpPanel pageId="bas" />
       </div>
 
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.bas.title}
+        message={ATO_PAGE_CONTEXT.bas.message}
+        atoLink={ATO_PAGE_CONTEXT.bas.atoLink}
+      />
+
       {/* ATO Information Banner */}
       <div
         className="rounded-lg border border-blue-300 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-700 p-4"
@@ -913,6 +927,8 @@ export function BasPage() {
           isPending={confirmAto.isPending}
         />
       )}
+
+      <LegalDisclaimer />
     </div>
   );
 }

@@ -10,7 +10,14 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, useToast, markStepComplete } from '@/components/shared';
+import {
+  HelpPanel,
+  useToast,
+  markStepComplete,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+} from '@/components/shared';
 import {
   usePeriods,
   useReconciliation,
@@ -132,6 +139,13 @@ export function ReconciliationPage() {
         </div>
         <HelpPanel pageId="reconciliation" />
       </div>
+
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.reconciliation.title}
+        message={ATO_PAGE_CONTEXT.reconciliation.message}
+        atoLink={ATO_PAGE_CONTEXT.reconciliation.atoLink}
+      />
 
       {/* Period Selector */}
       <Card>
@@ -359,6 +373,8 @@ export function ReconciliationPage() {
           </CardContent>
         </Card>
       )}
+
+      <LegalDisclaimer />
     </div>
   );
 }

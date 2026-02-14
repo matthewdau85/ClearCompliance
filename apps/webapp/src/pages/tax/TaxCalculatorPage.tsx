@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel } from '@/components/shared';
+import { HelpPanel, ATOBanner, LegalDisclaimer, ATO_PAGE_CONTEXT } from '@/components/shared';
 import { useApiClient } from '@/api/hooks';
 import { formatCurrency } from '@/lib/utils';
 
@@ -84,6 +84,13 @@ export function TaxCalculatorPage() {
         </div>
         <HelpPanel pageId="tax" />
       </div>
+
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.taxCalculator.title}
+        message={ATO_PAGE_CONTEXT.taxCalculator.message}
+        atoLink={ATO_PAGE_CONTEXT.taxCalculator.atoLink}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Input Panel */}
@@ -246,6 +253,8 @@ export function TaxCalculatorPage() {
           compliance purposes.
         </p>
       </div>
+
+      <LegalDisclaimer />
     </div>
   );
 }

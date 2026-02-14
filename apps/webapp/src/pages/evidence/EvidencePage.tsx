@@ -12,7 +12,13 @@ import { Download, FileCheck, Shield, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { useToast, HelpPanel } from '@/components/shared';
+import {
+  useToast,
+  HelpPanel,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+} from '@/components/shared';
 import { usePeriods, useGenerateEvidence, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
@@ -111,6 +117,13 @@ export function EvidencePage() {
         </div>
         <HelpPanel pageId="evidence" />
       </div>
+
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.evidence.title}
+        message={ATO_PAGE_CONTEXT.evidence.message}
+        atoLink={ATO_PAGE_CONTEXT.evidence.atoLink}
+      />
 
       {/* Period Selector */}
       <Card>
@@ -298,6 +311,8 @@ export function EvidencePage() {
           </p>
         </CardContent>
       </Card>
+
+      <LegalDisclaimer />
     </div>
   );
 }
