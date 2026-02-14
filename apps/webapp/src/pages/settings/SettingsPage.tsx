@@ -306,7 +306,7 @@ export function SettingsPage() {
             <div>
               <dt className="text-sm font-medium text-muted-foreground">API Endpoint</dt>
               <dd className="mt-1 text-sm font-mono text-xs">
-                {import.meta.env.VITE_API_URL || window.location.origin}
+                {window.desktop?.apiUrl || import.meta.env.VITE_API_URL || window.location.origin}
               </dd>
             </div>
           </dl>
