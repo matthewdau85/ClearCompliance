@@ -17,6 +17,10 @@
 ;   Phase 3: Wait for Windows to release file handles.
 ; ---------------------------------------------------------------------------
 
+; Suppress warning 6000 (unknown variable/constant "IsPowerShellAvailable")
+; raised by electron-builder's NSIS helpers against the cached NSIS 3.x compiler.
+!pragma warning disable 6000
+
 !include "getProcessInfo.nsh"
 Var pid
 
