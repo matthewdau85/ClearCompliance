@@ -59,13 +59,15 @@ pnpm typecheck
 
 ## Branch Strategy
 
-- **`main`** — Stable milestones only. Do not push directly.
-- **`dev`** — Active development branch. All PRs target `dev`.
-- **`feature/*`** — Feature branches created from `dev`.
+- **`main`** — Default branch. Stable releases are tagged here.
+- **`dev`** — Active development branch. Daily work happens here.
+- **`feature/*`** — Feature branches created from `dev`, merged back to `dev`.
 
 ```
-feature/my-change → dev (via PR) → main (via milestone merge)
+feature/my-change → dev (direct push or squash merge) → main (milestone merge)
 ```
+
+**Note:** This is currently a solo-developer project. Changes are pushed directly to `dev` and merged to `main` for releases. No PRs are required, but the PR template exists for future contributors.
 
 ## Commit Conventions
 
@@ -222,15 +224,19 @@ ClearCompliance/
 │       │   └── contexts/     # React context providers
 │       └── vitest.config.ts
 ├── packages/
-│   └── shared/               # Shared TypeScript code
-│       ├── src/
-│       │   ├── contracts/    # Zod schemas for API validation
-│       │   ├── calculators/  # Tax calculation engines
-│       │   ├── rbac/         # Role-based access control
-│       │   └── utils/        # Hashing, encryption, formatting
-│       └── vitest.config.ts
+│   ├── shared/               # Shared TypeScript code
+│   │   ├── src/
+│   │   │   ├── contracts/    # Zod schemas for API validation
+│   │   │   ├── calculators/  # Tax calculation engines
+│   │   │   ├── rbac/         # Role-based access control
+│   │   │   └── utils/        # Hashing, encryption, formatting
+│   │   └── vitest.config.ts
+│   ├── plugins/              # Tax jurisdiction plugins (au-2021 through au-2025)
+│   └── connectors/           # External system connectors (16 connectors)
+├── desktop-app/              # Electron desktop app
 ├── infra/
 │   └── prisma/               # Database schema and migrations
+├── fixtures/                 # Demo data fixtures
 ├── docs/                     # Documentation
 ├── scripts/                  # Operational scripts
 └── tests/

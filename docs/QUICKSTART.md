@@ -113,6 +113,30 @@ alerts, obligations, BAS returns, AI features, ClearLearn courses, and more.
 
 ---
 
+## Option E: Desktop App (Standalone)
+
+Run the full stack as a standalone desktop application — no PostgreSQL, no Docker, no server setup:
+
+```bash
+cd desktop-app
+
+# Build and package for Windows (can run from WSL)
+./scripts/clean-build.sh win
+
+# Build for current platform
+./scripts/clean-build.sh
+```
+
+The installer will be in `desktop-app/dist/`. Run it to install. The app bundles:
+- Embedded PostgreSQL (port 5499)
+- Fastify API server (port 3210)
+- React webapp in an Electron window
+- Auto-migrations on every launch
+
+See [DISTRIBUTION.md](../DISTRIBUTION.md) for full details.
+
+---
+
 ## Verify It Works
 
 ### Browser
@@ -188,7 +212,7 @@ To switch users, change the `X-User-Id` header or log in with email/password. Th
 ## Running Tests
 
 ```bash
-# All tests (1,003 across 86 files)
+# All tests (1,577 across 95 files)
 pnpm test
 
 # Specific packages
@@ -244,7 +268,7 @@ ClearCompliance/
 ├── apps/
 │   ├── api-gateway/          # Fastify REST API
 │   │   └── src/
-│   │       ├── routes/       # 22 route modules
+│   │       ├── routes/       # 26 route modules
 │   │       ├── services/     # Business logic
 │   │       ├── middleware/    # Auth, rate limit, tenant isolation
 │   │       └── utils/        # Helpers
@@ -256,8 +280,9 @@ ClearCompliance/
 │           └── api/          # API client
 ├── packages/
 │   ├── shared/               # Tax calculators, types, contracts
-│   ├── plugins/              # Tax jurisdiction plugins (au-2024, au-2025)
+│   ├── plugins/              # Tax jurisdiction plugins (au-2021 through au-2025)
 │   └── connectors/           # External system connectors (16 connectors)
+├── desktop-app/              # Electron desktop app (see DISTRIBUTION.md)
 ├── infra/prisma/             # Database schema + migrations
 ├── fixtures/demo/            # Demo data fixtures
 ├── scripts/                  # Seed, cleanup, health-check
