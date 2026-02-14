@@ -280,6 +280,22 @@ Var pid
 !macroend
 
 ; ===========================================================================
+; customInstall — Post-install: hide resource directories
+;
+; api-dist, webapp-dist, and prisma sit in resources/ as plain folders
+; (extraResources, outside ASAR). Set the Hidden attribute so they don't
+; appear in Explorer by default. The app reads them via absolute paths
+; so the hidden flag has no effect on functionality.
+; ===========================================================================
+!macro customInstall
+  nsExec::Exec 'attrib +H "$INSTDIR\resources\api-dist"'
+  nsExec::Exec 'attrib +H "$INSTDIR\resources\webapp-dist"'
+  nsExec::Exec 'attrib +H "$INSTDIR\resources\prisma"'
+  nsExec::Exec 'attrib +H "$INSTDIR\resources\app.asar"'
+  nsExec::Exec 'attrib +H "$INSTDIR\resources\app.asar.unpacked"'
+!macroend
+
+; ===========================================================================
 ; customUnInstallCheck — Safety net for handleUninstallResult
 ;
 ; Called by handleUninstallResult (installUtil.nsh line 113) AFTER
