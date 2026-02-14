@@ -262,7 +262,7 @@ export function GlobalSearch() {
       try {
         const baseUrl = import.meta.env.VITE_API_URL || '';
         const response = await fetch(
-          `${baseUrl}/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`,
+          `${baseUrl}/v1/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`,
           {
             headers: {
               'Content-Type': 'application/json',
