@@ -854,6 +854,66 @@ async function startPostgres() {
 }
 
 // ---------------------------------------------------------------------------
+// SQL statement splitter — respects dollar-quoted strings
+//
+// PostgreSQL uses $tag$ ... $tag$ (commonly $$ ... $$) for function bodies,
+// DO blocks, and trigger definitions. These blocks contain semicolons that
+// are NOT statement boundaries. A naive split on ";" would break these.
+//
+// This parser tracks whether we're inside a dollar-quoted block and only
+// splits on semicolons that are outside all quoting.
+// ---------------------------------------------------------------------------
+function splitSqlStatements(sql) {
+  const statements = [];
+  let current = '';
+  let i = 0;
+  let inDollarQuote = null; // null or the tag string (e.g. "$$" or "$fn$")
+
+  while (i < sql.length) {
+    // Check for dollar-quote start/end: $tag$ where tag is [a-zA-Z0-9_]*
+    if (sql[i] === '$' && !inDollarQuote) {
+      const tagMatch = sql.slice(i).match(/^\$([a-zA-Z0-9_]*)\$/);
+      if (tagMatch) {
+        inDollarQuote = tagMatch[0]; // e.g. "$$" or "$fn$"
+        current += inDollarQuote;
+        i += inDollarQuote.length;
+        continue;
+      }
+    } else if (inDollarQuote && sql[i] === '$') {
+      // Check for closing dollar-quote
+      if (sql.slice(i, i + inDollarQuote.length) === inDollarQuote) {
+        current += inDollarQuote;
+        i += inDollarQuote.length;
+        inDollarQuote = null;
+        continue;
+      }
+    }
+
+    // Semicolon outside dollar-quote = statement boundary
+    if (sql[i] === ';' && !inDollarQuote) {
+      const trimmed = current.trim();
+      if (trimmed.length > 0) {
+        statements.push(trimmed);
+      }
+      current = '';
+      i++;
+      continue;
+    }
+
+    current += sql[i];
+    i++;
+  }
+
+  // Last statement (may not end with semicolon)
+  const trimmed = current.trim();
+  if (trimmed.length > 0) {
+    statements.push(trimmed);
+  }
+
+  return statements;
+}
+
+// ---------------------------------------------------------------------------
 // In-process migration runner
 // ---------------------------------------------------------------------------
 async function runMigrations() {
@@ -975,12 +1035,10 @@ async function runMigrations() {
 
       // PostgreSQL's prepared statement protocol (used by Prisma) rejects
       // multi-statement queries. Migration files contain many DDL statements
-      // separated by semicolons. Split into individual statements and
-      // execute each one sequentially.
-      const statements = sql
-        .split(/;[\t ]*\r?\n/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
+      // separated by semicolons. Split into individual statements, but
+      // respect dollar-quoted blocks ($$ ... $$) which contain semicolons
+      // inside function/trigger bodies (e.g., BEGIN ... END;).
+      const statements = splitSqlStatements(sql);
 
       console.log(`[Desktop] Applying migration: ${dir.name} (${statements.length} statements)`);
       for (const stmt of statements) {
