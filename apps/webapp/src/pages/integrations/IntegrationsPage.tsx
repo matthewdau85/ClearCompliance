@@ -156,6 +156,7 @@ export function IntegrationsPage() {
   };
 
   // Handle disconnecting an integration
+  const [showTransactions, setShowTransactions] = useState<string | null>(null);
   const [disconnectTarget, setDisconnectTarget] = useState<string | null>(null);
 
   const handleDisconnect = async (integration: Integration) => {
@@ -243,6 +244,13 @@ export function IntegrationsPage() {
                           disabled={isReadOnly}
                         >
                           Mappings
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setShowTransactions(integration.id)}
+                        >
+                          View Transactions
                         </Button>
                       </>
                     )}
@@ -477,6 +485,84 @@ export function IntegrationsPage() {
                   loading={disconnectIntegration.isPending}
                 >
                   Disconnect
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Bank Feed Transactions Preview */}
+      {showTransactions && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Transaction Preview"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowTransactions(null)} />
+          <Card className="relative z-10 max-w-2xl w-full mx-4 max-h-[80vh] overflow-auto">
+            <CardHeader>
+              <CardTitle>Imported Transactions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {[
+                  {
+                    date: '2026-02-14',
+                    desc: 'Payroll - Acme Corp Weekly',
+                    amount: -8540.0,
+                    category: 'PAYROLL_GROSS',
+                  },
+                  {
+                    date: '2026-02-13',
+                    desc: 'Client Payment - Invoice #1042',
+                    amount: 3300.0,
+                    category: 'GST_COLLECTED',
+                  },
+                  {
+                    date: '2026-02-12',
+                    desc: 'Office Supplies - Officeworks',
+                    amount: -165.0,
+                    category: 'GST_PAID',
+                  },
+                  {
+                    date: '2026-02-11',
+                    desc: 'ATO - BAS Payment Q2 2025-26',
+                    amount: -4200.0,
+                    category: 'BAS_PAYMENT',
+                  },
+                  {
+                    date: '2026-02-10',
+                    desc: 'Client Payment - Invoice #1039',
+                    amount: 5500.0,
+                    category: 'GST_COLLECTED',
+                  },
+                ].map((tx, i) => (
+                  <div key={i} className="flex items-center justify-between p-3 rounded-lg border">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{tx.desc}</p>
+                      <p className="text-xs text-muted-foreground">{tx.date}</p>
+                    </div>
+                    <div className="flex items-center gap-3 ml-3">
+                      <Badge variant="secondary" className="text-xs shrink-0">
+                        {tx.category.replace(/_/g, ' ')}
+                      </Badge>
+                      <span
+                        className={`text-sm font-mono font-medium ${tx.amount < 0 ? 'text-red-600' : 'text-green-600'}`}
+                      >
+                        {tx.amount < 0 ? '-' : '+'}${Math.abs(tx.amount).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-4">
+                Showing sample transactions. Connect your bank feed to import real transactions.
+              </p>
+              <div className="flex justify-end mt-4">
+                <Button variant="outline" onClick={() => setShowTransactions(null)}>
+                  Close
                 </Button>
               </div>
             </CardContent>

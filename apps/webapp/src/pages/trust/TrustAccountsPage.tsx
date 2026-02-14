@@ -18,6 +18,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useToast, DetailPanel, DetailRow } from '@/components/shared';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
 import type { TrustAccount } from '@/api/client';
 import { Vault, Shield, Receipt, Users } from 'lucide-react';
@@ -70,6 +71,7 @@ function StatCard({ icon: Icon, label, value, description, color }: StatCardProp
 export function TrustAccountsPage() {
   const client = useApiClient();
   const { success, error: showError } = useToast();
+  const { penaltyConfig } = useTaxSpec();
 
   const { data: accountsData, isLoading: loadingAccounts } = useTrustAccounts(client);
   const { data: summaryData, isLoading: loadingSummary } = useTrustAccountSummary(client);
@@ -153,6 +155,35 @@ export function TrustAccountsPage() {
           {showFundForm ? 'Cancel' : 'Fund Account'}
         </Button>
       </div>
+
+      {/* Underfunding Warning — shown when trust balance is low */}
+      {!loadingSummary && summary && summary.totalBalanceCents === 0 && (
+        <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/20 dark:border-amber-800">
+          <Shield className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-medium text-amber-800 dark:text-amber-300">
+              Trust account balances may not cover upcoming obligations
+            </p>
+            <p className="text-sm text-amber-700 dark:text-amber-400">
+              Insufficient funds at payment time will incur the General Interest Charge
+              {penaltyConfig
+                ? ` (currently ${(penaltyConfig.gicAnnualRate * 100).toFixed(2)}% p.a.)`
+                : ''}{' '}
+              on any shortfall. Consider funding your trust accounts now.{' '}
+              {penaltyConfig?.atoLinks?.paymentPlans && (
+                <a
+                  href={penaltyConfig.atoLinks.paymentPlans}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-medium"
+                >
+                  ATO: Payment Plans &rarr;
+                </a>
+              )}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Summary Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

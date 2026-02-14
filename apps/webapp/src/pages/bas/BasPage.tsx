@@ -19,8 +19,10 @@ import {
   useLodgeBas,
   useConfirmAtoLodgment,
   useApiClient,
+  useAiForecast,
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import {
   useToast,
   HelpPanel,
@@ -31,6 +33,7 @@ import {
   DetailPanel,
   DetailRow,
 } from '@/components/shared';
+import { TrendingUp } from 'lucide-react';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
@@ -501,6 +504,8 @@ export function BasPage() {
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
+  const { data: forecastData } = useAiForecast(client);
+  const { penaltyConfig } = useTaxSpec();
   const prepareBas = usePrepareBas(client);
   const lodgeBas = useLodgeBas(client);
   const confirmAto = useConfirmAtoLodgment(client);
@@ -618,6 +623,65 @@ export function BasPage() {
           </p>
         </div>
       </div>
+
+      {/* AI Forecast Banner */}
+      {forecastData?.forecast && (
+        <div
+          className="rounded-lg border border-indigo-200 bg-indigo-50 dark:bg-indigo-950/20 dark:border-indigo-700 p-4"
+          role="status"
+        >
+          <div className="flex items-start gap-3">
+            <TrendingUp className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-indigo-800 dark:text-indigo-300">
+                AI Forecast: Next period estimated{' '}
+                <span className="font-bold">
+                  {formatCurrency(forecastData.forecast.nextPeriod.totalCents)}
+                </span>{' '}
+                ({forecastData.forecast.confidence.toLowerCase()} confidence)
+              </p>
+              <p className="text-xs text-indigo-700 dark:text-indigo-400 mt-1">
+                PAYGW trend: {forecastData.forecast.trends.paygw.toLowerCase()} | GST trend:{' '}
+                {forecastData.forecast.trends.gst.toLowerCase()}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FTL Penalty Warning */}
+      {penaltyConfig &&
+        (() => {
+          const draftBas = (basData?.basReturns || []).filter((b: any) => b.status === 'DRAFT');
+          const ftlUnit = penaltyConfig.ftlPenaltyUnitDollars;
+          const ftlMax = ftlUnit * penaltyConfig.ftlMaxPeriods;
+          const gicRate = (penaltyConfig.gicAnnualRate * 100).toFixed(2);
+          if (draftBas.length === 0) return null;
+          return (
+            <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/20 dark:border-amber-800">
+              <TrendingUp className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-medium text-amber-800 dark:text-amber-300">
+                  {draftBas.length} draft BAS return{draftBas.length > 1 ? 's' : ''} pending
+                  lodgement
+                </p>
+                <p className="text-sm text-amber-700 dark:text-amber-400">
+                  Failure to lodge BAS on time incurs a penalty of ${ftlUnit} for each 28-day period
+                  (up to {penaltyConfig.ftlMaxPeriods} periods = ${ftlMax.toLocaleString()}). Late
+                  payment also attracts GIC at {gicRate}% p.a.{' '}
+                  <a
+                    href={penaltyConfig.atoLinks.failureToLodge}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-medium"
+                  >
+                    ATO: Failure to Lodge &rarr;
+                  </a>
+                </p>
+              </div>
+            </div>
+          );
+        })()}
 
       {/* Prepare New BAS */}
       <Card data-tour="bas-prepare">

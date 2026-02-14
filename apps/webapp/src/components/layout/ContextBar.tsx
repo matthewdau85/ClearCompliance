@@ -7,14 +7,23 @@
  * @module @clearcompliance/webapp
  */
 
+import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Building2, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePeriodContext } from '@/contexts/PeriodContext';
 import { PeriodSelector } from '@/components/ui/PeriodSelector';
 
 export function ContextBar() {
+  const navigate = useNavigate();
   const { tenant, organisation } = useAuth();
   const { selectedPeriod, setSelectedPeriod, periods, isLoading } = usePeriodContext();
+
+  const handlePeriodSelect = (period: Parameters<typeof setSelectedPeriod>[0]) => {
+    setSelectedPeriod(period);
+    if (period) {
+      navigate(`/periods?periodId=${period.id}`);
+    }
+  };
 
   return (
     <div
@@ -46,7 +55,7 @@ export function ContextBar() {
             <PeriodSelector
               periods={periods}
               selectedPeriod={selectedPeriod}
-              onSelect={setSelectedPeriod}
+              onSelect={handlePeriodSelect}
               isLoading={isLoading}
             />
           </div>

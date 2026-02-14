@@ -31,6 +31,8 @@ vi.mock('@/api/hooks', () => ({
   useAlerts: vi.fn(),
   useObligations: vi.fn(),
   useBasReturns: vi.fn(),
+  useAiAnomalies: vi.fn(),
+  useAiForecast: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
@@ -41,6 +43,8 @@ import {
   useAlerts,
   useObligations,
   useBasReturns,
+  useAiAnomalies,
+  useAiForecast,
 } from '@/api/hooks';
 
 describe('Dashboard', () => {
@@ -98,6 +102,18 @@ describe('Dashboard', () => {
 
     vi.mocked(useBasReturns).mockReturnValue({
       data: { basReturns: [] },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useAiAnomalies).mockReturnValue({
+      data: { anomalies: [] },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useAiForecast).mockReturnValue({
+      data: null,
       isLoading: false,
       error: null,
     } as any);

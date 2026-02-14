@@ -2,6 +2,45 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.16.0] — 2026-02-15
+
+### Features
+
+- *(api,db)* Auto Tax Sweep — automatically allocate PAYGW/GST/Super to trust accounts when locking a period
+- *(api)* `autoSweepEnabled` org setting with schema migration
+- *(api)* Idempotent allocation execution (duplicate sweep calls produce no duplicates)
+- *(api)* AutoSweepService with calculate→execute orchestration and audit trail
+- *(api)* Tax spec endpoint now includes `penaltyConfig` with GIC/FTL/SGC rates
+- *(plugins)* PenaltyConfig added to all 5 tax year plugins (au-2021 through au-2025)
+- *(webapp)* AI Insights dashboard widget with anomaly count and BAS forecast
+- *(webapp)* AI-powered Natural Language Search tab on AI page
+- *(webapp)* AI Smart Categorization in ledger entry posting (AI Suggest button)
+- *(webapp)* AI search toggle in Global Search (Ctrl+K)
+- *(webapp)* Anomaly badges on Periods page for unacknowledged AI alerts
+- *(webapp)* AI BAS Forecast banner on BAS page
+- *(webapp)* Period selector in ContextBar navigates to Periods page
+- *(webapp)* Periods page reads URL `?periodId=` param to auto-open detail panel
+- *(webapp)* 10 new help content entries (tax, accounts, allocations, reconciliation, payto, trust, agents, tokens, profile, wizard)
+- *(webapp)* Help search extended to cover requiredInputs, commonMistakes, and acceptance
+- *(webapp)* Proactive compliance warnings — GIC, FTL penalties, SGC consequences
+- *(webapp)* Obligations page: overdue/upcoming warnings with current GIC rate, penalty estimate in detail panel
+- *(webapp)* BAS page: failure-to-lodge penalty warning for draft returns
+- *(webapp)* Periods page: overdue period warnings linking to ATO penalties
+- *(webapp)* Trust accounts page: underfunding warning with GIC rate
+- *(webapp)* PenaltyConfig exposed via TaxSpecContext (rates sourced from active tax spec)
+- *(webapp)* Auto-sweep toggle on Settings page
+- *(webapp)* Lock period response includes auto-sweep results with toast feedback
+- *(webapp)* CSV bulk import for ledger entries with client-side parsing and preview
+- *(webapp)* Ledger transaction search filter
+- *(webapp)* Bank feed transaction preview on connected integrations
+- *(webapp)* Updated ATO_PAGE_CONTEXT with penalty and GIC information
+
+### Tests
+
+- Auto-sweep service: 5 tests (sweep enabled/disabled, idempotent, partial allocations)
+- Allocation service: updated with idempotency mock
+- Periods route: updated with auto-sweep mock
+
 ## [unreleased]
 
 ### Bug Fixes

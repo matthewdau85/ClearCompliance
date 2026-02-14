@@ -55,6 +55,12 @@ export function useAiForecast(client: ApiClient) {
   });
 }
 
+export function useAiSearch(client: ApiClient) {
+  return useMutation({
+    mutationFn: (query: string) => client.aiSearch(query),
+  });
+}
+
 export function useAiCategorize(client: ApiClient) {
   return useMutation({
     mutationFn: (data: { description: string; amountCents: number; date: string }) =>

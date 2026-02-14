@@ -22,6 +22,7 @@ import type {
   GstConfig,
   SuperConfig,
   FbtConfig,
+  PenaltyConfig,
   TaxType,
 } from '../types.js';
 
@@ -342,6 +343,34 @@ const checksums = computeChecksums();
  * Super: 11.5% guarantee rate
  * FBT: 47% rate with Type 1/Type 2 gross-up
  */
+// =============================================================================
+// Penalty and Interest Charge Configuration (2024-25)
+// GIC rate: Q3 2024-25 (1 Jan – 31 Mar 2025) = 11.36%
+// FTL penalty unit: $313 (indexed 1 July 2024)
+// =============================================================================
+
+const penaltyConfig: PenaltyConfig = {
+  gicAnnualRate: 0.1136,
+  gicDailyRate: 0.1136 / 365,
+  gicEffectiveFrom: '2025-01-01',
+  ftlPenaltyUnitDollars: 313,
+  ftlMaxPeriods: 5,
+  sgcNominalInterestRate: 0.1,
+  sgcAdminFeePerEmployeeCents: 2000,
+  atoLinks: {
+    gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
+    failureToLodge:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+    administrativePenalties:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+    sgCharge:
+      'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+    penaltiesOverview:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+    paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+  },
+};
+
 export const au2024Plugin: Plugin = {
   manifest: {
     id: 'au-2024',
@@ -361,6 +390,7 @@ export const au2024Plugin: Plugin = {
   fbtConfig,
   statutoryDates,
   helpRepaymentBrackets,
+  penaltyConfig,
 };
 
 // Export individual components for testing

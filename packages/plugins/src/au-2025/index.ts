@@ -26,6 +26,7 @@ import type {
   FbtConfig,
   MedicareLevyConfig,
   PaygiConfig,
+  PenaltyConfig,
   TaxType,
 } from '../types.js';
 
@@ -395,6 +396,35 @@ const paygiConfig: PaygiConfig = {
 };
 
 // =============================================================================
+// Penalty and Interest Charge Configuration (2025-26)
+// GIC rate: Q3 2025-26 (1 Jan – 31 Mar 2026) = 11.22%
+// FTL penalty unit: $330 (indexed 1 July 2025)
+// SGC: 10% nominal interest + $20/employee admin fee
+// =============================================================================
+
+const penaltyConfig: PenaltyConfig = {
+  gicAnnualRate: 0.1122,
+  gicDailyRate: 0.1122 / 365,
+  gicEffectiveFrom: '2026-01-01',
+  ftlPenaltyUnitDollars: 330,
+  ftlMaxPeriods: 5,
+  sgcNominalInterestRate: 0.1,
+  sgcAdminFeePerEmployeeCents: 2000,
+  atoLinks: {
+    gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
+    failureToLodge:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+    administrativePenalties:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+    sgCharge:
+      'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+    penaltiesOverview:
+      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+    paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+  },
+};
+
+// =============================================================================
 // Build Plugin with Checksums
 // =============================================================================
 
@@ -449,6 +479,7 @@ export const au2025Plugin: Plugin = {
   stslCoefficientTables: { tft: stslCoefficientsTft, noTft: stslCoefficientsNoTft },
   medicareLevyConfig,
   paygiConfig,
+  penaltyConfig,
 };
 
 // Export individual components for testing
@@ -463,6 +494,7 @@ export {
   fbtConfig,
   medicareLevyConfig,
   paygiConfig,
+  penaltyConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,

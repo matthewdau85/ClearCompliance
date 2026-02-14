@@ -116,6 +116,20 @@ export function PeriodDetailPage() {
         ? 'Period was force-locked despite reconciliation issues.'
         : 'Period has been locked successfully.',
     );
+
+    // Show auto-sweep summary if allocations were swept
+    if (result.autoSweep?.swept) {
+      const { allocationsCreated, byTaxType } = result.autoSweep;
+      const parts: string[] = [];
+      if (byTaxType.PAYGW) parts.push(`PAYGW: ${formatCurrency(byTaxType.PAYGW)}`);
+      if (byTaxType.GST) parts.push(`GST: ${formatCurrency(byTaxType.GST)}`);
+      if (byTaxType.SUPER) parts.push(`Super: ${formatCurrency(byTaxType.SUPER)}`);
+      toast.success(
+        'Auto-sweep complete',
+        `Auto-swept ${allocationsCreated} allocations (${parts.join(', ')})`,
+      );
+    }
+
     setShowLockModal(false);
     setShowForceLockModal(false);
     // Return audit event ID from response if available

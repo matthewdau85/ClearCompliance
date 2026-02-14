@@ -34,6 +34,7 @@ import {
   Shield,
   HelpCircle,
   LayoutDashboard,
+  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -58,6 +59,17 @@ interface SearchResponse {
   query: string;
   results: SearchResult[];
   totalResults: number;
+}
+
+interface AiSearchResponse {
+  query: string;
+  interpretation: string;
+  results: Array<{
+    id: string;
+    entryType: string;
+    amountCents: number;
+    description: string | null;
+  }>;
 }
 
 const typeIcons: Record<string, typeof Calendar> = {
@@ -245,6 +257,8 @@ export function GlobalSearch() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [aiMode, setAiMode] = useState(false);
+  const [aiInterpretation, setAiInterpretation] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -254,31 +268,63 @@ export function GlobalSearch() {
   useEffect(() => {
     if (debouncedQuery.length < 2) {
       setResults([]);
+      setAiInterpretation('');
       return;
     }
 
     const search = async () => {
       setIsLoading(true);
+      setAiInterpretation('');
       try {
         const baseUrl = window.desktop?.apiUrl || import.meta.env.VITE_API_URL || '';
-        const response = await fetch(
-          `${baseUrl}/v1/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`,
-          {
+
+        if (aiMode) {
+          // AI-powered search
+          const response = await fetch(`${baseUrl}/v1/ai/search`, {
+            method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-Organisation-Id': 'demo_org_clearcompliance_v1',
               'X-User-Id': 'demo_user_admin',
             },
-          },
-        );
+            body: JSON.stringify({ query: debouncedQuery }),
+          });
 
-        if (response.ok) {
-          const data: SearchResponse = await response.json();
-          // Merge page results with API results
-          const pageResults = getPageResults(debouncedQuery);
-          setResults([...pageResults, ...data.results]);
+          if (response.ok) {
+            const data: AiSearchResponse = await response.json();
+            setAiInterpretation(data.interpretation);
+            // Map AI results into SearchResult format
+            const aiResults: SearchResult[] = data.results.map((r) => ({
+              type: 'LedgerEntry' as const,
+              id: r.id,
+              title: `${r.entryType}: $${(Math.abs(r.amountCents) / 100).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
+              subtitle: r.description || undefined,
+            }));
+            setResults(aiResults);
+          } else {
+            setResults(getDemoResults(debouncedQuery));
+          }
         } else {
-          setResults(getDemoResults(debouncedQuery));
+          // Standard search
+          const response = await fetch(
+            `${baseUrl}/v1/search?q=${encodeURIComponent(debouncedQuery)}&limit=20`,
+            {
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Organisation-Id': 'demo_org_clearcompliance_v1',
+                'X-User-Id': 'demo_user_admin',
+              },
+            },
+          );
+
+          if (response.ok) {
+            const data: SearchResponse = await response.json();
+            // Merge page results with API results
+            const pageResults = getPageResults(debouncedQuery);
+            setResults([...pageResults, ...data.results]);
+          } else {
+            setResults(getDemoResults(debouncedQuery));
+          }
         }
       } catch {
         setResults(getDemoResults(debouncedQuery));
@@ -288,7 +334,7 @@ export function GlobalSearch() {
     };
 
     search();
-  }, [debouncedQuery]);
+  }, [debouncedQuery, aiMode]);
 
   // Keyboard shortcut to open search (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -336,6 +382,7 @@ export function GlobalSearch() {
     setQuery('');
     setResults([]);
     setSelectedIndex(0);
+    setAiInterpretation('');
   };
 
   return (
@@ -363,7 +410,11 @@ export function GlobalSearch() {
             <div className="bg-background rounded-lg shadow-2xl overflow-hidden border">
               {/* Search Input — larger */}
               <div className="flex items-center gap-3 px-5 py-4 border-b">
-                <Search className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                {aiMode ? (
+                  <Sparkles className="h-6 w-6 text-purple-500 flex-shrink-0" />
+                ) : (
+                  <Search className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                )}
                 <input
                   ref={inputRef}
                   type="text"
@@ -373,15 +424,47 @@ export function GlobalSearch() {
                     setSelectedIndex(0);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Search pages, periods, entries, accounts, evidence..."
-                  className="flex-1 bg-transparent outline-none text-lg text-foreground placeholder:text-muted-foreground"
+                  placeholder={
+                    aiMode
+                      ? 'Ask AI: e.g., Show all GST entries over $5,000...'
+                      : 'Search pages, periods, entries, accounts, evidence...'
+                  }
+                  className={cn(
+                    'flex-1 bg-transparent outline-none text-lg text-foreground placeholder:text-muted-foreground',
+                    aiMode && 'placeholder:text-purple-400',
+                  )}
                   autoComplete="off"
                 />
                 {isLoading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+                <button
+                  onClick={() => setAiMode(!aiMode)}
+                  className={cn(
+                    'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors',
+                    aiMode
+                      ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'
+                      : 'bg-muted text-muted-foreground hover:bg-purple-100 hover:text-purple-700 dark:hover:bg-purple-900/40 dark:hover:text-purple-300',
+                  )}
+                  title={aiMode ? 'Switch to standard search' : 'Switch to AI search'}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  AI
+                </button>
                 <button onClick={handleClose} className="p-1.5 rounded hover:bg-muted">
                   <X className="h-5 w-5 text-muted-foreground" />
                 </button>
               </div>
+
+              {/* AI Interpretation */}
+              {aiMode && aiInterpretation && (
+                <div className="px-5 py-3 border-b bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20">
+                  <div className="flex items-start gap-2">
+                    <Sparkles className="h-4 w-4 text-purple-500 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm text-purple-900 dark:text-purple-200">
+                      {aiInterpretation}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Results */}
               <div className="max-h-[60vh] overflow-y-auto thin-scrollbar">

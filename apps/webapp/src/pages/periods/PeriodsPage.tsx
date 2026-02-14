@@ -6,14 +6,15 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { PeriodStatusBadge } from '@/components/ui/Badge';
-import { usePeriods, useCreatePeriod } from '@/api/hooks';
+import { Badge, PeriodStatusBadge } from '@/components/ui/Badge';
+import { usePeriods, useCreatePeriod, useAiAnomalies } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { useToast, HelpPanel, ATOBanner, DetailPanel, DetailRow } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 import type { Period } from '@/api/client';
@@ -21,13 +22,37 @@ import type { Period } from '@/api/client';
 export function PeriodsPage() {
   const client = useApiClient();
   const isReadOnly = useIsReadOnly();
+  const { penaltyConfig } = useTaxSpec();
   const { success: showSuccess, error: showError } = useToast();
   const { data, isLoading, error } = usePeriods(client);
   const createPeriod = useCreatePeriod(client);
+  const { data: anomalyData } = useAiAnomalies(client, false);
   const periods = data?.periods || [];
 
+  // Build a map of periodId -> unacknowledged anomaly count
+  const anomalyCountByPeriod = new Map<string, number>();
+  if (anomalyData?.anomalies) {
+    for (const a of anomalyData.anomalies) {
+      anomalyCountByPeriod.set(a.periodId, (anomalyCountByPeriod.get(a.periodId) || 0) + 1);
+    }
+  }
+
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+
+  // Auto-open detail panel when periodId is in URL search params
+  useEffect(() => {
+    const periodId = searchParams.get('periodId');
+    if (periodId && periods.length > 0) {
+      const match = periods.find((p) => p.id === periodId);
+      if (match) {
+        setSelectedPeriod(match);
+        // Clear the search param so it doesn't re-trigger on subsequent renders
+        setSearchParams({}, { replace: true });
+      }
+    }
+  }, [periods, searchParams, setSearchParams]);
   const [periodType, setPeriodType] = useState<'QUARTERLY' | 'MONTHLY'>('QUARTERLY');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -80,6 +105,41 @@ export function PeriodsPage() {
           text: 'View ATO record-keeping requirements',
         }}
       />
+
+      {/* Overdue Period Warning */}
+      {(() => {
+        const now = new Date();
+        const overduePeriods = periods.filter(
+          (p: Period) => p.status === 'OPEN' && p.endDate && new Date(p.endDate) < now,
+        );
+        if (overduePeriods.length === 0) return null;
+        const penaltiesLink =
+          penaltyConfig?.atoLinks?.penaltiesOverview ||
+          'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest';
+        return (
+          <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/20 dark:border-amber-800">
+            <div className="h-5 w-5 text-amber-600 mt-0.5 shrink-0">&#9888;</div>
+            <div>
+              <p className="font-medium text-amber-800 dark:text-amber-300">
+                {overduePeriods.length} period{overduePeriods.length > 1 ? 's' : ''} past end date
+                and not yet locked
+              </p>
+              <p className="text-sm text-amber-700 dark:text-amber-400">
+                Delays in locking periods lead to delays in BAS preparation and lodgement, which may
+                trigger failure-to-lodge penalties.{' '}
+                <a
+                  href={penaltiesLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-medium"
+                >
+                  ATO: Penalties Overview &rarr;
+                </a>
+              </p>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Create Period Modal */}
       {showCreate && (
@@ -192,7 +252,15 @@ export function PeriodsPage() {
                       <td className="py-3">{formatDate(period.startDate)}</td>
                       <td className="py-3">{formatDate(period.endDate)}</td>
                       <td className="py-3">
-                        <PeriodStatusBadge status={period.status} />
+                        <div className="flex items-center gap-2">
+                          <PeriodStatusBadge status={period.status} />
+                          {anomalyCountByPeriod.has(period.id) && (
+                            <Badge className="bg-orange-100 text-orange-800">
+                              {anomalyCountByPeriod.get(period.id)} anomal
+                              {anomalyCountByPeriod.get(period.id)! > 1 ? 'ies' : 'y'}
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3">v{period.version}</td>
                       <td className="py-3" onClick={(e) => e.stopPropagation()}>

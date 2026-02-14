@@ -209,6 +209,7 @@ export function SettingsPage() {
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const payToEnabled = orgSettingsData?.settings?.payToEnabled ?? false;
+  const autoSweepEnabled = orgSettingsData?.settings?.autoSweepEnabled ?? false;
 
   const selected = datasets.find((d) => d.id === selectedDataset);
 
@@ -227,6 +228,19 @@ export function SettingsPage() {
     try {
       await updateOrgSettings.mutateAsync({ payToEnabled: newValue });
       showSuccess('Payments Updated', `PayTo has been ${newValue ? 'enabled' : 'disabled'}.`);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
+    }
+  };
+
+  const handleAutoSweepToggle = async () => {
+    const newValue = !autoSweepEnabled;
+    try {
+      await updateOrgSettings.mutateAsync({ autoSweepEnabled: newValue });
+      showSuccess(
+        'Auto Sweep Updated',
+        `Auto Tax Sweep has been ${newValue ? 'enabled' : 'disabled'}.`,
+      );
     } catch (err) {
       showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
     }
@@ -323,6 +337,31 @@ export function SettingsPage() {
                 loading={updateOrgSettings.isPending}
               >
                 {learnEnabled ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-medium">Auto Tax Sweep</h4>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Automatically allocate PAYGW, GST, and Super into designated tax accounts when a
+                  period is locked.
+                </p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {['PAYGW', 'GST', 'Super'].map((t) => (
+                    <Badge key={t} variant="secondary" className="text-[10px]">
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <Button
+                variant={autoSweepEnabled ? 'default' : 'outline'}
+                size="sm"
+                onClick={handleAutoSweepToggle}
+                disabled={updateOrgSettings.isPending}
+                loading={updateOrgSettings.isPending}
+              >
+                {autoSweepEnabled ? 'Enabled' : 'Disabled'}
               </Button>
             </div>
           </CardContent>

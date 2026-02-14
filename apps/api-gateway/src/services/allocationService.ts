@@ -321,6 +321,15 @@ export class AllocationService {
         `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}`,
       );
 
+      // Idempotency: skip if entry with same key already exists
+      const existing = await this.prisma.ledgerEntry.findFirst({
+        where: { organisationId, idempotencyKey },
+      });
+      if (existing) {
+        entryIds.push(existing.id);
+        continue;
+      }
+
       const entry = await this.prisma.ledgerEntry.create({
         data: {
           organisationId,

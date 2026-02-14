@@ -29,6 +29,7 @@ import {
 } from '@/api/hooks';
 import type { ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import {
   formatCurrency,
   formatCurrencyCompact,
@@ -119,6 +120,7 @@ export function ObligationsPage() {
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
+  const { penaltyConfig } = useTaxSpec();
 
   const queryParams = {
     ...(statusFilter !== 'ALL' && { status: statusFilter }),
@@ -231,6 +233,80 @@ export function ObligationsPage() {
         message={ATO_PAGE_CONTEXT.obligations.message}
         atoLink={ATO_PAGE_CONTEXT.obligations.atoLink}
       />
+
+      {/* Compliance Warnings */}
+      {(() => {
+        const overdueObligations = obligations.filter((o: any) => o.status === 'OVERDUE');
+        const now = new Date();
+        const in14Days = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+        const upcomingObligations = obligations.filter(
+          (o: any) => o.status === 'PENDING' && o.dueDate && new Date(o.dueDate) <= in14Days,
+        );
+        const gicRate = penaltyConfig?.gicAnnualRate
+          ? (penaltyConfig.gicAnnualRate * 100).toFixed(2)
+          : '11.22';
+        const gicLink =
+          penaltyConfig?.atoLinks?.gicRates ||
+          'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/';
+        const paymentPlanLink =
+          penaltyConfig?.atoLinks?.paymentPlans || 'https://www.ato.gov.au/payments/payment-plans';
+
+        return (
+          <>
+            {overdueObligations.length > 0 && (
+              <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg dark:bg-red-950/20 dark:border-red-800">
+                <ClipboardCheck
+                  className="h-5 w-5 text-red-600 mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium text-red-800 dark:text-red-300">
+                    {overdueObligations.length} overdue obligation
+                    {overdueObligations.length > 1 ? 's' : ''}
+                  </p>
+                  <p className="text-sm text-red-700 dark:text-red-400">
+                    Late payment attracts the General Interest Charge (currently {gicRate}% p.a.,
+                    compounding daily). Each day of delay increases the amount owed.{' '}
+                    <a
+                      href={gicLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline font-medium"
+                    >
+                      ATO: GIC Rates &rarr;
+                    </a>
+                  </p>
+                </div>
+              </div>
+            )}
+            {upcomingObligations.length > 0 && overdueObligations.length === 0 && (
+              <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/20 dark:border-amber-800">
+                <ClipboardCheck
+                  className="h-5 w-5 text-amber-600 mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium text-amber-800 dark:text-amber-300">
+                    {upcomingObligations.length} obligation
+                    {upcomingObligations.length > 1 ? 's' : ''} due within 14 days
+                  </p>
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
+                    Paying on time avoids GIC charges and administrative penalties.{' '}
+                    <a
+                      href={paymentPlanLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline font-medium"
+                    >
+                      ATO: Payment Plans &rarr;
+                    </a>
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       {/* Filters */}
       <Card>
@@ -509,6 +585,47 @@ export function ObligationsPage() {
             {selectedObligation.notes && (
               <DetailRow label="Notes" value={selectedObligation.notes} />
             )}
+            {selectedObligation.status === 'OVERDUE' &&
+              selectedObligation.dueDate &&
+              penaltyConfig && (
+                <DetailRow
+                  label="GIC Estimate"
+                  value={(() => {
+                    const daysOverdue = Math.max(
+                      0,
+                      Math.floor(
+                        (Date.now() - new Date(selectedObligation.dueDate).getTime()) /
+                          (1000 * 60 * 60 * 24),
+                      ),
+                    );
+                    const dailyGic = selectedObligation.amountCents * penaltyConfig.gicDailyRate;
+                    const totalGic = Math.round(dailyGic * daysOverdue);
+                    return (
+                      <div className="text-sm">
+                        <p className="text-red-700 font-medium">
+                          {formatCurrency(totalGic)} accrued
+                        </p>
+                        <p className="text-muted-foreground">
+                          {daysOverdue} day{daysOverdue !== 1 ? 's' : ''} &times;{' '}
+                          {(penaltyConfig.gicDailyRate * 100).toFixed(4)}% daily &times;{' '}
+                          {formatCurrency(selectedObligation.amountCents)}
+                        </p>
+                        <p className="text-muted-foreground">
+                          Continues at ~{formatCurrency(Math.round(dailyGic))}/day
+                        </p>
+                        <a
+                          href={penaltyConfig.atoLinks.gicRates}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline text-xs"
+                        >
+                          ATO GIC Rate Schedule
+                        </a>
+                      </div>
+                    );
+                  })()}
+                />
+              )}
             <DetailRow label="Created" value={formatDate(selectedObligation.createdAt)} />
             <DetailRow label="Updated" value={formatDate(selectedObligation.updatedAt)} />
             <DetailRow label="Obligation ID" value={selectedObligation.id} mono />

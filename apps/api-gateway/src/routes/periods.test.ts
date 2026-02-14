@@ -28,6 +28,18 @@ vi.mock('../services/auditLogService.js', () => ({
   })),
 }));
 
+vi.mock('../services/autoSweepService.js', () => ({
+  AutoSweepService: vi.fn().mockImplementation(() => ({
+    sweep: vi.fn().mockResolvedValue({
+      periodId: 'cperiod0000000000001',
+      swept: true,
+      entriesCreated: 0,
+      entryIds: [],
+      sweepDetails: [],
+    }),
+  })),
+}));
+
 import { PeriodService } from '../services/periodService.js';
 import { ReconciliationService } from '../services/reconciliationService.js';
 import { AuditLogService } from '../services/auditLogService.js';

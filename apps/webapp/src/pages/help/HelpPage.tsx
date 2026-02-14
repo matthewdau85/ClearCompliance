@@ -29,6 +29,16 @@ import {
   ChevronDown,
   ChevronRight,
   CheckCircle,
+  Calculator,
+  Wallet,
+  ArrowLeftRight,
+  Scale,
+  CreditCard,
+  Vault,
+  Users,
+  Key,
+  User,
+  Wand2,
 } from 'lucide-react';
 import { HELP_CONTENT, type HelpContent } from '@/components/shared/HelpPanel';
 
@@ -53,6 +63,16 @@ const PAGE_SECTIONS: SectionConfig[] = [
   { id: 'audit', icon: ScrollText, color: 'text-slate-600' },
   { id: 'regulator', icon: Shield, color: 'text-yellow-600' },
   { id: 'settings', icon: Settings, color: 'text-gray-600' },
+  { id: 'tax', icon: Calculator, color: 'text-emerald-600' },
+  { id: 'accounts', icon: Wallet, color: 'text-sky-600' },
+  { id: 'allocations', icon: ArrowLeftRight, color: 'text-lime-600' },
+  { id: 'reconciliation', icon: Scale, color: 'text-fuchsia-600' },
+  { id: 'payto', icon: CreditCard, color: 'text-pink-600' },
+  { id: 'trust', icon: Vault, color: 'text-teal-600' },
+  { id: 'agents', icon: Users, color: 'text-orange-600' },
+  { id: 'tokens', icon: Key, color: 'text-stone-600' },
+  { id: 'profile', icon: User, color: 'text-blue-500' },
+  { id: 'wizard', icon: Wand2, color: 'text-violet-500' },
 ];
 
 const KEYBOARD_SHORTCUTS = [
@@ -179,7 +199,15 @@ export function HelpPage() {
       (content.definitions &&
         Object.entries(content.definitions).some(
           ([k, v]) => k.toLowerCase().includes(q) || v.toLowerCase().includes(q),
-        ))
+        )) ||
+      (content.requiredInputs &&
+        content.requiredInputs.some(
+          (input) =>
+            input.field.toLowerCase().includes(q) || input.description.toLowerCase().includes(q),
+        )) ||
+      (content.commonMistakes &&
+        content.commonMistakes.some((mistake) => mistake.toLowerCase().includes(q))) ||
+      (content.acceptanceConditions && content.acceptanceConditions.toLowerCase().includes(q))
     );
   });
 
