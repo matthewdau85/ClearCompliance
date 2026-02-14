@@ -12,10 +12,11 @@
  *   3. Builds the webapp (vite build) with VITE_API_URL pointing to the embedded API
  *   4. Copies webapp-dist into desktop-app for packaging
  *   5. Copies the Prisma schema + migrations for runtime migrate deploy
- *   6. Copies compiled API server + workspace packages into api-dist
+ *   6. Copies compiled API server into api-dist
  *   7. Installs all production dependencies (including @prisma/client with
  *      Windows query engine) in api-dist/node_modules
- *   8. Verifies all packaged artifacts exist
+ *   8. Copies workspace packages into api-dist/node_modules (after npm install)
+ *   9. Verifies all packaged artifacts exist
  *
  * Architecture: The API server is shipped as compiled JS (NOT bundled).
  * Bundling Node.js backends with esbuild breaks dynamic require() used by
@@ -99,11 +100,11 @@ copyDir(
 );
 
 // ---------------------------------------------------------------------------
-// 6. Copy compiled API server + workspace packages
+// 6. Copy compiled API server
 //
 // Instead of bundling (which breaks dynamic require in fastify/pino),
-// we ship the tsc-compiled JS output and resolve workspace packages
-// by copying their compiled output into api-dist/node_modules/.
+// we ship the tsc-compiled JS output. Workspace packages are copied
+// AFTER npm install (Step 8) to avoid npm pruning them as extraneous.
 // ---------------------------------------------------------------------------
 console.log('\n=== Step 6: Copy compiled API server ===');
 
@@ -127,37 +128,6 @@ for (const entry of apiEntries) {
   }
 }
 console.log(`  Copied compiled API server (${apiEntries.filter(e => e.name.endsWith('.js')).length} top-level JS files)`);
-
-// Copy workspace packages into api-dist/node_modules/@clearcompliance/
-// Each package needs: compiled JS (dist/) + package.json (for "exports"/"main")
-const workspacePackages = ['shared', 'plugins', 'connectors'];
-for (const pkg of workspacePackages) {
-  const pkgSrc = path.join(ROOT, 'packages', pkg);
-  const pkgDest = path.join(apiDistDir, 'node_modules', '@clearcompliance', pkg);
-  fs.mkdirSync(pkgDest, { recursive: true });
-
-  // Copy compiled JS output
-  const distSrc = path.join(pkgSrc, 'dist');
-  if (fs.existsSync(distSrc)) {
-    fs.cpSync(distSrc, path.join(pkgDest, 'dist'), { recursive: true });
-  }
-
-  // Write a package.json that points to compiled output (not .ts source)
-  const origPkg = JSON.parse(fs.readFileSync(path.join(pkgSrc, 'package.json'), 'utf8'));
-  const runtimePkg = {
-    name: origPkg.name,
-    version: origPkg.version,
-    type: origPkg.type,
-    main: './dist/index.js',
-    exports: { '.': './dist/index.js' },
-  };
-  fs.writeFileSync(
-    path.join(pkgDest, 'package.json'),
-    JSON.stringify(runtimePkg, null, 2),
-  );
-
-  console.log(`  Copied @clearcompliance/${pkg} (compiled dist + runtime package.json)`);
-}
 
 // ---------------------------------------------------------------------------
 // 7. Install production dependencies
@@ -276,9 +246,46 @@ if (!windowsEngine) {
 console.log(`  Windows query engine: ${windowsEngine}`);
 
 // ---------------------------------------------------------------------------
-// 8. Final verification
+// 8. Copy workspace packages into api-dist/node_modules
+//
+// Must happen AFTER npm install (Step 7) — npm prunes manually-placed
+// packages that aren't in package.json dependencies.
 // ---------------------------------------------------------------------------
-console.log('\n=== Step 8: Verify packaged artifacts ===');
+console.log('\n=== Step 8: Copy workspace packages ===');
+
+const workspacePackages = ['shared', 'plugins', 'connectors'];
+for (const pkg of workspacePackages) {
+  const pkgSrc = path.join(ROOT, 'packages', pkg);
+  const pkgDest = path.join(apiDistDir, 'node_modules', '@clearcompliance', pkg);
+  fs.mkdirSync(pkgDest, { recursive: true });
+
+  // Copy compiled JS output
+  const distSrc = path.join(pkgSrc, 'dist');
+  if (fs.existsSync(distSrc)) {
+    fs.cpSync(distSrc, path.join(pkgDest, 'dist'), { recursive: true });
+  }
+
+  // Write a package.json that points to compiled output (not .ts source)
+  const origPkg = JSON.parse(fs.readFileSync(path.join(pkgSrc, 'package.json'), 'utf8'));
+  const runtimePkg = {
+    name: origPkg.name,
+    version: origPkg.version,
+    type: origPkg.type,
+    main: './dist/index.js',
+    exports: { '.': './dist/index.js' },
+  };
+  fs.writeFileSync(
+    path.join(pkgDest, 'package.json'),
+    JSON.stringify(runtimePkg, null, 2),
+  );
+
+  console.log(`  Copied @clearcompliance/${pkg} (compiled dist + runtime package.json)`);
+}
+
+// ---------------------------------------------------------------------------
+// 9. Final verification
+// ---------------------------------------------------------------------------
+console.log('\n=== Step 9: Verify packaged artifacts ===');
 
 const verifyPaths = [
   [path.join(apiDistDir, 'server.js'), 'API server entry'],
