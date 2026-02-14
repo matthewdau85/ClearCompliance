@@ -493,6 +493,8 @@ export function BasPage() {
   const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
+  const [showAdjustments, setShowAdjustments] = useState(false);
+  const [adjustmentsSaving, setAdjustmentsSaving] = useState(false);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -995,6 +997,218 @@ export function BasPage() {
                   </div>
                 </dl>
               </details>
+            )}
+
+            {/* Manual Adjustments — DRAFT only */}
+            {selectedBas.status === 'DRAFT' && (
+              <div className="rounded-lg border p-4 space-y-3">
+                <button
+                  onClick={() => setShowAdjustments(!showAdjustments)}
+                  className="flex items-center gap-2 text-sm font-medium w-full text-left"
+                >
+                  <svg
+                    className={`w-4 h-4 transition-transform ${showAdjustments ? 'rotate-90' : ''}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                  Manual Adjustments
+                  <span className="text-xs text-muted-foreground font-normal">
+                    (GST classifications, credits, fuel tax)
+                  </span>
+                </button>
+                {showAdjustments && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const formData = new FormData(e.currentTarget);
+                      const overrides: Record<string, number> = {};
+                      for (const [key, value] of formData.entries()) {
+                        const cents = Math.round(parseFloat(value as string) * 100);
+                        if (!isNaN(cents) && cents !== 0) {
+                          overrides[key] =
+                            key === 'label7CEligibleLitres' ? parseInt(value as string, 10) : cents;
+                        }
+                      }
+                      if (Object.keys(overrides).length === 0) {
+                        showError('Enter at least one adjustment value');
+                        return;
+                      }
+                      setAdjustmentsSaving(true);
+                      try {
+                        const result = await client.updateBasAdjustments(selectedBas.id, overrides);
+                        setSelectedBas(result.basReturn);
+                        showSuccess('Adjustments saved and totals recalculated');
+                      } catch {
+                        showError('Failed to save adjustments');
+                      } finally {
+                        setAdjustmentsSaving(false);
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div className="text-xs text-muted-foreground">
+                      Enter values in dollars. These override auto-calculated fields and recalculate
+                      Label 9.
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          GST Sales Classifications
+                        </legend>
+                        {[
+                          {
+                            name: 'g2ExportSalesCents',
+                            label: 'G2 Export sales',
+                            current: selectedBas.g2ExportSalesCents,
+                          },
+                          {
+                            name: 'g3OtherGSTFreeCents',
+                            label: 'G3 Other GST-free',
+                            current: selectedBas.g3OtherGSTFreeCents,
+                          },
+                          {
+                            name: 'g4InputTaxedSalesCents',
+                            label: 'G4 Input-taxed sales',
+                            current: selectedBas.g4InputTaxedSalesCents,
+                          },
+                          {
+                            name: 'g7AdjustmentsCents',
+                            label: 'G7 Adjustments',
+                            current: selectedBas.g7AdjustmentsCents,
+                          },
+                          {
+                            name: 'g9ExportWithGSTCents',
+                            label: 'G9 Export with GST',
+                            current: selectedBas.g9ExportWithGSTCents,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          GST Purchase Classifications
+                        </legend>
+                        {[
+                          {
+                            name: 'g13InputTaxedPurchasesCents',
+                            label: 'G13 Input-taxed',
+                            current: selectedBas.g13InputTaxedPurchasesCents,
+                          },
+                          {
+                            name: 'g15PrivateUsePurchasesCents',
+                            label: 'G15 Private use',
+                            current: selectedBas.g15PrivateUsePurchasesCents,
+                          },
+                          {
+                            name: 'g18AdjustmentsPurchCents',
+                            label: 'G18 Adjustments',
+                            current: selectedBas.g18AdjustmentsPurchCents,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          Credits
+                        </legend>
+                        {[
+                          {
+                            name: 'label5AInstalmentCreditCents',
+                            label: '5A PAYG credit',
+                            current: selectedBas.label5AInstalmentCreditCents,
+                          },
+                          {
+                            name: 'label5BVariationCreditCents',
+                            label: '5B Variation credit',
+                            current: selectedBas.label5BVariationCreditCents,
+                          },
+                          {
+                            name: 'label6ADeferredInstalmentCents',
+                            label: '6A Deferred instalment',
+                            current: selectedBas.label6ADeferredInstalmentCents,
+                          },
+                          {
+                            name: 'label6BDeferredCreditCents',
+                            label: '6B Deferred credit',
+                            current: selectedBas.label6BDeferredCreditCents,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          Fuel Tax
+                        </legend>
+                        <label className="flex items-center gap-2 text-xs">
+                          <span className="w-40 shrink-0">7C Eligible litres</span>
+                          <input
+                            name="label7CEligibleLitres"
+                            type="number"
+                            step="1"
+                            min="0"
+                            defaultValue={selectedBas.label7CEligibleLitres}
+                            className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                          />
+                        </label>
+                      </fieldset>
+                    </div>
+                    <div className="flex justify-end">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={adjustmentsSaving || isReadOnly}
+                        loading={adjustmentsSaving}
+                      >
+                        Save & Recalculate
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
             )}
 
             {/* Label 9 — Total Payable */}
