@@ -16,7 +16,14 @@ import { Pagination, paginateArray } from '@/components/ui/Pagination';
 import { usePeriods, useLedgerEntries, usePostEntry, useAccounts } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
-import { useToast, HelpPanel, markStepComplete } from '@/components/shared';
+import {
+  useToast,
+  HelpPanel,
+  markStepComplete,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+} from '@/components/shared';
 import {
   formatCurrency,
   formatCurrencyCompact,
@@ -309,6 +316,13 @@ export function LedgerPage() {
           )}
         </div>
       </div>
+
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.ledger.title}
+        message={ATO_PAGE_CONTEXT.ledger.message}
+        atoLink={ATO_PAGE_CONTEXT.ledger.atoLink}
+      />
 
       {/* Post Entry Modal */}
       {showPostEntry && (
@@ -700,6 +714,8 @@ export function LedgerPage() {
           </CardContent>
         </Card>
       )}
+
+      <LegalDisclaimer />
     </div>
   );
 }

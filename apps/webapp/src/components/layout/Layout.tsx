@@ -13,7 +13,7 @@ import { Navbar } from './Navbar';
 import { ContextBar } from './ContextBar';
 import { Sidebar, MobileSidebar } from './Sidebar';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { DemoBanner, DemoWatermark, ReadOnlyBanner } from '@/components/shared';
+import { DemoBanner, DemoWatermark, ReadOnlyBanner, LegalDisclaimer } from '@/components/shared';
 
 export function Layout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -47,6 +47,10 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <footer className="border-t bg-background px-4 py-2 sm:px-6 lg:px-8">
+        <LegalDisclaimer compact />
+      </footer>
 
       <DemoWatermark />
     </div>

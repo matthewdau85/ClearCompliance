@@ -18,7 +18,7 @@ import {
   usePayToPayments,
   useApiClient,
 } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, ATOBanner, LegalDisclaimer, ATO_PAGE_CONTEXT } from '@/components/shared';
 import { formatCurrency, formatLabel } from '@/lib/utils';
 import {
   PieChart,
@@ -143,6 +143,13 @@ export function PayToPage() {
           Manage real-time payment mandates for ATO tax obligations via PayTo.
         </p>
       </div>
+
+      <ATOBanner
+        variant="info"
+        title={ATO_PAGE_CONTEXT.payto.title}
+        message={ATO_PAGE_CONTEXT.payto.message}
+        atoLink={ATO_PAGE_CONTEXT.payto.atoLink}
+      />
 
       {/* Agreements Card */}
       <Card>
@@ -389,6 +396,8 @@ export function PayToPage() {
           </Card>
         </div>
       )}
+
+      <LegalDisclaimer />
     </div>
   );
 }

@@ -10,7 +10,14 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpPanel, useToast, markStepComplete, ATOBanner } from '@/components/shared';
+import {
+  HelpPanel,
+  useToast,
+  markStepComplete,
+  ATOBanner,
+  LegalDisclaimer,
+  ATO_PAGE_CONTEXT,
+} from '@/components/shared';
 import {
   usePeriods,
   useCalculateAllocations,
@@ -130,15 +137,11 @@ export function AllocationsPage() {
         <HelpPanel pageId="allocations" />
       </div>
 
-      {/* ATO Compliance Banner */}
       <ATOBanner
-        variant="warning"
-        title="Tax Allocation Compliance"
-        message="Tax allocations must accurately reflect your actual tax obligations for PAYG withholding, GST, and superannuation. Once executed, these allocations create ledger entries that determine the amounts held in your tax accounts. The ATO requires that withheld amounts are correctly calculated and held in trust until payment. Incorrect allocations may result in underpayment penalties or overpayment of tax funds."
-        atoLink={{
-          url: 'https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/paying-amounts-you-withhold',
-          text: 'View ATO withholding and payment requirements',
-        }}
+        variant="info"
+        title={ATO_PAGE_CONTEXT.allocations.title}
+        message={ATO_PAGE_CONTEXT.allocations.message}
+        atoLink={ATO_PAGE_CONTEXT.allocations.atoLink}
       />
 
       {/* Tax Account Balances */}
@@ -375,6 +378,8 @@ export function AllocationsPage() {
           </Card>
         </div>
       )}
+
+      <LegalDisclaimer />
     </div>
   );
 }
