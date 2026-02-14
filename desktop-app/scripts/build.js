@@ -65,6 +65,7 @@ run('pnpm --filter webapp build', {
     ...process.env,
     VITE_API_URL: 'http://localhost:3210',
     VITE_DEMO_MODE: 'true',
+    VITE_BASE_PATH: './',
   },
 });
 
