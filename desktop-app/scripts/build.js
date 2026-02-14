@@ -69,6 +69,27 @@ run('pnpm --filter webapp build', {
   },
 });
 
+// Verify the build used the correct API URL
+const builtJs = fs.readdirSync(path.join(ROOT, 'apps', 'webapp', 'dist', 'assets'))
+  .find((f) => f.startsWith('index-') && f.endsWith('.js'));
+if (builtJs) {
+  const content = fs.readFileSync(
+    path.join(ROOT, 'apps', 'webapp', 'dist', 'assets', builtJs),
+    'utf8',
+  );
+  if (content.includes('localhost:3000')) {
+    throw new Error(
+      'Webapp build contains localhost:3000 — VITE_API_URL override did not take effect.\n' +
+      'Check that apps/webapp/.env does not override VITE_API_URL with the dev value.',
+    );
+  }
+  if (!content.includes('localhost:3210')) {
+    console.warn('  WARNING: localhost:3210 not found in built JS — API URL may be wrong');
+  } else {
+    console.log('  Verified: webapp build targets localhost:3210');
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 4. Copy webapp-dist into desktop-app
 // ---------------------------------------------------------------------------
