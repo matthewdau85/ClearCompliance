@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    APGMS Desktop — Full cleanup and recovery script.
+    APGMS Desktop - Full cleanup and recovery script.
 
 .DESCRIPTION
     Safely kills all APGMS-related processes, frees ports 5499/3210,
@@ -99,7 +99,7 @@ foreach ($proc in $nodeProcs) {
             }
         }
     } catch {
-        # Can't access MainModule — skip
+        # Can't access MainModule - skip
     }
 }
 
@@ -113,7 +113,7 @@ foreach ($port in @(5499, 3210)) {
     foreach ($conn in $connections) {
         $pid = $conn.OwningProcess
         if ($pid -and $pid -ne 0) {
-            Log "  Port $port held by PID=$pid — killing"
+            Log "  Port $port held by PID=$pid - killing"
             Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
         }
     }
@@ -155,7 +155,7 @@ if ($RemovePgData) {
             Rename-Item $pgDataDir $backupDir -ErrorAction Stop
             Log "  pgdata backed up (rename to $backupDir)"
         } catch {
-            Log "  Backup failed: $($_.Exception.Message) — trying force remove" 'WARN'
+            Log "  Backup failed: $($_.Exception.Message) - trying force remove" 'WARN'
             Remove-Item $pgDataDir -Recurse -Force -ErrorAction SilentlyContinue
         }
     } else {
