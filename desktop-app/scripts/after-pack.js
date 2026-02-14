@@ -81,4 +81,64 @@ exports.default = async function afterPack(context) {
   }
 
   console.log(`[after-pack] Audit PASSED: no foreign binaries in ${platform} build`);
+
+  // -------------------------------------------------------------------------
+  // Verify Prisma artifacts exist in packaged output
+  // -------------------------------------------------------------------------
+  console.log(`[after-pack] Verifying Prisma artifacts in packaged output...`);
+
+  const resourcesDir = path.join(appDir, 'resources');
+  const apiDistDir = path.join(resourcesDir, 'api-dist');
+  const prismaClientIndex = path.join(apiDistDir, 'node_modules', '.prisma', 'client', 'index.js');
+  const prismaSchema = path.join(resourcesDir, 'prisma', 'schema.prisma');
+  const serverBundle = path.join(apiDistDir, 'server.bundle.mjs');
+  const webappIndex = path.join(resourcesDir, 'webapp-dist', 'index.html');
+
+  const requiredFiles = [
+    [prismaClientIndex, 'Prisma Client (index.js)'],
+    [prismaSchema, 'Prisma schema'],
+    [serverBundle, 'API server bundle'],
+    [webappIndex, 'Webapp index.html'],
+  ];
+
+  // Check for platform-specific query engine
+  if (platform === 'win32') {
+    const engineDir = path.join(apiDistDir, 'node_modules', '.prisma', 'client');
+    let engineFound = false;
+    try {
+      const files = fs.readdirSync(engineDir);
+      const engine = files.find(f =>
+        (f.startsWith('query_engine-') || f.startsWith('query-engine-')) && f.includes('windows'),
+      );
+      if (engine) {
+        engineFound = true;
+        console.log(`[after-pack]   ✓ Windows query engine: ${engine}`);
+      }
+    } catch { /* dir missing */ }
+    if (!engineFound) {
+      throw new Error(
+        'Build aborted: Windows query engine NOT found in packaged output.\n' +
+        `Expected in: ${engineDir}`
+      );
+    }
+  }
+
+  const missing = [];
+  for (const [filePath, label] of requiredFiles) {
+    if (fs.existsSync(filePath)) {
+      console.log(`[after-pack]   ✓ ${label}`);
+    } else {
+      console.error(`[after-pack]   ✗ ${label}: ${filePath}`);
+      missing.push(label);
+    }
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Build aborted: ${missing.length} required artifact(s) missing from packaged output:\n` +
+      missing.map(m => `  - ${m}`).join('\n')
+    );
+  }
+
+  console.log(`[after-pack] All artifacts verified in packaged output`);
 };
