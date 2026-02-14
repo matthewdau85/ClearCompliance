@@ -72,5 +72,10 @@ export const LedgerEntryTypeZod = z.enum([
   'BAS_PAYMENT',
   'ADJUSTMENT',
   'REVERSAL',
+  'ABN_WITHHOLDING',
+  'VOLUNTARY_WITHHOLDING',
+  'PAYG_INSTALMENT',
+  'FBT_INSTALMENT',
+  'FUEL_TAX_CREDIT',
 ]);
 export type LedgerEntryType = z.infer<typeof LedgerEntryTypeZod>;
