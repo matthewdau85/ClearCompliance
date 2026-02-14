@@ -693,6 +693,52 @@ function preparePgBinaries() {
 }
 
 // ---------------------------------------------------------------------------
+// PG binary version detection
+//
+// Runs `postgres --version` to determine the major version of the embedded
+// PostgreSQL binary. Used by the pgdata version guard to detect when the
+// data directory was created by a different PG major version.
+// ---------------------------------------------------------------------------
+function getEmbeddedPgMajorVersion() {
+  try {
+    if (!IS_PACKAGED) return null;
+
+    const ext = process.platform === 'win32' ? '.exe' : '';
+    let pgExe;
+
+    if (_pgRedirectTo) {
+      // Packaged Windows: binaries copied to user-writable dir
+      pgExe = path.join(_pgRedirectTo, 'bin', 'postgres' + ext);
+    } else {
+      // Packaged non-Windows: binaries in app.asar.unpacked
+      const unpackedBase = app.getAppPath().replace(/app\.asar$/, 'app.asar.unpacked');
+      const platformPkg = `${process.platform}-${process.arch}`;
+      pgExe = path.join(
+        unpackedBase, 'node_modules', '@embedded-postgres', platformPkg, 'native', 'bin', 'postgres' + ext,
+      );
+    }
+
+    if (!fs.existsSync(pgExe)) {
+      console.warn(`[Desktop] Cannot find postgres binary at ${pgExe}`);
+      return null;
+    }
+
+    const { execFileSync } = require('child_process');
+    const output = execFileSync(pgExe, ['--version'], { encoding: 'utf8', timeout: 5000 });
+    // Output: "postgres (PostgreSQL) 16.11" or "postgres (PostgreSQL) 18.1"
+    const match = output.match(/(\d+)\.\d/);
+    if (match) {
+      console.log(`[Desktop] Embedded PostgreSQL binary version: ${output.trim()} (major=${match[1]})`);
+      return match[1];
+    }
+    return null;
+  } catch (err) {
+    console.warn(`[Desktop] Could not determine PG binary version: ${err.message}`);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Embedded PostgreSQL
 // ---------------------------------------------------------------------------
 async function startPostgres() {
@@ -706,6 +752,40 @@ async function startPostgres() {
   }
 
   console.log(`[Desktop] Port ${PG_PORT} is free — starting embedded PostgreSQL (PID=${process.pid})`);
+
+  // -------------------------------------------------------------------------
+  // PG Data Directory Version Guard
+  //
+  // If pgdata was created by a different PG major version (e.g., user
+  // upgraded from a build shipping PG 18 to one shipping PG 16), the server
+  // will refuse to start with "unrecognized configuration parameter" or
+  // "incompatible data directory version". Detect this and wipe pgdata for
+  // a clean re-initialization.
+  //
+  // PG_VERSION contains just the major version number (e.g., "16" or "18").
+  // We compare it against `postgres --version` output from the binary.
+  // -------------------------------------------------------------------------
+  const dataDir = path.join(USER_DATA, 'pgdata');
+  const pgVersionFile = path.join(dataDir, 'PG_VERSION');
+
+  if (fs.existsSync(pgVersionFile)) {
+    const dataVersion = fs.readFileSync(pgVersionFile, 'utf8').trim();
+    const binaryVersion = getEmbeddedPgMajorVersion();
+
+    if (binaryVersion && dataVersion !== binaryVersion) {
+      console.log(`[Desktop] PG version mismatch detected:`);
+      console.log(`[Desktop]   Data directory version: PG ${dataVersion}`);
+      console.log(`[Desktop]   Embedded binary version: PG ${binaryVersion}`);
+      console.log(`[Desktop]   Wiping incompatible pgdata for clean re-init...`);
+      lifecycleLog.warn(
+        `PG version mismatch: data=PG${dataVersion}, binary=PG${binaryVersion} — wiping pgdata`,
+      );
+      fs.rmSync(dataDir, { recursive: true, force: true });
+      console.log('[Desktop] Incompatible pgdata removed — will re-initialize');
+    } else {
+      console.log(`[Desktop] pgdata version OK (PG ${dataVersion})`);
+    }
+  }
 
   const { default: EmbeddedPostgres } = await import('embedded-postgres');
 
@@ -721,8 +801,6 @@ async function startPostgres() {
     console.warn('[Desktop] Could not unhook async-exit-hook:', unhookErr.message);
   }
 
-  const dataDir = path.join(USER_DATA, 'pgdata');
-
   embeddedPg = new EmbeddedPostgres({
     databaseDir: dataDir,
     user: DB_USER,
@@ -733,7 +811,6 @@ async function startPostgres() {
   });
 
   // Only initialise (initdb) if not already done.
-  const pgVersionFile = path.join(dataDir, 'PG_VERSION');
   if (fs.existsSync(dataDir) && !fs.existsSync(pgVersionFile)) {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
