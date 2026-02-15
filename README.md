@@ -55,15 +55,15 @@ ClearCompliance/
 ## Documentation
 
 - **Quick start:** [docs/QUICKSTART.md](docs/QUICKSTART.md)
-- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **API reference:** [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+- **Architecture:** [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
+- **API reference:** [docs/architecture/API_REFERENCE.md](docs/architecture/API_REFERENCE.md)
 - **Desktop distribution:** [DISTRIBUTION.md](DISTRIBUTION.md)
-- **Demo runbook:** [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md)
-- **Product domain:** [docs/apgms/README.md](docs/apgms/README.md)
+- **Demo guide:** [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md)
+- **Full index:** [docs/INDEX.md](docs/INDEX.md)
 
 ## Status
 
-**Current:** v1.13.0 — All gaps closed (100% spec alignment)
+**Current:** v1.17.0 — All gaps closed (100% spec alignment)
 
 **Test Coverage:** 1,622+ tests passing across 95 files
 

@@ -77,7 +77,7 @@ After promoting a replica:
 
 ### Restore from Backup (No Replica)
 
-If no replica is available, follow `docs/BACKUP_RESTORE_RUNBOOK.md`:
+If no replica is available, follow `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md`:
 
 1. Identify latest backup
 2. Create new database instance

@@ -53,7 +53,7 @@ ClearCompliance APGMS is **substantially aligned** with the Authoritative Produc
 | M6 | ~~No DB-level tenant isolation~~ | **RESOLVED (S10)** — Prisma middleware auto-injects organisationId on all queries for 16 tenant-scoped models | Row-level security policies | Tenant Isolation |
 | M7 | ~~No archival mechanism~~ | **RESOLVED (S10)** — ARCHIVED status + POST /periods/:id/archive endpoint | Period archival after evidence generation | Availability |
 | M8 | ~~No key rotation runbook~~ | **RESOLVED (S9)** — docs/runbooks/key-rotation.md (ED25519 + AES-256-GCM rotation procedures) | Documented rotation procedure | Security |
-| M9 | ~~No incident response runbook~~ | **RESOLVED (S9)** — docs/runbooks/incident-response.md (P1-P4 severity, 5-phase IR process) | Documented IR procedure | Observability |
+| M9 | ~~No incident response runbook~~ | **RESOLVED (S9)** — docs/governance/incident-response.md (P1-P4 severity, 5-phase IR process) | Documented IR procedure | Observability |
 | M10 | ~~Circular dependency risk~~ | **RESOLVED (S10)** — TaxFacade provides unified entry point for all calculators | Facade layer for plugin access | Determinism |
 | M11 | ~~No jurisdiction expansion test~~ | **RESOLVED (S9)** — NZ mock plugin + 7 multi-jurisdiction tests in loader.test.ts | Plugin swap test | Change Management |
 | M12 | ~~No privacy impact assessment~~ | **RESOLVED (S9)** — docs/compliance/privacy-impact-assessment.md (data inventory, risk assessment, APP compliance) | PIA document | Privacy |

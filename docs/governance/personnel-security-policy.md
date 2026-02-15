@@ -147,7 +147,7 @@ For immediate terminations or suspected security incidents:
 | Acceptable Use Policy | AUP-001 |
 | Privacy Policy | PP-001 |
 | Risk Management Framework | RMF-001 |
-| Incident Response Runbook | `docs/runbooks/incident-response.md` |
+| Incident Response Runbook | `docs/governance/incident-response.md` |
 
 ## 10. Review and Approval
 

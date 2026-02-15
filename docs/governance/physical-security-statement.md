@@ -101,7 +101,7 @@ ClearCompliance verifies cloud provider physical security controls through:
 |----------|-----------|
 | Vendor Management Policy | VMP-001 |
 | Information Security Policy | ISP-001 |
-| Deployment Guide | `docs/DEPLOYMENT_GUIDE.md` |
+| Deployment Guide | `docs/operations/deployment.md` |
 | DSP OSF Mapping | DSP-001 (Domain D4) |
 
 ## 9. Review and Approval

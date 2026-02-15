@@ -195,7 +195,7 @@ Part IIIC of the Privacy Act requires notification to the OAIC and affected indi
 | Breach assessment process | Documented in IR plan and Privacy Policy | PP-001 s9, IR Runbook |
 | OAIC notification process | Documented | PP-001 s9 |
 | Individual notification | Documented | PP-001 s9 |
-| Communication templates | Regulator notification templates in IR runbook | `docs/runbooks/incident-response.md` |
+| Communication templates | Regulator notification templates in IR runbook | `docs/governance/incident-response.md` |
 
 **Status:** NDB compliance is documented. No actual breach notifications have been required to date (pre-production).
 
@@ -217,7 +217,7 @@ Part IIIC of the Privacy Act requires notification to the OAIC and affected indi
 | Privacy Impact Assessment | `docs/compliance/privacy-impact-assessment.md` | Risk assessment with APP mapping |
 | Data Retention & Destruction | `docs/governance/data-retention-policy.md` | Retention schedules per TAA 1953 |
 | Customer Data Segregation | `docs/compliance/customer-data-segregation.md` | Multi-tenant isolation architecture |
-| Incident Response | `docs/runbooks/incident-response.md` | Breach detection and notification |
+| Incident Response | `docs/governance/incident-response.md` | Breach detection and notification |
 
 ### 4.6 Outstanding Placeholders
 
@@ -326,7 +326,7 @@ From DSP-001 (`docs/compliance/dsp-osf-mapping.md`):
 | DSP OSF Mapping Matrix | `docs/compliance/dsp-osf-mapping.md` | Primary self-assessment artefact |
 | Information Security Policy | `docs/governance/information-security-policy.md` | D1, D3 governance |
 | Secure SDLC Policy | `docs/governance/secure-sdlc-policy.md` | D7 development security |
-| Incident Response Runbook | `docs/runbooks/incident-response.md` | D9 incident management |
+| Incident Response Runbook | `docs/governance/incident-response.md` | D9 incident management |
 | Privacy Policy | `docs/governance/privacy-policy.md` | D12 privacy |
 | DR/BCP | `docs/governance/disaster-recovery-bcp.md` | D10 business continuity |
 | Vendor Management Policy | `docs/governance/vendor-management-policy.md` | D8 supplier management |
@@ -436,7 +436,7 @@ These placeholders are in documents that must be completed before any capital ra
 | `docs/audit/H_PROGRAM_ASSURANCE_VERDICT.md` | 160-161 | `placeholder` coefficient references rated LOW risk | Technical Planning |
 | `docs/audit/prototype-plan.md` | 288, 383 | UI `placeholder` text in code examples | UI Design |
 | `docs/QA_TEST_PLAN_AND_ASSESSMENT.md` | 110, 244 | `placeholder` UI elements in test descriptions | Testing |
-| `docs/DECISIONS.md` | 39 | "Signature placeholder" -- historical design note | Architecture |
+| `docs/governance/DECISIONS.md` | 39 | "Signature placeholder" -- historical design note | Architecture |
 | `docs/CHANGELOG.md` | 21 | "placeholder text" in changelog entry | Historical |
 | `docs/PRODUCTION_ROADMAP.md` | 15 | `placeholder` ABN `12345678901` in demo seed | Technical |
 

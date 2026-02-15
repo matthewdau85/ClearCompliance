@@ -503,7 +503,7 @@ Plus E2E tests (Playwright):
 | docs/csf/ | 8 | 90% current |
 | docs/deployment/ | 1 | 90% current |
 | docs/testing/ | 1 | 85% current |
-| _design_extract/ | 10 | N/A (reference) |
+| docs/archive/design-extract/ | 10 | N/A (reference) |
 
 ### 8.2 Identified Inaccuracies (Fixed in This Update)
 

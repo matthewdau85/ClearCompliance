@@ -33,8 +33,8 @@ Each DSP OSF domain is assessed against:
 | Security roles defined | CISO, Engineering Lead, Operations Lead, Privacy Officer | ISP-001 Section 6 | Compliant |
 | Risk management | Risk Management Framework with register, appetite, treatment | `docs/governance/risk-management-framework.md` (RMF-001) | Compliant |
 | Policy review cycle | 6-monthly review schedule documented | ISP-001 Section 15 | Compliant |
-| Architectural decisions documented | MVP decisions log with rationale | `docs/DECISIONS.md` | Compliant |
-| Change management process | Git workflow, conventional commits, commitlint enforcement | `docs/GIT_WORKFLOW.md`, `commitlint.config.js` | Compliant |
+| Architectural decisions documented | MVP decisions log with rationale | `docs/governance/DECISIONS.md` | Compliant |
+| Change management process | Git workflow, conventional commits, commitlint enforcement | `docs/operations/GIT_WORKFLOW.md`, `commitlint.config.js` | Compliant |
 
 **Domain Assessment: Compliant**
 
@@ -59,8 +59,8 @@ Each DSP OSF domain is assessed against:
 | Encryption at rest | AES-256-GCM for connector credentials; database encryption | `packages/shared/src/utils/encryption.ts`, `SECURITY.md` | Compliant |
 | Encryption in transit | TLS 1.3 required; HSTS enabled in production | `SECURITY.md` Section: Encryption in Transit | Compliant |
 | Cryptographic key management | Key rotation runbook with ED25519 and AES-256-GCM procedures | `docs/runbooks/key-rotation.md` | Compliant |
-| Canonicalisation standard | Deterministic JSON serialisation for hashing | `docs/CRYPTO_CANONICALIZATION.md` | Compliant |
-| Threat modelling | Baseline + domain-specific threat models | `docs/THREAT_MODEL.md`, `docs/apgms/THREAT_MODEL_APGMS.md` | Compliant |
+| Canonicalisation standard | Deterministic JSON serialisation for hashing | `docs/security/CRYPTO_CANONICALIZATION.md` | Compliant |
+| Threat modelling | Baseline + domain-specific threat models | `docs/security/threat-model.md`, `docs/security/threat-model.md` | Compliant |
 | Information handling procedures | Classification-based handling in ISP | ISP-001 Section 7 | Compliant |
 
 **Domain Assessment: Compliant**
@@ -94,9 +94,9 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| RBAC implementation | 5 roles (OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM) with capability mapping | `packages/shared/src/rbac/`, `docs/apgms/THREAT_MODEL_APGMS.md` | Compliant |
+| RBAC implementation | 5 roles (OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM) with capability mapping | `packages/shared/src/rbac/`, `docs/security/threat-model.md` | Compliant |
 | Tenant isolation | Organisation-scoped queries via Prisma middleware on 16 models | `apps/api-gateway/src/prisma.ts` (tenant isolation middleware) | Compliant |
-| Cross-tenant prevention | Returns 404 for cross-tenant access; orgId from auth context only | Tenant isolation tests, `docs/apgms/TENANCY_AND_RBAC.md` | Compliant |
+| Cross-tenant prevention | Returns 404 for cross-tenant access; orgId from auth context only | Tenant isolation tests, `docs/security/permissions.md` | Compliant |
 | Regulator access model | Time-limited bearer tokens (7d default, 30d max); revocable; read-only | `apps/api-gateway/src/routes/regulator.ts`, `regulatorTokens.ts` | Compliant |
 | Authorisation enforcement | `authorizeOrThrow()` on all protected routes | Route handlers, RBAC tests | Compliant |
 | Privileged access management | OWNER role for org management; ADMIN for operational access | RBAC capability map | Compliant |
@@ -114,7 +114,7 @@ Each DSP OSF domain is assessed against:
 | Container scanning | Trivy + Grype in CI | `.github/workflows/security.yml` | Compliant |
 | Test coverage | 1,622+ tests (438 API gateway, 245 shared, 59 plugins, 63 webapp) | Test suite, CI results | Compliant |
 | Deterministic testing | Golden fixture tests for tax calculations and ledger recompute | `packages/shared/src/__tests__/` | Compliant |
-| Code review | PR-based workflow (when collaboration active) | `docs/GIT_WORKFLOW.md`, `.github/pull_request_template.md` | Compliant |
+| Code review | PR-based workflow (when collaboration active) | `docs/operations/GIT_WORKFLOW.md`, `.github/pull_request_template.md` | Compliant |
 | Conventional commits | Commitlint enforces conventional commit format | `commitlint.config.js`, `.husky/commit-msg` | Compliant |
 | Linting and formatting | ESLint + Prettier with pre-commit hooks | `eslint.config.mjs`, `.prettierrc`, `.husky/pre-commit` | Compliant |
 
@@ -138,12 +138,12 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Incident response plan | P1-P4 severity, 5-phase response, escalation path | `docs/runbooks/incident-response.md` | Compliant |
-| Compliance-specific procedures | Evidence tampering, unauthorised access, ledger integrity procedures | `docs/runbooks/incident-response.md` Sections: Compliance-Specific Procedures | Compliant |
-| Communication templates | Internal and regulator notification templates | `docs/runbooks/incident-response.md` Section: Communication Templates | Compliant |
-| Escalation path | On-call → Engineering Lead → CTO → Legal/Compliance | `docs/runbooks/incident-response.md` Section: Escalation Path | Compliant |
+| Incident response plan | P1-P4 severity, 5-phase response, escalation path | `docs/governance/incident-response.md` | Compliant |
+| Compliance-specific procedures | Evidence tampering, unauthorised access, ledger integrity procedures | `docs/governance/incident-response.md` Sections: Compliance-Specific Procedures | Compliant |
+| Communication templates | Internal and regulator notification templates | `docs/governance/incident-response.md` Section: Communication Templates | Compliant |
+| Escalation path | On-call → Engineering Lead → CTO → Legal/Compliance | `docs/governance/incident-response.md` Section: Escalation Path | Compliant |
 | Key rotation | ED25519, AES-256-GCM, and HMAC key rotation procedures | `docs/runbooks/key-rotation.md` | Compliant |
-| Post-incident review | Blameless post-mortem and runbook update | `docs/runbooks/incident-response.md` Phase 5 | Compliant |
+| Post-incident review | Blameless post-mortem and runbook update | `docs/governance/incident-response.md` Phase 5 | Compliant |
 
 **Domain Assessment: Compliant**
 
@@ -151,9 +151,9 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Backup procedures | Automated daily backups with PITR capability | `docs/BACKUP_RESTORE_RUNBOOK.md` | Compliant |
-| Restore procedures | Documented restore with verification steps | `docs/BACKUP_RESTORE_RUNBOOK.md` | Compliant |
-| Application rollback | Container image tagging and K8s rollout undo | `docs/DEPLOYMENT_GUIDE.md` Section: Rollback Procedures | Compliant |
+| Backup procedures | Automated daily backups with PITR capability | `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md` | Compliant |
+| Restore procedures | Documented restore with verification steps | `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md` | Compliant |
+| Application rollback | Container image tagging and K8s rollout undo | `docs/operations/deployment.md` Section: Rollback Procedures | Compliant |
 | DR/BCP with RTO/RPO | Formal BCP with targets and BIA | `docs/governance/disaster-recovery-bcp.md` (planned) | Partially Compliant |
 | Continuity testing | Regular testing schedule | DR/BCP (planned) | Partially Compliant |
 

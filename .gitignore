@@ -45,5 +45,9 @@ desktop-app/package-lock.json
 playwright-report/
 test-results/
 
+# Vite build artifacts (auto-generated from .ts source)
+apps/webapp/vite.config.js
+apps/webapp/vite.config.d.ts
+
 # Scratch files
 code.sh

@@ -198,10 +198,10 @@ Violations of this policy may result in:
 | Privacy Impact Assessment | PIA-001 |
 | Secure SDLC Policy | SDLC-001 |
 | Data Retention & Destruction Policy | DRP-001 |
-| Incident Response Runbook | `docs/runbooks/incident-response.md` |
+| Incident Response Runbook | `docs/governance/incident-response.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
-| Threat Model (Baseline) | `docs/THREAT_MODEL.md` |
-| Threat Model (APGMS) | `docs/apgms/THREAT_MODEL_APGMS.md` |
+| Threat Model (Baseline) | `docs/security/threat-model.md` |
+| Threat Model (APGMS) | `docs/security/threat-model.md` |
 | DSP OSF Mapping Matrix | DSP-001 |
 | Acceptable Use Policy | AUP-001 |
 | Vendor Management Policy | VMP-001 |

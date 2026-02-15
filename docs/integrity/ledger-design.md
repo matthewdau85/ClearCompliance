@@ -658,7 +658,7 @@ To verify that account balances are correct:
 | Money utilities | `packages/shared/src/utils/money.ts` |
 | Canonical JSON | `packages/shared/src/utils/canonicalJson.ts` |
 | SHA-256 hashing | `packages/shared/src/utils/hash.ts` |
-| Crypto canonicalization spec | `docs/CRYPTO_CANONICALIZATION.md` |
+| Crypto canonicalization spec | `docs/security/CRYPTO_CANONICALIZATION.md` |
 
 ---
 

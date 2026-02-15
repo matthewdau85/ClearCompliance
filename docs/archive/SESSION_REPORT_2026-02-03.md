@@ -200,7 +200,7 @@ export function Layout() {
 
 #### 1. Backup & Restore Runbook
 
-**File:** `docs/BACKUP_RESTORE_RUNBOOK.md` (~450 lines)
+**File:** `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md` (~450 lines)
 
 Sections:
 - System Components (database, evidence, audit logs, config)
@@ -213,7 +213,7 @@ Sections:
 
 #### 2. Deployment Guide
 
-**File:** `docs/DEPLOYMENT_GUIDE.md` (~500 lines)
+**File:** `docs/operations/deployment.md` (~500 lines)
 
 Sections:
 - Quick Start (Docker)
@@ -268,7 +268,7 @@ Endpoint Groups:
 
 #### 6. Roadmap Updates
 
-**File:** `docs/apgms/MVP_ROADMAP.md`
+**File:** `docs/archive/MVP_ROADMAP.md`
 
 Updated to reflect Phase 2 completion status.
 
@@ -315,7 +315,7 @@ apps/webapp/
 ├── vite.config.ts                            # Vitest config, e2e exclude
 └── .env.example                              # VITE_DEMO_MODE variable
 
-docs/apgms/MVP_ROADMAP.md                     # Phase 2 completion status
+docs/archive/MVP_ROADMAP.md                    # Phase 2 completion status
 ```
 
 ---

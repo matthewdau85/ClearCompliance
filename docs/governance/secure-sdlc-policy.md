@@ -39,7 +39,7 @@ This policy applies to all software developed, maintained, or deployed by ClearC
 | Threat modelling for new features | Engineering Lead + Security Lead | Updated threat model or threat notes in PR |
 | Privacy assessment for new data collection | Privacy Officer | PIA addendum if new personal data types introduced |
 | Security requirements derived from compliance frameworks | Compliance Lead | Requirements traceable to DSP OSF / ISO 27001 |
-| Architecture review for security implications | Engineering Lead | ADR (Architectural Decision Record) in `docs/DECISIONS.md` |
+| Architecture review for security implications | Engineering Lead | ADR (Architectural Decision Record) in `docs/governance/DECISIONS.md` |
 
 **Gate:** No feature introducing new data types, external integrations, or authentication changes may proceed without documented security consideration.
 
@@ -165,9 +165,9 @@ Exceptions to this policy (e.g., bypassing pre-commit hooks, deploying with know
 | Risk Management Framework | RMF-001 |
 | Vulnerability Management Policy | VMP-001 |
 | Penetration Testing Process | PTP-001 |
-| Incident Response Runbook | `docs/runbooks/incident-response.md` |
+| Incident Response Runbook | `docs/governance/incident-response.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
-| Git Workflow | `docs/GIT_WORKFLOW.md` |
+| Git Workflow | `docs/operations/GIT_WORKFLOW.md` |
 
 ## 8. Review and Approval
 

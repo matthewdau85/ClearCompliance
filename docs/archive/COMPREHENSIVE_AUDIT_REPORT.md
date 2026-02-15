@@ -111,7 +111,7 @@ ClearCompliance/
 ├── scripts/                      # CLI scripts
 ├── tests/
 │   └── e2e/                      # Playwright E2E tests
-└── _design_extract/              # UI design (not wired)
+└── docs/archive/design-extract/  # UI design (not wired)
 ```
 
 ### Structure Issues
@@ -122,7 +122,7 @@ ClearCompliance/
 | Allocation engine missing | — | `services/allocationService.ts` | Create service |
 | Reconciliation engine missing | — | `services/reconciliationService.ts` | Create service |
 | Plugin system missing | — | `packages/plugins/` | Create module |
-| Webapp not wired | `_design_extract/` | `apps/webapp/` | Wire to API |
+| Webapp not wired | `docs/archive/design-extract/` | `apps/webapp/` | Wire to API |
 
 ## 5. Verdict on Readiness to Proceed with Main Audit
 
@@ -317,7 +317,7 @@ The prompt methodology is fit for purpose with minor improvements noted. The rep
 | Alerting | ❌ | Not implemented |
 
 **Evidence Files:**
-- `docs/OBSERVABILITY.md` (basic documentation)
+- `docs/operations/monitoring.md` (basic documentation)
 
 ### Pillar 10: Change Management
 **Score: 4/5 (Production-Ready)**
@@ -325,13 +325,13 @@ The prompt methodology is fit for purpose with minor improvements noted. The rep
 | Criterion | Status | Evidence |
 |-----------|--------|----------|
 | Version tracking | ✅ | Git tags per phase (v0.1.0-v0.1.15) |
-| Migration documentation | ✅ | `docs/MIGRATIONS.md` |
+| Migration documentation | ✅ | `docs/operations/MIGRATIONS.md` |
 | Generator version in evidence | ✅ | `generatorVersion: '1.0.0'` |
 | Backward compatibility | ✅ | Historical hashes valid |
 | Release gating | ❌ | No CI/CD pipeline |
 
 **Evidence Files:**
-- `docs/GIT_WORKFLOW.md`
+- `docs/operations/GIT_WORKFLOW.md`
 - `apps/api-gateway/src/services/evidenceService.ts` (line 154)
 
 ### Pillar 11: Legal Compliance
@@ -1362,7 +1362,7 @@ POST /evidence/generate
  * - Dates normalized to ISO-8601 UTC with Z suffix
  * - Arrays preserve order
  *
- * Authoritative spec: docs/CRYPTO_CANONICALIZATION.md
+ * Authoritative spec: docs/security/CRYPTO_CANONICALIZATION.md
  */
 ```
 
@@ -1980,7 +1980,7 @@ RESULT: VALID
  * - Dates normalized to ISO-8601 UTC with Z suffix
  * - Arrays preserve order
  *
- * Authoritative spec: docs/CRYPTO_CANONICALIZATION.md
+ * Authoritative spec: docs/security/CRYPTO_CANONICALIZATION.md
  */
 
 export class CanonicalJsonError extends Error {
