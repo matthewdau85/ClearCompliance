@@ -118,6 +118,26 @@ This document defines the incident response procedures for security events, data
 | ATO (if compliance impact) | Formal letter | Per statutory requirements |
 | OAIC (if data breach) | Notifiable Data Breach report | Within 30 days per Privacy Act |
 
+### 5.3 Communication Templates
+
+**Internal Notification:**
+> [SEVERITY] Incident detected in ClearCompliance at [TIME].
+> Affected: [COMPONENT]. Status: [INVESTIGATING/CONTAINED/RESOLVED].
+> Incident commander: [NAME].
+
+**Regulator Notification:**
+> Compliance incident notification per regulatory obligations.
+> Date: [DATE]. Severity: [LEVEL].
+> Summary: [DESCRIPTION].
+> Impact assessment: [ASSESSMENT].
+> Remediation status: [STATUS].
+
+### 5.4 Escalation Path
+
+1. On-call engineer → Engineering Lead (15 min no response)
+2. Engineering Lead → CTO (P1/P2 incidents)
+3. CTO → Legal/Compliance (data breach or regulatory impact)
+
 ## 6. Evidence Preservation
 
 During any P0 or P1 incident, the following evidence must be preserved:
@@ -165,3 +185,27 @@ Each P0 and P1 incident must produce a post-incident review document containing:
 | Remediation | Fix deployed and verification evidence |
 | Prevention | Systemic changes to prevent recurrence |
 | Action Items | Specific tasks with owners and due dates |
+
+## 9. Compliance-Specific Playbooks
+
+### 9.1 Evidence Tampering Suspected
+
+1. Immediately lock all OPEN periods for the affected organisation
+2. Generate fresh evidence packs for comparison against existing packs
+3. Verify existing packs using Ed25519 digital signatures
+4. Compare SHA-256 checksums against the audit trail hash chain
+5. Notify regulator if tampering is confirmed
+
+### 9.2 Unauthorised Access
+
+1. Revoke all active regulator tokens for the affected organisation
+2. Review audit log entries for the affected organisation and time window
+3. Rotate all cryptographic keys (see `docs/runbooks/key-rotation.md`)
+4. Reset affected user sessions by revoking refresh tokens
+
+### 9.3 Ledger Integrity Concern
+
+1. Run reconciliation on all OPEN periods for the affected organisation
+2. Verify ledger entry checksums against period snapshots
+3. Check Prisma immutability middleware is operational (attempt test update, confirm rejection)
+4. Compare computed balances against locked-period snapshots to identify discrepancies

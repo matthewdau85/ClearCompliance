@@ -256,3 +256,41 @@ export ORG_ID="demo_org_clearcompliance_v1"
 export PERIOD_ID="<from periods list>"
 export ACCOUNT_ID="<from accounts list>"
 ```
+
+## Data Integrity Rules
+
+### Deterministic Dates
+All demo fixtures use explicit dates that sit inside the seeded period. **Never use "today"-relative fixtures** — this ensures demo output is reproducible regardless of when the demo is run.
+
+## Stress Testing
+
+### Edge Case Validation
+```bash
+# Run 9 negative test scenarios (cross-tenant access, immutability, etc.)
+./scripts/demo-edgecases.sh
+```
+
+### Comprehensive Stress Tests
+```bash
+# Run all stress tests (idempotency, evidence integrity, concurrency)
+./scripts/demo-stress.sh all
+```
+
+Stress tests validate:
+- Idempotent seed re-runs (rerun seed and confirm no duplicates)
+- Duplicate submissions with same idempotency key
+- Cross-tenant access attempts (confirm 403/404)
+- Period lock immutability enforcement
+- Evidence pack checksum verification
+- Concurrent request handling at 10x load
+
+## Edge Cases to Demonstrate
+
+| Scenario | Expected Behaviour |
+|----------|--------------------|
+| Period rollover | New period created, previous period remains locked |
+| Lock/reopen cycle | Predictable version increment on re-lock |
+| Missing connector events | Obligations remain deterministic with empty inputs |
+| Redaction in stored responses | Sensitive fields masked in connector sync logs |
+| Rate limiting | 429 responses after rapid requests (100 req/min default) |
+| Cross-tenant isolation | Empty results returned (not errors) — no data leakage |

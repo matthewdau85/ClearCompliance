@@ -176,8 +176,11 @@ Spoofing threats target identity verification -- an attacker attempts to assume 
 - Token revocation restricted to OWNER role only (`regulator-token:revoke`)
 - `REGULATOR_READONLY` role has minimal permissions (evidence, audit, and read-only views)
 - All token issuance and revocation events are audit-logged
+- Tokens are time-limited: 7-day default expiry, 30-day maximum
+- Token usage is tracked via `useCount` and `lastUsedAt` fields, enabling anomaly detection
+- Tokens are stored as SHA-256 hashes (plaintext never persisted)
 
-**Residual Risk:** Medium. Regulator tokens are opaque secrets; compromise grants read access to financial data.
+**Residual Risk:** Medium. Regulator tokens are opaque secrets; compromise grants read access to financial data. Time-limited expiry (max 30 days) and usage tracking reduce the impact window.
 
 ---
 
@@ -233,6 +236,39 @@ Tampering threats target data integrity -- an attacker attempts to modify data i
 - Ed25519 private key stored in environment variable (not in database)
 
 **Residual Risk:** Low. Key compromise would allow forging new evidence packs. Key rotation procedure documented in `docs/runbooks/key-rotation.md`.
+
+#### T-04: Duplicate Transaction Injection
+
+| Attribute        | Value |
+|------------------|-------|
+| **Risk Rating**  | High |
+| **Threat**       | Attacker submits duplicate transactions to inflate or deflate tax liabilities |
+| **Attack Vector**| Replay of legitimate API calls, automated submission of crafted entries |
+
+**Existing Mitigations:**
+- **Global idempotency system** enforces uniqueness across all mutation endpoints
+- Idempotency key required on all ledger entry and financial mutation requests
+- Duplicate requests return the cached response from the original request (no side effects)
+- Fingerprint includes `organisationId` + endpoint path + request body hash, preventing cross-context replay
+- Idempotency records stored with TTL and checked at middleware level before business logic executes
+
+**Residual Risk:** Low. The idempotency system is comprehensive and enforced at the middleware layer.
+
+#### T-05: SQL Injection
+
+| Attribute        | Value |
+|------------------|-------|
+| **Risk Rating**  | High (if not mitigated) |
+| **Threat**       | Attacker injects malicious SQL via API parameters to read or modify data |
+| **Attack Vector**| Crafted input in query parameters, request body fields, or path parameters |
+
+**Existing Mitigations:**
+- **Zod schema validation** on all API inputs rejects unexpected types, formats, and values before reaching business logic
+- **Prisma ORM** parameterises all queries by default, preventing injection in the query construction layer
+- No raw SQL execution in business routes (raw SQL is limited to auth flows for email lookup and user retrieval)
+- Input is validated at the API boundary, not at the database layer, following defence-in-depth principles
+
+**Residual Risk:** Low. The combination of Zod validation and Prisma parameterisation provides comprehensive protection. See also RR-06 regarding raw SQL in auth flows.
 
 ---
 
@@ -466,6 +502,8 @@ Elevation of privilege threats target authorization -- an attacker gains higher 
 | E-01      | Cross-Tenant Privilege Escalation | EoP       | Critical      | Low            | Mitigated   |
 | E-02      | Vertical Privilege Escalation     | EoP       | High          | Low            | Mitigated   |
 | E-03      | Agent Access Level Bypass         | EoP       | High          | Low            | Mitigated   |
+| T-04      | Duplicate Transaction Injection   | Tampering | High          | Low            | Mitigated   |
+| T-05      | SQL Injection                     | Tampering | High          | Low            | Mitigated   |
 
 ---
 
