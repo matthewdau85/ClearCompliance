@@ -65,7 +65,10 @@ rm -rf "$DESKTOP_DIR/node_modules"
 rm -rf "$DESKTOP_DIR/webapp-dist"
 rm -rf "$DESKTOP_DIR/api-dist"
 rm -rf "$DESKTOP_DIR/prisma"
-echo "Cleaned dist/, node_modules/, and build artifacts."
+# Remove lock file so npm resolves optional deps fresh (prevents cross-platform
+# optional deps from being marked "resolved" without extracting files)
+rm -f "$DESKTOP_DIR/package-lock.json"
+echo "Cleaned dist/, node_modules/, lock file, and build artifacts."
 
 # ── Phase 2: Build app sources ──────────────────────────────────
 echo ""
@@ -105,14 +108,27 @@ else
   npm install
 fi
 
-# Ensure correct platform package is installed
+# Ensure correct platform package is installed.
+# npm may skip extracting cross-platform optional deps even with --force,
+# so we fall back to npm pack + tar to directly download and extract.
 if [ ! -d "node_modules/@embedded-postgres/$EP_PKG" ]; then
   echo "Installing target platform package: @embedded-postgres/$EP_PKG"
   if [ "$CROSS_COMPILE" = true ]; then
-    npm install "@embedded-postgres/$EP_PKG" --force
+    npm install "@embedded-postgres/$EP_PKG" --force --no-package-lock
   else
     npm install "@embedded-postgres/$EP_PKG"
   fi
+fi
+
+# Fallback: if npm still didn't extract the package, download the tarball directly
+if [ ! -d "node_modules/@embedded-postgres/$EP_PKG" ]; then
+  echo "npm skipped extraction — downloading tarball directly..."
+  EP_VERSION="16.11.0-beta.16"
+  TARBALL_NAME=$(npm pack "@embedded-postgres/$EP_PKG@$EP_VERSION" --pack-destination /tmp 2>&1 | tail -1)
+  mkdir -p "node_modules/@embedded-postgres/$EP_PKG"
+  tar -xzf "/tmp/$TARBALL_NAME" --strip-components=1 -C "node_modules/@embedded-postgres/$EP_PKG"
+  rm -f "/tmp/$TARBALL_NAME"
+  echo "  Extracted @embedded-postgres/$EP_PKG from tarball"
 fi
 
 # Remove ALL foreign platform packages
