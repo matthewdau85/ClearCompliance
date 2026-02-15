@@ -20,6 +20,7 @@ function createPrismaMock() {
       findMany: vi.fn().mockResolvedValue([]),
       findFirst: vi.fn().mockResolvedValue(null),
       update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
   };
 }
@@ -140,27 +141,29 @@ describe('Obligation Routes', () => {
 
   describe('POST /obligations/:id/satisfy', () => {
     it('satisfies a PENDING obligation', async () => {
-      prismaMock.obligation.findFirst.mockResolvedValue({
-        id: 'obl-1',
-        organisationId: 'org-1',
-        status: 'PENDING',
-      });
-
-      const updated = {
-        id: 'obl-1',
-        organisationId: 'org-1',
-        status: 'SATISFIED',
-        satisfiedAt: new Date().toISOString(),
-        satisfiedByUserId: 'user-1',
-        period: { periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
-        evidencePack: null,
-      };
-      prismaMock.obligation.update.mockResolvedValue(updated);
+      prismaMock.obligation.findFirst
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          organisationId: 'org-1',
+          status: 'PENDING',
+          version: 1,
+        })
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          organisationId: 'org-1',
+          status: 'SATISFIED',
+          satisfiedAt: new Date().toISOString(),
+          satisfiedByUserId: 'user-1',
+          version: 2,
+          period: { periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
+          evidencePack: null,
+        });
+      prismaMock.obligation.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/satisfy',
-        payload: {},
+        payload: { version: 1 },
       });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
@@ -168,28 +171,50 @@ describe('Obligation Routes', () => {
     });
 
     it('satisfies an OVERDUE obligation', async () => {
-      prismaMock.obligation.findFirst.mockResolvedValue({
-        id: 'obl-1',
-        organisationId: 'org-1',
-        status: 'OVERDUE',
-      });
-
-      prismaMock.obligation.update.mockResolvedValue({
-        id: 'obl-1',
-        status: 'SATISFIED',
-        satisfiedAt: new Date().toISOString(),
-        period: {},
-        evidencePack: null,
-      });
+      prismaMock.obligation.findFirst
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          organisationId: 'org-1',
+          status: 'OVERDUE',
+          version: 1,
+        })
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          status: 'SATISFIED',
+          satisfiedAt: new Date().toISOString(),
+          version: 2,
+          period: {},
+          evidencePack: null,
+        });
+      prismaMock.obligation.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/satisfy',
-        payload: { notes: 'Late payment processed' },
+        payload: { notes: 'Late payment processed', version: 1 },
       });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.obligation.status).toBe('SATISFIED');
+    });
+
+    it('returns 409 on version conflict', async () => {
+      prismaMock.obligation.findFirst.mockResolvedValueOnce({
+        id: 'obl-1',
+        organisationId: 'org-1',
+        status: 'PENDING',
+        version: 2,
+      });
+      prismaMock.obligation.updateMany.mockResolvedValue({ count: 0 });
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/obligations/obl-1/satisfy',
+        payload: { version: 1 },
+      });
+      expect(res.statusCode).toBe(409);
+      const body = JSON.parse(res.body);
+      expect(body.error).toBe('Conflict');
     });
 
     it('returns 400 for SATISFIED obligation', async () => {
@@ -202,7 +227,7 @@ describe('Obligation Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/satisfy',
-        payload: {},
+        payload: { version: 1 },
       });
       expect(res.statusCode).toBe(400);
       const body = JSON.parse(res.body);
@@ -219,7 +244,7 @@ describe('Obligation Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/satisfy',
-        payload: {},
+        payload: { version: 1 },
       });
       expect(res.statusCode).toBe(400);
       const body = JSON.parse(res.body);
@@ -232,7 +257,7 @@ describe('Obligation Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/nonexistent/satisfy',
-        payload: {},
+        payload: { version: 1 },
       });
       expect(res.statusCode).toBe(404);
     });
@@ -240,27 +265,49 @@ describe('Obligation Routes', () => {
 
   describe('POST /obligations/:id/waive', () => {
     it('waives a PENDING obligation with reason', async () => {
-      prismaMock.obligation.findFirst.mockResolvedValue({
-        id: 'obl-1',
-        organisationId: 'org-1',
-        status: 'PENDING',
-      });
-
-      prismaMock.obligation.update.mockResolvedValue({
-        id: 'obl-1',
-        status: 'WAIVED',
-        notes: 'Exempt for this period',
-        period: { periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
-      });
+      prismaMock.obligation.findFirst
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          organisationId: 'org-1',
+          status: 'PENDING',
+          version: 1,
+        })
+        .mockResolvedValueOnce({
+          id: 'obl-1',
+          status: 'WAIVED',
+          notes: 'Exempt for this period',
+          version: 2,
+          period: { periodType: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
+        });
+      prismaMock.obligation.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/waive',
-        payload: { reason: 'Exempt for this period' },
+        payload: { reason: 'Exempt for this period', version: 1 },
       });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.obligation.status).toBe('WAIVED');
+    });
+
+    it('returns 409 on version conflict', async () => {
+      prismaMock.obligation.findFirst.mockResolvedValueOnce({
+        id: 'obl-1',
+        organisationId: 'org-1',
+        status: 'PENDING',
+        version: 2,
+      });
+      prismaMock.obligation.updateMany.mockResolvedValue({ count: 0 });
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/obligations/obl-1/waive',
+        payload: { reason: 'Stale waive', version: 1 },
+      });
+      expect(res.statusCode).toBe(409);
+      const body = JSON.parse(res.body);
+      expect(body.error).toBe('Conflict');
     });
 
     it('returns 400 for SATISFIED obligation', async () => {
@@ -273,7 +320,7 @@ describe('Obligation Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/obl-1/waive',
-        payload: { reason: 'Want to waive' },
+        payload: { reason: 'Want to waive', version: 1 },
       });
       expect(res.statusCode).toBe(400);
       const body = JSON.parse(res.body);
@@ -286,7 +333,7 @@ describe('Obligation Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/obligations/nonexistent/waive',
-        payload: { reason: 'Waive reason' },
+        payload: { reason: 'Waive reason', version: 1 },
       });
       expect(res.statusCode).toBe(404);
     });

@@ -228,6 +228,7 @@ model Account {
   name                   String
   accountType            AccountType
   isDesignatedTaxAccount Boolean     @default(false)
+  version                Int         @default(1)
   deletedAt              DateTime?   @db.Timestamptz
   createdAt              DateTime    @default(now()) @db.Timestamptz
   updatedAt              DateTime    @updatedAt @db.Timestamptz
@@ -545,6 +546,7 @@ model Obligation {
   satisfiedByUserId String?
   evidencePackId    String?          // Link to evidence proving satisfaction
   notes             String?
+  version           Int              @default(1)
   deletedAt         DateTime?        @db.Timestamptz
   createdAt         DateTime         @default(now()) @db.Timestamptz
   updatedAt         DateTime         @updatedAt @db.Timestamptz

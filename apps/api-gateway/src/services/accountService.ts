@@ -39,4 +39,31 @@ export class AccountService {
       orderBy: { code: 'asc' },
     });
   }
+
+  async updateAccount(
+    organisationId: string,
+    accountId: string,
+    version: number,
+    data: { name?: string; isDesignatedTaxAccount?: boolean },
+  ) {
+    const updated = await this.prisma.account.updateMany({
+      where: {
+        id: accountId,
+        organisationId,
+        version,
+      },
+      data: {
+        ...data,
+        version: version + 1,
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    return this.prisma.account.findFirst({
+      where: { id: accountId, organisationId },
+    });
+  }
 }

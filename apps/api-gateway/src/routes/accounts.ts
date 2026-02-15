@@ -9,12 +9,19 @@ import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AccountService } from '../services/accountService.js';
 import { AuditLogService } from '../services/auditLogService.js';
+import { z } from 'zod';
 import {
   Action,
   CreateAccountRequestSchema,
   AccountResponseSchema,
   AccountListResponseSchema,
 } from '@clearcompliance/shared';
+
+const UpdateAccountBodySchema = z.object({
+  name: z.string().min(1).optional(),
+  isDesignatedTaxAccount: z.boolean().optional(),
+  version: z.number().int().min(1),
+});
 
 export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
   /**
@@ -135,6 +142,71 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       }
 
       // Validate response
+      const response = AccountResponseSchema.parse({ account });
+      return response;
+    },
+  );
+
+  /**
+   * Update account
+   * PATCH /accounts/:id
+   *
+   * Uses optimistic concurrency control via version field.
+   * Returns 409 Conflict if the version has changed since the client last read.
+   */
+  fastify.patch(
+    '/accounts/:id',
+    {
+      schema: {
+        tags: ['accounts'],
+        summary: 'Update account',
+        description:
+          'Update an account. Requires version field for optimistic concurrency control.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: {
+            id: { type: 'string' },
+          },
+        },
+        body: {
+          type: 'object',
+          required: ['version'],
+          properties: {
+            name: { type: 'string' },
+            isDesignatedTaxAccount: { type: 'boolean' },
+            version: { type: 'integer' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ACCOUNT_UPDATE);
+      const { id } = request.params as { id: string };
+      const body = UpdateAccountBodySchema.parse(request.body);
+      const { version, ...data } = body;
+
+      const service = new AccountService(fastify.prisma);
+      const account = await service.updateAccount(auth.organisationId, id, version, data);
+
+      if (!account) {
+        return reply.status(409).send({
+          error: 'Conflict',
+          message: 'Account was modified by another request. Please refresh and try again.',
+        });
+      }
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Account',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        changes: data,
+      });
+
       const response = AccountResponseSchema.parse({ account });
       return response;
     },
