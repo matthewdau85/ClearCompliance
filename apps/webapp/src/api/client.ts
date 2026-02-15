@@ -747,13 +747,37 @@ export class ApiClient {
    * Calculate tax
    */
   async calculateTax(data: {
-    taxType: 'PAYGW' | 'GST' | 'SUPER';
+    taxType:
+      | 'PAYGW'
+      | 'GST'
+      | 'SUPER'
+      | 'FBT'
+      | 'MEDICARE'
+      | 'PAYGI'
+      | 'FTC'
+      | 'WET'
+      | 'LCT'
+      | 'PAYROLL_TAX';
     amountCents: number;
     effectiveDate: string;
     options?: {
       payPeriod?: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY';
       claimsTaxFreeThreshold?: boolean;
       isGstInclusive?: boolean;
+      grossUpType?: 1 | 2;
+      medicareCategory?: 'full' | 'half' | 'exempt';
+      hasPrivateHealthInsurance?: boolean;
+      paygiMethod?: 'rate' | 'amount';
+      instalmentRate?: number;
+      instalmentAmountCents?: number;
+      isVariedRate?: boolean;
+      litres?: number;
+      fuelType?: 'DIESEL' | 'PETROL' | 'LPG';
+      ftcUseType?: 'on-road' | 'off-road';
+      claimProducerRebate?: boolean;
+      rebateAlreadyClaimedCents?: number;
+      isFuelEfficient?: boolean;
+      jurisdiction?: string;
     };
   }): Promise<{ calculation: unknown }> {
     return this.request('POST', '/tax/calculate', data);
@@ -1468,9 +1492,16 @@ export interface BasReturn {
   label6ADeferredInstalmentCents: number;
   label6BDeferredCreditCents: number;
 
+  // Wine Equalisation Tax (1C)
+  label1CNetWETPayableCents: number;
+
   // Fuel Tax Credits (7C-7D)
   label7CEligibleLitres: number;
   label7DFuelTaxCreditCents: number;
+
+  // Luxury Car Tax (7A-7B)
+  label7ALCTPayableCents: number;
+  label7BLCTRefundableCents: number;
 
   // Calculated
   gstPayableCents: number;

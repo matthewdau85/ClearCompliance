@@ -47,6 +47,10 @@ enum LedgerEntryType {
   PAYG_INSTALMENT
   FBT_INSTALMENT
   FUEL_TAX_CREDIT
+  WET_PAYABLE
+  LCT_PAYABLE
+  LCT_REFUNDABLE
+  PAYROLL_TAX_PAID
 }
 
 enum AccountType {
@@ -724,9 +728,16 @@ model BasReturn {
   label6ADeferredInstalmentCents Int @default(0)
   label6BDeferredCreditCents    Int @default(0)
 
+  // Wine Equalisation Tax (1C)
+  label1CNetWETPayableCents     Int @default(0)
+
   // Fuel Tax Credits (7C-7D)
   label7CEligibleLitres         Int @default(0)
   label7DFuelTaxCreditCents     Int @default(0)
+
+  // Luxury Car Tax (7A-7B)
+  label7ALCTPayableCents        Int @default(0)
+  label7BLCTRefundableCents     Int @default(0)
 
   // Calculated
   gstPayableCents             Int @default(0)  // 1A - 1B

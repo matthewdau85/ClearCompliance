@@ -10,7 +10,17 @@
 /**
  * Supported tax types in ClearCompliance
  */
-export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI' | 'MEDICARE';
+export type TaxType =
+  | 'PAYGW'
+  | 'GST'
+  | 'SUPER'
+  | 'FBT'
+  | 'PAYGI'
+  | 'MEDICARE'
+  | 'FTC'
+  | 'WET'
+  | 'LCT'
+  | 'PAYROLL_TAX';
 
 /**
  * Pay period for tax calculations and table lookups

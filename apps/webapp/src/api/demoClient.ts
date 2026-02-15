@@ -88,6 +88,11 @@ import {
   DEMO_PAYTO_PAYMENTS,
   DEMO_TRUST_ACCOUNTS,
   DEMO_TRUST_SUMMARY,
+  DEMO_AGENT_CLIENTS,
+  DEMO_ACCESSIBLE_ORGANISATIONS,
+  DEMO_INGEST_SWEEP_LOGS,
+  DEMO_SYNC_LOGS,
+  DEMO_USERS,
 } from './demoData';
 
 /**
@@ -97,30 +102,65 @@ import {
  * reasonable mock responses without modifying the underlying data.
  */
 export class DemoApiClient extends ApiClient {
-  // Mutable state for demo data that can be modified
-  private periods: Period[] = [...DEMO_PERIODS];
-  private ledgerEntries: LedgerEntry[] = [...DEMO_LEDGER_ENTRIES];
+  private static readonly SETTINGS_KEY = 'demo_org_settings';
 
-  private orgSettings: OrgSettings = {
+  private static readonly DEFAULT_SETTINGS: OrgSettings = {
     id: 'demo_org_clearcompliance_v1',
     name: 'Greenfield Consulting Pty Ltd',
     learnModuleEnabled: true,
     wizardCompletedAt: '2024-06-15T00:00:00.000Z',
     reconciliationThresholdPercent: 2.0,
-    payToEnabled: false,
-    trustAccountBSB: null,
-    trustAccountNumber: null,
-    trustAccountName: null,
+    payToEnabled: true,
+    trustAccountBSB: '062-000',
+    trustAccountNumber: '10987654',
+    trustAccountName: 'Greenfield Tax Trust Account',
     activeTaxSpecIds: [],
     autoSweepEnabled: true,
     sweepFrequency: 'MONTHLY',
-    enabledTaxTypes: [],
-    autoIngestEnabled: false,
-    lastIngestAt: null,
+    enabledTaxTypes: [
+      'PAYGW',
+      'GST',
+      'SUPER',
+      'FBT',
+      'MEDICARE',
+      'PAYGI',
+      'FTC',
+      'WET',
+      'LCT',
+      'PAYROLL_TAX',
+    ],
+    autoIngestEnabled: true,
+    lastIngestAt: '2026-02-01T09:15:03.400Z',
   };
+
+  // Mutable state for demo data that can be modified
+  private periods: Period[] = [...DEMO_PERIODS];
+  private ledgerEntries: LedgerEntry[] = [...DEMO_LEDGER_ENTRIES];
+  private orgSettings: OrgSettings;
 
   constructor() {
     super('demo_org_clearcompliance_v1', 'demo_user_admin');
+    this.orgSettings = DemoApiClient.loadSettings();
+  }
+
+  private static loadSettings(): OrgSettings {
+    try {
+      const stored = localStorage.getItem(DemoApiClient.SETTINGS_KEY);
+      if (stored) {
+        return { ...DemoApiClient.DEFAULT_SETTINGS, ...JSON.parse(stored) };
+      }
+    } catch {
+      // Ignore parse errors
+    }
+    return { ...DemoApiClient.DEFAULT_SETTINGS };
+  }
+
+  private persistSettings(): void {
+    try {
+      localStorage.setItem(DemoApiClient.SETTINGS_KEY, JSON.stringify(this.orgSettings));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   // ============================================================================
@@ -161,11 +201,26 @@ export class DemoApiClient extends ApiClient {
   }
 
   async getMe(): Promise<{
-    user: AuthResponse['user'];
+    user: AuthResponse['user'] & { mfaEnabled?: boolean; mfaMethod?: string | null };
     organisation: AuthResponse['organisation'];
   }> {
-    const auth = await this.signup('', '', '');
-    return { user: auth.user, organisation: auth.organisation };
+    const demoUser = DEMO_USERS[0];
+    return {
+      user: {
+        id: demoUser.id,
+        email: demoUser.email,
+        role: demoUser.role,
+        organisationId: demoUser.organisationId,
+        mfaEnabled: demoUser.mfaEnabled,
+        mfaMethod: demoUser.mfaMethod,
+      },
+      organisation: {
+        id: 'demo_org_clearcompliance_v1',
+        name: 'Greenfield Consulting Pty Ltd',
+        learnModuleEnabled: true,
+        wizardCompletedAt: '2024-06-15T00:00:00.000Z',
+      },
+    };
   }
 
   // ============================================================================
@@ -192,26 +247,68 @@ export class DemoApiClient extends ApiClient {
   }
 
   async mfaTotpSetup(): Promise<MfaTotpSetupResponse> {
-    throw new ApiError('MFA is not available in demo mode', 403);
+    return {
+      secret: 'JBSWY3DPEHPK3PXP',
+      qrCodeDataUrl:
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      otpauthUrl:
+        'otpauth://totp/APGMS:admin@greenfield.com.au?secret=JBSWY3DPEHPK3PXP&issuer=APGMS',
+    };
   }
 
   async mfaTotpVerifySetup(_code: string): Promise<MfaTotpVerifySetupResponse> {
-    throw new ApiError('MFA is not available in demo mode', 403);
+    return {
+      message: 'TOTP MFA enabled successfully (demo)',
+      recoveryCodes: [
+        'ABCD-1234-EFGH',
+        'IJKL-5678-MNOP',
+        'QRST-9012-UVWX',
+        'YZAB-3456-CDEF',
+        'GHIJ-7890-KLMN',
+        'OPQR-1357-STUV',
+        'WXYZ-2468-ABCD',
+        'EFGH-8024-IJKL',
+      ],
+    };
   }
 
   async mfaWebauthnRegisterOptions(): Promise<unknown> {
-    throw new ApiError('MFA is not available in demo mode', 403);
+    return {
+      challenge: 'demo_challenge_base64url',
+      rp: { name: 'APGMS', id: 'localhost' },
+      user: {
+        id: 'demo_user_admin',
+        name: 'admin@greenfield.com.au',
+        displayName: 'Sarah Chen',
+      },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+      timeout: 60000,
+      attestation: 'none',
+    };
   }
 
   async mfaWebauthnRegisterVerify(
     _response: unknown,
     _deviceName?: string,
   ): Promise<MfaWebAuthnRegisterVerifyResponse> {
-    throw new ApiError('MFA is not available in demo mode', 403);
+    return {
+      verified: true,
+      message: `WebAuthn credential "${_deviceName || 'Demo Security Key'}" registered (demo)`,
+      recoveryCodes: [
+        'ABCD-1234-EFGH',
+        'IJKL-5678-MNOP',
+        'QRST-9012-UVWX',
+        'YZAB-3456-CDEF',
+        'GHIJ-7890-KLMN',
+        'OPQR-1357-STUV',
+        'WXYZ-2468-ABCD',
+        'EFGH-8024-IJKL',
+      ],
+    };
   }
 
   async mfaDisable(_password: string): Promise<{ ok: boolean; message: string }> {
-    throw new ApiError('MFA is not available in demo mode', 403);
+    return { ok: true, message: 'MFA disabled (demo mode)' };
   }
 
   // ============================================================================
@@ -237,10 +334,12 @@ export class DemoApiClient extends ApiClient {
         | 'sweepFrequency'
         | 'enabledTaxTypes'
         | 'autoIngestEnabled'
+        | 'activeTaxSpecIds'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
     Object.assign(this.orgSettings, data);
+    this.persistSettings();
     return { settings: { ...this.orgSettings } };
   }
 
@@ -503,7 +602,18 @@ export class DemoApiClient extends ApiClient {
           jurisdiction: 'AU',
           effectiveFrom: '2025-07-01',
           effectiveTo: null,
-          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+          taxTypes: [
+            'PAYGW',
+            'GST',
+            'SUPER',
+            'FBT',
+            'PAYGI',
+            'MEDICARE',
+            'FTC',
+            'WET',
+            'LCT',
+            'PAYROLL_TAX',
+          ],
         },
         {
           id: 'au-2024',
@@ -546,19 +656,50 @@ export class DemoApiClient extends ApiClient {
   }
 
   async calculateTax(data: {
-    taxType: 'PAYGW' | 'GST' | 'SUPER';
+    taxType:
+      | 'PAYGW'
+      | 'GST'
+      | 'SUPER'
+      | 'FBT'
+      | 'MEDICARE'
+      | 'PAYGI'
+      | 'FTC'
+      | 'WET'
+      | 'LCT'
+      | 'PAYROLL_TAX';
     amountCents: number;
     effectiveDate: string;
     options?: {
       payPeriod?: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY';
       claimsTaxFreeThreshold?: boolean;
       isGstInclusive?: boolean;
+      grossUpType?: 1 | 2;
+      medicareCategory?: 'full' | 'half' | 'exempt';
+      hasPrivateHealthInsurance?: boolean;
+      paygiMethod?: 'rate' | 'amount';
+      instalmentRate?: number;
+      instalmentAmountCents?: number;
+      isVariedRate?: boolean;
+      litres?: number;
+      fuelType?: 'DIESEL' | 'PETROL' | 'LPG';
+      ftcUseType?: 'on-road' | 'off-road';
+      claimProducerRebate?: boolean;
+      rebateAlreadyClaimedCents?: number;
+      isFuelEfficient?: boolean;
+      jurisdiction?: string;
     };
   }): Promise<{ calculation: unknown }> {
     const rates: Record<string, number> = {
       PAYGW: 0.31,
       GST: 0.1,
       SUPER: 0.115,
+      FBT: 0.47,
+      MEDICARE: 0.02,
+      PAYGI: 0.04,
+      FTC: 0.496,
+      WET: 0.29,
+      LCT: 0.33,
+      PAYROLL_TAX: 0.0545,
     };
     const rate = rates[data.taxType] || 0.1;
     return {
@@ -572,53 +713,71 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async getActiveTaxSpecs(): Promise<{ specs: import('./client').TaxSpec[]; activeIds: string[] }> {
-    return {
-      specs: [
-        {
-          id: 'au-2025',
-          name: 'Australia 2025-26',
-          version: '1.0.0',
-          jurisdiction: 'AU',
-          effectiveFrom: '2025-07-01',
-          effectiveTo: null,
-          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
-          rates: { gst: 0.1, super: 0.12, fbt: 0.47, medicareLevy: 0.02 },
-          penaltyConfig: {
-            gicAnnualRate: 0.1122,
-            gicDailyRate: 0.1122 / 365,
-            gicEffectiveFrom: '2026-01-01',
-            ftlPenaltyUnitDollars: 330,
-            ftlMaxPeriods: 5,
-            sgcNominalInterestRate: 0.1,
-            sgcAdminFeePerEmployeeCents: 2000,
-            atoLinks: {
-              gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
-              failureToLodge:
-                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
-              administrativePenalties:
-                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
-              sgCharge:
-                'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
-              penaltiesOverview:
-                'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
-              paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
-            },
-          },
-        },
-        {
-          id: 'au-2024',
-          name: 'Australia 2024-25',
-          version: '1.0.0',
-          jurisdiction: 'AU',
-          effectiveFrom: '2024-07-01',
-          effectiveTo: '2025-06-30',
-          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
-          rates: { gst: 0.1, super: 0.115, fbt: 0.47, medicareLevy: 0.02 },
-          penaltyConfig: null,
-        },
+  private static readonly ALL_SPECS: import('./client').TaxSpec[] = [
+    {
+      id: 'au-2025',
+      name: 'Australia 2025-26',
+      version: '1.0.0',
+      jurisdiction: 'AU',
+      effectiveFrom: '2025-07-01',
+      effectiveTo: null,
+      taxTypes: [
+        'PAYGW',
+        'GST',
+        'SUPER',
+        'FBT',
+        'PAYGI',
+        'MEDICARE',
+        'FTC',
+        'WET',
+        'LCT',
+        'PAYROLL_TAX',
       ],
-      activeIds: ['au-2025', 'au-2024'],
+      rates: { gst: 0.1, super: 0.12, fbt: 0.47, medicareLevy: 0.02 },
+      penaltyConfig: {
+        gicAnnualRate: 0.1122,
+        gicDailyRate: 0.1122 / 365,
+        gicEffectiveFrom: '2026-01-01',
+        ftlPenaltyUnitDollars: 330,
+        ftlMaxPeriods: 5,
+        sgcNominalInterestRate: 0.1,
+        sgcAdminFeePerEmployeeCents: 2000,
+        atoLinks: {
+          gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
+          failureToLodge:
+            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+          administrativePenalties:
+            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+          sgCharge:
+            'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+          penaltiesOverview:
+            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+          paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+        },
+      },
+    },
+    {
+      id: 'au-2024',
+      name: 'Australia 2024-25',
+      version: '1.0.0',
+      jurisdiction: 'AU',
+      effectiveFrom: '2024-07-01',
+      effectiveTo: '2025-06-30',
+      taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE'],
+      rates: { gst: 0.1, super: 0.115, fbt: 0.47, medicareLevy: 0.02 },
+      penaltyConfig: null,
+    },
+  ];
+
+  async getActiveTaxSpecs(): Promise<{ specs: import('./client').TaxSpec[]; activeIds: string[] }> {
+    const activeIds = this.orgSettings.activeTaxSpecIds;
+    const specs =
+      activeIds.length === 0
+        ? DemoApiClient.ALL_SPECS
+        : DemoApiClient.ALL_SPECS.filter((s) => activeIds.includes(s.id));
+    return {
+      specs,
+      activeIds: activeIds.length === 0 ? DemoApiClient.ALL_SPECS.map((s) => s.id) : activeIds,
     };
   }
 
@@ -841,23 +1000,8 @@ export class DemoApiClient extends ApiClient {
   }
 
   async getSyncHistory(_integrationId: string): Promise<{ history: SyncLog[] }> {
-    return {
-      history: [
-        {
-          id: 'demo_sync_log_001',
-          integrationId: _integrationId,
-          syncType: 'FULL',
-          status: 'SUCCESS',
-          fetchedCount: 12,
-          importedCount: 10,
-          skippedCount: 2,
-          failedCount: 0,
-          startedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-          completedAt: new Date(Date.now() - 24 * 60 * 60 * 1000 + 3200).toISOString(),
-          durationMs: 3200,
-        },
-      ],
-    };
+    const logs = DEMO_SYNC_LOGS.filter((l) => l.integrationId === _integrationId);
+    return { history: logs.length > 0 ? logs : DEMO_SYNC_LOGS };
   }
 
   async disconnectIntegration(_integrationId: string): Promise<void> {
@@ -1425,20 +1569,7 @@ export class DemoApiClient extends ApiClient {
       accessGrantedAt: string | null;
     }>;
   }> {
-    return {
-      organisations: [
-        {
-          id: 'demo_org_clearcompliance_v1',
-          name: 'Greenfield Consulting Pty Ltd',
-          organisationType: 'CUSTOMER',
-          abn: '51 824 753 556',
-          acn: null,
-          isHomeOrganisation: true,
-          accessLevel: null,
-          accessGrantedAt: null,
-        },
-      ],
-    };
+    return { organisations: [...DEMO_ACCESSIBLE_ORGANISATIONS] };
   }
 
   async switchOrganisation(
@@ -1456,11 +1587,15 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async getAgentClients(_includeRevoked = false): Promise<{ clients: AgentClientAccess[] }> {
-    return { clients: [] };
+    return { clients: [...DEMO_AGENT_CLIENTS] };
   }
 
   async getAgentClientAccess(_clientOrgId: string): Promise<{ access: AgentClientAccess }> {
-    throw new ApiError('No agent client access in demo mode', 404);
+    const client = DEMO_AGENT_CLIENTS.find((c) => c.clientOrganisationId === _clientOrgId);
+    if (!client) {
+      throw new ApiError('Agent client access not found', 404);
+    }
+    return { access: client };
   }
 
   async grantAgentAccess(_data: {
@@ -1469,7 +1604,31 @@ export class DemoApiClient extends ApiClient {
     expiresAt?: string;
     notes?: string;
   }): Promise<{ access: AgentClientAccess }> {
-    throw new ApiError('Agent access management unavailable in demo mode', 403);
+    const now = new Date().toISOString();
+    return {
+      access: {
+        id: `demo_access_${Date.now()}`,
+        agentOrganisationId: 'demo_org_clearcompliance_v1',
+        clientOrganisationId: _data.clientOrganisationId,
+        accessLevel: _data.accessLevel || 'READ_ONLY',
+        grantedAt: now,
+        grantedByUserId: 'demo_user_admin',
+        revokedAt: null,
+        revokedByUserId: null,
+        expiresAt: _data.expiresAt || null,
+        notes: _data.notes || null,
+        createdAt: now,
+        updatedAt: now,
+        clientOrganisation: {
+          id: _data.clientOrganisationId,
+          name: 'New Client (Demo)',
+          organisationType: 'CUSTOMER',
+          abn: null,
+          acn: null,
+        },
+        isExpired: false,
+      },
+    };
   }
 
   async updateAgentAccess(
@@ -1480,7 +1639,18 @@ export class DemoApiClient extends ApiClient {
       notes?: string;
     },
   ): Promise<{ access: AgentClientAccess }> {
-    throw new ApiError('Agent access management unavailable in demo mode', 403);
+    const existing = DEMO_AGENT_CLIENTS.find((c) => c.clientOrganisationId === _clientOrgId);
+    if (!existing) {
+      throw new ApiError('Agent client access not found', 404);
+    }
+    return {
+      access: {
+        ...existing,
+        ...(_data.accessLevel && { accessLevel: _data.accessLevel }),
+        ...(_data.notes !== undefined && { notes: _data.notes }),
+        updatedAt: new Date().toISOString(),
+      },
+    };
   }
 
   async revokeAgentAccess(_clientOrgId: string, _reason?: string): Promise<{ message: string }> {
@@ -1495,10 +1665,24 @@ export class DemoApiClient extends ApiClient {
     return {
       autoIngestEnabled: this.orgSettings.autoIngestEnabled,
       sweepFrequency: this.orgSettings.sweepFrequency,
-      enabledTaxTypes: this.orgSettings.enabledTaxTypes,
-      lastIngestAt: this.orgSettings.lastIngestAt,
-      isDue: false,
-      nextRunAt: null,
+      enabledTaxTypes:
+        this.orgSettings.enabledTaxTypes.length > 0
+          ? this.orgSettings.enabledTaxTypes
+          : [
+              'PAYGW',
+              'GST',
+              'SUPER',
+              'FBT',
+              'MEDICARE',
+              'PAYGI',
+              'FTC',
+              'WET',
+              'LCT',
+              'PAYROLL_TAX',
+            ],
+      lastIngestAt: this.orgSettings.lastIngestAt || '2026-02-01T09:15:03.400Z',
+      isDue: true,
+      nextRunAt: '2026-03-01T02:00:00.000Z',
     };
   }
 
@@ -1525,6 +1709,6 @@ export class DemoApiClient extends ApiClient {
   }
 
   async getIngestSweepHistory() {
-    return { logs: [] };
+    return { logs: [...DEMO_INGEST_SWEEP_LOGS] };
   }
 }

@@ -1,7 +1,7 @@
 # Documentation Index
 
-**Last updated:** 2026-02-15
-**Active documents:** 108 | **Archived:** 12 | **Total lines:** ~35,000
+**Last updated:** 2026-02-16
+**Active documents:** 115 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,000
 
 ---
 
@@ -9,6 +9,7 @@
 
 | Document | Description |
 |----------|-------------|
+| [README.md](README.md) | Documentation hub — key documents and authority rules |
 | [QUICKSTART.md](QUICKSTART.md) | Docker, local dev, and desktop app setup |
 | [USER_GUIDE.md](USER_GUIDE.md) | End-user guide for the webapp |
 
@@ -26,7 +27,7 @@ System design, API surface, and technical specifications.
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [invariants.md](architecture/invariants.md) | 399 | Ledger immutability, period locking, idempotency |
 | [trust-boundaries.md](architecture/trust-boundaries.md) | 436 | Trust boundary analysis (network → auth → RBAC → data) |
-| [architecture-diagrams.md](architecture/architecture-diagrams.md) | 631 | Mermaid diagrams for all subsystems |
+| [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [PLUGIN_SPECIFICATION.md](architecture/PLUGIN_SPECIFICATION.md) | 267 | Tax jurisdiction plugin interface |
 
 ---
@@ -139,7 +140,7 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (7 docs)
+## Assessments (8 docs)
 
 Product evaluations, reviews, and strategic analyses.
 
@@ -152,6 +153,7 @@ Product evaluations, reviews, and strategic analyses.
 | [STRATEGIC-SYNTHESIS.md](assessments/STRATEGIC-SYNTHESIS.md) | 386 | Strategic synthesis (4-panel reconciliation) |
 | [HOSTILE-STRESS-TEST.md](assessments/HOSTILE-STRESS-TEST.md) | 346 | Hostile red-team stress test |
 | [PRODUCTION_READINESS_ASSESSMENT.md](assessments/PRODUCTION_READINESS_ASSESSMENT.md) | 186 | Market viability assessment |
+| [REPO_HEALTH_AUDIT_2026-02-15.md](assessments/REPO_HEALTH_AUDIT_2026-02-15.md) | 127 | Repository health audit (8.5/10) |
 
 ---
 
@@ -211,7 +213,7 @@ Demo environment setup, scripts, and test scenarios.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
-| [DEMO-SCRIPT.md](demo/DEMO-SCRIPT.md) | 653 | Full demo recording script with talking points |
+| [DEMO-SCRIPT.md](demo/DEMO-SCRIPT.md) | 708 | Full demo recording script (48 scenes, OBS Studio) |
 | [DEMO_GUIDE.md](demo/DEMO_GUIDE.md) | 296 | Demo setup guide (full stack and client-only modes) |
 | [STRESS_AND_EDGE_CASES.md](demo/STRESS_AND_EDGE_CASES.md) | 292 | Stress test and edge case scenarios |
 
@@ -261,7 +263,7 @@ Demo environment setup, scripts, and test scenarios.
 
 ---
 
-## Archive (12 docs)
+## Archive (9 docs + design-extract)
 
 Historical documents preserved for reference. These are superseded by current docs above.
 

@@ -389,7 +389,9 @@ describe('BasService', () => {
 
       // Calculated fields should have formulas
       expect(mapping.gstPayable.formula).toBe('1A - 1B');
-      expect(mapping.label9.formula).toBe('gstPayable + W4 + T9 + F1 - 5A - 5B - 6A - 6B - 7D');
+      expect(mapping.label9.formula).toBe(
+        'gstPayable + W4 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+      );
     });
 
     it('should require LOCKED period', async () => {

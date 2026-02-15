@@ -103,6 +103,9 @@ export class BasService {
     const paygInstalmentEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
     const fbtInstalmentEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
     const fuelTaxCreditEntries = entries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
+    const wetPayableEntries = entries.filter((e) => e.entryType === 'WET_PAYABLE');
+    const lctPayableEntries = entries.filter((e) => e.entryType === 'LCT_PAYABLE');
+    const lctRefundableEntries = entries.filter((e) => e.entryType === 'LCT_REFUNDABLE');
 
     // 4. Calculate PAYGW fields (W1-W5)
     const w1Cents = payrollGrossEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
@@ -159,16 +162,26 @@ export class BasService {
     const label7CLitres = overrides?.label7CEligibleLitres ?? 0;
     const label7DCents = fuelTaxCreditEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
+    // 9a. Calculate Wine Equalisation Tax (1C)
+    const label1CCents = wetPayableEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
+    // 9b. Calculate Luxury Car Tax (7A payable, 7B refundable)
+    const label7ACents = lctPayableEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const label7BCents = lctRefundableEntries.reduce((sum, e) => sum + e.amountCents, 0);
+
     // 10. Label 9 — Total payable to ATO
     const totalPayableCents =
       gstPayableCents +
       w4Cents +
       t9Cents +
-      f1Cents -
+      f1Cents +
+      label1CCents +
+      label7ACents -
       label5ACents -
       label5BCents -
       label6ACents -
       label6BCents -
+      label7BCents -
       label7DCents;
 
     // 11. Calculate payment due date
@@ -208,10 +221,13 @@ export class BasService {
       t9: { cents: t9Cents, sourceEntryIds: paygInstalmentEntries.map((e) => e.id) },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
       label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
+      label1C: { cents: label1CCents, sourceEntryIds: wetPayableEntries.map((e) => e.id) },
+      label7A: { cents: label7ACents, sourceEntryIds: lctPayableEntries.map((e) => e.id) },
+      label7B: { cents: label7BCents, sourceEntryIds: lctRefundableEntries.map((e) => e.id) },
       gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula: 'gstPayable + W4 + T9 + F1 - 5A - 5B - 6A - 6B - 7D',
+        formula: 'gstPayable + W4 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
       },
     };
 
@@ -268,9 +284,16 @@ export class BasService {
         label6ADeferredInstalmentCents: label6ACents,
         label6BDeferredCreditCents: label6BCents,
 
+        // Wine Equalisation Tax
+        label1CNetWETPayableCents: label1CCents,
+
         // Fuel Tax Credits
         label7CEligibleLitres: label7CLitres,
         label7DFuelTaxCreditCents: label7DCents,
+
+        // Luxury Car Tax
+        label7ALCTPayableCents: label7ACents,
+        label7BLCTRefundableCents: label7BCents,
 
         // Calculated
         gstPayableCents,
@@ -792,11 +815,14 @@ export class BasService {
       basReturn.gstPayableCents +
       basReturn.w4TotalPAYGWCents +
       basReturn.t9InstalmentAmountCents +
-      basReturn.f1AtoInstalmentCents -
+      basReturn.f1AtoInstalmentCents +
+      (basReturn as any).label1CNetWETPayableCents +
+      (basReturn as any).label7ALCTPayableCents -
       label5A -
       label5B -
       label6A -
       label6B -
+      (basReturn as any).label7BLCTRefundableCents -
       basReturn.label7DFuelTaxCreditCents;
 
     const updated = await this.prisma.basReturn.update({

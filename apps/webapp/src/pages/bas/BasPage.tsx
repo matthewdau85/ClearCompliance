@@ -1045,6 +1045,45 @@ export function BasPage() {
               </details>
             )}
 
+            {/* Wine Equalisation Tax (1C) — collapsed if zero */}
+            {(selectedBas as any).label1CNetWETPayableCents > 0 && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">
+                  Wine Equalisation Tax (1C)
+                </summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  <div className="flex justify-between border-t pt-2">
+                    <dt className="font-medium">1C Net WET Payable</dt>
+                    <dd className="font-bold">
+                      {formatCurrency((selectedBas as any).label1CNetWETPayableCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            )}
+
+            {/* Luxury Car Tax (7A-7B) — collapsed if all zero */}
+            {((selectedBas as any).label7ALCTPayableCents > 0 ||
+              (selectedBas as any).label7BLCTRefundableCents > 0) && (
+              <details className="space-y-3">
+                <summary className="font-semibold cursor-pointer">Luxury Car Tax (7A–7B)</summary>
+                <dl className="space-y-2 text-sm mt-2">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">7A LCT Payable</dt>
+                    <dd className="font-medium">
+                      {formatCurrency((selectedBas as any).label7ALCTPayableCents)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between border-t pt-2">
+                    <dt className="font-medium">7B LCT Refundable</dt>
+                    <dd className="font-bold text-green-600">
+                      {formatCurrency((selectedBas as any).label7BLCTRefundableCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            )}
+
             {/* Fuel Tax Credits (7C-7D) — collapsed if all zero */}
             {selectedBas.label7DFuelTaxCreditCents > 0 && (
               <details className="space-y-3">
@@ -1286,6 +1325,9 @@ export function BasPage() {
                   <p className="text-xs text-muted-foreground mt-1">
                     GST payable + W4{selectedBas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}
                     {selectedBas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}
+                    {(selectedBas as any).label1CNetWETPayableCents > 0 ? ' + 1C' : ''}
+                    {(selectedBas as any).label7ALCTPayableCents > 0 ? ' + 7A' : ''}
+                    {(selectedBas as any).label7BLCTRefundableCents > 0 ? ' − 7B' : ''}
                     {selectedBas.label7DFuelTaxCreditCents > 0 ? ' − 7D' : ''}
                     {selectedBas.label5AInstalmentCreditCents > 0 ||
                     selectedBas.label5BVariationCreditCents > 0

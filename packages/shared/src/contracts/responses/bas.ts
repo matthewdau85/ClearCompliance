@@ -55,8 +55,15 @@ export const BASFieldMappingSchema = z.object({
   // FBT
   f1: BasFieldEntrySchema.optional(),
 
+  // Wine Equalisation Tax
+  label1C: BasFieldEntrySchema.optional(),
+
   // Fuel Tax Credit
   label7D: BasFieldEntrySchema.optional(),
+
+  // Luxury Car Tax
+  label7A: BasFieldEntrySchema.optional(),
+  label7B: BasFieldEntrySchema.optional(),
 
   // Calculated
   gstPayable: BasFieldFormulaSchema,
@@ -127,9 +134,16 @@ export const BasReturnSchema = z.object({
   label6ADeferredInstalmentCents: z.number().int().default(0),
   label6BDeferredCreditCents: z.number().int().default(0),
 
+  // Wine Equalisation Tax (1C)
+  label1CNetWETPayableCents: z.number().int().default(0),
+
   // Fuel Tax Credits (7C-7D)
   label7CEligibleLitres: z.number().int().default(0),
   label7DFuelTaxCreditCents: z.number().int().default(0),
+
+  // Luxury Car Tax (7A-7B)
+  label7ALCTPayableCents: z.number().int().default(0),
+  label7BLCTRefundableCents: z.number().int().default(0),
 
   // Calculated
   gstPayableCents: z.number().int(),

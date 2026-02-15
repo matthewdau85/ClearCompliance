@@ -386,8 +386,8 @@ const HELP_CONTENT: Record<string, HelpContent> = {
         'When enabled, locking a period automatically allocates tax amounts from operating to designated tax accounts.',
       'Automated Ingestion':
         'Schedules connector syncs at a chosen frequency (weekly/fortnightly/monthly), imports transactions, calculates tax, and allocates to trust. Configured in the Automated Ingestion card.',
-      'Tax Specification':
-        'The ATO tax table version used for PAYGW coefficient calculations (e.g. NAT 1004).',
+      'Financial Year Rules':
+        'The ATO-published rate tables and thresholds used for tax calculations (PAYGW, GST, Super, FBT, Medicare, PAYGI). Each rule set covers one financial year.',
     },
     commonMistakes: [
       'Resetting demo data during a walkthrough — all current demo data is replaced',

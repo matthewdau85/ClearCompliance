@@ -1,6 +1,6 @@
 # ClearCompliance Documentation
 
-108 active documents across 17 categories covering architecture, security, compliance, governance, operations, and more.
+115 active documents across 17 categories covering architecture, security, compliance, governance, operations, and more.
 
 ## Start Here
 

@@ -22,7 +22,17 @@ import { AuditLogService } from './auditLogService.js';
  */
 export interface AllocationRecommendation {
   /** Tax type */
-  taxType: 'PAYGW' | 'GST' | 'SUPER';
+  taxType:
+    | 'PAYGW'
+    | 'GST'
+    | 'SUPER'
+    | 'FBT'
+    | 'PAYGI'
+    | 'MEDICARE'
+    | 'FTC'
+    | 'WET'
+    | 'LCT'
+    | 'PAYROLL_TAX';
   /** Source entry IDs that generated this obligation */
   sourceEntryIds: string[];
   /** Expected tax amount in cents */
@@ -134,6 +144,8 @@ export class AllocationService {
     const paygwAccount = taxAccounts.find((a) => a.code.includes('PAYGW'));
     const gstAccount = taxAccounts.find((a) => a.code.includes('GST'));
     const superAccount = taxAccounts.find((a) => a.code.includes('SUPER'));
+    const fbtAccount = taxAccounts.find((a) => a.code.includes('FBT'));
+    const paygiAccount = taxAccounts.find((a) => a.code.includes('PAYGI'));
 
     const recommendations: AllocationRecommendation[] = [];
     const effectiveDate = period.startDate;
@@ -243,6 +255,133 @@ export class AllocationService {
       });
     }
 
+    // Calculate FBT allocations from FBT_INSTALMENT entries
+    const fbtEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
+    const expectedFbt = fbtEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const fbtSourceIds = fbtEntries.map((e) => e.id);
+    const currentFbtAllocated = entries
+      .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+
+    if (fbtAccount && expectedFbt > 0) {
+      recommendations.push({
+        taxType: 'FBT',
+        sourceEntryIds: fbtSourceIds,
+        expectedAmountCents: expectedFbt,
+        currentAllocatedCents: currentFbtAllocated,
+        recommendedAllocationCents: Math.max(0, expectedFbt - currentFbtAllocated),
+        targetAccountId: fbtAccount.id,
+        targetAccountCode: fbtAccount.code,
+      });
+    }
+
+    // Calculate PAYGI allocations from PAYG_INSTALMENT entries
+    const paygiEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
+    const expectedPaygi = paygiEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const paygiSourceIds = paygiEntries.map((e) => e.id);
+    const currentPaygiAllocated = entries
+      .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+
+    if (paygiAccount && expectedPaygi > 0) {
+      recommendations.push({
+        taxType: 'PAYGI',
+        sourceEntryIds: paygiSourceIds,
+        expectedAmountCents: expectedPaygi,
+        currentAllocatedCents: currentPaygiAllocated,
+        recommendedAllocationCents: Math.max(0, expectedPaygi - currentPaygiAllocated),
+        targetAccountId: paygiAccount.id,
+        targetAccountCode: paygiAccount.code,
+      });
+    }
+
+    // Note: Medicare Levy is embedded in PAYGW NAT 1004 coefficients;
+    // no separate allocation needed (it's withheld as part of PAYGW).
+
+    // Calculate FTC allocations from FUEL_TAX_CREDIT entries
+    const ftcEntries = entries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
+    const ftcAllocated = entries
+      .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + e.amountCents, 0);
+    const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const ftcAccount = taxAccounts.find(
+      (a: any) => a.code.includes('FTC') || a.name.includes('Fuel Tax'),
+    );
+    if (ftcExpected > 0 && ftcAccount) {
+      recommendations.push({
+        taxType: 'FTC',
+        sourceEntryIds: ftcEntries.map((e) => e.id),
+        expectedAmountCents: ftcExpected,
+        currentAllocatedCents: ftcAllocated,
+        recommendedAllocationCents: Math.max(0, ftcExpected - ftcAllocated),
+        targetAccountId: ftcAccount.id,
+        targetAccountCode: ftcAccount.code,
+      });
+    }
+
+    // Calculate WET allocations from WET_PAYABLE entries
+    const wetEntries = entries.filter((e) => e.entryType === 'WET_PAYABLE');
+    const wetAllocated = entries
+      .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + e.amountCents, 0);
+    const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const wetAccount = taxAccounts.find(
+      (a: any) => a.code.includes('WET') || a.name.includes('Wine'),
+    );
+    if (wetExpected > 0 && wetAccount) {
+      recommendations.push({
+        taxType: 'WET',
+        sourceEntryIds: wetEntries.map((e) => e.id),
+        expectedAmountCents: wetExpected,
+        currentAllocatedCents: wetAllocated,
+        recommendedAllocationCents: Math.max(0, wetExpected - wetAllocated),
+        targetAccountId: wetAccount.id,
+        targetAccountCode: wetAccount.code,
+      });
+    }
+
+    // Calculate LCT allocations from LCT_PAYABLE entries
+    const lctEntries = entries.filter((e) => e.entryType === 'LCT_PAYABLE');
+    const lctAllocated = entries
+      .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + e.amountCents, 0);
+    const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const lctAccount = taxAccounts.find(
+      (a: any) => a.code.includes('LCT') || a.name.includes('Luxury'),
+    );
+    if (lctExpected > 0 && lctAccount) {
+      recommendations.push({
+        taxType: 'LCT',
+        sourceEntryIds: lctEntries.map((e) => e.id),
+        expectedAmountCents: lctExpected,
+        currentAllocatedCents: lctAllocated,
+        recommendedAllocationCents: Math.max(0, lctExpected - lctAllocated),
+        targetAccountId: lctAccount.id,
+        targetAccountCode: lctAccount.code,
+      });
+    }
+
+    // Calculate Payroll Tax allocations from PAYROLL_TAX_PAID entries
+    const payrollTaxEntries = entries.filter((e) => e.entryType === 'PAYROLL_TAX_PAID');
+    const payrollTaxAllocated = entries
+      .filter((e) => e.entryType === 'PAYROLL_TAX_PAID' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + e.amountCents, 0);
+    const payrollTaxExpected = payrollTaxEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const payrollTaxAccount = taxAccounts.find(
+      (a: any) => a.code.includes('PAYROLL') || a.name.includes('Payroll Tax'),
+    );
+    if (payrollTaxExpected > 0 && payrollTaxAccount) {
+      recommendations.push({
+        taxType: 'PAYROLL_TAX',
+        sourceEntryIds: payrollTaxEntries.map((e) => e.id),
+        expectedAmountCents: payrollTaxExpected,
+        currentAllocatedCents: payrollTaxAllocated,
+        recommendedAllocationCents: Math.max(0, payrollTaxExpected - payrollTaxAllocated),
+        targetAccountId: payrollTaxAccount.id,
+        targetAccountCode: payrollTaxAccount.code,
+      });
+    }
+
     const totalExpected = recommendations.reduce((sum, r) => sum + r.expectedAmountCents, 0);
     const totalAllocated = recommendations.reduce((sum, r) => sum + r.currentAllocatedCents, 0);
 
@@ -301,7 +440,7 @@ export class AllocationService {
       }
 
       // Determine entry type based on tax type
-      let entryType: 'PAYGW_WITHHELD' | 'GST_COLLECTED' | 'SUPER_CONTRIBUTED';
+      let entryType: any;
       switch (allocation.taxType) {
         case 'PAYGW':
           entryType = 'PAYGW_WITHHELD';
@@ -311,6 +450,27 @@ export class AllocationService {
           break;
         case 'SUPER':
           entryType = 'SUPER_CONTRIBUTED';
+          break;
+        case 'FBT':
+          entryType = 'FBT_INSTALMENT';
+          break;
+        case 'PAYGI':
+          entryType = 'PAYG_INSTALMENT';
+          break;
+        case 'MEDICARE':
+          entryType = 'FUNDING_ALLOCATED';
+          break;
+        case 'FTC':
+          entryType = 'FUEL_TAX_CREDIT';
+          break;
+        case 'WET':
+          entryType = 'WET_PAYABLE';
+          break;
+        case 'LCT':
+          entryType = 'LCT_PAYABLE';
+          break;
+        case 'PAYROLL_TAX':
+          entryType = 'PAYROLL_TAX_PAID';
           break;
         default:
           throw new Error(`Unknown tax type: ${allocation.taxType}`);

@@ -23,7 +23,18 @@ const ExecuteAllocationsRequestSchema = z.object({
   allocations: z
     .array(
       z.object({
-        taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
+        taxType: z.enum([
+          'PAYGW',
+          'GST',
+          'SUPER',
+          'FBT',
+          'PAYGI',
+          'MEDICARE',
+          'FTC',
+          'WET',
+          'LCT',
+          'PAYROLL_TAX',
+        ]),
         amountCents: z.number().int().positive(),
         targetAccountId: z.string().min(1),
       }),
@@ -34,7 +45,18 @@ const ExecuteAllocationsRequestSchema = z.object({
 
 // Response schema for allocation recommendations
 const AllocationRecommendationSchema = z.object({
-  taxType: z.enum(['PAYGW', 'GST', 'SUPER']),
+  taxType: z.enum([
+    'PAYGW',
+    'GST',
+    'SUPER',
+    'FBT',
+    'PAYGI',
+    'MEDICARE',
+    'FTC',
+    'WET',
+    'LCT',
+    'PAYROLL_TAX',
+  ]),
   sourceEntryIds: z.array(z.string()),
   expectedAmountCents: z.number(),
   currentAllocatedCents: z.number(),
@@ -128,7 +150,21 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
                 type: 'object',
                 required: ['taxType', 'amountCents', 'targetAccountId'],
                 properties: {
-                  taxType: { type: 'string', enum: ['PAYGW', 'GST', 'SUPER'] },
+                  taxType: {
+                    type: 'string',
+                    enum: [
+                      'PAYGW',
+                      'GST',
+                      'SUPER',
+                      'FBT',
+                      'PAYGI',
+                      'MEDICARE',
+                      'FTC',
+                      'WET',
+                      'LCT',
+                      'PAYROLL_TAX',
+                    ],
+                  },
                   amountCents: { type: 'integer' },
                   targetAccountId: { type: 'string' },
                 },

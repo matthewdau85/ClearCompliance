@@ -93,7 +93,7 @@ function TaxSpecCard({
     }
     try {
       await updateOrgSettings.mutateAsync({ activeTaxSpecIds: newIds });
-      showSuccess('Tax Specs Updated', `Active specifications updated.`);
+      showSuccess('Financial Year Rules Updated', `Active rule sets updated.`);
     } catch (err) {
       showError('Update Failed', err instanceof Error ? err.message : 'Failed to update');
     }
@@ -102,12 +102,12 @@ function TaxSpecCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tax Specifications</CardTitle>
+        <CardTitle>Financial Year Rules</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          Select which financial year tax specifications are active. Rates from the most recent
-          active spec are used across the app. Empty selection activates all.
+          Select which financial year rule sets are active. Rates from the most recent active year
+          are used across the platform. Empty selection activates all.
         </p>
         <div className="space-y-2">
           {allPlugins
@@ -348,15 +348,17 @@ export function SettingsPage() {
               <div>
                 <h4 className="text-sm font-medium">Auto Tax Sweep</h4>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Automatically allocate PAYGW, GST, and Super into designated tax accounts when a
+                  Automatically allocate enabled tax types into designated tax accounts when a
                   period is locked.
                 </p>
                 <div className="flex flex-wrap gap-1 mt-2">
-                  {['PAYGW', 'GST', 'Super'].map((t) => (
-                    <Badge key={t} variant="secondary" className="text-[10px]">
-                      {t}
-                    </Badge>
-                  ))}
+                  {(orgSettingsData?.settings?.enabledTaxTypes ?? ['PAYGW', 'GST', 'SUPER']).map(
+                    (t: string) => (
+                      <Badge key={t} variant="secondary" className="text-[10px]">
+                        {t}
+                      </Badge>
+                    ),
+                  )}
                 </div>
               </div>
               <Button
@@ -431,24 +433,35 @@ export function SettingsPage() {
                   <div>
                     <label className="text-xs font-medium text-muted-foreground">Tax Types</label>
                     <div className="flex flex-col gap-1 mt-1">
-                      {['PAYGW', 'GST', 'SUPER'].map((taxType) => (
-                        <label key={taxType} className="flex items-center gap-2 text-sm">
+                      {[
+                        { value: 'PAYGW', label: 'PAYG Withholding' },
+                        { value: 'GST', label: 'GST' },
+                        { value: 'SUPER', label: 'Super Guarantee' },
+                        { value: 'FBT', label: 'Fringe Benefits Tax' },
+                        { value: 'MEDICARE', label: 'Medicare Levy' },
+                        { value: 'PAYGI', label: 'PAYG Instalments' },
+                        { value: 'FTC', label: 'Fuel Tax Credits' },
+                        { value: 'WET', label: 'Wine Equalisation Tax' },
+                        { value: 'LCT', label: 'Luxury Car Tax' },
+                        { value: 'PAYROLL_TAX', label: 'Payroll Tax' },
+                      ].map(({ value, label }) => (
+                        <label key={value} className="flex items-center gap-2 text-sm">
                           <input
                             type="checkbox"
                             checked={
-                              orgSettingsData?.settings?.enabledTaxTypes?.includes(taxType) ?? false
+                              orgSettingsData?.settings?.enabledTaxTypes?.includes(value) ?? false
                             }
                             onChange={(e) => {
                               const current = orgSettingsData?.settings?.enabledTaxTypes ?? [];
                               const next = e.target.checked
-                                ? [...current, taxType]
-                                : current.filter((t: string) => t !== taxType);
+                                ? [...current, value]
+                                : current.filter((t: string) => t !== value);
                               updateOrgSettings.mutate({ enabledTaxTypes: next });
                             }}
                             disabled={isReadOnly}
                             className="rounded"
                           />
-                          {taxType}
+                          {label}
                         </label>
                       ))}
                     </div>
@@ -471,7 +484,7 @@ export function SettingsPage() {
         </Card>
       )}
 
-      {/* Tax Specifications */}
+      {/* Financial Year Rules */}
       {(user.role === 'OWNER' || user.role === 'ADMIN') && (
         <TaxSpecCard client={client} showSuccess={showSuccess} showError={showError} />
       )}

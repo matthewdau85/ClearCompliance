@@ -229,7 +229,20 @@ export class IngestSweepService {
 
           // Filter by enabled tax types (empty = all)
           const enabledTypes =
-            org.enabledTaxTypes.length > 0 ? org.enabledTaxTypes : ['PAYGW', 'GST', 'SUPER'];
+            org.enabledTaxTypes.length > 0
+              ? org.enabledTaxTypes
+              : [
+                  'PAYGW',
+                  'GST',
+                  'SUPER',
+                  'FBT',
+                  'PAYGI',
+                  'MEDICARE',
+                  'FTC',
+                  'WET',
+                  'LCT',
+                  'PAYROLL_TAX',
+                ];
 
           const toAllocate = calcResult.recommendations
             .filter((r) => enabledTypes.includes(r.taxType))

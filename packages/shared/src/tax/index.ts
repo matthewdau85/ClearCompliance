@@ -76,5 +76,39 @@ export {
   type PaygiConfig,
 } from './paygiCalculator.js';
 
+export {
+  FtcCalculator,
+  FtcCalculationError,
+  type FtcInput,
+  type FtcResult,
+  type FtcConfig,
+} from './ftcCalculator.js';
+
+export {
+  WetCalculator,
+  WetCalculationError,
+  type WetInput,
+  type WetResult,
+  type WetConfig,
+} from './wetCalculator.js';
+
+export {
+  LctCalculator,
+  LctCalculationError,
+  type LctInput,
+  type LctResult,
+  type LctConfig,
+} from './lctCalculator.js';
+
+export {
+  PayrollTaxCalculator,
+  PayrollTaxCalculationError,
+  type PayrollTaxInput,
+  type PayrollTaxResult,
+  type PayrollTaxConfig,
+  type PayrollTaxJurisdiction,
+  type PayrollTaxJurisdictionConfig,
+} from './payrollTaxCalculator.js';
+
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';
