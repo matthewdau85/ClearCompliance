@@ -73,6 +73,11 @@ const mockDraftBasReturn = {
   label7CEligibleLitres: 0,
   label7DFuelTaxCreditCents: 0,
 
+  // WET / LCT fields (initially zero)
+  label1CNetWETPayableCents: 0,
+  label7ALCTPayableCents: 0,
+  label7BLCTRefundableCents: 0,
+
   // Calculated totals
   gstPayableCents: 31000, // 1A - 1B = 39000 - 8000
   totalPayableCents: 71500, // gstPayable + W4 = 31000 + 40500

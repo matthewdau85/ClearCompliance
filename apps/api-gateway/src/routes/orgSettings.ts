@@ -23,7 +23,22 @@ const UpdateSettingsSchema = z.object({
   activeTaxSpecIds: z.array(z.string().regex(/^au-\d{4}$/)).optional(),
   autoSweepEnabled: z.boolean().optional(),
   sweepFrequency: z.enum(['WEEKLY', 'FORTNIGHTLY', 'MONTHLY']).optional(),
-  enabledTaxTypes: z.array(z.enum(['PAYGW', 'GST', 'SUPER'])).optional(),
+  enabledTaxTypes: z
+    .array(
+      z.enum([
+        'PAYGW',
+        'GST',
+        'SUPER',
+        'FBT',
+        'MEDICARE',
+        'PAYGI',
+        'FTC',
+        'WET',
+        'LCT',
+        'PAYROLL_TAX',
+      ]),
+    )
+    .optional(),
   autoIngestEnabled: z.boolean().optional(),
 });
 

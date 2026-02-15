@@ -232,21 +232,32 @@ export function StartupWizard() {
                         Tax Types to Auto-Sweep
                       </label>
                       <div className="flex gap-4 mt-2">
-                        {['PAYGW', 'GST', 'SUPER'].map((taxType) => (
-                          <label key={taxType} className="flex items-center gap-2 text-sm">
+                        {[
+                          { value: 'PAYGW', label: 'PAYG Withholding' },
+                          { value: 'GST', label: 'GST' },
+                          { value: 'SUPER', label: 'Super Guarantee' },
+                          { value: 'FBT', label: 'Fringe Benefits Tax' },
+                          { value: 'MEDICARE', label: 'Medicare Levy' },
+                          { value: 'PAYGI', label: 'PAYG Instalments' },
+                          { value: 'FTC', label: 'Fuel Tax Credits' },
+                          { value: 'WET', label: 'Wine Equalisation Tax' },
+                          { value: 'LCT', label: 'Luxury Car Tax' },
+                          { value: 'PAYROLL_TAX', label: 'Payroll Tax' },
+                        ].map(({ value, label }) => (
+                          <label key={value} className="flex items-center gap-2 text-sm">
                             <input
                               type="checkbox"
-                              checked={enabledTaxTypes.includes(taxType)}
+                              checked={enabledTaxTypes.includes(value)}
                               onChange={(e) => {
                                 if (e.target.checked) {
-                                  setEnabledTaxTypes([...enabledTaxTypes, taxType]);
+                                  setEnabledTaxTypes([...enabledTaxTypes, value]);
                                 } else {
-                                  setEnabledTaxTypes(enabledTaxTypes.filter((t) => t !== taxType));
+                                  setEnabledTaxTypes(enabledTaxTypes.filter((t) => t !== value));
                                 }
                               }}
                               className="rounded"
                             />
-                            {taxType}
+                            {label}
                           </label>
                         ))}
                       </div>

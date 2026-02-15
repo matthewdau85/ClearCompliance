@@ -23,6 +23,10 @@ import {
   FbtCalculator,
   MedicareLevyCalculator,
   PaygiCalculator,
+  FtcCalculator,
+  WetCalculator,
+  LctCalculator,
+  PayrollTaxCalculator,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -78,6 +82,20 @@ export interface CalculateTaxInput {
     instalmentAmountCents?: number;
     /** Whether this is a varied rate (no GDP uplift) */
     isVariedRate?: boolean;
+    /** FTC: Number of litres */
+    litres?: number;
+    /** FTC: Fuel type (e.g., 'DIESEL', 'PETROL') */
+    fuelType?: string;
+    /** FTC: Use type */
+    ftcUseType?: 'on-road' | 'off-road';
+    /** WET: Claim producer rebate */
+    claimProducerRebate?: boolean;
+    /** WET: Rebate already claimed in current FY */
+    rebateAlreadyClaimedCents?: number;
+    /** LCT: Whether car is fuel-efficient */
+    isFuelEfficient?: boolean;
+    /** Payroll Tax: State jurisdiction */
+    jurisdiction?: string;
   };
 }
 
@@ -143,6 +161,18 @@ export class TaxCalculationService {
 
       case 'PAYGI':
         return this.calculatePaygi(plugin, input, calculatedAt);
+
+      case 'FTC':
+        return this.calculateFtc(plugin, input, calculatedAt);
+
+      case 'WET':
+        return this.calculateWet(plugin, input, calculatedAt);
+
+      case 'LCT':
+        return this.calculateLct(plugin, input, calculatedAt);
+
+      case 'PAYROLL_TAX':
+        return this.calculatePayrollTax(plugin, input, calculatedAt);
 
       default:
         throw new Error(`Unsupported tax type: ${input.taxType}`);
@@ -350,6 +380,134 @@ export class TaxCalculationService {
         rateApplied: result.rateApplied,
         gdpUpliftFactor: result.gdpUpliftFactor,
         isVariedRate: result.isVariedRate,
+      },
+    };
+  }
+
+  private calculateFtc(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.ftcConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support Fuel Tax Credits`);
+    }
+    const calculator = new FtcCalculator(plugin.ftcConfig);
+    const result = calculator.calculate({
+      litres: input.options?.litres ?? input.amountCents / 100,
+      fuelType: input.options?.fuelType ?? 'DIESEL',
+      useType: input.options?.ftcUseType ?? 'on-road',
+    });
+
+    return {
+      taxType: 'FTC',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.creditCents,
+      resultAmountCents: result.creditCents,
+      effectiveRate: result.litres > 0 ? result.creditCents / (result.litres * 100) : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        litres: result.litres,
+        fuelType: result.fuelType,
+        useType: result.useType,
+        ratePerLitreCents: result.ratePerLitreCents,
+      },
+    };
+  }
+
+  private calculateWet(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.wetConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support Wine Equalisation Tax`);
+    }
+    const calculator = new WetCalculator(plugin.wetConfig);
+    const result = calculator.calculate({
+      assessableValueCents: input.amountCents,
+      claimProducerRebate: input.options?.claimProducerRebate ?? false,
+      rebateAlreadyClaimedCents: input.options?.rebateAlreadyClaimedCents,
+    });
+
+    return {
+      taxType: 'WET',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.netWetCents,
+      resultAmountCents: result.netWetCents,
+      effectiveRate: result.rate,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        grossWetCents: result.grossWetCents,
+        rebateCents: result.rebateCents,
+        netWetCents: result.netWetCents,
+      },
+    };
+  }
+
+  private calculateLct(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.lctConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support Luxury Car Tax`);
+    }
+    const calculator = new LctCalculator(plugin.lctConfig);
+    const result = calculator.calculate({
+      carValueCents: input.amountCents,
+      isFuelEfficient: input.options?.isFuelEfficient ?? false,
+    });
+
+    return {
+      taxType: 'LCT',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.lctAmountCents,
+      resultAmountCents: result.lctAmountCents,
+      effectiveRate: result.carValueCents > 0 ? result.lctAmountCents / result.carValueCents : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        thresholdCents: result.thresholdCents,
+        taxableAmountCents: result.taxableAmountCents,
+        isFuelEfficient: result.isFuelEfficient,
+      },
+    };
+  }
+
+  private calculatePayrollTax(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    if (!plugin.payrollTaxConfig) {
+      throw new Error(`Plugin ${plugin.manifest.id} does not support Payroll Tax`);
+    }
+    const calculator = new PayrollTaxCalculator(plugin.payrollTaxConfig);
+    const jurisdiction = (input.options?.jurisdiction ??
+      'NSW') as import('@clearcompliance/shared').PayrollTaxJurisdiction;
+    const result = calculator.calculate({
+      annualPayrollCents: input.amountCents,
+      jurisdiction,
+    });
+
+    return {
+      taxType: 'PAYROLL_TAX',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.totalPayrollTaxCents,
+      resultAmountCents: result.totalPayrollTaxCents,
+      effectiveRate:
+        result.annualPayrollCents > 0 ? result.totalPayrollTaxCents / result.annualPayrollCents : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        jurisdiction: result.jurisdiction,
+        thresholdCents: result.thresholdCents,
+        taxablePayrollCents: result.taxablePayrollCents,
+        payrollTaxCents: result.payrollTaxCents,
+        mentalHealthSurchargeCents: result.mentalHealthSurchargeCents,
       },
     };
   }

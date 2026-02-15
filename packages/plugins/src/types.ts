@@ -17,7 +17,17 @@
 /**
  * Supported tax types in ClearCompliance
  */
-export type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI' | 'MEDICARE';
+export type TaxType =
+  | 'PAYGW'
+  | 'GST'
+  | 'SUPER'
+  | 'FBT'
+  | 'PAYGI'
+  | 'MEDICARE'
+  | 'FTC'
+  | 'WET'
+  | 'LCT'
+  | 'PAYROLL_TAX';
 
 /**
  * Pay period for tax table lookups
@@ -51,6 +61,10 @@ export interface PluginManifest {
     stslTables?: string;
     medicareLevyConfig?: string;
     paygiConfig?: string;
+    ftcConfig?: string;
+    wetConfig?: string;
+    lctConfig?: string;
+    payrollTaxConfig?: string;
   };
 }
 
@@ -224,6 +238,80 @@ export interface PaygiConfig {
 }
 
 /**
+ * Fuel Tax Credits configuration
+ */
+export interface FtcConfig {
+  /** Rates per fuel type and use */
+  rates: Array<{
+    /** Fuel type identifier */
+    fuelType: string;
+    /** Whether fuel is used on-road or off-road */
+    useType: 'on-road' | 'off-road';
+    /** Credit rate in cents per litre */
+    ratePerLitreCents: number;
+  }>;
+  /** ISO date when these rates became effective */
+  effectiveFrom: string;
+}
+
+/**
+ * Wine Equalisation Tax configuration
+ */
+export interface WetConfig {
+  /** WET rate as decimal (0.29 = 29%) */
+  rate: number;
+  /** Producer rebate cap in cents */
+  producerRebateCapCents: number;
+  /** ISO date when this rate became effective */
+  effectiveFrom: string;
+}
+
+/**
+ * Luxury Car Tax configuration
+ */
+export interface LctConfig {
+  /** LCT rate as decimal (0.33 = 33%) */
+  rate: number;
+  /** Standard vehicle threshold in cents */
+  standardThresholdCents: number;
+  /** Fuel-efficient vehicle threshold in cents */
+  fuelEfficientThresholdCents: number;
+  /** ISO date when these thresholds became effective */
+  effectiveFrom: string;
+}
+
+/**
+ * Payroll Tax jurisdiction configuration
+ */
+export interface PayrollTaxJurisdictionConfig {
+  /** State/territory code */
+  jurisdiction: string;
+  /** Base payroll tax rate as decimal */
+  rate: number;
+  /** Annual tax-free threshold in cents */
+  thresholdCents: number;
+  /** Maximum payroll for marginal rate calculation (null = flat rate above threshold) */
+  marginalCapCents?: number;
+  /** Mental health surcharge brackets (VIC only) */
+  mentalHealthSurcharge?: Array<{
+    /** Minimum annual payroll in cents for this tier */
+    minPayrollCents: number;
+    /** Surcharge rate as decimal */
+    rate: number;
+  }>;
+  /** ISO date when this rate became effective */
+  effectiveFrom: string;
+}
+
+/**
+ * Payroll Tax configuration (all jurisdictions)
+ */
+export interface PayrollTaxConfig {
+  /** Configurations per state/territory */
+  jurisdictions: PayrollTaxJurisdictionConfig[];
+}
+
+/**
  * Penalty and interest charge configuration
  *
  * Rates for General Interest Charge (GIC), Failure to Lodge (FTL) penalties,
@@ -287,6 +375,14 @@ export interface Plugin {
   medicareLevyConfig?: MedicareLevyConfig;
   /** PAYG Instalments configuration (optional) */
   paygiConfig?: PaygiConfig;
+  /** Fuel Tax Credits configuration (optional) */
+  ftcConfig?: FtcConfig;
+  /** Wine Equalisation Tax configuration (optional) */
+  wetConfig?: WetConfig;
+  /** Luxury Car Tax configuration (optional) */
+  lctConfig?: LctConfig;
+  /** Payroll Tax configuration (optional — all state jurisdictions) */
+  payrollTaxConfig?: PayrollTaxConfig;
   /** Penalty and interest charge configuration (optional) */
   penaltyConfig?: PenaltyConfig;
 }

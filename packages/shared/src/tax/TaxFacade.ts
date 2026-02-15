@@ -29,6 +29,18 @@ import type {
 } from './medicareLevyCalculator.js';
 import { PaygiCalculator } from './paygiCalculator.js';
 import type { PaygiConfig, PaygiInput, PaygiResult } from './paygiCalculator.js';
+import { FtcCalculator } from './ftcCalculator.js';
+import type { FtcConfig, FtcInput, FtcResult } from './ftcCalculator.js';
+import { WetCalculator } from './wetCalculator.js';
+import type { WetConfig, WetInput, WetResult } from './wetCalculator.js';
+import { LctCalculator } from './lctCalculator.js';
+import type { LctConfig, LctInput, LctResult } from './lctCalculator.js';
+import { PayrollTaxCalculator } from './payrollTaxCalculator.js';
+import type {
+  PayrollTaxConfig,
+  PayrollTaxInput,
+  PayrollTaxResult,
+} from './payrollTaxCalculator.js';
 
 export interface TaxCalculationSuite {
   paygw: PaygwCalculator;
@@ -37,6 +49,10 @@ export interface TaxCalculationSuite {
   fbt?: FbtCalculator;
   medicareLevy?: MedicareLevyCalculator;
   paygi?: PaygiCalculator;
+  ftc?: FtcCalculator;
+  wet?: WetCalculator;
+  lct?: LctCalculator;
+  payrollTax?: PayrollTaxCalculator;
 }
 
 export interface TaxFacadeConfig {
@@ -46,6 +62,10 @@ export interface TaxFacadeConfig {
   fbtConfig?: FbtConfig;
   medicareLevyConfig?: MedicareLevyConfig;
   paygiConfig?: PaygiConfig;
+  ftcConfig?: FtcConfig;
+  wetConfig?: WetConfig;
+  lctConfig?: LctConfig;
+  payrollTaxConfig?: PayrollTaxConfig;
 }
 
 /**
@@ -70,6 +90,12 @@ export class TaxFacade {
         medicareLevy: new MedicareLevyCalculator(config.medicareLevyConfig),
       }),
       ...(config.paygiConfig && { paygi: new PaygiCalculator(config.paygiConfig) }),
+      ...(config.ftcConfig && { ftc: new FtcCalculator(config.ftcConfig) }),
+      ...(config.wetConfig && { wet: new WetCalculator(config.wetConfig) }),
+      ...(config.lctConfig && { lct: new LctCalculator(config.lctConfig) }),
+      ...(config.payrollTaxConfig && {
+        payrollTax: new PayrollTaxCalculator(config.payrollTaxConfig),
+      }),
     };
   }
 
@@ -110,6 +136,38 @@ export class TaxFacade {
       throw new Error('PAYG Instalments calculator not configured');
     }
     return this.calculators.paygi.calculate(input);
+  }
+
+  /** Calculate Fuel Tax Credits */
+  calculateFtc(input: FtcInput): FtcResult {
+    if (!this.calculators.ftc) {
+      throw new Error('Fuel Tax Credits calculator not configured');
+    }
+    return this.calculators.ftc.calculate(input);
+  }
+
+  /** Calculate Wine Equalisation Tax */
+  calculateWet(input: WetInput): WetResult {
+    if (!this.calculators.wet) {
+      throw new Error('Wine Equalisation Tax calculator not configured');
+    }
+    return this.calculators.wet.calculate(input);
+  }
+
+  /** Calculate Luxury Car Tax */
+  calculateLct(input: LctInput): LctResult {
+    if (!this.calculators.lct) {
+      throw new Error('Luxury Car Tax calculator not configured');
+    }
+    return this.calculators.lct.calculate(input);
+  }
+
+  /** Calculate Payroll Tax */
+  calculatePayrollTax(input: PayrollTaxInput): PayrollTaxResult {
+    if (!this.calculators.payrollTax) {
+      throw new Error('Payroll Tax calculator not configured');
+    }
+    return this.calculators.payrollTax.calculate(input);
   }
 
   /** Get individual calculator instances for advanced usage */

@@ -27,6 +27,10 @@ import type {
   MedicareLevyConfig,
   PaygiConfig,
   PenaltyConfig,
+  FtcConfig,
+  WetConfig,
+  LctConfig,
+  PayrollTaxConfig,
   TaxType,
 } from '../types.js';
 
@@ -425,6 +429,67 @@ const penaltyConfig: PenaltyConfig = {
 };
 
 // =============================================================================
+// Fuel Tax Credits Configuration (2025-26)
+// =============================================================================
+
+const ftcConfig: FtcConfig = {
+  rates: [
+    { fuelType: 'DIESEL', useType: 'on-road', ratePerLitreCents: 20.8 },
+    { fuelType: 'DIESEL', useType: 'off-road', ratePerLitreCents: 49.6 },
+    { fuelType: 'PETROL', useType: 'off-road', ratePerLitreCents: 49.6 },
+    { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 14.2 },
+  ],
+  effectiveFrom: '2025-07-01',
+};
+
+// =============================================================================
+// Wine Equalisation Tax Configuration (2025-26)
+// =============================================================================
+
+const wetConfig: WetConfig = {
+  rate: 0.29,
+  producerRebateCapCents: 35000000, // $350,000 cap
+  effectiveFrom: '2025-07-01',
+};
+
+// =============================================================================
+// Luxury Car Tax Configuration (2025-26)
+// =============================================================================
+
+const lctConfig: LctConfig = {
+  rate: 0.33,
+  standardThresholdCents: 7136200, // $71,362 for 2025-26
+  fuelEfficientThresholdCents: 8939900, // $89,399 for 2025-26
+  effectiveFrom: '2025-07-01',
+};
+
+// =============================================================================
+// Payroll Tax Configuration (2025-26) — All State/Territory Jurisdictions
+// =============================================================================
+
+const payrollTaxConfig: PayrollTaxConfig = {
+  jurisdictions: [
+    { jurisdiction: 'NSW', rate: 0.0545, thresholdCents: 120000000, effectiveFrom: '2025-07-01' },
+    {
+      jurisdiction: 'VIC',
+      rate: 0.0485,
+      thresholdCents: 90000000,
+      mentalHealthSurcharge: [
+        { minPayrollCents: 1000000000, rate: 0.005 },
+        { minPayrollCents: 10000000000, rate: 0.01 },
+      ],
+      effectiveFrom: '2025-07-01',
+    },
+    { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130000000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100000000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150000000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125000000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200000000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'NT', rate: 0.055, thresholdCents: 150000000, effectiveFrom: '2025-07-01' },
+  ],
+};
+
+// =============================================================================
 // Build Plugin with Checksums
 // =============================================================================
 
@@ -437,6 +502,10 @@ function computeChecksums() {
     stslTables: sha256(canonicalJson({ tft: stslCoefficientsTft, noTft: stslCoefficientsNoTft })),
     medicareLevyConfig: sha256(canonicalJson(medicareLevyConfig)),
     paygiConfig: sha256(canonicalJson(paygiConfig)),
+    ftcConfig: sha256(canonicalJson(ftcConfig)),
+    wetConfig: sha256(canonicalJson(wetConfig)),
+    lctConfig: sha256(canonicalJson(lctConfig)),
+    payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
   };
 }
 
@@ -456,6 +525,10 @@ const checksums = computeChecksums();
  * FBT: 47% rate with Type 1/Type 2 gross-up (unchanged)
  * Medicare Levy: 2% standard rate with shade-in and surcharge tiers
  * PAYG Instalments: 4% GDP uplift factor
+ * FTC: Fuel Tax Credits — per-litre rates by fuel type and use
+ * WET: Wine Equalisation Tax — 29% with $350K producer rebate cap
+ * LCT: Luxury Car Tax — 33% above thresholds ($71,362 / $89,399)
+ * Payroll Tax: All 8 state/territory jurisdictions with surcharges
  */
 export const au2025Plugin: Plugin = {
   manifest: {
@@ -465,7 +538,7 @@ export const au2025Plugin: Plugin = {
     jurisdiction: 'AU',
     effectiveFrom: '2025-07-01',
     effectiveTo: '2026-06-30',
-    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI'],
+    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'FTC', 'WET', 'LCT', 'PAYROLL_TAX'],
     checksums,
   },
   coefficientTables,
@@ -480,6 +553,10 @@ export const au2025Plugin: Plugin = {
   medicareLevyConfig,
   paygiConfig,
   penaltyConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
 };
 
 // Export individual components for testing
@@ -495,6 +572,10 @@ export {
   medicareLevyConfig,
   paygiConfig,
   penaltyConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
