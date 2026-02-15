@@ -72,7 +72,14 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
       // JWT not configured — fall through to header-based auth
     } else {
       try {
-        const authService = new AuthService(request.server.prisma, jwtSecret);
+        const jwtSecretPrevious = config.security.jwtSecretPrevious;
+        const authService = new AuthService(
+          request.server.prisma,
+          jwtSecret,
+          '15m',
+          7,
+          jwtSecretPrevious,
+        );
         const payload = authService.verifyAccessToken(token);
 
         const isAgentSwitched = !!payload.homeOrg && payload.homeOrg !== payload.org;

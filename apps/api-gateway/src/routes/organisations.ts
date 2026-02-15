@@ -113,7 +113,13 @@ export async function organisationsRoutes(fastify: FastifyInstance) {
           .send({ error: 'Internal Server Error', message: 'JWT not configured' });
       }
 
-      const authService = new AuthService(fastify.prisma, jwtSecret);
+      const authService = new AuthService(
+        fastify.prisma,
+        jwtSecret,
+        '15m',
+        7,
+        config.security.jwtSecretPrevious,
+      );
 
       // Switching back to home org
       if (targetOrgId === homeOrgId) {
@@ -128,12 +134,10 @@ export async function organisationsRoutes(fastify: FastifyInstance) {
 
       // Switching to client org — requires AGENT role
       if (auth.role !== 'AGENT') {
-        return reply
-          .status(403)
-          .send({
-            error: 'Forbidden',
-            message: 'Only AGENT users can switch to other organisations',
-          });
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: 'Only AGENT users can switch to other organisations',
+        });
       }
 
       const access = await fastify.prisma.agentClientAccess.findUnique({
