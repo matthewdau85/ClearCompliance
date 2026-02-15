@@ -80,12 +80,12 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('Test Org Pty Ltd');
   });
 
-  it('should render step indicators 1-5', () => {
+  it('should render step indicators 1-6', () => {
     const { container } = renderWizard();
 
     // Step indicators are circular divs with numbers
     const stepNumbers = container.querySelectorAll('.rounded-full');
-    expect(stepNumbers.length).toBeGreaterThanOrEqual(5);
+    expect(stepNumbers.length).toBeGreaterThanOrEqual(6);
   });
 
   it('should navigate to connect step on Get Started click', () => {
@@ -118,11 +118,21 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('API Key');
   });
 
-  it('should navigate to PayTo setup step', () => {
+  it('should navigate to auto-ingest step', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
     fireEvent.click(findButton(container, 'Continue')!);
+
+    expect(container.textContent).toContain('Automated Ingestion');
+  });
+
+  it('should navigate to PayTo setup step', () => {
+    const { container } = renderWizard();
+
+    fireEvent.click(findButton(container, 'Get Started')!);
+    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
+    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
 
     expect(container.textContent).toContain('PayTo Automatic Payments');
   });
@@ -131,8 +141,9 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!);
-    fireEvent.click(findButton(container, 'Continue')!);
+    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
+    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
+    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
 
     expect(container.textContent).toContain('ClearLearn Education Module');
   });
@@ -141,8 +152,9 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!);
-    fireEvent.click(findButton(container, 'Continue')!);
+    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
+    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
+    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
 
     // Initially enabled
     const enabledBtn = findButton(container, 'Enabled');
@@ -157,8 +169,9 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!);
-    fireEvent.click(findButton(container, 'Continue')!);
+    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
+    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
+    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
 
     expect(container.textContent).toContain('PAYGW Fundamentals');
     expect(container.textContent).toContain('GST Compliance');
@@ -171,9 +184,10 @@ describe('StartupWizard', () => {
     const { container } = renderWizard();
 
     fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!);
-    fireEvent.click(findButton(container, 'Continue')!);
-    fireEvent.click(findButton(container, 'Continue')!);
+    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
+    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
+    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
+    fireEvent.click(findButton(container, 'Continue')!); // Education -> Ready
 
     expect(container.textContent).toContain("You're All Set!");
     expect(container.textContent).toContain('Test Org Pty Ltd');

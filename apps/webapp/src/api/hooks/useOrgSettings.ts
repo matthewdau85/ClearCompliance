@@ -29,6 +29,9 @@ export function useUpdateOrgSettings(client: ApiClient) {
           | 'trustAccountName'
           | 'activeTaxSpecIds'
           | 'autoSweepEnabled'
+          | 'sweepFrequency'
+          | 'enabledTaxTypes'
+          | 'autoIngestEnabled'
         >
       >,
     ) => client.updateOrgSettings(data),

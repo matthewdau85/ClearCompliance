@@ -2,6 +2,21 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.17.0] — 2026-02-15
+
+### Added
+
+- Automated connector ingestion pipeline (weekly/fortnightly/monthly)
+- IngestSweepService orchestrator: connector sync → transaction import → tax allocation
+- Configurable sweep frequency and tax type filtering per organisation
+- IngestSweepLog model for run history and audit trail
+- Three new API endpoints: POST /ingest-sweep/trigger, GET /ingest-sweep/status, GET /ingest-sweep/history
+- Startup wizard enhanced to 6 steps with auto-ingest configuration
+- Settings page Automated Ingestion card with toggle, frequency, and tax type controls
+- Dashboard Automated Ingestion status widget with Run Now button
+- Scheduler task for daily ingest-sweep execution
+- Demo mode support for all ingest-sweep features
+
 ## [1.16.0] — 2026-02-15
 
 ### Features

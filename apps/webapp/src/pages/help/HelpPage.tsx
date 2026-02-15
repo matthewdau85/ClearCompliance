@@ -39,6 +39,7 @@ import {
   Key,
   User,
   Wand2,
+  RefreshCw,
 } from 'lucide-react';
 import { HELP_CONTENT, type HelpContent } from '@/components/shared/HelpPanel';
 
@@ -73,6 +74,7 @@ const PAGE_SECTIONS: SectionConfig[] = [
   { id: 'tokens', icon: Key, color: 'text-stone-600' },
   { id: 'profile', icon: User, color: 'text-blue-500' },
   { id: 'wizard', icon: Wand2, color: 'text-violet-500' },
+  { id: 'auto-ingest', icon: RefreshCw, color: 'text-cyan-500' },
 ];
 
 const KEYBOARD_SHORTCUTS = [

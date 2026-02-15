@@ -201,6 +201,48 @@ export interface OrgSettings {
   trustAccountName: string | null;
   activeTaxSpecIds: string[];
   autoSweepEnabled: boolean;
+  sweepFrequency: string;
+  enabledTaxTypes: string[];
+  autoIngestEnabled: boolean;
+  lastIngestAt: string | null;
+}
+
+export interface IngestSweepStatus {
+  autoIngestEnabled: boolean;
+  sweepFrequency: string;
+  enabledTaxTypes: string[];
+  lastIngestAt: string | null;
+  isDue: boolean;
+  nextRunAt: string | null;
+}
+
+export interface IngestSweepResult {
+  logId: string;
+  organisationId: string;
+  status: string;
+  integrationsSynced: number;
+  transactionsFetched: number;
+  transactionsImported: number;
+  allocationsCreated: number;
+  totalSweptCents: number;
+  sweepDetails: Array<{ taxType: string; amountCents: number; accountCode: string }>;
+  errors: string[];
+  durationMs: number;
+}
+
+export interface IngestSweepLog {
+  id: string;
+  organisationId: string;
+  triggeredBy: string;
+  status: string;
+  integrationsSynced: number;
+  transactionsFetched: number;
+  transactionsImported: number;
+  allocationsCreated: number;
+  totalSweptCents: number;
+  startedAt: string;
+  completedAt: string | null;
+  durationMs: number | null;
 }
 
 export interface TaxSpecRates {
@@ -418,6 +460,9 @@ export class ApiClient {
         | 'trustAccountName'
         | 'activeTaxSpecIds'
         | 'autoSweepEnabled'
+        | 'sweepFrequency'
+        | 'enabledTaxTypes'
+        | 'autoIngestEnabled'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
@@ -1103,6 +1148,22 @@ export class ApiClient {
     periodId: string;
   }): Promise<{ entry: unknown }> {
     return this.request('POST', '/trust-accounts/fund', data);
+  }
+
+  // ============================================================================
+  // Ingest-Sweep
+  // ============================================================================
+
+  async getIngestSweepStatus(): Promise<IngestSweepStatus> {
+    return this.request('GET', '/v1/ingest-sweep/status');
+  }
+
+  async triggerIngestSweep(): Promise<{ result: IngestSweepResult }> {
+    return this.request('POST', '/v1/ingest-sweep/trigger');
+  }
+
+  async getIngestSweepHistory(limit?: number): Promise<{ logs: IngestSweepLog[] }> {
+    return this.request('GET', `/v1/ingest-sweep/history${limit ? `?limit=${limit}` : ''}`);
   }
 }
 

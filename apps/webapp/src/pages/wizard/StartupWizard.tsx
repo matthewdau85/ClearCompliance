@@ -1,7 +1,7 @@
 /**
  * Startup Wizard
  *
- * First-run onboarding: welcome, connect software, PayTo setup, education, go!
+ * First-run onboarding: welcome, connect software, auto-ingest, PayTo setup, education, go!
  */
 
 import { useState } from 'react';
@@ -13,9 +13,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useApiClient } from '@/api/context';
 import { useConnectors } from '@/api/hooks/useIntegrations';
 import { useUpdateOrgSettings } from '@/api/hooks/useOrgSettings';
+import { RefreshCw } from 'lucide-react';
 import type { ConnectorInfo } from '@/api/client';
 
-const STEPS = ['Welcome', 'Connect', 'PayTo Setup', 'Education', 'Ready'];
+const STEPS = ['Welcome', 'Connect', 'Auto-Ingest', 'PayTo Setup', 'Education', 'Ready'];
 
 export function StartupWizard() {
   const navigate = useNavigate();
@@ -29,6 +30,9 @@ export function StartupWizard() {
   const [payToProvider, setPayToProvider] = useState('MONOOVA');
   const [payToBSB, setPayToBSB] = useState('');
   const [payToAccount, setPayToAccount] = useState('');
+  const [autoIngestEnabled, setAutoIngestEnabled] = useState(false);
+  const [sweepFrequency, setSweepFrequency] = useState('MONTHLY');
+  const [enabledTaxTypes, setEnabledTaxTypes] = useState<string[]>([]);
 
   const connectors = connectorsData?.connectors || [];
 
@@ -38,6 +42,10 @@ export function StartupWizard() {
       payToEnabled,
       ...(payToEnabled && payToBSB ? { trustAccountBSB: payToBSB } : {}),
       ...(payToEnabled && payToAccount ? { trustAccountNumber: payToAccount } : {}),
+      autoIngestEnabled,
+      sweepFrequency,
+      enabledTaxTypes,
+      autoSweepEnabled: autoIngestEnabled,
       wizardCompletedAt: new Date().toISOString(),
     });
     navigate('/');
@@ -170,8 +178,98 @@ export function StartupWizard() {
           </>
         )}
 
-        {/* Step 3: PayTo Setup */}
+        {/* Step 3: Auto-Ingest */}
         {step === 2 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <RefreshCw className="h-5 w-5" />
+                Automated Ingestion
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Automatically fetch transactions from connected software and sweep calculated tax
+                obligations into designated trust accounts on a schedule.
+              </p>
+
+              <div className="rounded-lg border p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-medium">Enable Auto-Ingest</h4>
+                    <p className="text-xs text-muted-foreground">
+                      Sync connectors and sweep tax obligations automatically
+                    </p>
+                  </div>
+                  <Button
+                    variant={autoIngestEnabled ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setAutoIngestEnabled(!autoIngestEnabled)}
+                  >
+                    {autoIngestEnabled ? 'Enabled' : 'Disabled'}
+                  </Button>
+                </div>
+
+                {autoIngestEnabled && (
+                  <div className="space-y-4 pt-3 border-t">
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        Ingestion Frequency
+                      </label>
+                      <select
+                        className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        value={sweepFrequency}
+                        onChange={(e) => setSweepFrequency(e.target.value)}
+                      >
+                        <option value="WEEKLY">Weekly</option>
+                        <option value="FORTNIGHTLY">Fortnightly</option>
+                        <option value="MONTHLY">Monthly</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        Tax Types to Auto-Sweep
+                      </label>
+                      <div className="flex gap-4 mt-2">
+                        {['PAYGW', 'GST', 'SUPER'].map((taxType) => (
+                          <label key={taxType} className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={enabledTaxTypes.includes(taxType)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setEnabledTaxTypes([...enabledTaxTypes, taxType]);
+                                } else {
+                                  setEnabledTaxTypes(enabledTaxTypes.filter((t) => t !== taxType));
+                                }
+                              }}
+                              className="rounded"
+                            />
+                            {taxType}
+                          </label>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Leave all unchecked to sweep all tax types.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-between pt-4">
+                <Button variant="outline" onClick={() => setStep(1)}>
+                  Back
+                </Button>
+                <Button onClick={() => setStep(3)}>Continue</Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Step 4: PayTo Setup */}
+        {step === 3 && (
           <>
             <CardHeader>
               <CardTitle>PayTo Automatic Payments</CardTitle>
@@ -253,17 +351,17 @@ export function StartupWizard() {
               </p>
 
               <div className="flex justify-between pt-4">
-                <Button variant="outline" onClick={() => setStep(1)}>
+                <Button variant="outline" onClick={() => setStep(2)}>
                   Back
                 </Button>
-                <Button onClick={() => setStep(3)}>Continue</Button>
+                <Button onClick={() => setStep(4)}>Continue</Button>
               </div>
             </CardContent>
           </>
         )}
 
-        {/* Step 4: Education Module */}
-        {step === 3 && (
+        {/* Step 5: Education Module */}
+        {step === 4 && (
           <>
             <CardHeader>
               <CardTitle>ClearLearn Education Module</CardTitle>
@@ -310,17 +408,17 @@ export function StartupWizard() {
               </p>
 
               <div className="flex justify-between pt-4">
-                <Button variant="outline" onClick={() => setStep(2)}>
+                <Button variant="outline" onClick={() => setStep(3)}>
                   Back
                 </Button>
-                <Button onClick={() => setStep(4)}>Continue</Button>
+                <Button onClick={() => setStep(5)}>Continue</Button>
               </div>
             </CardContent>
           </>
         )}
 
-        {/* Step 5: Ready */}
-        {step === 4 && (
+        {/* Step 6: Ready */}
+        {step === 5 && (
           <>
             <CardHeader>
               <CardTitle>You&apos;re All Set!</CardTitle>
@@ -348,6 +446,24 @@ export function StartupWizard() {
                   </Badge>
                 </div>
                 <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Auto-Ingest</span>
+                  <span
+                    className={
+                      autoIngestEnabled ? 'text-green-600 font-medium' : 'text-muted-foreground'
+                    }
+                  >
+                    {autoIngestEnabled
+                      ? `${sweepFrequency.charAt(0) + sweepFrequency.slice(1).toLowerCase()}`
+                      : 'Disabled'}
+                  </span>
+                </div>
+                {autoIngestEnabled && enabledTaxTypes.length > 0 && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Tax Types</span>
+                    <span className="text-xs">{enabledTaxTypes.join(', ')}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Connectors</span>
                   <span className="text-xs text-muted-foreground">
                     Configure from Integrations page
@@ -356,7 +472,7 @@ export function StartupWizard() {
               </div>
 
               <div className="flex justify-between pt-4">
-                <Button variant="outline" onClick={() => setStep(3)}>
+                <Button variant="outline" onClick={() => setStep(4)}>
                   Back
                 </Button>
                 <Button

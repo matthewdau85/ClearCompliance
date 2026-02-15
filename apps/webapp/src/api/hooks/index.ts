@@ -27,6 +27,7 @@ export * from './usePayTo';
 export * from './useTrustAccounts';
 export * from './useOrganisations';
 export * from './useAgentClients';
+export * from './useIngestSweep';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

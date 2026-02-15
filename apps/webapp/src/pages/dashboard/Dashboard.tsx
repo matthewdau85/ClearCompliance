@@ -17,6 +17,7 @@ import {
   ArrowRight,
   TrendingUp,
   Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
@@ -32,6 +33,8 @@ import {
   useApiClient,
   useAiAnomalies,
   useAiForecast,
+  useIngestSweepStatus,
+  useTriggerIngestSweep,
 } from '@/api/hooks';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
@@ -176,6 +179,8 @@ export function Dashboard() {
   const { data: basData } = useBasReturns(client);
   const { data: anomalyData } = useAiAnomalies(client, false);
   const { data: forecastData } = useAiForecast(client);
+  const { data: ingestStatus } = useIngestSweepStatus(client);
+  const triggerIngest = useTriggerIngestSweep(client);
 
   const periods = periodsData?.periods || [];
   const balances = balancesData?.balances || [];
@@ -521,6 +526,89 @@ export function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* ============================================================== */}
+      {/* AUTOMATED INGESTION STATUS                                     */}
+      {/* ============================================================== */}
+      {ingestStatus && (
+        <Card className="border-cyan-200 dark:border-cyan-800">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <RefreshCw className="h-5 w-5 text-cyan-500" />
+                <CardTitle className="text-lg">Automated Ingestion</CardTitle>
+              </div>
+              <div className="flex items-center gap-2">
+                {ingestStatus.autoIngestEnabled ? (
+                  <span className="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
+                    Enabled
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-xs font-semibold">
+                    Disabled
+                  </span>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => triggerIngest.mutate()}
+                  disabled={triggerIngest.isPending}
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 mr-1 ${triggerIngest.isPending ? 'animate-spin' : ''}`}
+                  />
+                  {triggerIngest.isPending ? 'Running...' : 'Run Now'}
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-lg border p-3 space-y-1">
+                <span className="text-xs text-muted-foreground">Frequency</span>
+                <p className="font-medium">{formatLabel(ingestStatus.sweepFrequency)}</p>
+              </div>
+              <div className="rounded-lg border p-3 space-y-1">
+                <span className="text-xs text-muted-foreground">Last Ingest</span>
+                <p className="font-medium">
+                  {ingestStatus.lastIngestAt ? formatDate(ingestStatus.lastIngestAt) : 'Never'}
+                </p>
+              </div>
+              <div className="rounded-lg border p-3 space-y-1">
+                <span className="text-xs text-muted-foreground">Next Scheduled</span>
+                <p className="font-medium">
+                  {ingestStatus.nextRunAt
+                    ? typeof ingestStatus.nextRunAt === 'string' &&
+                      ingestStatus.nextRunAt.startsWith('Pending')
+                      ? ingestStatus.nextRunAt
+                      : formatDate(ingestStatus.nextRunAt)
+                    : 'N/A'}
+                </p>
+              </div>
+            </div>
+            {ingestStatus.enabledTaxTypes.length > 0 && (
+              <div className="mt-3 flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Tax types:</span>
+                {ingestStatus.enabledTaxTypes.map((t: string) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center rounded-full bg-cyan-100 text-cyan-800 px-2 py-0.5 text-xs font-medium"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="mt-3">
+              <Link to="/settings">
+                <Button variant="ghost" size="sm" className="text-cyan-600">
+                  Configure <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* ============================================================== */}
       {/* CHARTS ROW 1: Period Status + Alert Severity + Obligation Status */}
