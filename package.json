@@ -17,6 +17,8 @@
     "prisma:deploy": "pnpm exec prisma migrate deploy --schema=infra/prisma/schema.prisma",
     "prisma:studio": "pnpm exec prisma studio --schema=infra/prisma/schema.prisma",
     "evidence:verify": "pnpm exec tsx packages/shared/src/evidence/cli.ts",
+    "verify:chain": "pnpm exec tsx scripts/verify-hash-chain.ts",
+    "verify:snapshots": "pnpm exec tsx scripts/verify-snapshots.ts",
     "demo:seed": "pnpm exec tsx scripts/demo-seed.ts",
     "demo:cleanup": "pnpm exec tsx scripts/demo-cleanup.ts",
     "demo:scenario": "pnpm exec tsx scripts/demo-scenario.ts",
