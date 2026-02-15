@@ -1064,10 +1064,49 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async aiChat(_data: { message: string; sessionId?: string }): Promise<AiChatResponse> {
+    const q = _data.message.toLowerCase();
+    let content: string;
+
+    if (q.includes('gst') && (q.includes('liab') || q.includes('owe') || q.includes('amount'))) {
+      content =
+        'Based on your demo data, ClearCompliance Demo Pty Ltd has $4,545 in GST collected across the current period. After deducting $1,818 in GST credits (input tax), your estimated net GST liability is approximately **$2,727**. This would be reported at labels G1 and 1A on your BAS.\n\nRemember: GST is reported on a cash or accrual basis depending on your accounting method. Check your BAS page for the full breakdown.';
+    } else if (q.includes('gst')) {
+      content =
+        'GST (Goods and Services Tax) is a 10% broad-based consumption tax on most goods and services in Australia. Key points for your organisation:\n\n- **GST collected** on sales is reported at BAS label 1A (G1)\n- **GST paid** on purchases is claimed as input tax credits at label 1B (G11)\n- **Net GST** = GST collected minus input tax credits\n- BAS is lodged quarterly (or monthly if turnover > $20M)\n- Due 28 days after the end of each quarter\n\nYour demo data shows $4,545 collected and $1,818 in credits across open periods.';
+    } else if (q.includes('paygw') || q.includes('payg w') || q.includes('withholding')) {
+      content =
+        "PAYGW (Pay As You Go Withholding) is the tax your organisation withholds from employee wages and remits to the ATO. ClearCompliance calculates PAYGW using the ATO-published NAT 1004 Schedule 1 coefficient tables.\n\nFor your demo data:\n- **Gross wages** this period: $125,000\n- **PAYGW withheld**: $38,750 (effective rate ~31%)\n- Reported at BAS labels W1 (gross) and W2 (withheld)\n\nPAYGW is remitted to the ATO via your BAS. Ensure you're using the correct tax-free threshold based on each employee's TFN declaration.";
+    } else if (q.includes('super') || q.includes('superannuation') || q.includes('sgc')) {
+      content =
+        "Super Guarantee (SG) requires employers to pay a minimum percentage of each eligible employee's ordinary time earnings (OTE) into their nominated super fund.\n\n**Current rate**: 11.5% (FY 2025-26)\n**Your demo estimate**: $14,375 on $125,000 gross wages\n\n**Key dates**:\n- Q1 (Jul-Sep): due 28 October\n- Q2 (Oct-Dec): due 28 January\n- Q3 (Jan-Mar): due 28 April\n- Q4 (Apr-Jun): due 28 July\n\nLate payments attract the Super Guarantee Charge (SGC) which is not tax-deductible. The Obligations page tracks your super due dates.";
+    } else if (
+      q.includes('bas') &&
+      (q.includes('due') || q.includes('when') || q.includes('date') || q.includes('deadline'))
+    ) {
+      content =
+        'BAS lodgement due dates for quarterly lodgers:\n\n| Quarter | Period | Due Date |\n|---------|--------|----------|\n| Q1 | Jul - Sep | 28 October |\n| Q2 | Oct - Dec | 28 February |\n| Q3 | Jan - Mar | 28 April |\n| Q4 | Apr - Jun | 28 August |\n\nIf you lodge through a registered tax agent, you may get an extended due date. Monthly lodgers must lodge by the 21st of the following month.\n\nCheck the **Obligations** page for your personalised due dates and reminders.';
+    } else if (q.includes('bas')) {
+      content =
+        'The Business Activity Statement (BAS) is how your organisation reports and pays GST, PAYGW, and other tax obligations to the ATO.\n\nYour demo BAS includes:\n- **1A (G1)**: GST on sales — $4,545\n- **1B (G11)**: GST on purchases — $1,818\n- **W1**: Total gross wages — $125,000\n- **W2**: PAYGW withheld — $38,750\n\nUse the **BAS** page to prepare, review adjustments, lodge, and record payment. ClearCompliance supports 14 manual override fields (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B, 6A/6B, 7C).';
+    } else if (q.includes('fbt') || q.includes('fringe benefit')) {
+      content =
+        "Fringe Benefits Tax (FBT) applies to non-cash benefits provided to employees (e.g., company cars, gym memberships, entertainment).\n\n**Current FBT rate**: 47%\n**FBT year**: 1 April to 31 March\n**Lodgement due**: 21 May (or 25 June via tax agent)\n\n**Gross-up rates**:\n- Type 1 (GST credits available): 2.0802\n- Type 2 (no GST credits): 1.8868\n\nClearCompliance's tax calculator on the **Tax** page can compute FBT liability for both Type 1 and Type 2 benefits.";
+    } else if (q.includes('anomal') || q.includes('unusual') || q.includes('outlier')) {
+      content =
+        'ClearCompliance uses **Z-score statistical analysis** to detect anomalies in your PAYGW rates and GST amounts across periods.\n\n**How it works**:\n1. Calculate the mean and standard deviation across your locked periods\n2. Compute a Z-score for each period (how many std deviations from the mean)\n3. Flag periods with |Z| > 2.0 as anomalies\n\nYou need at least 3 locked periods for meaningful analysis (6+ recommended). Run a scan from the **Anomaly Detection** tab to check your data.\n\nCurrent demo data shows 1 anomaly: an unusually high PAYGW rate in Q2 (Z-score: 2.41).';
+    } else if (q.includes('evidence') || q.includes('audit trail') || q.includes('hash')) {
+      content =
+        "ClearCompliance maintains a **cryptographic audit trail** using SHA-256 hash chains:\n\n1. Every action (create, update, delete) generates an AuditLog entry\n2. Each entry's hash includes the previous entry's hash — forming a tamper-evident chain\n3. If any entry is modified, the chain breaks and verification fails\n\n**Evidence Packs** are generated from locked periods and include:\n- All ledger entries with individual file hashes\n- Period metadata and snapshot data\n- A manifest.json with the root hash\n- Downloadable as a ZIP archive\n\nUse the **Evidence** page to generate packs, and the **Audit** page to verify chain integrity.";
+    } else if (q.includes('help') || q.includes('what can') || q.includes('how do')) {
+      content =
+        'I can help you with questions about your tax compliance obligations. Here are some things you can ask:\n\n- **GST**: "What\'s my GST liability?", "How is GST calculated?"\n- **PAYGW**: "How much PAYGW was withheld?", "What are the PAYGW rates?"\n- **Super**: "What\'s the current super rate?", "When is super due?"\n- **BAS**: "When is my BAS due?", "What fields are on the BAS?"\n- **FBT**: "How is FBT calculated?", "What are the gross-up rates?"\n- **Anomalies**: "How does anomaly detection work?"\n- **Evidence**: "How does the audit trail work?"\n\nIn production, responses are powered by Claude AI with full access to your organisation\'s data for personalised analysis.';
+    } else {
+      content = `Thank you for your question about "${_data.message.slice(0, 80)}". Here's what I can tell you based on your demo organisation data:\n\nClearCompliance Demo Pty Ltd currently has:\n- **3 open periods** with active ledger entries\n- **$125,000** in gross payroll this quarter\n- **$38,750** PAYGW withheld (~31% effective rate)\n- **$4,545** GST collected, **$1,818** in input credits\n- **$14,375** estimated super guarantee obligation\n\nFor more specific analysis, try asking about GST liability, PAYGW rates, super guarantee, BAS due dates, FBT, anomaly detection, or evidence packs.\n\n*In production, this assistant has full access to your real-time organisation data and is powered by Claude AI for detailed, contextual answers.*`;
+    }
+
     return {
       role: 'assistant',
-      content:
-        'This is a demo response. In production, this would be powered by AI to answer your compliance questions based on your organisation data. Try asking about GST liability, PAYGW rates, or super guarantee obligations.',
+      content,
       sessionId: _data.sessionId || `demo_session_${Date.now()}`,
     };
   }
