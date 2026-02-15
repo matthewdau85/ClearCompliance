@@ -64,6 +64,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       connectorSecretKey: env.CONNECTOR_SECRET_KEY,
       evidenceSigningKey: env.EVIDENCE_SIGNING_KEY,
       jwtSecret: env.JWT_SECRET,
+      jwtSecretPrevious: env.JWT_SECRET_PREVIOUS,
       jwtExpiresIn: env.JWT_EXPIRES_IN,
       jwtRefreshExpiresIn: env.JWT_REFRESH_EXPIRES_IN,
     },

@@ -77,6 +77,13 @@ export const SecurityConfigSchema = z.object({
    */
   jwtSecret: z.string().min(32).optional(),
   /**
+   * Previous JWT secret for rotation. During rotation, tokens signed with
+   * the previous secret are still accepted for verification (read), but
+   * all new tokens are signed with jwtSecret (write). Remove after one
+   * access token TTL (default 15m) to complete rotation.
+   */
+  jwtSecretPrevious: z.string().min(32).optional(),
+  /**
    * Access token expiry (e.g. '15m', '1h'). Default: 15 minutes.
    */
   jwtExpiresIn: z.string().default('15m'),
@@ -138,6 +145,7 @@ export const ENV_MAPPINGS = {
   'security.connectorSecretKey': 'CONNECTOR_SECRET_KEY',
   'security.evidenceSigningKey': 'EVIDENCE_SIGNING_KEY',
   'security.jwtSecret': 'JWT_SECRET',
+  'security.jwtSecretPrevious': 'JWT_SECRET_PREVIOUS',
   'security.jwtExpiresIn': 'JWT_EXPIRES_IN',
   'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',

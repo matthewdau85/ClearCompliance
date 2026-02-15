@@ -42,6 +42,7 @@ export class AuthService {
     private jwtSecret: string,
     private jwtExpiresIn: string = '15m',
     private refreshExpiresInDays: number = 7,
+    private jwtSecretPrevious?: string,
   ) {}
 
   async signup(orgName: string, email: string, password: string): Promise<AuthResult> {
@@ -224,9 +225,18 @@ export class AuthService {
   }
 
   verifyAccessToken(token: string): JwtPayload {
+    // Try current secret first
     try {
       return jwt.verify(token, this.jwtSecret) as JwtPayload;
     } catch {
+      // Fall back to previous secret during rotation window
+      if (this.jwtSecretPrevious) {
+        try {
+          return jwt.verify(token, this.jwtSecretPrevious) as JwtPayload;
+        } catch {
+          // Both secrets failed
+        }
+      }
       throw new UnauthorizedError('Invalid or expired token');
     }
   }
