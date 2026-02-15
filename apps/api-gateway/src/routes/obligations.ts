@@ -21,10 +21,12 @@ const ListObligationsQuerySchema = z.object({
 const SatisfyObligationBodySchema = z.object({
   evidencePackId: z.string().optional(),
   notes: z.string().optional(),
+  version: z.number().int().min(1),
 });
 
 const WaiveObligationBodySchema = z.object({
   reason: z.string().min(1, 'Waiver reason is required'),
+  version: z.number().int().min(1),
 });
 
 export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
@@ -140,9 +142,11 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         },
         body: {
           type: 'object',
+          required: ['version'],
           properties: {
             evidencePackId: { type: 'string' },
             notes: { type: 'string' },
+            version: { type: 'integer' },
           },
         },
       },
@@ -173,19 +177,32 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
 
-      const updated = await fastify.prisma.obligation.update({
-        where: { id },
+      const result = await fastify.prisma.obligation.updateMany({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+          version: body.version,
+        },
         data: {
           status: 'SATISFIED',
           satisfiedAt: new Date(),
           satisfiedByUserId: auth.userId,
           evidencePackId: body.evidencePackId,
           notes: body.notes,
+          version: body.version + 1,
         },
-        include: {
-          period: true,
-          evidencePack: true,
-        },
+      });
+
+      if (result.count === 0) {
+        return reply.status(409).send({
+          error: 'Conflict',
+          message: 'Obligation was modified by another request. Please refresh and try again.',
+        });
+      }
+
+      const updated = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+        include: { period: true, evidencePack: true },
       });
 
       return { obligation: updated };
@@ -211,8 +228,11 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         },
         body: {
           type: 'object',
-          required: ['reason'],
-          properties: { reason: { type: 'string' } },
+          required: ['reason', 'version'],
+          properties: {
+            reason: { type: 'string' },
+            version: { type: 'integer' },
+          },
         },
       },
     },
@@ -242,15 +262,29 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
 
-      const updated = await fastify.prisma.obligation.update({
-        where: { id },
+      const result = await fastify.prisma.obligation.updateMany({
+        where: {
+          id,
+          organisationId: auth.organisationId,
+          version: body.version,
+        },
         data: {
           status: 'WAIVED',
           notes: body.reason,
+          version: body.version + 1,
         },
-        include: {
-          period: true,
-        },
+      });
+
+      if (result.count === 0) {
+        return reply.status(409).send({
+          error: 'Conflict',
+          message: 'Obligation was modified by another request. Please refresh and try again.',
+        });
+      }
+
+      const updated = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+        include: { period: true },
       });
 
       return { obligation: updated };

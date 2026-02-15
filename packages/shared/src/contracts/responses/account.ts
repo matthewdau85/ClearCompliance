@@ -20,6 +20,7 @@ export const AccountSchema = z.object({
   name: z.string(),
   accountType: AccountTypeZod,
   isDesignatedTaxAccount: z.boolean(),
+  version: z.number().int().min(1),
   createdAt: IsoUtcZod,
 });
 export type Account = z.infer<typeof AccountSchema>;
