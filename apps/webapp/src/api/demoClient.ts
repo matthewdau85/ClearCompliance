@@ -11,6 +11,11 @@ import {
   ApiClient,
   ApiError,
   type AuthResponse,
+  type LoginResponse,
+  type MfaChallengeResponse,
+  type MfaTotpSetupResponse,
+  type MfaTotpVerifySetupResponse,
+  type MfaWebAuthnRegisterVerifyResponse,
   type OrgSettings,
   type Period,
   type LedgerEntry,
@@ -143,7 +148,7 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async login(_email: string, _password: string): Promise<AuthResponse> {
+  async login(_email: string, _password: string): Promise<LoginResponse> {
     return this.signup('', '', '');
   }
 
@@ -161,6 +166,52 @@ export class DemoApiClient extends ApiClient {
   }> {
     const auth = await this.signup('', '', '');
     return { user: auth.user, organisation: auth.organisation };
+  }
+
+  // ============================================================================
+  // MFA (disabled in demo mode)
+  // ============================================================================
+
+  async mfaChallenge(_mfaSessionToken: string): Promise<MfaChallengeResponse> {
+    return { mfaMethod: 'TOTP' };
+  }
+
+  async mfaVerify(_data: {
+    mfaSessionToken: string;
+    code?: string;
+    webauthnResponse?: unknown;
+  }): Promise<AuthResponse> {
+    return this.signup('', '', '');
+  }
+
+  async mfaRecovery(_data: {
+    mfaSessionToken: string;
+    recoveryCode: string;
+  }): Promise<AuthResponse> {
+    return this.signup('', '', '');
+  }
+
+  async mfaTotpSetup(): Promise<MfaTotpSetupResponse> {
+    throw new ApiError('MFA is not available in demo mode', 403);
+  }
+
+  async mfaTotpVerifySetup(_code: string): Promise<MfaTotpVerifySetupResponse> {
+    throw new ApiError('MFA is not available in demo mode', 403);
+  }
+
+  async mfaWebauthnRegisterOptions(): Promise<unknown> {
+    throw new ApiError('MFA is not available in demo mode', 403);
+  }
+
+  async mfaWebauthnRegisterVerify(
+    _response: unknown,
+    _deviceName?: string,
+  ): Promise<MfaWebAuthnRegisterVerifyResponse> {
+    throw new ApiError('MFA is not available in demo mode', 403);
+  }
+
+  async mfaDisable(_password: string): Promise<{ ok: boolean; message: string }> {
+    throw new ApiError('MFA is not available in demo mode', 403);
   }
 
   // ============================================================================

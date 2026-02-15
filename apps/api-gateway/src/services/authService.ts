@@ -100,7 +100,15 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<AuthResult> {
-    // Use raw query to bypass tenant isolation (no tenant context during login)
+    const user = await this.validateCredentials(email, password);
+    return this.generateAuthResult(user.id, user.email, user.role, user.organisationId);
+  }
+
+  /**
+   * Validate email + password without generating tokens.
+   * Used by the login route to check MFA status before issuing tokens.
+   */
+  async validateCredentials(email: string, password: string) {
     const users = await this.prisma.$queryRaw<
       Array<{
         id: string;
@@ -108,9 +116,12 @@ export class AuthService {
         passwordHash: string | null;
         role: string;
         organisationId: string;
+        mfaEnabled: boolean;
+        mfaMethod: string | null;
       }>
     >`
-      SELECT id, email, "passwordHash", role, "organisationId" FROM users WHERE email = ${email} LIMIT 1
+      SELECT id, email, "passwordHash", role, "organisationId", "mfaEnabled", "mfaMethod"
+      FROM users WHERE email = ${email} LIMIT 1
     `;
     const user = users[0];
     if (!user || !user.passwordHash) {
@@ -122,8 +133,20 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password');
     }
 
+    return user;
+  }
+
+  /**
+   * Generate full auth result (tokens + user/org info) for a validated user.
+   */
+  async generateAuthResult(
+    userId: string,
+    email: string,
+    role: string,
+    organisationId: string,
+  ): Promise<AuthResult> {
     const organisation = await this.prisma.organisation.findUnique({
-      where: { id: user.organisationId },
+      where: { id: organisationId },
       select: {
         id: true,
         name: true,
@@ -135,15 +158,10 @@ export class AuthService {
       throw new UnauthorizedError('Organisation not found');
     }
 
-    const tokens = await this.generateTokenPair(user.id, user.organisationId, user.role as Role);
+    const tokens = await this.generateTokenPair(userId, organisationId, role as Role);
 
     return {
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role as Role,
-        organisationId: user.organisationId,
-      },
+      user: { id: userId, email, role: role as Role, organisationId },
       organisation: {
         id: organisation.id,
         name: organisation.name,
@@ -152,6 +170,18 @@ export class AuthService {
       },
       tokens,
     };
+  }
+
+  /**
+   * Generate a short-lived MFA session token (5 min).
+   * Contains userId, orgId, role, and purpose="mfa".
+   */
+  generateMfaSessionToken(userId: string, organisationId: string, role: string): string {
+    return jwt.sign(
+      { sub: userId, org: organisationId, role, purpose: 'mfa' },
+      this.jwtSecret,
+      { expiresIn: 300 }, // 5 minutes
+    );
   }
 
   async refreshAccessToken(refreshToken: string): Promise<{ accessToken: string }> {

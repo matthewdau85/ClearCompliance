@@ -121,9 +121,15 @@ model User {
   email          String   @unique
   passwordHash   String?
   role           Role     @default(MEMBER)
+  mfaEnabled     Boolean  @default(false)
+  mfaMethod      String?  // "TOTP" | "WEBAUTHN"
   organisationId String
   createdAt      DateTime @default(now()) @db.Timestamptz
   updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  mfaSecret          MfaSecret?
+  mfaRecoveryCodes   MfaRecoveryCode[]
+  webauthnCredentials WebAuthnCredential[]
 
   @@index([organisationId])
   @@map("users")
@@ -153,6 +159,9 @@ model Organisation {
 
   /// PayTo automatic payment: enabled/disabled per org
   payToEnabled Boolean @default(false)
+
+  /// Require all users to enable MFA before accessing the system
+  mfaRequired Boolean @default(false)
 
   /// Auto tax sweep: automatically allocate tax obligations on period lock
   autoSweepEnabled Boolean @default(true)
@@ -978,4 +987,57 @@ model IngestSweepLog {
 
   @@index([organisationId, startedAt(sort: Desc)])
   @@map("ingest_sweep_logs")
+}
+
+// ============================================================================
+// MULTI-FACTOR AUTHENTICATION
+// ============================================================================
+
+model MfaSecret {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  organisationId  String
+  encryptedSecret String   // AES-256-GCM encrypted TOTP secret
+  iv              String   // Initialization vector (hex)
+  authTag         String   // GCM authentication tag (hex)
+  verified        Boolean  @default(false)
+  createdAt       DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId])
+  @@map("mfa_secrets")
+}
+
+model MfaRecoveryCode {
+  id             String    @id @default(cuid())
+  userId         String
+  organisationId String
+  codeHash       String    // bcrypt hash of recovery code
+  usedAt         DateTime? @db.Timestamptz
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([organisationId])
+  @@map("mfa_recovery_codes")
+}
+
+model WebAuthnCredential {
+  id                  String   @id @default(cuid())
+  userId              String
+  organisationId      String
+  credentialId        String   @unique
+  credentialPublicKey String   @db.Text // base64url encoded
+  counter             Int      @default(0)
+  deviceName          String?
+  transports          String[] // e.g. ["usb", "ble", "nfc", "internal"]
+  createdAt           DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([organisationId])
+  @@map("webauthn_credentials")
 }

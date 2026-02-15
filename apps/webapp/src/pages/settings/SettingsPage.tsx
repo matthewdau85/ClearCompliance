@@ -23,6 +23,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import type { DemoDataset } from '@/api/client';
+import { MfaSetupSection } from './MfaSetupSection';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -308,6 +309,9 @@ export function SettingsPage() {
           </dl>
         </CardContent>
       </Card>
+
+      {/* Two-Factor Authentication */}
+      <MfaSetupSection />
 
       {/* Feature Modules */}
       {(user.role === 'OWNER' || user.role === 'ADMIN') && (

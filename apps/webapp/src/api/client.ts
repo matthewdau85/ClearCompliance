@@ -189,6 +189,40 @@ export interface AuthResponse {
   tokens: { accessToken: string; refreshToken: string };
 }
 
+export interface MfaRequiredResponse {
+  requiresMfa: true;
+  mfaSessionToken: string;
+  mfaMethod: 'TOTP' | 'WEBAUTHN';
+}
+
+export interface MfaChallengeResponse {
+  mfaMethod: string;
+  challengeData?: unknown;
+}
+
+export interface MfaTotpSetupResponse {
+  secret: string;
+  qrCodeDataUrl: string;
+  otpauthUrl: string;
+}
+
+export interface MfaTotpVerifySetupResponse {
+  recoveryCodes: string[];
+  message: string;
+}
+
+export interface MfaWebAuthnRegisterVerifyResponse {
+  verified: boolean;
+  recoveryCodes?: string[];
+  message: string;
+}
+
+export type LoginResponse = AuthResponse | MfaRequiredResponse;
+
+export function isMfaRequired(response: LoginResponse): response is MfaRequiredResponse {
+  return 'requiresMfa' in response && response.requiresMfa === true;
+}
+
 export interface OrgSettings {
   id: string;
   name: string;
@@ -420,7 +454,7 @@ export class ApiClient {
     return this.request('POST', '/v1/auth/signup', { orgName, email, password });
   }
 
-  async login(email: string, password: string): Promise<AuthResponse> {
+  async login(email: string, password: string): Promise<LoginResponse> {
     return this.request('POST', '/v1/auth/login', { email, password });
   }
 
@@ -437,6 +471,55 @@ export class ApiClient {
     organisation: AuthResponse['organisation'];
   }> {
     return this.request('GET', '/v1/auth/me');
+  }
+
+  // ============================================================================
+  // MFA
+  // ============================================================================
+
+  async mfaChallenge(mfaSessionToken: string): Promise<MfaChallengeResponse> {
+    return this.request('POST', '/v1/auth/mfa/challenge', { mfaSessionToken });
+  }
+
+  async mfaVerify(data: {
+    mfaSessionToken: string;
+    code?: string;
+    webauthnResponse?: unknown;
+  }): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/mfa/verify', data);
+  }
+
+  async mfaRecovery(data: {
+    mfaSessionToken: string;
+    recoveryCode: string;
+  }): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/mfa/recovery', data);
+  }
+
+  async mfaTotpSetup(): Promise<MfaTotpSetupResponse> {
+    return this.request('POST', '/v1/auth/mfa/totp/setup');
+  }
+
+  async mfaTotpVerifySetup(code: string): Promise<MfaTotpVerifySetupResponse> {
+    return this.request('POST', '/v1/auth/mfa/totp/verify-setup', { code });
+  }
+
+  async mfaWebauthnRegisterOptions(): Promise<unknown> {
+    return this.request('POST', '/v1/auth/mfa/webauthn/register-options');
+  }
+
+  async mfaWebauthnRegisterVerify(
+    response: unknown,
+    deviceName?: string,
+  ): Promise<MfaWebAuthnRegisterVerifyResponse> {
+    return this.request('POST', '/v1/auth/mfa/webauthn/register-verify', {
+      response,
+      deviceName,
+    });
+  }
+
+  async mfaDisable(password: string): Promise<{ ok: boolean; message: string }> {
+    return this.request('DELETE', '/v1/auth/mfa', { password });
   }
 
   // ============================================================================

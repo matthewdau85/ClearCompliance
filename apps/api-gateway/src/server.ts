@@ -42,6 +42,7 @@ import { agentClientRoutes } from './routes/agentClients.js';
 import { paytoRoutes } from './routes/payto.js';
 import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { ingestSweepRoutes } from './routes/ingestSweep.js';
+import { mfaRoutes } from './routes/mfa.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 
@@ -218,6 +219,7 @@ async function main() {
       await v1.register(paytoRoutes);
       await v1.register(trustAccountsRoutes);
       await v1.register(ingestSweepRoutes);
+      await v1.register(mfaRoutes);
     },
     { prefix: '/v1' },
   );

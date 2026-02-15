@@ -39,7 +39,13 @@ function getAuthService(prisma: import('@prisma/client').PrismaClient): AuthServ
   if (!jwtSecret) {
     throw new Error('JWT_SECRET environment variable is required for authentication');
   }
-  return new AuthService(prisma, jwtSecret, config.security.jwtExpiresIn, 7);
+  return new AuthService(
+    prisma,
+    jwtSecret,
+    config.security.jwtExpiresIn,
+    7,
+    config.security.jwtSecretPrevious,
+  );
 }
 
 export async function authRoutes(fastify: FastifyInstance) {
@@ -97,7 +103,28 @@ export async function authRoutes(fastify: FastifyInstance) {
       const service = getAuthService(fastify.prisma);
 
       try {
-        const result = await service.login(body.email, body.password);
+        const user = await service.validateCredentials(body.email, body.password);
+
+        // If MFA is enabled, return a challenge instead of full tokens
+        if (user.mfaEnabled && user.mfaMethod) {
+          const mfaSessionToken = service.generateMfaSessionToken(
+            user.id,
+            user.organisationId,
+            user.role,
+          );
+          return {
+            requiresMfa: true,
+            mfaSessionToken,
+            mfaMethod: user.mfaMethod,
+          };
+        }
+
+        const result = await service.generateAuthResult(
+          user.id,
+          user.email,
+          user.role,
+          user.organisationId,
+        );
         return result;
       } catch (err) {
         if (err instanceof UnauthorizedError) {

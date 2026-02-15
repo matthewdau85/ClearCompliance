@@ -18,6 +18,7 @@ import { TaxSpecProvider } from '@/contexts/TaxSpecContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
+import { MfaVerifyPage } from '@/pages/auth/MfaVerifyPage';
 import { StartupWizard } from '@/pages/wizard/StartupWizard';
 import { Dashboard } from '@/pages/dashboard/Dashboard';
 import { PeriodsPage } from '@/pages/periods/PeriodsPage';
@@ -75,6 +76,7 @@ function App() {
                         {/* Public routes */}
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/signup" element={<SignupPage />} />
+                        <Route path="/mfa-verify" element={<MfaVerifyPage />} />
 
                         {/* Wizard (protected, no Layout) */}
                         <Route

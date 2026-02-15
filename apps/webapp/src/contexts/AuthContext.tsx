@@ -17,7 +17,7 @@ import {
   useMemo,
   type ReactNode,
 } from 'react';
-import { ApiClient } from '@/api/client';
+import { ApiClient, isMfaRequired } from '@/api/client';
 import type { AuthResponse } from '@/api/client';
 
 export type Role = 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' | 'SYSTEM';
@@ -87,6 +87,11 @@ const CAPABILITY_MAP: Record<Role, Set<ActionType>> = {
   SYSTEM: new Set(Object.values(Action)),
 };
 
+export interface MfaPendingState {
+  mfaSessionToken: string;
+  mfaMethod: 'TOTP' | 'WEBAUTHN';
+}
+
 interface AuthContextValue {
   user: User;
   organisation: Organisation;
@@ -96,10 +101,13 @@ interface AuthContextValue {
   isReadOnly: boolean;
   isDemoMode: boolean;
   shouldShowWizard: boolean;
+  mfaPending: MfaPendingState | null;
   canPerform: (action: ActionType) => boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (orgName: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  completeMfaLogin: (authResult: AuthResponse) => void;
+  clearMfaPending: () => void;
   switchOrganisation: (targetOrgId: string) => Promise<void>;
 }
 
@@ -147,6 +155,7 @@ export function AuthProvider({
   const [isLoading, setIsLoading] = useState(!userOverride);
   const [isDemoMode, setIsDemoMode] = useState(userOverride ? false : isDemoModeEnv);
   const [shouldShowWizard, setShouldShowWizard] = useState(false);
+  const [mfaPending, setMfaPending] = useState<MfaPendingState | null>(null);
 
   const tenant: Tenant = useMemo(
     () => ({ id: organisation.id, name: organisation.name }),
@@ -260,10 +269,31 @@ export function AuthProvider({
     async (email: string, password: string) => {
       const client = new ApiClient();
       const result = await client.login(email, password);
+
+      if (isMfaRequired(result)) {
+        setMfaPending({
+          mfaSessionToken: result.mfaSessionToken,
+          mfaMethod: result.mfaMethod,
+        });
+        return;
+      }
+
       handleAuthResult(result, false);
     },
     [handleAuthResult],
   );
+
+  const completeMfaLogin = useCallback(
+    (authResult: AuthResponse) => {
+      setMfaPending(null);
+      handleAuthResult(authResult, false);
+    },
+    [handleAuthResult],
+  );
+
+  const clearMfaPending = useCallback(() => {
+    setMfaPending(null);
+  }, []);
 
   const signup = useCallback(
     async (orgName: string, email: string, password: string) => {
@@ -289,6 +319,7 @@ export function AuthProvider({
     setIsAuthenticated(false);
     setIsDemoMode(false);
     setShouldShowWizard(false);
+    setMfaPending(null);
   }, []);
 
   const switchOrganisation = useCallback(async (targetOrgId: string) => {
@@ -342,10 +373,13 @@ export function AuthProvider({
       isReadOnly,
       isDemoMode,
       shouldShowWizard,
+      mfaPending,
       canPerform,
       login,
       signup,
       logout,
+      completeMfaLogin,
+      clearMfaPending,
       switchOrganisation,
     }),
     [
@@ -357,10 +391,13 @@ export function AuthProvider({
       isReadOnly,
       isDemoMode,
       shouldShowWizard,
+      mfaPending,
       canPerform,
       login,
       signup,
       logout,
+      completeMfaLogin,
+      clearMfaPending,
       switchOrganisation,
     ],
   );

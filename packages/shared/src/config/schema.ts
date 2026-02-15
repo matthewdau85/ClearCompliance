@@ -84,6 +84,14 @@ export const SecurityConfigSchema = z.object({
    */
   jwtSecretPrevious: z.string().min(32).optional(),
   /**
+   * 32-byte hex key for AES-256-GCM encryption of TOTP secrets.
+   * Generate with: openssl rand -hex 32
+   */
+  mfaEncryptionKey: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/i, 'Must be 64-character hex string (32 bytes)')
+    .optional(),
+  /**
    * Access token expiry (e.g. '15m', '1h'). Default: 15 minutes.
    */
   jwtExpiresIn: z.string().default('15m'),
@@ -146,6 +154,7 @@ export const ENV_MAPPINGS = {
   'security.evidenceSigningKey': 'EVIDENCE_SIGNING_KEY',
   'security.jwtSecret': 'JWT_SECRET',
   'security.jwtSecretPrevious': 'JWT_SECRET_PREVIOUS',
+  'security.mfaEncryptionKey': 'MFA_ENCRYPTION_KEY',
   'security.jwtExpiresIn': 'JWT_EXPIRES_IN',
   'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',
