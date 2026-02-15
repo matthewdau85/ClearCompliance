@@ -204,7 +204,9 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
         action: 'UPDATE',
         actorUserId: auth.userId,
         requestId: request.id,
-        changes: data,
+        changes: Object.fromEntries(
+          Object.entries(data).map(([k, v]) => [k, { old: null, new: v }]),
+        ),
       });
 
       const response = AccountResponseSchema.parse({ account });
