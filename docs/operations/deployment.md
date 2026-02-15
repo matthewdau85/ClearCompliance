@@ -504,4 +504,241 @@ For step-by-step deployment procedures, refer to the following companion documen
 
 ---
 
+## 9. Kubernetes Deployment
+
+For teams deploying to Kubernetes instead of AWS ECS, the following manifests provide a reference implementation.
+
+### 9.1 Namespace and Configuration
+
+```yaml
+# k8s/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clearcompliance
+---
+# k8s/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clearcompliance-config
+  namespace: clearcompliance
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  LOG_LEVEL: "info"
+---
+# k8s/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: clearcompliance-secrets
+  namespace: clearcompliance
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql://user:pass@postgres:5432/clearcompliance"
+  CONNECTOR_SECRET_KEY: "<64-char-hex-key>"
+  JWT_SECRET: "<generated-jwt-secret>"
+  EVIDENCE_SIGNING_KEY: "<base64-ed25519-private-key>"
+```
+
+### 9.2 API Gateway Deployment
+
+```yaml
+# k8s/api-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: clearcompliance
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: ghcr.io/<owner>/clearcompliance/api-gateway:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: clearcompliance-config
+            - secretRef:
+                name: clearcompliance-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+# k8s/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: clearcompliance
+spec:
+  selector:
+    app: api-gateway
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP
+```
+
+### 9.3 Ingress with TLS
+
+```yaml
+# k8s/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: clearcompliance-ingress
+  namespace: clearcompliance
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  tls:
+    - hosts:
+        - api.clearcompliance.example.com
+      secretName: clearcompliance-tls
+  rules:
+    - host: api.clearcompliance.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  number: 80
+```
+
+### 9.4 Deploy to Kubernetes
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods -n clearcompliance
+kubectl logs -f deployment/api-gateway -n clearcompliance
+```
+
+---
+
+## 10. Alternative Cloud Deployments
+
+### 10.1 Google Cloud (Cloud Run)
+
+```bash
+# Build and push
+gcloud builds submit --tag gcr.io/PROJECT_ID/api-gateway
+
+# Deploy
+gcloud run deploy api-gateway \
+  --image gcr.io/PROJECT_ID/api-gateway \
+  --platform managed \
+  --region australia-southeast1 \
+  --set-env-vars "NODE_ENV=production"
+```
+
+### 10.2 Azure (Container Apps)
+
+```bash
+az containerapp create \
+  --name api-gateway \
+  --resource-group clearcompliance-rg \
+  --image clearcompliance.azurecr.io/api-gateway:latest \
+  --target-port 3000 \
+  --ingress external
+```
+
+---
+
+## 11. SSL/TLS Configuration
+
+### 11.1 Let's Encrypt with Traefik (Docker)
+
+```yaml
+services:
+  traefik:
+    image: traefik:v2.10
+    command:
+      - "--certificatesresolvers.letsencrypt.acme.email=admin@example.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+    volumes:
+      - letsencrypt:/letsencrypt
+```
+
+### 11.2 Custom Certificates
+
+```yaml
+volumes:
+  - ./certs/server.crt:/etc/ssl/certs/server.crt
+  - ./certs/server.key:/etc/ssl/private/server.key
+```
+
+---
+
+## 12. Rollback Procedures
+
+### 12.1 Application Rollback (Docker)
+
+```bash
+docker compose down
+docker tag clearcompliance/api-gateway:previous clearcompliance/api-gateway:latest
+docker compose up -d
+```
+
+### 12.2 Application Rollback (Kubernetes)
+
+```bash
+kubectl rollout undo deployment/api-gateway -n clearcompliance
+```
+
+### 12.3 Database Rollback
+
+```bash
+# Restore from backup (see docs/runbooks/backup-restore.md)
+./restore-database.sh /backups/postgres/backup_YYYYMMDD.dump
+```
+
+---
+
+## 13. Production Security Checklist
+
+- [ ] HTTPS enabled with valid TLS certificate
+- [ ] All environment variables secured (not committed to source control)
+- [ ] Database credentials rotated from defaults
+- [ ] `CONNECTOR_SECRET_KEY` is a unique 64-character hex string
+- [ ] `JWT_SECRET` is at least 32 characters
+- [ ] `EVIDENCE_SIGNING_KEY` is a valid Ed25519 private key
+- [ ] Rate limiting configured and verified
+- [ ] CORS restricted to known origins (`CORS_ORIGIN` set appropriately)
+- [ ] Health endpoints not exposing sensitive data
+- [ ] Application logs not containing secrets or credentials
+
+---
+
 *End of document OPS-DEP-001*
