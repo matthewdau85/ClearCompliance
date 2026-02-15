@@ -317,13 +317,13 @@ Developer ──▶ git push ──▶ GitHub Actions Pipeline
 
 | Document | Reference |
 |----------|-----------|
-| System Architecture | `docs/ARCHITECTURE.md` |
+| System Architecture | `docs/architecture/ARCHITECTURE.md` |
 | Information Security Policy | ISP-001 |
-| Threat Model (Baseline) | `docs/THREAT_MODEL.md` |
-| Threat Model (APGMS) | `docs/apgms/THREAT_MODEL_APGMS.md` |
-| Crypto Canonicalisation | `docs/CRYPTO_CANONICALIZATION.md` |
+| Threat Model (Baseline) | `docs/security/threat-model.md` |
+| Threat Model (APGMS) | `docs/security/threat-model.md` |
+| Crypto Canonicalisation | `docs/security/CRYPTO_CANONICALIZATION.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
-| Deployment Guide | `docs/DEPLOYMENT_GUIDE.md` |
+| Deployment Guide | `docs/operations/deployment.md` |
 
 ## 12. Review and Approval
 

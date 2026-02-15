@@ -186,9 +186,9 @@ The test suite includes dedicated tenant isolation integration tests:
 
 | Document | Reference |
 |----------|-----------|
-| Tenancy and RBAC Specification | `docs/apgms/TENANCY_AND_RBAC.md` |
+| Tenancy and RBAC Specification | `docs/security/permissions.md` |
 | Security Architecture | SA-001 |
-| Threat Model (APGMS) | `docs/apgms/THREAT_MODEL_APGMS.md` (Scenario 3: Tenant Isolation) |
+| Threat Model (APGMS) | `docs/security/threat-model.md` (Scenario 3: Tenant Isolation) |
 | Information Security Policy | ISP-001 |
 | Privacy Impact Assessment | PIA-001 (Section 4: Cross-tenant data leakage risk) |
 

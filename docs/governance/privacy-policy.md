@@ -174,7 +174,7 @@ For security vulnerabilities, see SECURITY.md.
 | Information Security Policy | ISP-001 |
 | Privacy Impact Assessment | PIA-001 |
 | Data Retention & Destruction Policy | DRP-001 |
-| Incident Response Runbook | `docs/runbooks/incident-response.md` |
+| Incident Response Runbook | `docs/governance/incident-response.md` |
 
 ---
 

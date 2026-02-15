@@ -168,7 +168,7 @@ When a client organisation terminates service:
 | Information Security Policy | ISP-001 |
 | Privacy Policy | PP-001 |
 | Privacy Impact Assessment | PIA-001 |
-| Backup & Restore Runbook | `docs/BACKUP_RESTORE_RUNBOOK.md` |
+| Backup & Restore Runbook | `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md` |
 
 ## 10. Review and Approval
 

@@ -1789,8 +1789,8 @@ export class ApiClient {
 
 ### Deliverables
 
-- `docs/BACKUP_RESTORE_RUNBOOK.md`
-- `docs/DEPLOYMENT_GUIDE.md`
+- `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md`
+- `docs/operations/deployment.md`
 - `docs/USER_GUIDE.md`
 - OpenAPI specification
 

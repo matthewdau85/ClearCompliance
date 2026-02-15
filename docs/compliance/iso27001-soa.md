@@ -38,7 +38,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.2 | Information security roles and responsibilities | Implemented | Roles defined in ISP-001 Section 6 | ISP-001 |
 | A.5.3 | Segregation of duties | Implemented | RBAC with 5 roles; no single role has unrestricted access | RBAC capability map, `packages/shared/src/rbac/` |
 | A.5.4 | Management responsibilities | Implemented | Executive commitment in ISP-001 Section 5 | ISP-001 |
-| A.5.5 | Contact with authorities | Implemented | Regulator notification templates in IR runbook | `docs/runbooks/incident-response.md` |
+| A.5.5 | Contact with authorities | Implemented | Regulator notification templates in IR runbook | `docs/governance/incident-response.md` |
 | A.5.6 | Contact with special interest groups | Partially Implemented | Dependabot for CVE feeds; no formal CERT membership | Dependabot config |
 | A.5.7 | Threat intelligence | Partially Implemented | Automated CVE scanning (6 scanners); manual advisory review | `.github/workflows/security.yml` |
 | A.5.8 | Information security in project management | Implemented | Secure SDLC Policy with gates at each phase | SDLC-001 |
@@ -57,7 +57,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.21 | Managing information security in the ICT supply chain | Implemented | Dependency scanning (Snyk, Dependabot); licence compliance | CI pipeline |
 | A.5.22 | Monitoring, review and change management of supplier services | Implemented | Annual vendor reviews; automated dependency monitoring | VMP-001 Section 6 |
 | A.5.23 | Information security for use of cloud services | Partially Implemented | Cloud deployment documented; shared responsibility model planned | Deployment guide |
-| A.5.24 | Information security incident management planning and preparation | Implemented | IR plan with P1-P4 severity, 5 phases, escalation | `docs/runbooks/incident-response.md` |
+| A.5.24 | Information security incident management planning and preparation | Implemented | IR plan with P1-P4 severity, 5 phases, escalation | `docs/governance/incident-response.md` |
 | A.5.25 | Assessment and decision on information security events | Implemented | Severity classification table with response times | IR runbook |
 | A.5.26 | Response to information security incidents | Implemented | 5-phase response with compliance-specific procedures | IR runbook |
 | A.5.27 | Learning from information security incidents | Implemented | Post-incident review (Phase 5) with runbook updates | IR runbook |

@@ -218,6 +218,6 @@ All 16 MVP implementation phases (A-P) are complete.
 **See also:**
 - `_prompts/apgms_v1/01_claude-super-prompt-apgms_v1.txt` - Full 16-phase execution plan (A-P)
 - `docs/PHASE_A_COMPLETE.md` through `docs/PHASE_T_COMPLETE.md` - Phase implementation summaries
-- `docs/DECISIONS.md` - MVP locked decisions
+- `docs/governance/DECISIONS.md` - MVP locked decisions
 - `docs/PHASE_2_ROADMAP.md` - Phase 2 gap-closing roadmap
 - `docs/PLUGIN_SPECIFICATION.md` - Plugin system specification

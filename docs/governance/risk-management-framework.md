@@ -46,7 +46,7 @@ ClearCompliance adopts a **conservative risk appetite** for information security
 ### 4.1 Risk Identification
 
 Risks are identified through:
-1. **Threat modelling** — Baseline threat model (`docs/THREAT_MODEL.md`) and APGMS-specific model (`docs/apgms/THREAT_MODEL_APGMS.md`)
+1. **Threat modelling** — Baseline threat model (`docs/security/threat-model.md`) and APGMS-specific model (`docs/security/threat-model.md`)
 2. **Vulnerability assessment** — CI/CD security pipeline (CodeQL, Snyk, Gitleaks, TruffleHog, Trivy, Grype)
 3. **Compliance gap analysis** — Documentation Compliance Audit, DSP OSF Mapping
 4. **Incident review** — Post-incident learnings and near-miss analysis

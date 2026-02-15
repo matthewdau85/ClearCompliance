@@ -1,44 +1,30 @@
-# Documentation map
+# ClearCompliance Documentation
 
-This repo uses a two-layer docs structure:
+108 active documents across 17 categories covering architecture, security, compliance, governance, operations, and more.
 
-- **docs/**: repo-level governance and how we work (baseline)
-- **docs/apgms/**: product/system documentation for ClearCompliance APGMS
+## Start Here
 
-## Quick links
+- **[INDEX.md](INDEX.md)** — Full documentation index with every document listed
+- **[QUICKSTART.md](QUICKSTART.md)** — Get running in 5 minutes (Docker, local dev, or desktop app)
+- **[USER_GUIDE.md](USER_GUIDE.md)** — End-user guide for the webapp
 
-- **APGMS product/system docs:** ../docs/apgms/README.md
-- **Demo runbook:** ../docs/DEMO_RUNBOOK.md
+## Key Documents
 
-## Docs map (MVP)
+| Need | Document |
+|------|----------|
+| System architecture | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) |
+| API endpoints (111) | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
+| Security and auth | [security/auth-model.md](security/auth-model.md) |
+| Threat model | [security/threat-model.md](security/threat-model.md) |
+| RBAC permissions | [security/permissions.md](security/permissions.md) |
+| Deployment | [operations/deployment.md](operations/deployment.md) |
+| Operational runbooks | [operations/runbooks.md](operations/runbooks.md) |
+| Incident response | [governance/incident-response.md](governance/incident-response.md) |
+| Demo guide | [demo/DEMO_GUIDE.md](demo/DEMO_GUIDE.md) |
+| Desktop app | [../DISTRIBUTION.md](../DISTRIBUTION.md) |
 
-### Repo governance (docs/)
+## Authority Rules
 
-- **DECISIONS.md**: What we chose and why (MVP defaults + future options)
-- **ARCHITECTURE.md**: Repo/system architecture notes at the baseline level
-- **DEMO_RUNBOOK.md**: How to demo the system and validate behavior
-- **CRYPTO_CANONICALIZATION.md** (AUTHORITATIVE): Canonical JSON rules, hashing inputs/outputs, and stability guarantees
-- **THREAT_MODEL.md**: One-page baseline threat model (repo-level)
-- **MIGRATIONS.md**: Database migration strategy and history
-- **OBSERVABILITY.md**: Logging, tracing, and monitoring setup
-- **GIT_WORKFLOW.md**: Git workflow and tagging strategy
-
-### APGMS product docs (docs/apgms/)
-
-- **README.md**: Product/system entrypoint (start here for stakeholders)
-- **DOMAIN_OVERVIEW.md**: Domain model overview (periods, ledger, obligations, evidence)
-- **PERIODS_AND_LOCKING.md**: Period model, time boundaries, locking, immutability
-- **LEDGER_INVARIANTS.md**: Invariants, recomputation, idempotency keys, tests
-- **EVIDENCE_PACKS.md**: Evidence pack contents, manifest rules, verification posture
-- **TENANCY_AND_RBAC.md**: Tenant boundary enforcement + RBAC capability contract
-- **REGULATOR_PORTAL.md**: Regulator token model, scope limits, auditing banners
-- **CONNECTORS_AND_NORMALIZATION.md**: Normalization rules for (mock) connector events
-- **MVP_ROADMAP.md**: MVP -> Enterprise roadmap increments
-- **THREAT_MODEL_APGMS.md**: Product-specific threat model (tenant breakout, token theft, secrets exposure)
-
-## Authority rules (MVP)
-
-- If content overlaps:
-  - **CRYPTO_CANONICALIZATION.md** is the authoritative canonicalization/hashing spec.
-  - APGMS docs should **reference** it rather than restate it.
-
+- **[security/CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md)** is the authoritative canonicalisation and hashing specification. Other docs should reference it, not restate it.
+- **[security/threat-model.md](security/threat-model.md)** is the single threat model (STRIDE methodology, 19 threats).
+- **[governance/incident-response.md](governance/incident-response.md)** is the single incident response plan (GOV-IR-001).

@@ -458,7 +458,7 @@ The system applies multiple overlapping safeguards:
 | Evidence service (pack generation) | `apps/api-gateway/src/services/evidenceService.ts` |
 | Ledger service (balance computation) | `apps/api-gateway/src/services/ledgerService.ts` |
 | Tax calculators | `packages/shared/src/tax/` |
-| Crypto canonicalization spec | `docs/CRYPTO_CANONICALIZATION.md` |
+| Crypto canonicalization spec | `docs/security/CRYPTO_CANONICALIZATION.md` |
 | Prisma immutability middleware | `apps/api-gateway/src/plugins/prisma.ts` |
 
 ---

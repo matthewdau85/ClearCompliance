@@ -65,7 +65,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 
 | Title | File | Status | Quality |
 |-------|------|--------|---------|
-| Incident Response | `docs/runbooks/incident-response.md` | Present | 4.5 |
+| Incident Response | `docs/governance/incident-response.md` | Present | 4.5 |
 | Key Rotation | `docs/runbooks/key-rotation.md` | Present | 4.0 |
 | Scaling | `docs/runbooks/scaling.md` | Present | 4.0 |
 | Database Maintenance | `docs/runbooks/database-maintenance.md` | Present | 5.0 |
@@ -81,10 +81,10 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 |-------|------|--------|---------|
 | SECURITY.md | `SECURITY.md` | Present | 5.0 |
 | CONTRIBUTING.md | `CONTRIBUTING.md` | Present | 5.0 |
-| Architecture | `docs/ARCHITECTURE.md` | Present | 4.8 |
-| Threat Model | `docs/THREAT_MODEL.md` | Present | 4.0 |
-| APGMS Threat Model | `docs/apgms/THREAT_MODEL_APGMS.md` | Present | 4.5 |
-| Deployment Guide | `docs/DEPLOYMENT_GUIDE.md` | Present | 5.0 |
+| Architecture | `docs/architecture/ARCHITECTURE.md` | Present | 4.8 |
+| Threat Model | `docs/security/threat-model.md` | Present | 4.0 |
+| APGMS Threat Model | `docs/security/threat-model.md` | Present | 4.5 |
+| Deployment Guide | `docs/operations/deployment.md` | Present | 5.0 |
 | AWS Deployment Architecture | `docs/deployment/AWS_DEPLOYMENT_ARCHITECTURE.md` | **NEW** | 4.8 |
 
 **Root/Architecture Average Quality: 4.7/5.0**

@@ -51,7 +51,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | CC3.1 | Risk identification: Comprehensive risk register maintained | Documented | `docs/assurance/risk-assessment.md` (QA-RA-001) |
 | CC3.2 | Fraud risk assessment: Privilege escalation and cross-tenant access controls | Implemented | RBAC matrix, tenant isolation, security tests |
 | CC3.3 | Change risk assessment: CI/CD pipeline with automated testing gates | Implemented | GitHub Actions workflows, 1,541 automated tests |
-| CC3.4 | Risk of significant change: Architecture decision records maintained | Documented | `docs/DECISIONS.md` |
+| CC3.4 | Risk of significant change: Architecture decision records maintained | Documented | `docs/governance/DECISIONS.md` |
 
 #### CC4: Monitoring Activities
 

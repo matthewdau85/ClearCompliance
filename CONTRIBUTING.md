@@ -246,5 +246,5 @@ ClearCompliance/
 ## Questions?
 
 - Check existing documentation in `docs/`
-- Review architectural decisions in `docs/DECISIONS.md`
+- Review architectural decisions in `docs/governance/DECISIONS.md`
 - For security questions, see `SECURITY.md`
