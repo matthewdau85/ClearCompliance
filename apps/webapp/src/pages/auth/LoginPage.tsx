@@ -12,7 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { login, isAuthenticated, isDemoMode, shouldShowWizard } = useAuth();
+  const { login, isAuthenticated, isDemoMode, shouldShowWizard, mfaPending } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -21,6 +21,12 @@ export function LoginPage() {
   // Redirect if already authenticated
   if (isAuthenticated || isDemoMode) {
     navigate(shouldShowWizard ? '/wizard' : '/');
+    return null;
+  }
+
+  // Redirect to MFA verify if MFA is pending
+  if (mfaPending) {
+    navigate('/mfa-verify');
     return null;
   }
 
@@ -45,7 +51,8 @@ export function LoginPage() {
 
     try {
       await login(email, password);
-      navigate(shouldShowWizard ? '/wizard' : '/');
+      // If MFA is required, the auth context will set mfaPending
+      // and the redirect above will trigger on re-render
     } catch (err) {
       setError(
         err instanceof Error

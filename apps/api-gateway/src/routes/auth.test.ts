@@ -19,6 +19,9 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
 // Mock AuthService
 const mockSignup = vi.fn();
 const mockLogin = vi.fn();
+const mockValidateCredentials = vi.fn();
+const mockGenerateAuthResult = vi.fn();
+const mockGenerateMfaSessionToken = vi.fn();
 const mockRefreshAccessToken = vi.fn();
 const mockRevokeRefreshToken = vi.fn();
 const mockGetMe = vi.fn();
@@ -27,6 +30,9 @@ vi.mock('../services/authService.js', () => ({
   AuthService: vi.fn().mockImplementation(() => ({
     signup: mockSignup,
     login: mockLogin,
+    validateCredentials: mockValidateCredentials,
+    generateAuthResult: mockGenerateAuthResult,
+    generateMfaSessionToken: mockGenerateMfaSessionToken,
     refreshAccessToken: mockRefreshAccessToken,
     revokeRefreshToken: mockRevokeRefreshToken,
     getMe: mockGetMe,
@@ -144,8 +150,16 @@ describe('Auth Routes', () => {
   });
 
   describe('POST /auth/login', () => {
-    it('should return 200 on successful login', async () => {
-      mockLogin.mockResolvedValue(mockAuthResult);
+    it('should return 200 on successful login (no MFA)', async () => {
+      mockValidateCredentials.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@test.com',
+        role: 'OWNER',
+        organisationId: 'org-1',
+        mfaEnabled: false,
+        mfaMethod: null,
+      });
+      mockGenerateAuthResult.mockResolvedValue(mockAuthResult);
 
       const res = await app.inject({
         method: 'POST',
@@ -158,8 +172,32 @@ describe('Auth Routes', () => {
       expect(body.tokens.accessToken).toBe('jwt-access');
     });
 
+    it('should return MFA challenge when MFA is enabled', async () => {
+      mockValidateCredentials.mockResolvedValue({
+        id: 'user-1',
+        email: 'user@test.com',
+        role: 'OWNER',
+        organisationId: 'org-1',
+        mfaEnabled: true,
+        mfaMethod: 'TOTP',
+      });
+      mockGenerateMfaSessionToken.mockReturnValue('mfa-session-jwt');
+
+      const res = await app.inject({
+        method: 'POST',
+        url: '/auth/login',
+        payload: { email: 'user@test.com', password: 'password123' },
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.requiresMfa).toBe(true);
+      expect(body.mfaSessionToken).toBe('mfa-session-jwt');
+      expect(body.mfaMethod).toBe('TOTP');
+    });
+
     it('should return 401 on invalid credentials', async () => {
-      mockLogin.mockRejectedValue(new UnauthorizedError('Invalid email or password'));
+      mockValidateCredentials.mockRejectedValue(new UnauthorizedError('Invalid email or password'));
 
       const res = await app.inject({
         method: 'POST',

@@ -40,12 +40,15 @@ declare module 'fastify' {
 /** Routes that skip authentication entirely */
 const PUBLIC_PATHS = ['/health', '/health/ready'];
 
-/** Auth route prefixes that skip authentication (signup, login, refresh, logout) */
+/** Auth route prefixes that skip authentication (signup, login, refresh, logout, MFA challenge/verify) */
 const AUTH_PUBLIC_PREFIXES = [
   '/v1/auth/signup',
   '/v1/auth/login',
   '/v1/auth/refresh',
   '/v1/auth/logout',
+  '/v1/auth/mfa/challenge',
+  '/v1/auth/mfa/verify',
+  '/v1/auth/mfa/recovery',
 ];
 
 /**

@@ -38,6 +38,9 @@ export const TENANT_SCOPED_MODELS = [
   'PayToAgreement',
   'PayToPayment',
   'IngestSweepLog',
+  'MfaSecret',
+  'MfaRecoveryCode',
+  'WebAuthnCredential',
 ];
 
 /** Operations that read data and need filtering */
