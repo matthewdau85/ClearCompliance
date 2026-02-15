@@ -164,6 +164,23 @@ export class SchedulerService {
       },
     });
 
+    // Automated connector ingest + tax sweep
+    this.registerTask({
+      id: 'ingest-sweep',
+      name: 'Automated Connector Ingest & Tax Sweep',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const { IngestSweepService } = await import('./ingestSweepService.js');
+        const service = new IngestSweepService(this.prisma);
+        const result = await service.runAll();
+        console.log(
+          `Ingest-sweep: ${result.processed} orgs processed, ` +
+            `${result.results.filter((r) => r.status === 'SUCCESS').length} succeeded`,
+        );
+      },
+    });
+
     // Health check task
     this.registerTask({
       id: 'health-check',

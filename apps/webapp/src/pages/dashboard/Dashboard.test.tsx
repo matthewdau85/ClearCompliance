@@ -33,6 +33,8 @@ vi.mock('@/api/hooks', () => ({
   useBasReturns: vi.fn(),
   useAiAnomalies: vi.fn(),
   useAiForecast: vi.fn(),
+  useIngestSweepStatus: vi.fn(),
+  useTriggerIngestSweep: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
@@ -45,6 +47,8 @@ import {
   useBasReturns,
   useAiAnomalies,
   useAiForecast,
+  useIngestSweepStatus,
+  useTriggerIngestSweep,
 } from '@/api/hooks';
 
 describe('Dashboard', () => {
@@ -116,6 +120,24 @@ describe('Dashboard', () => {
       data: null,
       isLoading: false,
       error: null,
+    } as any);
+
+    vi.mocked(useIngestSweepStatus).mockReturnValue({
+      data: {
+        autoIngestEnabled: true,
+        sweepFrequency: 'MONTHLY',
+        enabledTaxTypes: ['PAYGW', 'GST'],
+        lastIngestAt: null,
+        isDue: true,
+        nextRunAt: 'Pending first run',
+      },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useTriggerIngestSweep).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
     } as any);
   });
 

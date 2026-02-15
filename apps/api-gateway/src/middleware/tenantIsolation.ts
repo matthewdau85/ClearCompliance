@@ -37,6 +37,7 @@ export const TENANT_SCOPED_MODELS = [
   'AiChatMessage',
   'PayToAgreement',
   'PayToPayment',
+  'IngestSweepLog',
 ];
 
 /** Operations that read data and need filtering */

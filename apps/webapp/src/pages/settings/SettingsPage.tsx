@@ -21,6 +21,7 @@ import {
   useUpdateOrgSettings,
 } from '@/api/hooks';
 import { useQuery } from '@tanstack/react-query';
+import { RefreshCw } from 'lucide-react';
 import type { DemoDataset } from '@/api/client';
 
 type Theme = 'light' | 'dark' | 'system';
@@ -364,6 +365,104 @@ export function SettingsPage() {
                 {autoSweepEnabled ? 'Enabled' : 'Disabled'}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Automated Ingestion */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5" />
+              Automated Ingestion
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Auto-Ingest & Tax Sweep</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Automatically fetch transactions from connected software and sweep tax obligations
+                  to trust accounts on a schedule.
+                </p>
+              </div>
+              <Button
+                variant={orgSettingsData?.settings?.autoIngestEnabled ? 'default' : 'outline'}
+                size="sm"
+                onClick={() =>
+                  updateOrgSettings.mutate({
+                    autoIngestEnabled: !orgSettingsData?.settings?.autoIngestEnabled,
+                    autoSweepEnabled:
+                      !orgSettingsData?.settings?.autoIngestEnabled ||
+                      orgSettingsData?.settings?.autoSweepEnabled,
+                  })
+                }
+                disabled={isReadOnly}
+              >
+                {orgSettingsData?.settings?.autoIngestEnabled ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+
+            {orgSettingsData?.settings?.autoIngestEnabled && (
+              <div className="space-y-4 pt-3 border-t">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground">Frequency</label>
+                    <select
+                      className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                      value={orgSettingsData?.settings?.sweepFrequency ?? 'MONTHLY'}
+                      onChange={(e) =>
+                        updateOrgSettings.mutate({
+                          sweepFrequency: e.target.value as 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY',
+                        })
+                      }
+                      disabled={isReadOnly}
+                    >
+                      <option value="WEEKLY">Weekly</option>
+                      <option value="FORTNIGHTLY">Fortnightly</option>
+                      <option value="MONTHLY">Monthly</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground">Tax Types</label>
+                    <div className="flex flex-col gap-1 mt-1">
+                      {['PAYGW', 'GST', 'SUPER'].map((taxType) => (
+                        <label key={taxType} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={
+                              orgSettingsData?.settings?.enabledTaxTypes?.includes(taxType) ?? false
+                            }
+                            onChange={(e) => {
+                              const current = orgSettingsData?.settings?.enabledTaxTypes ?? [];
+                              const next = e.target.checked
+                                ? [...current, taxType]
+                                : current.filter((t: string) => t !== taxType);
+                              updateOrgSettings.mutate({ enabledTaxTypes: next });
+                            }}
+                            disabled={isReadOnly}
+                            className="rounded"
+                          />
+                          {taxType}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Last Ingest</span>
+                    <span>
+                      {orgSettingsData?.settings?.lastIngestAt
+                        ? new Date(orgSettingsData.settings.lastIngestAt).toLocaleString()
+                        : 'Never'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

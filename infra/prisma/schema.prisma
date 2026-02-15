@@ -157,6 +157,15 @@ model Organisation {
   /// Auto tax sweep: automatically allocate tax obligations on period lock
   autoSweepEnabled Boolean @default(true)
 
+  /// Automated ingestion frequency: WEEKLY, FORTNIGHTLY, MONTHLY
+  sweepFrequency    String   @default("MONTHLY")
+  /// Tax types to auto-sweep (subset of PAYGW, GST, SUPER). Empty = all.
+  enabledTaxTypes   String[] @default([])
+  /// Master toggle for automated connector ingestion + tax sweep
+  autoIngestEnabled Boolean  @default(false)
+  /// Timestamp of last successful automated ingest-sweep cycle
+  lastIngestAt      DateTime? @db.Timestamptz
+
   /// Active tax specification plugin IDs (e.g. ["au-2025"]). Empty = all available.
   activeTaxSpecIds String[] @default([])
 
@@ -943,4 +952,28 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+// ============================================================================
+// AUTOMATED INGESTION & SWEEP LOGS
+// ============================================================================
+
+model IngestSweepLog {
+  id                   String    @id @default(cuid())
+  organisationId       String
+  triggeredBy          String    @default("SCHEDULED") // SCHEDULED | MANUAL
+  status               String    @default("STARTED") // STARTED | SUCCESS | PARTIAL | FAILED
+  integrationsSynced   Int       @default(0)
+  transactionsFetched  Int       @default(0)
+  transactionsImported Int       @default(0)
+  allocationsCreated   Int       @default(0)
+  totalSweptCents      Int       @default(0)
+  sweepDetails         Json?     @db.JsonB
+  errors               String?   @db.Text
+  startedAt            DateTime  @default(now()) @db.Timestamptz
+  completedAt          DateTime? @db.Timestamptz
+  durationMs           Int?
+
+  @@index([organisationId, startedAt(sort: Desc)])
+  @@map("ingest_sweep_logs")
 }

@@ -108,6 +108,10 @@ export class DemoApiClient extends ApiClient {
     trustAccountName: null,
     activeTaxSpecIds: [],
     autoSweepEnabled: true,
+    sweepFrequency: 'MONTHLY',
+    enabledTaxTypes: [],
+    autoIngestEnabled: false,
+    lastIngestAt: null,
   };
 
   constructor() {
@@ -179,6 +183,9 @@ export class DemoApiClient extends ApiClient {
         | 'trustAccountNumber'
         | 'trustAccountName'
         | 'autoSweepEnabled'
+        | 'sweepFrequency'
+        | 'enabledTaxTypes'
+        | 'autoIngestEnabled'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
@@ -1388,5 +1395,46 @@ export class DemoApiClient extends ApiClient {
 
   async revokeAgentAccess(_clientOrgId: string, _reason?: string): Promise<{ message: string }> {
     return { message: 'Agent access revoked (demo)' };
+  }
+
+  // ============================================================================
+  // Ingest-Sweep
+  // ============================================================================
+
+  async getIngestSweepStatus() {
+    return {
+      autoIngestEnabled: this.orgSettings.autoIngestEnabled,
+      sweepFrequency: this.orgSettings.sweepFrequency,
+      enabledTaxTypes: this.orgSettings.enabledTaxTypes,
+      lastIngestAt: this.orgSettings.lastIngestAt,
+      isDue: false,
+      nextRunAt: null,
+    };
+  }
+
+  async triggerIngestSweep() {
+    return {
+      result: {
+        logId: 'demo-ingest-1',
+        organisationId: 'demo_org_clearcompliance_v1',
+        status: 'SUCCESS',
+        integrationsSynced: 2,
+        transactionsFetched: 15,
+        transactionsImported: 12,
+        allocationsCreated: 3,
+        totalSweptCents: 125000,
+        sweepDetails: [
+          { taxType: 'PAYGW', amountCents: 75000, accountCode: 'PAYGW-HOLD' },
+          { taxType: 'GST', amountCents: 35000, accountCode: 'GST-HOLD' },
+          { taxType: 'SUPER', amountCents: 15000, accountCode: 'SUPER-HOLD' },
+        ],
+        errors: [],
+        durationMs: 1500,
+      },
+    };
+  }
+
+  async getIngestSweepHistory() {
+    return { logs: [] };
   }
 }

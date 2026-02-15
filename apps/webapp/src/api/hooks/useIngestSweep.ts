@@ -1,0 +1,34 @@
+/**
+ * Ingest-Sweep Hooks
+ *
+ * React Query hooks for automated ingest-sweep endpoints.
+ */
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ApiClient } from '../client';
+
+export function useIngestSweepStatus(client: ApiClient) {
+  return useQuery({
+    queryKey: ['ingestSweepStatus'],
+    queryFn: () => client.getIngestSweepStatus(),
+  });
+}
+
+export function useTriggerIngestSweep(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => client.triggerIngestSweep(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ingestSweepStatus'] });
+      queryClient.invalidateQueries({ queryKey: ['ingestSweepHistory'] });
+      queryClient.invalidateQueries({ queryKey: ['integrations'] });
+    },
+  });
+}
+
+export function useIngestSweepHistory(client: ApiClient, limit?: number) {
+  return useQuery({
+    queryKey: ['ingestSweepHistory', limit],
+    queryFn: () => client.getIngestSweepHistory(limit),
+  });
+}

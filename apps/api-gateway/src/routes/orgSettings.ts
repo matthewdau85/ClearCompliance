@@ -22,6 +22,9 @@ const UpdateSettingsSchema = z.object({
   trustAccountName: z.string().max(200).optional(),
   activeTaxSpecIds: z.array(z.string().regex(/^au-\d{4}$/)).optional(),
   autoSweepEnabled: z.boolean().optional(),
+  sweepFrequency: z.enum(['WEEKLY', 'FORTNIGHTLY', 'MONTHLY']).optional(),
+  enabledTaxTypes: z.array(z.enum(['PAYGW', 'GST', 'SUPER'])).optional(),
+  autoIngestEnabled: z.boolean().optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -49,6 +52,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           trustAccountName: true,
           activeTaxSpecIds: true,
           autoSweepEnabled: true,
+          sweepFrequency: true,
+          enabledTaxTypes: true,
+          autoIngestEnabled: true,
+          lastIngestAt: true,
         },
       });
       if (!org) {
@@ -107,6 +114,15 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.autoSweepEnabled !== undefined) {
         data.autoSweepEnabled = body.autoSweepEnabled;
       }
+      if (body.sweepFrequency !== undefined) {
+        data.sweepFrequency = body.sweepFrequency;
+      }
+      if (body.enabledTaxTypes !== undefined) {
+        data.enabledTaxTypes = body.enabledTaxTypes;
+      }
+      if (body.autoIngestEnabled !== undefined) {
+        data.autoIngestEnabled = body.autoIngestEnabled;
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -123,6 +139,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           trustAccountName: true,
           activeTaxSpecIds: true,
           autoSweepEnabled: true,
+          sweepFrequency: true,
+          enabledTaxTypes: true,
+          autoIngestEnabled: true,
+          lastIngestAt: true,
         },
       });
 

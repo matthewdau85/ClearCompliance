@@ -29,6 +29,7 @@ export interface UpdateTokensInput {
 
 export interface SyncResultInput {
   status: 'SUCCESS' | 'PARTIAL' | 'FAILED';
+  syncType?: 'MANUAL' | 'SCHEDULED' | 'WEBHOOK';
   fetchedCount: number;
   importedCount: number;
   skippedCount: number;
@@ -249,7 +250,7 @@ export class ConnectorIntegrationService {
         data: {
           integrationId,
           organisationId,
-          syncType: 'MANUAL',
+          syncType: result.syncType ?? 'MANUAL',
           status: result.status,
           fetchedCount: result.fetchedCount,
           importedCount: result.importedCount,

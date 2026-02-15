@@ -374,7 +374,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   settings: {
     title: 'Settings',
     purpose:
-      'View and manage your organisation, user profile, and application configuration. Reset the demo environment with pre-built datasets. Configure auto-sweep (automatic tax allocation on period lock) and select the applicable tax specification for PAYGW coefficient calculations.',
+      'View and manage your organisation, user profile, and application configuration. Reset the demo environment with pre-built datasets. Configure auto-sweep (automatic tax allocation on period lock), automated ingestion (connector sync scheduling), and select the applicable tax specification for PAYGW coefficient calculations.',
     definitions: {
       'Organisation ID': 'Unique identifier for your organisation in the system.',
       Role: 'Your access level: OWNER (full access), ADMIN (manage), MEMBER (view/create), REGULATOR (read-only).',
@@ -384,6 +384,8 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       Dataset: 'A curated set of demo records covering specific features and scenarios.',
       'Auto-Sweep':
         'When enabled, locking a period automatically allocates tax amounts from operating to designated tax accounts.',
+      'Automated Ingestion':
+        'Schedules connector syncs at a chosen frequency (weekly/fortnightly/monthly), imports transactions, calculates tax, and allocates to trust. Configured in the Automated Ingestion card.',
       'Tax Specification':
         'The ATO tax table version used for PAYGW coefficient calculations (e.g. NAT 1004).',
     },
@@ -689,26 +691,70 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   wizard: {
     title: 'Startup Wizard',
     purpose:
-      'Five-step onboarding wizard that guides new users through initial setup: Welcome, Connect (integrations), PayTo Setup (payment agreements), Education (ClearLearn courses), and Ready (go-live checklist). Complete all steps to unlock the full dashboard.',
+      'Six-step onboarding wizard that guides new users through initial setup: Welcome, Connect (integrations), Auto-Ingest (automated ingestion configuration), PayTo Setup (payment agreements), Education (ClearLearn courses), and Ready (go-live checklist). Complete all steps to unlock the full dashboard.',
     definitions: {
       'Step 1 — Welcome':
         'Introduction to ClearCompliance and overview of what the wizard will configure.',
       'Step 2 — Connect':
         'Connect your accounting software, bank feeds, and payroll system via the integrations panel.',
-      'Step 3 — PayTo Setup': 'Configure PayTo payment agreements for automated ATO tax payments.',
-      'Step 4 — Education':
+      'Step 3 — Auto-Ingest':
+        'Configure automated ingestion — set sweep frequency (weekly/fortnightly/monthly) and select which tax types to process.',
+      'Step 4 — PayTo Setup': 'Configure PayTo payment agreements for automated ATO tax payments.',
+      'Step 5 — Education':
         'Recommended ClearLearn courses to build compliance knowledge before going live.',
-      'Step 5 — Ready':
+      'Step 6 — Ready':
         'Final checklist confirming all setup steps are complete. Marks wizardCompletedAt on the organisation.',
     },
     commonMistakes: [
       'Skipping the Connect step — integrations can be added later but data import will be delayed',
+      'Skipping Auto-Ingest setup — transactions will need to be imported manually each period',
       'Skipping PayTo setup — manual BAS payments will be required until configured',
       'Not completing the Education step — foundational compliance knowledge reduces errors',
       'Re-running the wizard after completion (it only needs to run once)',
     ],
     acceptanceConditions:
-      'All five steps are completed and wizardCompletedAt is set on the organisation record.',
+      'All six steps are completed and wizardCompletedAt is set on the organisation record.',
+  },
+  'auto-ingest': {
+    title: 'Automated Ingestion',
+    purpose:
+      'Automated ingestion syncs your connected integrations (bank feeds, accounting software, payroll), imports new transactions into the ledger, calculates applicable tax (PAYGW, GST, Super), and allocates funds to designated trust accounts — all on a configurable schedule. Configure the sweep frequency (weekly, fortnightly, or monthly) and choose which tax types to process. Runs can also be triggered manually via the Dashboard widget or the API.',
+    requiredInputs: [
+      {
+        field: 'Auto-Ingest Enabled',
+        description: 'Toggle on to activate scheduled ingestion runs',
+      },
+      {
+        field: 'Sweep Frequency',
+        description: 'How often the pipeline runs: WEEKLY, FORTNIGHTLY, or MONTHLY',
+      },
+      {
+        field: 'Enabled Tax Types',
+        description: 'Which tax types to calculate and allocate (e.g. PAYGW, GST)',
+      },
+    ],
+    definitions: {
+      'Ingest Sweep':
+        'The end-to-end pipeline: connector sync, transaction import, tax calculation, and trust account allocation.',
+      'Sweep Frequency':
+        'How often the automated pipeline executes — WEEKLY, FORTNIGHTLY, or MONTHLY.',
+      'triggeredBy — SCHEDULED':
+        'The run was started automatically by the daily scheduler task when the configured frequency interval elapsed.',
+      'triggeredBy — MANUAL':
+        'The run was started by a user clicking "Run Now" on the Dashboard or calling POST /ingest-sweep/trigger.',
+      IngestSweepLog:
+        'Audit record of each pipeline run, including status, duration, records processed, and any errors.',
+      'Run History':
+        'View past ingest-sweep runs via GET /ingest-sweep/history or the Dashboard widget. Each entry shows when it ran, who triggered it, and the outcome.',
+    },
+    commonMistakes: [
+      'Enabling auto-ingest without any connected integrations — the sweep will succeed but import zero transactions',
+      'Setting frequency too high (e.g. weekly) when transaction volume is low — monthly may suffice',
+      'Not reviewing sweep history after the first run to confirm transactions imported correctly',
+      'Disabling auto-ingest without a manual ingestion workflow in place',
+    ],
+    acceptanceConditions:
+      'Auto-ingest is configured with at least one connected integration, a sweep frequency selected, and the first run completes successfully with imported transactions visible in the ledger.',
   },
 };
 

@@ -41,6 +41,7 @@ import { organisationsRoutes } from './routes/organisations.js';
 import { agentClientRoutes } from './routes/agentClients.js';
 import { paytoRoutes } from './routes/payto.js';
 import { trustAccountsRoutes } from './routes/trustAccounts.js';
+import { ingestSweepRoutes } from './routes/ingestSweep.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 
@@ -216,6 +217,7 @@ async function main() {
       await v1.register(agentClientRoutes, { prefix: '/organisations/clients' });
       await v1.register(paytoRoutes);
       await v1.register(trustAccountsRoutes);
+      await v1.register(ingestSweepRoutes);
     },
     { prefix: '/v1' },
   );
