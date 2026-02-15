@@ -120,15 +120,25 @@ if [ ! -d "node_modules/@embedded-postgres/$EP_PKG" ]; then
   fi
 fi
 
-# Fallback: if npm still didn't extract the package, download the tarball directly
+# Fallback: if npm still didn't extract the package, download the tarball directly.
+# npm pack outputs notice lines mixed with the filename, so we construct
+# the expected tarball name ourselves instead of parsing npm output.
 if [ ! -d "node_modules/@embedded-postgres/$EP_PKG" ]; then
   echo "npm skipped extraction — downloading tarball directly..."
   EP_VERSION="16.11.0-beta.16"
-  TARBALL_NAME=$(npm pack "@embedded-postgres/$EP_PKG@$EP_VERSION" --pack-destination /tmp 2>&1 | tail -1)
-  mkdir -p "node_modules/@embedded-postgres/$EP_PKG"
-  tar -xzf "/tmp/$TARBALL_NAME" --strip-components=1 -C "node_modules/@embedded-postgres/$EP_PKG"
-  rm -f "/tmp/$TARBALL_NAME"
-  echo "  Extracted @embedded-postgres/$EP_PKG from tarball"
+  TARBALL_NAME="embedded-postgres-${EP_PKG}-${EP_VERSION}.tgz"
+  npm pack "@embedded-postgres/$EP_PKG@$EP_VERSION" --pack-destination /tmp >/dev/null 2>&1
+  if [ -f "/tmp/$TARBALL_NAME" ]; then
+    mkdir -p "node_modules/@embedded-postgres/$EP_PKG"
+    tar -xzf "/tmp/$TARBALL_NAME" --strip-components=1 -C "node_modules/@embedded-postgres/$EP_PKG"
+    rm -f "/tmp/$TARBALL_NAME"
+    echo "  Extracted @embedded-postgres/$EP_PKG from tarball"
+  else
+    echo "ERROR: Failed to download @embedded-postgres/$EP_PKG tarball"
+    echo "Expected: /tmp/$TARBALL_NAME"
+    echo "Try: npm install @embedded-postgres/$EP_PKG --force"
+    exit 1
+  fi
 fi
 
 # Remove ALL foreign platform packages
