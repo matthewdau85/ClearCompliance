@@ -1,6 +1,6 @@
 {
   "name": "apgms-mobile",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "APGMS Mobile App — iOS and Android",
   "private": true,
   "main": "index.js",
