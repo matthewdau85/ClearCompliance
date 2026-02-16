@@ -5,13 +5,12 @@
  */
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function LoginPage() {
-  const navigate = useNavigate();
   const { login, isAuthenticated, isDemoMode, shouldShowWizard, mfaPending, startXeroAuth } =
     useAuth();
   const [email, setEmail] = useState('');
@@ -21,14 +20,12 @@ export function LoginPage() {
 
   // Redirect if already authenticated
   if (isAuthenticated || isDemoMode) {
-    navigate(shouldShowWizard ? '/wizard' : '/');
-    return null;
+    return <Navigate to={shouldShowWizard ? '/wizard' : '/'} replace />;
   }
 
   // Redirect to MFA verify if MFA is pending
   if (mfaPending) {
-    navigate('/mfa-verify');
-    return null;
+    return <Navigate to="/mfa-verify" replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

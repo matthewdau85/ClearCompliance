@@ -330,8 +330,8 @@ export function AuthProvider({
     localStorage.removeItem(REFRESH_KEY);
     setUser(DEMO_USER);
     setOrganisation(DEMO_ORGANISATION);
-    setIsAuthenticated(isDemoModeEnv);
-    setIsDemoMode(isDemoModeEnv);
+    setIsAuthenticated(false);
+    setIsDemoMode(false);
     setShouldShowWizard(false);
     setMfaPending(null);
   }, []);
