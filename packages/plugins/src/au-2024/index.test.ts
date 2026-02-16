@@ -14,6 +14,12 @@ import {
   gstConfig,
   superConfig,
   fbtConfig,
+  medicareLevyConfig,
+  paygiConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
@@ -40,6 +46,15 @@ describe('AU 2024-25 Plugin', () => {
       expect(au2024Plugin.manifest.taxTypes).toContain('GST');
       expect(au2024Plugin.manifest.taxTypes).toContain('SUPER');
       expect(au2024Plugin.manifest.taxTypes).toContain('FBT');
+      expect(au2024Plugin.manifest.taxTypes).toContain('PAYGI');
+      expect(au2024Plugin.manifest.taxTypes).toContain('FTC');
+      expect(au2024Plugin.manifest.taxTypes).toContain('WET');
+      expect(au2024Plugin.manifest.taxTypes).toContain('LCT');
+      expect(au2024Plugin.manifest.taxTypes).toContain('PAYROLL_TAX');
+    });
+
+    it('should have exactly 9 tax types', () => {
+      expect(au2024Plugin.manifest.taxTypes).toHaveLength(9);
     });
 
     it('should have valid checksums', () => {
@@ -287,6 +302,80 @@ describe('AU 2024-25 Plugin', () => {
     });
   });
 
+  describe('Medicare Levy config', () => {
+    it('should have 2% standard rate', () => {
+      expect(medicareLevyConfig.standardRate).toBe(0.02);
+    });
+
+    it('should have correct low-income threshold', () => {
+      expect(medicareLevyConfig.lowIncomeThresholdCents).toBe(2722200);
+    });
+
+    it('should have 3 surcharge tiers', () => {
+      expect(medicareLevyConfig.surchargeThresholds).toHaveLength(3);
+    });
+
+    it('should be effective from 1 July 2024', () => {
+      expect(medicareLevyConfig.effectiveFrom).toBe('2024-07-01');
+    });
+  });
+
+  describe('PAYGI config', () => {
+    it('should have 6% GDP uplift factor', () => {
+      expect(paygiConfig.defaultGdpUpliftFactor).toBe(1.06);
+    });
+
+    it('should be effective from 1 July 2024', () => {
+      expect(paygiConfig.effectiveFrom).toBe('2024-07-01');
+    });
+  });
+
+  describe('FTC config', () => {
+    it('should have 4 rate entries', () => {
+      expect(ftcConfig.rates).toHaveLength(4);
+    });
+
+    it('should be effective from 1 July 2024', () => {
+      expect(ftcConfig.effectiveFrom).toBe('2024-07-01');
+    });
+  });
+
+  describe('WET config', () => {
+    it('should have 29% rate', () => {
+      expect(wetConfig.rate).toBe(0.29);
+    });
+
+    it('should have $350,000 producer rebate cap', () => {
+      expect(wetConfig.producerRebateCapCents).toBe(35000000);
+    });
+  });
+
+  describe('LCT config', () => {
+    it('should have 33% rate', () => {
+      expect(lctConfig.rate).toBe(0.33);
+    });
+
+    it('should have correct standard threshold', () => {
+      expect(lctConfig.standardThresholdCents).toBe(8056700);
+    });
+
+    it('should have correct fuel-efficient threshold', () => {
+      expect(lctConfig.fuelEfficientThresholdCents).toBe(9138700);
+    });
+  });
+
+  describe('Payroll Tax config', () => {
+    it('should have 8 jurisdictions', () => {
+      expect(payrollTaxConfig.jurisdictions).toHaveLength(8);
+    });
+
+    it('should include VIC mental health surcharge', () => {
+      const vic = payrollTaxConfig.jurisdictions.find((j) => j.jurisdiction === 'VIC');
+      expect(vic?.mentalHealthSurcharge).toBeDefined();
+      expect(vic?.mentalHealthSurcharge).toHaveLength(2);
+    });
+  });
+
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2024Plugin.manifest).toBeDefined();
@@ -297,6 +386,12 @@ describe('AU 2024-25 Plugin', () => {
       expect(au2024Plugin.superConfig).toBeDefined();
       expect(au2024Plugin.fbtConfig).toBeDefined();
       expect(au2024Plugin.statutoryDates).toBeDefined();
+      expect(au2024Plugin.medicareLevyConfig).toBeDefined();
+      expect(au2024Plugin.paygiConfig).toBeDefined();
+      expect(au2024Plugin.ftcConfig).toBeDefined();
+      expect(au2024Plugin.wetConfig).toBeDefined();
+      expect(au2024Plugin.lctConfig).toBeDefined();
+      expect(au2024Plugin.payrollTaxConfig).toBeDefined();
     });
 
     it('should have checksums matching actual data', () => {
@@ -311,6 +406,24 @@ describe('AU 2024-25 Plugin', () => {
       );
       expect(au2024Plugin.manifest.checksums.fbtConfig).toBe(
         sha256(canonicalJson(au2024Plugin.fbtConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.medicareLevyConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.medicareLevyConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.paygiConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.paygiConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.ftcConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.ftcConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.wetConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.wetConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.lctConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.lctConfig)),
+      );
+      expect(au2024Plugin.manifest.checksums.payrollTaxConfig).toBe(
+        sha256(canonicalJson(au2024Plugin.payrollTaxConfig)),
       );
     });
   });
