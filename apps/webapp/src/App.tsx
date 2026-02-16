@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
 import { ErrorBoundary, ToastProvider } from '@/components/shared';
@@ -47,6 +47,14 @@ import { TrustAccountsPage } from '@/pages/trust/TrustAccountsPage';
 import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
 import { NotFound } from '@/pages/NotFound';
 
+// Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
+// which doesn't support the History API. Use HashRouter for native, BrowserRouter for web/desktop.
+const _win = typeof window !== 'undefined' ? (window as unknown as Record<string, unknown>) : null;
+const _cap = _win?.Capacitor as { isNativePlatform?: () => boolean } | undefined;
+const isNativeMobile = typeof _cap?.isNativePlatform === 'function' && _cap.isNativePlatform();
+
+const Router = isNativeMobile ? HashRouter : BrowserRouter;
+
 // Create a React Query client with error handling
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,7 +78,7 @@ function App() {
             <PeriodProvider>
               <TaxSpecProvider>
                 <ToastProvider>
-                  <BrowserRouter>
+                  <Router>
                     <TourProvider>
                       <Routes>
                         {/* Public routes */}
@@ -126,7 +134,7 @@ function App() {
                         </Route>
                       </Routes>
                     </TourProvider>
-                  </BrowserRouter>
+                  </Router>
                 </ToastProvider>
               </TaxSpecProvider>
             </PeriodProvider>

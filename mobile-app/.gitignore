@@ -1,0 +1,15 @@
+# Native platform builds (generated, not committed)
+ios/
+android/
+
+# Webapp copy (synced from apps/webapp/dist)
+www/
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+*.apk
+*.aab
+*.ipa
+*.app

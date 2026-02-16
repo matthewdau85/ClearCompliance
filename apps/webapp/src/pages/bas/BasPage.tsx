@@ -32,6 +32,7 @@ import {
   ATO_PAGE_CONTEXT,
   DetailPanel,
   DetailRow,
+  DesktopOnlyBanner,
 } from '@/components/shared';
 import { TrendingUp } from 'lucide-react';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
@@ -572,6 +573,7 @@ export function BasPage() {
 
   return (
     <div className="space-y-8">
+      <DesktopOnlyBanner feature="BAS management" />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>

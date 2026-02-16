@@ -153,6 +153,7 @@ const pm = require('./lib/process-manager');
 // Configuration
 // ---------------------------------------------------------------------------
 const APP_VERSION = require('./package.json').version;
+const DISPLAY_VERSION = '1.0';
 const PREFERRED_API_PORT = 3210;
 const PREFERRED_PG_PORT = 5499;
 let API_PORT = PREFERRED_API_PORT;
@@ -663,14 +664,16 @@ function createSplash() {
 }
 
 /**
- * Push a status update to the splash screen. Updates both the progress bar
- * width and the descriptive status text via executeJavaScript (no IPC needed).
+ * Push a status update to the splash screen. Updates the progress bar width,
+ * descriptive status text, and (on first call) the display version number
+ * via executeJavaScript (no IPC needed).
  */
 function updateSplashStatus(percent, text) {
   if (!splashWindow || splashWindow.isDestroyed()) return;
   splashWindow.webContents.executeJavaScript(
     `document.getElementById('progress-fill').style.width='${percent}%';` +
-    `document.getElementById('status').textContent=${JSON.stringify(text)};`,
+    `document.getElementById('status').textContent=${JSON.stringify(text)};` +
+    `document.getElementById('version').textContent='Version ${DISPLAY_VERSION}';`,
   ).catch(() => {});
 }
 
@@ -1423,6 +1426,7 @@ function createMainWindow() {
       preload: path.join(__dirname, 'preload.js'),
       additionalArguments: [
         `--app-version=${APP_VERSION}`,
+        `--display-version=${DISPLAY_VERSION}`,
         `--api-port=${API_PORT}`,
       ],
     },
