@@ -10,8 +10,8 @@ export const config = {
   baseUrl: __ENV.K6_BASE_URL || 'http://localhost:3000',
 
   // Test organisation and user IDs
-  organisationId: __ENV.K6_ORG_ID || 'test-org-perf',
-  userId: __ENV.K6_USER_ID || 'test-user-perf',
+  organisationId: __ENV.K6_ORG_ID || 'demo_org_clearcompliance_v1',
+  userId: __ENV.K6_USER_ID || 'demo_user_admin',
 
   // Thresholds
   thresholds: {

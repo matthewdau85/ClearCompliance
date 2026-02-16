@@ -44,9 +44,9 @@ export default function () {
   // Mixed workload - simpler for stress testing
   const endpoints = [
     { path: '/health', weight: 20 },
-    { path: '/periods', weight: 30 },
-    { path: '/accounts', weight: 25 },
-    { path: '/audit/logs', weight: 25 },
+    { path: '/v1/periods', weight: 30 },
+    { path: '/v1/accounts', weight: 25 },
+    { path: '/v1/audit/logs', weight: 25 },
   ];
 
   const random = Math.random() * 100;

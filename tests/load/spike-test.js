@@ -43,7 +43,7 @@ export default function () {
   const headers = getHeaders();
 
   // Simple workload for spike testing
-  const res = http.get(`${config.baseUrl}/periods`, { headers, timeout: '30s' });
+  const res = http.get(`${config.baseUrl}/v1/periods`, { headers, timeout: '30s' });
 
   responseTime.add(res.timings.duration);
 
