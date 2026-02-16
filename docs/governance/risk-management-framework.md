@@ -32,12 +32,12 @@ ClearCompliance adopts a **conservative risk appetite** for information security
 
 | Risk Category | Appetite | Rationale |
 |---------------|----------|-----------|
-| **Data confidentiality** | Very Low | Client payroll and tax data must be protected; any breach would undermine trust and regulatory standing |
-| **Data integrity** | Very Low | Tax calculations and evidence packs must be deterministic and tamper-evident; errors have regulatory consequences |
-| **Service availability** | Low | Platform must be available for BAS lodgment deadlines; temporary outages tolerable outside filing windows |
-| **Regulatory compliance** | Very Low | DSP registration and ATO relationship depend on demonstrated compliance |
-| **Reputational** | Low | As an early-stage platform, any security incident would disproportionately damage market positioning |
-| **Operational** | Moderate | Operational inefficiencies are tolerable while scaling; security takes priority over convenience |
+| **Data confidentiality** | Very Low | Payroll/tax data breach would undermine trust and regulatory standing |
+| **Data integrity** | Very Low | Calcs and evidence must be deterministic/tamper-evident; errors have regulatory consequences |
+| **Service availability** | Low | Must be available for BAS deadlines; outages tolerable outside filing windows |
+| **Regulatory compliance** | Very Low | DSP registration depends on demonstrated compliance |
+| **Reputational** | Low | Early-stage: any incident would disproportionately damage positioning |
+| **Operational** | Moderate | Inefficiencies tolerable while scaling; security over convenience |
 
 **Residual risk tolerance:** No risk rated Critical or High may remain untreated without explicit executive acceptance documented in the risk register.
 
@@ -118,12 +118,12 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | An attacker gains unauthorised access to client payroll data (wages, tax withholdings, personal information) through authentication bypass, privilege escalation, or tenant isolation failure |
+| **Description** | Unauthorised access to client payroll data via auth bypass, privilege escalation, or tenant isolation failure |
 | **Category** | Data Confidentiality |
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | RBAC with capability mapping (5 roles); Prisma tenant isolation middleware (16 models); server-side org scoping; cross-tenant 404 response; rate limiting; input validation |
+| **Controls** | RBAC (5 roles); Prisma tenant isolation (16 models); server-side org scoping; cross-tenant 404; rate limiting |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |
@@ -139,7 +139,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | Hash-chained audit logs (SHA-256); ED25519 digital signatures; Prisma middleware blocks update/delete on AuditLog and LedgerEntry; evidence pack verification CLI; canonical JSON determinism |
+| **Controls** | Hash-chained audit (SHA-256); ED25519 signatures; Prisma blocks update/delete on AuditLog + LedgerEntry; verification CLI |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |
@@ -150,12 +150,12 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | API keys or passwords for external payroll/accounting systems (Xero, MYOB, STP) are leaked through code, logs, database exposure, or insider action |
+| **Description** | API keys or passwords for external systems (Xero, MYOB, STP) leaked via code, logs, DB, or insider action |
 | **Category** | Data Confidentiality |
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 4 (Major) |
 | **Inherent Risk** | **High** |
-| **Controls** | AES-256-GCM encryption at rest with key versioning; environment variable key management; Gitleaks + TruffleHog secret scanning; decrypted secrets never logged; credential operations audited |
+| **Controls** | AES-256-GCM at rest with key versioning; env var key mgmt; Gitleaks + TruffleHog; secrets never logged; ops audited |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 4 (Major) |
 | **Residual Risk** | **Medium** |
@@ -171,7 +171,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 2 (Unlikely) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | Prisma middleware auto-injects organisationId on 16 models; org ID from auth context only (never client input); cross-tenant returns 404; tenant isolation integration tests |
+| **Controls** | Prisma auto-injects orgId on 16 models; org ID from auth context only; cross-tenant 404; isolation tests |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |
@@ -182,12 +182,12 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | Tax calculations produce inconsistent results due to floating-point errors, race conditions, or incorrect ATO table application, leading to incorrect BAS lodgment |
+| **Description** | Tax calcs produce inconsistent results due to float errors, race conditions, or incorrect ATO tables |
 | **Category** | Data Integrity |
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 4 (Major) |
 | **Inherent Risk** | **High** |
-| **Controls** | Integer-only arithmetic (cents); deterministic plugin-based calculators; golden fixture tests; TaxFacade unified entry point; canonical JSON for hash reproducibility |
+| **Controls** | Integer cents only; deterministic plugin calculators; golden fixtures; TaxFacade; canonical JSON hashing |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 4 (Major) |
 | **Residual Risk** | **Medium** |
@@ -203,7 +203,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 2 (Unlikely) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | Branch protection (planned); 6-scanner security pipeline; dependency pinning via lockfile; Dependabot; conventional commits; PR review workflow |
+| **Controls** | Branch protection (planned); 6-scanner pipeline; lockfile pinning; Dependabot; conventional commits; PR review |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 4 (Major) |
 | **Residual Risk** | **Medium** |
@@ -214,12 +214,12 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | ClearCompliance fails DSP registration or loses DSP status due to inadequate governance documentation, missing policies, or control gaps |
+| **Description** | Fails DSP registration or loses status due to inadequate governance docs, missing policies, or control gaps |
 | **Category** | Regulatory Compliance |
 | **Inherent Likelihood** | 4 (Likely) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **Critical** |
-| **Controls** | Staged documentation remediation programme (3 stages); DSP OSF Mapping Matrix; ISP, Privacy Policy, RMF, Secure SDLC; 3-audit cycle at each stage |
+| **Controls** | Staged remediation (3 stages); DSP OSF Mapping; ISP, PP, RMF, SDLC; 3-audit cycle per stage |
 | **Residual Likelihood** | 2 (Unlikely) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **High** |
@@ -231,12 +231,12 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | ClearCompliance fails to detect, assess, or report an eligible data breach within the required timeframe under the Notifiable Data Breaches (NDB) scheme |
+| **Description** | Fails to detect/assess/report a data breach within required NDB scheme timeframe |
 | **Category** | Regulatory Compliance |
 | **Inherent Likelihood** | 2 (Unlikely) |
 | **Inherent Impact** | 4 (Major) |
 | **Inherent Risk** | **Medium** |
-| **Controls** | Incident Response Plan with breach assessment; Privacy Policy with NDB obligations; audit logging for breach detection; escalation path to Legal/Compliance |
+| **Controls** | IR Plan with breach assessment; PP with NDB obligations; audit logging; escalation to Legal/Compliance |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 4 (Major) |
 | **Residual Risk** | **Medium** |
@@ -252,7 +252,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 4 (Likely) |
 | **Inherent Impact** | 3 (Moderate) |
 | **Inherent Risk** | **High** |
-| **Controls** | Snyk + Dependabot automated scanning; Trivy + Grype container scanning; licence compliance checks; pnpm lockfile integrity; distroless base images |
+| **Controls** | Snyk + Dependabot scanning; Trivy + Grype containers; licence checks; lockfile integrity; distroless images |
 | **Residual Likelihood** | 2 (Unlikely) |
 | **Residual Impact** | 3 (Moderate) |
 | **Residual Risk** | **Medium** |
@@ -263,7 +263,7 @@ Risks are identified through:
 
 | Field | Value |
 |-------|-------|
-| **Description** | Current header-based authentication (X-Organisation-Id, X-User-Id) is used in production without JWT replacement, allowing trivial identity spoofing |
+| **Description** | Header-based auth (X-Organisation-Id, X-User-Id) in production without JWT, allowing identity spoofing |
 | **Category** | Data Confidentiality |
 | **Inherent Likelihood** | 5 (Almost Certain) |
 | **Inherent Impact** | 5 (Severe) |
@@ -272,7 +272,7 @@ Risks are identified through:
 | **Residual Likelihood** | 4 (Likely) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Critical** |
-| **Treatment** | Implement JWT authentication before production deployment. This risk MUST be treated before any production use. Executive acceptance documented pending JWT implementation. |
+| **Treatment** | Implement JWT before production. MUST be treated before any production use. Executive acceptance pending. |
 | **Owner** | Engineering Lead |
 | **Review Date** | 2026-03-06 |
 

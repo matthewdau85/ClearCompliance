@@ -60,12 +60,12 @@ The master prompt is **well-structured and substantially fit for purpose**. It c
 
 | # | Issue | Location | Impact | Proposed Fix |
 |---|-------|----------|--------|--------------|
-| 1 | Recursive self-evaluation | Phase 0 | Consumes audit time on meta-analysis | Add: "Phase 0 should consume <10% of total audit effort" |
-| 2 | Overlapping mandates | K (API contracts) vs F (E2E flows) | Duplicate work | Merge K into F as sub-section |
-| 3 | No conflict resolution | Multiple mandates | When compliance conflicts with UX, no guidance | Add: "Priority order: Legal Compliance > Determinism > Integrity > Auditability > UX" |
-| 4 | "Mocked prototype" ambiguity | Mock Boundary Rules | Unclear if this means "create new" or "evaluate existing mocks" | Clarify: "Evaluate existing mock implementations against production-parity requirements" |
-| 5 | Missing quantitative thresholds | Pillar scores | 0-5 scale without anchor definitions | Add: "0=Not implemented, 1=Partial/broken, 2=Implemented with gaps, 3=Compliant minimum, 4=Production-ready, 5=Exemplary" |
-| 6 | No test type minimums | Test Taxonomy | No guidance on required coverage | Add: "Minimum: Unit (80%), Integration (critical paths), Determinism (all hash operations)" |
+| 1 | Recursive self-evaluation | Phase 0 | Consumes audit time | Add: "Phase 0 <10% of total effort" |
+| 2 | Overlapping mandates | K vs F | Duplicate work | Merge K into F as sub-section |
+| 3 | No conflict resolution | Multiple mandates | No UX vs compliance guide | Priority: Legal > Determinism > Integrity > UX |
+| 4 | "Mocked prototype" ambiguous | Mock Boundary Rules | "Create" vs "evaluate"? | Clarify: evaluate mocks vs prod-parity |
+| 5 | No quantitative thresholds | Pillar scores | 0-5 without anchors | 0=None, 1=Partial, 3=Compliant, 5=Exemplary |
+| 6 | No test type minimums | Test Taxonomy | No coverage guidance | Unit 80%, Integration (critical), Determinism (all) |
 
 ## 3. Proposed Prompt Structure Improvements
 
@@ -128,7 +128,9 @@ ClearCompliance/
 
 **VERDICT: READY TO PROCEED**
 
-The prompt methodology is fit for purpose with minor improvements noted. The repository structure shows clear Phase 1 – Compliance Core implementation with known gaps in tax calculation, allocation, and reconciliation engines.
+The prompt methodology is fit for purpose with minor improvements noted. The repository structure
+shows Phase 1 -- Compliance Core implementation with known gaps in tax calculation, allocation,
+and reconciliation engines.
 
 ---
 
@@ -136,7 +138,10 @@ The prompt methodology is fit for purpose with minor improvements noted. The rep
 
 ## Overall Assessment
 
-**ClearCompliance APGMS Phase 1 – Compliance Core** has been implemented across 16 development phases (A-P). The implementation demonstrates **strong alignment with structural invariants** (periods, snapshots, ledgers, hashing, evidence packs) but has **critical functional gaps** in tax calculation and reconciliation engines.
+**ClearCompliance APGMS Phase 1 -- Compliance Core** has been implemented across 16 development
+phases (A-P). The implementation demonstrates **strong alignment with structural invariants**
+(periods, snapshots, ledgers, hashing, evidence packs) but has **critical functional gaps**
+in tax calculation and reconciliation engines.
 
 ## Compliance Score
 
@@ -481,11 +486,11 @@ The prompt methodology is fit for purpose with minor improvements noted. The rep
 
 | Authoritative Spec | Current Implementation | Gap Status |
 |-------------------|------------------------|------------|
-| "Calculates Australian tax obligations" | Entry types exist (PAYGW_WITHHELD, GST_COLLECTED) but NO calculation engine | **CRITICAL GAP** |
-| "Enforces designated one-way tax holding accounts" | `isDesignatedTaxAccount` flag exists; partial rules in `ledgerService.ts:99-107` | **PARTIAL** |
+| "Calculates Australian tax obligations" | Entry types exist but NO calculation engine | **CRITICAL GAP** |
+| "Enforces one-way tax holding accounts" | `isDesignatedTaxAccount` flag; partial rules in ledgerService | **PARTIAL** |
 | "Maintains immutable ledgers" | Append-only `LedgerEntry` table, no UPDATE/DELETE | **COMPLIANT** |
 | "Period snapshots" | `PeriodSnapshot` with `rootHash` and `canonicalManifest` | **COMPLIANT** |
-| "Performs reconciliation between expected vs actual balances" | `recomputePeriodBalances()` exists but no reconciliation service | **CRITICAL GAP** |
+| "Reconciles expected vs actual balances" | `recomputePeriodBalances()` exists but no recon service | **CRITICAL GAP** |
 | "Produces regulator-grade evidence packs" | `EvidenceService` + ZIP storage + CLI verifier | **COMPLIANT** |
 | "Plugin-supplied regulatory knowledge" | No plugin system | **CRITICAL GAP** |
 | "Rules-as-data" | No rules engine | **CRITICAL GAP** |
@@ -511,7 +516,8 @@ The prompt methodology is fit for purpose with minor improvements noted. The rep
 
 ### G1 Detail: Tax Rules Engine
 
-**Current State:** Entry types like `PAYGW_WITHHELD` and `GST_COLLECTED` exist in the schema, but there is no code to calculate these values from gross pay or sales amounts.
+**Current State:** Entry types like `PAYGW_WITHHELD` and `GST_COLLECTED` exist in the schema,
+but there is no code to calculate these values from gross pay or sales amounts.
 
 **Required Components:**
 ```
@@ -528,7 +534,8 @@ packages/shared/src/tax/
 
 ### G2 Detail: Allocation Engine
 
-**Current State:** The `isDesignatedTaxAccount` flag exists but there's no service to calculate how much should be allocated to tax holding accounts.
+**Current State:** The `isDesignatedTaxAccount` flag exists but there's no service to calculate
+how much should be allocated to tax holding accounts.
 
 **Required Components:**
 ```
@@ -883,12 +890,12 @@ export class AllocationService {
 
 | Compliance Claim | Evidence Artifact | Verification Method | Location |
 |-----------------|-------------------|---------------------|----------|
-| Deterministic snapshots | `period_snapshots.rootHash` | `pnpm evidence:verify` recomputes hash | `PeriodSnapshot` table |
-| Append-only ledger | No UPDATE/DELETE on `ledger_entries` | Schema inspection + audit trail | `schema.prisma:149-170` |
+| Deterministic snapshots | `period_snapshots.rootHash` | `evidence:verify` recomputes hash | `PeriodSnapshot` |
+| Append-only ledger | No UPDATE/DELETE on `ledger_entries` | Schema inspection + audit trail | `schema.prisma` |
 | Tamper detection | `audit_logs.currentHash` chain | `auditLogService.verifyChain()` | `AuditLog` table |
 | Tenant isolation | `organisationId` on all records | Code review + E2E tests | All queries |
-| Time-limited regulator access | `regulator_tokens.expiresAt` | Token validation logic | `regulatorTokenService.ts:144` |
-| Credential security | `connector_credentials.encryptedSecret` | AES-256-GCM encryption | `connectorCredentialService.ts` |
+| Time-limited regulator access | `regulator_tokens.expiresAt` | Token validation logic | `regulatorTokenService.ts` |
+| Credential security | `encryptedSecret` field | AES-256-GCM encryption | `connectorCredentialService` |
 | Integer money handling | `amountCents: Int` | Schema + validation | `schema.prisma:156` |
 | Idempotent operations | `idempotencyKey` field + dedup | Duplicate request tests | `idempotencyService.ts` |
 

@@ -32,9 +32,9 @@ This plan covers:
 
 | Service/Component | Business Function | Impact of Loss | Maximum Tolerable Downtime |
 |-------------------|------------------|----------------|---------------------------|
-| **API Gateway** | Tax calculation, period management, compliance operations | Users cannot perform compliance operations; BAS lodgment may be delayed | 4 hours (outside filing windows); 1 hour (during filing windows) |
-| **PostgreSQL Database** | All persistent data storage | Total service outage; data loss risk | 1 hour |
-| **Webapp** | User interface for all operations | Users cannot access platform (API still available for integrations) | 4 hours |
+| **API Gateway** | Tax calcs, period mgmt, compliance ops | Cannot perform compliance ops; BAS may delay | 4h (standard); 1h (filing windows) |
+| **PostgreSQL Database** | All persistent data storage | Total outage; data loss risk | 1 hour |
+| **Webapp** | User interface for all operations | Cannot access platform (API still available) | 4 hours |
 | **Evidence Pack Storage** | Regulatory audit evidence | Cannot generate or download evidence packs; existing packs unavailable | 8 hours |
 | **CI/CD Pipeline** | Code deployment and security scanning | Cannot deploy updates or patches; no security scanning | 24 hours |
 | **Cryptographic Keys** | Evidence signing, credential encryption | Cannot generate evidence packs or decrypt connector credentials | 2 hours |
@@ -44,9 +44,9 @@ This plan covers:
 
 | Objective | Target | Justification |
 |-----------|--------|---------------|
-| **RTO (Recovery Time Objective)** | 4 hours (standard); 1 hour (filing window) | BAS lodgment deadlines require platform availability; non-filing periods have more tolerance |
-| **RPO (Recovery Point Objective)** | 1 hour | Automated backups with Point-in-Time Recovery (PITR); maximum 1 hour data loss |
-| **MTPD (Maximum Tolerable Period of Disruption)** | 24 hours | Beyond 24 hours, manual compliance processes may be needed |
+| **RTO** | 4h standard; 1h filing window | BAS deadlines require availability; more tolerance outside filing |
+| **RPO** | 1 hour | Automated backups with PITR; max 1h data loss |
+| **MTPD** | 24 hours | Beyond 24h, manual compliance processes needed |
 
 ### Filing Windows
 BAS filing windows (quarterly: 28th of month following quarter end) and STP reporting periods are designated as critical availability periods. During these windows, RTO reduces to 1 hour.

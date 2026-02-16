@@ -147,35 +147,59 @@ Tax legislation changes annually. The PAYGW coefficient tables are updated each 
 
 ### Where the System Exposes the Operator to Liability
 
-| Exposure | Severity | Mechanism |
-|----------|----------|-----------|
-| **Incorrect tax calculation** | Critical | If ClearCompliance calculates PAYGW, GST, or Super incorrectly and a user relies on that calculation for their BAS, the operator may be liable for the user's resulting tax penalty, interest, and administrative costs. Under Australian Consumer Law, software sold as a tax compliance tool carries an implied warranty of accuracy. Without limitation of liability in ToS, exposure is unlimited. |
-| **Unlicensed tax agent services** | Critical | If the "BAS preparation" feature is deemed to constitute a "BAS service" under the Tax Agent Services Act 2009, the operator is providing regulated services without TPB registration. Penalty: up to $52,500 per offence. The distinction between "calculation tool" and "BAS service" is determined by the degree to which the software acts on behalf of the taxpayer. |
-| **Privacy Act breach** | High | Handling Tax File Numbers triggers specific obligations under the Tax File Number Guidelines issued under the Privacy Act 1988. Any TFN data breach triggers the Notifiable Data Breaches scheme. The operator must notify affected individuals and the OAIC within 30 days. Penalty for serious/repeated breaches: up to $50M (corporations) or $2.5M (individuals). |
-| **Misleading conduct** | High | If the product is marketed as "preventing tax debt" and a user accumulates tax debt while using the product (due to incorrect data, incomplete integration, or user error), the marketing claim could be characterised as misleading or deceptive conduct under the Australian Consumer Law. This applies even if the Terms of Service disclaim accuracy. |
-| **Professional negligence** | Medium | If the operator positions themselves as a compliance expert (through marketing, advice, or positioning), they may be held to the standard of a "reasonably competent provider of compliance services." Without Professional Indemnity insurance, the operator bears this risk personally. |
-| **Data sovereignty** | Medium | If Australian tax data is stored or processed outside Australia (even transiently, via CDN, analytics, or error logging services), this creates exposure under data sovereignty expectations from enterprise clients and potential regulatory scrutiny. AWS Sydney region is acceptable, but all ancillary services must also be AU-hosted. |
+| Exposure | Severity |
+|----------|----------|
+| **Incorrect tax calculation** | Critical |
+| **Unlicensed tax agent services** | Critical |
+| **Privacy Act breach** | High |
+| **Misleading conduct** | High |
+| **Professional negligence** | Medium |
+| **Data sovereignty** | Medium |
+
+**Mechanisms:**
+
+- **Incorrect tax calculation** — If ClearCompliance calculates PAYGW, GST, or Super incorrectly and a user relies on that calculation for their BAS, the operator may be liable for the user's resulting tax penalty, interest, and administrative costs. Under Australian Consumer Law, software sold as a tax compliance tool carries an implied warranty of accuracy. Without limitation of liability in ToS, exposure is unlimited.
+- **Unlicensed tax agent services** — If the "BAS preparation" feature is deemed to constitute a "BAS service" under the Tax Agent Services Act 2009, the operator is providing regulated services without TPB registration. Penalty: up to $52,500 per offence. The distinction between "calculation tool" and "BAS service" is determined by the degree to which the software acts on behalf of the taxpayer.
+- **Privacy Act breach** — Handling Tax File Numbers triggers specific obligations under the Tax File Number Guidelines issued under the Privacy Act 1988. Any TFN data breach triggers the Notifiable Data Breaches scheme. The operator must notify affected individuals and the OAIC within 30 days. Penalty for serious/repeated breaches: up to $50M (corporations) or $2.5M (individuals).
+- **Misleading conduct** — If the product is marketed as "preventing tax debt" and a user accumulates tax debt while using the product (due to incorrect data, incomplete integration, or user error), the marketing claim could be characterised as misleading or deceptive conduct under the Australian Consumer Law. This applies even if the Terms of Service disclaim accuracy.
+- **Professional negligence** — If the operator positions themselves as a compliance expert (through marketing, advice, or positioning), they may be held to the standard of a "reasonably competent provider of compliance services." Without Professional Indemnity insurance, the operator bears this risk personally.
+- **Data sovereignty** — If Australian tax data is stored or processed outside Australia (even transiently, via CDN, analytics, or error logging services), this creates exposure under data sovereignty expectations from enterprise clients and potential regulatory scrutiny. AWS Sydney region is acceptable, but all ancillary services must also be AU-hosted.
 
 ### Where the System Exposes Users to Liability
 
-| Exposure | Severity | Mechanism |
-|----------|----------|-----------|
-| **False reassurance** | High | If the system says "you're on track" but the underlying data is incomplete or incorrect (because bank feeds aren't syncing, or the user hasn't entered all income), the user may take no action when action is required. The system's reassurance becomes a trap. |
-| **Over-reliance on automation** | Medium | Users who rely entirely on ClearCompliance for BAS preparation may skip independent verification. If the system has a bug, the user has no fallback. The ATO holds the taxpayer responsible for their return, not the software vendor. |
-| **Evidence pack misuse** | Medium | If a user presents an evidence pack to the ATO as proof of compliance but the underlying data was incorrect, the evidence pack becomes evidence of incorrectness — a documented, cryptographically signed record of wrong calculations. The evidence pack proves that the system produced the wrong numbers, which is worse than having no evidence at all. |
+| Exposure | Severity |
+|----------|----------|
+| **False reassurance** | High |
+| **Over-reliance on automation** | Medium |
+| **Evidence pack misuse** | Medium |
+
+**Mechanisms:**
+
+- **False reassurance** — If the system says "you're on track" but the underlying data is incomplete or incorrect (because bank feeds aren't syncing, or the user hasn't entered all income), the user may take no action when action is required. The system's reassurance becomes a trap.
+- **Over-reliance on automation** — Users who rely entirely on ClearCompliance for BAS preparation may skip independent verification. If the system has a bug, the user has no fallback. The ATO holds the taxpayer responsible for their return, not the software vendor.
+- **Evidence pack misuse** — If a user presents an evidence pack to the ATO as proof of compliance but the underlying data was incorrect, the evidence pack becomes evidence of incorrectness — a documented, cryptographically signed record of wrong calculations. The evidence pack proves that the system produced the wrong numbers, which is worse than having no evidence at all.
 
 ---
 
 ## 4. Trustworthiness Scorecard
 
-| Dimension | Score | Assessment |
-|-----------|-------|-----------|
-| **Determinism** | 8/10 | The tax calculation engines are deterministic by design — given identical inputs and the same statutory rule version, outputs are reproducible. Deducting 2 points because: (a) floating-point arithmetic at exact boundary values may produce platform-dependent results, and (b) no independent verification of determinism has been performed (vendor self-assessment only). |
-| **Auditability** | 7/10 | Hash-chained audit logs with immutable ledger entries provide a strong audit foundation. Deducting 3 points because: (a) no Timestamp Authority integration means timestamps are self-asserted, (b) no independent verification endpoint exists for external auditors, (c) evidence packs are stored alongside operational data rather than in an independent evidence store, and (d) no pgAudit or equivalent database-level audit logging. |
-| **Transparency** | 6/10 | The system is transparent in the sense that calculations are traceable — each ledger entry, allocation, and BAS field can be traced to its source. Deducting 4 points because: (a) the calculation methodology is not documented in user-accessible terms (no "here's exactly how we calculated your PAYGW" plain-English explanation), (b) the source code is not open-source, so independent verification requires trusting the vendor, (c) the statutory rule versions applied to each calculation are not displayed to the user, and (d) there is no "show your work" feature that traces a BAS field value back through the calculation chain to source transactions. |
-| **Reproducibility** | 8/10 | The jurisdiction plugin architecture with versioned statutory rules supports historical reproducibility — a calculation from Q1 FY25 can be re-executed with the same rules that were in effect at that time. Deducting 2 points because: (a) no formal reproducibility test suite exists, (b) schema migrations could theoretically alter historical data (though immutability controls mitigate this), and (c) no process for archiving and replaying calculations across rule version boundaries has been documented. |
-| **Tamper Resistance** | 8/10 | Strong tamper resistance at the application layer: immutable ledger entries (Prisma middleware blocks update/delete on LedgerEntry and AuditLog), hash-chained audit entries (modification breaks the chain), Ed25519 signatures on evidence packs, and PostgreSQL triggers as a second enforcement layer. Deducting 2 points because: (a) a database superuser could bypass all application-layer controls, (b) no HSM for signing key protection, (c) no database-level audit logging independent of the application, and (d) the hash chain can be reconstructed from scratch if all entries are modified consistently (no external anchoring like a blockchain or TSA). |
-| **User Comprehension** | 3/10 | The system is built for users with accounting domain knowledge. Terminology like PAYGW_WITHHELD, GST_COLLECTED, LedgerEntryType, W1-W5, G1-G20, reconciliation states, and allocation recommendations assume professional expertise. A sole trader — the stated primary target user — would not understand what the system is telling them. The system is comprehensible to BAS agents and accountants, but not to end-user taxpayers. This is a significant failing for a product that claims to help SMEs manage their own compliance. |
+| Dimension | Score |
+|-----------|-------|
+| **Determinism** | 8/10 |
+| **Auditability** | 7/10 |
+| **Transparency** | 6/10 |
+| **Reproducibility** | 8/10 |
+| **Tamper Resistance** | 8/10 |
+| **User Comprehension** | 3/10 |
+
+**Assessments:**
+
+- **Determinism (8/10):** The tax calculation engines are deterministic by design — given identical inputs and the same statutory rule version, outputs are reproducible. Deducting 2 points because: (a) floating-point arithmetic at exact boundary values may produce platform-dependent results, and (b) no independent verification of determinism has been performed (vendor self-assessment only).
+- **Auditability (7/10):** Hash-chained audit logs with immutable ledger entries provide a strong audit foundation. Deducting 3 points because: (a) no Timestamp Authority integration means timestamps are self-asserted, (b) no independent verification endpoint exists for external auditors, (c) evidence packs are stored alongside operational data rather than in an independent evidence store, and (d) no pgAudit or equivalent database-level audit logging.
+- **Transparency (6/10):** The system is transparent in the sense that calculations are traceable — each ledger entry, allocation, and BAS field can be traced to its source. Deducting 4 points because: (a) the calculation methodology is not documented in user-accessible terms (no "here's exactly how we calculated your PAYGW" plain-English explanation), (b) the source code is not open-source, so independent verification requires trusting the vendor, (c) the statutory rule versions applied to each calculation are not displayed to the user, and (d) there is no "show your work" feature that traces a BAS field value back through the calculation chain to source transactions.
+- **Reproducibility (8/10):** The jurisdiction plugin architecture with versioned statutory rules supports historical reproducibility — a calculation from Q1 FY25 can be re-executed with the same rules that were in effect at that time. Deducting 2 points because: (a) no formal reproducibility test suite exists, (b) schema migrations could theoretically alter historical data (though immutability controls mitigate this), and (c) no process for archiving and replaying calculations across rule version boundaries has been documented.
+- **Tamper Resistance (8/10):** Strong tamper resistance at the application layer: immutable ledger entries (Prisma middleware blocks update/delete on LedgerEntry and AuditLog), hash-chained audit entries (modification breaks the chain), Ed25519 signatures on evidence packs, and PostgreSQL triggers as a second enforcement layer. Deducting 2 points because: (a) a database superuser could bypass all application-layer controls, (b) no HSM for signing key protection, (c) no database-level audit logging independent of the application, and (d) the hash chain can be reconstructed from scratch if all entries are modified consistently (no external anchoring like a blockchain or TSA).
+- **User Comprehension (3/10):** The system is built for users with accounting domain knowledge. Terminology like PAYGW_WITHHELD, GST_COLLECTED, LedgerEntryType, W1-W5, G1-G20, reconciliation states, and allocation recommendations assume professional expertise. A sole trader — the stated primary target user — would not understand what the system is telling them. The system is comprehensible to BAS agents and accountants, but not to end-user taxpayers. This is a significant failing for a product that claims to help SMEs manage their own compliance.
 
 **Composite trustworthiness: 6.7/10** — Architecturally sound, operationally immature, user-hostile to non-experts.
 
@@ -185,20 +209,35 @@ Tax legislation changes annually. The PAYGW coefficient tables are updated each 
 
 ### Mandatory Controls Not Yet Implemented
 
-| # | Control | Category | Regulatory Basis |
-|---|---------|----------|-----------------|
-| 1 | **Calculation verification against ATO conformance test packs** | Correctness | ATO DSP Operational Framework requires conformance testing for any system that produces tax calculations or lodgements. Without this, calculation correctness is self-asserted. |
-| 2 | **Independent penetration test** | Security | ISO 27001 A.18.2.3, SOC 2 CC7.1, OWASP ASVS requirement. Self-assessed security is not accepted by any certification body. |
-| 3 | **Privacy Impact Assessment (PIA)** | Privacy | Office of the Australian Information Commissioner guidance recommends PIAs for any new system handling personal information. Handling TFNs makes this mandatory in practice. |
-| 4 | **Data breach notification procedure** | Privacy | Notifiable Data Breaches scheme under Part IIIC of the Privacy Act 1988 requires documented procedures for identifying, assessing, and reporting eligible data breaches within 30 days. |
-| 5 | **Signed Terms of Service with limitation of liability** | Legal | Without ToS, the operator has unlimited personal liability for any loss caused by the system. This is non-negotiable before any real user touches the system. |
-| 6 | **Backup and recovery testing** | Operations | ISO 27001 A.12.3.1 requires backup procedures to be tested regularly. The system uses PostgreSQL but no backup testing procedure is documented. |
-| 7 | **Change management procedure** | Operations | ISO 27001 A.12.1.2 requires documented change management. Currently, a single developer commits directly to the main branch. No peer review, no change advisory board, no rollback procedure documented. |
-| 8 | **Incident response plan** | Operations | ISO 27001 A.16.1, SOC 2 CC7.3. No documented incident response plan with roles, escalation paths, communication templates, or severity classifications. |
-| 9 | **Legislative update monitoring process** | Compliance | No documented process for monitoring ATO publications, Treasury announcements, or legislative changes that affect tax calculations. Rate changes not applied on time would cause systemic calculation errors. |
-| 10 | **User consent management for data collection** | Privacy | Australian Privacy Principle 5 requires notification of data collection purposes. The system collects financial data but no consent management framework is documented. |
-| 11 | **Data retention and disposal policy** | Privacy | Australian Privacy Principle 11 requires organisations to destroy personal information when no longer needed. No retention schedule or disposal procedure documented. |
-| 12 | **Vulnerability disclosure policy** | Security | No public mechanism for security researchers to report vulnerabilities. Required by ISO 27001 A.18.2.3 and expected by enterprise clients. |
+| # | Control | Category |
+|---|---------|----------|
+| 1 | **Calculation verification against ATO conformance test packs** | Correctness |
+| 2 | **Independent penetration test** | Security |
+| 3 | **Privacy Impact Assessment (PIA)** | Privacy |
+| 4 | **Data breach notification procedure** | Privacy |
+| 5 | **Signed Terms of Service with limitation of liability** | Legal |
+| 6 | **Backup and recovery testing** | Operations |
+| 7 | **Change management procedure** | Operations |
+| 8 | **Incident response plan** | Operations |
+| 9 | **Legislative update monitoring process** | Compliance |
+| 10 | **User consent management for data collection** | Privacy |
+| 11 | **Data retention and disposal policy** | Privacy |
+| 12 | **Vulnerability disclosure policy** | Security |
+
+**Regulatory basis for each control:**
+
+1. **Calculation verification** — ATO DSP Operational Framework requires conformance testing for any system that produces tax calculations or lodgements. Without this, calculation correctness is self-asserted.
+2. **Independent penetration test** — ISO 27001 A.18.2.3, SOC 2 CC7.1, OWASP ASVS requirement. Self-assessed security is not accepted by any certification body.
+3. **Privacy Impact Assessment** — Office of the Australian Information Commissioner guidance recommends PIAs for any new system handling personal information. Handling TFNs makes this mandatory in practice.
+4. **Data breach notification procedure** — Notifiable Data Breaches scheme under Part IIIC of the Privacy Act 1988 requires documented procedures for identifying, assessing, and reporting eligible data breaches within 30 days.
+5. **Terms of Service with limitation of liability** — Without ToS, the operator has unlimited personal liability for any loss caused by the system. This is non-negotiable before any real user touches the system.
+6. **Backup and recovery testing** — ISO 27001 A.12.3.1 requires backup procedures to be tested regularly. The system uses PostgreSQL but no backup testing procedure is documented.
+7. **Change management procedure** — ISO 27001 A.12.1.2 requires documented change management. Currently, a single developer commits directly to the main branch. No peer review, no change advisory board, no rollback procedure documented.
+8. **Incident response plan** — ISO 27001 A.16.1, SOC 2 CC7.3. No documented incident response plan with roles, escalation paths, communication templates, or severity classifications.
+9. **Legislative update monitoring process** — No documented process for monitoring ATO publications, Treasury announcements, or legislative changes that affect tax calculations. Rate changes not applied on time would cause systemic calculation errors.
+10. **User consent management** — Australian Privacy Principle 5 requires notification of data collection purposes. The system collects financial data but no consent management framework is documented.
+11. **Data retention and disposal policy** — Australian Privacy Principle 11 requires organisations to destroy personal information when no longer needed. No retention schedule or disposal procedure documented.
+12. **Vulnerability disclosure policy** — No public mechanism for security researchers to report vulnerabilities. Required by ISO 27001 A.18.2.3 and expected by enterprise clients.
 
 ---
 
@@ -248,18 +287,31 @@ The auto-sweep feature calculates a tax obligation of $5,000 and automatically t
 
 ### Objections a Tax Authority Might Raise
 
-| # | Concern | Severity | Detail |
-|---|---------|----------|--------|
-| 1 | **The operator is not a registered tax agent** | High | If the platform prepares BAS returns or provides guidance on tax obligations, the ATO and TPB may characterise this as providing "BAS services" or "tax agent services" without registration. The operator's characterisation of the product as a "calculator" may not withstand regulatory scrutiny if the product's marketing says "prepares your BAS" and "tells you what you owe." |
-| 2 | **No SBR conformance** | High | The ATO's digital lodgement infrastructure relies on SBR-formatted XML. Without SBR conformance, the platform cannot lodge BAS electronically on behalf of clients. The "BAS preparation" feature therefore stops short of the last mile — actual lodgement — making the product incomplete from the ATO's perspective. |
-| 3 | **Unverified calculation accuracy** | High | The ATO publishes conformance test packs for exactly this purpose — to verify that third-party software produces correct tax calculations. No evidence that these test packs have been used. Self-assertion of correctness is insufficient. |
-| 4 | **Single point of failure operator** | Medium | The ATO has previously raised concerns with DSP applicants who lack organisational depth. A single-operator platform creates systemic risk for all clients if that operator becomes unavailable. The ATO would likely require evidence of business continuity before granting DSP status. |
-| 5 | **Data handling without Privacy Impact Assessment** | Medium | Tax data is classified as sensitive personal information. The Privacy Commissioner would expect a PIA to be completed before collecting, storing, or processing tax data at scale. |
-| 6 | **No independent security verification** | Medium | The ATO's DSP framework includes information security requirements. Self-assessed security scores are not accepted. An independent assessment (penetration test, SOC 2, or ISO 27001) would be required. |
-| 7 | **Automated fund movement without safeguards** | Medium | The auto-sweep feature that automatically transfers calculated tax obligations to trust accounts raises concerns about consumer protection. What happens if the calculation is wrong and funds are incorrectly transferred? Is there a reversal mechanism? Is the user warned before automated transfers? |
-| 8 | **Evidence pack legal status unclear** | Low-Medium | The ATO has not formally recognised cryptographically signed evidence packs as a compliance documentation standard. The evidentiary value of these packs in an audit or legal proceeding is untested. They may be treated as supporting documentation (helpful) or they may be disregarded in favour of ATO's own records (unhelpful). |
-| 9 | **Marketing claims may constitute tax advice** | Medium | If the system tells a user "you owe $4,200 in PAYGW this quarter," this could be characterised as tax advice rather than a calculation. The distinction is legally significant and depends on context, presentation, and the degree of personalised recommendation. |
-| 10 | **No client authorisation workflow** | Medium | For the platform to access a client's ATO records (future SBR integration), client authorisation through the ATO's agent linking process is required. No evidence that this workflow has been designed or planned. |
+| # | Concern | Severity |
+|---|---------|----------|
+| 1 | **The operator is not a registered tax agent** | High |
+| 2 | **No SBR conformance** | High |
+| 3 | **Unverified calculation accuracy** | High |
+| 4 | **Single point of failure operator** | Medium |
+| 5 | **Data handling without Privacy Impact Assessment** | Medium |
+| 6 | **No independent security verification** | Medium |
+| 7 | **Automated fund movement without safeguards** | Medium |
+| 8 | **Evidence pack legal status unclear** | Low-Medium |
+| 9 | **Marketing claims may constitute tax advice** | Medium |
+| 10 | **No client authorisation workflow** | Medium |
+
+**Details:**
+
+1. **Not a registered tax agent** — If the platform prepares BAS returns or provides guidance on tax obligations, the ATO and TPB may characterise this as providing "BAS services" or "tax agent services" without registration. The operator's characterisation of the product as a "calculator" may not withstand regulatory scrutiny if the product's marketing says "prepares your BAS" and "tells you what you owe."
+2. **No SBR conformance** — The ATO's digital lodgement infrastructure relies on SBR-formatted XML. Without SBR conformance, the platform cannot lodge BAS electronically on behalf of clients. The "BAS preparation" feature therefore stops short of the last mile — actual lodgement — making the product incomplete from the ATO's perspective.
+3. **Unverified calculation accuracy** — The ATO publishes conformance test packs for exactly this purpose — to verify that third-party software produces correct tax calculations. No evidence that these test packs have been used. Self-assertion of correctness is insufficient.
+4. **Single point of failure operator** — The ATO has previously raised concerns with DSP applicants who lack organisational depth. A single-operator platform creates systemic risk for all clients if that operator becomes unavailable. The ATO would likely require evidence of business continuity before granting DSP status.
+5. **Data handling without PIA** — Tax data is classified as sensitive personal information. The Privacy Commissioner would expect a PIA to be completed before collecting, storing, or processing tax data at scale.
+6. **No independent security verification** — The ATO's DSP framework includes information security requirements. Self-assessed security scores are not accepted. An independent assessment (penetration test, SOC 2, or ISO 27001) would be required.
+7. **Automated fund movement without safeguards** — The auto-sweep feature that automatically transfers calculated tax obligations to trust accounts raises concerns about consumer protection. What happens if the calculation is wrong and funds are incorrectly transferred? Is there a reversal mechanism? Is the user warned before automated transfers?
+8. **Evidence pack legal status unclear** — The ATO has not formally recognised cryptographically signed evidence packs as a compliance documentation standard. The evidentiary value of these packs in an audit or legal proceeding is untested. They may be treated as supporting documentation (helpful) or they may be disregarded in favour of ATO's own records (unhelpful).
+9. **Marketing claims may constitute tax advice** — If the system tells a user "you owe $4,200 in PAYGW this quarter," this could be characterised as tax advice rather than a calculation. The distinction is legally significant and depends on context, presentation, and the degree of personalised recommendation.
+10. **No client authorisation workflow** — For the platform to access a client's ATO records (future SBR integration), client authorisation through the ATO's agent linking process is required. No evidence that this workflow has been designed or planned.
 
 ---
 

@@ -17,111 +17,121 @@
 
 ### Claim 1: A launch-capable team can be ~4 FTE using fractional roles.
 
-| | |
-|---|---|
-| **Verdict** | Partially Correct |
-| **Why** | 4 FTE can build and ship. 4 FTE cannot safely *operate* a compliance-grade financial platform handling real tax data. Building and operating are fundamentally different activities. A tax compliance platform that miscalculates withholding or loses data creates direct financial harm and legal liability. You need at minimum one person whose sole job is not writing code — someone handling support, compliance documentation, and customer communication. At 4 FTE with fractional roles, everyone is coding, and nobody is watching the system in production. |
-| **Evidence** | Xero launched with ~15 staff. MYOB's cloud transition team was 40+. Even micro-SaaS fintech products like Rounded (AU freelancer tax) had 5-6 at launch. The 4 FTE claim is plausible only if "launch" means "private beta with 5-10 friendly users who accept risk." |
-| **Confidence** | 65% — achievable for beta, not for commercial launch |
+**Verdict:** Partially Correct
+
+**Why:** 4 FTE can build and ship. 4 FTE cannot safely *operate* a compliance-grade financial platform handling real tax data. Building and operating are fundamentally different activities. A tax compliance platform that miscalculates withholding or loses data creates direct financial harm and legal liability. You need at minimum one person whose sole job is not writing code — someone handling support, compliance documentation, and customer communication. At 4 FTE with fractional roles, everyone is coding, and nobody is watching the system in production.
+
+**Evidence:** Xero launched with ~15 staff. MYOB's cloud transition team was 40+. Even micro-SaaS fintech products like Rounded (AU freelancer tax) had 5-6 at launch. The 4 FTE claim is plausible only if "launch" means "private beta with 5-10 friendly users who accept risk."
+
+**Confidence:** 65% — achievable for beta, not for commercial launch
 
 ---
 
 ### Claim 2: Trust-ready credibility requires ~7 FTE.
 
-| | |
-|---|---|
-| **Verdict** | Correct |
-| **Why** | 7 FTE is actually the right ballpark for a credible compliance vendor. This would cover: technical lead, 2 developers, 1 QA/compliance, 1 customer success, 1 operations/security, 1 business/sales. The ATO and enterprise customers need to see that there are humans behind the system who can answer questions, maintain it, and respond to incidents. 7 is lean but defensible. |
-| **Evidence** | Australian RegTech vendors like Red Marker, Arctic Intelligence, and Frankie Financial all operated in the 6-12 FTE range during their credibility-building phase. The TPB (Tax Practitioners Board) expects demonstrable organisational capacity. |
-| **Confidence** | 80% |
+**Verdict:** Correct
+
+**Why:** 7 FTE is actually the right ballpark for a credible compliance vendor. This would cover: technical lead, 2 developers, 1 QA/compliance, 1 customer success, 1 operations/security, 1 business/sales. The ATO and enterprise customers need to see that there are humans behind the system who can answer questions, maintain it, and respond to incidents. 7 is lean but defensible.
+
+**Evidence:** Australian RegTech vendors like Red Marker, Arctic Intelligence, and Frankie Financial all operated in the 6-12 FTE range during their credibility-building phase. The TPB (Tax Practitioners Board) expects demonstrable organisational capacity.
+
+**Confidence:** 80%
 
 ---
 
 ### Claim 3: Annual lean cost approx $350k-$550k.
 
-| | |
-|---|---|
-| **Verdict** | Partially Correct — lower bound is unrealistic |
-| **Why** | $350k for 4 FTE in Australia is $87.5k per person all-in. That is below market for anyone competent enough to build a compliance-grade financial system. A senior developer in Australia costs $130-180k salary, plus super (12%), plus payroll tax, plus equipment. Even using offshore contractors, you need at least one senior AU-based person for compliance credibility. The $550k upper bound is more realistic for a mix of 1-2 AU-based and 2-3 offshore/contractor roles. |
-| **Evidence** | Hays 2025 AU salary guide: Senior Software Engineer $130-170k. DevOps/Platform: $140-180k. Super adds 12%. Payroll tax adds ~5% above threshold. Workers comp insurance. Equipment. SaaS tooling (GitHub, CI, monitoring, error tracking) runs $500-2k/month alone. AWS/infrastructure for a compliance platform: $1-3k/month minimum. |
-| **Confidence** | 55% — $450k-$600k is the realistic lean range |
+**Verdict:** Partially Correct — lower bound is unrealistic
+
+**Why:** $350k for 4 FTE in Australia is $87.5k per person all-in. That is below market for anyone competent enough to build a compliance-grade financial system. A senior developer in Australia costs $130-180k salary, plus super (12%), plus payroll tax, plus equipment. Even using offshore contractors, you need at least one senior AU-based person for compliance credibility. The $550k upper bound is more realistic for a mix of 1-2 AU-based and 2-3 offshore/contractor roles.
+
+**Evidence:** Hays 2025 AU salary guide: Senior Software Engineer $130-170k. DevOps/Platform: $140-180k. Super adds 12%. Payroll tax adds ~5% above threshold. Workers comp insurance. Equipment. SaaS tooling (GitHub, CI, monitoring, error tracking) runs $500-2k/month alone. AWS/infrastructure for a compliance platform: $1-3k/month minimum.
+
+**Confidence:** 55% — $450k-$600k is the realistic lean range
 
 ---
 
 ### Claim 4: Institutional credibility cost approx $900k-$1.3M.
 
-| | |
-|---|---|
-| **Verdict** | Correct |
-| **Why** | 7 FTE at Australian market rates with proper infrastructure, insurance, legal, and compliance costs lands squarely in this range. This is well-calibrated. |
-| **Evidence** | 7 FTE average $120k salary = $840k. Add super (12%) = $940k. Add payroll tax, insurance, infrastructure, legal, accounting, office/tools: $1.0-1.2M. The range accounts for salary mix (senior vs junior, onshore vs offshore). |
-| **Confidence** | 85% |
+**Verdict:** Correct
+
+**Why:** 7 FTE at Australian market rates with proper infrastructure, insurance, legal, and compliance costs lands squarely in this range. This is well-calibrated.
+
+**Evidence:** 7 FTE average $120k salary = $840k. Add super (12%) = $940k. Add payroll tax, insurance, infrastructure, legal, accounting, office/tools: $1.0-1.2M. The range accounts for salary mix (senior vs junior, onshore vs offshore).
+
+**Confidence:** 85%
 
 ---
 
 ### Claim 5: The ATO primarily evaluates determinism, auditability, correctness, governance maturity, and incident readiness.
 
-| | |
-|---|---|
-| **Verdict** | Partially Correct — missing critical items |
-| **Why** | The ATO's DSP (Digital Service Provider) evaluation framework cares about all five listed items, but the claim omits several factors the ATO weights equally or higher: (a) **data sovereignty** — where is the data stored, (b) **SBR conformance** — Standard Business Reporting XML schema compliance, (c) **operational security** — ISO 27001 or equivalent, (d) **change management** — how updates are tested and deployed, (e) **client consent and data handling** — privacy act compliance, (f) **business continuity** — what happens if the vendor disappears. The ATO also evaluates through their **DSP operational framework**, which includes annual attestation, not just technical review. |
-| **Evidence** | ATO DSP Operational Framework (publicly available). SBR SDK conformance testing. Privacy Act 1988 (Cth) requirements for tax agents. ATO's "Managing tax agent digital services" guidance notes. |
-| **Confidence** | 60% — the listed items are necessary but not sufficient |
+**Verdict:** Partially Correct — missing critical items
+
+**Why:** The ATO's DSP (Digital Service Provider) evaluation framework cares about all five listed items, but the claim omits several factors the ATO weights equally or higher: (a) **data sovereignty** — where is the data stored, (b) **SBR conformance** — Standard Business Reporting XML schema compliance, (c) **operational security** — ISO 27001 or equivalent, (d) **change management** — how updates are tested and deployed, (e) **client consent and data handling** — privacy act compliance, (f) **business continuity** — what happens if the vendor disappears. The ATO also evaluates through their **DSP operational framework**, which includes annual attestation, not just technical review.
+
+**Evidence:** ATO DSP Operational Framework (publicly available). SBR SDK conformance testing. Privacy Act 1988 (Cth) requirements for tax agents. ATO's "Managing tax agent digital services" guidance notes.
+
+**Confidence:** 60% — the listed items are necessary but not sufficient
 
 ---
 
 ### Claim 6: A single disciplined founder with strong process can outperform a large unstructured team in regulator trust.
 
-| | |
-|---|---|
-| **Verdict** | Incorrect |
-| **Why** | This is a comforting narrative but it is false for regulated financial services. Regulators do not evaluate "discipline." They evaluate **organisational capacity**, **business continuity**, and **key person risk**. A single founder is the definition of key person risk. If that person is hit by a bus, the entire compliance infrastructure for every client disappears. No regulator will accept this. The ATO, ASIC, and TPB all explicitly assess vendor stability and continuity. A well-documented solo operation is still a solo operation. The documentation doesn't fix the bus factor. |
-| **Evidence** | APRA CPS 234 (information security) requires demonstrable organisational resilience. While ClearCompliance isn't APRA-regulated, enterprise clients and accountancy firms apply similar standards. The TPB's fit and proper person test includes organisational capacity. Every government procurement framework (SISA, DTA marketplace) requires business continuity plans that a solo founder cannot credibly provide. |
-| **Confidence** | 90% — this claim is dangerous self-reassurance |
+**Verdict:** Incorrect
+
+**Why:** This is a comforting narrative but it is false for regulated financial services. Regulators do not evaluate "discipline." They evaluate **organisational capacity**, **business continuity**, and **key person risk**. A single founder is the definition of key person risk. If that person is hit by a bus, the entire compliance infrastructure for every client disappears. No regulator will accept this. The ATO, ASIC, and TPB all explicitly assess vendor stability and continuity. A well-documented solo operation is still a solo operation. The documentation doesn't fix the bus factor.
+
+**Evidence:** APRA CPS 234 (information security) requires demonstrable organisational resilience. While ClearCompliance isn't APRA-regulated, enterprise clients and accountancy firms apply similar standards. The TPB's fit and proper person test includes organisational capacity. Every government procurement framework (SISA, DTA marketplace) requires business continuity plans that a solo founder cannot credibly provide.
+
+**Confidence:** 90% — this claim is dangerous self-reassurance
 
 ---
 
 ### Claim 7: Overhiring early is the main startup failure risk.
 
-| | |
-|---|---|
-| **Verdict** | Partially Correct |
-| **Why** | Overhiring is *a* significant startup failure risk, but calling it *the main* risk is selection bias. For a compliance-grade tax platform, the top failure risks in order are: (1) building something nobody wants (market risk), (2) compliance/legal incident before achieving scale (regulatory risk), (3) running out of money (cash flow risk), (4) inability to achieve ATO DSP certification (technical barrier), (5) overhiring. Overhiring is real but it ranks behind product-market fit and regulatory exposure for this specific product category. |
-| **Evidence** | CB Insights top startup failure reasons: no market need (42%), ran out of cash (29%), wrong team (23%). Overhiring is a subset of "ran out of cash" but not the primary driver. In regulated fintech specifically, regulatory barriers and compliance costs are outsized risks. |
-| **Confidence** | 50% |
+**Verdict:** Partially Correct
+
+**Why:** Overhiring is *a* significant startup failure risk, but calling it *the main* risk is selection bias. For a compliance-grade tax platform, the top failure risks in order are: (1) building something nobody wants (market risk), (2) compliance/legal incident before achieving scale (regulatory risk), (3) running out of money (cash flow risk), (4) inability to achieve ATO DSP certification (technical barrier), (5) overhiring. Overhiring is real but it ranks behind product-market fit and regulatory exposure for this specific product category.
+
+**Evidence:** CB Insights top startup failure reasons: no market need (42%), ran out of cash (29%), wrong team (23%). Overhiring is a subset of "ran out of cash" but not the primary driver. In regulated fintech specifically, regulatory barriers and compliance costs are outsized risks.
+
+**Confidence:** 50%
 
 ---
 
 ### Claim 8: Architecture maturity can partially substitute for team size early.
 
-| | |
-|---|---|
-| **Verdict** | Correct |
-| **Why** | A well-architected system with immutable audit trails, deterministic calculations, automated testing, and comprehensive documentation genuinely reduces the operational team needed. If the system is provably correct (reproducible outputs, hash-chained audit logs, signed evidence packs), you need fewer humans watching it. This is the core value proposition of engineering-first approaches. The keyword is "partially" — it buys time, not permanent exemption. |
-| **Evidence** | The codebase demonstrates this: 1,695 automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance. |
-| **Confidence** | 75% |
+**Verdict:** Correct
+
+**Why:** A well-architected system with immutable audit trails, deterministic calculations, automated testing, and comprehensive documentation genuinely reduces the operational team needed. If the system is provably correct (reproducible outputs, hash-chained audit logs, signed evidence packs), you need fewer humans watching it. This is the core value proposition of engineering-first approaches. The keyword is "partially" — it buys time, not permanent exemption.
+
+**Evidence:** The codebase demonstrates this: 1,695 automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance.
+
+**Confidence:** 75%
 
 ---
 
 ### Claim 9: Credibility infrastructure matters more than staff count.
 
-| | |
-|---|---|
-| **Verdict** | Partially Correct |
-| **Why** | Credibility infrastructure (certifications, compliance documentation, audit reports, insurance, legal structure) matters enormously. But it doesn't matter *more* than staff count — they are complementary. A solo founder with ISO 27001 certification is more credible than one without it, but still less credible than a 5-person team without it. The market evaluates both simultaneously. Enterprise procurement evaluates vendor financial stability (headcount is a proxy), reference clients (requires support staff), and response capability (requires humans). |
-| **Evidence** | Government procurement panels (DTA, state gov marketplaces) require minimum revenue thresholds, insurance levels, and reference clients. These are easier to achieve with more people. ISO 27001 certification itself requires defined roles and responsibilities — auditors will question a single-person ISMS. |
-| **Confidence** | 55% |
+**Verdict:** Partially Correct
+
+**Why:** Credibility infrastructure (certifications, compliance documentation, audit reports, insurance, legal structure) matters enormously. But it doesn't matter *more* than staff count — they are complementary. A solo founder with ISO 27001 certification is more credible than one without it, but still less credible than a 5-person team without it. The market evaluates both simultaneously. Enterprise procurement evaluates vendor financial stability (headcount is a proxy), reference clients (requires support staff), and response capability (requires humans).
+
+**Evidence:** Government procurement panels (DTA, state gov marketplaces) require minimum revenue thresholds, insurance levels, and reference clients. These are easier to achieve with more people. ISO 27001 certification itself requires defined roles and responsibilities — auditors will question a single-person ISMS.
+
+**Confidence:** 55%
 
 ---
 
 ### Claim 10: Scaling hiring should only occur after traction.
 
-| | |
-|---|---|
-| **Verdict** | Correct |
-| **Why** | This is standard lean startup practice and it is correct for this domain. Hiring ahead of revenue in a compliance startup creates cash burn without the feedback loops needed to know what roles actually matter. The only caveat is that "traction" in compliance software is not just revenue — it includes regulatory engagement, pilot programs, and formal expressions of interest from accounting firms. Waiting for pure revenue traction before hiring support staff could mean your first paying customers get poor service, killing word-of-mouth in a referral-driven market. |
-| **Evidence** | Standard practice in AU SaaS. Employment Hero, Deputy, and SafetyCulture all hired after initial traction. The caution is that compliance software has longer sales cycles than typical SaaS, so "traction" may take 12-18 months. |
-| **Confidence** | 80% |
+**Verdict:** Correct
+
+**Why:** This is standard lean startup practice and it is correct for this domain. Hiring ahead of revenue in a compliance startup creates cash burn without the feedback loops needed to know what roles actually matter. The only caveat is that "traction" in compliance software is not just revenue — it includes regulatory engagement, pilot programs, and formal expressions of interest from accounting firms. Waiting for pure revenue traction before hiring support staff could mean your first paying customers get poor service, killing word-of-mouth in a referral-driven market.
+
+**Evidence:** Standard practice in AU SaaS. Employment Hero, Deputy, and SafetyCulture all hired after initial traction. The caution is that compliance software has longer sales cycles than typical SaaS, so "traction" may take 12-18 months.
+
+**Confidence:** 80%
 
 ---
 
@@ -203,19 +213,33 @@ Ranked by weight in DSP evaluation:
 
 ## SECTION 4 — Hidden Requirements Not Mentioned
 
-| Requirement | Status | Impact if Ignored |
-|-------------|--------|-------------------|
-| **Professional Indemnity Insurance** | Not mentioned | Cannot sign enterprise contracts. Accounting firms will require evidence of PI cover ($1-5M minimum). Operating without it creates personal financial exposure for the founder. |
-| **Cyber Liability Insurance** | Not mentioned | Required by most enterprise clients and government contracts. Covers breach notification costs, forensic investigation, legal defence. |
-| **Tax Agent Registration (TPB)** | Not mentioned | If the platform files BAS or provides tax advice on behalf of clients, the operating entity needs TPB registration or a formal arrangement with a registered agent. Penalty: up to $52,500 per offence. |
-| **Privacy Act Compliance** | Not mentioned | Handling TFNs triggers specific obligations under Tax File Number Guidelines. Notifiable Data Breaches scheme applies. Penalty: up to $50M for serious/repeated breaches. |
-| **Data Sovereignty** | Not mentioned | Australian tax data stored offshore is a red flag for enterprise clients and regulators. AWS Sydney region is fine, but this needs to be explicitly guaranteed in contracts. |
-| **Support SLAs** | Not mentioned | Enterprise clients and accounting firms expect defined response times. A solo founder cannot provide 24/7 support or guaranteed 4-hour response. This limits the addressable market. |
-| **Disaster Recovery / RTO / RPO** | Not mentioned | A compliance platform needs documented Recovery Time Objective and Recovery Point Objective. "We use PostgreSQL backups" is not a DR plan. |
-| **Penetration Testing** | Not mentioned | Enterprise clients and SOC 2 require annual penetration testing by an independent party. Cost: $10-30k/year. |
-| **Accessibility (WCAG)** | Not mentioned | Government contracts require WCAG 2.1 AA compliance. This is a hard gate for public sector procurement. |
-| **Terms of Service / Limitation of Liability** | Not mentioned | The platform calculates tax. If it calculates wrong, who is liable? Without proper ToS and limitation clauses, the founder is personally exposed for every client's tax debt. |
-| **Escrow** | Not mentioned | Enterprise clients may require source code escrow in case the vendor ceases trading. Cost: $2-5k/year. |
+| Requirement | Status |
+|-------------|--------|
+| **Professional Indemnity Insurance** | Not mentioned |
+| **Cyber Liability Insurance** | Not mentioned |
+| **Tax Agent Registration (TPB)** | Not mentioned |
+| **Privacy Act Compliance** | Not mentioned |
+| **Data Sovereignty** | Not mentioned |
+| **Support SLAs** | Not mentioned |
+| **Disaster Recovery / RTO / RPO** | Not mentioned |
+| **Penetration Testing** | Not mentioned |
+| **Accessibility (WCAG)** | Not mentioned |
+| **Terms of Service / Limitation of Liability** | Not mentioned |
+| **Escrow** | Not mentioned |
+
+**Impact if ignored:**
+
+- **Professional Indemnity Insurance** — Cannot sign enterprise contracts. Accounting firms will require evidence of PI cover ($1-5M minimum). Operating without it creates personal financial exposure for the founder.
+- **Cyber Liability Insurance** — Required by most enterprise clients and government contracts. Covers breach notification costs, forensic investigation, legal defence.
+- **Tax Agent Registration (TPB)** — If the platform files BAS or provides tax advice on behalf of clients, the operating entity needs TPB registration or a formal arrangement with a registered agent. Penalty: up to $52,500 per offence.
+- **Privacy Act Compliance** — Handling TFNs triggers specific obligations under Tax File Number Guidelines. Notifiable Data Breaches scheme applies. Penalty: up to $50M for serious/repeated breaches.
+- **Data Sovereignty** — Australian tax data stored offshore is a red flag for enterprise clients and regulators. AWS Sydney region is fine, but this needs to be explicitly guaranteed in contracts.
+- **Support SLAs** — Enterprise clients and accounting firms expect defined response times. A solo founder cannot provide 24/7 support or guaranteed 4-hour response. This limits the addressable market.
+- **Disaster Recovery / RTO / RPO** — A compliance platform needs documented Recovery Time Objective and Recovery Point Objective. "We use PostgreSQL backups" is not a DR plan.
+- **Penetration Testing** — Enterprise clients and SOC 2 require annual penetration testing by an independent party. Cost: $10-30k/year.
+- **Accessibility (WCAG)** — Government contracts require WCAG 2.1 AA compliance. This is a hard gate for public sector procurement.
+- **Terms of Service / Limitation of Liability** — The platform calculates tax. If it calculates wrong, who is liable? Without proper ToS and limitation clauses, the founder is personally exposed for every client's tax debt.
+- **Escrow** — Enterprise clients may require source code escrow in case the vendor ceases trading. Cost: $2-5k/year.
 
 ---
 

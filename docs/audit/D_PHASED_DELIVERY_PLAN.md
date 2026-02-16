@@ -21,12 +21,18 @@
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `packages/shared/src/tax/paygwCalculator.ts` | MODIFY | Extend `PaygwInput` with `tfnStatus?`, `residencyStatus?`, `payeeType?`, `visaCategory?`, `industrySchedule?`, `weeklyOffsetCents?`, `paymentType?`; extend `PaygwResult` with `tfnStatus`, `scheduleUsed`, `medicareLevyCents?`, `totalWithholdingCents?`; add routing logic at top of `calculate()` |
-| `packages/plugins/src/au-2024/index.ts` | MODIFY | Add `noTfnRate: 0.47`, `schedule3Coefficients?`, `schedule13Coefficients?`, `schedule15Config?`, `schedule6Config?`, `etpConfig: { wholeOfIncomeCap: 0.32 }` to plugin; extend checksums |
-| `packages/plugins/src/loader.ts` | MODIFY | Add optional new checksum keys to verification |
-| `packages/shared/src/tax/paygwCalculator.test.ts` | MODIFY | +22 tests: 8 TFN states, 4 residency placeholders, 4 closely-held placeholders, 2 industry placeholders, 4 offset, 6 ETP/backpay |
+| File | Change | Description |
+|------|--------|-------------|
+| `shared/.../paygwCalculator.ts` | MODIFY | Extend PaygwInput + PaygwResult; add routing logic |
+| `plugins/.../au-2024/index.ts` | MODIFY | Add schedule configs + `etpConfig`; extend checksums |
+| `plugins/.../loader.ts` | MODIFY | Add optional new checksum keys |
+| `shared/.../paygwCalculator.test.ts` | MODIFY | +22 tests (TFN, residency, ETP, offsets) |
+
+**Phase 1 change details:**
+
+- **paygwCalculator.ts:** Extend `PaygwInput` with `tfnStatus?`, `residencyStatus?`, `payeeType?`, `visaCategory?`, `industrySchedule?`, `weeklyOffsetCents?`, `paymentType?`. Extend `PaygwResult` with `tfnStatus`, `scheduleUsed`, `medicareLevyCents?`, `totalWithholdingCents?`. Add routing logic at top of `calculate()`.
+- **au-2024/index.ts:** Add `noTfnRate: 0.47`, `schedule3Coefficients?`, `schedule13Coefficients?`, `schedule15Config?`, `schedule6Config?`, `etpConfig: { wholeOfIncomeCap: 0.32 }`. Extend checksums.
+- **paygwCalculator.test.ts:** +22 tests: 8 TFN states, 4 residency placeholders, 4 closely-held placeholders, 2 industry placeholders, 4 offset, 6 ETP/backpay.
 
 ### Regression Mitigation
 
@@ -59,14 +65,21 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `packages/shared/src/tax/medicareLevyCalculator.ts` | NEW | `MedicareLevyCalculator` class with `calculate(input: MedicareLevyInput): MedicareLevyResult`; pure function; integer cents throughout |
-| `packages/shared/src/tax/medicareLevyCalculator.test.ts` | NEW | 20 tests: full rate, half rate, exempt, surcharge, low-income shade-in (5 boundary tests), negative input rejection, zero income |
-| `packages/shared/src/tax/paygwCalculator.ts` | MODIFY | After existing tax calculation, call `MedicareLevyCalculator` if `medicareLevyCategory` provided; set `medicareLevyCents` and `totalWithholdingCents` on result |
-| `packages/shared/src/tax/paygwCalculator.test.ts` | MODIFY | +12 tests: integration of medicare levy into PAYGW result |
-| `packages/plugins/src/au-2024/index.ts` | MODIFY | Add `medicareLevyConfig: { standardRate: 0.02, halfRate: 0.01, surchargeRate: 0.01, lowIncomeThresholdAnnualCents: 2640600, shadeInRangeCents: 65800 }`; add checksum |
-| `packages/shared/src/index.ts` | MODIFY | Export `MedicareLevyCalculator`, `MedicareLevyInput`, `MedicareLevyResult` |
+| File | Change | Description |
+|------|--------|-------------|
+| `shared/.../medicareLevyCalculator.ts` | NEW | Calculator class; pure function; integer cents |
+| `shared/.../medicareLevyCalculator.test.ts` | NEW | 20 tests: rates, surcharge, shade-in, errors |
+| `shared/.../paygwCalculator.ts` | MODIFY | Integrate medicare levy into PAYGW result |
+| `shared/.../paygwCalculator.test.ts` | MODIFY | +12 tests: levy integration |
+| `plugins/.../au-2024/index.ts` | MODIFY | Add `medicareLevyConfig` with thresholds |
+| `shared/.../index.ts` | MODIFY | Export medicare levy types |
+
+**Phase 2 change details:**
+
+- **medicareLevyCalculator.ts:** `MedicareLevyCalculator` class with `calculate(input: MedicareLevyInput): MedicareLevyResult`; pure function; integer cents throughout.
+- **medicareLevyCalculator.test.ts:** 20 tests: full rate, half rate, exempt, surcharge, low-income shade-in (5 boundary tests), negative input rejection, zero income.
+- **paygwCalculator.ts:** After existing tax calculation, call `MedicareLevyCalculator` if `medicareLevyCategory` provided; set `medicareLevyCents` and `totalWithholdingCents` on result.
+- **au-2024/index.ts:** Add `medicareLevyConfig: { standardRate: 0.02, halfRate: 0.01, surchargeRate: 0.01, lowIncomeThresholdAnnualCents: 2640600, shadeInRangeCents: 65800 }`; add checksum.
 
 ### Regression Mitigation
 
@@ -91,14 +104,19 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `packages/shared/src/tax/gstCalculator.ts` | MODIFY | Extend `GstInput` with `supplyType?`, `taxablePercent?`; extend `GstConfig` with `inputTaxedCategories?: string[]`; extend `GstResult` with `supplyType`, `itcDenied`, `taxablePercent`; add auto-detection logic and ITC denial |
-| `packages/shared/src/tax/gstCalculator.test.ts` | MODIFY | +16 tests: input-taxed denial (3), mixed supply apportionment (6), auto-detection logic (4), explicit override (3) |
-| `infra/prisma/schema.prisma` | MODIFY | Add `GST_ADJUSTMENT` to `LedgerEntryType` enum; add `Organisation.accountingMethod String? @default("ACCRUAL")`; add `Organisation.businessStatus String? @default("ACTIVE")` (ahead of Phase 8 for schema batching) |
-| `infra/prisma/migrations/YYYYMMDD_phase3_gst_extensions/` | NEW | Migration: ALTER TYPE add enum value; ALTER TABLE add columns |
-| `packages/plugins/src/au-2024/index.ts` | MODIFY | Add `inputTaxedCategories: ['FINANCIAL_SUPPLY', 'RESIDENTIAL_RENT', 'SHARE_TRADING']` to gstConfig |
-| `apps/api-gateway/src/routes/tax.ts` | MODIFY | Extend request schema options with `supplyType?`, `taxablePercent?` |
+| File | Change | Description |
+|------|--------|-------------|
+| `shared/.../gstCalculator.ts` | MODIFY | Extend GstInput/Config/Result; add ITC denial |
+| `shared/.../gstCalculator.test.ts` | MODIFY | +16 tests: input-taxed, mixed, auto-detect |
+| `infra/prisma/schema.prisma` | MODIFY | Add `GST_ADJUSTMENT` enum; org fields |
+| `infra/.../phase3_gst_extensions/` | NEW | Migration: enum value + columns |
+| `plugins/.../au-2024/index.ts` | MODIFY | Add `inputTaxedCategories` to gstConfig |
+| `api-gateway/.../routes/tax.ts` | MODIFY | Add `supplyType?`, `taxablePercent?` |
+
+**Phase 3 change details:**
+
+- **gstCalculator.ts:** Extend `GstInput` with `supplyType?`, `taxablePercent?`; extend `GstConfig` with `inputTaxedCategories?: string[]`; extend `GstResult` with `supplyType`, `itcDenied`, `taxablePercent`; add auto-detection logic and ITC denial.
+- **schema.prisma:** Add `GST_ADJUSTMENT` to `LedgerEntryType` enum; add `Organisation.accountingMethod String? @default("ACCRUAL")`; add `Organisation.businessStatus String? @default("ACTIVE")` (ahead of Phase 8 for schema batching).
 
 ### Regression Mitigation
 
@@ -127,16 +145,16 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `packages/shared/src/tax/paygiCalculator.ts` | NEW | `PaygiCalculator` class with rate method, amount method, GDP uplift, varied rate support |
-| `packages/shared/src/tax/paygiCalculator.test.ts` | NEW | 30 tests: rate method (6), amount method (4), GDP uplift (4), varied rate (2), annual reconciliation (4), threshold validation (2), error cases (4), edge cases (4) |
-| `packages/shared/src/tax/TaxFacade.ts` | MODIFY | Add PAYGI routing to facade |
-| `packages/shared/src/index.ts` | MODIFY | Export `PaygiCalculator`, `PaygiInput`, `PaygiResult` |
-| `packages/plugins/src/au-2024/index.ts` | MODIFY | Add `paygiConfig: { defaultGdpUpliftFactor: 1.06, voluntaryEntryThresholdCents: 400000, exitThresholdCents: 200000 }` |
-| `apps/api-gateway/src/services/taxCalculationService.ts` | MODIFY | Add `case 'PAYGI'` to switch at line ~108 |
-| `apps/api-gateway/src/routes/tax.ts` | MODIFY | Add `'PAYGI'` to `z.enum()` in request schema; add PAYGI options |
-| `apps/api-gateway/src/routes/tax.test.ts` | MODIFY | +8 tests: PAYGI endpoint integration |
+| File | Change | Description |
+|------|--------|-------------|
+| `shared/.../paygiCalculator.ts` | NEW | Rate + amount methods, GDP uplift, varied rate |
+| `shared/.../paygiCalculator.test.ts` | NEW | 30 tests across all methods and edge cases |
+| `shared/.../TaxFacade.ts` | MODIFY | Add PAYGI routing |
+| `shared/.../index.ts` | MODIFY | Export PAYGI types |
+| `plugins/.../au-2024/index.ts` | MODIFY | Add `paygiConfig` with thresholds |
+| `api-gateway/.../taxCalculationService.ts` | MODIFY | Add `case 'PAYGI'` to switch |
+| `api-gateway/.../routes/tax.ts` | MODIFY | Add PAYGI to schema enum + options |
+| `api-gateway/.../routes/tax.test.ts` | MODIFY | +8 endpoint integration tests |
 
 ### Regression Mitigation
 
@@ -163,15 +181,15 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `apps/api-gateway/src/services/basFieldMapper.ts` | NEW | `BasFieldMapper` service: queries period ledger entries, maps to BAS fields, produces `BasReturnData` |
-| `apps/api-gateway/src/services/basFieldMapper.test.ts` | NEW | 15 golden fixture tests: various entry combinations -> expected BAS fields |
-| `apps/api-gateway/src/routes/bas.ts` | NEW | `POST /bas/prepare`, `POST /bas/:id/finalise`, `GET /bas/:id` routes |
-| `apps/api-gateway/src/routes/bas.test.ts` | NEW | 8 route integration tests |
-| `infra/prisma/schema.prisma` | MODIFY | Add `BasReturn` model (see Section E) |
-| `infra/prisma/migrations/YYYYMMDD_phase5_bas_return/` | NEW | Migration: CREATE TABLE bas_returns |
-| `apps/api-gateway/src/server.ts` | MODIFY | Import and register `basRoutes` under /v1 |
+| File | Change | Description |
+|------|--------|-------------|
+| `api-gateway/.../basFieldMapper.ts` | NEW | Queries entries, maps to BAS fields |
+| `api-gateway/.../basFieldMapper.test.ts` | NEW | 15 golden fixture tests |
+| `api-gateway/.../routes/bas.ts` | NEW | prepare, finalise, get routes |
+| `api-gateway/.../routes/bas.test.ts` | NEW | 8 route integration tests |
+| `infra/prisma/schema.prisma` | MODIFY | Add `BasReturn` model |
+| `infra/.../phase5_bas_return/` | NEW | Migration: CREATE TABLE |
+| `api-gateway/.../server.ts` | MODIFY | Register basRoutes under /v1 |
 
 ### Entry Type -> BAS Field Mapping
 
@@ -211,12 +229,16 @@ ADJUSTMENT         -> route by metadata.adjustmentType
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `apps/api-gateway/src/services/ledgerService.ts` | MODIFY | Add date range check after period status check (line ~90): compare `postedAt`/`now()` against `period.startDate`/`period.endDate`; emit audit event with WARNING severity; in BLOCK mode, return 422 |
-| `apps/api-gateway/src/services/ledgerService.test.ts` | MODIFY | +6 tests: within-range pass, before-range warn, after-range warn, BLOCK mode rejection, boundary dates, null postedAt |
-| `apps/api-gateway/src/routes/ledgers.ts` | MODIFY | Add `postedAt?` to entry creation schema |
-| `apps/api-gateway/src/routes/ledgers.test.ts` | MODIFY | +2 tests: route-level late posting scenarios |
+| File | Change | Description |
+|------|--------|-------------|
+| `api-gateway/.../ledgerService.ts` | MODIFY | Date range check + audit event + BLOCK mode |
+| `api-gateway/.../ledgerService.test.ts` | MODIFY | +6 tests: range, warn, block, boundary |
+| `api-gateway/.../routes/ledgers.ts` | MODIFY | Add `postedAt?` to schema |
+| `api-gateway/.../routes/ledgers.test.ts` | MODIFY | +2 route-level late posting tests |
+
+**Phase 6 change details:**
+
+- **ledgerService.ts:** Add date range check after period status check (line ~90): compare `postedAt`/`now()` against `period.startDate`/`period.endDate`; emit audit event with WARNING severity; in BLOCK mode, return 422.
 
 ### Feature Flag
 
@@ -247,13 +269,13 @@ ADJUSTMENT         -> route by metadata.adjustmentType
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `apps/api-gateway/src/services/alertGenerator.ts` | NEW | `AlertGenerator` service: evaluates reconciliation results, obligation due dates, connector sync logs; creates Alert records with deduplication |
-| `apps/api-gateway/src/services/alertGenerator.test.ts` | NEW | 8 tests: variance thresholds (3), obligation due dates (3), connector failures (2) |
-| `apps/api-gateway/src/routes/alerts.ts` | MODIFY | Add `POST /alerts/evaluate` endpoint; extend existing alert routes |
-| `apps/api-gateway/src/routes/alerts.test.ts` | MODIFY | +3 tests: evaluate endpoint |
-| `apps/api-gateway/src/services/reconciliationService.ts` | MODIFY | After reconciliation completes, call `alertGenerator.evaluate()` (non-blocking) |
+| File | Change | Description |
+|------|--------|-------------|
+| `api-gateway/.../alertGenerator.ts` | NEW | Evaluates recon + obligations + sync logs |
+| `api-gateway/.../alertGenerator.test.ts` | NEW | 8 tests: variance, due dates, failures |
+| `api-gateway/.../routes/alerts.ts` | MODIFY | Add `POST /alerts/evaluate` endpoint |
+| `api-gateway/.../routes/alerts.test.ts` | MODIFY | +3 evaluate endpoint tests |
+| `api-gateway/.../reconciliationService.ts` | MODIFY | Call alertGenerator after reconciliation |
 
 ### Alert Generation Rules
 
@@ -289,19 +311,19 @@ ADJUSTMENT         -> route by metadata.adjustmentType
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `infra/prisma/schema.prisma` | MODIFY | Add `Payee` model; add `BasReturn` model (if not in Phase 5); organisation fields already added in Phase 3 |
-| `infra/prisma/migrations/YYYYMMDD_phase8_business_controls/` | NEW | Migration: CREATE TABLE payees |
-| `apps/api-gateway/src/routes/organisation.ts` | NEW | `PATCH /organisation/status` (OWNER only) |
-| `apps/api-gateway/src/routes/organisation.test.ts` | NEW | 4 tests: set ACTIVE/ADMINISTRATION/CEASED, RBAC |
-| `apps/api-gateway/src/routes/payees.ts` | NEW | CRUD + reclassify endpoints |
-| `apps/api-gateway/src/routes/payees.test.ts` | NEW | 8 tests: create, list, get, reclassify, audit trail |
-| `apps/api-gateway/src/services/periodService.ts` | MODIFY | Check `organisation.businessStatus` before period creation; block if CEASED |
-| `apps/api-gateway/src/services/periodService.test.ts` | MODIFY | +2 tests: CEASED blocks creation, ADMINISTRATION allows with header |
-| `packages/shared/src/tax/superCalculator.ts` | MODIFY | Add `calculateSgCharge(input: SgChargeInput): SgChargeResult` function; extend SuperInput with `salarySacrificeCents?` |
-| `packages/shared/src/tax/superCalculator.test.ts` | MODIFY | +12 tests: SG charge calculation (8), salary sacrifice (4) |
-| `apps/api-gateway/src/server.ts` | MODIFY | Register organisation and payee routes |
+| File | Change | Description |
+|------|--------|-------------|
+| `infra/prisma/schema.prisma` | MODIFY | Add `Payee` model |
+| `infra/.../phase8_business_controls/` | NEW | Migration: CREATE TABLE payees |
+| `api-gateway/.../routes/organisation.ts` | NEW | `PATCH /organisation/status` (OWNER) |
+| `api-gateway/.../routes/organisation.test.ts` | NEW | 4 tests: status + RBAC |
+| `api-gateway/.../routes/payees.ts` | NEW | CRUD + reclassify endpoints |
+| `api-gateway/.../routes/payees.test.ts` | NEW | 8 tests: CRUD + audit trail |
+| `api-gateway/.../periodService.ts` | MODIFY | Block period creation when CEASED |
+| `api-gateway/.../periodService.test.ts` | MODIFY | +2 tests: CEASED + ADMINISTRATION |
+| `shared/.../superCalculator.ts` | MODIFY | Add `calculateSgCharge()` + salary sacrifice |
+| `shared/.../superCalculator.test.ts` | MODIFY | +12 tests: SG charge + sacrifice |
+| `api-gateway/.../server.ts` | MODIFY | Register org + payee routes |
 
 ### Multi-Period Correction (C10)
 
@@ -350,17 +372,17 @@ Tests: +2 audit trail tests verifying override flag is recorded.
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `infra/prisma/schema.prisma` | MODIFY | Add `TenantFeatureFlag`, `LearningModule`, `LearningLesson`, `LearningProgress`, `LearningCertificate` models |
-| `infra/prisma/migrations/YYYYMMDD_phase9_education/` | NEW | Migration: CREATE TABLE x5 |
-| `apps/api-gateway/src/routes/learning.ts` | NEW | Module listing, progress tracking, certificate issuance/verification |
-| `apps/api-gateway/src/routes/learning.test.ts` | NEW | 16 tests: CRUD, progress, certificates, hash verification |
-| `apps/api-gateway/src/services/learningService.ts` | NEW | Business logic for progress tracking, certificate generation with SHA-256 hash |
-| `apps/api-gateway/src/services/learningService.test.ts` | NEW | 6 tests: certificate hash generation, progress completion tracking |
-| `apps/api-gateway/src/routes/featureFlags.ts` | NEW | `GET /feature-flags`, `PUT /feature-flags/:key` (OWNER only) |
-| `apps/api-gateway/src/routes/featureFlags.test.ts` | NEW | 4 tests: enable/disable, tier check, RBAC |
-| `apps/api-gateway/src/server.ts` | MODIFY | Register learning and feature-flag routes |
+| File | Change | Description |
+|------|--------|-------------|
+| `infra/prisma/schema.prisma` | MODIFY | Add 5 learning + feature flag models |
+| `infra/.../phase9_education/` | NEW | Migration: CREATE TABLE x5 |
+| `api-gateway/.../routes/learning.ts` | NEW | Modules, progress, certificates |
+| `api-gateway/.../routes/learning.test.ts` | NEW | 16 tests: CRUD + certificates |
+| `api-gateway/.../learningService.ts` | NEW | Progress tracking + SHA-256 certs |
+| `api-gateway/.../learningService.test.ts` | NEW | 6 tests: hash + progress |
+| `api-gateway/.../routes/featureFlags.ts` | NEW | GET/PUT feature flags (OWNER) |
+| `api-gateway/.../routes/featureFlags.test.ts` | NEW | 4 tests: enable/disable + RBAC |
+| `api-gateway/.../server.ts` | MODIFY | Register learning + flag routes |
 
 ### Feature Gating
 
@@ -405,14 +427,14 @@ Public verification endpoint: `GET /v1/learning/certificates/:id/verify`
 
 ### File Changes
 
-| File | Change Type | Description |
-|------|-------------|-------------|
-| `apps/api-gateway/src/services/evidenceService.ts` | MODIFY | Enrich evidence pack with: `medicareLevyCents`, `bas_return.json`, `payee_classifications.json`, `business_status` |
-| `apps/api-gateway/src/services/evidenceService.test.ts` | MODIFY | +6 tests: enriched pack contents verification |
-| `packages/shared/src/evidence/verifier.ts` | MODIFY | Handle new optional pack files gracefully |
-| `packages/shared/src/evidence/verifier.test.ts` | MODIFY | +2 tests: verify enriched packs |
-| `apps/api-gateway/src/services/taxCalculationService.test.ts` | MODIFY | +4 tests: end-to-end tax calculation with all new options |
-| `docs/audit/IMPLEMENTATION_COMPLETE.md` | NEW | Final implementation report with all test counts, coverage percentages, and sign-off |
+| File | Change | Description |
+|------|--------|-------------|
+| `api-gateway/.../evidenceService.ts` | MODIFY | Enrich pack with levy, BAS, payees |
+| `api-gateway/.../evidenceService.test.ts` | MODIFY | +6 enriched pack tests |
+| `shared/.../verifier.ts` | MODIFY | Handle new optional pack files |
+| `shared/.../verifier.test.ts` | MODIFY | +2 enriched pack verification tests |
+| `api-gateway/.../taxCalculationService.test.ts` | MODIFY | +4 end-to-end tests with all options |
+| `docs/audit/IMPLEMENTATION_COMPLETE.md` | NEW | Final report with counts + sign-off |
 
 ### Exit Criteria
 

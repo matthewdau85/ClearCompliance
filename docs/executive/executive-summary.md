@@ -17,16 +17,16 @@ ClearCompliance is an Australian tax compliance management platform designed for
 
 | Capability | Description |
 |------------|-------------|
-| **Tax Calculation** | ATO-certified PAYGW (NAT 1004 Schedule 1), GST (1/11th method), Super Guarantee (11.5% FY2025), FBT (47% rate, Type 1/2 gross-up), Medicare Levy (2%/1%/exempt with shade-in and surcharge), PAYG Instalments |
-| **Period Management** | Quarterly and monthly compliance periods with full lifecycle (OPEN -> LOCKED -> ARCHIVED), optimistic concurrency control, cryptographic snapshots |
-| **Ledger** | Immutable append-only ledger with 8 entry types, automatic balance reconciliation, cross-entry validation |
+| **Tax Calculation** | PAYGW (NAT 1004), GST (1/11th), Super (11.5%), FBT (47%), Medicare Levy, PAYG Instalments |
+| **Period Management** | Quarterly/monthly periods (OPEN->LOCKED->ARCHIVED), optimistic concurrency, crypto snapshots |
+| **Ledger** | Immutable append-only, 8 entry types, auto balance reconciliation, cross-entry validation |
 | **BAS** | Business Activity Statement preparation, lodgment workflow, auto-payment scheduling |
 | **Reconciliation** | Automated reconciliation of PAYGW, GST, and Super obligations against ledger entries |
-| **Evidence Packs** | Cryptographically-signed evidence packs for regulator review with canonical JSON and SHA-256 hashing |
-| **Multi-Tenancy** | Full tenant isolation with AsyncLocalStorage-based context propagation and Prisma middleware enforcement |
-| **Agent/Client** | Multi-organisation agent model allowing accounting firms to manage multiple client organisations with scoped access levels (FULL, READ_ONLY, LIMITED) |
+| **Evidence Packs** | Crypto-signed packs for regulator review; canonical JSON + SHA-256 hashing |
+| **Multi-Tenancy** | Full tenant isolation via AsyncLocalStorage + Prisma middleware enforcement |
+| **Agent/Client** | Multi-org agent model; accounting firms manage clients with scoped access (FULL/READ_ONLY/LIMITED) |
 | **Education** | ClearLearn module with 5 built-in compliance courses, progress tracking, and certification |
-| **AI Features** | Anomaly detection (Z-score), BAS forecasting (linear regression), natural language search, smart categorisation, compliance chatbot |
+| **AI Features** | Anomaly detection (Z-score), BAS forecasting, NL search, smart categorisation, chatbot |
 
 ## 3. Architecture Summary
 
@@ -46,7 +46,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 | Authorisation | Role-Based Access Control with 6 roles and 40+ capabilities |
 | Tenant Isolation | AsyncLocalStorage + Prisma middleware on 24 models; cross-tenant requests rejected |
 | Data Integrity | Immutable ledger entries, immutable audit log, cryptographic period snapshots |
-| Production Hardening | Header-based auth disabled in production, JWT_SECRET startup assertion, privilege audit logging |
+| Production Hardening | Header auth disabled in prod, JWT_SECRET assertion, privilege audit logging |
 | Concurrency | Optimistic locking on all period state mutations with version-based conflict detection |
 
 ## 5. Compliance Alignment

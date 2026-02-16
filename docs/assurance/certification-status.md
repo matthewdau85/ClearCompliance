@@ -30,11 +30,11 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC1.1 | Integrity and ethical values: Code review process, conventional commit enforcement, branch protection | Implemented | Git history, commitlint configuration, `.github/workflows/ci.yml` |
-| CC1.2 | Board oversight: Security policy documentation, risk assessment process | Documented | `docs/security/threat-model.md`, `docs/assurance/risk-assessment.md` (QA-RA-001) |
-| CC1.3 | Organisational structure: Roles and responsibilities defined in RBAC system | Implemented | `packages/shared/src/rbac/capabilities.ts` |
-| CC1.4 | Commitment to competence: ClearLearn training module with certification tracking | Implemented | LearnCourse, LearnProgress, LearnCertificate models |
-| CC1.5 | Accountability: Audit logging for all state-changing operations | Implemented | AuditLog model, immutability middleware |
+| CC1.1 | Integrity/ethics: code review, conventional commits, branch protection | Implemented | Git history, commitlint, CI workflow |
+| CC1.2 | Board oversight: security policy, risk assessment | Documented | Threat model, QA-RA-001 |
+| CC1.3 | Org structure: roles defined in RBAC | Implemented | `capabilities.ts` |
+| CC1.4 | Competence: ClearLearn training + certification | Implemented | LearnCourse, LearnProgress models |
+| CC1.5 | Accountability: audit logging for all mutations | Implemented | AuditLog, immutability middleware |
 
 #### CC2: Communication and Information
 
@@ -64,18 +64,18 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC5.1 | Logical access controls: RBAC with 6 roles and 94 actions | Implemented | `capabilities.ts`, 1,541 tests verifying access controls |
-| CC5.2 | Authentication mechanisms: JWT (15min) + bcrypt (cost 12) + refresh tokens (7 days) | Implemented | `authService.ts`, `apps/api-gateway/src/middleware/auth.ts` |
-| CC5.3 | Tenant isolation: AsyncLocalStorage context + Prisma middleware on 23 models | Implemented | `tenantIsolation.ts`, cross-tenant rejection tests |
-| CC5.4 | Access removal: Refresh token revocation on logout, agent access expiry | Implemented | `authService.ts` logout flow, AgentClientAccess expiry |
-| CC5.5 | Least privilege: Role-based capability matrix, no dynamic privilege grants | Implemented | Static RBAC matrix, OWNER-only restrictions |
+| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 1,541 tests |
+| CC5.2 | Auth: JWT (15min) + bcrypt (12) + refresh (7d) | Implemented | `authService.ts`, auth middleware |
+| CC5.3 | Tenant isolation: AsyncLocalStorage + Prisma on 23 models | Implemented | `tenantIsolation.ts` |
+| CC5.4 | Access removal: token revocation, agent expiry | Implemented | Logout flow, AgentClientAccess |
+| CC5.5 | Least privilege: static capability matrix | Implemented | RBAC matrix, OWNER-only restrictions |
 
 #### CC6: Change Management
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
 | CC6.1 | Change management process: Conventional commits, CI/CD, branch protection | Implemented | `.github/workflows/`, commitlint, branch rules |
-| CC6.2 | Security architecture: Middleware chain (auth, tenant isolation, RBAC), error handling, rate limiting | Implemented | `server.ts`, middleware directory |
+| CC6.2 | Security architecture: middleware chain, error handling, rate limiting | Implemented | `server.ts`, middleware directory |
 | CC6.3 | Risk assessment for changes: Threat model with STRIDE analysis | Documented | `docs/security/threat-model.md` |
 | CC6.4 | Infrastructure changes: Terraform IaC with state management | Implemented | `infra/terraform/` |
 
@@ -83,9 +83,9 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC7.1 | System monitoring: Structured logging (Pino), health checks, Sentry error tracking | Implemented | Logger configuration, health endpoints, `errorHandler.ts` |
-| CC7.2 | Incident response: IR plan with severity classification (P0-P3), escalation procedures | Documented | `docs/governance/incident-response.md` |
-| CC7.3 | Data protection: Encryption at rest (RDS AES-256), in transit (TLS 1.2+), at application (AES-256-GCM) | Implemented | `encryption.ts`, RDS configuration, HTTPS enforcement |
+| CC7.1 | System monitoring: Pino logging, health checks, Sentry | Implemented | Logger config, health endpoints |
+| CC7.2 | Incident response: IR plan (P0-P3), escalation | Documented | IR runbook |
+| CC7.3 | Data protection: RDS AES-256, TLS 1.2+, AES-256-GCM | Implemented | `encryption.ts`, RDS config |
 | CC7.4 | Backup and recovery: RDS automated backups, point-in-time recovery | Implemented | `infra/terraform/rds.tf`, backup configuration |
 | CC7.5 | Business continuity: ECS Fargate auto-restart, Multi-AZ RDS | Designed | `infra/terraform/` infrastructure definitions |
 
@@ -93,14 +93,14 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC8.1 | Processing integrity: Deterministic tax calculations, hash chain audit trail, ledger immutability | Implemented | Tax calculator tests (381 coefficient tests), immutability middleware |
+| CC8.1 | Deterministic calcs, hash chain audit, immutable ledger | Implemented | 381 coefficient tests, immutability middleware |
 
 #### CC9: Availability
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC9.1 | Availability controls: ECS Fargate with desired count, Multi-AZ RDS, health check routing | Designed | `infra/terraform/ecs.tf`, `infra/terraform/rds.tf` |
-| CC9.2 | Recovery objectives: RPO < 5 min (RDS continuous backup), RTO < 15 min (ECS redeployment) | Designed | Infrastructure configuration, runbook documentation |
+| CC9.1 | ECS Fargate, Multi-AZ RDS, health check routing | Designed | Terraform ECS + RDS modules |
+| CC9.2 | RPO < 5 min (RDS backup), RTO < 15 min (ECS redeploy) | Designed | IaC config, runbooks |
 
 ### 2.2 SOC 2 Readiness Summary
 
@@ -131,20 +131,20 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Control | Description | Status | Evidence | Notes |
 |---------|------------|--------|----------|-------|
-| A.5 | Information Security Policies | Documented | Security policy documentation, threat model, risk assessment | Formal policy sign-off pending |
-| A.6 | Organisation of Information Security | Implemented | RBAC roles and responsibilities, capability matrix | 6 roles, 94 actions |
-| A.7 | Human Resource Security | Partial | ClearLearn training module, certification tracking | Pre-employment screening process not documented |
-| A.8 | Asset Management | Partial | Data classification in schema (PII fields identified), Prisma model inventory | Formal asset register not maintained |
-| A.9 | Access Control | Implemented | JWT authentication, RBAC authorisation, tenant isolation, refresh token management | 1,541 tests verify access controls |
-| A.10 | Cryptography | Implemented | AES-256-GCM (data encryption), Ed25519 (evidence signing), SHA-256 (hashing), bcrypt (passwords) | Key management via AWS Secrets Manager |
-| A.11 | Physical and Environmental Security | N/A | Cloud-hosted (AWS); physical security is AWS responsibility | Covered by AWS SOC 2 report |
-| A.12 | Operations Security | Implemented | Structured logging (Pino), monitoring (Sentry), change management (CI/CD), Dependabot | Operational runbooks documented |
-| A.13 | Communications Security | Implemented | TLS 1.2+ enforcement, CORS policy, security headers (Helmet), API rate limiting | Network segmentation via VPC |
-| A.14 | System Acquisition, Development and Maintenance | Implemented | Secure SDLC, CI/CD with automated testing, TypeScript strict mode, ESLint enforcement | 1,541 automated tests in pipeline |
-| A.15 | Supplier Relationships | Partial | Dependabot for dependency monitoring, npm audit in CI | Formal supplier assessment not documented |
-| A.16 | Information Security Incident Management | Documented | Incident response plan with severity levels (P0-P3), escalation procedures | Tabletop exercises not yet conducted |
-| A.17 | Business Continuity | Designed | Multi-AZ RDS, ECS Fargate auto-restart, automated backups | DR testing not yet performed |
-| A.18 | Compliance | Implemented | Statutory references mapped (ATO legislation), 5-year data retention, tax calculation compliance | Annual review of regulatory changes required |
+| A.5 | Info Security Policies | Documented | Policy docs, threat model, risk assessment | Sign-off pending |
+| A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 94 actions |
+| A.7 | Human Resource Security | Partial | ClearLearn training, certification | Screening not documented |
+| A.8 | Asset Management | Partial | Data classification, Prisma model inventory | Asset register not maintained |
+| A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 1,541 tests |
+| A.10 | Cryptography | Implemented | AES-256-GCM, Ed25519, SHA-256, bcrypt | AWS Secrets Manager |
+| A.11 | Physical Security | N/A | Cloud-hosted (AWS responsibility) | AWS SOC 2 report |
+| A.12 | Operations Security | Implemented | Pino logging, Sentry, CI/CD, Dependabot | Runbooks documented |
+| A.13 | Communications Security | Implemented | TLS 1.2+, CORS, Helmet headers, rate limiting | VPC segmentation |
+| A.14 | System Development | Implemented | Secure SDLC, CI/CD, TypeScript strict, ESLint | 1,541 tests |
+| A.15 | Supplier Relationships | Partial | Dependabot, npm audit in CI | No formal assessment |
+| A.16 | Incident Management | Documented | IR plan (P0-P3), escalation procedures | No tabletop exercises |
+| A.17 | Business Continuity | Designed | Multi-AZ RDS, ECS auto-restart, backups | DR testing not done |
+| A.18 | Compliance | Implemented | ATO legislation mapped, 5yr retention, tax calcs | Annual review required |
 
 ### 3.2 ISO 27001 Readiness Summary
 
@@ -165,14 +165,14 @@ The Australian Signals Directorate (ASD) Essential Eight provides a baseline of 
 
 | Strategy | Control | Status | Maturity Level | Evidence |
 |----------|---------|--------|---------------|----------|
-| Application Control | Allowed applications defined via package.json; no arbitrary code execution | Partial | ML1 | `package.json`, Docker image build |
-| Patch Applications | Dependabot automated PRs, npm audit in CI | Implemented | ML2 | `.github/dependabot.yml`, CI workflow |
+| Application Control | Allowed apps via package.json; no arbitrary execution | Partial | ML1 | `package.json`, Docker build |
+| Patch Applications | Dependabot PRs, npm audit in CI | Implemented | ML2 | Dependabot config, CI workflow |
 | Configure Microsoft Office Macros | N/A (web application) | N/A | -- | -- |
-| User Application Hardening | CSP headers, no inline scripts, Helmet security headers | Implemented | ML2 | `server.ts` Helmet configuration |
-| Restrict Administrative Privileges | RBAC with 6 roles, OWNER-only for org settings, no SYSTEM role in UI | Implemented | ML2 | `capabilities.ts`, auth middleware |
+| User Application Hardening | CSP, no inline scripts, Helmet headers | Implemented | ML2 | `server.ts` Helmet config |
+| Restrict Admin Privileges | RBAC (6 roles), OWNER-only org settings | Implemented | ML2 | `capabilities.ts`, auth middleware |
 | Patch Operating Systems | Docker base images regularly updated, Dependabot monitors | Partial | ML1 | Dockerfile, Dependabot |
 | Multi-Factor Authentication | Not yet implemented | Gap | ML0 | Planned for v1.12.0 |
-| Regular Backups | RDS automated backups, point-in-time recovery, 35-day retention | Designed | ML2 | `infra/terraform/rds.tf` |
+| Regular Backups | RDS backups, PITR, 35-day retention | Designed | ML2 | Terraform RDS module |
 
 ### 4.1 Essential Eight Maturity Summary
 
@@ -194,13 +194,13 @@ As a platform handling Australian tax obligations, ClearCompliance must meet ATO
 | Requirement | Description | Status | Evidence |
 |-------------|------------|--------|----------|
 | Tax Agent Portals | Integration capability with ATO portals | Designed | BAS lodgment API structure |
-| Data Security | Encryption of taxpayer data at rest and in transit | Implemented | AES-256-GCM, TLS 1.2+, RDS encryption |
-| Access Controls | Role-based access to taxpayer information | Implemented | RBAC with BAS_READ, BAS_PREPARE, BAS_LODGE |
+| Data Security | Encrypt taxpayer data at rest and in transit | Implemented | AES-256-GCM, TLS 1.2+, RDS encryption |
+| Access Controls | Role-based access to taxpayer data | Implemented | RBAC: BAS_READ, BAS_PREPARE, BAS_LODGE |
 | Audit Trail | Complete audit trail of tax-related operations | Implemented | Immutable AuditLog, hash chain |
 | Data Retention | 5-year minimum retention for tax records | Implemented | Soft delete (no permanent deletion), retention policies |
-| Calculation Accuracy | Tax calculations match ATO published rates and thresholds | Implemented | NAT 1004 coefficient tables, 381 tests |
-| BAS Compliance | BAS preparation and lodgment per ATO specifications | Implemented | BAS field mapping with source traceability |
-| Privacy | Australian Privacy Principles (APP) compliance | Partial | Data minimisation, access controls; formal PIA not completed |
+| Calculation Accuracy | Calcs match ATO published rates and thresholds | Implemented | NAT 1004 coefficients, 381 tests |
+| BAS Compliance | BAS preparation and lodgment per ATO specs | Implemented | BAS field mapping with traceability |
+| Privacy | APP compliance | Partial | Data minimisation, access controls; PIA not completed |
 
 ---
 
@@ -275,13 +275,13 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Gap ID | Description | Framework | Severity | Remediation | Target Date |
 |--------|------------|-----------|----------|-------------|-------------|
-| GAP-001 | Multi-Factor Authentication not implemented | ASD E8 | High | TOTP + WebAuthn implementation in v1.12.0 | 2026-Q2 |
-| GAP-002 | Database-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS policies as defence-in-depth | 2026-Q2 |
-| GAP-003 | External penetration test not conducted | SOC 2 | Medium | Engage external pen test vendor | 2026-Q2 |
-| GAP-004 | Privacy Impact Assessment not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data handling | 2026-Q2 |
-| GAP-005 | Formal asset register not maintained | ISO 27001 A.8 | Low | Create and maintain asset inventory | 2026-Q3 |
-| GAP-006 | DR testing not performed | ISO 27001 A.17 | Low | Conduct failover test with documented results | 2026-Q3 |
-| GAP-007 | Supplier security assessment not documented | ISO 27001 A.15 | Low | Document assessment for key suppliers (AWS, Anthropic) | 2026-Q3 |
+| GAP-001 | MFA not implemented | ASD E8 | High | TOTP + WebAuthn in v1.12.0 | 2026-Q2 |
+| GAP-002 | DB-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS as defence-in-depth | 2026-Q2 |
+| GAP-003 | External pen test not conducted | SOC 2 | Medium | Engage external pen test vendor | 2026-Q2 |
+| GAP-004 | PIA not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data | 2026-Q2 |
+| GAP-005 | No formal asset register | ISO 27001 A.8 | Low | Create asset inventory | 2026-Q3 |
+| GAP-006 | DR testing not performed | ISO 27001 A.17 | Low | Conduct failover test | 2026-Q3 |
+| GAP-007 | Supplier assessment not documented | ISO 27001 A.15 | Low | Assess key suppliers (AWS, Anthropic) | 2026-Q3 |
 
 ---
 

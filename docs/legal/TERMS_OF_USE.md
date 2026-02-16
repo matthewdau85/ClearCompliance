@@ -123,16 +123,16 @@ For authoritative guidance on your tax obligations, consult the following ATO re
 
 | Topic | URL |
 |---|---|
-| Business Activity Statements | https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas |
-| PAYGW | https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding |
-| GST | https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst |
-| Superannuation for Employers | https://www.ato.gov.au/businesses-and-organisations/super-for-employers |
-| FBT | https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/fringe-benefits-tax |
-| Record Keeping | https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business |
-| Lodgment Program | https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program |
-| Tax Rates and Codes | https://www.ato.gov.au/tax-rates-and-codes |
-| Payment Options | https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato |
-| Find a Tax Agent | https://www.tpb.gov.au/public-register |
+| Business Activity Statements | [ATO BAS Guide](https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas) |
+| PAYGW | [ATO PAYGW Guide](https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding) |
+| GST | [ATO GST Guide](https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst) |
+| Superannuation for Employers | [ATO Super Guide](https://www.ato.gov.au/businesses-and-organisations/super-for-employers) |
+| FBT | [ATO FBT Guide](https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/fringe-benefits-tax) |
+| Record Keeping | [ATO Records Guide](https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business) |
+| Lodgment Program | [ATO Lodgment Program](https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program) |
+| Tax Rates and Codes | [ATO Tax Rates](https://www.ato.gov.au/tax-rates-and-codes) |
+| Payment Options | [ATO Payment Options](https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato) |
+| Find a Tax Agent | [TPB Public Register](https://www.tpb.gov.au/public-register) |
 
 ## 11. Amendments
 
