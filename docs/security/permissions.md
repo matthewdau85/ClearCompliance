@@ -28,14 +28,14 @@
 
 The system defines six roles. Roles are static and assigned at the user level. There are no dynamic permission grants, custom roles, or runtime capability modifications.
 
-| Role                 | Code                 | Description                                                         | Assignable by  |
-|----------------------|----------------------|---------------------------------------------------------------------|----------------|
-| **OWNER**            | `OWNER`              | Organisation owner. Full access to all capabilities including destructive and administrative operations. One per organisation (first user on signup). | System (signup) |
-| **ADMIN**            | `ADMIN`              | Organisation administrator. Near-full access excluding period reopen/delete, regulator token issue/revoke, org settings management, and user management. | OWNER          |
-| **MEMBER**           | `MEMBER`             | Standard team member. Read access to most resources, create access for ledger entries and accounts, calculation capabilities. No administrative or destructive actions. | OWNER, ADMIN   |
-| **REGULATOR_READONLY** | `REGULATOR_READONLY` | External regulator auditor. Strictly read-only access to evidence, audit logs, and compliance-relevant data. No write capabilities. | OWNER (via regulator token) |
-| **AGENT**            | `AGENT`              | External tax agent or accountant. Operates across multiple client organisations. Has client management capabilities and scoped read/write access based on access level grants. | OWNER          |
-| **SYSTEM**           | `SYSTEM`             | Internal system operations. Has all capabilities. Never assigned to human users. Used for automated processes, migrations, and internal service operations. | Never (code only) |
+| Role | Code | Description | Assignable by |
+|------|------|-------------|---------------|
+| **OWNER** | `OWNER` | Full access incl. destructive/admin. One per org. | System (signup) |
+| **ADMIN** | `ADMIN` | Near-full; excl. reopen/delete, tokens, settings, users. | OWNER |
+| **MEMBER** | `MEMBER` | Read most, create ledger/accounts, calc. No admin. | OWNER, ADMIN |
+| **REGULATOR_READONLY** | `REGULATOR_READONLY` | Read-only: evidence, audit, compliance. No writes. | OWNER (via token) |
+| **AGENT** | `AGENT` | Multi-org client mgmt with scoped access levels. | OWNER |
+| **SYSTEM** | `SYSTEM` | All capabilities. Never human-assigned. Auto only. | Never (code only) |
 
 ---
 

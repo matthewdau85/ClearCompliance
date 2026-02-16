@@ -64,11 +64,11 @@ None of these provide deterministic calculation engines with cryptographic evide
 
 | Element | Detail |
 |---------|--------|
-| **Primary channel** | Direct outreach — founder's network, LinkedIn, accounting Facebook groups, r/AusFinance, Whirlpool business forums |
+| **Primary channel** | Direct outreach — founder's network, LinkedIn, accounting groups, r/AusFinance, Whirlpool |
 | **Secondary channel** | Partnerships with 2-3 solo bookkeepers/BAS agents who bring 5-15 clients each |
 | **Messaging** | "Free during our launch program. You get automated BAS prep, we get your feedback." |
-| **Incentive** | Free for 6 months. Founding member pricing locked in ($29/month) after free period. Early access badge. Direct access to founder for support. |
-| **Timeline** | Month 1-2: 10 users (founder's network). Month 3-4: 25 users (bookkeeper partnerships). Month 5-6: 50 users (organic + community). |
+| **Incentive** | Free 6 months. Founding pricing ($29/mo) after. Early access badge. Direct founder support. |
+| **Timeline** | M1-2: 10 users (network). M3-4: 25 (bookkeepers). M5-6: 50 (organic + community). |
 | **Metrics** | Activation rate (complete setup wizard), weekly active rate, BAS preparation rate, NPS at 30 days |
 | **Cost** | $0 marketing spend. Founder time only. |
 
@@ -89,12 +89,12 @@ None of these provide deterministic calculation engines with cryptographic evide
 | Element | Detail |
 |---------|--------|
 | **Primary channel** | BAS agent referral program (3-5 agents, each managing 10-20 clients) |
-| **Secondary channel** | Content marketing — "BAS preparation guide", "PAYGW withholding rates 2026", "How to avoid ATO tax debt" blog posts targeting Google search |
+| **Secondary channel** | Content marketing — BAS guides, PAYGW rate articles, tax debt blog posts targeting Google |
 | **Tertiary channel** | Accounting industry events — attend (not exhibit) IPA, CPA, CA ANZ local events |
 | **Messaging** | "Used by X BAS agents for Y clients. Automated BAS prep with full audit trail." |
 | **Incentive** | BAS agents get free access + revenue share ($5/client/month). SMEs get 60-day free trial. |
 | **Timeline** | Month 6-7: 60 users. Month 8-9: 80 users. Month 10: 100 users. |
-| **Metrics** | Conversion rate from trial, BAS completion rate, agent satisfaction score, time saved per BAS (measure and publish), churn rate |
+| **Metrics** | Trial conversion, BAS completion rate, agent satisfaction, time saved per BAS, churn rate |
 | **Cost** | $500-1,000/month on content + basic SEO. $0 on paid ads. |
 
 ---
@@ -108,10 +108,10 @@ None of these provide deterministic calculation engines with cryptographic evide
 | **Primary channel** | Accounting firm partnerships — sign 3-5 firms with 20-50 SME clients each |
 | **Secondary channel** | Google Ads targeting "BAS preparation software", "PAYGW calculator", "GST compliance tool" |
 | **Tertiary channel** | Integration marketplace listings (Xero app marketplace, MYOB add-ons) |
-| **Messaging** | "Trusted by X accounting professionals. Automated compliance for Y businesses. $Z in tax debt prevented." |
-| **Incentive** | Accounting firms get white-label or co-branded version. Volume pricing ($19/client/month at 50+ clients). |
+| **Messaging** | "Trusted by X professionals. Automated compliance for Y businesses. $Z debt prevented." |
+| **Incentive** | Firms get white-label/co-branded version. Volume pricing ($19/client/mo at 50+). |
 | **Timeline** | Month 10-12: 150 users. Month 13-15: 300 users. Month 16-18: 500 users. |
-| **Metrics** | CAC (target < $200), LTV (target > $1,200), LTV:CAC ratio (target > 6:1), monthly churn (target < 3%), NPS (target > 50) |
+| **Metrics** | CAC (<$200), LTV (>$1,200), LTV:CAC (>6:1), monthly churn (<3%), NPS (>50) |
 | **Cost** | $2,000-5,000/month on paid acquisition + content + events. |
 
 ---
@@ -122,13 +122,13 @@ None of these provide deterministic calculation engines with cryptographic evide
 
 Investors need to see that ClearCompliance creates measurable, defensible value. Vanity metrics (downloads, page views, signups) are useless. These metrics matter:
 
-| Metric | What It Proves | Compelling Threshold | How to Measure |
-|--------|---------------|---------------------|----------------|
-| **Tax debt prevented** | Core value proposition works | >$500k aggregate across all users | Sum of tax obligations satisfied on time that would have been missed without the platform (survey + data) |
-| **BAS preparation time reduction** | Operational efficiency | >70% time reduction vs manual | Before/after survey with BAS agents — "How long did this BAS take before ClearCompliance vs. now?" |
-| **Compliance accuracy** | Platform produces correct results | 100% accuracy on ATO conformance tests | Automated conformance test suite against ATO test packs |
-| **Cash buffer coverage ratio** | Users are actually setting aside funds | >85% of users have sufficient buffer for next BAS | Allocated funds / projected obligation ratio across all users |
-| **BAS completion rate** | Users follow through, not just sign up | >80% of active users prepare BAS each quarter | BAS returns prepared / users with locked periods |
+| Metric | What It Proves | Threshold | How to Measure |
+|--------|---------------|-----------|----------------|
+| **Tax debt prevented** | Core value prop works | >$500k aggregate | Obligations satisfied on time vs. survey baseline |
+| **BAS prep time reduction** | Operational efficiency | >70% reduction | Before/after survey with BAS agents |
+| **Compliance accuracy** | Correct results | 100% ATO conformance | Automated conformance suite vs ATO test packs |
+| **Cash buffer coverage** | Users setting aside funds | >85% buffer | Allocated / projected obligation ratio |
+| **BAS completion rate** | Users follow through | >80% quarterly | BAS prepared / users with locked periods |
 | **Net Promoter Score** | Users would recommend | NPS > 50 | Standard NPS survey at 30, 90, 180 days |
 | **Monthly churn rate** | Users stay | <3% monthly | Cancelled / total active at start of month |
 | **Revenue growth rate** | Business is scaling | >15% month-over-month | MRR tracking |
@@ -373,11 +373,11 @@ Assumptions: Churn drops to 2% monthly. ARPU increases to $72/month. Xero market
 
 | # | Role | When | Trigger | Why | Cost |
 |---|------|------|---------|-----|------|
-| 1 | **Customer Success / BAS Domain Expert** | Month 4-5 (pre-raise) | First 20 users generating support volume the founder cannot handle while developing | Tax software support requires domain knowledge. This person handles onboarding, support, validates calculations against real-world accounting practice, and becomes the "voice of the customer" that shapes product decisions. Ideally a former BAS agent or bookkeeper. | $80-100k + super |
-| 2 | **Full-Stack Developer** | Month 12-14 (post-raise) | Raise completed, feature requests accumulating, integration maintenance consuming >30% of founder's time | Reduces bus factor from 1 to 2. Takes over integration maintenance (Xero, bank feeds) and feature development while founder focuses on architecture, compliance, and business development. | $120-150k + super |
-| 3 | **Growth / Marketing** | Month 15-18 (post-raise) | 150+ users, organic growth plateauing, need systematic acquisition | Runs content marketing, SEO, paid acquisition, partnership outreach. Manages Xero marketplace listing. Produces case studies and testimonials. Must understand B2B SaaS marketing in regulated industries. | $90-120k + super |
-| 4 | **Compliance / Security** | Month 18-20 (or earlier if DSP engagement) | Enterprise client requires SOC 2 or ATO DSP application begins | Prepares ISMS documentation, manages security audit process, handles privacy compliance, writes incident response plans. Can be part-time/contractor initially. | $60-90k (part-time/contract) |
-| 5 | **Senior Developer** | Month 20-24 | 500+ users, platform complexity requires specialisation | SBR integration, performance optimisation, enterprise features (SSO, audit exports, multi-entity). | $140-170k + super |
+| 1 | **Cust. Success** | M4-5 | 20+ users, support unsustainable | Onboarding, support, calc validation. | $80-100k |
+| 2 | **Full-Stack Dev** | M12-14 | Backlog, integrations >30% | Bus factor 1->2. Integrations + features. | $120-150k |
+| 3 | **Growth** | M15-18 | 150+ users, organic plateau | Content, SEO, paid, partnerships. | $90-120k |
+| 4 | **Compliance** | M18-20 | SOC 2 or DSP starts | ISMS docs, audits, privacy. Part-time. | $60-90k |
+| 5 | **Senior Dev** | M20-24 | 500+ users, specialisation | SBR, perf, enterprise (SSO, multi-entity). | $140-170k |
 
 ### Advisory Board (No Cost / Equity Only)
 
@@ -385,9 +385,9 @@ Assemble before the Birchal campaign. These people lend credibility, not time.
 
 | Advisor | Why | How to Find |
 |---------|-----|-------------|
-| **Registered Tax Agent** | Validates compliance approach, opens accounting firm network, TPB credibility | Your own accountant, IPA/CPA networks |
+| **Registered Tax Agent** | Validates compliance, opens firm network, TPB cred | Own accountant, IPA/CPA |
 | **Fintech/SaaS founder** | Been through the raise, knows the playbook | Startup Vic, SydStart, LinkedIn |
-| **Former ATO officer** | Understands DSP process from the inside, credibility signal | LinkedIn, public sector networks, consulting firms |
+| **Former ATO officer** | DSP process insight, credibility signal | LinkedIn, public sector networks, consulting |
 
 ---
 
@@ -448,18 +448,20 @@ The codebase has 111 API endpoints, 1,695 automated tests, immutable audit trail
 
 ### Top 10 Risks Ranked by Probability
 
-| Rank | Risk | Probability | Impact | Why It Matters | Mitigation |
-|------|------|-------------|--------|----------------|------------|
-| 1 | **Sales cycle too long — cash runs out before traction** | 70% | Critical | Compliance software has 3-9 month sales cycles. SMEs procrastinate. Accountants are conservative. Revenue ramp is slower than modelled. | Start with free tier. Target BAS agents who bring 10+ clients at once. Keep burn under $40k/month. Have 15 months runway before starting. |
-| 2 | **Founder burnout from doing everything** | 65% | Critical | Building, supporting, selling, documenting, fixing, deploying — 80 hour weeks for 12+ months. Compound fatigue degrades code quality, customer relationships, and decision-making. | Hire customer success role by month 5. Set boundaries on support hours. Automate everything possible. Accept that some things will be imperfect. |
-| 3 | **First calculation error affecting real clients** | 55% | High | One wrong PAYGW calculation on a real payroll creates immediate financial harm, reputational damage, and potential legal liability. Trust is destroyed in one incident. | Extensive test coverage (exists). Parallel run with manual calculations for first 3 months. Professional indemnity insurance. Limitation of liability in ToS. Immediate disclosure and rectification process. |
-| 4 | **No product-market fit with direct SME** | 50% | High | SMEs may not want to manage their own compliance — they pay accountants to do it. Direct-to-SME acquisition may be expensive and high-churn. | Validate B2B2C (through accountants) as primary channel. If direct-to-SME fails, pivot fully to accountant tooling. |
-| 5 | **Competitor launches similar product** | 45% | Medium | LodgeiT, Xero, or MYOB could add automated BAS preparation. Xero's market position makes them the most dangerous potential competitor. | Speed to market with accounting firm partnerships creates switching costs. Cryptographic evidence and deterministic engine are hard to replicate quickly. Focus on depth of compliance features, not breadth. |
-| 6 | **ATO DSP requirements harder than expected** | 40% | High | SBR conformance, privacy controls, and business continuity requirements may require 6-12 months of dedicated work and $50-100k in costs. | Start DSP research immediately. Build SBR integration into Year 2 roadmap. Engage ATO early for informal guidance. |
-| 7 | **Birchal campaign underperforms** | 40% | Medium | Retail investors may not understand RegTech. Campaign may not reach minimum raise. | Have backup plan (angel investors, government grants). Apply for Accelerating Commercialisation grant ($500k matched). Treat Birchal as marketing as much as fundraising. |
-| 8 | **Key integration breaks** | 35% | Medium | Xero changes their API. Basiq modifies pricing. A bank changes authentication. Integration maintenance consumes all development capacity. | Abstract integrations behind stable internal interfaces (already done via connector architecture). Budget 20-30% of dev time for maintenance. Prioritise 2-3 integrations, not 10+. |
-| 9 | **Regulatory change invalidates assumptions** | 25% | High | ATO changes BAS lodgement rules, introduces new real-time reporting, or mandates specific technology. | Jurisdiction plugin architecture handles rate changes. Monitor ATO consultations and Treasury announcements. Engage with industry bodies (IPA, CPA). |
-| 10 | **Data breach** | 15% | Critical | Tax data breach triggers Notifiable Data Breaches scheme, media coverage, ATO scrutiny, client exodus, potential fines up to $50M. | AES-256-GCM encryption at rest (implemented). HTTPS in transit. Tenant isolation (implemented). Penetration testing annually. Cyber liability insurance. Incident response plan documented and tested. Minimise data collection — don't store TFNs if you don't need them. |
+| # | Risk | Prob | Impact | Why It Matters | Mitigation |
+|---|------|------|--------|----------------|------------|
+| # | Risk | Prob | Impact | Why | Mitigation |
+|---|------|------|--------|-----|------------|
+| 1 | **Sales cycle too long** | 70% | Crit | 3-9mo cycles. SMEs slow. | Free tier. BAS agents 10+. Burn <$40k/mo. |
+| 2 | **Founder burnout** | 65% | Crit | 80hr weeks 12+ months. | Hire support M5. Boundaries. Automate. |
+| 3 | **First calc error** | 55% | High | Wrong PAYGW = harm + liability. | 1,695 tests. Parallel run. PI insurance. |
+| 4 | **No PMF (direct SME)** | 50% | High | SMEs prefer accountants. | Validate B2B2C. Pivot if needed. |
+| 5 | **Competitor launches** | 45% | Med | Xero/MYOB add BAS prep. | Firm lock-in. Crypto evidence moat. |
+| 6 | **DSP harder** | 40% | High | SBR+BCP: 6-12mo, $50-100k. | Start now. SBR in Y2. Engage ATO. |
+| 7 | **Birchal underperforms** | 40% | Med | Retail may not get RegTech. | Backup: angels + grants. |
+| 8 | **Integration breaks** | 35% | Med | API changes consume dev time. | Connector abstraction. 20-30% budget. |
+| 9 | **Regulatory change** | 25% | High | ATO changes rules/mandates. | Plugin arch. Monitor ATO/IPA/CPA. |
+| 10 | **Data breach** | 15% | Crit | NDB, media, fines to $50M. | Encryption + isolation. Pen test. Insurance. |
 
 ---
 

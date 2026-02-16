@@ -30,22 +30,22 @@ This policy applies to all data created, collected, processed, or stored by the 
 
 ## 3. Data Classification and Retention Schedule
 
-| Data Class | Classification | Retention Period | Retention Start | Legal Basis | Destruction Method |
-|------------|---------------|------------------|-----------------|-------------|-------------------|
-| **Payroll transaction data** | Confidential | 7 years | End of financial year in which the period closes | TAA 1953 s.262A; ATO record-keeping | Cryptographic erasure + database purge |
-| **Tax calculation records** | Confidential | 7 years | End of financial year in which calculation was performed | TAA 1953 s.262A | Cryptographic erasure + database purge |
-| **Ledger entries** | Confidential | 7 years | End of financial year containing the entry | TAA 1953 s.262A; audit integrity | Cryptographic erasure + database purge |
-| **Period snapshots** | Confidential | 7 years | Period lock date | Audit evidence integrity | Cryptographic erasure + database purge |
-| **Evidence packs** | Confidential | 7 years | Period lock date (generation date) | Regulatory audit support | Cryptographic erasure + file deletion |
-| **Audit logs** | Internal | 7 years | Log entry creation date | Security and compliance auditability | Database purge |
-| **User account data** | Confidential | Account lifetime + 90 days | Account deactivation date | Access management; reactivation grace | Database purge |
-| **Organisation data** | Internal | Account lifetime + 90 days | Account termination date | Tenant management | Database purge |
-| **Regulator tokens** | Confidential | Token expiry + 1 year | Token expiry date | Regulator access audit trail | Database purge |
-| **Connector credentials** | Confidential | Credential lifetime + 30 days | Credential revocation/replacement | Integration management | Cryptographic erasure |
-| **Application access logs** | Internal | 12 months | Log entry creation date | Security monitoring | Log rotation + deletion |
-| **Session tokens** | Internal | Session lifetime + 24 hours | Session expiry | Access management | Automatic expiry |
-| **CI/CD build artefacts** | Internal | 6 months | Build date | Debugging and audit | Automated cleanup |
-| **Database backups** | Confidential | 90 days (daily), 1 year (monthly) | Backup creation date | Disaster recovery | Secure deletion of backup files |
+| Data Class | Classification | Retention | Start | Legal Basis | Destruction |
+|------------|---------------|-----------|-------|-------------|-------------|
+| **Payroll transactions** | Confidential | 7 years | EOFY of period close | TAA 1953 s.262A | Crypto erasure + DB purge |
+| **Tax calculations** | Confidential | 7 years | EOFY of calculation | TAA 1953 s.262A | Crypto erasure + DB purge |
+| **Ledger entries** | Confidential | 7 years | EOFY of entry | TAA 1953 s.262A | Crypto erasure + DB purge |
+| **Period snapshots** | Confidential | 7 years | Period lock date | Audit integrity | Crypto erasure + DB purge |
+| **Evidence packs** | Confidential | 7 years | Period lock date | Regulatory audit | Crypto erasure + file deletion |
+| **Audit logs** | Internal | 7 years | Log creation date | Compliance auditability | DB purge |
+| **User accounts** | Confidential | Lifetime + 90d | Deactivation date | Reactivation grace | DB purge |
+| **Organisation data** | Internal | Lifetime + 90d | Termination date | Tenant management | DB purge |
+| **Regulator tokens** | Confidential | Expiry + 1yr | Token expiry date | Access audit trail | DB purge |
+| **Connector credentials** | Confidential | Lifetime + 30d | Revocation date | Integration mgmt | Crypto erasure |
+| **Access logs** | Internal | 12 months | Log creation date | Security monitoring | Log rotation + deletion |
+| **Session tokens** | Internal | Lifetime + 24h | Session expiry | Access management | Automatic expiry |
+| **CI/CD artefacts** | Internal | 6 months | Build date | Debugging/audit | Automated cleanup |
+| **Database backups** | Confidential | 90d daily / 1yr monthly | Backup date | Disaster recovery | Secure deletion |
 
 ## 4. Retention Rules
 

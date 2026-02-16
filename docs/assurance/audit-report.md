@@ -264,22 +264,22 @@ TaxWithholding, User
 
 | ID | Finding | Severity | Category |
 |----|---------|----------|----------|
-| F-001 | All tax calculators produce deterministic results verified over 100 consecutive runs | Informational | Compliance |
-| F-002 | Ledger immutability enforced at database middleware level (Prisma), preventing UPDATE and DELETE operations on LedgerEntry and AuditLog models | Informational | Data Integrity |
-| F-003 | Tenant isolation covers all 23 tenant-scoped models via AsyncLocalStorage and Prisma middleware auto-injection | Informational | Security |
-| F-004 | Period state machine prevents all invalid transitions with explicit error types | Informational | Data Integrity |
-| F-005 | Evidence packs are cryptographically signed (Ed25519) with SHA-256 content checksums, enabling independent verification | Informational | Data Integrity |
-| F-006 | RBAC capability matrix fully implemented: 94 actions across 6 roles with compile-time type safety | Informational | Security |
-| F-007 | BAS field mapping maintains full traceability from lodgment fields back to source ledger entries | Informational | Compliance |
-| F-008 | PayTo payment processing includes double-submit prevention and agreement lifecycle management | Informational | Operational |
+| F-001 | Tax calculators produce deterministic results (100 consecutive runs) | Informational | Compliance |
+| F-002 | Ledger immutability enforced at Prisma middleware level (blocks UPDATE/DELETE) | Informational | Data Integrity |
+| F-003 | Tenant isolation on 23 models via AsyncLocalStorage + Prisma middleware | Informational | Security |
+| F-004 | Period state machine prevents all invalid transitions | Informational | Data Integrity |
+| F-005 | Evidence packs signed (Ed25519) with SHA-256 checksums | Informational | Data Integrity |
+| F-006 | RBAC: 94 actions across 6 roles with compile-time type safety | Informational | Security |
+| F-007 | BAS field mapping traceable from lodgment to source entries | Informational | Compliance |
+| F-008 | PayTo: double-submit prevention + agreement lifecycle | Informational | Operational |
 
 ### 7.2 Observations
 
 | ID | Observation | Priority | Recommendation |
 |----|------------|----------|----------------|
-| O-001 | AI features gracefully degrade when ANTHROPIC_API_KEY is not configured, falling back to rule-based implementations | Low | Document fallback behaviour in operator guide |
-| O-002 | ClearLearn module provides 5 built-in courses with progress tracking and certificate issuance | Low | Consider external content integration |
-| O-003 | Demo mode provides comprehensive seed data for evaluation without production data exposure | Low | Ensure demo mode is disabled in production deployments |
+| O-001 | AI features degrade gracefully without API key (rule-based fallback) | Low | Document fallback in operator guide |
+| O-002 | ClearLearn: 5 courses with progress tracking and certificates | Low | Consider external content integration |
+| O-003 | Demo mode provides seed data without production data exposure | Low | Ensure demo mode disabled in prod |
 
 ---
 
@@ -287,12 +287,12 @@ TaxWithholding, User
 
 | ID | Risk | Severity | Current Mitigation | Treatment Plan |
 |----|------|----------|-------------------|----------------|
-| RR-001 | Database-level Row Level Security (RLS) not yet implemented | Medium | Application-level tenant isolation via Prisma middleware on 23 models | Planned: PostgreSQL RLS policies as defence-in-depth (see QA-RA-001, R-001) |
-| RR-002 | JWT secret rotation is manual | Medium | 32+ character secret stored in AWS Secrets Manager | Planned: Automated rotation with graceful key overlap period |
-| RR-003 | SOC 2 Type II formal audit not yet completed | Medium | Internal audit documented (this report); technical controls implemented | Planned: External engagement (see QA-CS-001) |
-| RR-004 | No database-level encryption at rest (application level) | Low | Relies on AWS RDS encryption (AES-256); application-level AES-256-GCM for sensitive fields | Accept: AWS RDS encryption meets compliance requirements |
-| RR-005 | Tax coefficient tables require manual annual update | Low | Determinism tests catch regressions; boundary tests verify thresholds | Monitor: Annual update process documented in operations runbook |
-| RR-006 | Hash chain verification for audit trail is manual | Low | Immutable AuditLog model prevents tampering at application level | Planned: Automated periodic hash chain verification job |
+| RR-001 | DB-level RLS not yet implemented | Medium | App-level tenant isolation via Prisma on 23 models | Planned: PostgreSQL RLS (QA-RA-001) |
+| RR-002 | JWT secret rotation is manual | Medium | 32+ char secret in Secrets Manager | Planned: Automated rotation with key overlap |
+| RR-003 | SOC 2 Type II audit not completed | Medium | Internal audit (this report); controls implemented | Planned: External engagement (QA-CS-001) |
+| RR-004 | No DB-level encryption at rest | Low | AWS RDS AES-256; app-level AES-256-GCM | Accept: RDS encryption meets requirements |
+| RR-005 | Tax tables require annual update | Low | Determinism + boundary tests catch regressions | Monitor: Annual update documented |
+| RR-006 | Hash chain verification is manual | Low | Immutable AuditLog prevents tampering | Planned: Automated periodic verification |
 
 ---
 

@@ -21,51 +21,51 @@ ClearCompliance APGMS is **substantially aligned** with the Authoritative Produc
 
 ### CRITICAL (Blocks Phase 1 Compliance Core)
 
-| ID | Gap | Current State | Required State | Affected Pillar |
-|----|-----|---------------|----------------|-----------------|
-| C1 | **Tax data not ATO-certified** | Plugin marked "MOCK DATA for prototype" | ATO-certified 2024-25 tax tables | Legal Compliance |
-| C2 | ~~No E2E route tests~~ | **RESOLVED (S3-S7)** — All 16 route modules tested, 144 route integration tests | Full route coverage with determinism replay | Auditability |
-| C3 | ~~Evidence packs unsigned~~ | **RESOLVED (S2)** — ED25519 signing + verification endpoint | ED25519 or RSA-SHA256 signing | Integrity |
-| C4 | ~~PAYGW Scale 1 not implemented~~ | **RESOLVED (S8)** — Scale 1 tables (weekly, fortnightly, monthly) + calculator support | Both scales per ATO requirements | Legal Compliance |
+| ID | Gap | Current State | Required State | Pillar |
+|----|-----|---------------|----------------|--------|
+| C1 | **Tax data not ATO-certified** | Plugin marked "MOCK DATA" | ATO-certified 2024-25 tables | Legal |
+| C2 | ~~No E2E route tests~~ | **RESOLVED (S3-S7)** — 16 modules, 144 tests | Full route coverage | Auditability |
+| C3 | ~~Evidence packs unsigned~~ | **RESOLVED (S2)** — ED25519 signing | ED25519 or RSA-SHA256 | Integrity |
+| C4 | ~~PAYGW Scale 1 missing~~ | **RESOLVED (S8)** — Scale 1 tables + calc | Both scales per ATO | Legal |
 
 ### HIGH PRIORITY
 
-| ID | Gap | Current State | Required State | Affected Pillar |
-|----|-----|---------------|----------------|-----------------|
-| H1 | ~~No regulator portal UI~~ | **RESOLVED (S9)** — RegulatorPortalPage with compliance overview, audit events, evidence packs, period status | Read-only portal pages | Auditability |
-| H2 | ~~No ingestion/normalization layer~~ | **RESOLVED** — MockConnectorService + TransactionImportService pipeline exists | Connector → Event → Normalized Event pipeline | Determinism |
-| H3 | ~~Rate limiting not enforced~~ | **RESOLVED** — Applied globally via preHandler hook (auth: 20/min, regulator: 60/min, evidence: 30/min, default: 100/min) | Per-route rate limits | Security |
-| H4 | ~~No request logging middleware~~ | **RESOLVED (S9)** — requestLoggerMiddleware captures method, url, status, duration, auth context | Full request/response logging | Auditability |
-| H5 | ~~HELP/SFSS debt not implemented~~ | **RESOLVED (S9)** — HELP (18 brackets) + SFSS (3 brackets) with annualisation-based calculation | Debt loading component | Legal Compliance |
-| H6 | ~~No plugin versioning~~ | **RESOLVED (S9)** — SemVer validation in PluginLoader + manifest version field | SemVer with immutable release artifacts | Determinism |
-| H7 | ~~No historical rate changes~~ | **RESOLVED** — Plugin effective date ranges (effectiveFrom/effectiveTo) + PluginLoader.getEffective() support multiple concurrent plugins | Rate change history with effective dates | Determinism |
-| H8 | ~~Reconciliation threshold hardcoded~~ | **RESOLVED (S8)** — Per-org `reconciliationThresholdPercent` field + PUT /reconciliation/config endpoint | Configurable per org/period | Change Management |
+| ID | Gap | Current State | Required State | Pillar |
+|----|-----|---------------|----------------|--------|
+| H1 | ~~No regulator portal UI~~ | **RESOLVED (S9)** — RegulatorPortalPage with overview | Read-only portal pages | Auditability |
+| H2 | ~~No ingestion/normalization~~ | **RESOLVED** — MockConnector + TransactionImport pipeline | Connector → Normalized Event | Determinism |
+| H3 | ~~Rate limiting not enforced~~ | **RESOLVED** — Global preHandler hook, 4 tiers | Per-route rate limits | Security |
+| H4 | ~~No request logging~~ | **RESOLVED (S9)** — requestLoggerMiddleware | Full request/response logging | Auditability |
+| H5 | ~~HELP/SFSS debt missing~~ | **RESOLVED (S9)** — HELP (18) + SFSS (3) brackets | Debt loading component | Legal |
+| H6 | ~~No plugin versioning~~ | **RESOLVED (S9)** — SemVer in PluginLoader | SemVer + immutable artifacts | Determinism |
+| H7 | ~~No historical rate changes~~ | **RESOLVED** — Plugin effective date ranges | Rate history with dates | Determinism |
+| H8 | ~~Recon threshold hardcoded~~ | **RESOLVED (S8)** — Per-org threshold field | Configurable per org | Change Mgmt |
 
 ### MEDIUM PRIORITY
 
-| ID | Gap | Current State | Required State | Affected Pillar |
-|----|-----|---------------|----------------|-----------------|
-| M1 | No OpenAPI spec generation | Manual documentation | Auto-generated from Zod schemas | Documentation |
-| M2 | No API versioning | Unversioned endpoints | `/v1/` prefix with deprecation policy | Change Management |
-| M3 | ~~Generic error responses~~ | **RESOLVED (S9)** — ErrorCode enum with 11 structured codes + consistent `{ error: { code, message, details? } }` format | Error codes + structured responses | Observability |
-| M4 | ~~Limited webapp tests~~ | **RESOLVED (S2-S5)** — 13 test files, 63 passing tests | Component + integration tests | Auditability |
-| M5 | ~~No soft-delete on entities~~ | **RESOLVED (S10)** — Prisma middleware converts delete→update(deletedAt) for Account, Obligation, Alert, Incident | Soft delete with retention policy | Recoverability |
-| M6 | ~~No DB-level tenant isolation~~ | **RESOLVED (S10)** — Prisma middleware auto-injects organisationId on all queries for 16 tenant-scoped models | Row-level security policies | Tenant Isolation |
-| M7 | ~~No archival mechanism~~ | **RESOLVED (S10)** — ARCHIVED status + POST /periods/:id/archive endpoint | Period archival after evidence generation | Availability |
-| M8 | ~~No key rotation runbook~~ | **RESOLVED (S9)** — docs/runbooks/key-rotation.md (ED25519 + AES-256-GCM rotation procedures) | Documented rotation procedure | Security |
-| M9 | ~~No incident response runbook~~ | **RESOLVED (S9)** — docs/governance/incident-response.md (P1-P4 severity, 5-phase IR process) | Documented IR procedure | Observability |
-| M10 | ~~Circular dependency risk~~ | **RESOLVED (S10)** — TaxFacade provides unified entry point for all calculators | Facade layer for plugin access | Determinism |
-| M11 | ~~No jurisdiction expansion test~~ | **RESOLVED (S9)** — NZ mock plugin + 7 multi-jurisdiction tests in loader.test.ts | Plugin swap test | Change Management |
-| M12 | ~~No privacy impact assessment~~ | **RESOLVED (S9)** — docs/compliance/privacy-impact-assessment.md (data inventory, risk assessment, APP compliance) | PIA document | Privacy |
+| ID | Gap | Current State | Required State | Pillar |
+|----|-----|---------------|----------------|--------|
+| M1 | No OpenAPI spec generation | Manual documentation | Auto-generated from Zod | Documentation |
+| M2 | No API versioning | Unversioned endpoints | `/v1/` prefix + deprecation | Change Mgmt |
+| M3 | ~~Generic error responses~~ | **RESOLVED (S9)** — 11 structured error codes | Error codes + structured | Observability |
+| M4 | ~~Limited webapp tests~~ | **RESOLVED (S2-S5)** — 13 files, 63 tests | Component + integration | Auditability |
+| M5 | ~~No soft-delete~~ | **RESOLVED (S10)** — Prisma middleware soft delete | Soft delete + retention | Recoverability |
+| M6 | ~~No DB tenant isolation~~ | **RESOLVED (S10)** — Prisma middleware on 16 models | Row-level security | Tenant Isolation |
+| M7 | ~~No archival mechanism~~ | **RESOLVED (S10)** — ARCHIVED status + endpoint | Period archival | Availability |
+| M8 | ~~No key rotation runbook~~ | **RESOLVED (S9)** — ED25519 + AES-256-GCM docs | Documented rotation | Security |
+| M9 | ~~No IR runbook~~ | **RESOLVED (S9)** — P1-P4 severity, 5-phase IR | Documented IR procedure | Observability |
+| M10 | ~~Circular dependency~~ | **RESOLVED (S10)** — TaxFacade unified entry | Facade for plugin access | Determinism |
+| M11 | ~~No jurisdiction test~~ | **RESOLVED (S9)** — NZ mock + 7 tests | Plugin swap test | Change Mgmt |
+| M12 | ~~No PIA~~ | **RESOLVED (S9)** — PIA with APP mapping | PIA document | Privacy |
 
 ### LOW PRIORITY
 
-| ID | Gap | Current State | Required State | Affected Pillar |
-|----|-----|---------------|----------------|-----------------|
-| L1 | ~~No broken link checker~~ | **RESOLVED (S10)** — scripts/check-links.sh scans all markdown files | CI lint check | Documentation |
-| L2 | ~~Missing inline comments~~ | **RESOLVED (S10)** — Security/determinism comments added to signing, encryption, canonicalJson | Security/determinism code documented | Documentation |
-| L3 | ~~No performance baseline~~ | **RESOLVED (S10)** — performanceBaseline.test.ts (1/1K/10K calculations within time bounds) | Tax calculation latency targets | Availability |
-| L4 | ~~No load testing~~ | **RESOLVED (S10)** — periodLockStress.test.ts (10 concurrent lock requests) | Concurrent period lock stress test | Availability |
+| ID | Gap | Current State | Required State | Pillar |
+|----|-----|---------------|----------------|--------|
+| L1 | ~~No link checker~~ | **RESOLVED (S10)** — check-links.sh scans markdown | CI lint check | Documentation |
+| L2 | ~~Missing comments~~ | **RESOLVED (S10)** — Security/determinism comments | Code documented | Documentation |
+| L3 | ~~No perf baseline~~ | **RESOLVED (S10)** — 1/1K/10K calc benchmarks | Latency targets | Availability |
+| L4 | ~~No load testing~~ | **RESOLVED (S10)** — 10 concurrent lock requests | Concurrent stress test | Availability |
 
 ---
 

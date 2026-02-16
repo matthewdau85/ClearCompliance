@@ -89,9 +89,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `01-login-page.png` — Full login page with logo visible |
-| **On Screen** | Browser showing `/login`. ClearCompliance logo (large), tagline "Tax obligations. Clearly handled.", email and password fields, "Sign In" button. |
-| **Narration** | "This is ClearCompliance — an automated PAYGW and GST management system built for Australian businesses. The platform handles tax withholding, BAS preparation, evidence packs, compliance monitoring, and multi-factor authentication, all in one place. Let's start by creating an account." |
+| **On Screen** | Browser at `/login`. Logo, tagline, email/password fields, "Sign In" button. |
+| **Narration** | "This is ClearCompliance — an automated PAYGW and GST management system for Australian businesses." |
 | **Action** | Click "Create one" link at the bottom to navigate to Signup. |
+
+Full narration: "This is ClearCompliance — an automated PAYGW and GST management system built for Australian businesses. The platform handles tax withholding, BAS preparation, evidence packs, compliance monitoring, and multi-factor authentication, all in one place. Let's start by creating an account."
 
 ---
 
@@ -100,9 +102,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `02-signup-page.png` — Signup form with all fields visible |
-| **On Screen** | `/signup` page. Organisation Name, Email, Password, Confirm Password fields. |
-| **Narration** | "Signing up creates both your user account and your organisation in one step. Each organisation is fully isolated — multi-tenant from day one, with its own data, users, compliance history, and row-level security enforced at the PostgreSQL level." |
-| **Action** | Type "Greenfield Consulting Pty Ltd" in Organisation Name, "admin@greenfield.com.au" in Email, fill passwords. Click "Create Account". |
+| **On Screen** | `/signup` page. Org Name, Email, Password, Confirm Password fields. |
+| **Narration** | "Signing up creates both your user account and your organisation in one step." |
+| **Action** | Type org name, email, passwords. Click "Create Account". |
+
+Full narration: "Signing up creates both your user account and your organisation in one step. Each organisation is fully isolated — multi-tenant from day one, with its own data, users, compliance history, and row-level security enforced at the PostgreSQL level."
 
 ---
 
@@ -111,8 +115,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `03-wizard-welcome.png` — Welcome step with org name and step indicators |
-| **On Screen** | `/wizard` showing "Welcome to ClearCompliance", organisation name "Greenfield Consulting Pty Ltd", step indicators 1 through 6 across the top. |
-| **Narration** | "After signup, a six-step setup wizard guides you through initial configuration. Step one is a welcome screen confirming your organisation." |
+| **On Screen** | `/wizard` showing "Welcome to ClearCompliance", org name, step indicators 1-6. |
+| **Narration** | "After signup, a six-step setup wizard guides you through initial configuration." |
 | **Action** | Click "Get Started". |
 
 ---
@@ -122,9 +126,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `04-wizard-connect.png` — Connectors grouped by category with auth badges |
-| **On Screen** | "Connect Your Software" heading. Connector cards grouped under "Accounting Software" (Xero, MYOB, QuickBooks, Reckon), "Payroll Systems" (KeyPay, Employment Hero), "Bank Feeds" (ANZ, CBA, Westpac, NAB via Basiq). Each card shows name, description, and auth method badge (OAuth or API Key). |
-| **Narration** | "Step two connects your existing business software. We support all major Australian accounting packages — Xero, MYOB, QuickBooks, Reckon — plus payroll systems like KeyPay and Employment Hero, and direct bank feeds from the Big Four banks through Basiq. Each connector shows its authentication method: OAuth for redirect-based login, or API Key for token-based access." |
-| **Action** | Scroll slowly through the connector list so all categories are visible. Click "Continue". |
+| **On Screen** | "Connect Your Software" heading. Connector cards grouped by category with auth badges. |
+| **Narration** | "Step two connects your existing business software. We support all major Australian accounting packages." |
+| **Action** | Scroll through connector list. Click "Continue". |
+
+Full narration: "Step two connects your existing business software. We support all major Australian accounting packages — Xero, MYOB, QuickBooks, Reckon — plus payroll systems like KeyPay and Employment Hero, and direct bank feeds from the Big Four banks through Basiq. Each connector shows its authentication method: OAuth for redirect-based login, or API Key for token-based access."
 
 ---
 
@@ -132,10 +138,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `05-wizard-autoingest.png` — Auto-ingest toggle, frequency dropdown, tax type checkboxes |
-| **On Screen** | "Automated Ingestion" heading with RefreshCw icon. Toggle button showing "Enabled". Frequency dropdown set to "Monthly". Three checkboxes: PAYGW (checked), GST (checked), SUPER (checked). Note text. |
-| **Narration** | "Step three configures automated data ingestion. When enabled, ClearCompliance automatically syncs data from your connected integrations on a schedule — weekly, fortnightly, or monthly. It calculates tax obligations from the ingested transactions and allocates funds to your designated tax holding accounts. You choose which tax types to sweep." |
-| **Action** | Toggle to "Enabled", select "Monthly" frequency, check all three tax types. Click "Continue". |
+| **Screenshot** | `05-wizard-autoingest.png` — Auto-ingest toggle, frequency, tax types |
+| **On Screen** | "Automated Ingestion" heading. Toggle, frequency dropdown, three tax type checkboxes. |
+| **Narration** | "Step three configures automated data ingestion on a schedule." |
+| **Action** | Toggle "Enabled", select "Monthly", check all three tax types. Click "Continue". |
+
+Full narration: "Step three configures automated data ingestion. When enabled, ClearCompliance automatically syncs data from your connected integrations on a schedule — weekly, fortnightly, or monthly. It calculates tax obligations from the ingested transactions and allocates funds to your designated tax holding accounts. You choose which tax types to sweep."
 
 ---
 
@@ -144,9 +152,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `06-wizard-payto.png` — PayTo toggle enabled, BSB and account fields |
-| **On Screen** | "PayTo Automatic Payments" heading. Toggle "Enabled". Provider dropdown, BSB field ("062-000"), Account Number field ("10987654"), Account Name ("Greenfield Tax Trust Account"). |
-| **Narration** | "Step four sets up PayTo — Australia's New Payments Platform for real-time direct debits. When enabled, BAS payment amounts are automatically transferred from your trust account to the ATO via PayTo mandates. You enter your trust account BSB, account number, and account name here." |
+| **On Screen** | "PayTo Automatic Payments" heading. Toggle, BSB, account number, account name fields. |
+| **Narration** | "Step four sets up PayTo — Australia's New Payments Platform for real-time direct debits." |
 | **Action** | Toggle to "Enabled", enter trust account details. Click "Continue". |
+
+Full narration: "Step four sets up PayTo — Australia's New Payments Platform for real-time direct debits. When enabled, BAS payment amounts are automatically transferred from your trust account to the ATO via PayTo mandates. You enter your trust account BSB, account number, and account name here."
 
 ---
 
@@ -155,9 +165,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `07-wizard-learn.png` — ClearLearn toggle and 5 course badges |
-| **On Screen** | "ClearLearn Education Module" heading. Toggle "Enabled". Five course badges: PAYGW Fundamentals, GST Compliance, Super Guarantee, Evidence Packs, FBT Overview. |
-| **Narration** | "Step five enables ClearLearn, our built-in compliance education module. It includes five courses covering PAYGW withholding fundamentals, GST compliance, superannuation guarantee, evidence pack generation, and fringe benefits tax. Each course has interactive lessons with quizzes and completion certificates." |
+| **On Screen** | "ClearLearn Education Module" heading. Toggle "Enabled". Five course badges. |
+| **Narration** | "Step five enables ClearLearn, our built-in compliance education module with five courses." |
 | **Action** | Leave enabled. Click "Continue". |
+
+Full narration: "Step five enables ClearLearn, our built-in compliance education module. It includes five courses covering PAYGW withholding fundamentals, GST compliance, superannuation guarantee, evidence pack generation, and fringe benefits tax. Each course has interactive lessons with quizzes and completion certificates."
 
 ---
 
@@ -165,9 +177,9 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `08-wizard-ready.png` — "You're All Set!" summary with all config badges |
-| **On Screen** | "You're All Set!" heading. Summary: Organisation name, PayTo Payments (enabled), ClearLearn (enabled), Auto-Ingest (enabled, Monthly), Tax Types (PAYGW, GST, SUPER badges). "Go to Dashboard" button. |
-| **Narration** | "The final step summarises everything you've configured. You can see your organisation name, which modules are enabled, your ingestion frequency, and all three selected tax types. Click 'Go to Dashboard' to enter the main application." |
+| **Screenshot** | `08-wizard-ready.png` — "You're All Set!" summary with config badges |
+| **On Screen** | "You're All Set!" heading. Summary of org, modules, frequency, tax types. |
+| **Narration** | "The final step summarises everything you've configured. Click 'Go to Dashboard' to enter." |
 | **Action** | Click "Go to Dashboard". |
 
 ---
@@ -181,9 +193,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `09-dashboard-top.png` — Stats cards and "What Needs Doing" card |
-| **On Screen** | Dashboard page. Four stat cards: "Open Periods" (2), "Locked Periods" (3), "Tax Holdings" ($XX,XXX.XX), "Alerts" (count with badge). Below: "What Needs Doing" card with overdue obligations (red, pulsing), unacknowledged alerts, and open periods needing lock. |
-| **Narration** | "The dashboard is your central compliance hub. Four cards show your current status at a glance: open and locked periods, total tax holdings across designated accounts, and outstanding alerts. The 'What Needs Doing' card highlights everything requiring your attention — overdue obligations appear in red with a pulsing indicator, unacknowledged compliance alerts are listed, and open periods past their end date prompt you to lock them." |
+| **On Screen** | Dashboard page. Four stat cards + "What Needs Doing" card below. |
+| **Narration** | "The dashboard is your central compliance hub. Four cards show current status at a glance." |
 | **Action** | Hover over each stat card briefly. Scroll down slowly. |
+
+Full narration: "The dashboard is your central compliance hub. Four cards show your current status at a glance: open and locked periods, total tax holdings across designated accounts, and outstanding alerts. The 'What Needs Doing' card highlights everything requiring your attention — overdue obligations appear in red with a pulsing indicator, unacknowledged compliance alerts are listed, and open periods past their end date prompt you to lock them."
 
 ---
 
@@ -192,9 +206,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `10-dashboard-ai-ingest.png` — AI Insights card and Automated Ingestion card |
-| **On Screen** | "AI Insights" card (indigo border, Sparkles icon) showing anomalies detected and BAS forecast with confidence level and trend arrows. "Automated Ingestion" card (cyan border, RefreshCw icon) showing enabled badge, frequency "Monthly", last ingest "1 Feb 2026", next run "1 Mar 2026", tax type badges (PAYGW, GST, SUPER), "Run Now" button. |
-| **Narration** | "The AI Insights card shows real-time anomaly detection — our Z-score analysis flags unusual PAYGW rates or GST amounts — and a linear regression forecast for your next BAS period. The Automated Ingestion card shows when your connectors last synced, the next scheduled run, and lets you trigger a manual run. Notice all three tax types are active: PAYGW, GST, and Super." |
+| **On Screen** | AI Insights card with anomalies + forecast. Automated Ingestion card with status. |
+| **Narration** | "The AI Insights card shows real-time anomaly detection and a BAS forecast for your next period." |
 | **Action** | Scroll down past these cards. |
+
+Full narration: "The AI Insights card shows real-time anomaly detection — our Z-score analysis flags unusual PAYGW rates or GST amounts — and a linear regression forecast for your next BAS period. The Automated Ingestion card shows when your connectors last synced, the next scheduled run, and lets you trigger a manual run. Notice all three tax types are active: PAYGW, GST, and Super."
 
 ---
 
@@ -202,10 +218,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `11-dashboard-charts.png` — Period Status donut, Alert Severity bars, Obligation Status donut |
-| **On Screen** | Three chart cards: Period Status (donut: Open/Locked/Archived), Alert Severity (bars: CRITICAL/ERROR/WARNING/INFO), Obligation Status (donut: PENDING/OVERDUE/SATISFIED/WAIVED). |
-| **Narration** | "Three charts visualise your compliance posture. Period status shows lifecycle distribution. Alert severity breaks down compliance alerts by criticality. Obligation status tracks tax obligations from pending through to satisfied or waived. All charts are interactive — clicking navigates directly to the relevant page." |
+| **Screenshot** | `11-dashboard-charts.png` — Period Status, Alert Severity, Obligation Status charts |
+| **On Screen** | Three chart cards: Period Status donut, Alert Severity bars, Obligation Status donut. |
+| **Narration** | "Three charts visualise your compliance posture. All charts are interactive." |
 | **Action** | Scroll down to reveal the second chart row. |
+
+Full narration: "Three charts visualise your compliance posture. Period status shows lifecycle distribution. Alert severity breaks down compliance alerts by criticality. Obligation status tracks tax obligations from pending through to satisfied or waived. All charts are interactive — clicking navigates directly to the relevant page."
 
 ---
 
@@ -213,10 +231,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `12-dashboard-bottom.png` — Tax balances bar chart, BAS trend area chart, Recent Periods, Quick Actions |
-| **On Screen** | Tax Account Balances (bar chart), BAS Payment Trend (stacked area: PAYGW blue, GST green). Below: Recent Periods (table with type, dates, status badges) and Quick Actions (2x3 grid: Manage Periods, View Ledger, Reconcile, Prepare BAS, Evidence Packs, AI Insights). |
-| **Narration** | "Tax Account Balances shows the current balance in each designated holding account. The BAS Payment Trend tracks PAYGW and GST payments over the last eight periods as a stacked area chart. Recent Periods gives quick access to your latest periods, and Quick Actions provides one-click shortcuts to common workflows." |
+| **Screenshot** | `12-dashboard-bottom.png` — Tax balances, BAS trend, Recent Periods, Quick Actions |
+| **On Screen** | Tax balances bar chart, BAS trend area chart, Recent Periods table, Quick Actions grid. |
+| **Narration** | "Tax Account Balances shows holdings. BAS Payment Trend tracks payments over eight periods." |
 | **Action** | Click "Manage Periods" in Quick Actions. |
+
+Full narration: "Tax Account Balances shows the current balance in each designated holding account. The BAS Payment Trend tracks PAYGW and GST payments over the last eight periods as a stacked area chart. Recent Periods gives quick access to your latest periods, and Quick Actions provides one-click shortcuts to common workflows."
 
 ---
 
@@ -229,9 +249,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `13-periods-list.png` — Periods table with ATO banner and status badges |
-| **On Screen** | "Periods" page. Blue ATO compliance banner at top. Table showing 6 periods: Q1 FY25 (ARCHIVED, grey), Q2-Q4 FY25 (LOCKED, green), Q1-Q2 FY26 (OPEN, blue). Each row shows type, start/end dates, status badge, version number. "Create Period" button in header. |
-| **Narration** | "The Periods page manages your accounting cycles. Each period progresses through a strict lifecycle: Open, Locked, then Archived. Open periods accept new ledger entries. Locking a period freezes it for compliance — this action is audited and creates an immutable snapshot. The version number enables optimistic concurrency control — if two users try to update the same period simultaneously, the system detects the conflict and prevents data loss." |
-| **Action** | Click on the Q1 FY26 (OPEN) period row to open the detail page. |
+| **On Screen** | "Periods" page. ATO banner, 6 periods with status badges, "Create Period" button. |
+| **Narration** | "The Periods page manages your accounting cycles through a strict lifecycle: Open, Locked, Archived." |
+| **Action** | Click on the Q1 FY26 (OPEN) period row to open detail. |
+
+Full narration: "The Periods page manages your accounting cycles. Each period progresses through a strict lifecycle: Open, Locked, then Archived. Open periods accept new ledger entries. Locking a period freezes it for compliance — this action is audited and creates an immutable snapshot. The version number enables optimistic concurrency control — if two users try to update the same period simultaneously, the system detects the conflict and prevents data loss."
 
 ---
 
@@ -240,9 +262,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `14-period-detail-open.png` — Open period with actions, reconciliation summary |
-| **On Screen** | Period detail for Q1 FY26 OPEN. Actions card with "Lock Period" button. Reconciliation card showing Expected, Actual, Variance amounts with status badges. Quick Links: "View Ledger Entries", "Generate Evidence Pack". |
-| **Narration** | "Opening a period shows its full detail. The Actions card lets you lock the period — it checks reconciliation status first and warns about any variances. The reconciliation summary shows expected versus actual tax allocations broken down by tax type, with colour-coded variance indicators." |
+| **On Screen** | Period detail Q1 FY26 OPEN. Lock button, reconciliation summary, quick links. |
+| **Narration** | "Opening a period shows its full detail. The Actions card lets you lock the period." |
 | **Action** | Click browser back. Click on a LOCKED period (Q3 FY25). |
+
+Full narration: "Opening a period shows its full detail. The Actions card lets you lock the period — it checks reconciliation status first and warns about any variances. The reconciliation summary shows expected versus actual tax allocations broken down by tax type, with colour-coded variance indicators."
 
 ---
 
@@ -251,9 +275,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `15-period-detail-locked.png` — Locked period with green checkmark |
-| **On Screen** | Period detail for Q3 FY25 LOCKED. Green checkmark "Period is locked" with lock date. "Reopen Period" button with reason textarea. Reconciliation card showing all balanced. |
-| **Narration** | "A locked period shows a green confirmation with the exact lock timestamp. Reopening requires a documented reason — this is logged in the immutable audit trail. The period snapshot created at lock time can be independently verified using our CLI verification tools." |
+| **On Screen** | Q3 FY25 LOCKED. Green checkmark, lock date, "Reopen Period" button, balanced reconciliation. |
+| **Narration** | "A locked period shows a green confirmation. Reopening requires a documented reason." |
 | **Action** | Navigate to the Ledger page via sidebar. |
+
+Full narration: "A locked period shows a green confirmation with the exact lock timestamp. Reopening requires a documented reason — this is logged in the immutable audit trail. The period snapshot created at lock time can be independently verified using our CLI verification tools."
 
 ---
 
@@ -266,9 +292,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `16-ledger-overview.png` — Ledger page with period selector, summary cards, charts |
-| **On Screen** | "Ledger" page. Period selector buttons. Four summary cards: Total Debits (green), Total Credits (red), Net, Entry Count. Two charts: Entries by Type (donut) and Debits vs Credits (bar). Filter buttons. Search input. |
-| **Narration** | "The Ledger is your append-only financial record. Select a period to view its entries. Summary cards show total debits and credits with a net balance. The donut chart breaks down entries by type — payroll gross, PAYGW withheld, GST collected — while the bar chart compares debits against credits. You can filter by entry type or search by description." |
+| **On Screen** | "Ledger" page. Period selector, summary cards, donut + bar charts, filters, search. |
+| **Narration** | "The Ledger is your append-only financial record. Select a period to view its entries." |
 | **Action** | Scroll down to show the entries table. |
+
+Full narration: "The Ledger is your append-only financial record. Select a period to view its entries. Summary cards show total debits and credits with a net balance. The donut chart breaks down entries by type — payroll gross, PAYGW withheld, GST collected — while the bar chart compares debits against credits. You can filter by entry type or search by description."
 
 ---
 
@@ -277,9 +305,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `17-ledger-entries.png` — Entries table with type badges and coloured amounts |
-| **On Screen** | Table: Date, Type (coloured badge), Account, Description, Amount (green debits, red credits). Rows showing PAYROLL_GROSS, PAYGW_WITHHELD, GST_COLLECTED, FUNDING_ALLOCATED entries. |
-| **Narration** | "Each ledger entry shows its date, type badge, account, description, and amount. Debits appear in green, credits in red. The ledger is immutable — entries cannot be modified or deleted once posted. This is enforced at the application layer with Prisma middleware and at the database layer with PostgreSQL triggers." |
+| **On Screen** | Table: Date, Type badge, Account, Description, Amount (green debits, red credits). |
+| **Narration** | "Each entry shows date, type, account, description, and amount. The ledger is immutable." |
 | **Action** | Click "Post Entry" button. |
+
+Full narration: "Each ledger entry shows its date, type badge, account, description, and amount. Debits appear in green, credits in red. The ledger is immutable — entries cannot be modified or deleted once posted. This is enforced at the application layer with Prisma middleware and at the database layer with PostgreSQL triggers."
 
 ---
 
@@ -288,9 +318,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `18-post-entry-modal.png` — Post entry modal with AI suggestion |
-| **On Screen** | Modal: Account dropdown, Entry Type dropdown, Amount field, Description field. "AI Suggest Entry Type" button. AI Suggestion box: Sparkles icon, confidence badge (85%), suggested type, reasoning, "Accept Suggestion" button. |
-| **Narration** | "When posting a new entry, the 'AI Suggest Entry Type' button sends the description to our AI categorisation engine, which returns a suggested entry type with a confidence score and reasoning. You can accept the suggestion with one click, or choose manually. This feature gracefully degrades to rule-based matching when no AI API key is configured." |
+| **On Screen** | Modal: Account, Type, Amount, Description fields. AI suggestion box with confidence badge. |
+| **Narration** | "The 'AI Suggest Entry Type' button returns a suggested type with confidence score and reasoning." |
 | **Action** | Close the modal. Click "Import CSV" button. |
+
+Full narration: "When posting a new entry, the 'AI Suggest Entry Type' button sends the description to our AI categorisation engine, which returns a suggested entry type with a confidence score and reasoning. You can accept the suggestion with one click, or choose manually. This feature gracefully degrades to rule-based matching when no AI API key is configured."
 
 ---
 
@@ -299,8 +331,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `19-csv-import.png` — CSV import modal with preview table |
-| **On Screen** | CSV Import modal. File picker. Preview table with coloured status rows: green (posted), ready (default), red (invalid). "Post All" button. |
-| **Narration** | "Bulk imports are supported via CSV. Upload a file with date, entry type, description, amount, and account code columns. The preview validates each row — green rows were posted successfully, red rows have validation errors." |
+| **On Screen** | CSV Import modal. File picker, preview table with colour-coded status rows. |
+| **Narration** | "Bulk imports are supported via CSV. The preview validates each row before posting." |
 | **Action** | Close the modal. Navigate to Accounts via sidebar. |
 
 ---
@@ -310,9 +342,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `20-accounts-page.png` — Accounts table with tax account summary and type badges |
-| **On Screen** | "Accounts" page. Tax Account Summary grid: PAYGW Holding, GST Holding, Super Guarantee Holding — each with "Tax Account" badge. Filter buttons: All Types, REVENUE, EXPENSE, ASSET, LIABILITY. Table: Code, Name, Type badge, Designation. |
-| **Narration** | "The Accounts page is your chart of accounts. Tax holding accounts are highlighted at the top — these are the designated accounts where tax obligations are allocated. Accounts use optimistic concurrency control with version numbers, so concurrent edits are detected and prevented." |
+| **On Screen** | "Accounts" page. Tax account summary grid, type filters, accounts table. |
+| **Narration** | "The Accounts page is your chart of accounts. Tax holding accounts are highlighted at the top." |
 | **Action** | Navigate to Tax Calculator via sidebar. |
+
+Full narration: "The Accounts page is your chart of accounts. Tax holding accounts are highlighted at the top — these are the designated accounts where tax obligations are allocated. Accounts use optimistic concurrency control with version numbers, so concurrent edits are detected and prevented."
 
 ---
 
@@ -325,9 +359,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `21-tax-calculator.png` — PAYGW calculator with result |
-| **On Screen** | "Tax Calculator" page. PAYGW Calculator: Gross salary input, tax scale selector, calculate button, result showing tax amount and effective rate. Additional sections: GST Calculator, Super Calculator, FBT Calculator. |
-| **Narration** | "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all four tax types. The PAYGW calculator implements the coefficient formula exactly as specified — enter a gross salary amount, select the tax scale, and get the precise withholding amount. The GST calculator handles inclusive and exclusive calculations at 10%. The Super calculator applies the current 12% SG rate with quarterly cap. And the FBT calculator supports both Type 1 and Type 2 gross-up at the 47% rate." |
+| **On Screen** | "Tax Calculator" page. PAYGW, GST, Super, and FBT calculators. |
+| **Narration** | "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all four tax types." |
 | **Action** | Enter a gross salary (e.g. $75,000), click Calculate. Navigate to BAS via sidebar. |
+
+Full narration: "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all four tax types. The PAYGW calculator implements the coefficient formula exactly as specified — enter a gross salary amount, select the tax scale, and get the precise withholding amount. The GST calculator handles inclusive and exclusive calculations at 10%. The Super calculator applies the current 12% SG rate with quarterly cap. And the FBT calculator supports both Type 1 and Type 2 gross-up at the 47% rate."
 
 ---
 
@@ -339,10 +375,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `22-bas-overview.png` — BAS page with prepare card, AI forecast, FTL penalty warning |
-| **On Screen** | "Business Activity Statements" page. Blue info banner. AI Forecast banner with trend arrows. FTL Penalty Warning (if drafts pending). "Prepare BAS" card with locked period selector and "Prepare BAS" button. |
-| **Narration** | "The BAS page manages the full lifecycle of your Business Activity Statements. The blue banner clarifies that ClearCompliance prepares your BAS internally — you lodge separately through the ATO Business Portal. The AI forecast shows a regression estimate for your next period's total payable. Draft BAS returns show failure-to-lodge penalty warnings with current ATO penalty rates." |
+| **Screenshot** | `22-bas-overview.png` — BAS page with prepare card, AI forecast, FTL penalty |
+| **On Screen** | "Business Activity Statements" page. Info banner, AI forecast, prepare card. |
+| **Narration** | "The BAS page manages the full lifecycle of your Business Activity Statements." |
 | **Action** | Scroll down to BAS History. Click "View" on a LODGED return. |
+
+Full narration: "The BAS page manages the full lifecycle of your Business Activity Statements. The blue banner clarifies that ClearCompliance prepares your BAS internally — you lodge separately through the ATO Business Portal. The AI forecast shows a regression estimate for your next period's total payable. Draft BAS returns show failure-to-lodge penalty warnings with current ATO penalty rates."
 
 ---
 
@@ -350,10 +388,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `23-bas-detail-lodged.png` — BAS detail with lifecycle stepper, ATO status, PAYGW/GST sections |
-| **On Screen** | BAS Return Detail. Status: LODGED. Lifecycle stepper (4 steps). Green ATO Lodgement Status with reference number. PAYGW section (W1-W4). GST section (G1, 1A). Manual adjustments section (collapsible). |
-| **Narration** | "A lodged BAS return shows the complete ATO form with all field mappings. The lifecycle stepper tracks progress from preparation through to payment. Every BAS field is displayed: W1 through W5 for PAYGW, G1 through G20 for GST. The manual adjustments section supports 14 override fields — G2 through G4, G7, G9, G10, G13, G15, G18, 5A, 5B, 6A, 6B, and 7C — for situations where calculated values need manual correction." |
+| **Screenshot** | `23-bas-detail-lodged.png` — BAS detail with lifecycle stepper, ATO status |
+| **On Screen** | BAS Return Detail (LODGED). Lifecycle stepper, PAYGW/GST sections, adjustments. |
+| **Narration** | "A lodged BAS return shows the complete ATO form with all field mappings." |
 | **Action** | Scroll down to show more BAS fields and the trend chart. |
+
+Full narration: "A lodged BAS return shows the complete ATO form with all field mappings. The lifecycle stepper tracks progress from preparation through to payment. Every BAS field is displayed: W1 through W5 for PAYGW, G1 through G20 for GST. The manual adjustments section supports 14 override fields — G2 through G4, G7, G9, G10, G13, G15, G18, 5A, 5B, 6A, 6B, and 7C — for situations where calculated values need manual correction."
 
 ---
 
@@ -362,8 +402,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `24-bas-label9.png` — Label 9 total, trend chart |
-| **On Screen** | GST Payable box. Label 9 — Total Payable (large bold). Payment due date. BAS Trend area chart (PAYGW blue, GST green, 8 periods). |
-| **Narration** | "Label 9 is the total amount payable to the ATO, displayed prominently. The BAS Trend chart tracks PAYGW and GST payments over the last eight periods, making it easy to spot trends or anomalies." |
+| **On Screen** | GST Payable, Label 9 total (bold), payment due date, BAS Trend chart. |
+| **Narration** | "Label 9 is the total amount payable to the ATO. The BAS Trend chart tracks eight periods." |
 | **Action** | Navigate to Evidence via sidebar. |
 
 ---
@@ -376,10 +416,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `25-evidence-packs.png` — Evidence page with verification badges and download controls |
-| **On Screen** | "Evidence Packs" page. Period selector. Generated pack card: green checkmark, timestamp. Manifest Summary: Period Type, Entry Count, Snapshot Hash, Chain Hash. Three verification badges: "Hash Chain Verified" (green), "Snapshot Verified" (green), "Ready for Download" (grey). Download format: ZIP / JSON. |
-| **Narration** | "Evidence packs are cryptographically signed compliance packages for ATO record-keeping. Select a locked period, generate, and the system creates a tamper-evident package containing every ledger entry, the period snapshot, the hash chain, and an audit trail. Three verification badges confirm integrity: SHA-256 chained hashes, snapshot matching, and Ed25519 digital signatures. These can also be independently verified using our command-line tools — `verify:chain` and `verify:snapshots`." |
+| **Screenshot** | `25-evidence-packs.png` — Evidence page with verification badges |
+| **On Screen** | "Evidence Packs" page. Period selector, manifest summary, three verification badges. |
+| **Narration** | "Evidence packs are cryptographically signed compliance packages for ATO record-keeping." |
 | **Action** | Navigate to Obligations via sidebar. |
+
+Full narration: "Evidence packs are cryptographically signed compliance packages for ATO record-keeping. Select a locked period, generate, and the system creates a tamper-evident package containing every ledger entry, the period snapshot, the hash chain, and an audit trail. Three verification badges confirm integrity: SHA-256 chained hashes, snapshot matching, and Ed25519 digital signatures. These can also be independently verified using our command-line tools — `verify:chain` and `verify:snapshots`."
 
 ---
 
@@ -388,9 +430,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `26-obligations.png` — Obligations with summary stats, chart, and table |
-| **On Screen** | "Obligations" page. Four stat cards: Total, Pending, Overdue (red), Satisfied. Pie chart. Table: Type, Amount, Due Date, Status badge, Actions. |
-| **Narration** | "The Obligations page tracks every tax obligation against ATO lodgement deadlines. Overdue obligations are highlighted in red. You can satisfy obligations when payment is confirmed, or waive them with a documented reason — both actions are recorded in the immutable audit trail. Obligations also use optimistic concurrency control to prevent conflicting updates." |
+| **On Screen** | "Obligations" page. Four stat cards, pie chart, obligations table. |
+| **Narration** | "The Obligations page tracks every tax obligation against ATO lodgement deadlines." |
 | **Action** | Navigate to Alerts via sidebar. |
+
+Full narration: "The Obligations page tracks every tax obligation against ATO lodgement deadlines. Overdue obligations are highlighted in red. You can satisfy obligations when payment is confirmed, or waive them with a documented reason — both actions are recorded in the immutable audit trail. Obligations also use optimistic concurrency control to prevent conflicting updates."
 
 ---
 
@@ -399,9 +443,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `27-alerts.png` — Alerts with severity chart and alert cards |
-| **On Screen** | "Alerts" page. Unacknowledged count. Severity bar chart. Alert cards: severity badge, title, description, evidence table, "Acknowledge" button. Example alerts: "PAYGW rate variance", "Missing evidence pack". |
-| **Narration** | "Compliance alerts are generated by rule-based monitoring across your data. Each alert has a severity level and includes evidence that triggered it. Acknowledging requires a reason, permanently recorded in the audit trail. This creates a defensible compliance record showing you identified, reviewed, and responded to every issue." |
+| **On Screen** | "Alerts" page. Severity chart, alert cards with evidence, "Acknowledge" button. |
+| **Narration** | "Compliance alerts are generated by rule-based monitoring. Each has severity and evidence." |
 | **Action** | Navigate to Incidents via sidebar. |
+
+Full narration: "Compliance alerts are generated by rule-based monitoring across your data. Each alert has a severity level and includes evidence that triggered it. Acknowledging requires a reason, permanently recorded in the audit trail. This creates a defensible compliance record showing you identified, reviewed, and responded to every issue."
 
 ---
 
@@ -410,8 +456,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `28-incidents.png` — Incidents table with security events |
-| **On Screen** | "Incidents" page. Table: hash chain verification failures, rate limiting, unauthorised access attempts. Severity levels, timestamps. |
-| **Narration** | "The Incidents page tracks security events — hash chain verification failures, rate limiting triggers, unauthorised access attempts, and system integrity events. This provides a complete security audit trail alongside your compliance records." |
+| **On Screen** | "Incidents" page. Table of security events with severity and timestamps. |
+| **Narration** | "The Incidents page tracks security events and provides a complete security audit trail." |
 | **Action** | Navigate to Reconciliation via sidebar. |
 
 ---
@@ -425,8 +471,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `29-reconciliation.png` — Reconciliation summary with variance table |
-| **On Screen** | "Reconciliation" page. Period selector. Summary: Expected, Actual, Variance. Table: Tax Type, Expected, Actual, Variance, Status (BALANCED/OVER/UNDER). |
-| **Narration** | "Reconciliation compares expected tax obligations against actual allocations for each period. The variance table breaks this down by tax type — PAYGW, GST, and Super — with colour-coded status badges. Periods should be fully balanced before locking." |
+| **On Screen** | "Reconciliation" page. Period selector, summary, variance table by tax type. |
+| **Narration** | "Reconciliation compares expected tax obligations against actual allocations for each period." |
 | **Action** | Navigate to Allocations via sidebar. |
 
 ---
@@ -436,8 +482,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `30-allocations.png` — Allocation summary and table |
-| **On Screen** | "Allocations" page. Summary cards: Total Allocated, PAYGW, GST, Super. Table: Period, Tax Type, Account, Amount, Status. |
-| **Narration** | "The Allocations page shows how funds have been distributed across tax holding accounts. The automated ingestion system creates allocations automatically when it sweeps, or you can create manual allocations." |
+| **On Screen** | "Allocations" page. Summary cards by tax type, allocations table. |
+| **Narration** | "The Allocations page shows fund distribution across tax holding accounts." |
 | **Action** | Navigate to Integrations via sidebar. |
 
 ---
@@ -450,10 +496,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `31-integrations.png` — Connected integrations with sync status, available connectors |
-| **On Screen** | "Integrations" page. Connected: Xero (ACTIVE, last synced), ANZ Bank via Basiq (ACTIVE). Available connectors grouped by category. Sync history showing recent logs with status badges (SUCCESS green, FAILED red). |
-| **Narration** | "The Integrations page manages all your external connections. Connected integrations show their status and last sync time — you can trigger a manual sync at any time. The sync history table shows recent synchronisation results with timestamps, record counts, and error details for failed syncs. We support OAuth-based connections for Xero, MYOB, QuickBooks, and API key-based connections for KeyPay, Reckon, and Basiq bank feeds." |
+| **Screenshot** | `31-integrations.png` — Connected integrations with sync status |
+| **On Screen** | "Integrations" page. Connected integrations, available connectors, sync history. |
+| **Narration** | "The Integrations page manages all your external connections and sync history." |
 | **Action** | Click "Sync Now" on Xero integration to show sync in progress. |
+
+Full narration: "The Integrations page manages all your external connections. Connected integrations show their status and last sync time — you can trigger a manual sync at any time. The sync history table shows recent synchronisation results with timestamps, record counts, and error details for failed syncs. We support OAuth-based connections for Xero, MYOB, QuickBooks, and API key-based connections for KeyPay, Reckon, and Basiq bank feeds."
 
 ---
 
@@ -461,10 +509,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `32-ingest-sweep.png` — Ingest sweep status, history table with sweep details |
-| **On Screen** | Ingest sweep section (or dedicated page). Status card: Auto-Ingest Enabled, Frequency Monthly, Tax Types (PAYGW, GST, SUPER), Last Ingest (1 Feb 2026), Next Run (1 Mar 2026), "Run Now" button. History table showing 5 sweep logs: 3 SUCCESS (green), 1 PARTIAL (amber), 1 FAILED (red). Each row: date, triggered by (SCHEDULED/MANUAL), status, integrations synced, transactions fetched/imported, allocations created, sweep amount, duration. |
-| **Narration** | "The Ingest Sweep History shows every automated and manual data ingestion run. Each sweep syncs connected integrations, imports transactions, creates tax allocations, and sweeps funds to holding accounts. The history shows mixed results — most succeed, but you can see a partial sweep where one bank feed timed out, and a failed sweep where OAuth tokens expired. The system tracks integrations synced, transaction counts, and total swept amounts for full auditability." |
+| **Screenshot** | `32-ingest-sweep.png` — Ingest sweep status and history |
+| **On Screen** | Ingest sweep section. Status card, "Run Now" button, 5 sweep history rows. |
+| **Narration** | "The Ingest Sweep History shows every automated and manual data ingestion run." |
 | **Action** | Navigate to PayTo via sidebar. |
+
+Full narration: "The Ingest Sweep History shows every automated and manual data ingestion run. Each sweep syncs connected integrations, imports transactions, creates tax allocations, and sweeps funds to holding accounts. The history shows mixed results — most succeed, but you can see a partial sweep where one bank feed timed out, and a failed sweep where OAuth tokens expired. The system tracks integrations synced, transaction counts, and total swept amounts for full auditability."
 
 ---
 
@@ -472,10 +522,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `33-payto.png` — PayTo agreements, payments history, trust account config |
-| **On Screen** | "PayTo Agreements" page. Agreement cards: Agreement ID, status (ACTIVE), financial institution, account details. Payments History: Date, Status (SETTLED green), Amount, Reference. Trust Account Setup: BSB (062-000), Account Number (10987654), Name (Greenfield Tax Trust Account). |
-| **Narration** | "PayTo integrates with Australia's New Payments Platform for automatic BAS payments. You create PayTo mandates that authorise direct debits from your trust account when BAS amounts are due. The payments history shows every transaction with full audit trail. Trust account details are configured and linked to your PayTo agreements." |
+| **Screenshot** | `33-payto.png` — PayTo agreements, payments, trust account config |
+| **On Screen** | "PayTo Agreements" page. Agreement cards, payments history, trust account setup. |
+| **Narration** | "PayTo integrates with Australia's New Payments Platform for automatic BAS payments." |
 | **Action** | Navigate to Trust Accounts via sidebar. |
+
+Full narration: "PayTo integrates with Australia's New Payments Platform for automatic BAS payments. You create PayTo mandates that authorise direct debits from your trust account when BAS amounts are due. The payments history shows every transaction with full audit trail. Trust account details are configured and linked to your PayTo agreements."
 
 ---
 
@@ -483,9 +535,9 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `34-trust-accounts.png` — Trust account balance, funding actions, transaction history |
-| **On Screen** | "Trust Accounts" page. Account card: BSB, Account Number, Name, Current Balance (large, bold). Funding buttons: "Add Funds", "Sweep Funds". Transaction History table. |
-| **Narration** | "Trust Accounts shows your designated trust account balance and transaction history. Funds flow in through manual deposits or automated sweeps, and flow out through PayTo payments to the ATO. Every movement is recorded and traceable." |
+| **Screenshot** | `34-trust-accounts.png` — Trust account balance, funding, transactions |
+| **On Screen** | "Trust Accounts" page. Account card, funding buttons, transaction history. |
+| **Narration** | "Trust Accounts shows your designated trust account balance and transaction history." |
 | **Action** | Navigate to AI Insights via sidebar. |
 
 ---
@@ -499,9 +551,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `35-ai-chatbot.png` — AI chatbot with compliance Q&A |
-| **On Screen** | "AI Insights" page (gradient header, Sparkles icon). Blue advisory banner. Four tabs: Chatbot (active), Anomaly Detection, BAS Forecast, Search. Chat conversation with context-aware compliance Q&A. |
-| **Narration** | "AI Insights provides four intelligent features. The Chatbot is a context-aware compliance assistant — it gathers information about your organisation's data before responding. Ask about PAYGW calculations, GST obligations, super guarantee, BAS deadlines, or FBT. In demo mode, it responds with realistic, topic-specific answers. In production, it uses the Claude API with your actual organisation data for personalised guidance." |
-| **Action** | Type "What is my current GST liability?" and press Enter. Read the response. Then type "How does PAYGW withholding work?" and press Enter. Click the "Anomaly Detection" tab. |
+| **On Screen** | "AI Insights" page. Four tabs: Chatbot (active), Anomaly Detection, BAS Forecast, Search. |
+| **Narration** | "AI Insights provides four intelligent features. The Chatbot is a context-aware compliance assistant." |
+| **Action** | Type a GST question, then a PAYGW question. Click "Anomaly Detection" tab. |
+
+Full narration: "AI Insights provides four intelligent features. The Chatbot is a context-aware compliance assistant — it gathers information about your organisation's data before responding. Ask about PAYGW calculations, GST obligations, super guarantee, BAS deadlines, or FBT. In demo mode, it responds with realistic, topic-specific answers. In production, it uses the Claude API with your actual organisation data for personalised guidance."
 
 ---
 
@@ -510,9 +564,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `36-ai-anomalies.png` — Anomaly detection with Z-scores |
-| **On Screen** | Anomaly Detection tab. Anomaly cards: PAYGW rate deviation (Z-score), GST spike, Payroll increase. Each showing period, Z-score, reason, "Acknowledge" button. |
-| **Narration** | "Anomaly Detection uses Z-score statistical analysis to flag unusual patterns. It compares each period's data against your historical baseline. A Z-score above 2.0 indicates significant deviation — here we see a GST spike at 2.4 standard deviations that warrants investigation. The algorithm requires at least three historical periods for reliable detection." |
+| **On Screen** | Anomaly Detection tab. Anomaly cards with Z-scores and "Acknowledge" buttons. |
+| **Narration** | "Anomaly Detection uses Z-score analysis to flag unusual patterns against your historical baseline." |
 | **Action** | Click "BAS Forecast" tab. |
+
+Full narration: "Anomaly Detection uses Z-score statistical analysis to flag unusual patterns. It compares each period's data against your historical baseline. A Z-score above 2.0 indicates significant deviation — here we see a GST spike at 2.4 standard deviations that warrants investigation. The algorithm requires at least three historical periods for reliable detection."
 
 ---
 
@@ -521,8 +577,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `37-ai-forecast.png` — BAS forecast with confidence and trend chart |
-| **On Screen** | BAS Forecast tab. Forecast card: Next period amount (large, bold), confidence badge, trend arrows. Historical chart. |
-| **Narration** | "The BAS Forecast uses linear regression on your historical locked periods to predict the next BAS total payable. The confidence level reflects prediction quality based on data volume and consistency. Trend arrows show PAYGW and GST direction." |
+| **On Screen** | BAS Forecast tab. Forecast amount, confidence badge, trend arrows, historical chart. |
+| **Narration** | "The BAS Forecast uses linear regression on historical locked periods to predict the next total." |
 | **Action** | Click "Search" tab. |
 
 ---
@@ -532,8 +588,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `38-ai-search.png` — Natural language search with results |
-| **On Screen** | Search tab. Search input. Results showing matched records with relevance scores. |
-| **Narration** | "Natural language search lets you query compliance records in plain English. Ask 'show me all payroll entries over ten thousand dollars' and the system interprets your query using AI, falling back to keyword search when the API isn't available." |
+| **On Screen** | Search tab. Search input, matched records with relevance scores. |
+| **Narration** | "Natural language search lets you query compliance records in plain English." |
 | **Action** | Navigate to Learn via sidebar. |
 
 ---
@@ -547,9 +603,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `39-clearlearn.png` — ClearLearn course cards with progress bars |
-| **On Screen** | "ClearLearn" page. Five course cards with progress bars: PAYGW Fundamentals (66%), GST Compliance (100%, completed), Super Guarantee, Evidence Packs (50%), FBT Overview. |
-| **Narration** | "ClearLearn is the built-in compliance education module. Five courses cover key areas of Australian tax compliance. Progress bars track completion — when a course is fully completed with passing scores, you earn a downloadable certificate. This demonstrates ongoing compliance knowledge to the ATO." |
+| **On Screen** | "ClearLearn" page. Five course cards with progress bars. |
+| **Narration** | "ClearLearn is the built-in compliance education module with five Australian tax courses." |
 | **Action** | Navigate to Audit via sidebar. |
+
+Full narration: "ClearLearn is the built-in compliance education module. Five courses cover key areas of Australian tax compliance. Progress bars track completion — when a course is fully completed with passing scores, you earn a downloadable certificate. This demonstrates ongoing compliance knowledge to the ATO."
 
 ---
 
@@ -558,9 +616,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `40-audit-log.png` — Audit log with filters and events table |
-| **On Screen** | "Audit Log" page. Filters: date range, Entity Type, Action, search. Events table: Timestamp, Action, Entity Type, Entity ID, User, Details. Multiple rows across different users. |
-| **Narration** | "The Audit Log provides a complete, immutable record of every action. Each event is hash-chained — the hash of each entry includes the previous entry's hash, creating a tamper-evident chain that can be cryptographically verified. This log is enforced at the Prisma middleware layer and with PostgreSQL triggers — entries cannot be modified or deleted, even by administrators. The chain can be independently verified using the `verify:chain` CLI tool." |
+| **On Screen** | "Audit Log" page. Filters, events table with timestamps and details. |
+| **Narration** | "The Audit Log provides a complete, immutable, hash-chained record of every action." |
 | **Action** | Navigate to Settings via sidebar. |
+
+Full narration: "The Audit Log provides a complete, immutable record of every action. Each event is hash-chained — the hash of each entry includes the previous entry's hash, creating a tamper-evident chain that can be cryptographically verified. This log is enforced at the Prisma middleware layer and with PostgreSQL triggers — entries cannot be modified or deleted, even by administrators. The chain can be independently verified using the `verify:chain` CLI tool."
 
 ---
 
@@ -572,10 +632,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `41-settings.png` — Settings page with org info, tax specs, feature toggles |
-| **On Screen** | "Settings" page. Organisation: name, ID. User Profile: email, role badge (OWNER), MFA status (Enabled, TOTP). Tax Specifications: GST 10%, Super 12%, FBT 47%. Feature Modules: ClearLearn, AI Features. Theme: Light/Dark/System. Demo Data Management: dataset list, "Reset Demo Data" button. |
-| **Narration** | "Settings gives you control over your organisation. Notice the user profile shows MFA status — this account has TOTP multi-factor authentication enabled. Tax Specifications show active rates. Feature modules can be toggled independently. The theme switcher supports light, dark, and system-preference modes." |
+| **Screenshot** | `41-settings.png` — Settings page with org info, tax specs, toggles |
+| **On Screen** | "Settings" page. Org info, user profile with MFA, tax specs, feature toggles, theme. |
+| **Narration** | "Settings gives you control over your organisation. Notice the MFA status is enabled." |
 | **Action** | Scroll down to the MFA Setup section. |
+
+Full narration: "Settings gives you control over your organisation. Notice the user profile shows MFA status — this account has TOTP multi-factor authentication enabled. Tax Specifications show active rates. Feature modules can be toggled independently. The theme switcher supports light, dark, and system-preference modes."
 
 ---
 
@@ -583,10 +645,12 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 
 | | |
 |---|---|
-| **Screenshot** | `42-mfa-setup.png` — MFA setup section with TOTP QR code and recovery codes |
-| **On Screen** | MFA Setup section in Settings. Two options: TOTP (authenticator app) and WebAuthn (security key). TOTP selected: QR code displayed, manual entry key, 6-digit verification input. After verification: 8 recovery codes displayed with "Copy" and "Download" buttons. |
-| **Narration** | "Multi-factor authentication supports two methods: TOTP with any authenticator app — Google Authenticator, Authy, 1Password — and WebAuthn for hardware security keys like YubiKey. When setting up TOTP, scan the QR code, enter the 6-digit code to verify, and you receive 8 one-time recovery codes. These recovery codes are bcrypt-hashed and stored securely. TOTP secrets are encrypted with AES-256-GCM at rest. Organisation owners can enforce MFA for all users." |
+| **Screenshot** | `42-mfa-setup.png` — MFA setup with TOTP QR code and recovery codes |
+| **On Screen** | MFA Setup. TOTP and WebAuthn options, QR code, verification input, recovery codes. |
+| **Narration** | "MFA supports TOTP with any authenticator app and WebAuthn for hardware security keys." |
 | **Action** | Navigate to the Agent/Organisations section. |
+
+Full narration: "Multi-factor authentication supports two methods: TOTP with any authenticator app — Google Authenticator, Authy, 1Password — and WebAuthn for hardware security keys like YubiKey. When setting up TOTP, scan the QR code, enter the 6-digit code to verify, and you receive 8 one-time recovery codes. These recovery codes are bcrypt-hashed and stored securely. TOTP secrets are encrypted with AES-256-GCM at rest. Organisation owners can enforce MFA for all users."
 
 ---
 
@@ -595,9 +659,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `43-agent-clients.png` — Agent client access list with 3 clients |
-| **On Screen** | Agent Client Management page (or section). Three client cards: Northside Plumbing Services (FULL access, expires Aug 2026), Coastal Café & Catering (READ_ONLY, no expiry), Summit Engineering Group (LIMITED, EXPIRED, was June 2025). Each showing: client name, ABN, access level badge, granted date, expiry, notes. Actions: "Edit", "Revoke". "Grant New Access" button at top. |
-| **Narration** | "For tax agents managing multiple clients, the Agent Client Management page shows all client organisations with their access levels. Three levels are supported: Full access for complete BAS preparation and lodgement, Read-Only for audit reviews, and Limited for restricted operations. Access can be time-limited — notice Summit Engineering's access has expired. You can grant, modify, or revoke access at any time, with every change recorded in the audit trail." |
+| **On Screen** | Agent Client Management. Three client cards with access levels, ABNs, expiry dates. |
+| **Narration** | "For tax agents, the Client Management page shows all client organisations with access levels." |
 | **Action** | Show the organisation switcher. |
+
+Full narration: "For tax agents managing multiple clients, the Agent Client Management page shows all client organisations with their access levels. Three levels are supported: Full access for complete BAS preparation and lodgement, Read-Only for audit reviews, and Limited for restricted operations. Access can be time-limited — notice Summit Engineering's access has expired. You can grant, modify, or revoke access at any time, with every change recorded in the audit trail."
 
 ---
 
@@ -606,9 +672,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `44-org-switching.png` — Organisation switcher showing 4 organisations |
-| **On Screen** | Organisation switcher dropdown or modal. Four organisations listed: Greenfield Consulting Pty Ltd (Home, AGENT badge), Northside Plumbing Services (FULL access), Coastal Café & Catering (READ_ONLY), Summit Engineering Group (LIMITED, expired warning). ABNs and ACNs shown. |
-| **Narration** | "Tax agents can switch between organisations using the org switcher. The home organisation — Greenfield Consulting — is marked as the Agent. Client organisations show their access level. Read-Only access restricts the user to viewing data without making changes. Switching generates a scoped JWT token for the target organisation, maintaining full tenant isolation — the agent sees only that client's data, enforced by both application middleware and PostgreSQL row-level security." |
-| **Action** | Select Northside Plumbing, observe the dashboard updates. Switch back to Greenfield. |
+| **On Screen** | Org switcher with 4 organisations, access levels, ABNs/ACNs. |
+| **Narration** | "Tax agents switch between organisations using the org switcher with scoped JWT tokens." |
+| **Action** | Select Northside Plumbing, observe dashboard updates. Switch back. |
+
+Full narration: "Tax agents can switch between organisations using the org switcher. The home organisation — Greenfield Consulting — is marked as the Agent. Client organisations show their access level. Read-Only access restricts the user to viewing data without making changes. Switching generates a scoped JWT token for the target organisation, maintaining full tenant isolation — the agent sees only that client's data, enforced by both application middleware and PostgreSQL row-level security."
 
 ---
 
@@ -617,9 +685,11 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `45-regulator.png` — Regulator token management |
-| **On Screen** | Regulator-related page. Token list with expiry dates and usage tracking. |
-| **Narration** | "ClearCompliance supports secure regulator access. Administrators issue time-limited, SHA-256 hashed tokens that grant read-only access to evidence packs and audit logs. Tokens expire automatically, usage is tracked, and they can be revoked at any time. This gives the ATO or auditors controlled access without exposing operational data." |
+| **On Screen** | Regulator page. Token list with expiry dates and usage tracking. |
+| **Narration** | "ClearCompliance supports secure regulator access with time-limited, hashed tokens." |
 | **Action** | Navigate to Help via sidebar. |
+
+Full narration: "ClearCompliance supports secure regulator access. Administrators issue time-limited, SHA-256 hashed tokens that grant read-only access to evidence packs and audit logs. Tokens expire automatically, usage is tracked, and they can be revoked at any time. This gives the ATO or auditors controlled access without exposing operational data."
 
 ---
 
@@ -632,8 +702,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `46-help-page.png` — Help page with feature documentation grid |
-| **On Screen** | "Help" page. Grid of feature cards with icons: Dashboard, Periods, Ledger, BAS, Evidence, Obligations, Alerts, Incidents, Integrations, AI Insights, ClearLearn, Audit Log, Regulator, Settings, Auto-Ingest, MFA, and more. |
-| **Narration** | "The Help page provides comprehensive in-app documentation for every feature. Each card links to detailed guidance. Context-sensitive help is available on every page via the question mark icon, which opens a slide-out panel with page-specific information." |
+| **On Screen** | "Help" page. Grid of feature cards with icons covering all modules. |
+| **Narration** | "The Help page provides comprehensive in-app documentation for every feature." |
 | **Action** | Click the question mark icon to show the help panel. |
 
 ---
@@ -643,8 +713,8 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 | | |
 |---|---|
 | **Screenshot** | `47-help-panel.png` — Slide-out help panel |
-| **On Screen** | Help panel slid out from the right. Context-specific help: purpose, key concepts, definitions, related features. |
-| **Narration** | "The contextual help panel appears on every page, providing targeted guidance for exactly what you're looking at — definitions, step-by-step instructions, and links to related features." |
+| **On Screen** | Help panel from the right. Context-specific purpose, concepts, definitions. |
+| **Narration** | "The contextual help panel appears on every page with targeted guidance." |
 | **Action** | Close the help panel. Return to Dashboard. |
 
 ---
@@ -655,7 +725,9 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 |---|---|
 | **Screenshot** | `48-closing-dashboard.png` — Clean dashboard overview |
 | **On Screen** | Dashboard page, scrolled to top. All four stat cards and "What Needs Doing" section. |
-| **Narration** | "That's ClearCompliance version 1.19 — a complete, production-grade compliance platform for Australian businesses. From automated data ingestion and ATO-published tax calculations, through BAS preparation with 14 manual override fields and cryptographically signed evidence packs, to multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection, multi-organisation agent access with row-level security, and built-in education. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled." |
+| **Narration** | "That's ClearCompliance version 1.19 — a complete compliance platform for Australian businesses." |
+
+Full closing narration: "That's ClearCompliance version 1.19 — a complete, production-grade compliance platform for Australian businesses. From automated data ingestion and ATO-published tax calculations, through BAS preparation with 14 manual override fields and cryptographically signed evidence packs, to multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection, multi-organisation agent access with row-level security, and built-in education. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled."
 
 ---
 

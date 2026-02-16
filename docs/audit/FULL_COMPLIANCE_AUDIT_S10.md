@@ -48,10 +48,17 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 
 | # | Invariant | Status | Evidence |
 |---|-----------|--------|----------|
-| 1 | **Period sealing** | **IMPLEMENTED** | `periods.ts:POST /periods/:id/lock` — sets status=LOCKED, creates PeriodSnapshot with rootHash (sha256 of canonicalJson). RBAC restricts to OWNER/ADMIN. Snapshots use `onDelete: Restrict`. ARCHIVED status prevents modification post-evidence. |
-| 2 | **Append-only ledger** | **IMPLEMENTED** | Application-level enforcement in `ledgerService.ts` + Prisma middleware in `prisma.ts` blocking update/delete/updateMany/deleteMany/upsert on LedgerEntry and AuditLog models. Tests verify immutability violation. |
-| 3 | **Deterministic calculation & hashing** | **IMPLEMENTED** | `canonicalJson.ts` — lexicographic key sort, no whitespace, NaN/Infinity rejection. `sha256()` via Node.js crypto. Golden fixture tests in `au-2024/index.test.ts` verify checksum reproducibility. Performance baselines in `performanceBaseline.test.ts`. |
-| 4 | **Evidence pack generation & verification** | **IMPLEMENTED** | `evidenceService.ts` — generates manifest with file checksums. `signData()` via ED25519. `POST /evidence/verify` endpoint verifies pack integrity. ZIP format supported via archiver. |
+| 1 | **Period sealing** | **IMPLEMENTED** | Lock creates snapshot with rootHash. RBAC gated. |
+| 2 | **Append-only ledger** | **IMPLEMENTED** | Prisma middleware blocks mutations on entries. |
+| 3 | **Deterministic calc & hash** | **IMPLEMENTED** | canonicalJson + sha256 + golden fixtures. |
+| 4 | **Evidence pack gen & verify** | **IMPLEMENTED** | ED25519 signing + checksum verification. |
+
+**Invariant details:**
+
+1. **Period sealing:** `periods.ts:POST /periods/:id/lock` sets status=LOCKED, creates PeriodSnapshot with rootHash (sha256 of canonicalJson). RBAC restricts to OWNER/ADMIN. Snapshots use `onDelete: Restrict`. ARCHIVED status prevents modification post-evidence.
+2. **Append-only ledger:** Application-level enforcement in `ledgerService.ts` + Prisma middleware in `prisma.ts` blocking update/delete/updateMany/deleteMany/upsert on LedgerEntry and AuditLog models. Tests verify immutability violation.
+3. **Deterministic calculation & hashing:** `canonicalJson.ts` -- lexicographic key sort, no whitespace, NaN/Infinity rejection. `sha256()` via Node.js crypto. Golden fixture tests in `au-2024/index.test.ts` verify checksum reproducibility. Performance baselines in `performanceBaseline.test.ts`.
+4. **Evidence pack generation & verification:** `evidenceService.ts` generates manifest with file checksums. `signData()` via ED25519. `POST /evidence/verify` endpoint verifies pack integrity. ZIP format supported via archiver.
 
 **Hard Invariant Gate: PASS (4/4 IMPLEMENTED)**
 
@@ -100,17 +107,17 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 
 | Pillar | Level | Score | Verdict |
 |--------|-------|-------|---------|
-| Period Lifecycle | L3 | 95% | **IMPLEMENTED** — Create, lock, archive, snapshot. RBAC on all transitions. Tests cover lock, reopen rejection, archive. |
-| Append-Only Ledger | L3 | 95% | **IMPLEMENTED** — Prisma middleware blocks mutations. Application enforcement. Tests verify immutability violation. |
-| Deterministic Calculation | L3 | 98% | **IMPLEMENTED** — canonicalJson + sha256 + golden fixtures. Performance baselines (1/1K/10K within bounds). TaxFacade unifies all calculators. |
-| Evidence Pack | L3 | 95% | **IMPLEMENTED** — Generation, signing (ED25519), verification, JSON+ZIP, file checksums. |
-| Audit Trail | L3 | 95% | **IMPLEMENTED** — Hash-chained AuditLog. Request logging middleware. Security audit log. Request correlation IDs. |
-| Tax Calculation (Plugin) | L3 | 98% | **IMPLEMENTED** — PAYGW Scale 1+2, GST, Super, HELP/SFSS debt. Plugin checksums verified. NZ jurisdiction test proves extensibility. |
-| Reconciliation | L3 | 95% | **IMPLEMENTED** — Expected vs actual. Per-org configurable threshold. Force lock with audit trail. |
-| Multi-Tenancy | L3 | 95% | **IMPLEMENTED** — App-level org scoping + DB-level Prisma middleware (16 models). |
-| RBAC / Authorization | L3 | 90% | **IMPLEMENTED** — 5 roles (OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM). Capability matrix. `authorizeOrThrow()`. Route-level enforcement. |
-| API Design | L3 | 90% | **IMPLEMENTED** — OpenAPI spec via @fastify/swagger. /v1/ versioned routes. Structured error codes. |
-| Data Lifecycle | L3 | 90% | **IMPLEMENTED** — Soft delete (4 models). Period archival. Idempotency records with TTL cleanup. |
+| Period Lifecycle | L3 | 95% | **IMPLEMENTED** — CRUD, lock, archive, snapshot, RBAC |
+| Append-Only Ledger | L3 | 95% | **IMPLEMENTED** — Prisma middleware + app enforcement |
+| Deterministic Calc | L3 | 98% | **IMPLEMENTED** — canonicalJson + sha256 + fixtures |
+| Evidence Pack | L3 | 95% | **IMPLEMENTED** — ED25519 signing + verification |
+| Audit Trail | L3 | 95% | **IMPLEMENTED** — Hash-chained, request correlation |
+| Tax Calculation | L3 | 98% | **IMPLEMENTED** — PAYGW, GST, Super, HELP/SFSS |
+| Reconciliation | L3 | 95% | **IMPLEMENTED** — Expected vs actual, threshold config |
+| Multi-Tenancy | L3 | 95% | **IMPLEMENTED** — App + DB-level isolation (16 models) |
+| RBAC / Auth | L3 | 90% | **IMPLEMENTED** — 5 roles, capability matrix |
+| API Design | L3 | 90% | **IMPLEMENTED** — OpenAPI, /v1/, structured errors |
+| Data Lifecycle | L3 | 90% | **IMPLEMENTED** — Soft delete, archival, TTL cleanup |
 
 ---
 
@@ -438,9 +445,9 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 
 | Command | Expected Outcome | Status |
 |---------|-----------------|--------|
-| `test:e2e:golden-path` | E2E test runs: create period → calculate tax → post ledger entries → lock period → generate evidence → verify evidence | **PARTIAL** — Playwright tests defined but require browser runtime |
-| `test:determinism:replay` | Re-run tax calculations with identical inputs, verify identical SHA-256 hashes | **IMPLEMENTED** — Golden fixture tests + performanceBaseline determinism test |
-| `test:evidence:verify` | Generate evidence pack, verify signature, confirm all file checksums match manifest | **IMPLEMENTED** — verifier.test.ts (15 tests) |
+| `test:e2e:golden-path` | Full pipeline: period -> tax -> ledger -> evidence | **PARTIAL** — needs browser |
+| `test:determinism:replay` | Identical inputs produce identical SHA-256 hashes | **IMPLEMENTED** |
+| `test:evidence:verify` | Generate pack, verify signature + checksums | **IMPLEMENTED** (15 tests) |
 
 ---
 
@@ -448,7 +455,9 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 
 | # | Gap | Severity | Impact |
 |---|-----|----------|--------|
-| C1 | Tax data not ATO-certified | **CRITICAL** | Plugin data marked "MOCK DATA for prototype". Requires sourcing official ATO 2024-25 tax tables. No code change needed — data-only update to plugin. |
+| C1 | Tax data not ATO-certified | **CRITICAL** | Data-only update needed. See below. |
+
+C1 detail: Plugin data marked "MOCK DATA for prototype". Requires sourcing official ATO 2024-25 tax tables. No code change needed -- data-only update to plugin.
 | G3 | Period lock reversible | **LOW** | Mitigated by RBAC (OWNER only). Acceptable risk. |
 | G13 | E2E tests not in CI | **LOW** | Playwright infrastructure ready. Needs browser environment in CI. |
 

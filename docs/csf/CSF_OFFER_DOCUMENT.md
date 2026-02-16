@@ -178,7 +178,7 @@ All software is proprietary (not open source). Key IP includes:
 | Minimum raise | [NEED: Minimum target] |
 | Maximum raise | [NEED: Maximum target, capped at $5M per Corporations Act] |
 | Minimum subscription | [NEED: Minimum per investor, if any] |
-| Maximum subscription per investor | [NEED: Per Corporations Act, $10,000 per offer per investor unless sophisticated] |
+| Max subscription per investor | [NEED: $10k per offer per investor unless sophisticated] |
 | Offer period | [NEED: Opening and closing dates] |
 | Cooling-off period | 5 business days from date of application (as per Corporations Act) |
 | Platform | [NEED: CSF intermediary name, e.g., Birchal] |
@@ -218,18 +218,18 @@ Investors should carefully consider the following risks before investing. This i
 
 | Risk | Description | Mitigation |
 |------|-------------|------------|
-| **~~Mock authentication in production~~** | ~~The platform currently uses header-based authentication suitable for development only.~~ JWT authentication was completed in v1.3.0 (access tokens + refresh tokens with bcrypt password hashing). | Resolved. |
-| **Tax table currency** | PAYGW bracket tables are hardcoded to ATO 2024/25 rates. Annual updates are required. | Tax engine designed with pluggable bracket tables. Annual update process is documented. |
-| **Connector dependency** | Real-world use requires integration connectors (Xero, MYOB, etc.) that are currently framework-only. | Connector framework and specification are complete. Implementation is a funded development priority. |
-| **Single-instance rate limiting** | Rate limiting uses in-memory storage that won't scale horizontally. | Redis-backed rate limiting is planned for production deployment. |
+| **~~Mock auth~~** | ~~Header-based dev auth.~~ JWT completed in v1.3.0 (access + refresh tokens, bcrypt). | Resolved. |
+| **Tax table currency** | PAYGW hardcoded 2024/25. Annual update needed. | Pluggable tables. Process documented. |
+| **Connector dependency** | Requires Xero/MYOB (currently framework-only). | Framework complete. Funded priority. |
+| **Rate limit scaling** | In-memory rate limiting; no horizontal scaling. | Redis-backed rate limiting planned. |
 
 ### 6.2 Business and Market Risks
 
 | Risk | Description |
 |------|-------------|
-| **Early-stage company** | ClearCompliance is pre-revenue with no established customer base. There is no guarantee that the company will achieve commercial viability. |
-| **Market adoption** | The platform targets a regulated market where businesses have existing solutions. Switching costs and inertia may slow adoption. |
-| **Competition** | Established players (Xero, MYOB, QuickBooks) offer tax features within broader platforms. ClearCompliance must demonstrate sufficient differentiation. |
+| **Early-stage company** | Pre-revenue, no customer base. No guarantee of commercial viability. |
+| **Market adoption** | Regulated market with existing solutions. Switching costs may slow adoption. |
+| **Competition** | Xero, MYOB, QuickBooks offer tax in broader platforms. Must demonstrate differentiation. |
 | **Key person risk** | [NEED: Description of key person dependencies] |
 | **Funding risk** | The company may require additional funding beyond this raise to achieve profitability. |
 
@@ -237,9 +237,9 @@ Investors should carefully consider the following risks before investing. This i
 
 | Risk | Description | Mitigation |
 |------|-------------|------------|
-| **DSP registration** | ATO DSP registration is required for production use. Registration may be delayed or refused. | Comprehensive compliance documentation (30 governance documents) has been prepared. 7 of 12 DSP OSF domains are Compliant, 5 Partially Compliant. |
-| **Regulatory change** | Changes to ATO reporting requirements, tax rates, or compliance frameworks could require significant platform modifications. | Modular architecture with pluggable tax rules engine. |
-| **Privacy and data breach** | The platform handles sensitive payroll and financial data. A data breach could result in regulatory action and loss of trust. | AES-256-GCM encryption, ED25519 signing, RBAC, tenant isolation, and comprehensive security controls are implemented. |
+| **DSP registration** | ATO DSP required. May be delayed or refused. | 30 governance docs. 7/12 DSP domains Compliant. |
+| **Regulatory change** | ATO changes may need platform updates. | Pluggable tax rules engine. |
+| **Data breach** | Sensitive payroll/financial data. Breach = action. | AES-256-GCM, ED25519, RBAC, tenant isolation. |
 
 ### 6.4 Liquidity Risk
 

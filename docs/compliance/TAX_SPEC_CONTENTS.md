@@ -6,10 +6,10 @@ Each tax spec plugin is a self-contained bundle of **regulatory knowledge** for 
 
 | Category | Law / ATO Source | What It Contains |
 |----------|-----------------|-----------------|
-| **PAYGW Coefficients** | NAT 1004 Schedule 1 | Scale 1 (no TFT) + Scale 2 (TFT claimed) coefficient tables. Formula: `y = ax - b` for weekly withholding. 7–9 brackets per scale. |
-| **STSL Rates** | ATO Schedule 8 | Study/Training Support Loan component rates (TFT + no-TFT variants). 18–19 brackets from 0% to 10%. |
-| **HELP/SFSS Repayment** | ATO annual thresholds | 18 annual income brackets with repayment rates (1%–10%). Rate applies to entire income, not just excess. |
-| **GST Config** | GST Act 1999 | Standard rate (10%), exemption categories (8: health, education, childcare, financial, residential rent, fresh food, water, exports), registration threshold ($75,000). |
+| **PAYGW Coefficients** | NAT 1004 Schedule 1 | Scale 1 + Scale 2 coefficient tables. `y = ax - b` formula. 7-9 brackets/scale. |
+| **STSL Rates** | ATO Schedule 8 | STSL component rates (TFT + no-TFT). 18-19 brackets, 0%-10%. |
+| **HELP/SFSS Repayment** | ATO annual thresholds | 18 income brackets, 1%-10% rates. Applies to entire income. |
+| **GST Config** | GST Act 1999 | 10% rate, 8 exemption categories, $75,000 threshold. |
 | **Super Guarantee** | SG Admin Act 1992 | Guarantee rate, max quarterly contribution base, effective date. |
 | **FBT** | FBTAA 1986 | 47% rate, Type 1 gross-up (2.0802), Type 2 gross-up (1.8868). |
 | **Statutory Dates** | Tax Admin Act 1953 | BAS quarterly due dates, Super quarterly due dates, PAYGW annual summary due date. |
@@ -30,9 +30,9 @@ The 2025–26 spec is the most comprehensive — it adds 3 extra modules not pre
 
 | Module | What It Contains |
 |--------|-----------------|
-| **Medicare Levy** | 2% standard rate, 1% half rate, low-income threshold ($27,222), shade-in threshold ($34,027), shade-in rate (10c/$1), 3 surcharge tiers (1%/1.25%/1.5% for $93k/$108k/$144k+) |
-| **PAYG Instalments** | 4% GDP uplift factor, voluntary entry threshold ($4,000), exit threshold ($2,000) |
-| **STSL Marginal Coefficients** | New `y = ax - b` marginal formula (replaced flat-rate from Sep 2025). 4 brackets per variant (TFT/no-TFT). Legacy flat rates also preserved for backward compatibility. |
+| **Medicare Levy** | 2% standard, 1% half, thresholds ($27,222/$34,027), 3 surcharge tiers |
+| **PAYG Instalments** | 4% GDP uplift, $4,000 entry/$2,000 exit thresholds |
+| **STSL Marginal Coeff** | `y = ax - b` marginal formula (from Sep 2025). 4 brackets/variant. Legacy rates preserved. |
 
 ## Stage 3 Tax Cuts Impact (au-2023 → au-2024)
 

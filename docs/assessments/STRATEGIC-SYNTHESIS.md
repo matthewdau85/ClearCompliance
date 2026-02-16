@@ -16,25 +16,44 @@
 
 ## SECTION 1 — Consensus Map
 
-| Claim | Agreement Level | Notes |
-|-------|----------------|-------|
-| Tax calculation engines are correctly implemented (PAYGW NAT 1004, GST, Super, FBT) | **Universal Agreement** | All four panels acknowledge the formulas are correctly coded. Disagreement exists only on whether correctness has been independently verified (it hasn't). |
-| The architecture uses compliance-appropriate design patterns (immutability, hash chains, Ed25519, tenant isolation) | **Universal Agreement** | Every panel recognises these are the right patterns. The dispute is whether right patterns = compliance-grade status. All agree: not without certification. |
-| Zero users, zero revenue, zero real-world validation | **Universal Agreement** | No panel disputes this. It is the central fact of the entire assessment. |
-| Connectors/integrations are mock or untested | **Universal Agreement** | Xero at 70%, others lower, PayTo at 0%, ATO at 5%. No connector has been tested against a real API. This is undisputed. |
-| Solo founder = unacceptable key person risk for a compliance platform | **Universal Agreement** | Product assessment (bus factor concern), investor panel (explicit condition), regulatory panel (BCP requirement), hostile panel (hero syndrome). Unanimous. |
-| BAS agents are the correct primary distribution channel (B2B2C) | **Majority Agreement** | Product assessment, investor panel, and execution plan all endorse this. Hostile panel's skeptical accountant argues agents won't adopt without credibility markers. The disagreement is not about the channel — it's about readiness to access it. |
-| The product needs radical UX simplification for non-expert users | **Majority Agreement** | Product assessment (3/10 comprehension), investor panel (UX complexity = 55% churn risk), hostile panel (feature-complete ≠ usable). Regulatory panel is agnostic on UX (evaluates compliance, not usability). |
-| Working Xero integration is the single most important technical priority | **Majority Agreement** | Product assessment (#1 priority), investor panel (table stakes), hostile panel (without it, product is worse than spreadsheets). Regulatory panel focuses on SBR instead — different priority but not contradictory (SBR is longer-term, Xero is immediate). |
-| Evidence packs are technically impressive but commercially unproven | **Majority Agreement** | Investor panel (no market demand demonstrated), hostile panel (accountants don't want them), regulatory panel (ATO hasn't recognised them). Product assessment partially disagrees — sees them as an underrated strength and potential revenue stream. |
-| "Prevents tax debt" is a marketing claim, not a product capability | **Majority Agreement** | Hostile panel (forcefully argues this), investor panel (pricing/trust sections), regulatory panel (legal exposure). Product assessment frames it as a genuine value proposition. The weight of evidence supports: it's aspirational, not proven. |
-| Comparison to Plaid/Stripe/Avalara is harmful | **Universal Agreement** | Product assessment explicitly calls it "dangerously aspirational." Investor panel flags it as poor calibration. Hostile panel treats it as credibility-destroying. Regulatory panel does not address it (irrelevant to compliance evaluation). |
-| The product has too many features for zero users | **Majority Agreement** | Product assessment (#3 positioning adjustment), investor panel (overinvestment in building), hostile panel (111 endpoints, zero users). Regulatory panel does not evaluate feature count. |
-| Desktop app is a strategic distraction | **Split Opinion** | Execution plan explicitly states it should be frozen. Hostile panel calls it a liability. Product assessment identifies an underrated niche (air-gapped environments). No panel considers it a primary strategy, but opinions differ on whether it has value at all. |
-| AI features (anomaly detection, chatbot) are risk amplifiers in compliance | **Split Opinion** | Hostile panel strongly opposes (regulatory liability). Product assessment acknowledges degradation without API key. Regulatory panel raises chatbot tax advice concern. Investor panel doesn't specifically evaluate. Split between "useful at scale" and "dangerous before validation." |
-| $34B tax debt TAM is inflated | **Majority Agreement** | Investor panel (realistic TAM ~$150-170M), hostile panel (addressable = fraction of headline), execution plan uses $150M SAM. Product assessment uses $34B as a narrative anchor, not a TAM. The number is useful for storytelling, harmful for financial modelling. |
-| 12-18 months to regulatory readiness (DSP, ISO 27001) | **Majority Agreement** | Regulatory panel (12 months, $135-275k), execution plan (month 18 checkpoint), investor panel (implicit in conditions). Hostile panel would argue longer. Consensus: 12-18 months is realistic if resources are dedicated. |
-| The founder should stop building and start selling | **Universal Agreement** | Every panel, including the most generous product assessment, says some version of this. It is the single strongest consensus across all four evaluations. |
+| Claim | Agreement | Notes |
+|-------|-----------|-------|
+| Tax engines correctly implemented | **Universal** | All four panels agree formulas are correct. Dispute: not independently verified. |
+| Architecture uses compliance patterns | **Universal** | Right patterns acknowledged. Not compliance-grade without certification. |
+| Zero users, revenue, real-world validation | **Universal** | Central fact of the assessment. Undisputed. |
+| Connectors/integrations mock or untested | **Universal** | Xero 70%, PayTo 0%, ATO 5%. No real API testing. |
+| Solo founder = key person risk | **Universal** | All panels identify this from their own perspective. Unanimous. |
+| BAS agents correct channel (B2B2C) | **Majority** | Dispute is about readiness, not the channel itself. |
+| Product needs radical UX simplification | **Majority** | 3/10 comprehension, 55% churn risk. Regulatory panel agnostic. |
+| Working Xero integration is #1 priority | **Majority** | Table stakes. Without it, worse than spreadsheets. |
+| Evidence packs impressive but unproven | **Majority** | No market demand demonstrated. Product assessment disagrees. |
+| "Prevents tax debt" is a marketing claim | **Majority** | Aspirational, not proven. Legal exposure risk. |
+| Comparison to Plaid/Stripe/Avalara harmful | **Universal** | "Dangerously aspirational." Credibility-destroying. |
+| Too many features for zero users | **Majority** | 111 endpoints, zero users. Overinvestment in building. |
+| Desktop app is a distraction | **Split** | Freeze recommended. Air-gapped niche real but tiny. |
+| AI features are risk amplifiers | **Split** | Regulatory liability vs useful at scale. |
+| $34B tax debt TAM is inflated | **Majority** | Realistic TAM ~$150-170M. $34B useful only for narrative. |
+| 12-18 months to regulatory readiness | **Majority** | Realistic if resources dedicated. $135-275k estimated. |
+| Founder should stop building, start selling | **Universal** | Strongest consensus across all four evaluations. |
+
+**Detailed notes on each claim:**
+
+- **Tax engines:** All four panels acknowledge the formulas are correctly coded. Disagreement exists only on whether correctness has been independently verified (it hasn't).
+- **Architecture patterns:** Every panel recognises these are the right patterns (immutability, hash chains, Ed25519, tenant isolation). The dispute is whether right patterns = compliance-grade status. All agree: not without certification.
+- **Connectors:** Xero at 70%, others lower, PayTo at 0%, ATO at 5%. No connector has been tested against a real API.
+- **Key person risk:** Product assessment (bus factor concern), investor panel (explicit condition), regulatory panel (BCP requirement), hostile panel (hero syndrome).
+- **BAS agents:** Product assessment, investor panel, and execution plan all endorse this. Hostile panel's skeptical accountant argues agents won't adopt without credibility markers.
+- **UX simplification:** Product assessment (3/10 comprehension), investor panel (UX complexity = 55% churn risk), hostile panel (feature-complete does not equal usable). Regulatory panel is agnostic on UX.
+- **Xero integration:** Product assessment (#1 priority), investor panel (table stakes), hostile panel (without it, product is worse than spreadsheets). Regulatory panel focuses on SBR instead -- different priority but not contradictory.
+- **Evidence packs:** Investor panel (no market demand demonstrated), hostile panel (accountants don't want them), regulatory panel (ATO hasn't recognised them). Product assessment partially disagrees -- sees them as an underrated strength.
+- **"Prevents tax debt":** Hostile panel (forcefully argues this), investor panel (pricing/trust sections), regulatory panel (legal exposure). Product assessment frames it as a genuine value proposition.
+- **Plaid/Stripe/Avalara:** Product assessment explicitly calls it "dangerously aspirational." Investor panel flags it as poor calibration. Hostile panel treats it as credibility-destroying.
+- **Too many features:** Product assessment (#3 positioning adjustment), investor panel (overinvestment in building), hostile panel (111 endpoints, zero users).
+- **Desktop app:** Execution plan explicitly states it should be frozen. Hostile panel calls it a liability. Product assessment identifies an underrated niche (air-gapped environments).
+- **AI features:** Hostile panel strongly opposes (regulatory liability). Product assessment acknowledges degradation without API key. Regulatory panel raises chatbot tax advice concern. Split between "useful at scale" and "dangerous before validation."
+- **TAM:** Investor panel (realistic TAM ~$150-170M), hostile panel (addressable = fraction of headline), execution plan uses $150M SAM. Product assessment uses $34B as a narrative anchor, not a TAM.
+- **Regulatory readiness:** Regulatory panel (12 months, $135-275k), execution plan (month 18 checkpoint), investor panel (implicit in conditions). Hostile panel would argue longer.
+- **Stop building:** Every panel, including the most generous product assessment, says some version of this. Single strongest consensus across all four evaluations.
 
 ---
 

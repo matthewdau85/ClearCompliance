@@ -93,8 +93,8 @@ The ClearCompliance executive leadership commits to:
 
 | Classification | Description | Examples | Handling |
 |---------------|-------------|----------|----------|
-| **Confidential** | Sensitive business or personal data; disclosure would cause significant harm | Payroll data, tax withholdings, financial transactions, connector credentials, evidence packs | Encrypted at rest and in transit; access restricted by RBAC; audit logged |
-| **Internal** | Business information not intended for public release | Architecture docs, internal APIs, configuration, audit reports | Access restricted to ClearCompliance personnel; no public sharing |
+| **Confidential** | Sensitive data; disclosure causes significant harm | Payroll, tax, financial data, credentials, evidence | Encrypted at rest + in transit; RBAC; audit logged |
+| **Internal** | Not intended for public release | Architecture docs, APIs, config, audit reports | ClearCompliance personnel only |
 | **Public** | Information approved for public release | README, marketing materials, public API documentation | No restrictions on distribution |
 
 ## 8. Security Controls Framework

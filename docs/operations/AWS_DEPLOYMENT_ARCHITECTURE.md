@@ -525,16 +525,16 @@ See `docs/runbooks/aws-operations.md` for:
 
 | # | Risk | Likelihood | Impact | Severity | Mitigation |
 |---|------|-----------|--------|----------|------------|
-| R-001 | **Database credential leak** | Low | Critical | High | Secrets Manager with KMS encryption, IAM-only access, no env var exposure in logs |
-| R-002 | **Single NAT Gateway failure (staging)** | Medium | Medium | Medium | Accept for staging (cost saving). Production uses 3x HA NAT. Auto-recovery ~5 min. |
-| R-003 | **RDS failover causes brief downtime** | Low | High | Medium | Multi-AZ auto-failover < 60s. App reconnects via connection pool. Test quarterly. |
-| R-004 | **ECS task OOM kill** | Medium | Low | Low | Memory limit set 20% above observed peak. CloudWatch alarm on MemoryUtilization > 85%. |
-| R-005 | **Terraform state corruption** | Low | Critical | High | S3 versioning + DynamoDB lock. Never run concurrent applies. State backup before changes. |
-| R-006 | **Container image vulnerability** | Medium | Medium | Medium | ECR scanning on push. Dependabot for base image updates. Monthly review of findings. |
-| R-007 | **CloudFront cache serves stale content** | Medium | Low | Low | Cache invalidation on deploy. Vite content-hashed filenames. HTML TTL: 5 min. |
-| R-008 | **Cost overrun from auto-scaling** | Low | Medium | Low | Max task count capped (staging: 2, prod: 6). CloudWatch billing alarm at 150% budget. |
-| R-009 | **Prisma migration fails in production** | Low | High | Medium | Test migrations in staging first. Prisma migrate deploy is idempotent. RDS snapshots before migration. |
-| R-010 | **Mock auth in production** | High | Critical | Critical | **MUST deploy JWT before production.** ALB can enforce Cognito auth as interim. WAF blocks unauthenticated IPs. |
+| R-001 | **DB credential leak** | Low | Critical | High | Secrets Manager + KMS; IAM-only; no env var in logs |
+| R-002 | **NAT GW failure (stg)** | Med | Medium | Medium | Accepted for staging. Prod 3x HA NAT. ~5 min. |
+| R-003 | **RDS failover** | Low | High | Medium | Multi-AZ < 60s. Pool reconnects. Test quarterly. |
+| R-004 | **ECS task OOM kill** | Med | Low | Low | Memory limit 20% above peak. CloudWatch alarm > 85%. |
+| R-005 | **TF state corruption** | Low | Critical | High | S3 versioning + DynamoDB lock. No concurrent applies. |
+| R-006 | **Container image vuln** | Med | Medium | Medium | ECR scan on push. Dependabot base images. Monthly review. |
+| R-007 | **CF stale cache** | Med | Low | Low | Invalidation on deploy. Vite hashes. HTML TTL: 5 min. |
+| R-008 | **Scaling cost overrun** | Low | Medium | Low | Max tasks capped (stg: 2, prod: 6). Billing alarm 150%. |
+| R-009 | **Migration failure** | Low | High | Medium | Staging first. Idempotent. RDS snapshots pre-migration. |
+| R-010 | **Mock auth in prod** | High | Critical | Critical | **MUST deploy JWT.** ALB Cognito interim. WAF blocks. |
 
 ### Risk Matrix
 
