@@ -1410,22 +1410,25 @@ export class DemoApiClient extends ApiClient {
   }
 
   async resetDemoData(dataset: string): Promise<DemoResetResult> {
+    // Vary seeded counts per dataset to match server behavior
+    const isStarter = dataset === 'starter';
+    const isFull = dataset === 'full-compliance';
     return {
       dataset,
       cleaned: true,
       seeded: {
         organisation: true,
-        users: 1,
+        users: isFull ? 5 : isStarter ? 1 : 2,
         accounts: DEMO_ACCOUNTS.length,
-        periods: DEMO_PERIODS.length,
-        ledgerEntries: DEMO_LEDGER_ENTRIES.length,
-        obligations: DEMO_OBLIGATIONS.length,
-        alerts: DEMO_ALERTS.length,
-        incidents: DEMO_INCIDENTS.length,
-        basReturns: DEMO_BAS_RETURNS.length,
-        connectorIntegrations: DEMO_INTEGRATIONS.length,
-        aiAnomalies: DEMO_AI_ANOMALIES.length,
-        courses: DEMO_LEARN_COURSES.length,
+        periods: isFull ? 4 : 2,
+        ledgerEntries: isStarter ? 0 : isFull ? 20 : DEMO_LEDGER_ENTRIES.length,
+        obligations: isStarter ? 0 : isFull ? 6 : 4,
+        alerts: isStarter ? 0 : isFull ? 5 : 3,
+        incidents: isFull ? 3 : 0,
+        basReturns: isStarter ? 0 : isFull ? 2 : 1,
+        connectorIntegrations: isStarter ? 0 : isFull ? 4 : 2,
+        aiAnomalies: isFull ? 3 : 0,
+        courses: isFull ? DEMO_LEARN_COURSES.length : 0,
       },
     };
   }

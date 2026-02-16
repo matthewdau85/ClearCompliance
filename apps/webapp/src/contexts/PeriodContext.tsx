@@ -44,7 +44,16 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
 
   const periods = data?.periods ?? [];
 
-  // Restore selected period from localStorage on mount
+  // Reset selected period when demo data is swapped
+  useEffect(() => {
+    const handleReset = () => {
+      setSelectedPeriodState(null);
+    };
+    window.addEventListener('demo-data-reset', handleReset);
+    return () => window.removeEventListener('demo-data-reset', handleReset);
+  }, []);
+
+  // Restore selected period from localStorage on mount or when periods change
   useEffect(() => {
     const savedPeriodId = localStorage.getItem(SELECTED_PERIOD_KEY);
     if (savedPeriodId && periods.length > 0) {
