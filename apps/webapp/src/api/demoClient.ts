@@ -200,6 +200,10 @@ export class DemoApiClient extends ApiClient {
     return { ok: true };
   }
 
+  async changePassword(_currentPassword: string, _newPassword: string) {
+    return { success: true };
+  }
+
   async getMe(): Promise<{
     user: AuthResponse['user'] & { mfaEnabled?: boolean; mfaMethod?: string | null };
     organisation: AuthResponse['organisation'];
@@ -511,6 +515,25 @@ export class DemoApiClient extends ApiClient {
         isDesignatedTaxAccount: data.isDesignatedTaxAccount || false,
       },
     };
+  }
+
+  async updateAccount(
+    id: string,
+    data: { name?: string; isDesignatedTaxAccount?: boolean; version: number },
+  ) {
+    return {
+      account: {
+        id,
+        ...data,
+        code: '4100',
+        accountType: 'EXPENSE',
+        version: (data.version || 1) + 1,
+      },
+    };
+  }
+
+  async deleteAccount(_id: string) {
+    return { success: true };
   }
 
   // ============================================================================
@@ -884,6 +907,33 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
+  async createObligation(data: {
+    periodId: string;
+    obligationType: string;
+    dueDate: string;
+    amountCents: number;
+    notes?: string;
+  }) {
+    return {
+      obligation: {
+        id: `obl-${Date.now()}`,
+        ...data,
+        status: 'PENDING',
+        version: 1,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async updateObligation(
+    id: string,
+    data: { dueDate?: string; amountCents?: number; notes?: string; version: number },
+  ) {
+    return {
+      obligation: { id, ...data, status: 'PENDING', version: (data.version || 1) + 1 },
+    };
+  }
+
   // ============================================================================
   // Incidents
   // ============================================================================
@@ -926,6 +976,22 @@ export class DemoApiClient extends ApiClient {
         rootCause: data.rootCause || incident.rootCause,
         resolvedAt: new Date().toISOString(),
         resolvedByUserId: 'demo_user_admin',
+      },
+    };
+  }
+
+  async createIncident(data: {
+    incidentType: string;
+    severity: string;
+    title: string;
+    description: string;
+  }) {
+    return {
+      incident: {
+        id: `inc-${Date.now()}`,
+        ...data,
+        resolvedAt: null,
+        createdAt: new Date().toISOString(),
       },
     };
   }
@@ -1174,6 +1240,10 @@ export class DemoApiClient extends ApiClient {
         updatedAt: new Date().toISOString(),
       },
     };
+  }
+
+  async deleteBasReturn(_id: string) {
+    return { success: true };
   }
 
   // ============================================================================

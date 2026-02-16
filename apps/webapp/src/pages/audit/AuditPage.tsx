@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -25,6 +25,8 @@ const ENTITY_TYPES = [
   'BasReturn',
 ];
 
+const ACTION_TYPES = ['CREATE', 'UPDATE', 'DELETE', 'LOCK', 'REOPEN'];
+
 const actionColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
   CREATE: 'success',
   UPDATE: 'warning',
@@ -38,6 +40,9 @@ export function AuditPage() {
   const { success: showSuccess } = useToast();
   const [entityType, setEntityType] = useState('');
   const [entityId, setEntityId] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [actionFilter, setActionFilter] = useState('');
   const [page, setPage] = useState(0);
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
   const pageSize = 50;
@@ -50,7 +55,28 @@ export function AuditPage() {
   });
   const chainVerification = useAuditChainVerification(client);
 
-  const logs = data?.auditLogs || [];
+  const rawLogs = data?.auditLogs || [];
+
+  // Client-side filtering for date range and action type
+  const logs = useMemo(() => {
+    let filtered = rawLogs;
+
+    if (fromDate) {
+      const from = new Date(fromDate);
+      filtered = filtered.filter((log) => new Date(log.createdAt) >= from);
+    }
+
+    if (toDate) {
+      const to = new Date(toDate + 'T23:59:59');
+      filtered = filtered.filter((log) => new Date(log.createdAt) <= to);
+    }
+
+    if (actionFilter) {
+      filtered = filtered.filter((log) => log.action === actionFilter);
+    }
+
+    return filtered;
+  }, [rawLogs, fromDate, toDate, actionFilter]);
 
   const handleVerifyChain = async () => {
     const result = await chainVerification.refetch();
@@ -144,6 +170,57 @@ export function AuditPage() {
                   setPage(0);
                 }}
                 placeholder="Filter by entity ID..."
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div className="min-w-48">
+              <label htmlFor="audit-action" className="block text-sm font-medium mb-1">
+                Action
+              </label>
+              <select
+                id="audit-action"
+                value={actionFilter}
+                onChange={(e) => {
+                  setActionFilter(e.target.value);
+                  setPage(0);
+                }}
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              >
+                <option value="">All actions</option>
+                {ACTION_TYPES.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-40">
+              <label htmlFor="audit-from-date" className="block text-sm font-medium mb-1">
+                From
+              </label>
+              <input
+                id="audit-from-date"
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(0);
+                }}
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              />
+            </div>
+            <div className="min-w-40">
+              <label htmlFor="audit-to-date" className="block text-sm font-medium mb-1">
+                To
+              </label>
+              <input
+                id="audit-to-date"
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(0);
+                }}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
             </div>

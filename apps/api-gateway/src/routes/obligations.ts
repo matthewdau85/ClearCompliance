@@ -11,6 +11,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
+import { AuditLogService } from '../services/auditLogService.js';
 
 const ListObligationsQuerySchema = z.object({
   periodId: z.string().optional(),
@@ -26,6 +27,27 @@ const SatisfyObligationBodySchema = z.object({
 
 const WaiveObligationBodySchema = z.object({
   reason: z.string().min(1, 'Waiver reason is required'),
+  version: z.number().int().min(1),
+});
+
+const CreateObligationBodySchema = z.object({
+  periodId: z.string().min(1),
+  obligationType: z.enum([
+    'PAYGW_MONTHLY',
+    'PAYGW_QUARTERLY',
+    'GST_MONTHLY',
+    'GST_QUARTERLY',
+    'BAS_ANNUAL',
+  ]),
+  dueDate: z.coerce.date(),
+  amountCents: z.number().int().min(0),
+  notes: z.string().optional(),
+});
+
+const UpdateObligationBodySchema = z.object({
+  dueDate: z.coerce.date().optional(),
+  amountCents: z.number().int().min(0).optional(),
+  notes: z.string().optional(),
   version: z.number().int().min(1),
 });
 
@@ -285,6 +307,147 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
       const updated = await fastify.prisma.obligation.findFirst({
         where: { id, organisationId: auth.organisationId },
         include: { period: true },
+      });
+
+      return { obligation: updated };
+    },
+  );
+
+  /**
+   * POST /obligations
+   * Create a manual obligation
+   */
+  fastify.post(
+    '/obligations',
+    {
+      schema: {
+        tags: ['obligations'],
+        summary: 'Create obligation',
+        description: 'Create a manual tax obligation.',
+        body: {
+          type: 'object',
+          required: ['periodId', 'obligationType', 'dueDate', 'amountCents'],
+          properties: {
+            periodId: { type: 'string' },
+            obligationType: {
+              type: 'string',
+              enum: [
+                'PAYGW_MONTHLY',
+                'PAYGW_QUARTERLY',
+                'GST_MONTHLY',
+                'GST_QUARTERLY',
+                'BAS_ANNUAL',
+              ],
+            },
+            dueDate: { type: 'string', format: 'date-time' },
+            amountCents: { type: 'integer', minimum: 0 },
+            notes: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.OBLIGATION_UPDATE);
+      const body = CreateObligationBodySchema.parse(request.body);
+
+      // Verify period belongs to org
+      const period = await fastify.prisma.period.findFirst({
+        where: { id: body.periodId, organisationId: auth.organisationId },
+      });
+      if (!period) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Period not found' });
+      }
+
+      const obligation = await fastify.prisma.obligation.create({
+        data: {
+          organisationId: auth.organisationId,
+          periodId: body.periodId,
+          obligationType: body.obligationType,
+          dueDate: body.dueDate,
+          amountCents: body.amountCents,
+          notes: body.notes,
+        },
+        include: { period: { select: { periodType: true, startDate: true, endDate: true } } },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Obligation',
+        entityId: obligation.id,
+        action: 'CREATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { obligationType: body.obligationType, amountCents: body.amountCents },
+      });
+
+      return { obligation };
+    },
+  );
+
+  /**
+   * PATCH /obligations/:id
+   * Update obligation metadata (due date, amount, notes)
+   */
+  fastify.patch(
+    '/obligations/:id',
+    {
+      schema: {
+        tags: ['obligations'],
+        summary: 'Update obligation',
+        description:
+          'Update obligation due date, amount, or notes. Only PENDING/OVERDUE obligations can be edited.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          required: ['version'],
+          properties: {
+            dueDate: { type: 'string', format: 'date-time' },
+            amountCents: { type: 'integer', minimum: 0 },
+            notes: { type: 'string' },
+            version: { type: 'integer' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.OBLIGATION_UPDATE);
+      const { id } = request.params as { id: string };
+      const body = UpdateObligationBodySchema.parse(request.body);
+      const { version, ...data } = body;
+
+      const obligation = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+      });
+      if (!obligation) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Obligation not found' });
+      }
+      if (obligation.status !== 'PENDING' && obligation.status !== 'OVERDUE') {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: `Cannot edit obligation with status ${obligation.status}`,
+        });
+      }
+
+      const result = await fastify.prisma.obligation.updateMany({
+        where: { id, organisationId: auth.organisationId, version },
+        data: { ...data, version: version + 1 },
+      });
+
+      if (result.count === 0) {
+        return reply.status(409).send({
+          error: 'Conflict',
+          message: 'Obligation was modified by another request. Please refresh and try again.',
+        });
+      }
+
+      const updated = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+        include: { period: { select: { periodType: true, startDate: true, endDate: true } } },
       });
 
       return { obligation: updated };

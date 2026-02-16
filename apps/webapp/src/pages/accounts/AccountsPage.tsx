@@ -7,7 +7,7 @@
  */
 
 import { useState, useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -43,6 +43,11 @@ export function AccountsPage() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [selectedAccount, setSelectedAccount] = useState<(typeof accounts)[0] | null>(null);
+  const [editingAccount, setEditingAccount] = useState<(typeof accounts)[0] | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editIsTax, setEditIsTax] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   const { data, isLoading } = useAccounts(client);
   const accounts = data?.accounts || [];
@@ -82,6 +87,47 @@ export function AccountsPage() {
       showError('Create Failed', err instanceof Error ? err.message : 'Failed to create account');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleEdit = async () => {
+    if (!editingAccount) return;
+    if (!editName.trim()) {
+      setEditError('Please enter an account name.');
+      return;
+    }
+    setEditError('');
+    setSaving(true);
+    try {
+      await client.updateAccount(editingAccount.id, {
+        name: editName,
+        isDesignatedTaxAccount: editIsTax,
+        version: (editingAccount as any).version,
+      });
+      showSuccess('Account Updated', `Account ${editingAccount.code} updated.`);
+      setEditingAccount(null);
+      setSelectedAccount(null);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update account');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (account: (typeof accounts)[0]) => {
+    if (
+      !window.confirm(
+        `Are you sure you want to delete account "${account.code} — ${account.name}"?`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await client.deleteAccount(account.id);
+      showSuccess('Account Deleted', `Account ${account.code} — ${account.name} deleted.`);
+      setSelectedAccount(null);
+    } catch (err) {
+      showError('Delete Failed', err instanceof Error ? err.message : 'Failed to delete account');
     }
   };
 
@@ -309,6 +355,67 @@ export function AccountsPage() {
         </div>
       )}
 
+      {/* Edit Account Dialog */}
+      {editingAccount && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Account"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setEditingAccount(null)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Edit Account — {editingAccount.code}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {editError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {editError}
+                </div>
+              )}
+              <div>
+                <label htmlFor="edit-account-name" className="block text-sm font-medium mb-1">
+                  Account Name <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="edit-account-name"
+                  type="text"
+                  value={editName}
+                  onChange={(e) => {
+                    setEditName(e.target.value);
+                    if (editError) setEditError('');
+                  }}
+                  placeholder="e.g. Salary Expense"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={editIsTax}
+                  onChange={(e) => setEditIsTax(e.target.checked)}
+                  className="rounded border"
+                />
+                Designated tax holding account
+              </label>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setEditingAccount(null)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleEdit} disabled={saving} loading={saving}>
+                  Save
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedAccount}
@@ -316,29 +423,56 @@ export function AccountsPage() {
         title="Account Detail"
       >
         {selectedAccount && (
-          <dl>
-            <DetailRow label="Name" value={selectedAccount.name} />
-            <DetailRow label="Code" value={selectedAccount.code} mono />
-            <DetailRow
-              label="Type"
-              value={
-                <Badge variant={typeVariant[selectedAccount.accountType] || 'default'}>
-                  {selectedAccount.accountType.replace(/_/g, ' ')}
-                </Badge>
-              }
-            />
-            <DetailRow
-              label="Tax Designation"
-              value={
-                selectedAccount.isDesignatedTaxAccount ? (
-                  <Badge variant="success">Tax Holding</Badge>
-                ) : (
-                  'Standard Account'
-                )
-              }
-            />
-            <DetailRow label="Account ID" value={selectedAccount.id} mono />
-          </dl>
+          <>
+            <dl>
+              <DetailRow label="Name" value={selectedAccount.name} />
+              <DetailRow label="Code" value={selectedAccount.code} mono />
+              <DetailRow
+                label="Type"
+                value={
+                  <Badge variant={typeVariant[selectedAccount.accountType] || 'default'}>
+                    {selectedAccount.accountType.replace(/_/g, ' ')}
+                  </Badge>
+                }
+              />
+              <DetailRow
+                label="Tax Designation"
+                value={
+                  selectedAccount.isDesignatedTaxAccount ? (
+                    <Badge variant="success">Tax Holding</Badge>
+                  ) : (
+                    'Standard Account'
+                  )
+                }
+              />
+              <DetailRow label="Account ID" value={selectedAccount.id} mono />
+            </dl>
+            {!isReadOnly && (
+              <div className="flex gap-2 mt-4 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditName(selectedAccount.name);
+                    setEditIsTax(selectedAccount.isDesignatedTaxAccount);
+                    setEditError('');
+                    setEditingAccount(selectedAccount);
+                  }}
+                >
+                  <Pencil className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Edit
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDelete(selectedAccount)}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Delete
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </DetailPanel>
     </div>

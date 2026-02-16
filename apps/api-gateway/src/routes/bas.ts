@@ -20,6 +20,7 @@ import {
   UpdateBasAdjustmentsRequestSchema,
 } from '@clearcompliance/shared';
 import { BasService } from '../services/basService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 export async function basRoutes(fastify: FastifyInstance) {
   /**
@@ -255,6 +256,65 @@ export async function basRoutes(fastify: FastifyInstance) {
       const basReturn = await service.getBasReturn(auth.organisationId, id);
 
       return { basReturn };
+    },
+  );
+
+  /**
+   * DELETE /bas/:id
+   *
+   * Delete a DRAFT BAS return. Only DRAFT status can be deleted.
+   */
+  fastify.delete(
+    '/bas/:id',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Delete draft BAS return',
+        description:
+          'Delete a BAS return that is still in DRAFT status. Lodged or paid returns cannot be deleted.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { id } = request.params as { id: string };
+
+      const basReturn = await fastify.prisma.basReturn.findFirst({
+        where: { id, organisationId: auth.organisationId },
+      });
+
+      if (!basReturn) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'BAS return not found',
+        });
+      }
+
+      if (basReturn.status !== 'DRAFT') {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: `Cannot delete BAS return with status ${basReturn.status}`,
+        });
+      }
+
+      await fastify.prisma.basReturn.delete({ where: { id } });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'BasReturn',
+        entityId: id,
+        action: 'DELETE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { periodId: basReturn.periodId },
+      });
+
+      return { success: true };
     },
   );
 }

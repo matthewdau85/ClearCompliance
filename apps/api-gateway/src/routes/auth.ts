@@ -13,6 +13,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import bcrypt from 'bcryptjs';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 import { AuthService, ConflictError, UnauthorizedError } from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -32,6 +33,11 @@ const LoginSchema = z.object({
 
 const RefreshSchema = z.object({
   refreshToken: z.string().min(1),
+});
+
+const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8).max(128),
 });
 
 function getAuthService(prisma: import('@prisma/client').PrismaClient): AuthService {
@@ -197,6 +203,56 @@ export async function authRoutes(fastify: FastifyInstance) {
       const auth = requireAuth(request);
       const service = getAuthService(fastify.prisma);
       return service.getMe(auth.userId, auth.organisationId);
+    },
+  );
+
+  /**
+   * POST /auth/change-password
+   *
+   * Change the current user's password. Requires JWT auth.
+   */
+  fastify.post(
+    '/auth/change-password',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Change password for the authenticated user',
+        body: {
+          type: 'object',
+          properties: {
+            currentPassword: { type: 'string' },
+            newPassword: { type: 'string', minLength: 8 },
+          },
+          required: ['currentPassword', 'newPassword'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const body = ChangePasswordSchema.parse(request.body);
+
+      const user = await fastify.prisma.user.findUnique({
+        where: { id: auth.userId },
+      });
+
+      if (!user || !user.passwordHash) {
+        return reply.status(404).send({ error: 'Not Found', message: 'User not found' });
+      }
+
+      const valid = await bcrypt.compare(body.currentPassword, user.passwordHash);
+      if (!valid) {
+        return reply
+          .status(401)
+          .send({ error: 'Unauthorized', message: 'Current password is incorrect' });
+      }
+
+      const passwordHash = await bcrypt.hash(body.newPassword, 12);
+      await fastify.prisma.user.update({
+        where: { id: auth.userId },
+        data: { passwordHash },
+      });
+
+      return { success: true };
     },
   );
 }

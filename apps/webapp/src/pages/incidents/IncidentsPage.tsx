@@ -7,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -45,6 +45,15 @@ export function IncidentsPage() {
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
 
+  // Create incident state
+  const [showCreate, setShowCreate] = useState(false);
+  const [newType, setNewType] = useState('SECURITY_EVENT');
+  const [newSeverity, setNewSeverity] = useState('MEDIUM');
+  const [newTitle, setNewTitle] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [createError, setCreateError] = useState('');
+  const [creating, setCreating] = useState(false);
+
   const queryParams = {
     ...(severityFilter !== 'ALL' && { severity: severityFilter }),
     resolved: showResolved ? undefined : false,
@@ -74,6 +83,41 @@ export function IncidentsPage() {
     }
   };
 
+  const handleCreateIncident = async () => {
+    if (!newTitle.trim()) {
+      setCreateError('Please enter an incident title.');
+      return;
+    }
+    if (!newDescription.trim()) {
+      setCreateError('Please enter an incident description.');
+      return;
+    }
+    setCreateError('');
+    setCreating(true);
+    try {
+      await client.createIncident({
+        incidentType: newType,
+        severity: newSeverity,
+        title: newTitle,
+        description: newDescription,
+      });
+      addToast({ type: 'success', title: 'Incident reported' });
+      setShowCreate(false);
+      setNewType('SECURITY_EVENT');
+      setNewSeverity('MEDIUM');
+      setNewTitle('');
+      setNewDescription('');
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Failed to create incident',
+        message: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -83,7 +127,15 @@ export function IncidentsPage() {
             Track and resolve security and compliance incidents
           </p>
         </div>
-        <HelpPanel pageId="incidents" />
+        <div className="flex items-center gap-2">
+          <HelpPanel pageId="incidents" />
+          {!isReadOnly && (
+            <Button onClick={() => setShowCreate(true)}>
+              <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
+              Report Incident
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Filters */}
@@ -163,6 +215,115 @@ export function IncidentsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Create Incident Dialog */}
+      {showCreate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Report Incident"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Report Incident</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {createError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {createError}
+                </div>
+              )}
+              <div>
+                <label htmlFor="incident-type" className="block text-sm font-medium mb-1">
+                  Incident Type
+                </label>
+                <select
+                  id="incident-type"
+                  value={newType}
+                  onChange={(e) => setNewType(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  {[
+                    'SECURITY_EVENT',
+                    'DATA_INTEGRITY_ISSUE',
+                    'UNAUTHORIZED_ACCESS',
+                    'SYSTEM_ERROR',
+                    'COMPLIANCE_BREACH',
+                  ].map((t) => (
+                    <option key={t} value={t}>
+                      {t.replace(/_/g, ' ')}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="incident-severity" className="block text-sm font-medium mb-1">
+                  Severity
+                </label>
+                <select
+                  id="incident-severity"
+                  value={newSeverity}
+                  onChange={(e) => setNewSeverity(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  {['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="incident-title" className="block text-sm font-medium mb-1">
+                  Title <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="incident-title"
+                  type="text"
+                  value={newTitle}
+                  onChange={(e) => {
+                    setNewTitle(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
+                  placeholder="Brief incident title"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="incident-description" className="block text-sm font-medium mb-1">
+                  Description <span className="text-destructive">*</span>
+                </label>
+                <textarea
+                  id="incident-description"
+                  rows={4}
+                  value={newDescription}
+                  onChange={(e) => {
+                    setNewDescription(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
+                  placeholder="Describe what happened, when, and any immediate impact..."
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowCreate(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateIncident} disabled={creating} loading={creating}>
+                  Submit
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Resolve Dialog */}
       {resolveTarget && (

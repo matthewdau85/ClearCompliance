@@ -213,4 +213,50 @@ export const accountsRoutes: FastifyPluginAsync = async (fastify) => {
       return response;
     },
   );
+
+  /**
+   * Delete (archive) account
+   * DELETE /accounts/:id
+   */
+  fastify.delete(
+    '/accounts/:id',
+    {
+      schema: {
+        tags: ['accounts'],
+        summary: 'Delete account',
+        description: 'Soft-delete an account (archive). Can be restored later.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ACCOUNT_DELETE);
+      const { id } = request.params as { id: string };
+      const service = new AccountService(fastify.prisma);
+
+      const deleted = await service.deleteAccount(auth.organisationId, id);
+      if (!deleted) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'Account not found',
+        });
+      }
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Account',
+        entityId: id,
+        action: 'DELETE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { code: deleted.code, name: deleted.name },
+      });
+
+      return { success: true };
+    },
+  );
 };

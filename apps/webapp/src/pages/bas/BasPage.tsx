@@ -8,7 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -34,7 +34,7 @@ import {
   DetailRow,
   DesktopOnlyBanner,
 } from '@/components/shared';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, Trash2 } from 'lucide-react';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
@@ -502,9 +502,10 @@ export function BasPage() {
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
   const [showAdjustments, setShowAdjustments] = useState(false);
   const [adjustmentsSaving, setAdjustmentsSaving] = useState(false);
+  const [deletingBasId, setDeletingBasId] = useState<string | null>(null);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: basData, isLoading: basLoading } = useBasReturns(client);
+  const { data: basData, isLoading: basLoading, refetch: refetchBas } = useBasReturns(client);
   const { data: forecastData } = useAiForecast(client);
   const { penaltyConfig } = useTaxSpec();
   const prepareBas = usePrepareBas(client);
@@ -570,6 +571,28 @@ export function BasPage() {
       );
     }
   };
+
+  const handleDeleteBas = useCallback(
+    async (basId: string) => {
+      if (!window.confirm('Delete this draft BAS return?')) return;
+      setDeletingBasId(basId);
+      try {
+        await client.deleteBasReturn(basId);
+        showSuccess('Deleted', 'Draft BAS return deleted successfully.');
+        if (selectedBas?.id === basId) setSelectedBas(null);
+        if (selectedHistoryBas?.id === basId) setSelectedHistoryBas(null);
+        await refetchBas();
+      } catch (err) {
+        showError(
+          'Delete Failed',
+          err instanceof Error ? err.message : 'Failed to delete BAS return',
+        );
+      } finally {
+        setDeletingBasId(null);
+      }
+    },
+    [client, showSuccess, showError, selectedBas, selectedHistoryBas, refetchBas],
+  );
 
   return (
     <div className="space-y-8">
@@ -1365,12 +1388,25 @@ export function BasPage() {
                   />
                   Create payment entries in ledger (tracks intended ATO payment)
                 </label>
-                <Button
-                  onClick={() => setShowLodgeConfirm(true)}
-                  disabled={isReadOnly || lodgeBas.isPending}
-                >
-                  Record BAS
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => setShowLodgeConfirm(true)}
+                    disabled={isReadOnly || lodgeBas.isPending}
+                  >
+                    Record BAS
+                  </Button>
+                  {!isReadOnly && (
+                    <Button
+                      variant="outline"
+                      onClick={() => handleDeleteBas(selectedBas.id)}
+                      disabled={deletingBasId === selectedBas.id}
+                      loading={deletingBasId === selectedBas.id}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete Draft
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
 
@@ -1517,9 +1553,27 @@ export function BasPage() {
                         {formatCurrency(bas.totalPayableCents)}
                       </td>
                       <td className="py-3">
-                        <Button variant="ghost" size="sm" onClick={() => setSelectedBas(bas)}>
-                          View
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="sm" onClick={() => setSelectedBas(bas)}>
+                            View
+                          </Button>
+                          {bas.status === 'DRAFT' && !isReadOnly && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteBas(bas.id);
+                              }}
+                              disabled={deletingBasId === bas.id}
+                              loading={deletingBasId === bas.id}
+                              title="Delete draft BAS return"
+                              aria-label="Delete draft BAS return"
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
