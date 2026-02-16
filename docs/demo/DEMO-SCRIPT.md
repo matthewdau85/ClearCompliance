@@ -1,4 +1,4 @@
-# ClearCompliance — Demo Recording Script (v1.19.2)
+# ClearCompliance — Demo Recording Script (v1.20.0)
 
 ## Recording Setup
 
@@ -725,9 +725,9 @@ Full narration: "ClearCompliance supports secure regulator access. Administrator
 |---|---|
 | **Screenshot** | `48-closing-dashboard.png` — Clean dashboard overview |
 | **On Screen** | Dashboard page, scrolled to top. All four stat cards and "What Needs Doing" section. |
-| **Narration** | "That's ClearCompliance version 1.19 — a complete compliance platform for Australian businesses." |
+| **Narration** | "That's ClearCompliance version 1.20 — a complete compliance platform for Australian businesses." |
 
-Full closing narration: "That's ClearCompliance version 1.19 — a complete, production-grade compliance platform for Australian businesses. From automated data ingestion and ATO-published tax calculations, through BAS preparation with 14 manual override fields and cryptographically signed evidence packs, to multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection, multi-organisation agent access with row-level security, and built-in education. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled."
+Full closing narration: "That's ClearCompliance version 1.20 — a complete, production-grade compliance platform for Australian businesses. From automated data ingestion and ATO-published tax calculations, through BAS preparation with 14 manual override fields and cryptographically signed evidence packs, to multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection, multi-organisation agent access with row-level security, and built-in education. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled."
 
 ---
 

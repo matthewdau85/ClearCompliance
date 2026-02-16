@@ -333,7 +333,9 @@ function createMockPrisma(overrides?: {
 describe('BasService', () => {
   describe('prepareBas', () => {
     it('should aggregate ledger entries into BAS fields correctly', async () => {
-      const prisma = createMockPrisma();
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      });
       const service = new BasService(prisma);
 
       const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
@@ -355,7 +357,9 @@ describe('BasService', () => {
     });
 
     it('should build fieldMapping with correct source entry IDs', async () => {
-      const prisma = createMockPrisma();
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      });
       const service = new BasService(prisma);
 
       const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
@@ -390,7 +394,7 @@ describe('BasService', () => {
       // Calculated fields should have formulas
       expect(mapping.gstPayable.formula).toBe('1A - 1B');
       expect(mapping.label9.formula).toBe(
-        'gstPayable + W4 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        'gstPayable + W4 + W5 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
       );
     });
 
@@ -425,7 +429,7 @@ describe('BasService', () => {
       }));
 
       const prisma = createMockPrisma({
-        basReturn: { create: createMock },
+        basReturn: { create: createMock, findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 
@@ -445,7 +449,7 @@ describe('BasService', () => {
       }));
 
       const prisma = createMockPrisma({
-        basReturn: { create: createMock },
+        basReturn: { create: createMock, findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 
@@ -462,6 +466,7 @@ describe('BasService', () => {
     it('should handle period with no entries (zero BAS)', async () => {
       const prisma = createMockPrisma({
         ledgerEntry: { findMany: vi.fn().mockResolvedValue([]) },
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 
@@ -481,6 +486,7 @@ describe('BasService', () => {
           findMany: vi.fn().mockResolvedValue([]),
           create: auditCreateMock,
         },
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 
@@ -492,36 +498,23 @@ describe('BasService', () => {
       expect(auditCall.action).toBe('CREATE');
     });
 
-    it('should allow duplicate preparation for same period (re-preparation)', async () => {
-      const createMock = vi
-        .fn()
-        .mockResolvedValueOnce({
-          id: 'bas_return_v1',
-          organisationId: mockOrganisationId,
-          status: 'DRAFT',
-          w1TotalSalaryWagesCents: 810000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .mockResolvedValueOnce({
-          id: 'bas_return_v2',
-          organisationId: mockOrganisationId,
-          status: 'DRAFT',
-          w1TotalSalaryWagesCents: 810000,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
-
+    it('should reject duplicate preparation when non-REJECTED BAS exists', async () => {
       const prisma = createMockPrisma({
-        basReturn: { create: createMock },
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'bas_return_existing',
+            organisationId: mockOrganisationId,
+            status: 'DRAFT',
+          }),
+        },
       });
       const service = new BasService(prisma);
 
-      const result1 = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
-      const result2 = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
-
-      expect(result1.id).not.toBe(result2.id);
-      expect(createMock).toHaveBeenCalledTimes(2);
+      await expect(
+        service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId),
+      ).rejects.toThrow(
+        'A BAS return already exists for this period. Delete the existing draft first.',
+      );
     });
 
     it('should include W3 ABN withholding in W4 total', async () => {
@@ -544,6 +537,7 @@ describe('BasService', () => {
         ledgerEntry: {
           findMany: vi.fn().mockResolvedValue([...allMockEntries, abnEntry]),
         },
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 
@@ -558,7 +552,9 @@ describe('BasService', () => {
     });
 
     it('should set paymentDueDate based on period type and end date', async () => {
-      const prisma = createMockPrisma();
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      });
       const service = new BasService(prisma);
 
       const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
@@ -591,6 +587,7 @@ describe('BasService', () => {
         ledgerEntry: {
           findMany: vi.fn().mockResolvedValue([...allMockEntries, gstPaidEntry]),
         },
+        basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
       });
       const service = new BasService(prisma);
 

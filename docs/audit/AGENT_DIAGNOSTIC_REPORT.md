@@ -12,7 +12,7 @@ Scores 0–5 on how well this codebase supports autonomous agent operation.
 | Dimension | Score | Assessment |
 |-----------|-------|------------|
 | **Spec Clarity** | 3 | 95 docs, no machine-readable API contracts. See details below. |
-| **Test Surface** | 4 | 805+ tests, 4 packages, 16/16 route modules. See details below. |
+| **Test Surface** | 4 | 1,937 tests, 5 packages, 26/26 route modules. See details below. |
 | **Modularity** | 4 | Clean separation across packages. See details below. |
 | **Determinism** | 3 | Pure tax calcs, but Date.now() in idempotency keys. See details below. |
 | **Side-effect Isolation** | 2 | Module-global mutable state, leaked timers. See details below. |
@@ -23,7 +23,7 @@ Scores 0–5 on how well this codebase supports autonomous agent operation.
 **Dimension details:**
 
 - **Spec Clarity (3):** 95 markdown docs in `docs/` provide extensive context, but no machine-readable API contracts (e.g., OpenAPI YAML export). Route schemas are inline Zod objects, not shared. Swagger UI exists but spec is generated at runtime, not committed.
-- **Test Surface (4):** 805+ tests across 4 packages. Route integration tests cover 16/16 modules. Tax calculators have unit tests. Gaps: no tenant-isolation integration tests that verify cross-tenant queries fail; no chaos/failure-path tests.
+- **Test Surface (4):** 1,937 tests across 5 packages. Route integration tests cover 26/26 modules. Tax calculators have unit tests. Gaps: no tenant-isolation integration tests that verify cross-tenant queries fail; no chaos/failure-path tests.
 - **Modularity (4):** Clean separation: `packages/shared` (domain logic), `apps/api-gateway` (HTTP), `apps/webapp` (UI). Services use constructor injection. Weakness: middleware ordering is implicit in `server.ts`, not declared.
 - **Determinism (3):** Tax calculators are pure functions. `canonicalJson()` ensures hash stability. `allocationService.ts:314` uses `Date.now()` in idempotency keys, breaking determinism. Evidence generation uses wall-clock timestamps.
 - **Side-effect Isolation (2):** `_currentOrgId` at `tenantIsolation.ts:47` is a module-global mutable variable, not request-scoped. `rateLimit.ts:66` `setInterval` runs forever (no cleanup). `tenantContext.ts:44` silently continues on DB failure.
@@ -241,7 +241,7 @@ Ordered by impact/effort ratio. Each item is independently shippable.
 
 ## Summary
 
-The codebase is functionally complete (805+ tests, 16 route modules, full RBAC, crypto controls) but has **3 concurrency/safety defects** (B2, F1, F4) that would cause cross-tenant data leaks under concurrent load. These are all fixable in under 3 hours.
+The codebase is functionally complete (1,937 tests, 26 route modules, full RBAC, crypto controls) but has **3 concurrency/safety defects** (B2, F1, F4) that would cause cross-tenant data leaks under concurrent load. These are all fixable in under 3 hours.
 
 The dominant bloat source is documentation (95 files, ~15K LOC for a 20K LOC codebase). Code itself is lean and well-structured.
 

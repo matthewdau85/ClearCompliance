@@ -26,8 +26,8 @@ export interface SuperConfig {
 export interface SuperInput {
   /** Ordinary Time Earnings in cents */
   oteCents: number;
-  /** Pay period (currently only quarterly supported) */
-  payPeriod: 'QUARTERLY';
+  /** Pay period — max contribution base is pro-rated for non-quarterly periods */
+  payPeriod: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 }
 
 /**

@@ -142,7 +142,7 @@ The preload runs in Electron's sandboxed environment (cannot require Node.js mod
 window.desktop = {
   isDesktop: true,
   platform: 'win32' | 'darwin' | 'linux',
-  version: '1.17.0',
+  version: '1.20.0',
 }
 ```
 

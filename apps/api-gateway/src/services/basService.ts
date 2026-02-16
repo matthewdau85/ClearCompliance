@@ -24,6 +24,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
+import { PayToService } from './paytoService.js';
 import type { BASFieldMapping } from '@clearcompliance/shared';
 
 /**
@@ -41,6 +42,7 @@ export interface BasOverrides {
   g9ExportWithGSTCents?: number;
   g10CapitalPurchasesCents?: number;
   g13InputTaxedPurchasesCents?: number;
+  g14PurchasesNoGSTCents?: number;
   g15PrivateUsePurchasesCents?: number;
   g18AdjustmentsPurchCents?: number;
   label5AInstalmentCreditCents?: number;
@@ -51,10 +53,21 @@ export interface BasOverrides {
 }
 
 export class BasService {
+  private static readonly VALID_BAS_STATUSES = ['DRAFT', 'LODGED', 'PAID', 'REJECTED'] as const;
   private auditService: AuditLogService;
 
   constructor(private prisma: PrismaClient) {
     this.auditService = new AuditLogService(prisma);
+  }
+
+  private validateBasStatus(
+    status: string,
+  ): asserts status is (typeof BasService.VALID_BAS_STATUSES)[number] {
+    if (!BasService.VALID_BAS_STATUSES.includes(status as any)) {
+      throw new Error(
+        `Invalid BAS status: ${status}. Valid statuses: ${BasService.VALID_BAS_STATUSES.join(', ')}`,
+      );
+    }
   }
 
   /**
@@ -126,6 +139,9 @@ export class BasService {
     const g3Cents = overrides?.g3OtherGSTFreeCents ?? 0;
     const g4Cents = overrides?.g4InputTaxedSalesCents ?? 0;
     const g5Cents = g2Cents + g3Cents + g4Cents;
+    if (g5Cents > g1Cents) {
+      throw new Error('GST-free sales (G5) cannot exceed total sales (G1)');
+    }
     const g6Cents = g1Cents - g5Cents;
     const g7Cents = overrides?.g7AdjustmentsCents ?? 0;
     const g8Cents = g6Cents + g7Cents;
@@ -136,13 +152,13 @@ export class BasService {
     const g11Cents = label1BCents * 11;
     const g12Cents = g10Cents + g11Cents;
     const g13Cents = overrides?.g13InputTaxedPurchasesCents ?? 0;
-    const g14Cents = g12Cents + g13Cents;
+    const g14Cents = overrides?.g14PurchasesNoGSTCents ?? 0;
     const g15Cents = overrides?.g15PrivateUsePurchasesCents ?? 0;
-    const g16Cents = g14Cents + g15Cents;
+    const g16Cents = g13Cents + g14Cents + g15Cents;
     const g17Cents = g12Cents - g16Cents;
     const g18Cents = overrides?.g18AdjustmentsPurchCents ?? 0;
     const g19Cents = g17Cents + g18Cents;
-    const g20Cents = g19Cents; // GST on purchases (full method)
+    const g20Cents = Math.round(g19Cents / 11); // GST on purchases = total purchases after adjustments / 11
 
     const gstPayableCents = label1ACents - label1BCents;
 
@@ -173,6 +189,7 @@ export class BasService {
     const totalPayableCents =
       gstPayableCents +
       w4Cents +
+      w5Cents +
       t9Cents +
       f1Cents +
       label1CCents +
@@ -211,13 +228,13 @@ export class BasService {
       label1B: { cents: label1BCents, sourceEntryIds: gstPaidEntries.map((e) => e.id) },
       g12: { cents: g12Cents, formula: 'G10 + G11' },
       g13: { cents: g13Cents, formula: 'input-taxed purchases' },
-      g14: { cents: g14Cents, formula: 'G12 + G13' },
+      g14: { cents: g14Cents, formula: 'purchases with no GST in price' },
       g15: { cents: g15Cents, formula: 'private use purchases' },
-      g16: { cents: g16Cents, formula: 'G14 + G15' },
+      g16: { cents: g16Cents, formula: 'G13 + G14 + G15' },
       g17: { cents: g17Cents, formula: 'G12 - G16' },
       g18: { cents: g18Cents, formula: 'purchase adjustments' },
       g19: { cents: g19Cents, formula: 'G17 + G18' },
-      g20: { cents: g20Cents, formula: 'GST on purchases' },
+      g20: { cents: g20Cents, formula: 'G19 / 11 (GST on purchases)' },
       t9: { cents: t9Cents, sourceEntryIds: paygInstalmentEntries.map((e) => e.id) },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
       label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
@@ -227,9 +244,23 @@ export class BasService {
       gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula: 'gstPayable + W4 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        formula: 'gstPayable + W4 + W5 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
       },
     };
+
+    // 12a. Check for existing non-REJECTED BAS for this period
+    const existingBas = await this.prisma.basReturn.findFirst({
+      where: { organisationId, periodId, status: { not: 'REJECTED' } },
+    });
+    if (existingBas) {
+      throw new Error(
+        'A BAS return already exists for this period. Delete the existing draft first.',
+      );
+    }
+
+    // 12b. PAYG instalment stub fields
+    const t1InstalmentIncome = 0; // TODO: Source from accounting integration
+    const t2InstalmentRate = 0; // TODO: Source from ATO PAYG instalment notice
 
     // 13. Create BasReturn record
     const basReturn = await this.prisma.basReturn.create({
@@ -273,6 +304,8 @@ export class BasService {
         label1BGSTPurchasesCents: label1BCents,
 
         // PAYG Instalment
+        t1InstalmentIncomeCents: t1InstalmentIncome,
+        t2InstalmentRateBasisPts: t2InstalmentRate,
         t9InstalmentAmountCents: t9Cents,
 
         // FBT
@@ -422,6 +455,18 @@ export class BasService {
           },
         });
 
+        // 7. Auto-PayTo: submit real bank payment if org has PayTo enabled
+        if (basReturn.totalPayableCents > 0) {
+          await this.submitPayToIfEnabled(
+            tx as unknown as PrismaClient,
+            organisationId,
+            basReturnId,
+            basReturn.totalPayableCents,
+            actorUserId,
+            requestId,
+          );
+        }
+
         return updated;
       }
 
@@ -430,6 +475,58 @@ export class BasService {
         where: { id: basReturnId, organisationId },
       });
     });
+  }
+
+  /**
+   * Submit a PayTo payment if the organisation has PayTo enabled
+   * and an active agreement.
+   *
+   * This bridges internal ledger entries (BAS_PAYMENT withdrawals from
+   * designated tax accounts) to an actual bank payment via PayTo.
+   * In mock mode, the payment auto-settles immediately.
+   */
+  private async submitPayToIfEnabled(
+    tx: PrismaClient,
+    organisationId: string,
+    basReturnId: string,
+    amountCents: number,
+    actorUserId: string,
+    requestId?: string,
+  ): Promise<void> {
+    try {
+      // Check if org has PayTo enabled
+      const org = await tx.organisation.findUnique({
+        where: { id: organisationId },
+        select: { payToEnabled: true },
+      });
+
+      if (!org?.payToEnabled) return;
+
+      // Find an active PayTo agreement
+      const activeAgreement = await tx.payToAgreement.findFirst({
+        where: { organisationId, status: 'ACTIVE' },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      if (!activeAgreement) return;
+
+      // Submit the payment via PayToService
+      const paytoService = new PayToService(tx);
+      await paytoService.submitPayment(
+        organisationId,
+        activeAgreement.id,
+        basReturnId,
+        amountCents,
+        actorUserId,
+        requestId,
+      );
+    } catch (err) {
+      // Log but don't fail the BAS lodge — the internal ledger entries are
+      // already created. The PayTo payment can be retried manually.
+      console.warn(
+        `[BasService] PayTo payment failed for BAS ${basReturnId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 
   /**
@@ -453,6 +550,10 @@ export class BasService {
       t9InstalmentAmountCents: number;
       f1AtoInstalmentCents: number;
       label7DFuelTaxCreditCents: number;
+      label1CNetWETPayableCents: number;
+      label7ALCTPayableCents: number;
+      label7BLCTRefundableCents: number;
+      totalPayableCents: number;
     },
     actorUserId: string,
     requestId?: string,
@@ -643,6 +744,65 @@ export class BasService {
       }
     }
 
+    // WET payment (1C) — Wine Equalisation Tax
+    if (basReturn.label1CNetWETPayableCents > 0) {
+      const wetAccount = taxAccounts.find((a) => a.code.includes('WET') || a.name.includes('Wine'));
+      if (wetAccount) {
+        const idempotencyKey = sha256(
+          `bas_payment_wet_${basReturn.id}_${basReturn.label1CNetWETPayableCents}`,
+        );
+
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: wetAccount.id,
+            periodId: basReturn.periodId,
+            entryType: 'BAS_PAYMENT',
+            amountCents: -basReturn.label1CNetWETPayableCents,
+            description: `BAS payment - WET 1C (Ref: ${basRef})`,
+            metadata: JSON.stringify({
+              basReturnId: basReturn.id,
+              basField: '1C',
+              basReference: basRef,
+            }),
+            idempotencyKey,
+          },
+        });
+
+        paymentEntryIds.push(entry.id);
+      }
+    }
+
+    // LCT payment (7A payable minus 7B refundable) — Luxury Car Tax
+    const lctNetPayable = basReturn.label7ALCTPayableCents - basReturn.label7BLCTRefundableCents;
+    if (lctNetPayable > 0) {
+      const lctAccount = taxAccounts.find(
+        (a) => a.code.includes('LCT') || a.name.includes('Luxury'),
+      );
+      if (lctAccount) {
+        const idempotencyKey = sha256(`bas_payment_lct_${basReturn.id}_${lctNetPayable}`);
+
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: lctAccount.id,
+            periodId: basReturn.periodId,
+            entryType: 'BAS_PAYMENT',
+            amountCents: -lctNetPayable,
+            description: `BAS payment - LCT 7A-7B (Ref: ${basRef})`,
+            metadata: JSON.stringify({
+              basReturnId: basReturn.id,
+              basField: '7A-7B',
+              basReference: basRef,
+            }),
+            idempotencyKey,
+          },
+        });
+
+        paymentEntryIds.push(entry.id);
+      }
+    }
+
     return paymentEntryIds;
   }
 
@@ -793,13 +953,13 @@ export class BasService {
     const g11 = basReturn.g11NonCapitalPurchasesCents;
     const g12 = g10 + g11;
     const g13 = overrides.g13InputTaxedPurchasesCents ?? basReturn.g13InputTaxedPurchasesCents;
-    const g14 = g12 + g13;
+    const g14 = overrides.g14PurchasesNoGSTCents ?? basReturn.g14SubtotalPurchasesCents;
     const g15 = overrides.g15PrivateUsePurchasesCents ?? basReturn.g15PrivateUsePurchasesCents;
-    const g16 = g14 + g15;
+    const g16 = g13 + g14 + g15;
     const g17 = g12 - g16;
     const g18 = overrides.g18AdjustmentsPurchCents ?? basReturn.g18AdjustmentsPurchCents;
     const g19 = g17 + g18;
-    const g20 = g19;
+    const g20 = Math.round(g19 / 11);
 
     // Credit fields
     const label5A =
@@ -814,6 +974,7 @@ export class BasService {
     const totalPayableCents =
       basReturn.gstPayableCents +
       basReturn.w4TotalPAYGWCents +
+      basReturn.w5VoluntaryAgreementCents +
       basReturn.t9InstalmentAmountCents +
       basReturn.f1AtoInstalmentCents +
       (basReturn as any).label1CNetWETPayableCents +
@@ -886,5 +1047,41 @@ export class BasService {
       where,
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  /**
+   * Reject a BAS return (e.g. ATO rejection or internal correction needed).
+   * Only LODGED or PAID returns can be rejected.
+   */
+  async rejectBas(
+    organisationId: string,
+    basReturnId: string,
+    reason: string,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const basReturn = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+    });
+    if (!basReturn) throw new Error('BAS return not found');
+    this.validateBasStatus(basReturn.status);
+    if (basReturn.status !== 'LODGED' && basReturn.status !== 'PAID') {
+      throw new Error('Only LODGED or PAID BAS returns can be rejected');
+    }
+    const updated = await this.prisma.basReturn.update({
+      where: { id: basReturnId },
+      data: { status: 'REJECTED' },
+    });
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'BasReturn',
+      entityId: basReturnId,
+      action: 'UPDATE',
+      actorUserId,
+      requestId,
+      changes: { status: { old: basReturn.status, new: 'REJECTED' } },
+      metadata: { reason },
+    });
+    return updated;
   }
 }

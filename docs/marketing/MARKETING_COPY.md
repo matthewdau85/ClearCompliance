@@ -178,10 +178,10 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 ### By the Numbers
 
-- **1,622+ automated tests** across 95 test files
+- **1,937 automated tests** across 112 test files
 - **36 documented controls** (SOC-style control catalogue)
 - **5 RBAC roles** with 43 granular action permissions
-- **16 API route modules** with full OpenAPI documentation
+- **26 API route modules** with full OpenAPI documentation
 - **3-layer tenant isolation** (middleware + RLS + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
 - **Ed25519 signatures** on every evidence pack
@@ -220,7 +220,7 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 | Reconciliation-gated period locking | Yes | Manual close |
 | Automated BAS field mapping | Yes | Manual data entry |
 | Multi-tenant with RLS | Yes | Shared database |
-| 1,622+ automated tests | Yes | Unknown |
+| 1,937 automated tests | Yes | Unknown |
 | Open API (REST + OpenAPI 3.1) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 

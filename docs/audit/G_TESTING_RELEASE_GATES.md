@@ -6,7 +6,7 @@
 
 ## Baseline Test Infrastructure
 
-### Current State (882 tests, 69 files)
+### Current State (1,937 tests, 112 files)
 
 | Package | Files | Tests | Location |
 |---------|-------|-------|----------|
@@ -19,7 +19,7 @@
 | connectors | 1 | ~15 | `packages/connectors/src/registry.test.ts` |
 | webapp | 2 | ~63 | `apps/webapp/src/**/*.test.ts` |
 | E2E (Playwright) | 2 | ~22 | `apps/webapp/e2e/*.spec.ts` |
-| **Total** | **69** | **~882** | |
+| **Total** | **112** | **~1,937** | |
 
 ### Test Runner
 
@@ -319,7 +319,7 @@ jobs:
 
 ### Pre-Release (each phase)
 
-- [ ] All existing 882 tests pass unchanged
+- [ ] All existing 1,937 tests pass unchanged
 - [ ] New tests pass
 - [ ] `pnpm typecheck` clean (zero errors)
 - [ ] `pnpm lint` clean
@@ -351,13 +351,9 @@ jobs:
 
 | Milestone | Phase | Expected Tests | Confidence |
 |-----------|-------|---------------|------------|
-| Baseline | — | 882 | Verified |
-| Calculator Complete | 4 | ~990 | High |
-| BAS + Guards | 7 | ~1032 | High |
-| All Controls | 9 | ~1090 | Medium |
-| GA | 10 | ~1102 | Medium |
+| Baseline | — | 1,937 | Verified |
 
-**Minimum acceptable for v1.1.0 GA:** 1050 tests (allowing for test consolidation)
+**Current test count: 1,937 across 112 files**
 
 ---
 

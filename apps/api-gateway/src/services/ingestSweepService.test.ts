@@ -888,20 +888,35 @@ describe('IngestSweepService', () => {
     });
 
     it('should continue processing remaining orgs when one throws', async () => {
+      // org_1 will fail (ingestSweepLog.create rejects), org_2 will succeed
+      const logCreateMock = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('DB error')) // org_1 fails
+        .mockResolvedValueOnce({ id: LOG_ID }); // org_2 succeeds
+
       const prisma = createMockPrisma({
         organisation: {
           findMany: vi.fn().mockResolvedValue([
             { id: 'org_1', sweepFrequency: 'WEEKLY', lastIngestAt: null },
             { id: 'org_2', sweepFrequency: 'WEEKLY', lastIngestAt: null },
           ]),
-          findUnique: vi.fn().mockImplementation(() => {
-            throw new Error('DB error');
+          findUnique: vi.fn().mockResolvedValue({
+            autoIngestEnabled: true,
+            enabledTaxTypes: [],
+            autoSweepEnabled: false,
           }),
           update: vi.fn().mockResolvedValue({}),
         },
         ingestSweepLog: {
-          create: vi.fn().mockRejectedValue(new Error('DB error')),
+          create: logCreateMock,
           update: vi.fn().mockResolvedValue({}),
+        },
+        connectorIntegration: {
+          findMany: vi.fn().mockResolvedValue([]),
+          update: vi.fn().mockResolvedValue({}),
+        },
+        period: {
+          findFirst: vi.fn().mockResolvedValue(null),
         },
       });
 
@@ -910,10 +925,14 @@ describe('IngestSweepService', () => {
       // Suppress console.error during this test
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      const { processed } = await service.runAll();
+      const { processed, results } = await service.runAll();
 
-      // Both should have been attempted
-      expect(processed).toBe(2);
+      // org_1 rejected (not counted), org_2 fulfilled (counted)
+      expect(processed).toBe(1);
+      expect(results).toHaveLength(1);
+
+      // The rejected org should have been logged to console.error
+      expect(consoleSpy).toHaveBeenCalledWith('Ingest-sweep failed:', expect.any(Error));
 
       consoleSpy.mockRestore();
     });

@@ -12,7 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { signup, isAuthenticated, isDemoMode } = useAuth();
+  const { signup, isAuthenticated, isDemoMode, startXeroAuth } = useAuth();
   const [orgName, setOrgName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -145,6 +145,45 @@ export function SignupPage() {
               Create Account
             </Button>
           </form>
+
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={async () => {
+              if (!orgName.trim()) {
+                setError('Please enter your organisation name before signing up with Xero.');
+                return;
+              }
+              setLoading(true);
+              setError('');
+              // Store org name for the callback page
+              sessionStorage.setItem('xero_signup_org', orgName.trim());
+              try {
+                await startXeroAuth('signup');
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Failed to start Xero sign-up');
+                setLoading(false);
+              }
+            }}
+            disabled={loading}
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}connectors/xero.svg`}
+              alt=""
+              className="h-5 w-5 mr-2"
+            />
+            Sign up with Xero
+          </Button>
 
           <p className="text-center text-sm text-muted-foreground mt-4">
             Already have an account?{' '}

@@ -241,45 +241,41 @@ export function AllocationsPage() {
 
                 {/* Allocation Stacked Bar Chart */}
                 {allocation.recommendations.length > 0 ? (
-                  <Card>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium">
-                        Allocated vs Recommended by Tax Type
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ResponsiveContainer width="100%" height={280}>
-                        <BarChart
-                          data={allocation.recommendations.map((r: any) => ({
-                            name: formatLabel(r.taxType),
-                            Allocated: r.currentAllocatedCents,
-                            Recommended: r.recommendedAllocationCents,
-                          }))}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                          <YAxis
-                            tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                            tick={{ fontSize: 11 }}
-                          />
-                          <Tooltip content={<ChartTooltip />} />
-                          <Legend />
-                          <Bar
-                            dataKey="Allocated"
-                            stackId="alloc"
-                            fill={COLORS.green}
-                            radius={[0, 0, 0, 0]}
-                          />
-                          <Bar
-                            dataKey="Recommended"
-                            stackId="alloc"
-                            fill={COLORS.amber}
-                            radius={[4, 4, 0, 0]}
-                          />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </CardContent>
-                  </Card>
+                  <div className="rounded-lg border bg-card p-4">
+                    <h3 className="text-sm font-medium mb-3">
+                      Allocated vs Recommended by Tax Type
+                    </h3>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <BarChart
+                        data={allocation.recommendations.map((r: any) => ({
+                          name: formatLabel(r.taxType),
+                          Allocated: r.currentAllocatedCents,
+                          Recommended: r.recommendedAllocationCents,
+                        }))}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                        <YAxis
+                          tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                          tick={{ fontSize: 11 }}
+                        />
+                        <Tooltip content={<ChartTooltip />} />
+                        <Legend />
+                        <Bar
+                          dataKey="Allocated"
+                          stackId="alloc"
+                          fill={COLORS.green}
+                          radius={[0, 0, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="Recommended"
+                          stackId="alloc"
+                          fill={COLORS.amber}
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 ) : null}
 
                 {/* Per-tax-type breakdown */}

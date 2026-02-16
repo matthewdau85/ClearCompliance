@@ -110,7 +110,7 @@ Two-stage validation: local (pre-commit) + CI (GitHub Actions commitlint job).
 - **CONTRIBUTING.md** — 244 lines (setup, workflow, conventions, PR process, testing, code style)
 - **SECURITY.md** — 200 lines (architecture, RBAC, encryption, headers, incident response)
 - **docs/** — 95+ files: architecture, API reference, deployment, runbooks, compliance, governance, audit
-- **docs/deployment/** — **NEW** — AWS Deployment Architecture (system map, Option B, IaC reference, risk register)
+- **docs/operations/** — **NEW** — AWS Deployment Architecture (system map, Option B, IaC reference, risk register)
 - **docs/runbooks/** — **7 runbooks** (was 6, added aws-operations.md)
 
 ### 9. Changelog (7/10)

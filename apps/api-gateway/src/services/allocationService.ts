@@ -83,6 +83,8 @@ export interface ExecuteAllocationInput {
   actorUserId: string;
   /** Request ID for correlation */
   requestId?: string;
+  /** Run ID for idempotency key scoping (optional; defaults to minute-level timestamp) */
+  runId?: string;
 }
 
 /**
@@ -93,6 +95,23 @@ export interface WithdrawalValidationResult {
   allowed: boolean;
   /** Reason if not allowed */
   reason?: string;
+}
+
+/**
+ * Find a designated tax account by trying multiple patterns.
+ * Tries exact code prefix first, then code substring, then name substring.
+ */
+function findTaxAccount(accounts: any[], ...patterns: string[]) {
+  for (const pattern of patterns) {
+    const found = accounts.find(
+      (a: any) =>
+        a.code.toUpperCase().startsWith(pattern) ||
+        a.code.toUpperCase().includes(pattern) ||
+        a.name.toUpperCase().includes(pattern),
+    );
+    if (found) return found;
+  }
+  return undefined;
 }
 
 /**
@@ -141,11 +160,11 @@ export class AllocationService {
       where: { organisationId, isDesignatedTaxAccount: true },
     });
 
-    const paygwAccount = taxAccounts.find((a) => a.code.includes('PAYGW'));
-    const gstAccount = taxAccounts.find((a) => a.code.includes('GST'));
-    const superAccount = taxAccounts.find((a) => a.code.includes('SUPER'));
-    const fbtAccount = taxAccounts.find((a) => a.code.includes('FBT'));
-    const paygiAccount = taxAccounts.find((a) => a.code.includes('PAYGI'));
+    const paygwAccount = findTaxAccount(taxAccounts, 'PAYGW', 'PAY-AS-YOU-GO');
+    const gstAccount = findTaxAccount(taxAccounts, 'GST', 'GOODS AND SERVICES');
+    const superAccount = findTaxAccount(taxAccounts, 'SUPER', 'SUPERANNUATION');
+    const fbtAccount = findTaxAccount(taxAccounts, 'FBT', 'FRINGE BENEFIT');
+    const paygiAccount = findTaxAccount(taxAccounts, 'PAYGI', 'PAYG INSTALMENT');
 
     const recommendations: AllocationRecommendation[] = [];
     const effectiveDate = period.startDate;
@@ -162,7 +181,12 @@ export class AllocationService {
           amountCents: Math.abs(entry.amountCents),
           effectiveDate,
           options: {
-            payPeriod: period.periodType === 'MONTHLY' ? 'MONTHLY' : 'WEEKLY',
+            // The pay period for PAYGW coefficient selection should match the employee's
+            // actual pay cycle (WEEKLY, FORTNIGHTLY, MONTHLY), not the compliance period type.
+            // Since individual pay cycle data isn't available at the ledger level, we infer:
+            // - Use MONTHLY for MONTHLY periods (likely monthly payroll summaries)
+            // - Use FORTNIGHTLY for QUARTERLY periods (most common Australian pay cycle)
+            payPeriod: period.periodType === 'MONTHLY' ? 'MONTHLY' : 'FORTNIGHTLY',
             claimsTaxFreeThreshold: true,
           },
         });
@@ -177,7 +201,7 @@ export class AllocationService {
 
     // Get current PAYGW allocations
     const currentPaygwAllocated = entries
-      .filter((e) => e.entryType === 'PAYGW_WITHHELD')
+      .filter((e) => e.entryType === 'PAYGW_WITHHELD' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
 
     // Only add recommendation if there are source entries
@@ -241,24 +265,30 @@ export class AllocationService {
       }
     }
 
+    // Get current SUPER allocations (SUPER_CONTRIBUTED entries on the designated account)
+    const currentSuperAllocated = entries
+      .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
+      .reduce((sum, e) => sum + e.amountCents, 0);
+
     if (superAccount && expectedSuper > 0) {
-      // No existing super allocation tracking entry type in schema
-      // For now, assume no current allocations
       recommendations.push({
         taxType: 'SUPER',
         sourceEntryIds: superSourceIds,
         expectedAmountCents: expectedSuper,
-        currentAllocatedCents: 0,
-        recommendedAllocationCents: expectedSuper,
+        currentAllocatedCents: currentSuperAllocated,
+        recommendedAllocationCents: Math.max(0, expectedSuper - currentSuperAllocated),
         targetAccountId: superAccount.id,
         targetAccountCode: superAccount.code,
       });
     }
 
-    // Calculate FBT allocations from FBT_INSTALMENT entries
+    // Calculate FBT — use FBT_INSTALMENT entries as source data, but compute expected from gross
+    // NOTE: FBT instalments are ATO-notified amounts. For calculated FBT, use FbtCalculator on benefit entries.
     const fbtEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
-    const expectedFbt = fbtEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const fbtSourceIds = fbtEntries.map((e) => e.id);
+    // Expected FBT = sum of instalment obligations (these are ATO-notified amounts, not calculated)
+    // The instalment entries represent the ATO's quarterly instalment notice amount
+    const expectedFbt = fbtEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const currentFbtAllocated = entries
       .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
@@ -276,6 +306,7 @@ export class AllocationService {
     }
 
     // Calculate PAYGI allocations from PAYG_INSTALMENT entries
+    // NOTE: PAYG instalments are ATO-notified amounts (rate x income). For calculated T9, use instalment rate from ATO notice.
     const paygiEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
     const expectedPaygi = paygiEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const paygiSourceIds = paygiEntries.map((e) => e.id);
@@ -304,9 +335,7 @@ export class AllocationService {
       .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
     const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const ftcAccount = taxAccounts.find(
-      (a: any) => a.code.includes('FTC') || a.name.includes('Fuel Tax'),
-    );
+    const ftcAccount = findTaxAccount(taxAccounts, 'FTC', 'FUEL TAX');
     if (ftcExpected > 0 && ftcAccount) {
       recommendations.push({
         taxType: 'FTC',
@@ -325,9 +354,7 @@ export class AllocationService {
       .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
     const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const wetAccount = taxAccounts.find(
-      (a: any) => a.code.includes('WET') || a.name.includes('Wine'),
-    );
+    const wetAccount = findTaxAccount(taxAccounts, 'WET', 'WINE');
     if (wetExpected > 0 && wetAccount) {
       recommendations.push({
         taxType: 'WET',
@@ -346,9 +373,7 @@ export class AllocationService {
       .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
     const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const lctAccount = taxAccounts.find(
-      (a: any) => a.code.includes('LCT') || a.name.includes('Luxury'),
-    );
+    const lctAccount = findTaxAccount(taxAccounts, 'LCT', 'LUXURY CAR');
     if (lctExpected > 0 && lctAccount) {
       recommendations.push({
         taxType: 'LCT',
@@ -367,9 +392,7 @@ export class AllocationService {
       .filter((e) => e.entryType === 'PAYROLL_TAX_PAID' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
     const payrollTaxExpected = payrollTaxEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const payrollTaxAccount = taxAccounts.find(
-      (a: any) => a.code.includes('PAYROLL') || a.name.includes('Payroll Tax'),
-    );
+    const payrollTaxAccount = findTaxAccount(taxAccounts, 'PAYROLL', 'PAYROLL TAX');
     if (payrollTaxExpected > 0 && payrollTaxAccount) {
       recommendations.push({
         taxType: 'PAYROLL_TAX',
@@ -476,9 +499,10 @@ export class AllocationService {
           throw new Error(`Unknown tax type: ${allocation.taxType}`);
       }
 
-      // Deterministic idempotency key — same inputs always produce the same key
+      // Deterministic idempotency key — same inputs + run produce the same key
+      const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
       const idempotencyKey = sha256(
-        `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}`,
+        `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
       );
 
       // Idempotency: skip if entry with same key already exists
@@ -576,23 +600,18 @@ export class AllocationService {
    * @returns Allocation audit events
    */
   async getAllocationHistory(organisationId: string, periodId: string) {
-    const auditLogs = await this.auditService.listAuditLogs(organisationId, {
-      entityType: 'Allocation',
+    // Query with limit to avoid full table scan.
+    // Since metadata is stored as Text (not JSONB), we use contains for server-side filtering.
+    const auditLogs = await this.prisma.auditLog.findMany({
+      where: {
+        organisationId,
+        entityType: 'Allocation',
+        metadata: { contains: periodId },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
     });
-
-    // Filter to those related to this period
-    return auditLogs.filter((log) => {
-      if (!log.metadata) return false;
-      try {
-        const metadata = JSON.parse(log.metadata);
-        return metadata.periodId === periodId;
-      } catch (err) {
-        console.warn(
-          `[AllocationService] Malformed metadata in audit log ${log.id}: ${err instanceof Error ? err.message : String(err)}`,
-        );
-        return false;
-      }
-    });
+    return auditLogs;
   }
 
   /**

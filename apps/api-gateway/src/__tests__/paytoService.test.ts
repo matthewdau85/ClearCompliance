@@ -69,6 +69,7 @@ function createMockPrisma(overrides?: {
   };
   payToPayment?: {
     create?: ReturnType<typeof vi.fn>;
+    findFirst?: ReturnType<typeof vi.fn>;
     findMany?: ReturnType<typeof vi.fn>;
   };
   basReturn?: {
@@ -112,6 +113,7 @@ function createMockPrisma(overrides?: {
           createdAt: new Date(),
           updatedAt: new Date(),
         })),
+      findFirst: overrides?.payToPayment?.findFirst ?? vi.fn().mockResolvedValue(null),
       findMany: overrides?.payToPayment?.findMany ?? vi.fn().mockResolvedValue([mockPayment]),
     },
     basReturn: {

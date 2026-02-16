@@ -12,6 +12,7 @@
  * @module @clearcompliance/connectors
  */
 
+import { createHmac, createHash, randomBytes } from 'node:crypto';
 import { OAuthConnector } from '../base.js';
 import type {
   ConnectorCapabilities,
@@ -25,6 +26,7 @@ import type {
   LedgerEntryPush,
   PushResult,
   HealthStatus,
+  WebhookPayload,
 } from '../types.js';
 
 /**
@@ -226,6 +228,10 @@ export class XeroConnector extends OAuthConnector {
     // Generate state for CSRF protection
     const state = this.generateState();
 
+    // Generate PKCE code verifier and challenge (RFC 7636)
+    const codeVerifier = this.generateCodeVerifier();
+    const codeChallenge = this.generateCodeChallenge(codeVerifier);
+
     // Build authorization URL
     const scopes = [
       'openid',
@@ -244,6 +250,8 @@ export class XeroConnector extends OAuthConnector {
       redirect_uri: settings.redirectUri,
       scope: scopes.join(' '),
       state,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
     });
 
     const authorizationUrl = `${this.authUrl}?${params}`;
@@ -252,13 +260,14 @@ export class XeroConnector extends OAuthConnector {
       status: 'PENDING_AUTHORIZATION',
       authorizationUrl,
       state,
+      codeVerifier,
     };
   }
 
   /**
    * Handle OAuth callback
    */
-  async handleOAuthCallback(code: string, _state: string): Promise<void> {
+  async handleOAuthCallback(code: string, _state: string, codeVerifier?: string): Promise<void> {
     this.ensureInitialized();
 
     const settings = this.config!.settings as XeroConfig;
@@ -266,18 +275,23 @@ export class XeroConnector extends OAuthConnector {
       throw this.createError('redirectUri is required', 'INVALID_CONFIG');
     }
 
-    // Exchange code for tokens
+    // Exchange code for tokens (with PKCE code_verifier if available)
+    const bodyParams: Record<string, string> = {
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: settings.redirectUri,
+    };
+    if (codeVerifier) {
+      bodyParams.code_verifier = codeVerifier;
+    }
+
     const tokenResponse = await fetch(this.tokenUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         Authorization: `Basic ${Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64')}`,
       },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: settings.redirectUri,
-      }),
+      body: new URLSearchParams(bodyParams),
     });
 
     if (!tokenResponse.ok) {
@@ -363,7 +377,7 @@ export class XeroConnector extends OAuthConnector {
           page: String(page),
         });
 
-        const response = await this.apiRequest<XeroResponse<XeroBankTransaction>>(
+        const response = await this.apiRequestWithRetry<XeroResponse<XeroBankTransaction>>(
           `${this.apiUrl}/BankTransactions?${params}`,
         );
 
@@ -460,7 +474,7 @@ export class XeroConnector extends OAuthConnector {
         ],
       };
 
-      const journalResponse = await this.apiRequest<XeroResponse<XeroManualJournal>>(
+      const journalResponse = await this.apiRequestWithRetry<XeroResponse<XeroManualJournal>>(
         `${this.apiUrl}/ManualJournals`,
         {
           method: 'POST',
@@ -498,7 +512,9 @@ export class XeroConnector extends OAuthConnector {
     this.ensureTenant();
 
     try {
-      const response = await this.apiRequest<XeroResponse<XeroAccount>>(`${this.apiUrl}/Accounts`);
+      const response = await this.apiRequestWithRetry<XeroResponse<XeroAccount>>(
+        `${this.apiUrl}/Accounts`,
+      );
 
       const accounts = response.Accounts as XeroAccount[] | undefined;
 
@@ -536,7 +552,7 @@ export class XeroConnector extends OAuthConnector {
       await this.ensureValidToken();
 
       // Try to fetch organization info (validates connection)
-      await this.apiRequest<XeroResponse<unknown>>(`${this.apiUrl}/Organisation`);
+      await this.apiRequestWithRetry<XeroResponse<unknown>>(`${this.apiUrl}/Organisation`);
 
       return {
         status: 'healthy',
@@ -576,9 +592,102 @@ export class XeroConnector extends OAuthConnector {
   // Private methods
 
   private generateState(): string {
-    const array = new Uint8Array(32);
-    crypto.getRandomValues(array);
-    return Array.from(array, (b) => b.toString(16).padStart(2, '0')).join('');
+    return randomBytes(32).toString('hex');
+  }
+
+  private generateCodeVerifier(): string {
+    return randomBytes(64).toString('hex').substring(0, 128);
+  }
+
+  private generateCodeChallenge(verifier: string): string {
+    return createHash('sha256').update(verifier).digest('base64url');
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /**
+   * API request with exponential backoff retry on 429 rate limits.
+   * Max 3 retries. Respects Retry-After header (capped at 60 seconds).
+   */
+  private async apiRequestWithRetry<T>(
+    url: string,
+    options?: RequestInit,
+    attempt = 0,
+  ): Promise<T> {
+    const MAX_RETRIES = 3;
+    try {
+      return await this.apiRequest<T>(url, options);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.includes('Rate limited') &&
+        attempt < MAX_RETRIES
+      ) {
+        // Parse Retry-After from error message if available
+        const retryMatch = error.message.match(/retry after (\d+)s/);
+        const retrySeconds = retryMatch ? parseInt(retryMatch[1]!, 10) : undefined;
+        const waitMs = Math.min(
+          retrySeconds ? retrySeconds * 1000 : Math.pow(2, attempt + 1) * 1000,
+          60000,
+        );
+
+        this.log(
+          'warn',
+          `Rate limited, retrying in ${waitMs}ms (attempt ${attempt + 1}/${MAX_RETRIES})`,
+        );
+        await this.sleep(waitMs);
+        return this.apiRequestWithRetry<T>(url, options, attempt + 1);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Handle Xero webhook event with HMAC-SHA256 signature verification.
+   */
+  override async handleWebhook(payload: WebhookPayload): Promise<void> {
+    const webhookKey = (this.config?.settings as Record<string, unknown> | undefined)
+      ?.webhookKey as string | undefined;
+
+    if (!webhookKey) {
+      throw this.createError('Webhook key not configured', 'INVALID_CONFIG');
+    }
+
+    // Verify HMAC-SHA256 signature
+    if (payload.signature && payload.rawBody) {
+      const expectedSignature = createHmac('sha256', webhookKey)
+        .update(payload.rawBody)
+        .digest('base64');
+
+      if (payload.signature !== expectedSignature) {
+        throw this.createError('Invalid webhook signature', 'AUTHENTICATION_FAILED');
+      }
+    }
+
+    // Parse Xero webhook events
+    const eventData = payload.data as {
+      events?: Array<{
+        resourceUrl: string;
+        resourceId: string;
+        eventType: string;
+        eventDateUtc: string;
+        tenantId: string;
+      }>;
+    };
+
+    if (!eventData.events || eventData.events.length === 0) {
+      // Intent-to-receive validation — return successfully with no processing
+      this.log('info', 'Webhook: intent-to-receive validation (no events)');
+      return;
+    }
+
+    for (const event of eventData.events) {
+      this.log('info', `Webhook event: ${event.eventType} for resource ${event.resourceId}`, {
+        tenantId: event.tenantId,
+      });
+    }
   }
 
   private async fetchTenants(): Promise<void> {
@@ -622,7 +731,12 @@ export class XeroConnector extends OAuthConnector {
         throw this.createError('Authentication failed', 'AUTHENTICATION_FAILED');
       }
       if (response.status === 429) {
-        throw this.createError('Rate limited', 'RATE_LIMITED');
+        const retryAfter = response.headers.get('Retry-After');
+        const retrySeconds = retryAfter ? parseInt(retryAfter, 10) : undefined;
+        throw this.createError(
+          `Rate limited${retrySeconds ? ` (retry after ${retrySeconds}s)` : ''}`,
+          'RATE_LIMITED',
+        );
       }
       const error = await response.text();
       throw this.createError(`API request failed: ${error}`, 'API_ERROR');

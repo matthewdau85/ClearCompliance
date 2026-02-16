@@ -466,6 +466,35 @@ export class ApiClient {
     return this.request('POST', '/v1/auth/logout', { refreshToken });
   }
 
+  async startXeroAuth(
+    mode: 'login' | 'signup',
+    redirectUri: string,
+  ): Promise<{ authorizationUrl: string; state: string }> {
+    const response = await fetch(`${this.baseUrl}/v1/auth/xero/authorize`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, redirectUri }),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error((err as { error?: string }).error || 'Failed to start Xero authorization');
+    }
+    return response.json();
+  }
+
+  async completeXeroAuth(code: string, state: string, orgName?: string): Promise<AuthResponse> {
+    const response = await fetch(`${this.baseUrl}/v1/auth/xero/callback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, state, orgName }),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error((err as { error?: string }).error || 'Xero authentication failed');
+    }
+    return response.json();
+  }
+
   async getMe(): Promise<{
     user: AuthResponse['user'];
     organisation: AuthResponse['organisation'];

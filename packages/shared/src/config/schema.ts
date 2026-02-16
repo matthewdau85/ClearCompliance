@@ -92,6 +92,20 @@ export const SecurityConfigSchema = z.object({
     .regex(/^[0-9a-f]{64}$/i, 'Must be 64-character hex string (32 bytes)')
     .optional(),
   /**
+   * Xero OAuth app client ID for SSO ("Sign In with Xero").
+   * Obtain from the Xero Developer Portal after registering your app.
+   */
+  xeroClientId: z.string().optional(),
+  /**
+   * Xero OAuth app client secret for SSO.
+   */
+  xeroClientSecret: z.string().optional(),
+  /**
+   * Xero webhook signing key for verifying webhook signatures.
+   * Obtain from the Xero Developer Portal webhook subscription settings.
+   */
+  xeroWebhookKey: z.string().optional(),
+  /**
    * Access token expiry (e.g. '15m', '1h'). Default: 15 minutes.
    */
   jwtExpiresIn: z.string().default('15m'),
@@ -155,6 +169,9 @@ export const ENV_MAPPINGS = {
   'security.jwtSecret': 'JWT_SECRET',
   'security.jwtSecretPrevious': 'JWT_SECRET_PREVIOUS',
   'security.mfaEncryptionKey': 'MFA_ENCRYPTION_KEY',
+  'security.xeroClientId': 'XERO_CLIENT_ID',
+  'security.xeroClientSecret': 'XERO_CLIENT_SECRET',
+  'security.xeroWebhookKey': 'XERO_WEBHOOK_KEY',
   'security.jwtExpiresIn': 'JWT_EXPIRES_IN',
   'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',

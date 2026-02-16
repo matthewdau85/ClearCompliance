@@ -141,7 +141,7 @@ The company operates a risk management framework (RMF-001) with:
 
 | Practice | Status |
 |----------|--------|
-| Automated testing | 805+ tests (438 api-gateway, 245 shared, 59 plugins, 63 webapp) |
+| Automated testing | 1,937 tests across 112 files |
 | CI/CD pipeline | GitHub Actions with security scanning |
 | Code review | [NEED: Code review policy and requirements] |
 | Dependency scanning | Automated in CI pipeline |

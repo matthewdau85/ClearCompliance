@@ -155,8 +155,13 @@ export class IngestSweepService {
             settings: JSON.parse(integration.settings || '{}'),
           });
 
-          // Fetch transactions (last 30 days)
-          const fromDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+          // Use last sync time with 3-day overlap buffer, or 90 days for first sync
+          const lastSync = integration.lastSyncAt ? new Date(integration.lastSyncAt) : null;
+          const bufferMs = 3 * 24 * 60 * 60 * 1000; // 3-day overlap for safety
+          const maxLookbackMs = 90 * 24 * 60 * 60 * 1000; // 90 days max on first sync
+          const fromDate = lastSync
+            ? new Date(lastSync.getTime() - bufferMs)
+            : new Date(Date.now() - maxLookbackMs);
           const toDate = new Date();
           const syncStart = Date.now();
           const result = await connector.fetchTransactions({ fromDate, toDate });
@@ -327,35 +332,33 @@ export class IngestSweepService {
    * Run ingest-sweep for all eligible organisations.
    */
   async runAll(): Promise<{ processed: number; results: IngestSweepResult[] }> {
-    // Query outside tenant context — no org filter needed
     const orgs = await this.prisma.organisation.findMany({
       where: { autoIngestEnabled: true },
-      select: {
-        id: true,
-        sweepFrequency: true,
-        lastIngestAt: true,
-      },
+      select: { id: true, sweepFrequency: true, lastIngestAt: true },
     });
 
+    const eligible = orgs.filter((org) => this.isDue(org.lastIngestAt, org.sweepFrequency));
+
+    // Process in parallel with concurrency limit
+    const CONCURRENCY = 5;
     const results: IngestSweepResult[] = [];
-    let processed = 0;
 
-    for (const org of orgs) {
-      if (!this.isDue(org.lastIngestAt, org.sweepFrequency)) {
-        continue;
-      }
+    for (let i = 0; i < eligible.length; i += CONCURRENCY) {
+      const batch = eligible.slice(i, i + CONCURRENCY);
+      const batchResults = await Promise.allSettled(
+        batch.map((org) => this.runForOrg(org.id, 'SCHEDULED')),
+      );
 
-      try {
-        const result = await this.runForOrg(org.id, 'SCHEDULED');
-        results.push(result);
-        processed++;
-      } catch (err) {
-        console.error(`Ingest-sweep failed for org ${org.id}:`, err);
-        processed++;
+      for (const result of batchResults) {
+        if (result.status === 'fulfilled') {
+          results.push(result.value);
+        } else {
+          console.error('Ingest-sweep failed:', result.reason);
+        }
       }
     }
 
-    return { processed, results };
+    return { processed: results.length, results };
   }
 
   /**

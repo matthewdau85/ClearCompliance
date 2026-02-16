@@ -267,16 +267,16 @@ describe('BasService - updateBasAdjustments', () => {
 
       // G12 = G10 + G11 = 100000 + 88000 = 188000
       expect(updateData.g12TotalPurchasesCents).toBe(188000);
-      // G14 = G12 + G13 = 188000 + 20000 = 208000
-      expect(updateData.g14SubtotalPurchasesCents).toBe(208000);
-      // G16 = G14 + G15 = 208000 + 10000 = 218000
-      expect(updateData.g16SubtotalPurchases2Cents).toBe(218000);
-      // G17 = G12 - G16 = 188000 - 218000 = -30000
-      expect(updateData.g17TotalPurchasesSubjectCents).toBe(-30000);
-      // G19 = G17 + G18 = -30000 + 5000 = -25000
-      expect(updateData.g19TotalPurchasesAfterAdjCents).toBe(-25000);
-      // G20 = G19
-      expect(updateData.g20PurchasesGSTCents).toBe(-25000);
+      // G14 = overrides.g14PurchasesNoGSTCents ?? basReturn.g14SubtotalPurchasesCents = 88000
+      expect(updateData.g14SubtotalPurchasesCents).toBe(88000);
+      // G16 = G13 + G14 + G15 = 20000 + 88000 + 10000 = 118000
+      expect(updateData.g16SubtotalPurchases2Cents).toBe(118000);
+      // G17 = G12 - G16 = 188000 - 118000 = 70000
+      expect(updateData.g17TotalPurchasesSubjectCents).toBe(70000);
+      // G19 = G17 + G18 = 70000 + 5000 = 75000
+      expect(updateData.g19TotalPurchasesAfterAdjCents).toBe(75000);
+      // G20 = Math.round(G19 / 11) = Math.round(75000 / 11) = 6818
+      expect(updateData.g20PurchasesGSTCents).toBe(6818);
     });
   });
 

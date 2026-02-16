@@ -31,27 +31,66 @@ interface TransactionProcessResult {
 }
 
 /**
- * Determines the ledger entry type based on transaction characteristics
+ * Determines the ledger entry type based on transaction characteristics.
+ *
+ * Uses both `category` and `description` fields for more accurate matching,
+ * with guards against false positives (e.g. "tax refund" != PAYGW_WITHHELD).
  */
 function determineEntryType(transaction: Transaction): LedgerEntryType {
-  // Use metadata category if available
   const category = transaction.category?.toLowerCase() ?? '';
+  const desc = transaction.description?.toLowerCase() ?? '';
+  const combined = `${category} ${desc}`;
 
-  // Map common categories to entry types
+  // Payroll — salary, wages, payroll runs
   if (category.includes('payroll') || category.includes('salary') || category.includes('wages')) {
     return 'PAYROLL_GROSS';
   }
-  if (category.includes('tax') || category.includes('ato')) {
-    return 'PAYGW_WITHHELD';
-  }
+
+  // GST — explicit GST transactions
   if (category.includes('gst')) {
     return transaction.amountCents > 0 ? 'GST_COLLECTED' : 'GST_PAID';
   }
+
+  // Super guarantee contributions
+  if (combined.includes('super') || combined.includes('superannuation')) {
+    return 'SUPER_CONTRIBUTED';
+  }
+
+  // PAYGW — tax withholding (not "tax refund" or "tax return")
+  if (
+    (category.includes('tax') || category.includes('withhold')) &&
+    !combined.includes('refund') &&
+    !combined.includes('return') &&
+    !combined.includes('credit')
+  ) {
+    return 'PAYGW_WITHHELD';
+  }
+
+  // ATO payments — could be BAS payment, instalment, etc.
+  if (
+    combined.includes('ato') &&
+    (combined.includes('payment') || combined.includes('instalment'))
+  ) {
+    return 'PAYG_INSTALMENT';
+  }
+
+  // FBT
+  if (combined.includes('fringe benefit') || combined.includes('fbt')) {
+    return 'FBT_INSTALMENT';
+  }
+
+  // Fuel tax credits
+  if (combined.includes('fuel tax') || combined.includes('ftc')) {
+    return 'FUEL_TAX_CREDIT';
+  }
+
+  // Funding/grants
   if (category.includes('grant') || category.includes('funding')) {
     return 'FUNDING_ALLOCATED';
   }
 
-  // Default to adjustment for uncategorized transactions
+  // Default: use ADJUSTMENT for now but flag for review
+  // In production, these should be held as PENDING_REVIEW
   return 'ADJUSTMENT';
 }
 
@@ -231,6 +270,24 @@ export class TransactionImportService {
     });
 
     if (!period) {
+      // Check if there's a LOCKED period that covers this date (backdated transaction)
+      const lockedPeriod = await tx.period.findFirst({
+        where: {
+          organisationId,
+          status: 'LOCKED',
+          startDate: { lte: transaction.date },
+          endDate: { gte: transaction.date },
+        },
+      });
+
+      if (lockedPeriod) {
+        return {
+          status: 'failed',
+          externalId: transaction.externalId,
+          reason: `Transaction date ${transaction.date.toISOString().split('T')[0]} falls in locked period ${lockedPeriod.id}. Reopen the period or adjust manually.`,
+        };
+      }
+
       return {
         status: 'failed',
         externalId: transaction.externalId,
@@ -271,6 +328,50 @@ export class TransactionImportService {
         }),
       },
     });
+
+    // GST line-item decomposition: extract GST amounts from Xero line items
+    if (
+      entryType !== 'GST_COLLECTED' &&
+      entryType !== 'GST_PAID' &&
+      transaction.metadata?.lineItems &&
+      Array.isArray(transaction.metadata.lineItems)
+    ) {
+      const lineItems = transaction.metadata.lineItems as Array<{
+        TaxAmount?: number;
+        taxAmount?: number;
+      }>;
+      const totalTaxCents = Math.round(
+        lineItems.reduce((sum, item) => sum + (item.TaxAmount ?? item.taxAmount ?? 0), 0) * 100,
+      );
+
+      if (totalTaxCents !== 0) {
+        const gstKey = `${idempotencyKey}:gst`;
+        const existingGst = await tx.ledgerEntry.findFirst({
+          where: { idempotencyKey: gstKey, organisationId },
+        });
+
+        if (!existingGst) {
+          await tx.ledgerEntry.create({
+            data: {
+              organisationId,
+              accountId: internalAccountId,
+              periodId: period.id,
+              entryType: totalTaxCents > 0 ? 'GST_COLLECTED' : 'GST_PAID',
+              amountCents: totalTaxCents,
+              description: `GST component: ${transaction.description}`,
+              idempotencyKey: gstKey,
+              postedAt: transaction.date,
+              metadata: JSON.stringify({
+                source: 'connector_gst_decomposition',
+                integrationId,
+                parentExternalId: transaction.externalId,
+                lineItemCount: lineItems.length,
+              }),
+            },
+          });
+        }
+      }
+    }
 
     return {
       status: 'imported',

@@ -93,6 +93,7 @@ vi.mock('@clearcompliance/connectors', () => {
     STPConnector: connectorInfo('ATO STP', 'TAX'),
     BASConnector: connectorInfo('ATO BAS', 'TAX'),
     PayToConnector: connectorInfo('PayTo', 'PAYMENT_GATEWAY'),
+    MockDataConnector: connectorInfo('Mock Data Generator', 'BANK_FEED'),
   };
 });
 

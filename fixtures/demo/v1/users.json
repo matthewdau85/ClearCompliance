@@ -1,41 +1,41 @@
 {
   "$schema": "../../../schemas/users.json",
-  "$comment": "Demo users for ClearCompliance MVP",
+  "$comment": "Demo users for ClearCompliance MVP. All passwords: Demo123!",
   "users": [
     {
       "id": "demo_user_owner",
       "email": "owner@demo.clearcompliance.local",
       "role": "OWNER",
       "name": "Demo Owner",
-      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
     },
     {
       "id": "demo_user_admin",
       "email": "admin@demo.clearcompliance.local",
       "role": "ADMIN",
       "name": "Demo Admin",
-      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
     },
     {
       "id": "demo_user_member",
       "email": "bookkeeper@demo.clearcompliance.local",
       "role": "MEMBER",
       "name": "Demo Bookkeeper",
-      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
     },
     {
       "id": "demo_user_member2",
       "email": "accountant@demo.clearcompliance.local",
       "role": "MEMBER",
       "name": "Demo Accountant",
-      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
     },
     {
       "id": "demo_user_regulator",
       "email": "regulator@ato.gov.au",
       "role": "REGULATOR_READONLY",
       "name": "ATO Regulator",
-      "passwordHash": "$2a$10$rQEY5dHMEMHEZ2Y5yPTBae.cGKBjR1jTLx8VdJZJhEFvqE5mN6B.e"
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
     }
   ]
 }

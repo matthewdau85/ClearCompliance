@@ -432,7 +432,7 @@ Three converging forces make this the right moment:
 
 2. **Cryptographic evidence** — Hash-chained audit logs and Ed25519-signed evidence packs create a compliance record that is mathematically tamper-proof. No competitor offers this.
 
-3. **Compliance-grade architecture** — Immutable ledger, tenant isolation, RBAC, automated testing with 1,695 tests. This architecture was designed for compliance from day one, not bolted on after the fact.
+3. **Compliance-grade architecture** — Immutable ledger, tenant isolation, RBAC, automated testing with 1,937 tests. This architecture was designed for compliance from day one, not bolted on after the fact.
 
 4. **Accounting firm distribution** — B2B2C model through BAS agents and accounting firms creates an efficient distribution channel with high switching costs.
 
@@ -440,7 +440,7 @@ Three converging forces make this the right moment:
 
 The founder is a technical architect who built the entire platform — backend, frontend, database, deployment, testing — to compliance-grade standards. This is not a business person with a Figma mockup looking for a CTO. The hardest part (building a correct, secure, auditable financial system) is done. The remaining work (go-to-market, traction, scaling) is the standard startup playbook, not a technical moonshot.
 
-The codebase has 111 API endpoints, 1,695 automated tests, immutable audit trails, AES-256-GCM encryption, and Ed25519 digital signatures. It handles multi-tenancy, RBAC, PAYGW coefficient calculations per NAT 1004 Schedule 1, GST at 10%, Super at 12%, and FBT at 47%. This is not vapourware.
+The codebase has 111 API endpoints, 1,937 automated tests, immutable audit trails, AES-256-GCM encryption, and Ed25519 digital signatures. It handles multi-tenancy, RBAC, PAYGW coefficient calculations per NAT 1004 Schedule 1, GST at 10%, Super at 11.5% (FY2025) / 12% (FY2026), and FBT at 47%. This is not vapourware.
 
 ---
 
@@ -454,7 +454,7 @@ The codebase has 111 API endpoints, 1,695 automated tests, immutable audit trail
 |---|------|------|--------|-----|------------|
 | 1 | **Sales cycle too long** | 70% | Crit | 3-9mo cycles. SMEs slow. | Free tier. BAS agents 10+. Burn <$40k/mo. |
 | 2 | **Founder burnout** | 65% | Crit | 80hr weeks 12+ months. | Hire support M5. Boundaries. Automate. |
-| 3 | **First calc error** | 55% | High | Wrong PAYGW = harm + liability. | 1,695 tests. Parallel run. PI insurance. |
+| 3 | **First calc error** | 55% | High | Wrong PAYGW = harm + liability. | 1,937 tests. Parallel run. PI insurance. |
 | 4 | **No PMF (direct SME)** | 50% | High | SMEs prefer accountants. | Validate B2B2C. Pivot if needed. |
 | 5 | **Competitor launches** | 45% | Med | Xero/MYOB add BAS prep. | Firm lock-in. Crypto evidence moat. |
 | 6 | **DSP harder** | 40% | High | SBR+BCP: 6-12mo, $50-100k. | Start now. SBR in Y2. Engage ATO. |
@@ -611,7 +611,7 @@ The codebase has 111 API endpoints, 1,695 automated tests, immutable audit trail
 
 **1. The gap between "working product" and "sellable product" is 6 months of non-coding work.**
 
-The codebase is impressive. It has 111 endpoints, 1,695 tests, hash-chained audit logs, and cryptographic evidence packs. None of this matters to a BAS agent evaluating whether to switch from their current workflow. They will ask: "Can I export to my working papers?" "Does it handle mixed-supply GST?" "What happens when my client changes accountants?" "Can I print a BAS summary for my client to sign?" These are not engineering problems. They are workflow problems that require sitting next to a BAS agent for a week and watching them work.
+The codebase is impressive. It has 111 endpoints, 1,937 tests, hash-chained audit logs, and cryptographic evidence packs. None of this matters to a BAS agent evaluating whether to switch from their current workflow. They will ask: "Can I export to my working papers?" "Does it handle mixed-supply GST?" "What happens when my client changes accountants?" "Can I print a BAS summary for my client to sign?" These are not engineering problems. They are workflow problems that require sitting next to a BAS agent for a week and watching them work.
 
 **2. Support will consume the founder's life during BAS season.**
 

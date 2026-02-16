@@ -105,5 +105,8 @@ export { LightspeedConnector } from './pos/lightspeed.js';
 export { PayToConnector } from './payments/payto.js';
 export type { PayToMandateResult, PayToPaymentResult } from './payments/payto.js';
 
+// Mock connectors
+export { MockDataConnector } from './mock/mock-data.js';
+
 // Utilities
 export { normalizeTransaction, mapToLedgerEntry } from './utils/normalize.js';

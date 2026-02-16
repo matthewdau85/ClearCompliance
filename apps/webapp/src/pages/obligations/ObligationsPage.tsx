@@ -600,7 +600,7 @@ export function ObligationsPage() {
           aria-modal="true"
           aria-label="Waive Obligation"
         >
-          <Card className="w-full max-w-md">
+          <Card className="w-full max-w-md mx-4">
             <CardHeader>
               <CardTitle>Waive Obligation</CardTitle>
             </CardHeader>

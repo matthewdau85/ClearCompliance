@@ -87,6 +87,8 @@ export interface ConnectionResult {
   authorizationUrl?: string;
   /** State parameter for OAuth callback verification */
   state?: string;
+  /** PKCE code_verifier to store for token exchange */
+  codeVerifier?: string;
   /** Error message if connection failed */
   error?: string;
   /** Additional connection details */
@@ -189,6 +191,8 @@ export interface WebhookPayload {
   data: unknown;
   /** Signature for verification */
   signature?: string;
+  /** Raw request body for signature verification */
+  rawBody?: string;
 }
 
 /**
@@ -343,7 +347,7 @@ export interface Connector {
    * @param code Authorization code
    * @param state State parameter for verification
    */
-  handleOAuthCallback?(code: string, state: string): Promise<void>;
+  handleOAuthCallback?(code: string, state: string, codeVerifier?: string): Promise<void>;
 
   /**
    * Refresh OAuth tokens (optional)

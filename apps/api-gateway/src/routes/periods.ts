@@ -59,6 +59,26 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       const auth = requireRole(request, Action.PERIOD_CREATE);
       const body = CreatePeriodRequestSchema.parse(request.body);
 
+      // Validate no overlapping periods
+      const overlapping = await fastify.prisma.period.findFirst({
+        where: {
+          organisationId: auth.organisationId,
+          periodType: body.periodType,
+          OR: [
+            {
+              startDate: { lte: new Date(body.endDate) },
+              endDate: { gte: new Date(body.startDate) },
+            },
+          ],
+        },
+      });
+      if (overlapping) {
+        return _reply.status(409).send({
+          error: 'Conflict',
+          message: `Period overlaps with existing ${overlapping.periodType} period (${overlapping.startDate.toISOString().split('T')[0]} to ${overlapping.endDate.toISOString().split('T')[0]})`,
+        });
+      }
+
       try {
         const created = await fastify.prisma.period.create({
           data: {
@@ -175,6 +195,16 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
           hint: 'Add ?force=true to lock anyway (not recommended)',
         };
       }
+
+      // Record reconciliation result in audit log
+      const reconResult = await reconciliationService.reconcilePeriod(auth.organisationId, id);
+      await reconciliationService.recordReconciliation(
+        auth.organisationId,
+        id,
+        reconResult,
+        auth.userId,
+        (request as any).id,
+      );
 
       const result = await fastify.prisma.$transaction(async (tx: any) => {
         const svc = new PeriodService(tx);
@@ -306,6 +336,12 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
           },
         });
 
+        // Invalidate any DRAFT BAS returns for this period
+        await tx.basReturn.updateMany({
+          where: { organisationId: auth.organisationId, periodId: id, status: 'DRAFT' },
+          data: { status: 'REJECTED' },
+        });
+
         return reopened;
       });
 
@@ -361,6 +397,17 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       if (period.status === 'ARCHIVED') {
         _reply.status(400);
         return { error: 'Bad Request', message: 'Period is already ARCHIVED' };
+      }
+
+      // Check that BAS has been lodged for this period
+      const basReturn = await fastify.prisma.basReturn.findFirst({
+        where: { organisationId: auth.organisationId, periodId: id },
+      });
+      if (basReturn && basReturn.status === 'DRAFT') {
+        return _reply.status(422).send({
+          error: 'Unprocessable Entity',
+          message: 'Cannot archive period with a DRAFT BAS return. Lodge or delete the BAS first.',
+        });
       }
 
       // Optimistic concurrency control: use version in WHERE clause inside a

@@ -27,11 +27,18 @@ export async function trustAccountsRoutes(fastify: FastifyInstance) {
         tags: ['payto'],
         summary: 'List designated tax accounts with balances',
         description:
-          'Returns all designated tax accounts with their current balance computed from ledger entry sums.',
+          'Returns all designated tax accounts with their current balance computed from ledger entry sums. Optionally filter by periodId.',
+        querystring: {
+          type: 'object',
+          properties: {
+            periodId: { type: 'string', description: 'Optional period ID to filter balances' },
+          },
+        },
       },
     },
     async (request) => {
       const auth = requireRole(request, Action.PAYTO_READ);
+      const query = request.query as { periodId?: string };
 
       // Fetch designated tax accounts
       const accounts = await fastify.prisma.account.findMany({
@@ -43,12 +50,16 @@ export async function trustAccountsRoutes(fastify: FastifyInstance) {
       });
 
       // Aggregate ledger entry sums grouped by accountId
+      const entryWhere: any = {
+        organisationId: auth.organisationId,
+        accountId: { in: accounts.map((a) => a.id) },
+      };
+      if (query.periodId) {
+        entryWhere.periodId = query.periodId;
+      }
       const balances = await fastify.prisma.ledgerEntry.groupBy({
         by: ['accountId'],
-        where: {
-          organisationId: auth.organisationId,
-          accountId: { in: accounts.map((a) => a.id) },
-        },
+        where: entryWhere,
         _sum: { amountCents: true },
       });
 
@@ -183,9 +194,19 @@ export async function trustAccountsRoutes(fastify: FastifyInstance) {
         });
       }
 
-      // Generate idempotency key (deterministic — same inputs produce same key)
+      if (period.status !== 'OPEN') {
+        return reply.status(422).send({
+          error: {
+            code: 'UNPROCESSABLE',
+            message: `Cannot fund a ${period.status} period. Only OPEN periods accept funding.`,
+          },
+        });
+      }
+
+      // Generate idempotency key (deterministic within the same hour)
+      const nonce = new Date().toISOString().substring(0, 13); // YYYY-MM-DDTHH
       const idempotencyKey = sha256(
-        `fund_trust_${auth.organisationId}_${body.accountId}_${body.periodId}_${body.amountCents}`,
+        `fund_trust_${auth.organisationId}_${body.accountId}_${body.periodId}_${body.amountCents}_${nonce}`,
       );
 
       // Create FUNDING_ALLOCATED ledger entry

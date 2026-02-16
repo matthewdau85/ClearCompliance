@@ -333,7 +333,7 @@ export function IncidentsPage() {
           aria-modal="true"
           aria-label="Resolve Incident"
         >
-          <Card className="w-full max-w-md">
+          <Card className="w-full max-w-md mx-4">
             <CardHeader>
               <CardTitle>Resolve Incident</CardTitle>
             </CardHeader>

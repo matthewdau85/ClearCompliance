@@ -370,7 +370,7 @@ CSF intermediaries (e.g., Birchal) require a data room with the following docume
 | Use of funds schedule | `docs/csf/data-room/USE_OF_FUNDS_TEMPLATE.md` | Template with 32 placeholders |
 | Risk register | `docs/csf/data-room/RISK_REGISTER_TEMPLATE.md` | Draft with 8 placeholders |
 | Governance summary | `docs/csf/data-room/GOVERNANCE_SUMMARY_TEMPLATE.md` | Draft with 14 placeholders |
-| IP register / patent filings | `docs/patent/PATENT_SPECIFICATION.md` | Draft specification (not filed) |
+| IP register / patent filings | `docs/legal/PATENT_SPECIFICATION.md` | Draft specification (not filed) |
 | Investor communication templates | `docs/csf/investor-comms/*.md` | Templates drafted |
 
 ---

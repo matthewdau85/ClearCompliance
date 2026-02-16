@@ -3,7 +3,7 @@
 ## ClearCompliance Role-Based Access Control Policy
 
 **Document ID:** GOV-AP-001
-**Version:** 1.10.0
+**Version:** 1.20.0
 **Effective Date:** 2026-02-13
 **Review Cycle:** Quarterly
 

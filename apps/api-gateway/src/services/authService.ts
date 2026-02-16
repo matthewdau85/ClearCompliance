@@ -99,6 +99,58 @@ export class AuthService {
     };
   }
 
+  async signupWithXero(email: string, orgName: string): Promise<AuthResult> {
+    // Check if email already exists (use raw query to bypass tenant isolation)
+    const existing = await this.prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT COUNT(*) as count FROM users WHERE email = ${email}
+    `;
+    if (existing[0]?.count && existing[0].count > 0n) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    // Create org and user in a transaction (no password for SSO accounts)
+    const { user, organisation } = await this.prisma.$transaction(async (tx) => {
+      const org = await tx.organisation.create({
+        data: { name: orgName },
+        select: {
+          id: true,
+          name: true,
+          learnModuleEnabled: true,
+          wizardCompletedAt: true,
+        },
+      });
+
+      const newUser = await tx.user.create({
+        data: {
+          email,
+          passwordHash: '',
+          role: 'OWNER',
+          organisationId: org.id,
+        },
+      });
+
+      return { user: newUser, organisation: org };
+    });
+
+    const tokens = await this.generateTokenPair(user.id, organisation.id, user.role as Role);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role as Role,
+        organisationId: user.organisationId,
+      },
+      organisation: {
+        id: organisation.id,
+        name: organisation.name,
+        learnModuleEnabled: organisation.learnModuleEnabled,
+        wizardCompletedAt: organisation.wizardCompletedAt,
+      },
+      tokens,
+    };
+  }
+
   async login(email: string, password: string): Promise<AuthResult> {
     const user = await this.validateCredentials(email, password);
     return this.generateAuthResult(user.id, user.email, user.role, user.organisationId);
@@ -284,11 +336,7 @@ export class AuthService {
     return jwt.sign(payload, this.jwtSecret, { expiresIn: expiresInSeconds });
   }
 
-  private async generateTokenPair(
-    userId: string,
-    organisationId: string,
-    role: Role,
-  ): Promise<TokenPair> {
+  async generateTokenPair(userId: string, organisationId: string, role: Role): Promise<TokenPair> {
     const accessToken = this.generateAccessToken(userId, organisationId, role);
 
     // Generate opaque refresh token
