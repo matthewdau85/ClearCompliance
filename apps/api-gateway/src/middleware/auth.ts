@@ -49,6 +49,9 @@ const AUTH_PUBLIC_PREFIXES = [
   '/v1/auth/mfa/challenge',
   '/v1/auth/mfa/verify',
   '/v1/auth/mfa/recovery',
+  '/v1/auth/xero/',
+  '/v1/connectors/webhooks/',
+  '/v1/xero/launch',
 ];
 
 /**

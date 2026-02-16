@@ -63,6 +63,7 @@ Regulatory standards mapping, tax rules, and privacy.
 | [iso27001-soa.md](compliance/iso27001-soa.md) | 161 | ISO 27001 Statement of Applicability |
 | [privacy-impact-assessment.md](compliance/privacy-impact-assessment.md) | 114 | Privacy Act 1988 impact assessment |
 | [TAX_SPEC_CONTENTS.md](compliance/TAX_SPEC_CONTENTS.md) | 61 | Tax specification table of contents |
+| [ATO_RATES_AND_RULES_VERIFICATION.md](compliance/ATO_RATES_AND_RULES_VERIFICATION.md) | 410 | ATO rates, rules, and thresholds verification |
 
 ---
 
@@ -154,6 +155,7 @@ Product evaluations, reviews, and strategic analyses.
 | [HOSTILE-STRESS-TEST.md](assessments/HOSTILE-STRESS-TEST.md) | 346 | Hostile red-team stress test |
 | [PRODUCTION_READINESS_ASSESSMENT.md](assessments/PRODUCTION_READINESS_ASSESSMENT.md) | 186 | Market viability assessment |
 | [REPO_HEALTH_AUDIT_2026-02-15.md](assessments/REPO_HEALTH_AUDIT_2026-02-15.md) | 127 | Repository health audit (8.5/10) |
+| [PROCESS_MECHANICS_AUDIT.md](assessments/PROCESS_MECHANICS_AUDIT.md) | 283 | APGMS process mechanics audit (business logic, tax formulas) |
 
 ---
 

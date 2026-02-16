@@ -56,7 +56,11 @@ async function buildService(prisma: any, organisationId: string): Promise<Reconc
 
   const config =
     org?.reconciliationThresholdPercent != null
-      ? { varianceThresholdPercent: org.reconciliationThresholdPercent, allowOverAllocation: true }
+      ? {
+          varianceThresholdPercent: org.reconciliationThresholdPercent,
+          varianceAbsoluteToleranceCents: 500,
+          allowOverAllocation: true,
+        }
       : undefined;
 
   return new ReconciliationService(prisma, config);

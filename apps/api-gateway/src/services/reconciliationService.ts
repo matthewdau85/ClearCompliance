@@ -71,6 +71,8 @@ export interface ReconciliationResult {
 export interface ReconciliationConfig {
   /** Maximum allowed variance percent (e.g., 0.01 = 1%) */
   varianceThresholdPercent: number;
+  /** Absolute tolerance in cents — variances below this are always treated as matched */
+  varianceAbsoluteToleranceCents: number;
   /** Whether over-allocation is acceptable */
   allowOverAllocation: boolean;
 }
@@ -80,6 +82,7 @@ export interface ReconciliationConfig {
  */
 const DEFAULT_CONFIG: ReconciliationConfig = {
   varianceThresholdPercent: 0.01, // 1% variance allowed
+  varianceAbsoluteToleranceCents: 500, // $5 absolute tolerance for rounding
   allowOverAllocation: true, // Over-allocation is OK
 };
 
@@ -179,6 +182,13 @@ export class ReconciliationService {
     const underAllocated: string[] = [];
 
     for (const v of variances) {
+      // Check absolute tolerance first — small rounding variances are always OK
+      const absVariance = Math.abs(v.varianceCents);
+      if (absVariance <= this.config.varianceAbsoluteToleranceCents) {
+        // Within absolute tolerance — treat as matched regardless of percentage
+        continue;
+      }
+
       // Under-allocation beyond threshold blocks locking
       if (v.status === 'UNDER') {
         const underPercent = Math.abs(v.variancePercent);

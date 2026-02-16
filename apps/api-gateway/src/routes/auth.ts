@@ -14,6 +14,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
+import { randomBytes, createHash } from 'node:crypto';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 import { AuthService, ConflictError, UnauthorizedError } from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -253,6 +254,198 @@ export async function authRoutes(fastify: FastifyInstance) {
       });
 
       return { success: true };
+    },
+  );
+
+  // =========================================================================
+  // Xero SSO (OpenID Connect)
+  // =========================================================================
+
+  /** In-memory state store for Xero OAuth PKCE — TTL: 10 minutes */
+  const xeroOAuthStates = new Map<
+    string,
+    { codeVerifier: string; mode: 'login' | 'signup'; redirectUri: string; createdAt: number }
+  >();
+
+  // Clean up expired states every 5 minutes
+  const XO_TTL = 10 * 60 * 1000;
+  setInterval(
+    () => {
+      const now = Date.now();
+      for (const [state, data] of xeroOAuthStates.entries()) {
+        if (now - data.createdAt > XO_TTL) {
+          xeroOAuthStates.delete(state);
+        }
+      }
+    },
+    5 * 60 * 1000,
+  ).unref();
+
+  /**
+   * POST /auth/xero/authorize — Start Xero SSO flow
+   */
+  fastify.post(
+    '/auth/xero/authorize',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Start Xero SSO authorization',
+        body: {
+          type: 'object',
+          properties: {
+            mode: { type: 'string', enum: ['login', 'signup'] },
+            redirectUri: { type: 'string' },
+          },
+          required: ['mode', 'redirectUri'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const { mode, redirectUri } = request.body as {
+        mode: 'login' | 'signup';
+        redirectUri: string;
+      };
+
+      const xeroClientId = config.security.xeroClientId;
+      if (!xeroClientId) {
+        return reply.status(503).send({ error: 'Xero SSO not configured' });
+      }
+
+      // Generate state + PKCE
+      const state = randomBytes(32).toString('hex');
+      const codeVerifier = randomBytes(64).toString('hex').substring(0, 128);
+      const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url');
+
+      xeroOAuthStates.set(state, { codeVerifier, mode, redirectUri, createdAt: Date.now() });
+
+      const authUrl = new URL('https://login.xero.com/identity/connect/authorize');
+      authUrl.searchParams.set('response_type', 'code');
+      authUrl.searchParams.set('client_id', xeroClientId);
+      authUrl.searchParams.set('redirect_uri', redirectUri);
+      authUrl.searchParams.set('scope', 'openid profile email offline_access');
+      authUrl.searchParams.set('state', state);
+      authUrl.searchParams.set('code_challenge', codeChallenge);
+      authUrl.searchParams.set('code_challenge_method', 'S256');
+
+      return { authorizationUrl: authUrl.toString(), state };
+    },
+  );
+
+  /**
+   * POST /auth/xero/callback — Complete Xero SSO
+   */
+  fastify.post(
+    '/auth/xero/callback',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Complete Xero SSO callback',
+        body: {
+          type: 'object',
+          properties: {
+            code: { type: 'string' },
+            state: { type: 'string' },
+            orgName: { type: 'string' },
+          },
+          required: ['code', 'state'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const { code, state, orgName } = request.body as {
+        code: string;
+        state: string;
+        orgName?: string;
+      };
+
+      const stateData = xeroOAuthStates.get(state);
+      if (!stateData) {
+        return reply.status(400).send({ error: 'Invalid or expired state parameter' });
+      }
+      xeroOAuthStates.delete(state);
+
+      const xeroClientId = config.security.xeroClientId!;
+      const xeroClientSecret = config.security.xeroClientSecret;
+      if (!xeroClientSecret) {
+        return reply.status(503).send({ error: 'Xero SSO not configured' });
+      }
+
+      // Exchange code for tokens
+      const tokenResponse = await fetch('https://identity.xero.com/connect/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${Buffer.from(`${xeroClientId}:${xeroClientSecret}`).toString('base64')}`,
+        },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: stateData.redirectUri,
+          code_verifier: stateData.codeVerifier,
+        }),
+      });
+
+      if (!tokenResponse.ok) {
+        const errText = await tokenResponse.text();
+        fastify.log.error({ error: errText }, 'Xero token exchange failed');
+        return reply.status(400).send({ error: 'Token exchange failed' });
+      }
+
+      const tokens = (await tokenResponse.json()) as { id_token?: string; access_token: string };
+
+      // Decode ID token to get email (no verification needed — obtained directly from Xero)
+      if (!tokens.id_token) {
+        return reply.status(400).send({ error: 'No ID token in response' });
+      }
+
+      const idTokenParts = tokens.id_token.split('.');
+      if (idTokenParts.length !== 3) {
+        return reply.status(400).send({ error: 'Invalid ID token format' });
+      }
+
+      let idPayload: { email?: string; given_name?: string; family_name?: string };
+      try {
+        idPayload = JSON.parse(Buffer.from(idTokenParts[1]!, 'base64').toString('utf-8'));
+      } catch {
+        return reply.status(400).send({ error: 'Failed to decode ID token' });
+      }
+
+      const email = idPayload.email;
+      if (!email) {
+        return reply.status(400).send({ error: 'No email in Xero ID token' });
+      }
+
+      const service = getAuthService(fastify.prisma);
+
+      try {
+        if (stateData.mode === 'login') {
+          // Find user by email (raw SQL to bypass tenant isolation)
+          const users = await fastify.prisma.$queryRaw<
+            Array<{ id: string; email: string; role: string; organisationId: string }>
+          >`SELECT id, email, role, "organisationId" FROM users WHERE email = ${email} LIMIT 1`;
+
+          const user = users[0];
+          if (!user) {
+            return reply
+              .status(404)
+              .send({ error: 'No account found with this Xero email. Please sign up first.' });
+          }
+
+          return service.generateAuthResult(user.id, user.email, user.role, user.organisationId);
+        } else {
+          // Signup mode
+          if (!orgName) {
+            return reply.status(400).send({ error: 'Organisation name is required for signup' });
+          }
+          return service.signupWithXero(email, orgName);
+        }
+      } catch (err) {
+        if (err instanceof ConflictError) {
+          return reply.status(409).send({ error: 'Conflict', message: err.message });
+        }
+        fastify.log.error({ err }, 'Xero SSO callback error');
+        return reply.status(500).send({ error: 'Authentication failed' });
+      }
     },
   );
 }

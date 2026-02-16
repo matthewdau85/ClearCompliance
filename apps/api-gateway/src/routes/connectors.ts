@@ -15,6 +15,7 @@ import {
   CreateConnectorCredentialRequestSchema,
   ConnectorCredentialResponseSchema,
   ConnectorCredentialListResponseSchema,
+  loadConfigOrExit,
 } from '@clearcompliance/shared';
 import {
   connectorRegistry,
@@ -34,6 +35,7 @@ import {
   SquareConnector,
   LightspeedConnector,
   PayToConnector,
+  MockDataConnector,
 } from '@clearcompliance/connectors';
 
 // Register connectors on module load
@@ -97,6 +99,10 @@ function registerConnectors() {
   // Payment gateways
   if (!connectorRegistry.has('PAYTO')) {
     connectorRegistry.register('PAYTO', PayToConnector.factory, PayToConnector.info);
+  }
+  // Mock (for testing ingest-sweep without real integrations)
+  if (!connectorRegistry.has('MOCK_DATA')) {
+    connectorRegistry.register('MOCK_DATA', MockDataConnector.factory, MockDataConnector.info);
   }
 }
 
@@ -512,6 +518,16 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       const result = await connector.connect();
 
       if (result.status === 'PENDING_AUTHORIZATION' && result.authorizationUrl) {
+        // Store PKCE code_verifier in settings for callback
+        if (result.codeVerifier) {
+          const currentSettings = JSON.parse(integration.settings || '{}');
+          currentSettings._pkce = { codeVerifier: result.codeVerifier };
+          await fastify.prisma.connectorIntegration.update({
+            where: { id: integrationId },
+            data: { settings: JSON.stringify(currentSettings) },
+          });
+        }
+
         // Store state for verification on callback
         await integrationService.updateExternalIds(
           auth.organisationId,
@@ -620,8 +636,13 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           settings: JSON.parse(integration.settings || '{}'),
         });
 
+        // Retrieve PKCE code_verifier from integration settings
+        const integrationSettings = JSON.parse(integration.settings || '{}');
+        const pkceData = integrationSettings._pkce as { codeVerifier?: string } | undefined;
+        const codeVerifier = pkceData?.codeVerifier;
+
         if (connector.handleOAuthCallback) {
-          await connector.handleOAuthCallback(code, state);
+          await connector.handleOAuthCallback(code, state, codeVerifier);
         }
 
         // Store tokens if OAuth connector
@@ -643,6 +664,15 @@ export async function connectorRoutes(fastify: FastifyInstance) {
               tokenExpiresAt: tokens.tokenExpiresAt ?? undefined,
             });
           }
+        }
+
+        // Clean up PKCE data from settings
+        if (integrationSettings._pkce) {
+          delete integrationSettings._pkce;
+          await fastify.prisma.connectorIntegration.update({
+            where: { id: integration.id },
+            data: { settings: JSON.stringify(integrationSettings) },
+          });
         }
 
         // Update status
@@ -1102,6 +1132,94 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       await service.deleteAccountMapping(auth.organisationId, mappingId, integrationId);
 
       return reply.status(204).send();
+    },
+  );
+
+  /**
+   * POST /connectors/webhooks/xero
+   * Receive Xero webhook events (public endpoint — no auth required)
+   */
+  fastify.post(
+    '/connectors/webhooks/xero',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'Receive Xero webhook events',
+      },
+    },
+    async (request, reply) => {
+      const signature = request.headers['x-xero-signature'] as string | undefined;
+      const rawBody = JSON.stringify(request.body);
+
+      try {
+        const config = loadConfigOrExit();
+        const webhookKey = config.security.xeroWebhookKey;
+
+        if (!webhookKey) {
+          fastify.log.error('XERO_WEBHOOK_KEY not configured');
+          return reply.status(200).send(); // Return 200 even on config error to not leak info
+        }
+
+        const connector = new XeroConnector();
+        await connector.initialize({
+          credentials: { clientId: 'webhook', clientSecret: 'webhook' },
+          settings: { webhookKey },
+        });
+
+        await connector.handleWebhook({
+          eventType: 'xero.webhook',
+          timestamp: new Date(),
+          data: request.body,
+          signature,
+          rawBody,
+        });
+
+        // Find and log affected integrations
+        const eventData = request.body as {
+          events?: Array<{ tenantId: string; eventType: string }>;
+        };
+        if (eventData.events) {
+          const tenantIds = [...new Set(eventData.events.map((e) => e.tenantId))];
+          for (const tenantId of tenantIds) {
+            const integrations = await fastify.prisma.connectorIntegration.findMany({
+              where: {
+                connectorType: 'xero',
+                externalTenantId: tenantId,
+                status: 'CONNECTED',
+              },
+            });
+            for (const integ of integrations) {
+              fastify.log.info(
+                { integrationId: integ.id, tenantId },
+                'Xero webhook: sync trigger logged',
+              );
+            }
+          }
+        }
+
+        return reply.status(200).send();
+      } catch (err) {
+        fastify.log.error({ err }, 'Xero webhook processing failed');
+        // Return 200 to prevent Xero from disabling webhooks
+        return reply.status(200).send();
+      }
+    },
+  );
+
+  /**
+   * GET /xero/launch
+   * Deep link entry point for Xero App Store
+   */
+  fastify.get(
+    '/xero/launch',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'Xero App Store launch endpoint',
+      },
+    },
+    async (_request, reply) => {
+      return reply.redirect('/integrations');
     },
   );
 }

@@ -64,6 +64,12 @@ export interface CalculateTaxInput {
     payPeriod?: PayPeriod;
     /** Employee claims tax-free threshold */
     claimsTaxFreeThreshold?: boolean;
+    /** Employee has HELP/HECS-HELP debt (triggers STSL component) */
+    hasHelpDebt?: boolean;
+    /** Employee has SFSS debt (triggers STSL component) */
+    hasSfssDebt?: boolean;
+    /** Extra withholding per period in cents (TFN declaration) */
+    extraWithholdingCents?: number;
     /** Amount includes GST */
     isGstInclusive?: boolean;
     /** GST category for exemptions */
@@ -96,6 +102,8 @@ export interface CalculateTaxInput {
     isFuelEfficient?: boolean;
     /** Payroll Tax: State jurisdiction */
     jurisdiction?: string;
+    /** Employee has not provided a TFN (47% withholding for residents) */
+    noTfnProvided?: boolean;
   };
 }
 
@@ -187,20 +195,42 @@ export class TaxCalculationService {
     input: CalculateTaxInput,
     calculatedAt: string,
   ): CalculateTaxResult {
+    // No-TFN rate: 47% for residents (45% tax + 2% Medicare)
+    if (input.options?.noTfnProvided) {
+      const noTfnRate = 0.47;
+      const noTfnTax = Math.round(input.amountCents * noTfnRate);
+      return {
+        taxType: 'PAYGW',
+        inputAmountCents: input.amountCents,
+        taxAmountCents: noTfnTax,
+        resultAmountCents: input.amountCents - noTfnTax,
+        effectiveRate: noTfnRate,
+        pluginId: plugin.manifest.id,
+        calculatedAt,
+        details: { tableId: 'NO_TFN', noTfnProvided: true },
+      };
+    }
+
     const calculator = new PaygwCalculator(plugin);
     const result = calculator.calculate({
       grossCents: input.amountCents,
       payPeriod: input.options?.payPeriod ?? 'WEEKLY',
       claimsTaxFreeThreshold: input.options?.claimsTaxFreeThreshold ?? true,
+      hasHelpDebt: input.options?.hasHelpDebt,
+      hasSfssDebt: input.options?.hasSfssDebt,
       effectiveDate: input.effectiveDate,
     });
+
+    // Apply extra withholding if specified
+    const extraCents = input.options?.extraWithholdingCents ?? 0;
+    const totalTaxCents = Math.min(result.taxCents + extraCents, input.amountCents);
 
     return {
       taxType: 'PAYGW',
       inputAmountCents: input.amountCents,
-      taxAmountCents: result.taxCents,
-      resultAmountCents: result.netCents,
-      effectiveRate: result.effectiveRate,
+      taxAmountCents: totalTaxCents,
+      resultAmountCents: input.amountCents - totalTaxCents,
+      effectiveRate: input.amountCents > 0 ? totalTaxCents / input.amountCents : 0,
       pluginId: plugin.manifest.id,
       calculatedAt,
       details: {
@@ -208,7 +238,11 @@ export class TaxCalculationService {
         coefficientIndex: result.coefficientIndex,
         weeklyEquivalentDollars: result.weeklyEquivalentDollars,
         grossCents: result.grossCents,
-        netCents: result.netCents,
+        netCents: input.amountCents - totalTaxCents,
+        hasHelpDebt: input.options?.hasHelpDebt ?? false,
+        hasSfssDebt: input.options?.hasSfssDebt ?? false,
+        studyLoanRepaymentCents: result.studyLoanRepaymentCents ?? 0,
+        extraWithholdingCents: extraCents,
       },
     };
   }
@@ -255,7 +289,7 @@ export class TaxCalculationService {
     const calculator = new SuperCalculator(plugin.superConfig);
     const result = calculator.calculate({
       oteCents: input.amountCents,
-      payPeriod: 'QUARTERLY',
+      payPeriod: input.options?.payPeriod ?? 'QUARTERLY',
     });
 
     return {
@@ -285,6 +319,7 @@ export class TaxCalculationService {
       throw new Error(`Plugin ${plugin.manifest.id} does not support FBT`);
     }
     const calculator = new FbtCalculator(plugin.fbtConfig);
+    // Default Type 2 (no GST credit). Callers should specify explicitly for accuracy.
     const result = calculator.calculate({
       taxableValueCents: input.amountCents,
       grossUpType: input.options?.grossUpType ?? 2,

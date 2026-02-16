@@ -343,7 +343,7 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Plugins | 79 | 2 |
 | Webapp | 107 | 17 |
 | Connectors | 56 | 3 |
-| **Total** | **1,275** | **95** |
+| **Total** | **1,937** | **95** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -493,7 +493,7 @@ Plus E2E tests (Playwright):
 |---|---|---|
 | Root (README, SECURITY, CONTRIBUTING) | 4 | 75% current |
 | docs/ (core docs) | 20 | 90% current |
-| docs/apgms/ (product docs) | 10 | 95% current |
+| docs/architecture/ (product docs) | 10 | 95% current |
 | docs/audit/ | 12 | 90% current |
 | docs/compliance/ | 5 | 95% current |
 | docs/governance/ | 12 | 95% current |
@@ -501,8 +501,8 @@ Plus E2E tests (Playwright):
 | docs/demo/ | 4 | 95% current |
 | docs/marketing/ | 2 | 85% current |
 | docs/csf/ | 8 | 90% current |
-| docs/deployment/ | 1 | 90% current |
-| docs/testing/ | 1 | 85% current |
+| docs/operations/ | 1 | 90% current |
+| docs/operations/ | 1 | 85% current |
 | docs/archive/design-extract/ | 10 | N/A (reference) |
 
 ### 8.2 Identified Inaccuracies (Fixed in This Update)
@@ -536,7 +536,7 @@ Plus E2E tests (Playwright):
 | 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | No STP integration |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
-| 5 | Technical Quality | **92/100** | 1,275 tests, 0 failures, strict TypeScript | No distributed tracing |
+| 5 | Technical Quality | **92/100** | 1,937 tests, 0 failures, strict TypeScript | No distributed tracing |
 | 6 | Stakeholder / Business | **82/100** | Unique crypto evidence + AI | Reporting limitations |
 | 7 | Operational Readiness | **79/100** | Terraform IaC complete | No distributed tracing |
 
@@ -602,4 +602,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 215+ source files, 1,275 tests, 111 HTTP endpoints, 120+ documentation files*
+*Total codebase: 215+ source files, 1,937 tests, 111 HTTP endpoints, 120+ documentation files*

@@ -628,23 +628,20 @@ describe('AllocationService', () => {
 
   describe('getAllocationHistory', () => {
     it('should return allocation audit events for period', async () => {
-      const mockAuditLogs = [
+      // The implementation now uses Prisma's `metadata: { contains: periodId }`
+      // filter, so findMany only returns matching records (server-side filtering).
+      const matchingAuditLogs = [
         {
           id: 'audit_1',
           entityType: 'Allocation',
           metadata: JSON.stringify({ periodId: mockPeriodId }),
-        },
-        {
-          id: 'audit_2',
-          entityType: 'Allocation',
-          metadata: JSON.stringify({ periodId: 'other_period' }),
         },
       ];
 
       const prisma = createMockPrisma({
         auditLog: {
           findFirst: vi.fn().mockResolvedValue(null),
-          findMany: vi.fn().mockResolvedValue(mockAuditLogs),
+          findMany: vi.fn().mockResolvedValue(matchingAuditLogs),
           create: vi.fn(),
         },
       });

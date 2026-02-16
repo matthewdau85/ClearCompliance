@@ -19,6 +19,8 @@ vi.mock('../services/periodService.js', () => ({
 vi.mock('../services/reconciliationService.js', () => ({
   ReconciliationService: vi.fn().mockImplementation(() => ({
     canLockPeriod: vi.fn().mockResolvedValue({ canLock: true }),
+    reconcilePeriod: vi.fn().mockResolvedValue({ balanced: true, discrepancies: [] }),
+    recordReconciliation: vi.fn().mockResolvedValue(undefined),
   })),
 }));
 
@@ -80,6 +82,10 @@ function createPrismaMock() {
       create: vi.fn().mockResolvedValue(makePeriod()),
       update: vi.fn().mockResolvedValue(makePeriod()),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+    basReturn: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      updateMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
     $transaction: vi.fn(),
   };
@@ -218,6 +224,10 @@ describe('Period Routes', () => {
         () =>
           ({
             canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
+            reconcilePeriod: vi
+              .fn()
+              .mockResolvedValue({ balanced: false, discrepancies: ['Issues'] }),
+            recordReconciliation: vi.fn().mockResolvedValue(undefined),
           }) as any,
       );
       prismaMock.period.updateMany.mockResolvedValue({ count: 1 });

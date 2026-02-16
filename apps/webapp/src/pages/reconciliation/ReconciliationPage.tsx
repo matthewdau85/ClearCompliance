@@ -246,44 +246,38 @@ export function ReconciliationPage() {
 
                   {/* Variance Bar Chart */}
                   {recon.variances.length > 0 ? (
-                    <Card>
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                          Expected vs Actual by Tax Type
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ResponsiveContainer width="100%" height={280}>
-                          <BarChart
-                            data={recon.variances.map(
-                              (v: {
-                                taxType: string;
-                                expectedCents: number;
-                                actualCents: number;
-                                varianceCents: number;
-                              }) => ({
-                                name: formatLabel(v.taxType),
-                                Expected: v.expectedCents,
-                                Actual: v.actualCents,
-                                Variance: Math.abs(v.varianceCents),
-                              }),
-                            )}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                            <YAxis
-                              tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                              tick={{ fontSize: 11 }}
-                            />
-                            <Tooltip content={<ChartTooltip />} />
-                            <Legend />
-                            <Bar dataKey="Expected" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
-                            <Bar dataKey="Actual" fill={COLORS.green} radius={[4, 4, 0, 0]} />
-                            <Bar dataKey="Variance" fill={COLORS.red} radius={[4, 4, 0, 0]} />
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </CardContent>
-                    </Card>
+                    <div className="rounded-lg border bg-card p-4">
+                      <h3 className="text-sm font-medium mb-3">Expected vs Actual by Tax Type</h3>
+                      <ResponsiveContainer width="100%" height={280}>
+                        <BarChart
+                          data={recon.variances.map(
+                            (v: {
+                              taxType: string;
+                              expectedCents: number;
+                              actualCents: number;
+                              varianceCents: number;
+                            }) => ({
+                              name: formatLabel(v.taxType),
+                              Expected: v.expectedCents,
+                              Actual: v.actualCents,
+                              Variance: Math.abs(v.varianceCents),
+                            }),
+                          )}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                          <YAxis
+                            tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                            tick={{ fontSize: 11 }}
+                          />
+                          <Tooltip content={<ChartTooltip />} />
+                          <Legend />
+                          <Bar dataKey="Expected" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="Actual" fill={COLORS.green} radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="Variance" fill={COLORS.red} radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
                   ) : (
                     <p className="text-sm text-muted-foreground text-center py-4">
                       No variance data to chart

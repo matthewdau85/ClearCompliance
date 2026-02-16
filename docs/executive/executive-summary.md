@@ -2,7 +2,7 @@
 
 ## ClearCompliance Platform
 
-**Version:** 1.10.0
+**Version:** 1.20.0
 **Classification:** Commercial-in-Confidence
 **Date:** 2026-02-13
 **Author:** ClearCompliance Engineering
@@ -36,7 +36,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 - **Web Application** (`apps/webapp`): React + Vite SPA with role-based UI rendering
 - **Shared Package** (`packages/shared`): RBAC, tax calculators, contracts, configuration, cryptographic utilities
 - **Connectors** (`packages/connectors`): Integration adapters for QuickBooks, Xero, MYOB, Reckon, banking APIs, payroll systems
-- **Plugins** (`packages/plugins`): Tax schedule plugins (AU 2021-2024)
+- **Plugins** (`packages/plugins`): Tax schedule plugins (AU 2021-2025)
 
 ## 4. Security Posture
 
@@ -53,7 +53,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 
 | Standard | Status |
 |----------|--------|
-| ATO NAT 1004 (PAYGW coefficients) | Implemented and tested across 4 financial years |
+| ATO NAT 1004 (PAYGW coefficients) | Implemented and tested across 5 financial years |
 | GST Act 1999 (1/11th calculation) | Implemented |
 | SG Act 1992 (Superannuation Guarantee) | Implemented at 11.5% (FY2025) |
 | FBT Assessment Act 1986 | Implemented with Type 1 (2.0802) and Type 2 (1.8868) gross-up |
@@ -69,7 +69,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 | Webapp | 107 | All Pass |
 | Connectors | 56 | All Pass |
 | Plugins | 381 | All Pass |
-| **Total** | **1,541** | **0 Failures** |
+| **Total** | **1,937** | **0 Failures** |
 
 ## 7. Deployment
 

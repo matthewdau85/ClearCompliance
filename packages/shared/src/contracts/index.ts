@@ -9,6 +9,7 @@
 export * from './validators/common.js';
 export * from './validators/enums.js';
 export * from './validators/connector.js';
+export * from './validators/abn.js';
 
 // Requests
 export * from './requests/period.js';

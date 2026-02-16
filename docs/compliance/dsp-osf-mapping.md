@@ -112,7 +112,7 @@ Each DSP OSF domain is assessed against:
 | SCA / dependency scanning | Snyk + Dependabot + licence compliance | `security.yml`, `dependabot.yml` | Compliant |
 | Secret scanning | Gitleaks + TruffleHog in CI | `security.yml` | Compliant |
 | Container scanning | Trivy + Grype in CI | `security.yml` | Compliant |
-| Test coverage | 1,622+ tests across 4 suites | Test suite, CI results | Compliant |
+| Test coverage | 1,937 tests across 5 suites | Test suite, CI results | Compliant |
 | Deterministic testing | Golden fixtures for tax + ledger recompute | `shared/__tests__/` | Compliant |
 | Code review | PR-based workflow | GIT_WORKFLOW.md, PR template | Compliant |
 | Conventional commits | Commitlint enforcement | `commitlint.config.js`, Husky | Compliant |
@@ -203,7 +203,7 @@ Each DSP OSF domain is assessed against:
 | D4: Physical Security | **Partially Compliant** | Cloud shared responsibility statement planned (Stage 3) |
 | D5: Communications Security | **Compliant** | TLS, headers, CORS, rate limiting, validation |
 | D6: Access Control | **Compliant** | RBAC, tenant isolation, regulator tokens |
-| D7: System Development | **Compliant** | 6-scanner CI, 1,622+ tests, secure SDLC |
+| D7: System Development | **Compliant** | 6-scanner CI, 1,937 tests, secure SDLC |
 | D8: Supplier Management | **Partially Compliant** | Vendor Management Policy planned (Stage 2) |
 | D9: Incident Management | **Compliant** | Full IR plan with compliance procedures |
 | D10: Business Continuity | **Partially Compliant** | DR/BCP planned (Stage 2) |
@@ -235,7 +235,7 @@ Each DSP OSF domain is assessed against:
 
 ## 6. Attestation
 
-This self-assessment has been prepared in good faith based on documented controls and evidence artefacts. Controls referenced herein are implemented in the ClearCompliance codebase (1,622+ tests, 100% spec alignment) and supporting documentation (~35,000 lines across 80+ documents).
+This self-assessment has been prepared in good faith based on documented controls and evidence artefacts. Controls referenced herein are implemented in the ClearCompliance codebase (1,937 tests, 100% spec alignment) and supporting documentation (~35,000 lines across 80+ documents).
 
 | Action | Name | Role | Date |
 |--------|------|------|------|

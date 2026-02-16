@@ -3,7 +3,7 @@
 **Document Version:** 1.0
 **Date:** 2026-02-07
 **Repository:** ClearCompliance (commit `1d117ce`, branch `dev`)
-**Baseline:** 882 tests passing across 69 test files
+**Baseline:** 1,937 tests passing across 112 test files
 **Classification:** Internal - Compliance Engineering
 
 ---
@@ -44,7 +44,7 @@ All work governed by:
 1. **No big-bang refactors.** Small, testable, additive changes only.
 2. **Backward compatibility is sacred.** No existing API contracts change. No existing calculator outputs change. New withholding components are additive fields only.
 3. **Schema changes are additive only.** New tables or nullable columns. No drops, no type changes, no data transformations.
-4. **882 existing tests must pass without modification.** Any break is a release blocker.
+4. **1,937 existing tests must pass without modification.** Any break is a release blocker.
 5. **Deterministic, evidence-pack-friendly outputs.** Reason codes, source table IDs, canonical hashes where applicable.
 
 ## Test Infrastructure Summary
@@ -59,4 +59,4 @@ All work governed by:
 | plugins | 2 | `packages/plugins/src/**/*.test.ts` |
 | connectors | 1 | `packages/connectors/src/registry.test.ts` |
 | webapp | 2 | `apps/webapp/src/**/*.test.ts` |
-| **Total** | **69** | |
+| **Total** | **112** | |

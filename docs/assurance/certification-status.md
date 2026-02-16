@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | QA-CS-001 |
-| **Version** | 1.10.0 |
+| **Version** | 1.20.0 |
 | **Date** | 2026-02-13 |
 | **Classification** | Internal -- Regulator Distributable |
 | **Author** | ClearCompliance Engineering |
@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document tracks the certification readiness of ClearCompliance v1.10.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
+This document tracks the certification readiness of ClearCompliance v1.20.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
 
 **Overall Readiness: 85%** -- All technical controls implemented. Documentation complete. External assessments pending.
 
@@ -50,7 +50,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 |-----------|-------------------|--------|----------|
 | CC3.1 | Risk identification: Comprehensive risk register maintained | Documented | `docs/assurance/risk-assessment.md` (QA-RA-001) |
 | CC3.2 | Fraud risk assessment: Privilege escalation and cross-tenant access controls | Implemented | RBAC matrix, tenant isolation, security tests |
-| CC3.3 | Change risk assessment: CI/CD pipeline with automated testing gates | Implemented | GitHub Actions workflows, 1,541 automated tests |
+| CC3.3 | Change risk assessment: CI/CD pipeline with automated testing gates | Implemented | GitHub Actions workflows, 1,937 automated tests |
 | CC3.4 | Risk of significant change: Architecture decision records maintained | Documented | `docs/governance/DECISIONS.md` |
 
 #### CC4: Monitoring Activities
@@ -64,7 +64,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 1,541 tests |
+| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 1,937 tests |
 | CC5.2 | Auth: JWT (15min) + bcrypt (12) + refresh (7d) | Implemented | `authService.ts`, auth middleware |
 | CC5.3 | Tenant isolation: AsyncLocalStorage + Prisma on 23 models | Implemented | `tenantIsolation.ts` |
 | CC5.4 | Access removal: token revocation, agent expiry | Implemented | Logout flow, AgentClientAccess |
@@ -135,12 +135,12 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 94 actions |
 | A.7 | Human Resource Security | Partial | ClearLearn training, certification | Screening not documented |
 | A.8 | Asset Management | Partial | Data classification, Prisma model inventory | Asset register not maintained |
-| A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 1,541 tests |
+| A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 1,937 tests |
 | A.10 | Cryptography | Implemented | AES-256-GCM, Ed25519, SHA-256, bcrypt | AWS Secrets Manager |
 | A.11 | Physical Security | N/A | Cloud-hosted (AWS responsibility) | AWS SOC 2 report |
 | A.12 | Operations Security | Implemented | Pino logging, Sentry, CI/CD, Dependabot | Runbooks documented |
 | A.13 | Communications Security | Implemented | TLS 1.2+, CORS, Helmet headers, rate limiting | VPC segmentation |
-| A.14 | System Development | Implemented | Secure SDLC, CI/CD, TypeScript strict, ESLint | 1,541 tests |
+| A.14 | System Development | Implemented | Secure SDLC, CI/CD, TypeScript strict, ESLint | 1,937 tests |
 | A.15 | Supplier Relationships | Partial | Dependabot, npm audit in CI | No formal assessment |
 | A.16 | Incident Management | Documented | IR plan (P0-P3), escalation procedures | No tabletop exercises |
 | A.17 | Business Continuity | Designed | Multi-AZ RDS, ECS auto-restart, backups | DR testing not done |
@@ -171,7 +171,7 @@ The Australian Signals Directorate (ASD) Essential Eight provides a baseline of 
 | User Application Hardening | CSP, no inline scripts, Helmet headers | Implemented | ML2 | `server.ts` Helmet config |
 | Restrict Admin Privileges | RBAC (6 roles), OWNER-only org settings | Implemented | ML2 | `capabilities.ts`, auth middleware |
 | Patch Operating Systems | Docker base images regularly updated, Dependabot monitors | Partial | ML1 | Dockerfile, Dependabot |
-| Multi-Factor Authentication | Not yet implemented | Gap | ML0 | Planned for v1.12.0 |
+| Multi-Factor Authentication | Not yet implemented | Gap | ML0 | Planned |
 | Regular Backups | RDS backups, PITR, 35-day retention | Designed | ML2 | Terraform RDS module |
 
 ### 4.1 Essential Eight Maturity Summary
@@ -183,7 +183,7 @@ The Australian Signals Directorate (ASD) Essential Eight provides a baseline of 
 | ML0 (Gap) | 1 (MFA) |
 | N/A | 1 (Office Macros) |
 
-**Key Gap**: Multi-Factor Authentication (MFA) is not yet implemented. This is scheduled for v1.12.0 and will support TOTP (RFC 6238) and WebAuthn (FIDO2).
+**Key Gap**: Multi-Factor Authentication (MFA) is not yet implemented. This is planned and will support TOTP (RFC 6238) and WebAuthn (FIDO2).
 
 ---
 
@@ -221,7 +221,7 @@ As a platform handling Australian tax obligations, ClearCompliance must meet ATO
 | Milestone | Target Date | Owner | Dependencies |
 |-----------|------------|-------|--------------|
 | External penetration test | 2026-Q2 | Security Team | Vendor selection |
-| MFA implementation (v1.12.0) | 2026-Q2 | Engineering | TOTP + WebAuthn |
+| MFA implementation | 2026-Q2 | Engineering | TOTP + WebAuthn |
 | SOC 2 Type II engagement | 2026-Q3 | Compliance | Pen test complete, 6-month observation window |
 | ISO 27001 gap assessment | 2026-Q3 | Compliance | Internal audit complete |
 | ASD Essential Eight assessment | 2026-Q3 | Security Team | MFA implemented |
@@ -237,7 +237,7 @@ As a platform handling Australian tax obligations, ClearCompliance must meet ATO
    |-- Risk Assessment     |                       |                       |
    |-- Cert Status Doc     |                       |                       |
    |                       |-- Pen Test             |                       |
-   |                       |-- MFA (v1.12.0)        |                       |
+   |                       |-- MFA                  |                       |
    |                       |                       |-- SOC 2 Engagement     |
    |                       |                       |-- ISO 27001 Gap        |
    |                       |                       |-- E8 Assessment        |
@@ -253,7 +253,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Evidence ID | Artefact | Location | Supports |
 |-------------|----------|----------|----------|
-| EV-001 | Automated test results (1,541 tests) | CI pipeline output | CC4.2, CC5.1, A.14 |
+| EV-001 | Automated test results (1,937 tests) | CI pipeline output | CC4.2, CC5.1, A.14 |
 | EV-002 | RBAC capability matrix | `packages/shared/src/rbac/capabilities.ts` | CC5.1, CC5.5, A.9 |
 | EV-003 | Authentication service | `apps/api-gateway/src/services/authService.ts` | CC5.2, A.9, A.10 |
 | EV-004 | Tenant isolation middleware | `apps/api-gateway/src/middleware/tenantIsolation.ts` | CC5.3, A.9 |
@@ -275,7 +275,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Gap ID | Description | Framework | Severity | Remediation | Target Date |
 |--------|------------|-----------|----------|-------------|-------------|
-| GAP-001 | MFA not implemented | ASD E8 | High | TOTP + WebAuthn in v1.12.0 | 2026-Q2 |
+| GAP-001 | MFA not implemented | ASD E8 | High | TOTP + WebAuthn planned | 2026-Q2 |
 | GAP-002 | DB-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS as defence-in-depth | 2026-Q2 |
 | GAP-003 | External pen test not conducted | SOC 2 | Medium | Engage external pen test vendor | 2026-Q2 |
 | GAP-004 | PIA not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data | 2026-Q2 |
@@ -289,7 +289,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.10.0 | 2026-02-13 | ClearCompliance Engineering | Initial certification status report for v1.10.0 |
+| 1.20.0 | 2026-02-13 | ClearCompliance Engineering | Initial certification status report for v1.20.0 |
 
 ## 10. References
 

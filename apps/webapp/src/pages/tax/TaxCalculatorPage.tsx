@@ -58,6 +58,10 @@ export function TaxCalculatorPage() {
     'MONTHLY',
   );
   const [claimsTaxFree, setClaimsTaxFree] = useState(true);
+  const [hasHelpDebt, setHasHelpDebt] = useState(false);
+  const [hasSfssDebt, setHasSfssDebt] = useState(false);
+  const [extraWithholding, setExtraWithholding] = useState('');
+  const [isNonResident, setIsNonResident] = useState(false);
   const [isGstInclusive, setIsGstInclusive] = useState(true);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CalcResult | null>(null);
@@ -92,7 +96,12 @@ export function TaxCalculatorPage() {
 
       if (taxType === 'PAYGW') {
         options.payPeriod = payPeriod;
-        options.claimsTaxFreeThreshold = claimsTaxFree;
+        options.claimsTaxFreeThreshold = isNonResident ? false : claimsTaxFree;
+        options.hasHelpDebt = hasHelpDebt;
+        options.hasSfssDebt = hasSfssDebt;
+        if (extraWithholding && parseFloat(extraWithholding) > 0) {
+          options.extraWithholdingCents = Math.round(parseFloat(extraWithholding) * 100);
+        }
       } else if (taxType === 'GST') {
         options.isGstInclusive = isGstInclusive;
       } else if (taxType === 'FBT') {
@@ -165,7 +174,7 @@ export function TaxCalculatorPage() {
             {/* Tax Type */}
             <fieldset>
               <legend className="block text-sm font-medium mb-2">Tax Type</legend>
-              <div className="flex gap-2" role="group" aria-label="Tax type selection">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Tax type selection">
                 {(Object.keys(TAX_TYPE_LABELS) as TaxType[]).map((t) => (
                   <Button
                     key={t}
@@ -237,15 +246,73 @@ export function TaxCalculatorPage() {
                     <option value="QUARTERLY">Quarterly</option>
                   </select>
                 </div>
-                <label className="flex items-center gap-2 text-sm">
+
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Employee Status</p>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={isNonResident}
+                      onChange={(e) => {
+                        setIsNonResident(e.target.checked);
+                        if (e.target.checked) setClaimsTaxFree(false);
+                      }}
+                      className="rounded border"
+                    />
+                    Foreign resident (no tax-free threshold)
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={claimsTaxFree}
+                      disabled={isNonResident}
+                      onChange={(e) => setClaimsTaxFree(e.target.checked)}
+                      className="rounded border"
+                    />
+                    Claims tax-free threshold (TFN declaration)
+                  </label>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Study &amp; Training Loans (Schedule 8)</p>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={hasHelpDebt}
+                      onChange={(e) => setHasHelpDebt(e.target.checked)}
+                      className="rounded border"
+                    />
+                    Has HELP / HECS-HELP / VET Student debt
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={hasSfssDebt}
+                      onChange={(e) => setHasSfssDebt(e.target.checked)}
+                      className="rounded border"
+                    />
+                    Has SFSS (Student Financial Supplement Scheme) debt
+                  </label>
+                </div>
+
+                <div>
+                  <label htmlFor="extra-withholding" className="block text-sm font-medium mb-1">
+                    Extra Withholding per Period ($)
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={claimsTaxFree}
-                    onChange={(e) => setClaimsTaxFree(e.target.checked)}
-                    className="rounded border"
+                    id="extra-withholding"
+                    type="number"
+                    step="1"
+                    min="0"
+                    value={extraWithholding}
+                    onChange={(e) => setExtraWithholding(e.target.value)}
+                    placeholder="0"
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   />
-                  Claims tax-free threshold
-                </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Additional amount requested by employee on TFN declaration
+                  </p>
+                </div>
               </>
             )}
 
@@ -510,11 +577,45 @@ export function TaxCalculatorPage() {
                   <p className="text-xl font-bold">{formatCurrency(result.inputAmountCents)}</p>
                 </div>
                 <div className="rounded-lg border p-4 bg-primary/5">
-                  <p className="text-sm text-muted-foreground">Tax Amount</p>
+                  <p className="text-sm text-muted-foreground">Total Withholding</p>
                   <p className="text-2xl font-bold text-primary">
                     {formatCurrency(result.taxAmountCents)}
                   </p>
                 </div>
+
+                {/* PAYGW Breakdown */}
+                {result.taxType === 'PAYGW' && result.breakdown && (
+                  <div className="rounded-lg border p-4 space-y-2">
+                    <p className="text-sm font-medium">Withholding Breakdown</p>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Base PAYGW (NAT 1004)</span>
+                      <span>
+                        {formatCurrency(
+                          result.taxAmountCents -
+                            ((result.breakdown.studyLoanRepaymentCents as number) ?? 0) -
+                            ((result.breakdown.extraWithholdingCents as number) ?? 0),
+                        )}
+                      </span>
+                    </div>
+                    {((result.breakdown.studyLoanRepaymentCents as number) ?? 0) > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">STSL Component (Schedule 8)</span>
+                        <span>
+                          {formatCurrency(result.breakdown.studyLoanRepaymentCents as number)}
+                        </span>
+                      </div>
+                    )}
+                    {((result.breakdown.extraWithholdingCents as number) ?? 0) > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Extra Withholding</span>
+                        <span>
+                          {formatCurrency(result.breakdown.extraWithholdingCents as number)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="rounded-lg border p-4">
                   <p className="text-sm text-muted-foreground">Effective Rate</p>
                   <p className="text-xl font-bold">{(result.effectiveRate * 100).toFixed(2)}%</p>

@@ -17,6 +17,20 @@ import { sha256 } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 
 export class PayToService {
+  private static readonly VALID_AGREEMENT_STATUSES = [
+    'PENDING',
+    'ACTIVE',
+    'SUSPENDED',
+    'REVOKED',
+  ] as const;
+  private static readonly VALID_PAYMENT_STATUSES = [
+    'PENDING',
+    'SUBMITTED',
+    'SETTLED',
+    'FAILED',
+    'REVERSED',
+  ] as const;
+
   private auditService: AuditLogService;
 
   constructor(private prisma: PrismaClient) {
@@ -54,8 +68,11 @@ export class PayToService {
         ? '****' + data.debtorAccountNumber.slice(-4)
         : data.debtorAccountNumber;
 
-    // In MOCK mode, auto-activate the agreement
-    const status = 'ACTIVE';
+    // In production: agreement starts as PENDING, awaiting bank authorisation.
+    // In mock mode: auto-activate after a simulated delay (immediate for now).
+    const isMockMode =
+      data.provider.toUpperCase().includes('MOCK') || data.provider === 'PAYTO-MOCK';
+    const status = isMockMode ? 'ACTIVE' : 'PENDING';
 
     const agreement = await this.prisma.payToAgreement.create({
       data: {
@@ -208,11 +225,22 @@ export class PayToService {
       );
     }
 
+    // Idempotency: prevent double-payment for the same BAS return
+    const existingPayment = await this.prisma.payToPayment.findFirst({
+      where: { organisationId, basReturnId, status: { in: ['SUBMITTED', 'SETTLED'] } },
+    });
+    if (existingPayment) {
+      return existingPayment; // Already submitted/settled — return existing
+    }
+
     // 2. Generate payment reference
     const paymentRef = `PAY-${sha256(`${agreementId}-${basReturnId}-${Date.now()}`).substring(0, 12).toUpperCase()}`;
 
-    // 3. In MOCK mode, auto-settle the payment
+    // 3. In MOCK mode, auto-settle the payment; in production, submit for settlement
     const now = new Date();
+    const isMockMode = agreement.provider?.toUpperCase().includes('MOCK') || false;
+    const paymentStatus = isMockMode ? 'SETTLED' : 'SUBMITTED';
+    const settledAt = isMockMode ? now : null;
 
     const payment = await this.prisma.payToPayment.create({
       data: {
@@ -220,10 +248,10 @@ export class PayToService {
         agreementId,
         basReturnId,
         amountCents,
-        status: 'SETTLED',
+        status: paymentStatus,
         paymentRef,
         submittedAt: now,
-        settledAt: now,
+        settledAt,
       },
     });
 
@@ -246,7 +274,7 @@ export class PayToService {
         basReturnId,
         amountCents,
         paymentRef,
-        status: 'SETTLED',
+        status: paymentStatus,
         mandateId: agreement.mandateId,
       },
     });
@@ -263,5 +291,88 @@ export class PayToService {
       include: { agreement: true },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  /**
+   * Handle PayTo agreement status webhook from NPP gateway.
+   * Called when the payer's bank activates or rejects a mandate.
+   */
+  async handleAgreementWebhook(
+    mandateId: string,
+    newStatus: 'ACTIVE' | 'SUSPENDED' | 'REVOKED',
+    _webhookPayload: Record<string, unknown>,
+  ) {
+    if (!PayToService.VALID_AGREEMENT_STATUSES.includes(newStatus as any)) {
+      throw new Error(`Invalid agreement status: ${newStatus}`);
+    }
+    const agreement = await this.prisma.payToAgreement.findFirst({
+      where: { mandateId },
+    });
+    if (!agreement) throw new Error(`Agreement not found for mandate ${mandateId}`);
+
+    const oldStatus = agreement.status;
+    const updated = await this.prisma.payToAgreement.update({
+      where: { id: agreement.id },
+      data: { status: newStatus },
+    });
+
+    await this.auditService.emitAuditEvent({
+      organisationId: agreement.organisationId,
+      entityType: 'PayToAgreement',
+      entityId: agreement.id,
+      action: 'UPDATE',
+      actorUserId: 'SYSTEM',
+      changes: { status: { old: oldStatus, new: newStatus } },
+      metadata: { source: 'webhook', mandateId },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Handle PayTo payment status webhook from NPP gateway.
+   * Called when a payment settles, fails, or is reversed.
+   */
+  async handlePaymentWebhook(
+    paymentRef: string,
+    newStatus: 'SETTLED' | 'FAILED' | 'REVERSED',
+    _webhookPayload: Record<string, unknown>,
+  ) {
+    if (!PayToService.VALID_PAYMENT_STATUSES.includes(newStatus as any)) {
+      throw new Error(`Invalid payment status: ${newStatus}`);
+    }
+    const payment = await this.prisma.payToPayment.findFirst({
+      where: { paymentRef },
+    });
+    if (!payment) throw new Error(`Payment not found for ref ${paymentRef}`);
+
+    const oldStatus = payment.status;
+    const updateData: Record<string, unknown> = { status: newStatus };
+    if (newStatus === 'SETTLED') updateData.settledAt = new Date();
+
+    const updated = await this.prisma.payToPayment.update({
+      where: { id: payment.id },
+      data: updateData as any,
+    });
+
+    // If payment settled, update the linked BAS return status
+    if (newStatus === 'SETTLED' && payment.basReturnId) {
+      await this.prisma.basReturn.update({
+        where: { id: payment.basReturnId },
+        data: { status: 'PAID', paidAt: new Date() },
+      });
+    }
+
+    await this.auditService.emitAuditEvent({
+      organisationId: payment.organisationId,
+      entityType: 'PayToPayment',
+      entityId: payment.id,
+      action: 'UPDATE',
+      actorUserId: 'SYSTEM',
+      changes: { status: { old: oldStatus, new: newStatus } },
+      metadata: { source: 'webhook', paymentRef },
+    });
+
+    return updated;
   }
 }

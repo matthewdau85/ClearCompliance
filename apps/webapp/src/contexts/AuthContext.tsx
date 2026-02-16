@@ -109,6 +109,7 @@ interface AuthContextValue {
   completeMfaLogin: (authResult: AuthResponse) => void;
   clearMfaPending: () => void;
   switchOrganisation: (targetOrgId: string) => Promise<void>;
+  startXeroAuth: (mode: 'login' | 'signup') => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -267,18 +268,31 @@ export function AuthProvider({
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const client = new ApiClient();
-      const result = await client.login(email, password);
+      try {
+        const client = new ApiClient();
+        const result = await client.login(email, password);
 
-      if (isMfaRequired(result)) {
-        setMfaPending({
-          mfaSessionToken: result.mfaSessionToken,
-          mfaMethod: result.mfaMethod,
-        });
-        return;
+        if (isMfaRequired(result)) {
+          setMfaPending({
+            mfaSessionToken: result.mfaSessionToken,
+            mfaMethod: result.mfaMethod,
+          });
+          return;
+        }
+
+        handleAuthResult(result, false);
+      } catch (err) {
+        // In demo mode, fall back to demo auth when API is unreachable
+        if (isDemoModeEnv) {
+          setUser(DEMO_USER);
+          setOrganisation(DEMO_ORGANISATION);
+          setIsAuthenticated(true);
+          setIsDemoMode(true);
+          setShouldShowWizard(false);
+          return;
+        }
+        throw err;
       }
-
-      handleAuthResult(result, false);
     },
     [handleAuthResult],
   );
@@ -316,8 +330,8 @@ export function AuthProvider({
     localStorage.removeItem(REFRESH_KEY);
     setUser(DEMO_USER);
     setOrganisation(DEMO_ORGANISATION);
-    setIsAuthenticated(false);
-    setIsDemoMode(false);
+    setIsAuthenticated(isDemoModeEnv);
+    setIsDemoMode(isDemoModeEnv);
     setShouldShowWizard(false);
     setMfaPending(null);
   }, []);
@@ -353,6 +367,19 @@ export function AuthProvider({
     });
   }, []);
 
+  const startXeroAuth = useCallback(async (mode: 'login' | 'signup') => {
+    const client = new ApiClient();
+    const redirectUri = `${window.location.origin}/auth/xero/callback`;
+    const result = await client.startXeroAuth(mode, redirectUri);
+
+    // Store mode and state in sessionStorage for callback page
+    sessionStorage.setItem('xero_auth_mode', mode);
+    sessionStorage.setItem('xero_auth_state', result.state);
+
+    // Redirect to Xero
+    window.location.href = result.authorizationUrl;
+  }, []);
+
   const isReadOnly = user.role === 'REGULATOR_READONLY';
 
   const canPerform = useCallback(
@@ -381,6 +408,7 @@ export function AuthProvider({
       completeMfaLogin,
       clearMfaPending,
       switchOrganisation,
+      startXeroAuth,
     }),
     [
       user,
@@ -399,6 +427,7 @@ export function AuthProvider({
       completeMfaLogin,
       clearMfaPending,
       switchOrganisation,
+      startXeroAuth,
     ],
   );
 

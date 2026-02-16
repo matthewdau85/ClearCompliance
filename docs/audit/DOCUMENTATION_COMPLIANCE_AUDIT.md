@@ -85,7 +85,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 | Threat Model | `docs/security/threat-model.md` | Present | 4.0 |
 | APGMS Threat Model | `docs/security/threat-model.md` | Present | 4.5 |
 | Deployment Guide | `docs/operations/deployment.md` | Present | 5.0 |
-| AWS Deployment Architecture | `docs/deployment/AWS_DEPLOYMENT_ARCHITECTURE.md` | **NEW** | 4.8 |
+| AWS Deployment Architecture | `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` | **NEW** | 4.8 |
 
 **Root/Architecture Average Quality: 4.7/5.0**
 
@@ -130,7 +130,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 | D4: Physical Security | **Partially Compliant** | PSS-001 (cloud-delegated) |
 | D5: Communications Security | **Compliant** | SECURITY.md, SA-001, ALB TLS |
 | D6: Access Control | **Compliant** | CDS-001, RBAC, tenant isolation |
-| D7: System Development | **Compliant** | SDLC-001, CI pipeline, 805 tests |
+| D7: System Development | **Compliant** | SDLC-001, CI pipeline, 1,937 tests |
 | D8: Supplier Management | **Compliant** | VMP-001, vendor register |
 | D9: Asset Management | **Compliant** | DRP-001 |
 | D10: Business Continuity | **Compliant** | DRBCP-001, AWS DR runbook (RTO 1h, RPO 1h) |
@@ -158,7 +158,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 | Compliance | 4 (Managed) | Framework-aligned docs, self-assessment, gaps identified |
 | Data Protection | 5 (Optimising) | Cryptographic signing, hash chains, deterministic calcs |
 | Operational Readiness | 4+ (Managed) | 7 runbooks, AWS deployment architecture, verification script, RTO/RPO defined |
-| Testing & Quality | 5 (Optimising) | 805 tests, 7-scanner CI, pre-commit hooks |
+| Testing & Quality | 5 (Optimising) | 1,937 tests, 7-scanner CI, pre-commit hooks |
 | Deployment Maturity | 4 (Managed) | **NEW** — IaC (Terraform), CI/CD (ECS + S3), multi-env, auto-scaling |
 
 ### Overall Maturity: **Level 4 (Managed)**

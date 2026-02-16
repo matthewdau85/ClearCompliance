@@ -19,6 +19,7 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
 import { MfaVerifyPage } from '@/pages/auth/MfaVerifyPage';
+import { XeroCallbackPage } from '@/pages/auth/XeroCallbackPage';
 import { StartupWizard } from '@/pages/wizard/StartupWizard';
 import { Dashboard } from '@/pages/dashboard/Dashboard';
 import { PeriodsPage } from '@/pages/periods/PeriodsPage';
@@ -85,6 +86,7 @@ function App() {
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/signup" element={<SignupPage />} />
                         <Route path="/mfa-verify" element={<MfaVerifyPage />} />
+                        <Route path="/auth/xero/callback" element={<XeroCallbackPage />} />
 
                         {/* Wizard (protected, no Layout) */}
                         <Route
