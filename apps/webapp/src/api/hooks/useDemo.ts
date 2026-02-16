@@ -19,7 +19,17 @@ export function useResetDemoData(client: ApiClient) {
   return useMutation({
     mutationFn: (dataset: string) => client.resetDemoData(dataset),
     onSuccess: () => {
-      // Invalidate everything — all data has changed
+      // Clear stale application state that lives outside React Query
+      localStorage.removeItem('clearcompliance:selectedPeriodId');
+      localStorage.removeItem('cc_demo_progress');
+      localStorage.removeItem('cc_demo_guide_dismissed');
+
+      // Notify context providers that a full data reset occurred
+      window.dispatchEvent(new CustomEvent('demo-data-reset'));
+      window.dispatchEvent(new CustomEvent('demo-progress-updated'));
+
+      // Invalidate all React Query caches — forces refetch on active queries
+      // and marks inactive queries stale so they refetch on next mount
       queryClient.invalidateQueries();
     },
   });
