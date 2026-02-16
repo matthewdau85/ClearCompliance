@@ -156,9 +156,9 @@ test_rate_limit() {
 
     log_info "Sending $request_count rapid requests..."
 
-    # Send many requests quickly
+    # Send many requests quickly against a rate-limited endpoint (default: 100/min)
     for i in $(seq 1 $request_count); do
-        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/health" >> "$temp_file" &
+        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/v1/periods" >> "$temp_file" &
 
         # Batch them in groups of 20
         if [ $((i % 20)) -eq 0 ]; then
@@ -173,15 +173,13 @@ test_rate_limit() {
     local end_time=$(date +%s%3N)
     local duration=$((end_time - start_time))
 
-    # We expect at least some requests to be rate limited
+    # We expect at least some requests to be rate limited (default tier: 100/min)
     if [ "$rate_limited" -gt 0 ]; then
-        log_pass "Rate limiting triggered: $rate_limited/100 requests limited (${duration}ms)"
+        log_pass "Rate limiting triggered: $rate_limited/$request_count requests limited (${duration}ms)"
         add_result "rate-limit" true "$duration" "$rate_limited requests rate-limited"
     else
-        log_info "Rate limiting not triggered (may need higher load or lower limits)"
-        # This is informational, not a failure - rate limiting config may vary
-        add_result "rate-limit" true "$duration" "Rate limiting not triggered at this load level"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
+        log_fail "Rate limiting not triggered ($request_count requests against 100/min limit)"
+        add_result "rate-limit" false "$duration" "Expected 429 responses but got none"
     fi
 }
 

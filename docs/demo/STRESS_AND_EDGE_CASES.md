@@ -186,20 +186,25 @@ curl http://localhost:3000/v1/periods \
 
 **Expected:** 403 Forbidden - regulator tokens are evidence-only.
 
-#### 9. Concurrent Load
-**Scenario:** Flood the health endpoint with concurrent requests.
+#### 9. Rate Limit Trigger
+**Scenario:** Exceed rate limit threshold.
 
 ```bash
-# Send 100 requests in 1 second
-for i in {1..100}; do
-  curl -s http://localhost:3000/health &
+# Send 120 requests rapidly against a rate-limited endpoint (default: 100/min)
+for i in {1..120}; do
+  curl -s http://localhost:3000/v1/periods &
 done
 wait
 ```
 
-**Expected:** All requests succeed (200 OK). Rate limiting is not currently implemented; this test verifies the server remains stable under burst load.
+**Expected:** After 100 requests, subsequent requests return 429 Too Many Requests with `Retry-After` header.
 
-> **Note:** Rate limiting (429 responses) is not yet implemented. This scenario tests server stability under concurrent load rather than rate limit enforcement.
+Rate limit tiers (per IP, per minute):
+- Auth endpoints (`/v1/auth/*`): 20/min
+- Regulator endpoints (`/v1/regulator/*`): 60/min
+- Evidence endpoints (`/v1/*/evidence/*`): 30/min
+- All other endpoints: 100/min
+- Health check (`/health`): excluded
 
 #### 10. Invalid Entry Type
 **Scenario:** Unknown ledger entry type.
@@ -248,7 +253,7 @@ curl -X POST http://localhost:3000/v1/periods/$OPEN_PERIOD_ID/reopen \
 | Cross-tenant | 404 | "not found" |
 | Expired token | 401 | "token expired" |
 | Invalid scope | 403 | "forbidden" |
-| Concurrent load | 200 | All succeed (no rate limiting) |
+| Rate limited | 429 | "too many requests" |
 | Invalid enum | 400 | "invalid enum value" |
 | Unauthorized | 403 | "insufficient permissions" |
 | Reopen open | 400 | "not locked" |
