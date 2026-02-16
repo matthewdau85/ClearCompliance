@@ -14,12 +14,14 @@ function getArg(prefix) {
 }
 
 const version = getArg('--app-version=') || 'unknown';
+const displayVersion = getArg('--display-version=') || '1.0';
 const apiPort = getArg('--api-port=') || '3210';
 
 contextBridge.exposeInMainWorld('desktop', {
   isDesktop: true,
   platform: process.platform,
   version,
+  displayVersion,
   apiPort: Number(apiPort),
   apiUrl: `http://localhost:${apiPort}`,
 });

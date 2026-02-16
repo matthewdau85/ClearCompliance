@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Australian PAYGW &amp; GST Management System</title>
+    <title>APGMS</title>
     <style>
       * {
         margin: 0;
@@ -27,25 +27,35 @@
       }
       .tile {
         background: #ffffff;
-        border-radius: 16px;
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        border-radius: 20px;
+        box-shadow:
+          0 8px 32px rgba(0, 0, 0, 0.1),
+          0 2px 8px rgba(0, 0, 0, 0.06);
         text-align: center;
         width: 440px;
-        padding: 48px 40px 40px;
+        padding: 48px 40px 36px;
         display: flex;
         flex-direction: column;
         align-items: center;
       }
       .logo {
-        width: 240px;
+        width: 220px;
         object-fit: contain;
-        margin-bottom: 24px;
+        margin-bottom: 16px;
       }
       .product-name {
         color: #0f172a;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .version {
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
         margin-bottom: 28px;
       }
       .progress-track {
@@ -86,16 +96,24 @@
           content: '...';
         }
       }
+      .footer {
+        margin-top: 20px;
+        color: #cbd5e1;
+        font-size: 10px;
+        letter-spacing: 0.3px;
+      }
     </style>
   </head>
   <body>
     <div class="tile">
       <img src="icons/ClearCompliance.png" alt="ClearCompliance" class="logo" />
       <p class="product-name">Australian PAYGW &amp; GST Management System</p>
+      <p id="version" class="version">Version 1.0</p>
       <div class="progress-track">
         <div id="progress-fill" class="progress-fill"></div>
       </div>
-      <p id="status" class="status">Initializing</p>
+      <p id="status" class="status">Initialising</p>
+      <p class="footer">&copy; ClearCompliance Pty Ltd</p>
     </div>
   </body>
 </html>

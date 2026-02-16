@@ -17,6 +17,7 @@ import {
   PeriodStateMachine,
   type ActionScope,
   type StateTransition,
+  DesktopOnlyBanner,
 } from '@/components/shared';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -153,6 +154,7 @@ export function PeriodDetailPage() {
 
   return (
     <div className="space-y-8">
+      <DesktopOnlyBanner feature="Period details" />
       {/* Back Link */}
       <Link
         to="/periods"

@@ -44,6 +44,7 @@ import {
   ATO_PAGE_CONTEXT,
   DetailPanel,
   DetailRow,
+  DesktopOnlyBanner,
 } from '@/components/shared';
 import type { LedgerEntry } from '@/api/client';
 import {
@@ -527,6 +528,7 @@ export function LedgerPage() {
 
   return (
     <div className="space-y-8" data-tour="ledger-content">
+      <DesktopOnlyBanner feature="The ledger" />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>

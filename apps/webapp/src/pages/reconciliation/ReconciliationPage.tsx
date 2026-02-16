@@ -17,6 +17,7 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
+  DesktopOnlyBanner,
 } from '@/components/shared';
 import {
   usePeriods,
@@ -130,6 +131,7 @@ export function ReconciliationPage() {
 
   return (
     <div className="space-y-8">
+      <DesktopOnlyBanner feature="Reconciliation" />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Reconciliation</h1>

@@ -12,6 +12,7 @@ import { Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { ContextBar } from './ContextBar';
 import { Sidebar, MobileSidebar } from './Sidebar';
+import { MobileTabBar } from './MobileTabBar';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { DemoBanner, DemoWatermark, ReadOnlyBanner, LegalDisclaimer } from '@/components/shared';
 
@@ -38,9 +39,9 @@ export function Layout() {
         {/* Mobile sidebar */}
         <MobileSidebar open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
-        {/* Main content */}
+        {/* Main content — extra bottom padding on mobile for tab bar */}
         <main
-          className="flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 sm:px-6 lg:px-8"
+          className="flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 pb-20 sm:px-6 lg:px-8 lg:pb-4"
           role="main"
         >
           <Breadcrumb />
@@ -53,6 +54,7 @@ export function Layout() {
       </footer>
 
       <DemoWatermark />
+      <MobileTabBar />
     </div>
   );
 }

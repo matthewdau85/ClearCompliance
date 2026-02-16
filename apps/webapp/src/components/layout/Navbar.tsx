@@ -49,11 +49,12 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   return (
     <nav className="border-b bg-white" role="banner">
       <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex h-28 items-center justify-between">
-          {/* Left: hamburger (mobile) + logo */}
+        <div className="flex h-14 lg:h-28 items-center justify-between">
+          {/* Left: hamburger (mobile, hidden when tab bar is visible) + logo */}
           <div className="flex items-center gap-3">
+            {/* Hamburger hidden — mobile uses bottom tab bar instead */}
             <button
-              className="lg:hidden p-2 rounded-md text-muted-foreground hover:bg-accent"
+              className="hidden p-2 rounded-md text-muted-foreground hover:bg-accent"
               onClick={onMobileMenuToggle}
               aria-label="Open menu"
             >
@@ -63,7 +64,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               <img
                 src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
                 alt="ClearCompliance"
-                className="h-20 w-auto sm:h-24 lg:h-24"
+                className="h-8 w-auto sm:h-10 lg:h-24"
               />
             </Link>
             {/* Organisation switcher for agents */}
@@ -72,7 +73,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
           {/* Right: search, help, settings, user */}
           <div className="flex items-center space-x-3">
-            <div className="max-w-sm">
+            <div className="hidden sm:block max-w-sm">
               <GlobalSearch />
             </div>
             <Link
