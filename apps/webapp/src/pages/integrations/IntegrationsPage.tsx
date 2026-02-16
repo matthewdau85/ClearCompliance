@@ -35,6 +35,7 @@ const categoryLabels: Record<string, string> = {
   ACCOUNTING_SOFTWARE: 'Accounting Software',
   PAYROLL_SYSTEM: 'Payroll Systems',
   ATO_PORTAL: 'ATO Services',
+  PAYMENT_GATEWAY: 'Payment Gateways',
 };
 
 /**
@@ -45,6 +46,7 @@ const categoryVariants: Record<string, 'default' | 'secondary' | 'success' | 'wa
   ACCOUNTING_SOFTWARE: 'secondary',
   PAYROLL_SYSTEM: 'warning',
   ATO_PORTAL: 'success',
+  PAYMENT_GATEWAY: 'default',
 };
 
 export function IntegrationsPage() {
@@ -125,6 +127,7 @@ export function IntegrationsPage() {
 
       // If OAuth, start authorization flow
       if (connector.authMethod === 'OAUTH2') {
+        showSuccess('Redirecting', `Redirecting to ${connector.name} for authorisation...`);
         const authResult = await authorizeIntegration.mutateAsync({
           integrationId: result.integration.id,
           redirectUri: `${window.location.origin}/integrations/callback`,
@@ -132,12 +135,16 @@ export function IntegrationsPage() {
 
         if (authResult.authorizationUrl) {
           window.location.href = authResult.authorizationUrl;
+          return;
         }
       }
 
       setConnectingConnector(null);
       setShowCustomModal(false);
-      showSuccess('Integration Created', `${connector.name} has been connected.`);
+      showSuccess(
+        'Connection Successful',
+        `${connector.name} has been connected and is ready to use.`,
+      );
       refetch();
     } catch (error) {
       showError('Connect Failed', error instanceof Error ? error.message : 'Failed to connect');
@@ -150,6 +157,8 @@ export function IntegrationsPage() {
       await syncIntegration.mutateAsync({
         integrationId: integration.id,
       });
+      showSuccess('Sync Complete', `${integration.displayName} has been synced successfully.`);
+      refetch();
     } catch (error) {
       showError('Sync Failed', error instanceof Error ? error.message : 'Failed to sync');
     }
@@ -168,6 +177,8 @@ export function IntegrationsPage() {
     try {
       await disconnectIntegration.mutateAsync(disconnectTarget);
       setDisconnectTarget(null);
+      showSuccess('Disconnected', 'Integration has been disconnected.');
+      refetch();
     } catch (error) {
       showError(
         'Disconnect Failed',
@@ -198,92 +209,108 @@ export function IntegrationsPage() {
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {integrations.map((integration) => (
-                <div
-                  key={integration.id}
-                  className="rounded-lg border p-4 space-y-3 cursor-pointer hover:bg-muted/50 transition-colors"
-                  onClick={() => setSelectedIntegration(integration)}
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-medium">{integration.displayName}</h3>
-                      <p className="text-sm text-muted-foreground">{integration.connectorType}</p>
-                    </div>
-                    <span role="status">
-                      <IntegrationStatusBadge status={integration.status} />
-                    </span>
-                  </div>
-
-                  <div className="text-sm text-muted-foreground">
-                    {integration.lastSyncAt ? (
-                      <span>
-                        Last synced: {new Date(integration.lastSyncAt).toLocaleDateString()}
+              {integrations.map((integration) => {
+                const matchingConnector = connectors.find(
+                  (c) => c.type === integration.connectorType,
+                );
+                return (
+                  <div
+                    key={integration.id}
+                    className="rounded-lg border p-4 space-y-3 cursor-pointer hover:bg-muted/50 transition-colors"
+                    onClick={() => setSelectedIntegration(integration)}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-3">
+                        {matchingConnector?.logoUrl && (
+                          <img
+                            src={matchingConnector.logoUrl}
+                            alt={`${integration.displayName} logo`}
+                            className="h-10 w-10 rounded-md object-contain shrink-0"
+                          />
+                        )}
+                        <div>
+                          <h3 className="font-medium">{integration.displayName}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {integration.connectorType}
+                          </p>
+                        </div>
+                      </div>
+                      <span role="status">
+                        <IntegrationStatusBadge status={integration.status} />
                       </span>
-                    ) : (
-                      <span>Never synced</span>
-                    )}
-                    {integration.syncCount > 0 && (
-                      <span className="ml-2">({integration.syncCount} syncs)</span>
-                    )}
-                  </div>
+                    </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {integration.status === 'CONNECTED' && (
-                      <>
+                    <div className="text-sm text-muted-foreground">
+                      {integration.lastSyncAt ? (
+                        <span>
+                          Last synced: {new Date(integration.lastSyncAt).toLocaleDateString()}
+                        </span>
+                      ) : (
+                        <span>Never synced</span>
+                      )}
+                      {integration.syncCount > 0 && (
+                        <span className="ml-2">({integration.syncCount} syncs)</span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {integration.status === 'CONNECTED' && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => handleSync(integration)}
+                            disabled={isReadOnly || syncIntegration.isPending}
+                          >
+                            {syncIntegration.isPending ? 'Syncing...' : 'Sync Now'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setMappingIntegration(integration)}
+                            disabled={isReadOnly}
+                          >
+                            Mappings
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setShowTransactions(integration.id)}
+                          >
+                            View Transactions
+                          </Button>
+                        </>
+                      )}
+                      {integration.status === 'PENDING_AUTHORIZATION' && (
                         <Button
                           size="sm"
-                          onClick={() => handleSync(integration)}
-                          disabled={isReadOnly || syncIntegration.isPending}
-                        >
-                          {syncIntegration.isPending ? 'Syncing...' : 'Sync Now'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setMappingIntegration(integration)}
                           disabled={isReadOnly}
+                          onClick={() => {
+                            const connector = connectors.find(
+                              (c) => c.type === integration.connectorType,
+                            );
+                            if (connector) {
+                              authorizeIntegration.mutate({
+                                integrationId: integration.id,
+                                redirectUri: `${window.location.origin}/integrations/callback`,
+                              });
+                            }
+                          }}
                         >
-                          Mappings
+                          Authorize
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setShowTransactions(integration.id)}
-                        >
-                          View Transactions
-                        </Button>
-                      </>
-                    )}
-                    {integration.status === 'PENDING_AUTHORIZATION' && (
+                      )}
                       <Button
                         size="sm"
-                        disabled={isReadOnly}
-                        onClick={() => {
-                          const connector = connectors.find(
-                            (c) => c.type === integration.connectorType,
-                          );
-                          if (connector) {
-                            authorizeIntegration.mutate({
-                              integrationId: integration.id,
-                              redirectUri: `${window.location.origin}/integrations/callback`,
-                            });
-                          }
-                        }}
+                        variant="outline"
+                        onClick={() => handleDisconnect(integration)}
+                        disabled={isReadOnly || disconnectIntegration.isPending}
                       >
-                        Authorize
+                        Disconnect
                       </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDisconnect(integration)}
-                      disabled={isReadOnly || disconnectIntegration.isPending}
-                    >
-                      Disconnect
-                    </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>
@@ -314,11 +341,20 @@ export function IntegrationsPage() {
                       return (
                         <div key={connector.type} className="rounded-lg border p-4 space-y-3">
                           <div className="flex items-start justify-between">
-                            <div>
-                              <h4 className="font-medium">{connector.name}</h4>
-                              <p className="text-sm text-muted-foreground">
-                                {connector.description}
-                              </p>
+                            <div className="flex items-start gap-3">
+                              {connector.logoUrl && (
+                                <img
+                                  src={connector.logoUrl}
+                                  alt={`${connector.name} logo`}
+                                  className="h-10 w-10 rounded-md object-contain shrink-0"
+                                />
+                              )}
+                              <div>
+                                <h4 className="font-medium">{connector.name}</h4>
+                                <p className="text-sm text-muted-foreground">
+                                  {connector.description}
+                                </p>
+                              </div>
                             </div>
                             <Badge variant={categoryVariants[category] || 'default'}>
                               v{connector.version}

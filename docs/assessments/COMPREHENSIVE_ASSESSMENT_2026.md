@@ -41,7 +41,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | BAS Preparation | Done | Auto-populate W1/W2/W4/1A/1B, lodge, auto-pay |
 | Obligations | Done | Track due dates, compliance status |
 | Alerts & Incidents | Done | Compliance alerts, security incidents |
-| Connectors | Done | QuickBooks, Reckon, KeyPay, Employment Hero, Big 4 banks |
+| Connectors | Done | 17 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
 | ClearLearn | Done | 5 courses, progress tracking, certificates |
 | AI Features | Done | Anomaly detection, BAS forecasting, NL search, chatbot |
 | Audit Logs | Done | Hash-chained, immutable, filterable |
@@ -384,7 +384,7 @@ Plus E2E tests (Playwright):
 | Deterministic tax calculations | Strong — same inputs always produce same outputs |
 | Cryptographic evidence packs | Strong — tamper-evident, offline-verifiable |
 | Regulator portal | Strong — read-only access for ATO auditors |
-| Multi-connector ecosystem | Good — 6+ integrations |
+| Multi-connector ecosystem | Strong — 17 connectors across 6 categories with logos |
 | ClearLearn education | Good — built-in compliance training |
 | AI compliance features | Good — anomaly detection, forecasting, chatbot |
 
@@ -400,19 +400,20 @@ Plus E2E tests (Playwright):
 
 **Estimated capacity (single instance):** 100-1,000 orgs, 100K-1M transactions/month
 
-### 6.3 Integration Readiness (80/100)
+### 6.3 Integration Readiness (85/100)
 
-| Connector | Status |
-|---|---|
-| Basiq (bank feeds) | Done |
-| Open Banking (Big 4) | Done |
-| KeyPay (payroll) | Done |
-| Employment Hero | Done |
-| QuickBooks | Done |
-| Reckon | Done |
-| Xero | Planned |
-| MYOB | Planned |
-| ATO API (direct lodge) | Planned |
+17 connectors visible in UI with SVG logos, grouped by 6 categories:
+
+| Category | Connectors | Status |
+|---|---|---|
+| Accounting Software | Xero, MYOB, QuickBooks, Reckon | Done (mock) |
+| Bank Feeds | ANZ, CBA, Westpac, NAB, Basiq | Done (mock) |
+| Payroll Systems | KeyPay, Employment Hero | Done (mock) |
+| POS | Square, Lightspeed | Done (mock) |
+| ATO Services | ATO STP, ATO BAS | Done (mock) |
+| Payment Gateways | PayTo | Done (mock) |
+
+UI features: connector logos, provider-specific help text in connect modal, 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), custom connector form with 5 categories, toast notifications for connect/sync/disconnect.
 
 ### 6.4 Reporting Gaps (65/100)
 

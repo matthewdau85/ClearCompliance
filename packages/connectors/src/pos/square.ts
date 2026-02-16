@@ -70,7 +70,8 @@ export class SquareConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'square',
     name: 'Square POS',
-    description: 'Import sales transactions from Square for GST reconciliation',
+    description:
+      'Import sales and payment transactions from Square POS for GST reconciliation and revenue tracking.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'OAUTH2',
@@ -82,7 +83,7 @@ export class SquareConnector extends OAuthConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/square.svg',
+    logoUrl: '/connectors/square.svg',
     documentationUrl: 'https://developer.squareup.com/docs',
   };
 

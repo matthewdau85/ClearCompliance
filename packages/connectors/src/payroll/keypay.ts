@@ -58,7 +58,8 @@ export class KeyPayConnector extends BaseConnector {
   static readonly info: ConnectorInfo = {
     type: 'keypay',
     name: 'KeyPay Payroll',
-    description: 'Import payroll data for PAYGW and super reconciliation',
+    description:
+      'Import pay run data from KeyPay for PAYGW withholding reconciliation and superannuation tracking. Supports multi-business payroll.',
     version: '1.0.0',
     category: 'PAYROLL_SYSTEM',
     authMethod: 'API_KEY',
@@ -70,7 +71,7 @@ export class KeyPayConnector extends BaseConnector {
       canFetchContacts: true,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/keypay.svg',
+    logoUrl: '/connectors/keypay.svg',
     documentationUrl: 'https://api.keypay.com.au/',
   };
 

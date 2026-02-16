@@ -64,7 +64,7 @@ pnpm dev
 
 The webapp's `DemoApiClient` provides comprehensive mock data for all 20+ pages:
 - 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
-- 8 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CommBank, NAB, Westpac)
+- 17 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData)
 - 3 active integrations, 8 alerts, 10 obligations
 - AI anomaly alerts, BAS forecasts, compliance chat
 - 5 ClearLearn courses with lessons, progress, and certificates

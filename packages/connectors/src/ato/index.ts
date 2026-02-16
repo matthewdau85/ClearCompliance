@@ -273,7 +273,8 @@ export class STPConnector extends BaseConnector {
   static readonly info: ConnectorInfo = {
     type: 'ato-stp',
     name: 'ATO Single Touch Payroll',
-    description: 'Submit payroll events to ATO via STP Phase 2',
+    description:
+      'Submit STP Phase 2 payroll events to the ATO for PAYGW reporting. Requires registered Digital Service Provider (DSP) credentials.',
     version: '2.0.0',
     category: 'ATO_PORTAL',
     authMethod: 'MACHINE_CREDENTIAL',
@@ -285,6 +286,7 @@ export class STPConnector extends BaseConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
+    logoUrl: '/connectors/ato.svg',
     documentationUrl: 'https://softwaredevelopers.ato.gov.au/stpphase2',
   };
 
@@ -450,7 +452,8 @@ export class BASConnector extends BaseConnector {
   static readonly info: ConnectorInfo = {
     type: 'ato-bas',
     name: 'ATO BAS Lodgment',
-    description: 'Prepare and lodge Business Activity Statements',
+    description:
+      'Prepare and electronically lodge Business Activity Statements with the ATO. Requires registered DSP credentials for SBR lodgment.',
     version: '1.0.0',
     category: 'ATO_PORTAL',
     authMethod: 'MACHINE_CREDENTIAL',
@@ -462,6 +465,7 @@ export class BASConnector extends BaseConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
+    logoUrl: '/connectors/ato.svg',
     documentationUrl: 'https://softwaredevelopers.ato.gov.au/bas',
   };
 

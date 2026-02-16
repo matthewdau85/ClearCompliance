@@ -143,7 +143,8 @@ export class BasiqConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'basiq',
     name: 'Basiq Bank Feed',
-    description: 'Connect to Australian bank accounts via Open Banking',
+    description:
+      'Connect to any Australian bank account via Basiq Open Banking aggregation. Supports 170+ institutions with CDR-compliant consent flow.',
     version: '1.0.0',
     category: 'BANK_FEED',
     authMethod: 'API_KEY',
@@ -155,7 +156,7 @@ export class BasiqConnector extends OAuthConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/basiq.svg',
+    logoUrl: '/connectors/basiq.svg',
     documentationUrl: 'https://api.basiq.io/docs',
   };
 

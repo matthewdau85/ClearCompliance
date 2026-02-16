@@ -30,7 +30,7 @@ This document provides per-provider certification readiness checklists for every
 | 3 | **Webhook Handler** | PASS | HMAC-SHA256 signature verification in `handleWebhook()`. Validates `payload.signature` against computed hash using configured webhook key. Intent-to-receive validation returns successfully when no events present. |
 | 4 | **Rate Limit Handling** | PASS | Exponential backoff via `apiRequestWithRetry()`. Max 3 retries. Parses and respects `Retry-After` header (capped at 60 seconds). Logs retry attempts with wait duration. |
 | 5 | **App Store Deep Link** | PASS | `GET /v1/xero/launch` redirects to `/integrations` page. |
-| 6 | **Xero Logo/Branding** | PASS | `xero.svg` placeholder at `/images/connectors/xero.svg`. Replace with official Xero brand asset before launch submission. |
+| 6 | **Xero Logo/Branding** | PASS | `xero.svg` placeholder at `/connectors/xero.svg`. Replace with official Xero brand asset before launch submission. |
 | 7 | **DSPANZ SSAM** | PASS | Full self-assessment completed per DSP Operational Security Framework (DSP-001). |
 | 8 | **Pagination** | PASS | Page-based pagination (100 per page, 50-page safety cap = 5,000 transaction limit). Iterates until fewer than `XERO_PAGE_SIZE` results returned. |
 | 9 | **Bidirectional Sync** | PASS | `fetchTransactions()` for import, `pushEntry()` for journal creation. Balanced contra journals with configurable `metadata.contraAccountCode`. |
@@ -578,7 +578,7 @@ The following documents support all provider certification applications:
 
 ## Attestation
 
-This readiness assessment has been prepared based on review of the ClearCompliance codebase (15 connector implementations across `packages/connectors/src/`), supporting documentation, and publicly available partner program requirements.
+This readiness assessment has been prepared based on review of the ClearCompliance codebase (17 connector implementations across `packages/connectors/src/`, visible on the IntegrationsPage with SVG logos grouped by 6 categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL, PAYMENT_GATEWAY, and Custom), supporting documentation, and publicly available partner program requirements.
 
 | Action | Name | Role | Date |
 |--------|------|------|------|

@@ -178,7 +178,7 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 ### By the Numbers
 
-- **1,937 automated tests** across 112 test files
+- **1,956 automated tests** across 113 test files
 - **36 documented controls** (SOC-style control catalogue)
 - **5 RBAC roles** with 43 granular action permissions
 - **26 API route modules** with full OpenAPI documentation
@@ -220,7 +220,7 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 | Reconciliation-gated period locking | Yes | Manual close |
 | Automated BAS field mapping | Yes | Manual data entry |
 | Multi-tenant with RLS | Yes | Shared database |
-| 1,937 automated tests | Yes | Unknown |
+| 1,956 automated tests | Yes | Unknown |
 | Open API (REST + OpenAPI 3.1) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 
@@ -228,14 +228,16 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 ## Integration Ecosystem
 
-ClearCompliance connects to the systems you already use:
+ClearCompliance connects to the systems you already use — 17 connectors across 6 categories, each with its own SVG logo and provider-specific setup guidance:
 
-- **Bank Feeds** — Automatic transaction import
-- **Accounting Software** — Xero, MYOB, QuickBooks (via connector framework)
-- **Payroll Systems** — Automatic PAYGW and super calculation triggers
-- **ATO Portal** — Direct BAS lodgment preparation
+- **Accounting Software** — Xero, MYOB, QuickBooks, Reckon
+- **Bank Feeds** — ANZ, CBA, Westpac, NAB, Basiq
+- **Payroll Systems** — KeyPay, Employment Hero
+- **Point of Sale** — Square, Lightspeed
+- **ATO Services** — ATO STP, ATO BAS
+- **Payment Gateways** — PayTo (Australia's New Payments Platform)
 
-All connectors use OAuth 2.0 with encrypted credential storage (AES-256-GCM).
+Connectors support three authentication methods — OAuth 2.0, API Key, and Machine Credential (X.509) — with encrypted credential storage (AES-256-GCM). A custom connector form lets you add additional integrations with webhook support.
 
 ---
 

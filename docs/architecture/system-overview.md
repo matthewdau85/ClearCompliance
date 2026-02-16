@@ -50,7 +50,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 | `api-gateway` | `apps/api-gateway` | Fastify REST API (111 endpoints, 24 route files, 33 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (37 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
-| `connectors` | `packages/connectors` | Integration adapters (Xero, QuickBooks, MYOB, banking, payroll) | Node.js |
+| `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
 | `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2024) | Shared |
 
 ## 4. API Gateway Architecture
@@ -158,15 +158,21 @@ Graceful degradation to in-memory stores when Redis unavailable.
 
 ## 7. External Integrations
 
+17 connectors across 6 categories, with SVG logos rendered on connector cards in the Integrations page UI:
+
+| Category | Connectors | Auth Method |
+|----------|-----------|-------------|
+| Accounting Software | Xero, MYOB, QuickBooks, Reckon | OAuth 2.0 / API Key |
+| Bank Feeds | ANZ, CBA, Westpac, NAB, Basiq | API Key |
+| Payroll Systems | KeyPay, Employment Hero | API Key |
+| POS | Square, Lightspeed | OAuth 2.0 / API Key |
+| ATO Services | ATO STP, ATO BAS | Machine Credential / X.509 |
+| Payment Gateways | PayTo | API Key |
+
+Additional external services:
+
 | System | Protocol | Purpose |
 |--------|----------|---------|
-| ATO | REST API (future) | BAS lodgment |
-| Xero | OAuth 2.0 | Accounting data import |
-| QuickBooks | OAuth 2.0 | Accounting data import |
-| MYOB | OAuth 2.0 | Accounting data import |
-| Reckon | API Key | Accounting data import |
-| Banking (Big 4) | API Key | Transaction import |
-| KeyPay / Employment Hero | API Key | Payroll data import |
 | Anthropic Claude | REST API | AI features (optional) |
 | Sentry | SDK | Error monitoring (optional) |
 
