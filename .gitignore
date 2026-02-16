@@ -51,3 +51,16 @@ apps/webapp/vite.config.d.ts
 
 # Scratch files
 code.sh
+
+# Claude Code user-specific files (project commands/settings ARE tracked)
+.claude/settings.local.json
+.claude/projects/
+
+# Source toolkit (not part of project)
+GitHub/
+
+# Mobile app build artefacts
+mobile-app/www/
+mobile-app/android/
+mobile-app/ios/
+mobile-app/node_modules/
