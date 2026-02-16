@@ -10,6 +10,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
+import { AuditLogService } from '../services/auditLogService.js';
 
 const ListIncidentsQuerySchema = z.object({
   severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
@@ -29,6 +30,19 @@ const ListIncidentsQuerySchema = z.object({
 const ResolveIncidentBodySchema = z.object({
   resolution: z.string().min(1, 'Resolution description is required'),
   rootCause: z.string().optional(),
+});
+
+const CreateIncidentBodySchema = z.object({
+  incidentType: z.enum([
+    'SECURITY_EVENT',
+    'DATA_INTEGRITY_ISSUE',
+    'UNAUTHORIZED_ACCESS',
+    'SYSTEM_ERROR',
+    'COMPLIANCE_BREACH',
+  ]),
+  severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  title: z.string().min(1),
+  description: z.string().min(1),
 });
 
 export const incidentsRoutes: FastifyPluginAsync = async (fastify) => {
@@ -192,6 +206,67 @@ export const incidentsRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       return { incident: updated };
+    },
+  );
+
+  /**
+   * POST /incidents
+   * Report a new incident manually
+   */
+  fastify.post(
+    '/incidents',
+    {
+      schema: {
+        tags: ['incidents'],
+        summary: 'Create incident',
+        description: 'Report a new security or compliance incident.',
+        body: {
+          type: 'object',
+          required: ['incidentType', 'severity', 'title', 'description'],
+          properties: {
+            incidentType: {
+              type: 'string',
+              enum: [
+                'SECURITY_EVENT',
+                'DATA_INTEGRITY_ISSUE',
+                'UNAUTHORIZED_ACCESS',
+                'SYSTEM_ERROR',
+                'COMPLIANCE_BREACH',
+              ],
+            },
+            severity: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] },
+            title: { type: 'string' },
+            description: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.INCIDENT_RESOLVE);
+      const body = CreateIncidentBodySchema.parse(request.body);
+
+      const incident = await fastify.prisma.incident.create({
+        data: {
+          organisationId: auth.organisationId,
+          incidentType: body.incidentType,
+          severity: body.severity,
+          title: body.title,
+          description: body.description,
+        },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Incident',
+        entityId: incident.id,
+        action: 'CREATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { incidentType: body.incidentType, severity: body.severity, title: body.title },
+      });
+
+      return { incident };
     },
   );
 };

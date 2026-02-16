@@ -66,4 +66,13 @@ export class AccountService {
       where: { id: accountId, organisationId },
     });
   }
+
+  async deleteAccount(organisationId: string, accountId: string) {
+    const existing = await this.prisma.account.findFirst({
+      where: { id: accountId, organisationId },
+    });
+    if (!existing) return null;
+    await this.prisma.account.delete({ where: { id: accountId } });
+    return existing;
+  }
 }

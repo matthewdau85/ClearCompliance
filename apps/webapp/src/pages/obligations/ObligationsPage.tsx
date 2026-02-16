@@ -7,7 +7,7 @@
  */
 
 import { useState, useMemo } from 'react';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Plus, Pencil } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -122,6 +122,24 @@ export function ObligationsPage() {
   const { addToast } = useToast();
   const { penaltyConfig } = useTaxSpec();
 
+  // Create obligation state
+  const [showCreate, setShowCreate] = useState(false);
+  const [newPeriodId, setNewPeriodId] = useState('');
+  const [newType, setNewType] = useState('PAYGW_MONTHLY');
+  const [newDueDate, setNewDueDate] = useState('');
+  const [newAmount, setNewAmount] = useState('');
+  const [newNotes, setNewNotes] = useState('');
+  const [createError, setCreateError] = useState('');
+  const [creating, setCreating] = useState(false);
+
+  // Edit obligation state
+  const [editingObligation, setEditingObligation] = useState<ObligationItem | null>(null);
+  const [editDueDate, setEditDueDate] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+  const [editError, setEditError] = useState('');
+  const [saving, setSaving] = useState(false);
+
   const queryParams = {
     ...(statusFilter !== 'ALL' && { status: statusFilter }),
   };
@@ -166,6 +184,80 @@ export function ObligationsPage() {
 
   const canAct = (obl: ObligationItem) =>
     !isReadOnly && (obl.status === 'PENDING' || obl.status === 'OVERDUE');
+
+  const handleCreateObligation = async () => {
+    if (!newPeriodId.trim()) {
+      setCreateError('Please enter a period ID.');
+      return;
+    }
+    if (!newDueDate) {
+      setCreateError('Please select a due date.');
+      return;
+    }
+    if (!newAmount || isNaN(parseFloat(newAmount)) || parseFloat(newAmount) <= 0) {
+      setCreateError('Please enter a valid amount greater than zero.');
+      return;
+    }
+    setCreateError('');
+    setCreating(true);
+    try {
+      await client.createObligation({
+        periodId: newPeriodId,
+        obligationType: newType,
+        dueDate: newDueDate,
+        amountCents: Math.round(parseFloat(newAmount) * 100),
+        ...(newNotes.trim() && { notes: newNotes }),
+      });
+      addToast({ type: 'success', title: 'Obligation created' });
+      setShowCreate(false);
+      setNewPeriodId('');
+      setNewType('PAYGW_MONTHLY');
+      setNewDueDate('');
+      setNewAmount('');
+      setNewNotes('');
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Failed to create obligation',
+        message: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleEditObligation = async () => {
+    if (!editingObligation) return;
+    if (!editDueDate) {
+      setEditError('Please select a due date.');
+      return;
+    }
+    if (!editAmount || isNaN(parseFloat(editAmount)) || parseFloat(editAmount) <= 0) {
+      setEditError('Please enter a valid amount greater than zero.');
+      return;
+    }
+    setEditError('');
+    setSaving(true);
+    try {
+      await client.updateObligation(editingObligation.id, {
+        dueDate: editDueDate,
+        amountCents: Math.round(parseFloat(editAmount) * 100),
+        notes: editNotes || undefined,
+        version: (editingObligation as any).version,
+      });
+      addToast({ type: 'success', title: 'Obligation updated' });
+      setEditingObligation(null);
+      setSelectedObligation(null);
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Failed to update obligation',
+        message: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const obligationStatusData = useMemo(() => {
     const amounts: Record<string, number> = {};
@@ -224,6 +316,12 @@ export function ObligationsPage() {
             </Button>
           )}
           <HelpPanel pageId="obligations" />
+          {!isReadOnly && (
+            <Button onClick={() => setShowCreate(true)}>
+              <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
+              New Obligation
+            </Button>
+          )}
         </div>
       </div>
 
@@ -552,6 +650,215 @@ export function ObligationsPage() {
         </div>
       )}
 
+      {/* Create Obligation Dialog */}
+      {showCreate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Obligation"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCreate(false)} />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>New Obligation</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {createError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {createError}
+                </div>
+              )}
+              <div>
+                <label htmlFor="obl-period-id" className="block text-sm font-medium mb-1">
+                  Period ID <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="obl-period-id"
+                  type="text"
+                  value={newPeriodId}
+                  onChange={(e) => {
+                    setNewPeriodId(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
+                  placeholder="Enter period ID"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="obl-type" className="block text-sm font-medium mb-1">
+                  Obligation Type
+                </label>
+                <select
+                  id="obl-type"
+                  value={newType}
+                  onChange={(e) => setNewType(e.target.value)}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                >
+                  {[
+                    'PAYGW_MONTHLY',
+                    'PAYGW_QUARTERLY',
+                    'GST_MONTHLY',
+                    'GST_QUARTERLY',
+                    'BAS_ANNUAL',
+                  ].map((t) => (
+                    <option key={t} value={t}>
+                      {formatLabel(t)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="obl-due-date" className="block text-sm font-medium mb-1">
+                  Due Date <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="obl-due-date"
+                  type="date"
+                  value={newDueDate}
+                  onChange={(e) => {
+                    setNewDueDate(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="obl-amount" className="block text-sm font-medium mb-1">
+                  Amount ($) <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="obl-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={newAmount}
+                  onChange={(e) => {
+                    setNewAmount(e.target.value);
+                    if (createError) setCreateError('');
+                  }}
+                  placeholder="0.00"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="obl-notes" className="block text-sm font-medium mb-1">
+                  Notes
+                </label>
+                <textarea
+                  id="obl-notes"
+                  rows={3}
+                  value={newNotes}
+                  onChange={(e) => setNewNotes(e.target.value)}
+                  placeholder="Optional notes..."
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowCreate(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateObligation} disabled={creating} loading={creating}>
+                  Create
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Edit Obligation Dialog */}
+      {editingObligation && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Obligation"
+        >
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setEditingObligation(null)}
+          />
+          <Card className="relative z-10 max-w-md w-full mx-4">
+            <CardHeader>
+              <CardTitle>Edit Obligation</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {editError && (
+                <div
+                  className="rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {editError}
+                </div>
+              )}
+              <div>
+                <label htmlFor="edit-obl-due-date" className="block text-sm font-medium mb-1">
+                  Due Date <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="edit-obl-due-date"
+                  type="date"
+                  value={editDueDate}
+                  onChange={(e) => {
+                    setEditDueDate(e.target.value);
+                    if (editError) setEditError('');
+                  }}
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-obl-amount" className="block text-sm font-medium mb-1">
+                  Amount ($) <span className="text-destructive">*</span>
+                </label>
+                <input
+                  id="edit-obl-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={editAmount}
+                  onChange={(e) => {
+                    setEditAmount(e.target.value);
+                    if (editError) setEditError('');
+                  }}
+                  placeholder="0.00"
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  aria-required="true"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-obl-notes" className="block text-sm font-medium mb-1">
+                  Notes
+                </label>
+                <textarea
+                  id="edit-obl-notes"
+                  rows={3}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  placeholder="Optional notes..."
+                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setEditingObligation(null)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleEditObligation} disabled={saving} loading={saving}>
+                  Save
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedObligation}
@@ -559,77 +866,102 @@ export function ObligationsPage() {
         title="Obligation Detail"
       >
         {selectedObligation && (
-          <dl>
-            <DetailRow label="Type" value={formatLabel(selectedObligation.obligationType)} />
-            <DetailRow label="Amount" value={formatCurrency(selectedObligation.amountCents)} />
-            <DetailRow label="Due Date" value={formatDate(selectedObligation.dueDate)} />
-            <DetailRow
-              label="Status"
-              value={
-                <Badge variant={statusVariant(selectedObligation.status)}>
-                  {selectedObligation.status}
-                </Badge>
-              }
-            />
-            <DetailRow
-              label="Period"
-              value={
-                selectedObligation.period
-                  ? `${selectedObligation.period.periodType} ${formatDate(selectedObligation.period.startDate)}`
-                  : 'N/A'
-              }
-            />
-            {selectedObligation.satisfiedAt && (
-              <DetailRow label="Satisfied At" value={formatDate(selectedObligation.satisfiedAt)} />
-            )}
-            {selectedObligation.notes && (
-              <DetailRow label="Notes" value={selectedObligation.notes} />
-            )}
-            {selectedObligation.status === 'OVERDUE' &&
-              selectedObligation.dueDate &&
-              penaltyConfig && (
+          <>
+            <dl>
+              <DetailRow label="Type" value={formatLabel(selectedObligation.obligationType)} />
+              <DetailRow label="Amount" value={formatCurrency(selectedObligation.amountCents)} />
+              <DetailRow label="Due Date" value={formatDate(selectedObligation.dueDate)} />
+              <DetailRow
+                label="Status"
+                value={
+                  <Badge variant={statusVariant(selectedObligation.status)}>
+                    {selectedObligation.status}
+                  </Badge>
+                }
+              />
+              <DetailRow
+                label="Period"
+                value={
+                  selectedObligation.period
+                    ? `${selectedObligation.period.periodType} ${formatDate(selectedObligation.period.startDate)}`
+                    : 'N/A'
+                }
+              />
+              {selectedObligation.satisfiedAt && (
                 <DetailRow
-                  label="GIC Estimate"
-                  value={(() => {
-                    const daysOverdue = Math.max(
-                      0,
-                      Math.floor(
-                        (Date.now() - new Date(selectedObligation.dueDate).getTime()) /
-                          (1000 * 60 * 60 * 24),
-                      ),
-                    );
-                    const dailyGic = selectedObligation.amountCents * penaltyConfig.gicDailyRate;
-                    const totalGic = Math.round(dailyGic * daysOverdue);
-                    return (
-                      <div className="text-sm">
-                        <p className="text-red-700 font-medium">
-                          {formatCurrency(totalGic)} accrued
-                        </p>
-                        <p className="text-muted-foreground">
-                          {daysOverdue} day{daysOverdue !== 1 ? 's' : ''} &times;{' '}
-                          {(penaltyConfig.gicDailyRate * 100).toFixed(4)}% daily &times;{' '}
-                          {formatCurrency(selectedObligation.amountCents)}
-                        </p>
-                        <p className="text-muted-foreground">
-                          Continues at ~{formatCurrency(Math.round(dailyGic))}/day
-                        </p>
-                        <a
-                          href={penaltyConfig.atoLinks.gicRates}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 underline text-xs"
-                        >
-                          ATO GIC Rate Schedule
-                        </a>
-                      </div>
-                    );
-                  })()}
+                  label="Satisfied At"
+                  value={formatDate(selectedObligation.satisfiedAt)}
                 />
               )}
-            <DetailRow label="Created" value={formatDate(selectedObligation.createdAt)} />
-            <DetailRow label="Updated" value={formatDate(selectedObligation.updatedAt)} />
-            <DetailRow label="Obligation ID" value={selectedObligation.id} mono />
-          </dl>
+              {selectedObligation.notes && (
+                <DetailRow label="Notes" value={selectedObligation.notes} />
+              )}
+              {selectedObligation.status === 'OVERDUE' &&
+                selectedObligation.dueDate &&
+                penaltyConfig && (
+                  <DetailRow
+                    label="GIC Estimate"
+                    value={(() => {
+                      const daysOverdue = Math.max(
+                        0,
+                        Math.floor(
+                          (Date.now() - new Date(selectedObligation.dueDate).getTime()) /
+                            (1000 * 60 * 60 * 24),
+                        ),
+                      );
+                      const dailyGic = selectedObligation.amountCents * penaltyConfig.gicDailyRate;
+                      const totalGic = Math.round(dailyGic * daysOverdue);
+                      return (
+                        <div className="text-sm">
+                          <p className="text-red-700 font-medium">
+                            {formatCurrency(totalGic)} accrued
+                          </p>
+                          <p className="text-muted-foreground">
+                            {daysOverdue} day{daysOverdue !== 1 ? 's' : ''} &times;{' '}
+                            {(penaltyConfig.gicDailyRate * 100).toFixed(4)}% daily &times;{' '}
+                            {formatCurrency(selectedObligation.amountCents)}
+                          </p>
+                          <p className="text-muted-foreground">
+                            Continues at ~{formatCurrency(Math.round(dailyGic))}/day
+                          </p>
+                          <a
+                            href={penaltyConfig.atoLinks.gicRates}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 underline text-xs"
+                          >
+                            ATO GIC Rate Schedule
+                          </a>
+                        </div>
+                      );
+                    })()}
+                  />
+                )}
+              <DetailRow label="Created" value={formatDate(selectedObligation.createdAt)} />
+              <DetailRow label="Updated" value={formatDate(selectedObligation.updatedAt)} />
+              <DetailRow label="Obligation ID" value={selectedObligation.id} mono />
+            </dl>
+            {!isReadOnly && canAct(selectedObligation) && (
+              <div className="flex gap-2 mt-4 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditDueDate(
+                      selectedObligation.dueDate ? selectedObligation.dueDate.slice(0, 10) : '',
+                    );
+                    setEditAmount((selectedObligation.amountCents / 100).toFixed(2));
+                    setEditNotes(selectedObligation.notes || '');
+                    setEditError('');
+                    setEditingObligation(selectedObligation);
+                  }}
+                >
+                  <Pencil className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Edit
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </DetailPanel>
 

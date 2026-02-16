@@ -473,6 +473,16 @@ export class ApiClient {
     return this.request('GET', '/v1/auth/me');
   }
 
+  async changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<{ success: boolean }> {
+    return this.request('POST', '/v1/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+  }
+
   // ============================================================================
   // MFA
   // ============================================================================
@@ -671,6 +681,17 @@ export class ApiClient {
     return this.request('POST', '/accounts', data);
   }
 
+  async updateAccount(
+    id: string,
+    data: { name?: string; isDesignatedTaxAccount?: boolean; version: number },
+  ): Promise<{ account: any }> {
+    return this.request('PATCH', `/accounts/${id}`, data);
+  }
+
+  async deleteAccount(id: string): Promise<{ success: boolean }> {
+    return this.request('DELETE', `/accounts/${id}`);
+  }
+
   // ============================================================================
   // Allocations
   // ============================================================================
@@ -864,6 +885,23 @@ export class ApiClient {
     return this.request('POST', `/obligations/${id}/waive`, { reason });
   }
 
+  async createObligation(data: {
+    periodId: string;
+    obligationType: string;
+    dueDate: string;
+    amountCents: number;
+    notes?: string;
+  }): Promise<{ obligation: any }> {
+    return this.request('POST', '/obligations', data);
+  }
+
+  async updateObligation(
+    id: string,
+    data: { dueDate?: string; amountCents?: number; notes?: string; version: number },
+  ): Promise<{ obligation: any }> {
+    return this.request('PATCH', `/obligations/${id}`, data);
+  }
+
   // ============================================================================
   // Incidents
   // ============================================================================
@@ -890,6 +928,15 @@ export class ApiClient {
     data: { resolution: string; rootCause?: string },
   ): Promise<{ incident: IncidentItem }> {
     return this.request('POST', `/incidents/${id}/resolve`, data);
+  }
+
+  async createIncident(data: {
+    incidentType: string;
+    severity: string;
+    title: string;
+    description: string;
+  }): Promise<{ incident: any }> {
+    return this.request('POST', '/incidents', data);
   }
 
   // ============================================================================
@@ -1057,6 +1104,10 @@ export class ApiClient {
     overrides: Record<string, number>,
   ): Promise<{ basReturn: BasReturn }> {
     return this.request('PATCH', `/bas/${basId}/adjustments`, overrides);
+  }
+
+  async deleteBasReturn(id: string): Promise<{ success: boolean }> {
+    return this.request('DELETE', `/bas/${id}`);
   }
 
   // ============================================================================

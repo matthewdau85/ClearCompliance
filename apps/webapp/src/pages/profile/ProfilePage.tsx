@@ -95,6 +95,12 @@ export function ProfilePage() {
   const [isEditingOrg, setIsEditingOrg] = useState(false);
   const [orgName, setOrgName] = useState(organisation.name);
   const [isSaving, setIsSaving] = useState(false);
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   const initials = user.email
     .split('@')[0]
@@ -133,6 +139,44 @@ export function ProfilePage() {
   const handleCancelEdit = () => {
     setOrgName(organisation.name);
     setIsEditingOrg(false);
+  };
+
+  const handleChangePassword = async () => {
+    setPasswordError('');
+    if (!currentPassword) {
+      setPasswordError('Please enter your current password.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await client.changePassword(currentPassword, newPassword);
+      showSuccess('Password Changed', 'Your password has been updated successfully.');
+      setShowPasswordChange(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPasswordError('');
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : 'Failed to change password');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleCancelPasswordChange = () => {
+    setShowPasswordChange(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError('');
   };
 
   return (
@@ -338,11 +382,106 @@ export function ProfilePage() {
             </div>
           </dl>
           <div className="pt-2">
-            <Button variant="outline" size="sm" disabled title="Password change coming soon">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPasswordChange(true)}
+              disabled={isDemoMode}
+              title={isDemoMode ? 'Not available in demo mode' : 'Change your password'}
+            >
               <KeyRound className="h-4 w-4 mr-2" />
               Change Password
             </Button>
           </div>
+
+          {/* Change Password Dialog */}
+          {showPasswordChange && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Change password"
+            >
+              <Card className="w-full max-w-md mx-4">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <KeyRound className="h-5 w-5" />
+                    Change Password
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label htmlFor="current-password" className="block text-sm font-medium mb-1">
+                      Current Password
+                    </label>
+                    <input
+                      id="current-password"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => {
+                        setCurrentPassword(e.target.value);
+                        if (passwordError) setPasswordError('');
+                      }}
+                      className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                      autoFocus
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="new-password" className="block text-sm font-medium mb-1">
+                      New Password
+                    </label>
+                    <input
+                      id="new-password"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => {
+                        setNewPassword(e.target.value);
+                        if (passwordError) setPasswordError('');
+                      }}
+                      className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                      placeholder="Min 8 characters"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="confirm-password" className="block text-sm font-medium mb-1">
+                      Confirm New Password
+                    </label>
+                    <input
+                      id="confirm-password"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        if (passwordError) setPasswordError('');
+                      }}
+                      className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                    />
+                  </div>
+                  {passwordError && (
+                    <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                      {passwordError}
+                    </p>
+                  )}
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={handleCancelPasswordChange}
+                      disabled={changingPassword}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleChangePassword}
+                      disabled={changingPassword}
+                      loading={changingPassword}
+                    >
+                      Save Password
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </CardContent>
       </Card>
 
