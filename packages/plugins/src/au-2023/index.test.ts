@@ -14,6 +14,12 @@ import {
   gstConfig,
   superConfig,
   fbtConfig,
+  medicareLevyConfig,
+  paygiConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
@@ -40,14 +46,15 @@ describe('AU 2023-24 Plugin', () => {
       expect(au2023Plugin.manifest.taxTypes).toContain('GST');
       expect(au2023Plugin.manifest.taxTypes).toContain('SUPER');
       expect(au2023Plugin.manifest.taxTypes).toContain('FBT');
+      expect(au2023Plugin.manifest.taxTypes).toContain('PAYGI');
+      expect(au2023Plugin.manifest.taxTypes).toContain('FTC');
+      expect(au2023Plugin.manifest.taxTypes).toContain('WET');
+      expect(au2023Plugin.manifest.taxTypes).toContain('LCT');
+      expect(au2023Plugin.manifest.taxTypes).toContain('PAYROLL_TAX');
     });
 
-    it('should not include PAYGI tax type', () => {
-      expect(au2023Plugin.manifest.taxTypes).not.toContain('PAYGI');
-    });
-
-    it('should have exactly 4 tax types', () => {
-      expect(au2023Plugin.manifest.taxTypes).toHaveLength(4);
+    it('should have exactly 9 tax types', () => {
+      expect(au2023Plugin.manifest.taxTypes).toHaveLength(9);
     });
 
     it('should have valid checksums', () => {
@@ -56,8 +63,8 @@ describe('AU 2023-24 Plugin', () => {
       expect(au2023Plugin.manifest.checksums.superConfig).toBeTruthy();
     });
 
-    it('should be version 1.0.0', () => {
-      expect(au2023Plugin.manifest.version).toBe('1.0.0');
+    it('should be version 2.0.0', () => {
+      expect(au2023Plugin.manifest.version).toBe('2.0.0');
     });
   });
 
@@ -327,6 +334,80 @@ describe('AU 2023-24 Plugin', () => {
     });
   });
 
+  describe('Medicare Levy config', () => {
+    it('should have 2% standard rate', () => {
+      expect(medicareLevyConfig.standardRate).toBe(0.02);
+    });
+
+    it('should have correct low-income threshold', () => {
+      expect(medicareLevyConfig.lowIncomeThresholdCents).toBe(2600000);
+    });
+
+    it('should have 3 surcharge tiers', () => {
+      expect(medicareLevyConfig.surchargeThresholds).toHaveLength(3);
+    });
+
+    it('should be effective from 1 July 2023', () => {
+      expect(medicareLevyConfig.effectiveFrom).toBe('2023-07-01');
+    });
+  });
+
+  describe('PAYGI config', () => {
+    it('should have 6% GDP uplift factor', () => {
+      expect(paygiConfig.defaultGdpUpliftFactor).toBe(1.06);
+    });
+
+    it('should be effective from 1 July 2023', () => {
+      expect(paygiConfig.effectiveFrom).toBe('2023-07-01');
+    });
+  });
+
+  describe('FTC config', () => {
+    it('should have 4 rate entries', () => {
+      expect(ftcConfig.rates).toHaveLength(4);
+    });
+
+    it('should be effective from 1 July 2023', () => {
+      expect(ftcConfig.effectiveFrom).toBe('2023-07-01');
+    });
+  });
+
+  describe('WET config', () => {
+    it('should have 29% rate', () => {
+      expect(wetConfig.rate).toBe(0.29);
+    });
+
+    it('should have $350,000 producer rebate cap', () => {
+      expect(wetConfig.producerRebateCapCents).toBe(35000000);
+    });
+  });
+
+  describe('LCT config', () => {
+    it('should have 33% rate', () => {
+      expect(lctConfig.rate).toBe(0.33);
+    });
+
+    it('should have correct standard threshold', () => {
+      expect(lctConfig.standardThresholdCents).toBe(7695000);
+    });
+
+    it('should have correct fuel-efficient threshold', () => {
+      expect(lctConfig.fuelEfficientThresholdCents).toBe(8933200);
+    });
+  });
+
+  describe('Payroll Tax config', () => {
+    it('should have 8 jurisdictions', () => {
+      expect(payrollTaxConfig.jurisdictions).toHaveLength(8);
+    });
+
+    it('should include VIC mental health surcharge', () => {
+      const vic = payrollTaxConfig.jurisdictions.find((j) => j.jurisdiction === 'VIC');
+      expect(vic?.mentalHealthSurcharge).toBeDefined();
+      expect(vic?.mentalHealthSurcharge).toHaveLength(2);
+    });
+  });
+
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2023Plugin.manifest).toBeDefined();
@@ -338,6 +419,12 @@ describe('AU 2023-24 Plugin', () => {
       expect(au2023Plugin.fbtConfig).toBeDefined();
       expect(au2023Plugin.statutoryDates).toBeDefined();
       expect(au2023Plugin.helpRepaymentBrackets).toBeDefined();
+      expect(au2023Plugin.medicareLevyConfig).toBeDefined();
+      expect(au2023Plugin.paygiConfig).toBeDefined();
+      expect(au2023Plugin.ftcConfig).toBeDefined();
+      expect(au2023Plugin.wetConfig).toBeDefined();
+      expect(au2023Plugin.lctConfig).toBeDefined();
+      expect(au2023Plugin.payrollTaxConfig).toBeDefined();
     });
 
     it('should have checksums matching actual data — PAYGW', () => {
@@ -363,6 +450,18 @@ describe('AU 2023-24 Plugin', () => {
         sha256(canonicalJson(au2023Plugin.fbtConfig)),
       );
     });
+
+    it('should have checksums matching actual data — Medicare Levy', () => {
+      expect(au2023Plugin.manifest.checksums.medicareLevyConfig).toBe(
+        sha256(canonicalJson(au2023Plugin.medicareLevyConfig)),
+      );
+    });
+
+    it('should have checksums matching actual data — PAYGI', () => {
+      expect(au2023Plugin.manifest.checksums.paygiConfig).toBe(
+        sha256(canonicalJson(au2023Plugin.paygiConfig)),
+      );
+    });
   });
 
   describe('Determinism', () => {
@@ -372,6 +471,12 @@ describe('AU 2023-24 Plugin', () => {
         gstConfig: sha256(canonicalJson(gstConfig)),
         superConfig: sha256(canonicalJson(superConfig)),
         fbtConfig: sha256(canonicalJson(fbtConfig)),
+        medicareLevyConfig: sha256(canonicalJson(medicareLevyConfig)),
+        paygiConfig: sha256(canonicalJson(paygiConfig)),
+        ftcConfig: sha256(canonicalJson(ftcConfig)),
+        wetConfig: sha256(canonicalJson(wetConfig)),
+        lctConfig: sha256(canonicalJson(lctConfig)),
+        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       const run2 = {
@@ -379,6 +484,12 @@ describe('AU 2023-24 Plugin', () => {
         gstConfig: sha256(canonicalJson(gstConfig)),
         superConfig: sha256(canonicalJson(superConfig)),
         fbtConfig: sha256(canonicalJson(fbtConfig)),
+        medicareLevyConfig: sha256(canonicalJson(medicareLevyConfig)),
+        paygiConfig: sha256(canonicalJson(paygiConfig)),
+        ftcConfig: sha256(canonicalJson(ftcConfig)),
+        wetConfig: sha256(canonicalJson(wetConfig)),
+        lctConfig: sha256(canonicalJson(lctConfig)),
+        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       expect(run1).toEqual(run2);

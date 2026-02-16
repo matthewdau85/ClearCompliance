@@ -22,7 +22,13 @@ import type {
   GstConfig,
   SuperConfig,
   FbtConfig,
+  MedicareLevyConfig,
+  PaygiConfig,
   PenaltyConfig,
+  FtcConfig,
+  WetConfig,
+  LctConfig,
+  PayrollTaxConfig,
   TaxType,
 } from '../types.js';
 
@@ -313,6 +319,97 @@ const fbtConfig: FbtConfig = {
 };
 
 // =============================================================================
+// Medicare Levy Configuration (2024-25)
+// =============================================================================
+
+const medicareLevyConfig: MedicareLevyConfig = {
+  standardRate: 0.02,
+  halfRate: 0.01,
+  lowIncomeThresholdCents: 2722200, // $27,222 (2024-25)
+  upperShadeInThresholdCents: 3402700, // $34,027 (2024-25)
+  shadeInRate: 0.1, // 10c per $1 above lower threshold
+  surchargeThresholds: [
+    { minAnnualCents: 9300100, rate: 0.01 }, // $93,001+ — Tier 1 (1%)
+    { minAnnualCents: 10800100, rate: 0.0125 }, // $108,001+ — Tier 2 (1.25%)
+    { minAnnualCents: 14400100, rate: 0.015 }, // $144,001+ — Tier 3 (1.5%)
+  ],
+  effectiveFrom: '2024-07-01',
+};
+
+// =============================================================================
+// PAYG Instalments Configuration (2024-25)
+// =============================================================================
+
+const paygiConfig: PaygiConfig = {
+  defaultGdpUpliftFactor: 1.06, // 6% GDP uplift for 2024-25
+  voluntaryEntryThresholdCents: 400000, // $4,000 annual instalment income
+  exitThresholdCents: 200000, // $2,000 annual instalment income
+  effectiveFrom: '2024-07-01',
+};
+
+// =============================================================================
+// Fuel Tax Credits Configuration (2024-25)
+// Rates as at 5 Aug 2024 (most common period within FY)
+// =============================================================================
+
+const ftcConfig: FtcConfig = {
+  rates: [
+    { fuelType: 'DIESEL', useType: 'on-road', ratePerLitreCents: 20.1 },
+    { fuelType: 'DIESEL', useType: 'off-road', ratePerLitreCents: 50.6 },
+    { fuelType: 'PETROL', useType: 'off-road', ratePerLitreCents: 50.6 },
+    { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 14.2 },
+  ],
+  effectiveFrom: '2024-07-01',
+};
+
+// =============================================================================
+// Wine Equalisation Tax Configuration (2024-25)
+// =============================================================================
+
+const wetConfig: WetConfig = {
+  rate: 0.29,
+  producerRebateCapCents: 35000000, // $350,000 cap
+  effectiveFrom: '2024-07-01',
+};
+
+// =============================================================================
+// Luxury Car Tax Configuration (2024-25)
+// =============================================================================
+
+const lctConfig: LctConfig = {
+  rate: 0.33,
+  standardThresholdCents: 8056700, // $80,567 for 2024-25
+  fuelEfficientThresholdCents: 9138700, // $91,387 for 2024-25
+  effectiveFrom: '2024-07-01',
+};
+
+// =============================================================================
+// Payroll Tax Configuration (2024-25) — All State/Territory Jurisdictions
+// =============================================================================
+
+const payrollTaxConfig: PayrollTaxConfig = {
+  jurisdictions: [
+    { jurisdiction: 'NSW', rate: 0.0545, thresholdCents: 120000000, effectiveFrom: '2024-07-01' },
+    {
+      jurisdiction: 'VIC',
+      rate: 0.0485,
+      thresholdCents: 90000000,
+      mentalHealthSurcharge: [
+        { minPayrollCents: 1000000000, rate: 0.005 },
+        { minPayrollCents: 10000000000, rate: 0.01 },
+      ],
+      effectiveFrom: '2024-07-01',
+    },
+    { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130000000, effectiveFrom: '2024-07-01' },
+    { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100000000, effectiveFrom: '2024-07-01' },
+    { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150000000, effectiveFrom: '2024-07-01' },
+    { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125000000, effectiveFrom: '2024-07-01' },
+    { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200000000, effectiveFrom: '2024-07-01' },
+    { jurisdiction: 'NT', rate: 0.055, thresholdCents: 150000000, effectiveFrom: '2024-07-01' },
+  ],
+};
+
+// =============================================================================
 // Build Plugin with Checksums
 // =============================================================================
 
@@ -325,6 +422,12 @@ function computeChecksums() {
     gstConfig: sha256(canonicalJson(gstConfig)),
     superConfig: sha256(canonicalJson(superConfig)),
     fbtConfig: sha256(canonicalJson(fbtConfig)),
+    medicareLevyConfig: sha256(canonicalJson(medicareLevyConfig)),
+    paygiConfig: sha256(canonicalJson(paygiConfig)),
+    ftcConfig: sha256(canonicalJson(ftcConfig)),
+    wetConfig: sha256(canonicalJson(wetConfig)),
+    lctConfig: sha256(canonicalJson(lctConfig)),
+    payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
   };
 }
 
@@ -342,6 +445,12 @@ const checksums = computeChecksums();
  * GST: 10% standard rate
  * Super: 11.5% guarantee rate
  * FBT: 47% rate with Type 1/Type 2 gross-up
+ * Medicare Levy: 2% standard rate with shade-in and surcharge tiers
+ * PAYG Instalments: 6% GDP uplift factor
+ * FTC: Fuel Tax Credits — per-litre rates by fuel type and use
+ * WET: Wine Equalisation Tax — 29% with $350K producer rebate cap
+ * LCT: Luxury Car Tax — 33% above thresholds ($80,567 / $91,387)
+ * Payroll Tax: All 8 state/territory jurisdictions with surcharges
  */
 // =============================================================================
 // Penalty and Interest Charge Configuration (2024-25)
@@ -379,7 +488,7 @@ export const au2024Plugin: Plugin = {
     jurisdiction: 'AU',
     effectiveFrom: '2024-07-01',
     effectiveTo: '2025-06-30',
-    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT'],
+    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'FTC', 'WET', 'LCT', 'PAYROLL_TAX'],
     checksums,
   },
   coefficientTables,
@@ -391,6 +500,12 @@ export const au2024Plugin: Plugin = {
   statutoryDates,
   helpRepaymentBrackets,
   penaltyConfig,
+  medicareLevyConfig,
+  paygiConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
 };
 
 // Export individual components for testing
@@ -401,6 +516,12 @@ export {
   gstConfig,
   superConfig,
   fbtConfig,
+  medicareLevyConfig,
+  paygiConfig,
+  ftcConfig,
+  wetConfig,
+  lctConfig,
+  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
