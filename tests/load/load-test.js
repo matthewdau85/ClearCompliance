@@ -79,7 +79,7 @@ export default function () {
 
 function listPeriods() {
   group('List Periods', function () {
-    const res = http.get(`${config.baseUrl}/periods`, {
+    const res = http.get(`${config.baseUrl}/v1/periods`, {
       headers: getHeaders(),
     });
 
@@ -99,7 +99,7 @@ function listPeriods() {
 function getLedgerEntries() {
   group('Get Ledger Entries', function () {
     // First get periods to find a valid periodId
-    const periodsRes = http.get(`${config.baseUrl}/periods`, {
+    const periodsRes = http.get(`${config.baseUrl}/v1/periods`, {
       headers: getHeaders(),
     });
 
@@ -110,7 +110,7 @@ function getLedgerEntries() {
 
     const periodId = periods[Math.floor(Math.random() * periods.length)].id;
 
-    const res = http.get(`${config.baseUrl}/ledger/entries?periodId=${periodId}`, {
+    const res = http.get(`${config.baseUrl}/v1/ledger/entries?periodId=${periodId}`, {
       headers: getHeaders(),
     });
 
@@ -128,7 +128,7 @@ function getLedgerEntries() {
 
 function getAccounts() {
   group('Get Accounts', function () {
-    const res = http.get(`${config.baseUrl}/accounts`, {
+    const res = http.get(`${config.baseUrl}/v1/accounts`, {
       headers: getHeaders(),
     });
 
@@ -151,7 +151,7 @@ function calculateTax() {
       taxYear: '2024-25',
     });
 
-    const res = http.post(`${config.baseUrl}/tax/paygw/calculate`, payload, {
+    const res = http.post(`${config.baseUrl}/v1/tax/paygw/calculate`, payload, {
       headers: getHeaders(),
     });
 
@@ -169,7 +169,7 @@ function calculateTax() {
 
 function getReconciliation() {
   group('Get Reconciliation', function () {
-    const periodsRes = http.get(`${config.baseUrl}/periods`, {
+    const periodsRes = http.get(`${config.baseUrl}/v1/periods`, {
       headers: getHeaders(),
     });
 
@@ -180,7 +180,7 @@ function getReconciliation() {
 
     const periodId = periods[0].id;
 
-    const res = http.get(`${config.baseUrl}/reconciliation/${periodId}`, {
+    const res = http.get(`${config.baseUrl}/v1/reconciliation/${periodId}`, {
       headers: getHeaders(),
     });
 
@@ -194,7 +194,7 @@ function getReconciliation() {
 
 function getAllocations() {
   group('Get Allocations', function () {
-    const periodsRes = http.get(`${config.baseUrl}/periods`, {
+    const periodsRes = http.get(`${config.baseUrl}/v1/periods`, {
       headers: getHeaders(),
     });
 
@@ -205,7 +205,7 @@ function getAllocations() {
 
     const periodId = periods[0].id;
 
-    const res = http.get(`${config.baseUrl}/allocations/${periodId}`, {
+    const res = http.get(`${config.baseUrl}/v1/allocations/${periodId}`, {
       headers: getHeaders(),
     });
 

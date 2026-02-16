@@ -46,7 +46,7 @@ export default function () {
   sleep(0.5);
 
   // List periods
-  res = http.get(`${baseUrl}/periods`, { headers });
+  res = http.get(`${baseUrl}/v1/periods`, { headers });
   periodsLatency.add(res.timings.duration);
   check(res, {
     'periods status 200': (r) => r.status === 200,
@@ -57,7 +57,7 @@ export default function () {
   sleep(0.5);
 
   // Get accounts
-  res = http.get(`${baseUrl}/accounts`, { headers });
+  res = http.get(`${baseUrl}/v1/accounts`, { headers });
   check(res, {
     'accounts status 200': (r) => r.status === 200,
     'accounts is array': (r) => Array.isArray(r.json()),
@@ -66,11 +66,11 @@ export default function () {
   sleep(0.5);
 
   // Get ledger entries (if periods exist)
-  const periods = http.get(`${baseUrl}/periods`, { headers }).json();
+  const periods = http.get(`${baseUrl}/v1/periods`, { headers }).json();
   if (Array.isArray(periods) && periods.length > 0) {
     const periodId = periods[0].id;
 
-    res = http.get(`${baseUrl}/ledger/entries?periodId=${periodId}`, {
+    res = http.get(`${baseUrl}/v1/ledger/entries?periodId=${periodId}`, {
       headers,
     });
     ledgerLatency.add(res.timings.duration);
