@@ -59,7 +59,7 @@ add_result() {
 
 check_server() {
     log_info "Checking API server at $API_URL..."
-    if ! curl -s "$API_URL/api/health" > /dev/null 2>&1; then
+    if ! curl -s "$API_URL/health" > /dev/null 2>&1; then
         echo -e "${RED}Error: API server not responding at $API_URL${NC}"
         echo "Start the server with: pnpm dev"
         exit 1
@@ -76,7 +76,7 @@ test_missing_fields() {
     local start_time=$(date +%s%3N)
 
     # POST to ledger entries with missing fields
-    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/api/ledger/entries" \
+    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/v1/ledger/entries" \
         -H "Content-Type: application/json" \
         -d '{"periodId": "test"}')
 
@@ -102,7 +102,7 @@ test_invalid_json() {
 
     local start_time=$(date +%s%3N)
 
-    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/api/ledger/entries" \
+    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/v1/ledger/entries" \
         -H "Content-Type: application/json" \
         -d 'not valid json')
 
@@ -128,7 +128,7 @@ test_cross_tenant() {
     local start_time=$(date +%s%3N)
 
     # Try to access a non-existent org's period (should 404, not 403)
-    local response=$(curl -s -w "\n%{http_code}" "$API_URL/api/periods/nonexistent-org-period-id")
+    local response=$(curl -s -w "\n%{http_code}" "$API_URL/v1/periods/nonexistent-org-period-id")
 
     local http_code=$(echo "$response" | tail -1)
 
@@ -158,7 +158,7 @@ test_rate_limit() {
 
     # Send many requests quickly
     for i in $(seq 1 $request_count); do
-        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/api/health" >> "$temp_file" &
+        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/health" >> "$temp_file" &
 
         # Batch them in groups of 20
         if [ $((i % 20)) -eq 0 ]; then
@@ -193,7 +193,7 @@ test_invalid_method() {
     local start_time=$(date +%s%3N)
 
     # DELETE on health endpoint (not allowed)
-    local response=$(curl -s -w "\n%{http_code}" -X DELETE "$API_URL/api/health")
+    local response=$(curl -s -w "\n%{http_code}" -X DELETE "$API_URL/health")
 
     local http_code=$(echo "$response" | tail -1)
 
@@ -216,7 +216,7 @@ test_nonexistent_endpoint() {
 
     local start_time=$(date +%s%3N)
 
-    local response=$(curl -s -w "\n%{http_code}" "$API_URL/api/nonexistent/endpoint/here")
+    local response=$(curl -s -w "\n%{http_code}" "$API_URL/v1/nonexistent/endpoint/here")
 
     local http_code=$(echo "$response" | tail -1)
 
@@ -243,7 +243,7 @@ test_oversized_payload() {
     local large_data=$(python3 -c "print('{\"data\": \"' + 'x' * 2000000 + '\"}')" 2>/dev/null || \
                        node -e "console.log(JSON.stringify({data: 'x'.repeat(2000000)}))")
 
-    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/api/ledger/entries" \
+    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/v1/ledger/entries" \
         -H "Content-Type: application/json" \
         -d "$large_data" 2>/dev/null || echo -e "\n413")
 
@@ -271,7 +271,7 @@ test_sql_injection() {
 
     # Try SQL injection in query param
     local response=$(curl -s -w "\n%{http_code}" \
-        "$API_URL/api/periods?id=1;DROP%20TABLE%20periods;--")
+        "$API_URL/v1/periods?id=1;DROP%20TABLE%20periods;--")
 
     local http_code=$(echo "$response" | tail -1)
     local body=$(echo "$response" | head -n -1)
@@ -296,7 +296,7 @@ test_xss_attempt() {
 
     local start_time=$(date +%s%3N)
 
-    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/api/ledger/entries" \
+    local response=$(curl -s -w "\n%{http_code}" -X POST "$API_URL/v1/ledger/entries" \
         -H "Content-Type: application/json" \
         -d '{"description": "<script>alert(1)</script>"}')
 

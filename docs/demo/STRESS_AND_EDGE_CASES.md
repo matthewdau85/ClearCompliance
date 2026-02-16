@@ -6,7 +6,7 @@ This document describes the stress testing approach and edge case scenarios for 
 
 ### Overview
 
-Stress tests verify system behavior under load. ClearCompliance uses simple Node.js/curl scripts rather than heavy tooling like k6 for MVP simplicity.
+Stress tests verify system behavior under load. ClearCompliance uses simple bash/curl scripts rather than heavy tooling like k6 for MVP simplicity.
 
 ### Entry Points
 
@@ -85,13 +85,13 @@ Run all edge case tests:
 **Scenario:** Same event ID submitted twice.
 
 ```bash
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"idempotencyKey": "duplicate-test-001", ...}'
 
 # Second request with same idempotency key
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"idempotencyKey": "duplicate-test-001", ...}'
@@ -103,7 +103,7 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 **Scenario:** Payload missing required validation fields.
 
 ```bash
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"periodId": "xxx"}'  # Missing accountId, entryType, amountCents
@@ -115,7 +115,7 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 **Scenario:** Non-integer cents value.
 
 ```bash
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"amountCents": 100.50, ...}'  # Should be integer
@@ -128,7 +128,7 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 
 ```bash
 # Period is Q1 2026 (Jan 1 - Mar 31)
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"periodId": "q1-2026", "postedAt": "2025-12-15T00:00:00Z", ...}'
@@ -141,11 +141,11 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 
 ```bash
 # Lock the period first
-curl -X POST http://localhost:3000/api/periods/$PERIOD_ID/lock \
+curl -X POST http://localhost:3000/v1/periods/$PERIOD_ID/lock \
   -H "Authorization: Bearer $TOKEN"
 
 # Try to add entry
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"periodId": "'$PERIOD_ID'", ...}'
@@ -158,7 +158,7 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 
 ```bash
 # Token is for org-a, but accessing org-b period
-curl http://localhost:3000/api/periods/org-b-period-id \
+curl http://localhost:3000/v1/periods/org-b-period-id \
   -H "Authorization: Bearer $ORG_A_TOKEN"
 ```
 
@@ -170,7 +170,7 @@ curl http://localhost:3000/api/periods/org-b-period-id \
 ```bash
 # Create token with 1-second expiry (for testing)
 # Wait 2 seconds
-curl http://localhost:3000/regulator/evidence/xxx \
+curl http://localhost:3000/v1/regulator/evidence/xxx \
   -H "Authorization: Bearer $EXPIRED_TOKEN"
 ```
 
@@ -180,30 +180,32 @@ curl http://localhost:3000/regulator/evidence/xxx \
 **Scenario:** Regulator token trying to access non-evidence endpoints.
 
 ```bash
-curl http://localhost:3000/api/periods \
+curl http://localhost:3000/v1/periods \
   -H "Authorization: Bearer $REGULATOR_TOKEN"
 ```
 
 **Expected:** 403 Forbidden - regulator tokens are evidence-only.
 
-#### 9. Rate Limit Trigger
-**Scenario:** Exceed rate limit threshold.
+#### 9. Concurrent Load
+**Scenario:** Flood the health endpoint with concurrent requests.
 
 ```bash
 # Send 100 requests in 1 second
 for i in {1..100}; do
-  curl -s http://localhost:3000/api/health &
+  curl -s http://localhost:3000/health &
 done
 wait
 ```
 
-**Expected:** After threshold, requests return 429 Too Many Requests.
+**Expected:** All requests succeed (200 OK). Rate limiting is not currently implemented; this test verifies the server remains stable under burst load.
+
+> **Note:** Rate limiting (429 responses) is not yet implemented. This scenario tests server stability under concurrent load rather than rate limit enforcement.
 
 #### 10. Invalid Entry Type
 **Scenario:** Unknown ledger entry type.
 
 ```bash
-curl -X POST http://localhost:3000/api/ledger/entries \
+curl -X POST http://localhost:3000/v1/ledger/entries \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"entryType": "INVALID_TYPE", ...}'
@@ -216,7 +218,7 @@ curl -X POST http://localhost:3000/api/ledger/entries \
 
 ```bash
 # Member token trying to create regulator token
-curl -X POST http://localhost:3000/api/regulator/tokens \
+curl -X POST http://localhost:3000/v1/regulator/tokens \
   -H "Authorization: Bearer $MEMBER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{...}'
@@ -228,7 +230,7 @@ curl -X POST http://localhost:3000/api/regulator/tokens \
 **Scenario:** Attempting to reopen a period that's already open.
 
 ```bash
-curl -X POST http://localhost:3000/api/periods/$OPEN_PERIOD_ID/reopen \
+curl -X POST http://localhost:3000/v1/periods/$OPEN_PERIOD_ID/reopen \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -246,7 +248,7 @@ curl -X POST http://localhost:3000/api/periods/$OPEN_PERIOD_ID/reopen \
 | Cross-tenant | 404 | "not found" |
 | Expired token | 401 | "token expired" |
 | Invalid scope | 403 | "forbidden" |
-| Rate limited | 429 | "too many requests" |
+| Concurrent load | 200 | All succeed (no rate limiting) |
 | Invalid enum | 400 | "invalid enum value" |
 | Unauthorized | 403 | "insufficient permissions" |
 | Reopen open | 400 | "not locked" |
@@ -256,8 +258,8 @@ curl -X POST http://localhost:3000/api/periods/$OPEN_PERIOD_ID/reopen \
 To reset the demo tenant after edge case testing:
 
 ```bash
-./scripts/demo-cleanup.sh
-./scripts/demo-seed.sh
+npx tsx scripts/demo-cleanup.ts
+npx tsx scripts/demo-seed.ts
 ```
 
 This:
