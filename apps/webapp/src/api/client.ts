@@ -1363,7 +1363,12 @@ export interface ConnectorInfo {
   name: string;
   description: string;
   version: string;
-  category: 'BANK_FEED' | 'ACCOUNTING_SOFTWARE' | 'PAYROLL_SYSTEM' | 'ATO_PORTAL';
+  category:
+    | 'BANK_FEED'
+    | 'ACCOUNTING_SOFTWARE'
+    | 'PAYROLL_SYSTEM'
+    | 'ATO_PORTAL'
+    | 'PAYMENT_GATEWAY';
   authMethod: 'OAUTH2' | 'API_KEY' | 'MACHINE_CREDENTIAL';
   capabilities: {
     canFetchTransactions: boolean;

@@ -18,7 +18,7 @@ describe('PayToConnector', () => {
       expect(info.type).toBe('PAYTO');
       expect(info.name).toBe('PayTo (NPP Payments)');
       expect(info.description).toBe(
-        'Australian NPP PayTo mandate-based payments for automatic BAS remittance',
+        'Australian NPP PayTo mandate-based payments for automatic BAS remittance via trust accounts. Supports Monoova and Zepto aggregators.',
       );
       expect(info.version).toBe('1.0.0');
       expect(info.category).toBe('PAYMENT_GATEWAY');

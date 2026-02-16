@@ -35,7 +35,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 - **API Gateway** (`apps/api-gateway`): Fastify-based REST API with 111 HTTP endpoints, Prisma ORM, PostgreSQL
 - **Web Application** (`apps/webapp`): React + Vite SPA with role-based UI rendering
 - **Shared Package** (`packages/shared`): RBAC, tax calculators, contracts, configuration, cryptographic utilities
-- **Connectors** (`packages/connectors`): Integration adapters for QuickBooks, Xero, MYOB, Reckon, banking APIs, payroll systems
+- **Connectors** (`packages/connectors`): 17 integration adapters across 6 categories — Accounting Software (Xero, MYOB, QuickBooks, Reckon), Bank Feeds (ANZ, CBA, Westpac, NAB, Basiq), Payroll (KeyPay, Employment Hero), POS (Square, Lightspeed), ATO (STP, BAS), Payment Gateway (PayTo)
 - **Plugins** (`packages/plugins`): Tax schedule plugins (AU 2021-2025)
 
 ## 4. Security Posture
@@ -64,12 +64,12 @@ ClearCompliance is a TypeScript monorepo comprising:
 
 | Suite | Tests | Status |
 |-------|-------|--------|
-| API Gateway | 675 | All Pass |
-| Shared | 322 | All Pass |
-| Webapp | 107 | All Pass |
-| Connectors | 56 | All Pass |
-| Plugins | 381 | All Pass |
-| **Total** | **1,937** | **0 Failures** |
+| API Gateway | 796 | All Pass |
+| Shared | 517 | All Pass |
+| Webapp | 108 | All Pass |
+| Connectors | 91 | All Pass |
+| Plugins | 444 | All Pass |
+| **Total** | **1,956** | **0 Failures** |
 
 ## 7. Deployment
 

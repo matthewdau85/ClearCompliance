@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1937%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-1956%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -42,7 +42,7 @@ ClearCompliance/
 ├── packages/
 │   ├── shared/          # Shared types, contracts, tax calculators
 │   ├── plugins/         # Tax jurisdiction plugins (au-2021 through au-2025)
-│   └── connectors/      # External system connectors (16 connectors)
+│   └── connectors/      # External system connectors (17 connectors)
 ├── desktop-app/         # Electron desktop app (embedded PG + API + webapp)
 ├── infra/
 │   └── prisma/          # Database schema and migrations
@@ -65,15 +65,15 @@ ClearCompliance/
 
 **Current:** v1.20.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 1,937 tests passing across 112 files
+**Test Coverage:** 1,956 tests passing across 113 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 690 | 53 |
-| shared | 343 | 20 |
-| plugins | 381 | 2 |
-| webapp | 107 | 17 |
-| connectors | 56 | 3 |
+| api-gateway | 796 | 60 |
+| shared | 517 | 25 |
+| plugins | 444 | 6 |
+| webapp | 108 | 17 |
+| connectors | 91 | 5 |
 
 ### Core Platform
 - Period management with locking, archival, and audit trail

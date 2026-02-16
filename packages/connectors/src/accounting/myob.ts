@@ -186,7 +186,8 @@ export class MYOBConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'myob',
     name: 'MYOB AccountRight',
-    description: 'Connect to MYOB for transaction sync and journal entries',
+    description:
+      'Integrate with MYOB AccountRight and Essentials for payroll data, BAS figures, and general ledger synchronisation.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'OAUTH2',
@@ -198,7 +199,7 @@ export class MYOBConnector extends OAuthConnector {
       canFetchContacts: true,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/myob.svg',
+    logoUrl: '/connectors/myob.svg',
     documentationUrl: 'https://developer.myob.com/api/',
   };
 

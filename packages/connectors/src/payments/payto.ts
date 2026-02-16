@@ -136,7 +136,8 @@ export class PayToConnector extends BaseConnector {
   static info: ConnectorInfo = {
     type: 'PAYTO',
     name: 'PayTo (NPP Payments)',
-    description: 'Australian NPP PayTo mandate-based payments for automatic BAS remittance',
+    description:
+      'Australian NPP PayTo mandate-based payments for automatic BAS remittance via trust accounts. Supports Monoova and Zepto aggregators.',
     version: '1.0.0',
     category: 'PAYMENT_GATEWAY',
     authMethod: 'API_KEY',
@@ -148,5 +149,6 @@ export class PayToConnector extends BaseConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
+    logoUrl: '/connectors/payto.svg',
   };
 }

@@ -67,7 +67,8 @@ export class EmploymentHeroConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'employment-hero',
     name: 'Employment Hero',
-    description: 'Import payroll and HR data for compliance tracking',
+    description:
+      'Import payroll and HR data from Employment Hero for PAYGW, super guarantee, and leave liability compliance tracking.',
     version: '1.0.0',
     category: 'PAYROLL_SYSTEM',
     authMethod: 'OAUTH2',
@@ -79,7 +80,7 @@ export class EmploymentHeroConnector extends OAuthConnector {
       canFetchContacts: true,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/employment-hero.svg',
+    logoUrl: '/connectors/employment-hero.svg',
     documentationUrl: 'https://developer.employmenthero.com/',
   };
 

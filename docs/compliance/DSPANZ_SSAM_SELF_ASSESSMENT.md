@@ -17,7 +17,7 @@
 | Field | Value |
 |-------|-------|
 | **Product Name** | ClearCompliance APGMS |
-| **Product Version** | v1.17.0 |
+| **Product Version** | v1.20.0 |
 | **Assessment Period** | 2025-02-17 to 2026-02-17 |
 | **Assessor** | ClearCompliance Engineering |
 | **Assessment Type** | Annual Self-Assessment |
@@ -711,7 +711,7 @@ Add-on providers must complete an annual self-assessment against the SSAM Common
 
 ### Implementation
 
-This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.17.0.
+This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.20.0.
 
 **Assessment Cycle:**
 
@@ -763,7 +763,7 @@ In addition to this annual self-assessment, ClearCompliance maintains continuous
 | **Webhook HMAC-SHA256 Verification** | Implemented | `packages/connectors/src/accounting/xero.ts` -- `handleWebhook()` method verifies `createHmac('sha256', webhookKey).update(payload.rawBody).digest('base64')` |
 | **Rate Limit Retry with Backoff** | Implemented | `packages/connectors/src/accounting/xero.ts` -- `apiRequestWithRetry()` method: max 3 retries, exponential backoff, respects `Retry-After` header, 60s cap |
 | **App Store Deep Link** | Implemented | `apps/api-gateway/src/routes/connectors.ts` -- `GET /v1/xero/launch` endpoint |
-| **Xero Logo** | Implemented | `packages/connectors/src/accounting/xero.ts` -- `logoUrl: '/images/connectors/xero.svg'` |
+| **Xero Logo** | Implemented | `packages/connectors/src/accounting/xero.ts` -- `logoUrl: '/connectors/xero.svg'` |
 | **Minimum Scopes** | Implemented | Only `accounting.transactions.read`, `accounting.transactions`, `accounting.settings.read`, `accounting.contacts.read`, `offline_access`, `openid`, `profile`, `email` |
 | **Pagination** | Implemented | 100 items/page, 50-page safety cap (5,000 transactions max per fetch) |
 | **Balanced Journal Entries** | Implemented | `pushEntry()` creates balanced debit/credit journal lines with configurable contra account |

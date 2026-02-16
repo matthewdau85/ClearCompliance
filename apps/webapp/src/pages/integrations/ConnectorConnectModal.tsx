@@ -19,6 +19,58 @@ interface ConnectorConnectModalProps {
   isPending: boolean;
 }
 
+/**
+ * Returns provider-specific setup guidance for the connect modal.
+ */
+function getConnectorHelpText(connector: ConnectorInfo): string {
+  switch (connector.type) {
+    // Accounting — OAuth2
+    case 'xero':
+      return 'You\u2019ll be redirected to Xero to authorise read/write access. If you have your own Xero app, enter its credentials below \u2014 otherwise the platform defaults will be used.';
+    case 'myob':
+      return 'You\u2019ll be redirected to MYOB to authorise access. Requires an MYOB AccountRight Live or Essentials subscription with API access enabled.';
+    case 'quickbooks':
+      return 'You\u2019ll be redirected to QuickBooks Online to authorise access. Ensure your QBO company file has the Chart of Accounts feature enabled.';
+    case 'square':
+      return 'You\u2019ll be redirected to Square to authorise POS sales data access. Sales transactions will be imported for GST reconciliation.';
+    case 'lightspeed':
+      return 'You\u2019ll be redirected to Lightspeed to authorise POS sales data access. Requires a Lightspeed Retail or Restaurant subscription with API access.';
+
+    // Accounting — API Key
+    case 'reckon':
+      return 'Generate an API key from your Reckon Developer Portal (developer.reckon.com). The key provides access to your Reckon One or Hosted ledger data.';
+
+    // Banks — API Key (via Basiq)
+    case 'bank-anz':
+    case 'bank-cba':
+    case 'bank-westpac':
+    case 'bank-nab':
+      return 'Connects via Basiq Open Banking. Enter your Basiq API key \u2014 bank account consent is handled through the Basiq hosted consent UI. Generate a key at dashboard.basiq.io.';
+    case 'basiq':
+      return 'Basiq is an Open Banking data aggregator covering 170+ Australian financial institutions. Generate an API key at dashboard.basiq.io to enable bank feed ingestion.';
+
+    // Payroll — API Key
+    case 'keypay':
+      return 'Find your API key under My Account \u2192 API Keys in your KeyPay dashboard (keypay.com.au). Pay run data will be imported for PAYGW and superannuation reconciliation.';
+    case 'employment-hero':
+      return 'Generate an API key in Employment Hero under Settings \u2192 Integrations \u2192 API. Payroll and leave data will be imported for withholding and super tracking.';
+
+    // ATO — Machine Credential
+    case 'ato-stp':
+      return 'Requires an ATO-issued machine credential (M2M certificate) from the ATO Software Developer Centre. Upload the X.509 certificate and private key issued for your registered DSP.';
+    case 'ato-bas':
+      return 'Requires an ATO-issued machine credential for BAS lodgement. Contact the ATO Developer Portal (softwaredevelopers.ato.gov.au) for certificate provisioning.';
+
+    // Payments — API Key
+    case 'PAYTO':
+    case 'payto':
+      return 'Enter your payment aggregator API key (Monoova, Zepto, or Assembly Payments). In test mode, payments settle immediately without real NPP processing.';
+
+    default:
+      return '';
+  }
+}
+
 export function ConnectorConnectModal({
   connector,
   isCustom,
@@ -33,8 +85,12 @@ export function ConnectorConnectModal({
   const [privateKey, setPrivateKey] = useState('');
   const [customName, setCustomName] = useState('');
   const [customType, setCustomType] = useState('');
+  const [customCategory, setCustomCategory] =
+    useState<ConnectorInfo['category']>('ACCOUNTING_SOFTWARE');
+  const [customAuthMethod, setCustomAuthMethod] = useState<ConnectorInfo['authMethod']>('API_KEY');
   const [customApiUrl, setCustomApiUrl] = useState('');
   const [customApiKey, setCustomApiKey] = useState('');
+  const [customWebhookUrl, setCustomWebhookUrl] = useState('');
   const [error, setError] = useState('');
 
   if (!connector && !isCustom) return null;
@@ -52,26 +108,38 @@ export function ConnectorConnectModal({
         setError('API Base URL must be a valid URL starting with http:// or https://.');
         return;
       }
+      if (customWebhookUrl && !/^https?:\/\/.+/.test(customWebhookUrl)) {
+        setError('Webhook URL must be a valid URL starting with http:// or https://.');
+        return;
+      }
       const customConnector: ConnectorInfo = {
         type: customType || `custom-${Date.now()}`,
         name: customName,
         description: `Custom connector: ${customName}`,
         version: '1.0.0',
-        category: 'ACCOUNTING_SOFTWARE',
-        authMethod: 'API_KEY',
+        category: customCategory,
+        authMethod: customAuthMethod,
         capabilities: {
           canFetchTransactions: true,
           canPushEntries: false,
-          canReceiveWebhooks: false,
+          canReceiveWebhooks: !!customWebhookUrl,
           canFetchAccounts: false,
           canFetchContacts: false,
           supportsRealTimeSync: false,
         },
       };
-      onConnect(customConnector, {
-        apiKey: customApiKey,
-        apiUrl: customApiUrl,
-      });
+      const credentials: Record<string, string> = { apiUrl: customApiUrl };
+      if (customAuthMethod === 'API_KEY') {
+        credentials.apiKey = customApiKey;
+      } else if (customAuthMethod === 'OAUTH2') {
+        credentials.clientId = clientId;
+        credentials.clientSecret = clientSecret;
+      } else if (customAuthMethod === 'MACHINE_CREDENTIAL') {
+        credentials.certificate = certificate;
+        credentials.privateKey = privateKey;
+      }
+      if (customWebhookUrl) credentials.webhookUrl = customWebhookUrl;
+      onConnect(customConnector, credentials);
       return;
     }
 
@@ -117,9 +185,18 @@ export function ConnectorConnectModal({
       <Card className="max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">
-              {isCustom ? 'Add Custom Connector' : `Connect ${connector?.name}`}
-            </CardTitle>
+            <div className="flex items-center gap-3">
+              {connector?.logoUrl && (
+                <img
+                  src={connector.logoUrl}
+                  alt={`${connector.name} logo`}
+                  className="h-10 w-10 rounded-md object-contain shrink-0"
+                />
+              )}
+              <CardTitle className="text-lg">
+                {isCustom ? 'Add Custom Connector' : `Connect ${connector?.name}`}
+              </CardTitle>
+            </div>
             <button
               onClick={onClose}
               className="text-muted-foreground hover:text-foreground text-xl leading-none"
@@ -173,6 +250,34 @@ export function ConnectorConnectModal({
                   />
                 </div>
                 <div>
+                  <label className="block text-sm font-medium mb-1">Category</label>
+                  <select
+                    value={customCategory}
+                    onChange={(e) => setCustomCategory(e.target.value as ConnectorInfo['category'])}
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  >
+                    <option value="ACCOUNTING_SOFTWARE">Accounting Software</option>
+                    <option value="BANK_FEED">Bank Feed</option>
+                    <option value="PAYROLL_SYSTEM">Payroll System</option>
+                    <option value="ATO_PORTAL">ATO Service</option>
+                    <option value="PAYMENT_GATEWAY">Payment Gateway</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Authentication Method</label>
+                  <select
+                    value={customAuthMethod}
+                    onChange={(e) =>
+                      setCustomAuthMethod(e.target.value as ConnectorInfo['authMethod'])
+                    }
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  >
+                    <option value="API_KEY">API Key</option>
+                    <option value="OAUTH2">OAuth 2.0</option>
+                    <option value="MACHINE_CREDENTIAL">Machine Credential (X.509)</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block text-sm font-medium mb-1">API Base URL</label>
                   <input
                     type="url"
@@ -182,15 +287,99 @@ export function ConnectorConnectModal({
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   />
                 </div>
+
+                {/* Auth-specific credential fields */}
+                {customAuthMethod === 'API_KEY' && (
+                  <div>
+                    <label className="block text-sm font-medium mb-1">
+                      API Key{' '}
+                      <span className="text-muted-foreground font-normal">
+                        (can be added later)
+                      </span>
+                    </label>
+                    <input
+                      type="password"
+                      value={customApiKey}
+                      onChange={(e) => setCustomApiKey(e.target.value)}
+                      placeholder="Enter API key or token"
+                      className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                    />
+                  </div>
+                )}
+                {customAuthMethod === 'OAUTH2' && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Client ID</label>
+                      <input
+                        type="text"
+                        value={clientId}
+                        onChange={(e) => setClientId(e.target.value)}
+                        placeholder="OAuth client ID"
+                        className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Client Secret</label>
+                      <input
+                        type="password"
+                        value={clientSecret}
+                        onChange={(e) => setClientSecret(e.target.value)}
+                        placeholder="OAuth client secret"
+                        className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                      />
+                    </div>
+                  </>
+                )}
+                {customAuthMethod === 'MACHINE_CREDENTIAL' && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">
+                        Certificate (PEM){' '}
+                        <span className="text-muted-foreground font-normal">
+                          (can be added later)
+                        </span>
+                      </label>
+                      <textarea
+                        value={certificate}
+                        onChange={(e) => setCertificate(e.target.value)}
+                        placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"
+                        rows={4}
+                        className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">
+                        Private Key (PEM){' '}
+                        <span className="text-muted-foreground font-normal">
+                          (can be added later)
+                        </span>
+                      </label>
+                      <textarea
+                        value={privateKey}
+                        onChange={(e) => setPrivateKey(e.target.value)}
+                        placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"
+                        rows={4}
+                        className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                      />
+                    </div>
+                  </>
+                )}
+
                 <div>
-                  <label className="block text-sm font-medium mb-1">API Key</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Webhook URL{' '}
+                    <span className="text-muted-foreground font-normal">(optional)</span>
+                  </label>
                   <input
-                    type="password"
-                    value={customApiKey}
-                    onChange={(e) => setCustomApiKey(e.target.value)}
-                    placeholder="Enter API key or token"
-                    className="w-full rounded-md border px-3 py-2 text-sm bg-background font-mono"
+                    type="url"
+                    value={customWebhookUrl}
+                    onChange={(e) => setCustomWebhookUrl(e.target.value)}
+                    placeholder="https://your-domain.com/webhooks/connector"
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    If the external system can push events, provide the webhook endpoint.
+                  </p>
                 </div>
               </>
             )}
@@ -199,8 +388,8 @@ export function ConnectorConnectModal({
             {!isCustom && connector?.authMethod === 'OAUTH2' && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  {connector.name} uses OAuth 2.0. You&apos;ll be redirected to authorise access.
-                  Optionally provide your own app credentials, or use the defaults.
+                  {getConnectorHelpText(connector) ||
+                    `${connector.name} uses OAuth 2.0. You\u2019ll be redirected to authorise access. Optionally provide your own app credentials, or use the defaults.`}
                 </p>
                 <div>
                   <label className="block text-sm font-medium mb-1">
@@ -234,8 +423,8 @@ export function ConnectorConnectModal({
             {!isCustom && connector?.authMethod === 'API_KEY' && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  Enter your {connector.name} API key to connect. You can find this in your{' '}
-                  {connector.name} account settings.
+                  {getConnectorHelpText(connector) ||
+                    `Enter your ${connector.name} API key to connect. You can find this in your ${connector.name} account settings.`}
                 </p>
                 <div>
                   <label className="block text-sm font-medium mb-1">API Key</label>
@@ -255,8 +444,8 @@ export function ConnectorConnectModal({
             {!isCustom && connector?.authMethod === 'MACHINE_CREDENTIAL' && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  {connector.name} requires a machine credential (X.509 certificate). Upload your
-                  ATO-issued certificate and private key.
+                  {getConnectorHelpText(connector) ||
+                    `${connector.name} requires a machine credential (X.509 certificate). Upload your ATO-issued certificate and private key.`}
                 </p>
                 <div>
                   <label className="block text-sm font-medium mb-1">Certificate (PEM)</label>
@@ -288,7 +477,8 @@ export function ConnectorConnectModal({
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending} loading={isPending}>
-                {!isCustom && connector?.authMethod === 'OAUTH2'
+                {(!isCustom && connector?.authMethod === 'OAUTH2') ||
+                (isCustom && customAuthMethod === 'OAUTH2')
                   ? 'Connect & Authorise'
                   : 'Connect'}
               </Button>

@@ -16,7 +16,7 @@ describe('Connector Static Info', () => {
       expect(info.version).toBe('1.0.0');
       expect(info.capabilities.canFetchTransactions).toBe(true);
       expect(info.capabilities.canPushEntries).toBe(true);
-      expect(info.logoUrl).toBe('/images/connectors/quickbooks.svg');
+      expect(info.logoUrl).toBe('/connectors/quickbooks.svg');
     });
 
     it('should create connector via factory', () => {

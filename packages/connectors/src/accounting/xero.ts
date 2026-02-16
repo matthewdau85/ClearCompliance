@@ -173,7 +173,8 @@ export class XeroConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'xero',
     name: 'Xero Accounting',
-    description: 'Connect to Xero for transaction sync and journal entries',
+    description:
+      'Connect to Xero cloud accounting for automatic transaction import, chart of accounts sync, balanced journal push-back, and webhook-driven updates.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'OAUTH2',
@@ -185,7 +186,7 @@ export class XeroConnector extends OAuthConnector {
       canFetchContacts: true,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/xero.svg',
+    logoUrl: '/connectors/xero.svg',
     documentationUrl: 'https://developer.xero.com/documentation/',
   };
 

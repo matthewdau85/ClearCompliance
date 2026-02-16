@@ -78,7 +78,8 @@ export class QuickBooksConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'quickbooks',
     name: 'QuickBooks Online',
-    description: 'Connect to QuickBooks Online for transaction sync and reporting',
+    description:
+      'Connect to Intuit QuickBooks Online for transaction feeds, GST tracking, journal entries, and payroll data import for Australian entities.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'OAUTH2',
@@ -90,7 +91,7 @@ export class QuickBooksConnector extends OAuthConnector {
       canFetchContacts: true,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/quickbooks.svg',
+    logoUrl: '/connectors/quickbooks.svg',
     documentationUrl: 'https://developer.intuit.com/app/developer/qbo/docs/get-started',
   };
 

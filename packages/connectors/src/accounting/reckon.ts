@@ -70,7 +70,8 @@ export class ReckonConnector extends BaseConnector {
   static readonly info: ConnectorInfo = {
     type: 'reckon',
     name: 'Reckon One',
-    description: 'Connect to Reckon One for transaction sync and reporting',
+    description:
+      'Import transactions and payroll data from Reckon One cloud accounting, popular with Australian small businesses and bookkeepers.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'API_KEY',
@@ -82,7 +83,7 @@ export class ReckonConnector extends BaseConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/reckon.svg',
+    logoUrl: '/connectors/reckon.svg',
     documentationUrl: 'https://developer.reckon.com/',
   };
 

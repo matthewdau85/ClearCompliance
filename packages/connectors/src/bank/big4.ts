@@ -239,7 +239,8 @@ export class ANZConnector extends BasiqBankConnector {
   static readonly info: ConnectorInfo = {
     type: 'bank-anz',
     name: 'ANZ Bank',
-    description: 'Import transactions from ANZ via Open Banking',
+    description:
+      'Secure bank feed from ANZ business accounts via Basiq Open Banking. Automatic daily import of cleared transactions with BSB-based account matching.',
     version: '1.0.0',
     category: 'BANK_FEED',
     authMethod: 'API_KEY',
@@ -251,7 +252,7 @@ export class ANZConnector extends BasiqBankConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/anz.svg',
+    logoUrl: '/connectors/anz.svg',
     documentationUrl: 'https://api.basiq.io/docs',
   };
 
@@ -274,7 +275,8 @@ export class CBAConnector extends BasiqBankConnector {
   static readonly info: ConnectorInfo = {
     type: 'bank-cba',
     name: 'Commonwealth Bank',
-    description: 'Import transactions from CommBank via Open Banking',
+    description:
+      'Secure bank feed from Commonwealth Bank business accounts via Basiq Open Banking. Supports BSB-based matching and payment reconciliation.',
     version: '1.0.0',
     category: 'BANK_FEED',
     authMethod: 'API_KEY',
@@ -286,7 +288,7 @@ export class CBAConnector extends BasiqBankConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/cba.svg',
+    logoUrl: '/connectors/cba.svg',
     documentationUrl: 'https://api.basiq.io/docs',
   };
 
@@ -309,7 +311,8 @@ export class WestpacConnector extends BasiqBankConnector {
   static readonly info: ConnectorInfo = {
     type: 'bank-westpac',
     name: 'Westpac',
-    description: 'Import transactions from Westpac via Open Banking',
+    description:
+      'Secure bank feed from Westpac business and corporate accounts via Basiq Open Banking. Multi-account import with payment reference matching.',
     version: '1.0.0',
     category: 'BANK_FEED',
     authMethod: 'API_KEY',
@@ -321,7 +324,7 @@ export class WestpacConnector extends BasiqBankConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/westpac.svg',
+    logoUrl: '/connectors/westpac.svg',
     documentationUrl: 'https://api.basiq.io/docs',
   };
 
@@ -344,7 +347,8 @@ export class NABConnector extends BasiqBankConnector {
   static readonly info: ConnectorInfo = {
     type: 'bank-nab',
     name: 'NAB',
-    description: 'Import transactions from NAB via Open Banking',
+    description:
+      'Secure bank feed from NAB business accounts via Basiq Open Banking. Daily transaction import with automatic categorisation support.',
     version: '1.0.0',
     category: 'BANK_FEED',
     authMethod: 'API_KEY',
@@ -356,7 +360,7 @@ export class NABConnector extends BasiqBankConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/nab.svg',
+    logoUrl: '/connectors/nab.svg',
     documentationUrl: 'https://api.basiq.io/docs',
   };
 

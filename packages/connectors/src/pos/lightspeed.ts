@@ -68,7 +68,8 @@ export class LightspeedConnector extends OAuthConnector {
   static readonly info: ConnectorInfo = {
     type: 'lightspeed',
     name: 'Lightspeed POS',
-    description: 'Import sales data from Lightspeed for GST reconciliation',
+    description:
+      'Import retail sales data from Lightspeed POS for GST reconciliation, revenue categorisation, and compliance reporting.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
     authMethod: 'OAUTH2',
@@ -80,7 +81,7 @@ export class LightspeedConnector extends OAuthConnector {
       canFetchContacts: false,
       supportsRealTimeSync: false,
     },
-    logoUrl: '/images/connectors/lightspeed.svg',
+    logoUrl: '/connectors/lightspeed.svg',
     documentationUrl: 'https://developers.lightspeedhq.com/',
   };
 
