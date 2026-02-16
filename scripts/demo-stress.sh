@@ -61,7 +61,7 @@ add_result() {
 
 check_server() {
     log_info "Checking API server at $API_URL..."
-    if ! curl -s "$API_URL/api/health" > /dev/null 2>&1; then
+    if ! curl -s "$API_URL/health" > /dev/null 2>&1; then
         echo -e "${RED}Error: API server not responding at $API_URL${NC}"
         echo "Start the server with: pnpm dev"
         exit 1
@@ -121,7 +121,7 @@ test_evidence() {
     log_info "Generating evidence packs $iterations times..."
 
     # Get a period ID first
-    local period_id=$(curl -s "$API_URL/api/periods" | jq -r '.[0].id // empty')
+    local period_id=$(curl -s "$API_URL/v1/periods" | jq -r '.[0].id // empty')
 
     if [ -z "$period_id" ]; then
         log_fail "Evidence test: No period found"
@@ -132,7 +132,7 @@ test_evidence() {
     for i in $(seq 1 $iterations); do
         # Note: In a real test, we'd call the evidence generation endpoint
         # For now, we simulate with a health check as evidence endpoint may not exist
-        local response=$(curl -s "$API_URL/api/health")
+        local response=$(curl -s "$API_URL/health")
         if [ $? -eq 0 ]; then
             echo -n "."
         else
@@ -167,7 +167,7 @@ test_concurrent() {
 
     # Send concurrent requests
     for i in $(seq 1 $read_requests); do
-        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/api/health" >> "$temp_file" &
+        curl -s -o /dev/null -w "%{http_code}\n" "$API_URL/health" >> "$temp_file" &
     done
     wait
 
