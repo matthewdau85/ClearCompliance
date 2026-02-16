@@ -142,7 +142,7 @@ jobs:
           category: 'trivy-${{ matrix.image }}'
 
       - name: Run Grype vulnerability scanner
-        uses: anchore/scan-action@v3
+        uses: anchore/scan-action@v7
         with:
           image: 'scan-target:${{ matrix.image }}'
           fail-build: false
