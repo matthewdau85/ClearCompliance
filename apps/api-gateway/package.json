@@ -24,7 +24,7 @@
     "bcryptjs": "^3.0.3",
     "fastify": "4.29.1",
     "fastify-plugin": "4.5.1",
-    "ioredis": "5.9.2",
+    "ioredis": "5.9.3",
     "jsonwebtoken": "^9.0.3",
     "otplib": "^13.3.0",
     "qrcode": "^1.5.4",
