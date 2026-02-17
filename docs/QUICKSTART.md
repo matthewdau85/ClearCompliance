@@ -268,7 +268,7 @@ ClearCompliance/
 ├── apps/
 │   ├── api-gateway/          # Fastify REST API
 │   │   └── src/
-│   │       ├── routes/       # 28 route modules
+│   │       ├── routes/       # 31 route modules
 │   │       ├── services/     # Business logic
 │   │       ├── middleware/    # Auth, rate limit, tenant isolation
 │   │       └── utils/        # Helpers

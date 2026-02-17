@@ -45,7 +45,7 @@
 
 ### 1.3 API Surface
 
-28 route modules registered under `/v1/` prefix:
+31 route modules registered under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|

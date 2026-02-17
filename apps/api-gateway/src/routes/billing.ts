@@ -1,22 +1,54 @@
 /**
  * Billing Routes
  *
- * Mock billing/subscription endpoints for the billing page.
- * Returns static demo data — no Stripe integration.
+ * Plan management, subscription lifecycle, invoice history, and usage tracking.
+ * Currently backed by Prisma (mock mode) — Stripe integration can be plugged in later.
  *
- * GET /billing/subscription — Get mock subscription details
- * GET /billing/invoices     — Get mock invoice history
+ * GET    /billing/plans                 — List all active plans (public)
+ * GET    /billing/subscription          — Get org's subscription + plan + usage
+ * POST   /billing/subscription          — Start subscription (body: { planSlug, billingCycle })
+ * PATCH  /billing/subscription          — Change plan or billing cycle
+ * DELETE /billing/subscription          — Cancel subscription
+ * POST   /billing/subscription/reactivate — Reactivate cancelled subscription
+ * GET    /billing/invoices              — List org's invoices
+ * POST   /billing/seed-plans            — Seed default plans (admin)
  */
 
 import type { FastifyInstance } from 'fastify';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
+import { BillingService } from '../services/billingService.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 export async function billingRoutes(fastify: FastifyInstance) {
+  const billing = new BillingService(fastify.prisma);
+  const auditLog = new AuditLogService(fastify.prisma);
+
+  /**
+   * GET /billing/plans
+   *
+   * List all active plans. Public endpoint (no auth required for pricing pages).
+   */
+  fastify.get(
+    '/billing/plans',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'List all active plans',
+        description: 'Returns all active billing plans ordered by display order.',
+      },
+    },
+    async () => {
+      const plans = await billing.getPlans();
+      return { plans };
+    },
+  );
+
   /**
    * GET /billing/subscription
    *
-   * Returns mock subscription data including plan, features, usage, and pricing.
+   * Returns the org's current subscription with plan details and usage stats.
+   * If no subscription exists, auto-creates a 30-day trial on Professional.
    * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
    */
   fastify.get(
@@ -31,59 +63,46 @@ export async function billingRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
 
-      // Count actual users and clients for usage metrics
-      const [userCount, clientCount, periodsThisMonth, basThisMonth] = await Promise.all([
-        fastify.prisma.user.count({
-          where: { organisationId: auth.organisationId },
-        }),
-        fastify.prisma.agentClientAccess.count({
-          where: {
-            agentOrganisationId: auth.organisationId,
-            revokedAt: null,
-          },
-        }),
-        fastify.prisma.period.count({
-          where: {
-            organisationId: auth.organisationId,
-            createdAt: {
-              gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-            },
-          },
-        }),
-        fastify.prisma.basReturn.count({
-          where: {
-            organisationId: auth.organisationId,
-            status: { in: ['LODGED', 'PAID'] },
-            lodgedAt: {
-              gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-            },
-          },
-        }),
-      ]);
+      const sub = await billing.getOrCreateSubscription(auth.organisationId);
+      const usage = await billing.getUsage(auth.organisationId);
+
+      const plan = sub.plan;
+      const features = plan.features as Record<string, unknown>;
+
+      // Calculate trial days remaining
+      let trialDaysRemaining: number | null = null;
+      if (sub.status === 'TRIALING' && sub.trialEndsAt) {
+        const now = new Date();
+        const diff = sub.trialEndsAt.getTime() - now.getTime();
+        trialDaysRemaining = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+      }
 
       return {
         subscription: {
-          plan: 'Professional',
-          status: 'active',
-          currentPeriodStart: '2026-01-01',
-          currentPeriodEnd: '2026-12-31',
+          id: sub.id,
+          plan: plan.name,
+          planSlug: plan.slug,
+          status: sub.status,
+          billingCycle: sub.billingCycle,
+          currentPeriodStart: sub.currentPeriodStart.toISOString(),
+          currentPeriodEnd: sub.currentPeriodEnd.toISOString(),
+          trialEndsAt: sub.trialEndsAt?.toISOString() ?? null,
+          trialDaysRemaining,
+          cancelledAt: sub.cancelledAt?.toISOString() ?? null,
           features: {
-            maxUsers: 25,
-            maxClients: 100,
-            aiFeatures: true,
-            payToEnabled: true,
-            evidencePacks: true,
-            prioritySupport: false,
+            maxUsers: plan.maxUsers,
+            maxClients: plan.maxClients,
+            aiFeatures: features.aiFeatures ?? false,
+            payToEnabled: features.payTo ?? false,
+            evidencePacks: features.evidencePacks ?? false,
+            prioritySupport: features.prioritySupport ?? false,
+            apiAccess: features.apiAccess ?? false,
+            customBranding: features.customBranding ?? false,
           },
-          usage: {
-            users: userCount,
-            clients: clientCount,
-            periodsThisMonth,
-            basLodgementsThisMonth: basThisMonth,
-          },
+          usage,
           pricing: {
-            monthlyAud: 99,
-            annualAud: 990,
+            monthlyAud: plan.monthlyCents / 100,
+            annualAud: plan.annualCents / 100,
           },
         },
       };
@@ -91,9 +110,161 @@ export async function billingRoutes(fastify: FastifyInstance) {
   );
 
   /**
+   * POST /billing/subscription
+   *
+   * Create/start a new subscription.
+   * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
+   */
+  fastify.post(
+    '/billing/subscription',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'Start subscription',
+        description: 'Create or start a subscription for the organisation.',
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const body = request.body as { planSlug: string; billingCycle?: 'MONTHLY' | 'ANNUAL' };
+
+      if (!body.planSlug) {
+        return reply.status(400).send({ error: 'planSlug is required' });
+      }
+
+      const sub = await billing.changePlan(auth.organisationId, body.planSlug, body.billingCycle);
+
+      await auditLog.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Subscription',
+        entityId: sub.id,
+        action: 'CREATE',
+        actorUserId: auth.userId,
+        metadata: { planSlug: body.planSlug, billingCycle: body.billingCycle },
+      });
+
+      return { subscription: sub };
+    },
+  );
+
+  /**
+   * PATCH /billing/subscription
+   *
+   * Change plan or billing cycle.
+   * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
+   */
+  fastify.patch(
+    '/billing/subscription',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'Change plan or billing cycle',
+        description: 'Update the subscription plan or billing cycle.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const body = request.body as { planSlug?: string; billingCycle?: 'MONTHLY' | 'ANNUAL' };
+
+      // Get current subscription first for audit diff
+      const currentSub = await billing.getOrCreateSubscription(auth.organisationId);
+
+      const sub = await billing.changePlan(
+        auth.organisationId,
+        body.planSlug || currentSub.plan.slug,
+        body.billingCycle,
+      );
+
+      await auditLog.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Subscription',
+        entityId: sub.id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        changes: {
+          ...(body.planSlug ? { planSlug: { old: currentSub.plan.slug, new: body.planSlug } } : {}),
+          ...(body.billingCycle
+            ? { billingCycle: { old: currentSub.billingCycle, new: body.billingCycle } }
+            : {}),
+        },
+      });
+
+      return { subscription: sub };
+    },
+  );
+
+  /**
+   * DELETE /billing/subscription
+   *
+   * Cancel subscription.
+   * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
+   */
+  fastify.delete(
+    '/billing/subscription',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'Cancel subscription',
+        description: 'Cancel the current subscription.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      const sub = await billing.cancelSubscription(auth.organisationId);
+
+      await auditLog.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Subscription',
+        entityId: sub.id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        changes: { status: { old: 'ACTIVE', new: 'CANCELLED' } },
+        metadata: { action: 'cancel' },
+      });
+
+      return { subscription: sub };
+    },
+  );
+
+  /**
+   * POST /billing/subscription/reactivate
+   *
+   * Reactivate a cancelled subscription.
+   * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
+   */
+  fastify.post(
+    '/billing/subscription/reactivate',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'Reactivate subscription',
+        description: 'Reactivate a cancelled subscription.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      const sub = await billing.reactivateSubscription(auth.organisationId);
+
+      await auditLog.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Subscription',
+        entityId: sub.id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        changes: { status: { old: 'CANCELLED', new: 'ACTIVE' } },
+        metadata: { action: 'reactivate' },
+      });
+
+      return { subscription: sub };
+    },
+  );
+
+  /**
    * GET /billing/invoices
    *
-   * Returns mock invoice history (3 most recent months).
+   * List org's invoices.
    * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
    */
   fastify.get(
@@ -102,39 +273,49 @@ export async function billingRoutes(fastify: FastifyInstance) {
       schema: {
         tags: ['billing'],
         summary: 'List billing invoices',
-        description: 'Returns mock invoice history for the organisation.',
+        description: 'Returns invoice history for the organisation.',
       },
     },
     async (request) => {
-      requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
 
-      const now = new Date();
+      const invoices = await billing.getInvoices(auth.organisationId);
+      return { invoices };
+    },
+  );
 
-      return {
-        invoices: [
-          {
-            id: 'inv_2026_02',
-            date: new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0],
-            amountCents: 9900,
-            status: 'PAID',
-            description: 'Professional Plan - Monthly',
-          },
-          {
-            id: 'inv_2026_01',
-            date: new Date(now.getFullYear(), now.getMonth() - 2, 1).toISOString().split('T')[0],
-            amountCents: 9900,
-            status: 'PAID',
-            description: 'Professional Plan - Monthly',
-          },
-          {
-            id: 'inv_2025_12',
-            date: new Date(now.getFullYear(), now.getMonth() - 3, 1).toISOString().split('T')[0],
-            amountCents: 9900,
-            status: 'PAID',
-            description: 'Professional Plan - Monthly',
-          },
-        ],
-      };
+  /**
+   * POST /billing/seed-plans
+   *
+   * Seed default plans. Admin only, for initial setup.
+   * RBAC: OWNER or ADMIN (ORG_SETTINGS_MANAGE)
+   */
+  fastify.post(
+    '/billing/seed-plans',
+    {
+      schema: {
+        tags: ['billing'],
+        summary: 'Seed default plans',
+        description: 'Creates the 4 default plans if they do not exist.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      const result = await billing.seedPlans();
+
+      if (result.seeded > 0) {
+        await auditLog.emitAuditEvent({
+          organisationId: auth.organisationId,
+          entityType: 'Plan',
+          entityId: 'seed',
+          action: 'CREATE',
+          actorUserId: auth.userId,
+          metadata: { seeded: result.seeded, total: result.total },
+        });
+      }
+
+      return result;
     },
   );
 }

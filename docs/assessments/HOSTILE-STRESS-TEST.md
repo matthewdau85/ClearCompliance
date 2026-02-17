@@ -234,7 +234,7 @@ Feature-complete for what? Let me list what I need to do my job that this produc
 
 ### Burned Former User
 
-It has 158 API endpoints. I have no idea what an API endpoint is. Can I use it to prepare my BAS? Can I print something to show my accountant? Can I see, in plain English, "you owe $4,200 in PAYGW for this quarter, here's why"?
+It has 169 API endpoints. I have no idea what an API endpoint is. Can I use it to prepare my BAS? Can I print something to show my accountant? Can I see, in plain English, "you owe $4,200 in PAYGW for this quarter, here's why"?
 
 Feature-complete means nothing to me. Usability-complete is what I care about. And from what I've read about the UI (20+ sidebar items, accounting jargon, BAS field codes), this is not usable by someone like me. It's usable by the person who built it, and possibly by their accountant. That's a user base of two.
 

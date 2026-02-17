@@ -200,6 +200,8 @@ model Organisation {
   basReturns       BasReturn[]
   payToAgreements  PayToAgreement[]
   outboundPayments OutboundPayment[]
+  subscriptions    Subscription[]
+  billingInvoices  BillingInvoice[]
 
   /// Agent-client relationships (when this org is an agent)
   agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
@@ -1165,4 +1167,98 @@ model WebAuthnCredential {
   @@index([userId])
   @@index([organisationId])
   @@map("webauthn_credentials")
+}
+
+// ============================================================================
+// BILLING: PLANS, SUBSCRIPTIONS & INVOICES
+// ============================================================================
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+  OVERDUE
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  name          String         // Free, Starter, Professional, Enterprise
+  slug          String         @unique
+  description   String?
+  monthlyCents  Int
+  annualCents   Int
+  maxUsers      Int
+  maxClients    Int            // For agent/practice plans
+  features      Json           // { aiFeatures, payTo, evidencePacks, prioritySupport, apiAccess, customBranding }
+  isActive      Boolean        @default(true)
+  displayOrder  Int            @default(0)
+  createdAt     DateTime       @default(now()) @db.Timestamptz
+  updatedAt     DateTime       @updatedAt @db.Timestamptz
+
+  subscriptions Subscription[]
+
+  @@index([isActive, displayOrder])
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  organisationId     String
+  planId             String
+  status             SubscriptionStatus @default(TRIALING)
+  billingCycle       BillingCycle       @default(MONTHLY)
+  currentPeriodStart DateTime           @db.Timestamptz
+  currentPeriodEnd   DateTime           @db.Timestamptz
+  trialEndsAt        DateTime?          @db.Timestamptz
+  cancelledAt        DateTime?          @db.Timestamptz
+  stripeCustomerId   String?
+  stripeSubId        String?
+  createdAt          DateTime           @default(now()) @db.Timestamptz
+  updatedAt          DateTime           @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  plan         Plan         @relation(fields: [planId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("subscriptions")
+}
+
+model BillingInvoice {
+  id               String        @id @default(cuid())
+  organisationId   String
+  subscriptionId   String?
+  invoiceNumber    String        @unique
+  description      String
+  amountCents      Int
+  taxCents         Int           @default(0)
+  totalCents       Int
+  status           InvoiceStatus @default(DRAFT)
+  issuedAt         DateTime      @default(now()) @db.Timestamptz
+  dueAt            DateTime      @db.Timestamptz
+  paidAt           DateTime?     @db.Timestamptz
+  stripeInvoiceId  String?
+  createdAt        DateTime      @default(now()) @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@index([invoiceNumber])
+  @@map("billing_invoices")
 }

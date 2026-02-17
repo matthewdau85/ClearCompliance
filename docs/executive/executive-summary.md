@@ -32,7 +32,7 @@ ClearCompliance is an Australian tax compliance management platform designed for
 
 ClearCompliance is a TypeScript monorepo comprising:
 
-- **API Gateway** (`apps/api-gateway`): Fastify-based REST API with 158 HTTP endpoints, Prisma ORM, PostgreSQL
+- **API Gateway** (`apps/api-gateway`): Fastify-based REST API with 169 HTTP endpoints, Prisma ORM, PostgreSQL
 - **Web Application** (`apps/webapp`): React + Vite SPA with role-based UI rendering
 - **Shared Package** (`packages/shared`): RBAC, tax calculators, contracts, configuration, cryptographic utilities
 - **Connectors** (`packages/connectors`): 17 integration adapters across 6 categories — Accounting Software (Xero, MYOB, QuickBooks, Reckon), Bank Feeds (ANZ, CBA, Westpac, NAB, Basiq), Payroll (KeyPay, Employment Hero), POS (Square, Lightspeed), ATO (STP, BAS), Payment Gateway (PayTo)

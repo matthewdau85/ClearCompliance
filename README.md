@@ -121,12 +121,25 @@ ClearCompliance/
 
 ### Webapp
 - React 18 + Vite 5 + TailwindCSS + Recharts visualizations
-- 20+ pages with collapsible sidebar navigation
-- JWT auth (login/signup) with 5-step startup wizard
+- 29 pages with collapsible sidebar navigation
+- JWT auth (login/signup) with 5-step startup wizard (progress indicator, skip links, sample data)
 - Client-side demo mode (DemoApiClient with 25+ data categories, no backend required)
 - Interactive guided tour with spotlight overlay
 - Regulator portal (read-only) with compliance overview
 - Organisation switcher for tax agents
+
+### Team & Billing
+- Team management (invite members, update roles, remove members)
+- Mock billing page with plan info, usage stats, invoice history
+- Mock email service with 5 templates (welcome, invite, password reset, BAS lodged, compliance alert)
+- Account lockout (5-attempt limit, 15min cooldown)
+- Session revocation on password change
+
+### Exports
+- Ledger CSV export
+- Audit Log CSV export
+- BAS HTML print export (ATO-style print-ready view)
+- Evidence pack listing with verification status
 
 ### Desktop App
 - Standalone Electron application with embedded PostgreSQL
@@ -136,9 +149,9 @@ ClearCompliance/
 
 ## API Endpoints
 
-158 HTTP endpoints across 28 route files, all under the `/v1/` prefix.
+169 HTTP endpoints across 31 route files, all under the `/v1/` prefix.
 
-**Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Demo
+**Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Team, Billing, Exports, Demo
 
 See `/docs` on a running server for the full OpenAPI spec.
 

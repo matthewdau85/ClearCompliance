@@ -33,6 +33,7 @@ import {
   CreditCard,
   Users,
   Banknote,
+  KeyRound,
   Settings as SettingsIcon,
   ChevronLeft,
   ChevronRight,
@@ -94,6 +95,7 @@ const navGroups: NavGroup[] = [
       { label: 'Settings', href: '/settings', icon: SettingsIcon },
       { label: 'Audit Log', href: '/audit', icon: ScrollText },
       { label: 'Regulator', href: '/regulator', icon: Shield },
+      { label: 'Reg. Tokens', href: '/regulator/tokens', icon: KeyRound },
       { label: 'Integrations', href: '/integrations', icon: Plug },
       { label: 'Billing', href: '/billing', icon: Banknote },
     ],
@@ -123,8 +125,18 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     setExpandedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   };
 
-  const isActive = (href: string) =>
-    href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
+  // Collect all href values to detect parent/child relationships
+  const allHrefs = navGroups.flatMap((g) => g.items.map((i) => i.href));
+
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    if (!location.pathname.startsWith(href)) return false;
+    // If another nav item is a more specific match, this one is not active
+    const hasMoreSpecific = allHrefs.some(
+      (other) => other !== href && other.startsWith(href) && location.pathname.startsWith(other),
+    );
+    return !hasMoreSpecific;
+  };
 
   // Filter Learn if disabled - check orgSettings first, then fall back to organisation
   const learnEnabled =
@@ -232,8 +244,16 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   const client = useApiClient();
   const { data: orgSettingsData } = useOrgSettings(client);
 
-  const isActive = (href: string) =>
-    href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
+  const allHrefs = navGroups.flatMap((g) => g.items.map((i) => i.href));
+
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    if (!location.pathname.startsWith(href)) return false;
+    const hasMoreSpecific = allHrefs.some(
+      (other) => other !== href && other.startsWith(href) && location.pathname.startsWith(other),
+    );
+    return !hasMoreSpecific;
+  };
 
   // Filter Learn if disabled - check orgSettings first, then fall back to organisation
   const learnEnabled =

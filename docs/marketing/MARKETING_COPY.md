@@ -181,7 +181,7 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 - **2,119 automated tests** across 124 test files
 - **36 documented controls** (SOC-style control catalogue)
 - **5 RBAC roles** with 43 granular action permissions
-- **28 API route modules** with full OpenAPI documentation
+- **31 API route modules** with full OpenAPI documentation
 - **3-layer tenant isolation** (middleware + RLS + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
 - **Ed25519 signatures** on every evidence pack
