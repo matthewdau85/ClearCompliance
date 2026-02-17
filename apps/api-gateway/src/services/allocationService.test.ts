@@ -115,6 +115,7 @@ function createMockPrisma(
       findMany: ReturnType<typeof vi.fn>;
       findFirst: ReturnType<typeof vi.fn>;
       create: ReturnType<typeof vi.fn>;
+      groupBy: ReturnType<typeof vi.fn>;
     };
     account: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
     auditLog: {
@@ -139,6 +140,7 @@ function createMockPrisma(
           createdAt: new Date(),
           updatedAt: new Date(),
         })),
+      groupBy: overrides?.ledgerEntry?.groupBy ?? vi.fn().mockResolvedValue([]),
     },
     account: {
       findMany:
@@ -569,11 +571,9 @@ describe('AllocationService', () => {
     it('should return balances for all tax accounts', async () => {
       const prisma = createMockPrisma({
         ledgerEntry: {
-          findMany: vi.fn().mockResolvedValue([
-            { ...mockGstEntry, amountCents: 50000 },
-            { ...mockGstEntry, id: 'entry_2', amountCents: 30000 },
-          ]),
-          create: vi.fn(),
+          groupBy: vi
+            .fn()
+            .mockResolvedValue([{ accountId: mockGstAccount.id, _sum: { amountCents: 80000 } }]),
         },
       });
       const service = new AllocationService(prisma);
@@ -601,20 +601,15 @@ describe('AllocationService', () => {
     });
 
     it('should sum all entries for each account', async () => {
-      const entries = [
-        { ...mockGstEntry, amountCents: 10000 },
-        { ...mockGstEntry, id: 'entry_2', amountCents: 20000 },
-        { ...mockGstEntry, id: 'entry_3', amountCents: 30000 },
-      ];
-
       const prisma = createMockPrisma({
         account: {
           findMany: vi.fn().mockResolvedValue([mockGstAccount]),
           findFirst: vi.fn().mockResolvedValue(mockGstAccount),
         },
         ledgerEntry: {
-          findMany: vi.fn().mockResolvedValue(entries),
-          create: vi.fn(),
+          groupBy: vi
+            .fn()
+            .mockResolvedValue([{ accountId: mockGstAccount.id, _sum: { amountCents: 60000 } }]),
         },
       });
       const service = new AllocationService(prisma);

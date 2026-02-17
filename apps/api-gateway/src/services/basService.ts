@@ -833,43 +833,75 @@ export class BasService {
     actorUserId: string,
     requestId?: string,
   ) {
-    const basReturn = await this.prisma.basReturn.findFirst({
-      where: { id: basReturnId, organisationId },
-    });
-
-    if (!basReturn) {
-      throw new Error('BAS return not found');
-    }
-
-    if (basReturn.status !== 'LODGED' && basReturn.status !== 'PAID') {
-      throw new Error('Only LODGED or PAID BAS returns can have ATO lodgment confirmed');
-    }
-
-    if (basReturn.atoReferenceNumber) {
-      throw new Error('ATO reference number has already been recorded');
-    }
-
-    // If status is LODGED (not yet paid), create payment entries and update to PAID
-    if (basReturn.status === 'LODGED') {
-      const paymentEntryIds = await this.createPaymentEntries(
-        this.prisma,
-        organisationId,
-        basReturn,
-        actorUserId,
-        requestId,
-      );
-
-      const updated = await this.prisma.basReturn.update({
-        where: { id: basReturnId },
-        data: {
-          status: 'PAID',
-          paidAt: new Date(),
-          paymentEntryIds,
-          atoReferenceNumber,
-        },
+    // Wrap in a transaction to prevent double-payment race condition.
+    // Without this, concurrent calls could both see status='LODGED' and
+    // each create BAS_PAYMENT ledger entries, resulting in double-booking.
+    return this.prisma.$transaction(async (tx) => {
+      const basReturn = await tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
       });
 
-      // Audit payment creation
+      if (!basReturn) {
+        throw new Error('BAS return not found');
+      }
+
+      if (basReturn.status !== 'LODGED' && basReturn.status !== 'PAID') {
+        throw new Error('Only LODGED or PAID BAS returns can have ATO lodgment confirmed');
+      }
+
+      if (basReturn.atoReferenceNumber) {
+        throw new Error('ATO reference number has already been recorded');
+      }
+
+      // If status is LODGED (not yet paid), create payment entries and update to PAID
+      if (basReturn.status === 'LODGED') {
+        const paymentEntryIds = await this.createPaymentEntries(
+          tx,
+          organisationId,
+          basReturn,
+          actorUserId,
+          requestId,
+        );
+
+        const updated = await tx.basReturn.update({
+          where: { id: basReturnId },
+          data: {
+            status: 'PAID',
+            paidAt: new Date(),
+            paymentEntryIds,
+            atoReferenceNumber,
+          },
+        });
+
+        // Audit payment creation
+        await this.auditService.emitAuditEvent({
+          organisationId,
+          entityType: 'BasReturn',
+          entityId: basReturnId,
+          action: 'UPDATE',
+          actorUserId,
+          requestId,
+          changes: {
+            status: { old: 'LODGED', new: 'PAID' },
+            atoReferenceNumber: { old: null, new: atoReferenceNumber },
+          },
+          metadata: {
+            action: 'CONFIRM_ATO_LODGMENT_WITH_PAYMENT',
+            paymentEntryIds,
+            paygwPaymentCents: basReturn.w4TotalPAYGWCents,
+            gstPaymentCents: basReturn.gstPayableCents,
+          },
+        });
+
+        return updated;
+      }
+
+      // If already PAID, just record the ATO reference number
+      const updated = await tx.basReturn.update({
+        where: { id: basReturnId },
+        data: { atoReferenceNumber },
+      });
+
       await this.auditService.emitAuditEvent({
         organisationId,
         entityType: 'BasReturn',
@@ -877,39 +909,12 @@ export class BasService {
         action: 'UPDATE',
         actorUserId,
         requestId,
-        changes: {
-          status: { old: 'LODGED', new: 'PAID' },
-          atoReferenceNumber: { old: null, new: atoReferenceNumber },
-        },
-        metadata: {
-          action: 'CONFIRM_ATO_LODGMENT_WITH_PAYMENT',
-          paymentEntryIds,
-          paygwPaymentCents: basReturn.w4TotalPAYGWCents,
-          gstPaymentCents: basReturn.gstPayableCents,
-        },
+        changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
+        metadata: { action: 'CONFIRM_ATO_LODGMENT' },
       });
 
       return updated;
-    }
-
-    // If already PAID, just record the ATO reference number
-    const updated = await this.prisma.basReturn.update({
-      where: { id: basReturnId },
-      data: { atoReferenceNumber },
     });
-
-    await this.auditService.emitAuditEvent({
-      organisationId,
-      entityType: 'BasReturn',
-      entityId: basReturnId,
-      action: 'UPDATE',
-      actorUserId,
-      requestId,
-      changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
-      metadata: { action: 'CONFIRM_ATO_LODGMENT' },
-    });
-
-    return updated;
   }
 
   /**

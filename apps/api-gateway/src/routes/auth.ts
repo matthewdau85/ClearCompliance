@@ -14,10 +14,84 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, createHash, createPublicKey, createVerify } from 'node:crypto';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 import { AuthService, ConflictError, UnauthorizedError } from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
+
+// ============================================================================
+// Xero JWKS cache for ID token verification
+// ============================================================================
+
+interface XeroJwk {
+  kty: string;
+  kid: string;
+  use: string;
+  n: string;
+  e: string;
+  alg?: string;
+}
+
+let xeroJwksCache: { keys: XeroJwk[]; fetchedAt: number } | null = null;
+const JWKS_CACHE_TTL = 3600000; // 1 hour
+
+async function getXeroJwks(): Promise<XeroJwk[]> {
+  if (xeroJwksCache && Date.now() - xeroJwksCache.fetchedAt < JWKS_CACHE_TTL) {
+    return xeroJwksCache.keys;
+  }
+  const discoveryRes = await fetch('https://identity.xero.com/.well-known/openid-configuration');
+  if (!discoveryRes.ok) throw new Error('Failed to fetch Xero OIDC discovery');
+  const discovery = (await discoveryRes.json()) as { jwks_uri: string };
+
+  const jwksRes = await fetch(discovery.jwks_uri);
+  if (!jwksRes.ok) throw new Error('Failed to fetch Xero JWKS');
+  const jwks = (await jwksRes.json()) as { keys: XeroJwk[] };
+
+  xeroJwksCache = { keys: jwks.keys, fetchedAt: Date.now() };
+  return jwks.keys;
+}
+
+function verifyXeroIdToken(
+  token: string,
+  keys: XeroJwk[],
+): { email?: string; given_name?: string; family_name?: string } {
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('Invalid ID token format');
+
+  // Decode header to find kid
+  const header = JSON.parse(Buffer.from(parts[0]!, 'base64url').toString('utf-8')) as {
+    kid?: string;
+    alg?: string;
+  };
+  const kid = header.kid;
+  const alg = header.alg || 'RS256';
+
+  if (alg !== 'RS256') throw new Error(`Unsupported algorithm: ${alg}`);
+
+  const jwk = kid ? keys.find((k) => k.kid === kid) : keys[0];
+  if (!jwk) throw new Error('No matching key found in Xero JWKS');
+
+  // Build public key from JWK
+  const publicKey = createPublicKey({
+    key: {
+      kty: jwk.kty,
+      n: jwk.n,
+      e: jwk.e,
+    },
+    format: 'jwk',
+  });
+
+  // Verify RS256 signature
+  const signingInput = `${parts[0]}.${parts[1]}`;
+  const signature = Buffer.from(parts[2]!, 'base64url');
+  const verifier = createVerify('RSA-SHA256');
+  verifier.update(signingInput);
+  if (!verifier.verify(publicKey, signature)) {
+    throw new Error('Invalid ID token signature');
+  }
+
+  return JSON.parse(Buffer.from(parts[1]!, 'base64url').toString('utf-8'));
+}
 
 const config = loadConfigOrExit();
 
@@ -393,21 +467,18 @@ export async function authRoutes(fastify: FastifyInstance) {
 
       const tokens = (await tokenResponse.json()) as { id_token?: string; access_token: string };
 
-      // Decode ID token to get email (no verification needed — obtained directly from Xero)
+      // Verify ID token signature against Xero's JWKS before trusting payload
       if (!tokens.id_token) {
         return reply.status(400).send({ error: 'No ID token in response' });
       }
 
-      const idTokenParts = tokens.id_token.split('.');
-      if (idTokenParts.length !== 3) {
-        return reply.status(400).send({ error: 'Invalid ID token format' });
-      }
-
       let idPayload: { email?: string; given_name?: string; family_name?: string };
       try {
-        idPayload = JSON.parse(Buffer.from(idTokenParts[1]!, 'base64').toString('utf-8'));
-      } catch {
-        return reply.status(400).send({ error: 'Failed to decode ID token' });
+        const jwks = await getXeroJwks();
+        idPayload = verifyXeroIdToken(tokens.id_token, jwks);
+      } catch (err) {
+        fastify.log.error({ error: err }, 'Xero ID token verification failed');
+        return reply.status(400).send({ error: 'ID token verification failed' });
       }
 
       const email = idPayload.email;

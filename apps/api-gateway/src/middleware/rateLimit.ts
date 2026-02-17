@@ -215,9 +215,17 @@ function getCategory(url: string): RateLimitCategory {
   return 'default';
 }
 
+function getClientIp(request: FastifyRequest): string {
+  // Use request.ip which respects Fastify's trustProxy setting:
+  // - When trustProxy is enabled, request.ip is derived from X-Forwarded-For
+  //   using Fastify's trusted proxy chain logic (not raw header spoofing).
+  // - When trustProxy is disabled (default), request.ip is the socket address.
+  // NEVER read X-Forwarded-For directly — it is trivially spoofable.
+  return request.ip || request.socket.remoteAddress || 'unknown';
+}
+
 function getKey(request: FastifyRequest, category: RateLimitCategory): string {
-  const ip = request.headers['x-forwarded-for'] || request.ip || 'unknown';
-  const clientIp = Array.isArray(ip) ? ip[0] : ip.split(',')[0]?.trim() || 'unknown';
+  const clientIp = getClientIp(request);
   return `${clientIp}:${category}`;
 }
 
