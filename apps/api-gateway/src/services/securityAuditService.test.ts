@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyRequest } from 'fastify';
+
+vi.mock('../utils/logger.js', () => ({
+  createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
+}));
+
 import type { SecurityAuditEvent } from './securityAuditService';
 import { extractRequestContext, logSecurityEvent } from './securityAuditService';
 import type { PrismaClient } from '@prisma/client';

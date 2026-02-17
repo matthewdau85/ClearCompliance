@@ -10,6 +10,7 @@
 
 import Redis from 'ioredis';
 import { createHash } from 'crypto';
+import { createLogger } from '../utils/logger.js';
 
 // Cache configuration
 export interface CacheConfig {
@@ -46,6 +47,7 @@ export class CacheService {
   private client: Redis | null = null;
   private config: CacheConfig;
   private connected: boolean = false;
+  private logger = createLogger('cache');
 
   constructor(config: Partial<CacheConfig> = {}) {
     this.config = { ...defaultConfig, ...config };
@@ -56,7 +58,7 @@ export class CacheService {
    */
   async connect(): Promise<void> {
     if (!this.config.enabled) {
-      console.log('Cache disabled by configuration');
+      this.logger.info('Cache disabled by configuration');
       return;
     }
 
@@ -73,9 +75,9 @@ export class CacheService {
 
       await this.client.connect();
       this.connected = true;
-      console.log('Cache connected to Redis');
+      this.logger.info('Cache connected to Redis');
     } catch (error) {
-      console.warn('Cache connection failed, running without cache:', error);
+      this.logger.warn({ err: error }, 'Cache connection failed, running without cache');
       this.client = null;
       this.connected = false;
     }
@@ -110,7 +112,7 @@ export class CacheService {
       if (value === null) return null;
       return JSON.parse(value) as T;
     } catch (error) {
-      console.warn(`Cache get error for key ${key}:`, error);
+      this.logger.warn({ key, err: error }, 'Cache get error');
       return null;
     }
   }
@@ -135,7 +137,7 @@ export class CacheService {
         }
       }
     } catch (error) {
-      console.warn(`Cache set error for key ${key}:`, error);
+      this.logger.warn({ key, err: error }, 'Cache set error');
     }
   }
 
@@ -171,7 +173,7 @@ export class CacheService {
     try {
       await this.client!.del(key);
     } catch (error) {
-      console.warn(`Cache delete error for key ${key}:`, error);
+      this.logger.warn({ key, err: error }, 'Cache delete error');
     }
   }
 
@@ -188,7 +190,7 @@ export class CacheService {
         await this.client!.del(`tag:${tag}`);
       }
     } catch (error) {
-      console.warn(`Cache invalidate by tag error for ${tag}:`, error);
+      this.logger.warn({ tag, err: error }, 'Cache invalidate by tag error');
     }
   }
 
@@ -206,7 +208,7 @@ export class CacheService {
         await this.client!.del(...unprefixedKeys);
       }
     } catch (error) {
-      console.warn(`Cache invalidate by pattern error for ${pattern}:`, error);
+      this.logger.warn({ pattern, err: error }, 'Cache invalidate by pattern error');
     }
   }
 

@@ -12,6 +12,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { AtoMonitorService } from './atoMonitorService.js';
+import { createLogger } from '../utils/logger.js';
 
 export interface ScheduledTask {
   id: string;
@@ -37,6 +38,7 @@ export class SchedulerService {
   private tasks: Map<string, ScheduledTask> = new Map();
   private intervals: Map<string, NodeJS.Timeout> = new Map();
   private running = false;
+  private logger = createLogger('scheduler');
 
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -60,7 +62,7 @@ export class SchedulerService {
       }
     }
 
-    console.log(`Scheduler started with ${this.tasks.size} tasks`);
+    this.logger.info({ taskCount: this.tasks.size }, 'Scheduler started');
   }
 
   /**
@@ -74,7 +76,7 @@ export class SchedulerService {
     }
     this.intervals.clear();
 
-    console.log('Scheduler stopped');
+    this.logger.info('Scheduler stopped');
   }
 
   /**
@@ -133,7 +135,7 @@ export class SchedulerService {
             },
           },
         });
-        console.log(`Cleaned up ${result.count} expired idempotency records`);
+        this.logger.info({ count: result.count }, 'Cleaned up expired idempotency records');
       },
     });
 
@@ -145,7 +147,7 @@ export class SchedulerService {
       enabled: false, // Disabled until retention policy is defined
       handler: async () => {
         // TODO: Implement evidence retention check
-        console.log('Evidence retention check - not implemented');
+        this.logger.info('Evidence retention check — not implemented');
       },
     });
 
@@ -158,8 +160,9 @@ export class SchedulerService {
       handler: async () => {
         const monitor = new AtoMonitorService(this.prisma);
         const result = await monitor.checkForChanges();
-        console.log(
-          `ATO monitor: checked ${result.checked} pages, ${result.changed} changes detected`,
+        this.logger.info(
+          { checked: result.checked, changed: result.changed },
+          'ATO monitor completed',
         );
       },
     });
@@ -174,9 +177,12 @@ export class SchedulerService {
         const { IngestSweepService } = await import('./ingestSweepService.js');
         const service = new IngestSweepService(this.prisma);
         const result = await service.runAll();
-        console.log(
-          `Ingest-sweep: ${result.processed} orgs processed, ` +
-            `${result.results.filter((r) => r.status === 'SUCCESS').length} succeeded`,
+        this.logger.info(
+          {
+            processed: result.processed,
+            succeeded: result.results.filter((r) => r.status === 'SUCCESS').length,
+          },
+          'Ingest-sweep completed',
         );
       },
     });
@@ -190,7 +196,7 @@ export class SchedulerService {
       handler: async () => {
         // Simple DB connectivity check
         await this.prisma.$queryRaw`SELECT 1`;
-        console.log('Health check passed');
+        this.logger.debug('Health check passed');
       },
     });
   }
@@ -208,7 +214,7 @@ export class SchedulerService {
       try {
         await this.runTask(task.id);
       } catch (error) {
-        console.error(`Task ${task.id} failed:`, error);
+        this.logger.error({ taskId: task.id, err: error }, 'Scheduled task failed');
       }
     }, intervalMs);
 

@@ -20,6 +20,7 @@ import { ConnectorCredentialService } from './connectorCredentialService.js';
 import { TransactionImportService } from './transactionImportService.js';
 import { runWithTenantContext } from '../middleware/tenantIsolation.js';
 import { connectorRegistry } from '@clearcompliance/connectors';
+import { createLogger } from '../utils/logger.js';
 
 export interface IngestSweepResult {
   logId: string;
@@ -47,6 +48,8 @@ const FREQUENCY_MS: Record<string, number> = {
 };
 
 export class IngestSweepService {
+  private logger = createLogger('ingest-sweep');
+
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
@@ -354,7 +357,7 @@ export class IngestSweepService {
         if (result.status === 'fulfilled') {
           results.push(result.value);
         } else {
-          console.error('Ingest-sweep failed:', result.reason);
+          this.logger.error({ reason: result.reason }, 'Ingest-sweep failed');
         }
       }
     }

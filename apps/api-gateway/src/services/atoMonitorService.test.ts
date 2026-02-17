@@ -8,6 +8,18 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createHash } from 'crypto';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
+
+// Mock the logger before importing the service
+const mockLogger = {
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+  debug: vi.fn(),
+};
+vi.mock('../utils/logger.js', () => ({
+  createLogger: () => mockLogger,
+}));
+
 import { AtoMonitorService } from './atoMonitorService.js';
 
 /** Compute the same SHA-256 hash the service computes internally. */
@@ -47,10 +59,11 @@ describe('AtoMonitorService', () => {
     // Save original fetch so we can restore it
     originalFetch = globalThis.fetch;
 
-    // Suppress console output during tests
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    // Reset mock logger calls
+    mockLogger.info.mockClear();
+    mockLogger.warn.mockClear();
+    mockLogger.error.mockClear();
+    mockLogger.debug.mockClear();
   });
 
   afterEach(() => {
@@ -309,9 +322,10 @@ describe('AtoMonitorService', () => {
       // Baselines created for the 4 successful URLs only
       expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(4);
 
-      // The error should be logged
-      expect(console.error).toHaveBeenCalledWith(
-        expect.stringContaining('[AtoMonitor] Failed for NAT 1004 PAYGW Schedules'),
+      // The error should be logged via structured logger
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ target: expect.stringContaining('NAT 1004') }),
+        expect.any(String),
       );
     });
 
@@ -352,9 +366,15 @@ describe('AtoMonitorService', () => {
       // Baselines created for successful URLs only
       expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(3);
 
-      // Warnings logged for the HTTP errors
-      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('HTTP 404'));
-      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('HTTP 503'));
+      // Warnings logged for the HTTP errors via structured logger
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 404 }),
+        expect.any(String),
+      );
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 503 }),
+        expect.any(String),
+      );
     });
 
     it('should not call findUnique for skipped URLs', async () => {

@@ -9,6 +9,7 @@
 
 import { createHash } from 'crypto';
 import type { PrismaClient } from '@prisma/client';
+import { createLogger } from '../utils/logger.js';
 
 const ATO_MONITORED_URLS = [
   {
@@ -49,6 +50,8 @@ function normaliseHtml(html: string): string {
 }
 
 export class AtoMonitorService {
+  private logger = createLogger('ato-monitor');
+
   constructor(private prisma: PrismaClient) {}
 
   /**
@@ -68,7 +71,7 @@ export class AtoMonitorService {
         });
 
         if (!response.ok) {
-          console.warn(`[AtoMonitor] HTTP ${response.status} for ${target.name}`);
+          this.logger.warn({ status: response.status, target: target.name }, 'Non-OK HTTP status');
           continue;
         }
 
@@ -86,14 +89,14 @@ export class AtoMonitorService {
           await this.prisma.atoMonitorHash.create({
             data: { url: target.url, lastHash: hash, lastChecked: new Date() },
           });
-          console.log(`[AtoMonitor] Baseline stored for ${target.name}`);
+          this.logger.info({ target: target.name }, 'Baseline stored');
           continue;
         }
 
         if (existing.lastHash !== hash) {
           // Change detected
           changed++;
-          console.log(`[AtoMonitor] Change detected: ${target.name}`);
+          this.logger.info({ target: target.name }, 'Change detected');
 
           const orgs = await this.prisma.organisation.findMany({ select: { id: true } });
           for (const org of orgs) {
@@ -129,7 +132,7 @@ export class AtoMonitorService {
         }
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        console.error(`[AtoMonitor] Failed for ${target.name}: ${msg}`);
+        this.logger.error({ target: target.name, err: msg }, 'Monitor check failed');
       }
     }
 
