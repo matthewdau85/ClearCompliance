@@ -192,28 +192,26 @@ export class AllocationService {
     let expectedPaygw = 0;
     const paygwSourceIds: string[] = [];
 
-    for (const entry of grossPayEntries) {
-      try {
-        const result = await this.taxService.calculate({
-          taxType: 'PAYGW',
-          amountCents: Math.abs(entry.amountCents),
-          effectiveDate,
-          options: {
-            // The pay period for PAYGW coefficient selection should match the employee's
-            // actual pay cycle (WEEKLY, FORTNIGHTLY, MONTHLY), not the compliance period type.
-            // Since individual pay cycle data isn't available at the ledger level, we infer:
-            // - Use MONTHLY for MONTHLY periods (likely monthly payroll summaries)
-            // - Use FORTNIGHTLY for QUARTERLY periods (most common Australian pay cycle)
-            payPeriod: period.periodType === 'MONTHLY' ? 'MONTHLY' : 'FORTNIGHTLY',
-            claimsTaxFreeThreshold: true,
-          },
-        });
-        expectedPaygw += result.taxAmountCents;
-        paygwSourceIds.push(entry.id);
-      } catch (err) {
-        console.warn(
-          `[AllocationService] PAYGW calculation failed for entry ${entry.id}: ${err instanceof Error ? err.message : String(err)}`,
-        );
+    // Parallel PAYGW calculation (CPU-only, no I/O dependencies between entries)
+    const paygwResults = await Promise.allSettled(
+      grossPayEntries.map((entry) =>
+        this.taxService
+          .calculate({
+            taxType: 'PAYGW',
+            amountCents: Math.abs(entry.amountCents),
+            effectiveDate,
+            options: {
+              payPeriod: period.periodType === 'MONTHLY' ? 'MONTHLY' : 'FORTNIGHTLY',
+              claimsTaxFreeThreshold: true,
+            },
+          })
+          .then((result) => ({ entryId: entry.id, taxAmountCents: result.taxAmountCents })),
+      ),
+    );
+    for (const r of paygwResults) {
+      if (r.status === 'fulfilled') {
+        expectedPaygw += r.value.taxAmountCents;
+        paygwSourceIds.push(r.value.entryId);
       }
     }
 
@@ -267,19 +265,22 @@ export class AllocationService {
     let expectedSuper = 0;
     const superSourceIds: string[] = [];
 
-    for (const entry of grossPayEntries) {
-      try {
-        const result = await this.taxService.calculate({
-          taxType: 'SUPER',
-          amountCents: Math.abs(entry.amountCents),
-          effectiveDate,
-        });
-        expectedSuper += result.taxAmountCents;
-        superSourceIds.push(entry.id);
-      } catch (err) {
-        console.warn(
-          `[AllocationService] Super calculation failed for entry ${entry.id}: ${err instanceof Error ? err.message : String(err)}`,
-        );
+    // Parallel Super calculation (CPU-only, no I/O dependencies between entries)
+    const superResults = await Promise.allSettled(
+      grossPayEntries.map((entry) =>
+        this.taxService
+          .calculate({
+            taxType: 'SUPER',
+            amountCents: Math.abs(entry.amountCents),
+            effectiveDate,
+          })
+          .then((result) => ({ entryId: entry.id, taxAmountCents: result.taxAmountCents })),
+      ),
+    );
+    for (const r of superResults) {
+      if (r.status === 'fulfilled') {
+        expectedSuper += r.value.taxAmountCents;
+        superSourceIds.push(r.value.entryId);
       }
     }
 

@@ -388,7 +388,10 @@ export class ApiClient {
    * Low-level fetch wrapper (no retry logic).
    */
   private async doRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const url = `${this.baseUrl}${path}`;
+    // Normalize paths: auto-add /v1 prefix if missing (except /health endpoints)
+    const normalizedPath =
+      path.startsWith('/v1/') || path.startsWith('/health') ? path : `/v1${path}`;
+    const url = `${this.baseUrl}${normalizedPath}`;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 
     if (this.token) {

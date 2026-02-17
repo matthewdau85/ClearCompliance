@@ -70,7 +70,10 @@ describe('ApiClient', () => {
       const result = await client.listPeriods();
 
       expect(result.periods).toHaveLength(2);
-      expect(mockFetch).toHaveBeenCalledWith('http://localhost:3000/periods', expect.any(Object));
+      expect(mockFetch).toHaveBeenCalledWith(
+        'http://localhost:3000/v1/periods',
+        expect.any(Object),
+      );
     });
   });
 
@@ -112,7 +115,7 @@ describe('ApiClient', () => {
       await client.lockPeriod('p1');
 
       expect(mockFetch).toHaveBeenCalledWith(
-        'http://localhost:3000/periods/p1/lock',
+        'http://localhost:3000/v1/periods/p1/lock',
         expect.any(Object),
       );
     });
@@ -126,7 +129,7 @@ describe('ApiClient', () => {
       await client.lockPeriod('p1', true);
 
       expect(mockFetch).toHaveBeenCalledWith(
-        'http://localhost:3000/periods/p1/lock?force=true',
+        'http://localhost:3000/v1/periods/p1/lock?force=true',
         expect.any(Object),
       );
     });
@@ -147,7 +150,7 @@ describe('ApiClient', () => {
       });
 
       expect(mockFetch).toHaveBeenCalledWith(
-        'http://localhost:3000/tax/calculate',
+        'http://localhost:3000/v1/tax/calculate',
         expect.objectContaining({
           method: 'POST',
           body: expect.stringContaining('PAYGW'),

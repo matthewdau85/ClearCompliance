@@ -370,7 +370,8 @@ function parseExpiry(expiry: string): number {
   const match = expiry.match(/^(\d+)([smhd])$/);
   if (!match) return 900; // default 15 minutes
   const value = parseInt(match[1]!, 10);
-  switch (match[2]!) {
+  const unit = match[2] as 's' | 'm' | 'h' | 'd';
+  switch (unit) {
     case 's':
       return value;
     case 'm':
@@ -379,8 +380,6 @@ function parseExpiry(expiry: string): number {
       return value * 3600;
     case 'd':
       return value * 86400;
-    default:
-      return 900;
   }
 }
 
