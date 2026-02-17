@@ -1452,6 +1452,7 @@ export interface ConnectorInfo {
   };
   logoUrl?: string;
   documentationUrl?: string;
+  displayCategory?: string;
 }
 
 export interface Integration {
