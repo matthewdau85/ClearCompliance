@@ -388,31 +388,36 @@ export class BasService {
     requestId?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      // 1. Fetch the BAS return
-      const basReturn = await tx.basReturn.findFirst({
-        where: { id: basReturnId, organisationId },
-      });
-
-      if (!basReturn) {
-        throw new Error('BAS return not found');
-      }
-
-      if (basReturn.status !== 'DRAFT') {
-        throw new Error('Only DRAFT BAS returns can be lodged');
-      }
-
-      const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
-
-      // 2. Update to LODGED
+      // 1. Atomic status transition — only succeeds if status is DRAFT
       const lodgedAt = new Date();
-      await tx.basReturn.update({
-        where: { id: basReturnId },
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'DRAFT' },
         data: {
           status: 'LODGED',
           lodgedAt,
           lodgedByUserId: actorUserId,
         },
       });
+
+      if (updated.count === 0) {
+        // Distinguish "not found" from "wrong status"
+        const existing = await tx.basReturn.findFirst({
+          where: { id: basReturnId, organisationId },
+          select: { status: true },
+        });
+        if (!existing) {
+          throw new Error('BAS return not found');
+        }
+        throw new Error('Only DRAFT BAS returns can be lodged');
+      }
+
+      // Fetch full record for downstream use
+      const basReturn = await tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+      });
+      if (!basReturn) throw new Error('BAS return not found');
+
+      const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
 
       // 3. Audit the lodgment
       const auditService = new AuditLogService(tx as unknown as PrismaClient);

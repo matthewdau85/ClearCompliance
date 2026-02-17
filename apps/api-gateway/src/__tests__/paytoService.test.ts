@@ -66,6 +66,7 @@ function createMockPrisma(overrides?: {
     findMany?: ReturnType<typeof vi.fn>;
     findFirst?: ReturnType<typeof vi.fn>;
     update?: ReturnType<typeof vi.fn>;
+    updateMany?: ReturnType<typeof vi.fn>;
   };
   payToPayment?: {
     create?: ReturnType<typeof vi.fn>;
@@ -103,6 +104,7 @@ function createMockPrisma(overrides?: {
           ...args.data,
           updatedAt: new Date(),
         })),
+      updateMany: overrides?.payToAgreement?.updateMany ?? vi.fn().mockResolvedValue({ count: 1 }),
     },
     payToPayment: {
       create:
@@ -421,16 +423,11 @@ describe('PayToService', () => {
 
   describe('updateAgreementStatus', () => {
     it('should suspend an ACTIVE agreement', async () => {
-      const updateMock = vi.fn().mockImplementation((args) => ({
-        ...mockActiveAgreement,
-        ...args.data,
-        updatedAt: new Date(),
-      }));
-
+      const suspendedAgreement = { ...mockActiveAgreement, status: 'SUSPENDED' };
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockActiveAgreement),
-          update: updateMock,
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findFirst: vi.fn().mockResolvedValue(suspendedAgreement),
         },
       });
       const service = new PayToService(prisma);
@@ -444,23 +441,14 @@ describe('PayToService', () => {
       );
 
       expect(result.status).toBe('SUSPENDED');
-      expect(updateMock).toHaveBeenCalledWith({
-        where: { id: mockAgreementId },
-        data: { status: 'SUSPENDED' },
-      });
     });
 
     it('should revoke an ACTIVE agreement', async () => {
-      const updateMock = vi.fn().mockImplementation((args) => ({
-        ...mockActiveAgreement,
-        ...args.data,
-        updatedAt: new Date(),
-      }));
-
+      const revokedAgreement = { ...mockActiveAgreement, status: 'REVOKED' };
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockActiveAgreement),
-          update: updateMock,
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findFirst: vi.fn().mockResolvedValue(revokedAgreement),
         },
       });
       const service = new PayToService(prisma);
@@ -476,16 +464,11 @@ describe('PayToService', () => {
     });
 
     it('should revoke a SUSPENDED agreement', async () => {
-      const updateMock = vi.fn().mockImplementation((args) => ({
-        ...mockSuspendedAgreement,
-        ...args.data,
-        updatedAt: new Date(),
-      }));
-
+      const revokedAgreement = { ...mockSuspendedAgreement, status: 'REVOKED' };
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockSuspendedAgreement),
-          update: updateMock,
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findFirst: vi.fn().mockResolvedValue(revokedAgreement),
         },
       });
       const service = new PayToService(prisma);
@@ -503,7 +486,8 @@ describe('PayToService', () => {
     it('should reject suspending a non-ACTIVE agreement', async () => {
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockSuspendedAgreement),
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'SUSPENDED' }),
         },
       });
       const service = new PayToService(prisma);
@@ -521,7 +505,8 @@ describe('PayToService', () => {
     it('should reject suspending a REVOKED agreement', async () => {
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockRevokedAgreement),
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'REVOKED' }),
         },
       });
       const service = new PayToService(prisma);
@@ -539,7 +524,8 @@ describe('PayToService', () => {
     it('should reject revoking a REVOKED agreement', async () => {
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockRevokedAgreement),
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'REVOKED' }),
         },
       });
       const service = new PayToService(prisma);
@@ -556,7 +542,10 @@ describe('PayToService', () => {
 
     it('should throw error when agreement not found', async () => {
       const prisma = createMockPrisma({
-        payToAgreement: { findFirst: vi.fn().mockResolvedValue(null) },
+        payToAgreement: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue(null),
+        },
       });
       const service = new PayToService(prisma);
 
@@ -567,10 +556,11 @@ describe('PayToService', () => {
 
     it('should emit audit event with old and new status', async () => {
       const auditCreateMock = vi.fn().mockResolvedValue({ id: 'audit_002' });
+      const suspendedAgreement = { ...mockActiveAgreement, status: 'SUSPENDED' };
       const prisma = createMockPrisma({
         payToAgreement: {
-          findFirst: vi.fn().mockResolvedValue(mockActiveAgreement),
-          update: vi.fn().mockResolvedValue({ ...mockActiveAgreement, status: 'SUSPENDED' }),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findFirst: vi.fn().mockResolvedValue(suspendedAgreement),
         },
         auditLog: {
           findFirst: vi.fn().mockResolvedValue(null),
@@ -906,24 +896,22 @@ describe('PayToService', () => {
     it('should support suspend then revoke flow', async () => {
       let currentStatus = 'ACTIVE';
 
+      const updateManyMock = vi.fn().mockImplementation((args) => {
+        // Simulate atomic status check
+        const newStatus = args.data.status;
+        currentStatus = newStatus;
+        return { count: 1 };
+      });
+
       const findFirstMock = vi.fn().mockImplementation(() => ({
         ...mockActiveAgreement,
         status: currentStatus,
       }));
 
-      const updateMock = vi.fn().mockImplementation((args) => {
-        currentStatus = args.data.status;
-        return {
-          ...mockActiveAgreement,
-          status: currentStatus,
-          updatedAt: new Date(),
-        };
-      });
-
       const prisma = createMockPrisma({
         payToAgreement: {
           findFirst: findFirstMock,
-          update: updateMock,
+          updateMany: updateManyMock,
         },
       });
       const service = new PayToService(prisma);

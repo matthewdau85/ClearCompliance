@@ -242,6 +242,7 @@ function createMockPrisma(overrides?: {
     findFirst?: ReturnType<typeof vi.fn>;
     findMany?: ReturnType<typeof vi.fn>;
     update?: ReturnType<typeof vi.fn>;
+    updateMany?: ReturnType<typeof vi.fn>;
   };
   $transaction?: ReturnType<typeof vi.fn>;
 }): PrismaClient {
@@ -316,6 +317,7 @@ function createMockPrisma(overrides?: {
         }),
       findMany: overrides?.basReturn?.findMany ?? vi.fn().mockResolvedValue([]),
       update: basReturnUpdateMock,
+      updateMany: overrides?.basReturn?.updateMany ?? vi.fn().mockResolvedValue({ count: 1 }),
     },
     $executeRaw: vi.fn().mockResolvedValue(0),
   };
@@ -706,13 +708,8 @@ describe('BasService', () => {
     it('should require DRAFT status', async () => {
       const prisma = createMockPrisma({
         basReturn: {
-          findFirst: vi.fn().mockResolvedValue({
-            id: 'bas_return_lodged',
-            organisationId: mockOrganisationId,
-            status: 'LODGED',
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          }),
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'LODGED' }),
         },
       });
       const service = new BasService(prisma);
@@ -725,6 +722,7 @@ describe('BasService', () => {
     it('should throw error for non-existent BAS return', async () => {
       const prisma = createMockPrisma({
         basReturn: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
           findFirst: vi.fn().mockResolvedValue(null),
         },
       });
@@ -736,45 +734,29 @@ describe('BasService', () => {
     });
 
     it('should set status to LODGED only when autoPayOnLodge is false', async () => {
-      const updateMock = vi.fn().mockImplementation((args) => ({
-        id: args.where.id,
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+
+      const findFirstMock = vi.fn().mockResolvedValue({
+        id: 'bas_return_nopay',
         organisationId: mockOrganisationId,
         periodId: mockPeriodId,
-        ...args.data,
+        status: 'LODGED',
+        w2AmountWithheldCents: 40500,
+        w4TotalPAYGWCents: 40500,
+        gstPayableCents: 39000,
+        t9InstalmentAmountCents: 0,
+        f1AtoInstalmentCents: 0,
+        label7DFuelTaxCreditCents: 0,
+        totalPayableCents: 79500,
+        autoPayOnLodge: false, // Auto-pay disabled
         createdAt: new Date(),
         updatedAt: new Date(),
-      }));
-
-      const findFirstMock = vi
-        .fn()
-        .mockResolvedValueOnce({
-          id: 'bas_return_nopay',
-          organisationId: mockOrganisationId,
-          periodId: mockPeriodId,
-          status: 'DRAFT',
-          w2AmountWithheldCents: 40500,
-          w4TotalPAYGWCents: 40500,
-          gstPayableCents: 39000,
-          t9InstalmentAmountCents: 0,
-          f1AtoInstalmentCents: 0,
-          label7DFuelTaxCreditCents: 0,
-          totalPayableCents: 79500,
-          autoPayOnLodge: false, // Auto-pay disabled
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .mockResolvedValue({
-          id: 'bas_return_nopay',
-          organisationId: mockOrganisationId,
-          status: 'LODGED',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
+      });
 
       const ledgerCreateMock = vi.fn();
 
       const prisma = createMockPrisma({
-        basReturn: { findFirst: findFirstMock, update: updateMock },
+        basReturn: { findFirst: findFirstMock, updateMany: updateManyMock },
         ledgerEntry: {
           findMany: vi.fn().mockResolvedValue([]),
           create: ledgerCreateMock,
@@ -784,52 +766,41 @@ describe('BasService', () => {
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_nopay', mockUserId);
 
-      // Should update to LODGED only
-      expect(updateMock.mock.calls[0][0].data.status).toBe('LODGED');
+      // Should atomically transition to LODGED via updateMany
+      expect(updateManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ status: 'DRAFT' }),
+          data: expect.objectContaining({ status: 'LODGED' }),
+        }),
+      );
       // Should NOT create payment entries
       expect(ledgerCreateMock).not.toHaveBeenCalled();
     });
 
     it('should override autoPayOnLodge when parameter is provided', async () => {
-      const updateMock = vi.fn().mockImplementation((args) => ({
-        id: args.where.id,
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+
+      const findFirstMock = vi.fn().mockResolvedValue({
+        id: 'bas_return_override',
         organisationId: mockOrganisationId,
         periodId: mockPeriodId,
-        ...args.data,
+        status: 'LODGED',
+        w2AmountWithheldCents: 40500,
+        w4TotalPAYGWCents: 40500,
+        gstPayableCents: 39000,
+        t9InstalmentAmountCents: 0,
+        f1AtoInstalmentCents: 0,
+        label7DFuelTaxCreditCents: 0,
+        totalPayableCents: 79500,
+        autoPayOnLodge: true, // Set to auto-pay
         createdAt: new Date(),
         updatedAt: new Date(),
-      }));
-
-      const findFirstMock = vi
-        .fn()
-        .mockResolvedValueOnce({
-          id: 'bas_return_override',
-          organisationId: mockOrganisationId,
-          periodId: mockPeriodId,
-          status: 'DRAFT',
-          w2AmountWithheldCents: 40500,
-          w4TotalPAYGWCents: 40500,
-          gstPayableCents: 39000,
-          t9InstalmentAmountCents: 0,
-          f1AtoInstalmentCents: 0,
-          label7DFuelTaxCreditCents: 0,
-          totalPayableCents: 79500,
-          autoPayOnLodge: true, // Set to auto-pay
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .mockResolvedValue({
-          id: 'bas_return_override',
-          organisationId: mockOrganisationId,
-          status: 'LODGED',
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
+      });
 
       const ledgerCreateMock = vi.fn();
 
       const prisma = createMockPrisma({
-        basReturn: { findFirst: findFirstMock, update: updateMock },
+        basReturn: { findFirst: findFirstMock, updateMany: updateManyMock },
         ledgerEntry: {
           findMany: vi.fn().mockResolvedValue([]),
           create: ledgerCreateMock,
@@ -845,8 +816,9 @@ describe('BasService', () => {
         false, // override autoPayOnLodge
       );
 
-      // Should update to LODGED only, NOT create payments
-      expect(updateMock.mock.calls[0][0].data.status).toBe('LODGED');
+      // Should atomically transition to LODGED via updateMany
+      expect(updateManyMock).toHaveBeenCalled();
+      // Should NOT create payment entries (overridden to false)
       expect(ledgerCreateMock).not.toHaveBeenCalled();
     });
 

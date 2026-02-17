@@ -150,43 +150,58 @@ export class PayToService {
     actorUserId: string,
     requestId?: string,
   ) {
-    const agreement = await this.prisma.payToAgreement.findFirst({
-      where: { id: agreementId, organisationId },
-    });
-
-    if (!agreement) {
-      throw new Error('PayTo agreement not found');
+    // Determine valid source statuses for the requested transition
+    let validFromStatuses: string[];
+    if (status === 'SUSPENDED') {
+      validFromStatuses = ['ACTIVE'];
+    } else if (status === 'REVOKED') {
+      validFromStatuses = ['ACTIVE', 'SUSPENDED'];
+    } else {
+      throw new Error(`Invalid target status: ${status}`);
     }
 
-    // Validate status transitions
-    if (status === 'SUSPENDED' && agreement.status !== 'ACTIVE') {
-      throw new Error('Only ACTIVE agreements can be suspended');
-    }
+    return this.prisma.$transaction(async (tx) => {
+      // Atomic status transition — only succeeds if current status is valid
+      const updated = await tx.payToAgreement.updateMany({
+        where: { id: agreementId, organisationId, status: { in: validFromStatuses } },
+        data: { status },
+      });
 
-    if (status === 'REVOKED' && agreement.status !== 'ACTIVE' && agreement.status !== 'SUSPENDED') {
-      throw new Error('Only ACTIVE or SUSPENDED agreements can be revoked');
-    }
+      if (updated.count === 0) {
+        // Distinguish "not found" from "invalid status"
+        const existing = await tx.payToAgreement.findFirst({
+          where: { id: agreementId, organisationId },
+          select: { status: true },
+        });
+        if (!existing) {
+          throw new Error('PayTo agreement not found');
+        }
+        if (status === 'SUSPENDED') {
+          throw new Error('Only ACTIVE agreements can be suspended');
+        }
+        throw new Error('Only ACTIVE or SUSPENDED agreements can be revoked');
+      }
 
-    const oldStatus = agreement.status;
+      // Fetch the updated record for return + audit
+      const agreement = await tx.payToAgreement.findFirst({
+        where: { id: agreementId, organisationId },
+      });
 
-    const updated = await this.prisma.payToAgreement.update({
-      where: { id: agreementId },
-      data: { status },
+      // Audit trail
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'PayToAgreement',
+        entityId: agreementId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        changes: { status: { old: validFromStatuses.join('|'), new: status } },
+        metadata: { mandateId: agreement!.mandateId },
+      });
+
+      return agreement!;
     });
-
-    // Audit trail
-    await this.auditService.emitAuditEvent({
-      organisationId,
-      entityType: 'PayToAgreement',
-      entityId: agreementId,
-      action: 'UPDATE',
-      actorUserId,
-      requestId,
-      changes: { status: { old: oldStatus, new: status } },
-      metadata: { mandateId: agreement.mandateId },
-    });
-
-    return updated;
   }
 
   /**
@@ -206,89 +221,92 @@ export class PayToService {
     actorUserId: string,
     requestId?: string,
   ) {
-    // 1. Verify agreement exists and is ACTIVE
-    const agreement = await this.prisma.payToAgreement.findFirst({
-      where: { id: agreementId, organisationId },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      // 1. Verify agreement exists and is ACTIVE
+      const agreement = await tx.payToAgreement.findFirst({
+        where: { id: agreementId, organisationId },
+      });
 
-    if (!agreement) {
-      throw new Error('PayTo agreement not found');
-    }
+      if (!agreement) {
+        throw new Error('PayTo agreement not found');
+      }
 
-    if (agreement.status !== 'ACTIVE') {
-      throw new Error('PayTo agreement is not active');
-    }
+      if (agreement.status !== 'ACTIVE') {
+        throw new Error('PayTo agreement is not active');
+      }
 
-    if (amountCents > agreement.maxAmountCents) {
-      throw new Error(
-        `Amount ${amountCents} exceeds agreement maximum of ${agreement.maxAmountCents} cents`,
-      );
-    }
+      if (amountCents > agreement.maxAmountCents) {
+        throw new Error(
+          `Amount ${amountCents} exceeds agreement maximum of ${agreement.maxAmountCents} cents`,
+        );
+      }
 
-    // Idempotency: prevent double-payment for the same BAS return
-    const existingPayment = await this.prisma.payToPayment.findFirst({
-      where: { organisationId, basReturnId, status: { in: ['SUBMITTED', 'SETTLED'] } },
-    });
-    if (existingPayment) {
-      return existingPayment; // Already submitted/settled — return existing
-    }
+      // Idempotency: prevent double-payment for the same BAS return (inside tx)
+      const existingPayment = await tx.payToPayment.findFirst({
+        where: { organisationId, basReturnId, status: { in: ['SUBMITTED', 'SETTLED'] } },
+      });
+      if (existingPayment) {
+        return existingPayment; // Already submitted/settled — return existing
+      }
 
-    // 2. Generate payment reference
-    const paymentRef = `PAY-${sha256(`${agreementId}-${basReturnId}-${Date.now()}`).substring(0, 12).toUpperCase()}`;
+      // 2. Generate payment reference
+      const paymentRef = `PAY-${sha256(`${agreementId}-${basReturnId}-${Date.now()}`).substring(0, 12).toUpperCase()}`;
 
-    // 3. In MOCK mode, auto-settle the payment; in production, submit for settlement
-    const now = new Date();
-    const isMockMode = agreement.provider?.toUpperCase().includes('MOCK') || false;
-    const paymentStatus = isMockMode ? 'SETTLED' : 'SUBMITTED';
-    const settledAt = isMockMode ? now : null;
+      // 3. In MOCK mode, auto-settle the payment; in production, submit for settlement
+      const now = new Date();
+      const isMockMode = agreement.provider?.toUpperCase().includes('MOCK') || false;
+      const paymentStatus = isMockMode ? 'SETTLED' : 'SUBMITTED';
+      const settledAt = isMockMode ? now : null;
 
-    let payment;
-    try {
-      payment = await this.prisma.payToPayment.create({
-        data: {
-          organisationId,
+      let payment;
+      try {
+        payment = await tx.payToPayment.create({
+          data: {
+            organisationId,
+            agreementId,
+            basReturnId,
+            amountCents,
+            status: paymentStatus,
+            paymentRef,
+            submittedAt: now,
+            settledAt,
+          },
+        });
+      } catch (err: any) {
+        // P2002 = unique constraint violation (partial index on basReturnId)
+        if (err?.code === 'P2002') {
+          throw new Error('A payment already exists for this BAS return');
+        }
+        throw err;
+      }
+
+      // 4. Link payment to BAS return
+      await tx.basReturn.update({
+        where: { id: basReturnId },
+        data: { payToPaymentId: payment.id },
+      });
+
+      // 5. Audit trail
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'PayToPayment',
+        entityId: payment.id,
+        action: 'CREATE',
+        actorUserId,
+        requestId,
+        metadata: {
           agreementId,
           basReturnId,
           amountCents,
-          status: paymentStatus,
           paymentRef,
-          submittedAt: now,
-          settledAt,
+          status: paymentStatus,
+          mandateId: agreement.mandateId,
         },
       });
-    } catch (err: any) {
-      // P2002 = unique constraint violation (partial index on basReturnId)
-      if (err?.code === 'P2002') {
-        throw new Error('A payment already exists for this BAS return');
-      }
-      throw err;
-    }
 
-    // 4. Link payment to BAS return
-    await this.prisma.basReturn.update({
-      where: { id: basReturnId },
-      data: { payToPaymentId: payment.id },
+      return payment;
     });
-
-    // 5. Audit trail
-    await this.auditService.emitAuditEvent({
-      organisationId,
-      entityType: 'PayToPayment',
-      entityId: payment.id,
-      action: 'CREATE',
-      actorUserId,
-      requestId,
-      metadata: {
-        agreementId,
-        basReturnId,
-        amountCents,
-        paymentRef,
-        status: paymentStatus,
-        mandateId: agreement.mandateId,
-      },
-    });
-
-    return payment;
   }
 
   /**
