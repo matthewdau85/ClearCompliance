@@ -14,7 +14,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { AllocationService } from './allocationService.js';
-import { LedgerService } from './ledgerService.js';
+// LedgerService available for future reconciliation enhancements
 import { AuditLogService } from './auditLogService.js';
 
 /**
@@ -94,7 +94,6 @@ const DEFAULT_CONFIG: ReconciliationConfig = {
  */
 export class ReconciliationService {
   private allocationService: AllocationService;
-  private ledgerService: LedgerService;
   private auditService: AuditLogService;
 
   constructor(
@@ -102,7 +101,6 @@ export class ReconciliationService {
     private config: ReconciliationConfig = DEFAULT_CONFIG,
   ) {
     this.allocationService = new AllocationService(prisma);
-    this.ledgerService = new LedgerService(prisma);
     this.auditService = new AuditLogService(prisma);
   }
 
