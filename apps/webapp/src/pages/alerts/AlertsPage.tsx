@@ -105,7 +105,7 @@ export function AlertsPage() {
     acknowledged: showAcknowledged ? undefined : false,
   };
 
-  const { data, isLoading } = useAlerts(client, queryParams);
+  const { data, isLoading, isError, refetch } = useAlerts(client, queryParams);
   const acknowledgeMutation = useAcknowledgeAlert(client);
 
   const alerts = data?.alerts || [];
@@ -174,8 +174,26 @@ export function AlertsPage() {
         </CardContent>
       </Card>
 
+      {/* Error State */}
+      {isError && (
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <AlertTriangle className="h-8 w-8 text-destructive mb-3" />
+              <p className="text-destructive font-medium">Failed to load alerts</p>
+              <p className="text-muted-foreground text-sm mt-1">
+                Please check your connection and try again.
+              </p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()}>
+                Try Again
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Alert Severity Chart */}
-      {alertsBySeverity.length > 0 ? (
+      {!isError && alertsBySeverity.length > 0 ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Alerts by Severity</CardTitle>
@@ -205,44 +223,46 @@ export function AlertsPage() {
       ) : null}
 
       {/* Alert List */}
-      <Card data-tour="alerts-list">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-            Alerts
-            {alerts.length > 0 && <Badge variant="secondary">{alerts.length}</Badge>}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <p className="text-sm text-muted-foreground py-4" role="status" aria-busy="true">
-              Loading alerts...
-            </p>
-          ) : alerts.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>
-          ) : (
-            <>
-              <div className="space-y-3" role="list" aria-label="Compliance alerts">
-                {paginateArray(alerts, page, pageSize).map((alert) => (
-                  <div
-                    key={alert.id}
-                    className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
-                    onClick={() => setSelectedAlert(alert)}
-                  >
-                    <ComplianceAlert {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)} />
-                  </div>
-                ))}
-              </div>
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                totalItems={alerts.length}
-                onPageChange={setPage}
-              />
-            </>
-          )}
-        </CardContent>
-      </Card>
+      {!isError && (
+        <Card data-tour="alerts-list">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              Alerts
+              {alerts.length > 0 && <Badge variant="secondary">{alerts.length}</Badge>}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <p className="text-sm text-muted-foreground py-4" role="status" aria-busy="true">
+                Loading alerts...
+              </p>
+            ) : alerts.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">No compliance alerts</div>
+            ) : (
+              <>
+                <div className="space-y-3" role="list" aria-label="Compliance alerts">
+                  {paginateArray(alerts, page, pageSize).map((alert) => (
+                    <div
+                      key={alert.id}
+                      className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
+                      onClick={() => setSelectedAlert(alert)}
+                    >
+                      <ComplianceAlert {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)} />
+                    </div>
+                  ))}
+                </div>
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  totalItems={alerts.length}
+                  onPageChange={setPage}
+                />
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Detail Panel */}
       <DetailPanel

@@ -100,13 +100,14 @@ interface StatCardProps {
   icon: React.ComponentType<{ className?: string }>;
   color?: string;
   to?: string;
+  loading?: boolean;
 }
 
-function StatCard({ title, value, description, icon: Icon, color, to }: StatCardProps) {
+function StatCard({ title, value, description, icon: Icon, color, to, loading }: StatCardProps) {
   const content = (
     <Card
       role="region"
-      aria-label={`${title}: ${value}`}
+      aria-label={loading ? `${title}: Loading` : `${title}: ${value}`}
       className={
         to
           ? 'cursor-pointer transition-shadow hover:shadow-md hover:ring-1 hover:ring-primary/20'
@@ -119,7 +120,11 @@ function StatCard({ title, value, description, icon: Icon, color, to }: StatCard
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold" style={color ? { color } : undefined}>
-          {value}
+          {loading ? (
+            <span className="animate-pulse bg-muted rounded w-16 h-7 inline-block" />
+          ) : (
+            value
+          )}
         </div>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </CardContent>
@@ -172,10 +177,25 @@ export function Dashboard() {
   const tour = useTour();
   const navigate = useNavigate();
   const client = useApiClient();
-  const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: balancesData, isLoading: balancesLoading } = useTaxAccountBalances(client);
-  const { data: alertsData } = useAlerts(client, { acknowledged: false });
-  const { data: obligationsData } = useObligations(client);
+  const {
+    data: periodsData,
+    isLoading: periodsLoading,
+    isError: periodsError,
+    refetch: refetchPeriods,
+  } = usePeriods(client);
+  const {
+    data: balancesData,
+    isLoading: balancesLoading,
+    isError: balancesError,
+    refetch: refetchBalances,
+  } = useTaxAccountBalances(client);
+  const {
+    data: alertsData,
+    isLoading: alertsLoading,
+    isError: alertsError,
+    refetch: refetchAlerts,
+  } = useAlerts(client, { acknowledged: false });
+  const { data: obligationsData, isLoading: obligationsLoading } = useObligations(client);
   const { data: basData } = useBasReturns(client);
   const { data: anomalyData } = useAiAnomalies(client, false);
   const { data: forecastData } = useAiForecast(client);
@@ -260,6 +280,9 @@ export function Dashboard() {
   // Count overdue obligations
   const overdueCount = obligations.filter((o: any) => o.status === 'OVERDUE').length;
 
+  // Loading states — used to prevent "0" flash and premature "All clear"
+  const coreDataLoading = periodsLoading || balancesLoading || alertsLoading || obligationsLoading;
+
   // AI Insights
   const unacknowledgedAnomalies = anomalyData?.anomalies || [];
   const forecast = forecastData?.forecast || null;
@@ -286,6 +309,30 @@ export function Dashboard() {
 
       <DemoGuide />
 
+      {/* Error Banner */}
+      {(periodsError || balancesError || alertsError) && (
+        <div className="flex items-center gap-3 p-4 rounded-lg border border-destructive/50 bg-destructive/5">
+          <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+          <div className="flex-1">
+            <p className="text-destructive font-medium">Failed to load dashboard data</p>
+            <p className="text-muted-foreground text-sm mt-0.5">
+              Some dashboard sections may be incomplete. Please check your connection and try again.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              if (periodsError) refetchPeriods();
+              if (balancesError) refetchBalances();
+              if (alertsError) refetchAlerts();
+            }}
+          >
+            Try Again
+          </Button>
+        </div>
+      )}
+
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-tour="dashboard-stats">
         <StatCard
@@ -295,6 +342,7 @@ export function Dashboard() {
           icon={Calendar}
           color={COLORS.blue}
           to="/periods?status=OPEN"
+          loading={periodsLoading}
         />
         <StatCard
           title="Locked Periods"
@@ -303,6 +351,7 @@ export function Dashboard() {
           icon={CheckCircle}
           color={COLORS.green}
           to="/periods?status=LOCKED"
+          loading={periodsLoading}
         />
         <StatCard
           title="Tax Holdings"
@@ -311,6 +360,7 @@ export function Dashboard() {
           icon={DollarSign}
           color={COLORS.purple}
           to="/accounts"
+          loading={balancesLoading}
         />
         <StatCard
           title="Alerts"
@@ -321,6 +371,7 @@ export function Dashboard() {
           icon={AlertTriangle}
           color={unacknowledgedAlerts > 0 ? COLORS.red : COLORS.green}
           to="/alerts"
+          loading={alertsLoading}
         />
       </div>
 
@@ -338,9 +389,21 @@ export function Dashboard() {
           </p>
         </CardHeader>
         <CardContent>
-          {upcomingObligations.length === 0 &&
-          openPeriods.length === 0 &&
-          unacknowledgedAlerts === 0 ? (
+          {coreDataLoading ? (
+            <div className="space-y-3" role="status" aria-busy="true">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
+                  <span className="animate-pulse bg-muted rounded-full h-3 w-3 inline-block" />
+                  <div className="flex-1 space-y-2">
+                    <span className="animate-pulse bg-muted rounded h-4 w-48 block" />
+                    <span className="animate-pulse bg-muted rounded h-3 w-32 block" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : upcomingObligations.length === 0 &&
+            openPeriods.length === 0 &&
+            unacknowledgedAlerts === 0 ? (
             <div className="flex items-center gap-2 text-green-600">
               <CheckCircle className="h-5 w-5" />
               <p className="font-medium">All clear! No pending actions.</p>
@@ -643,8 +706,8 @@ export function Dashboard() {
                     style={{ fontSize: 10 }}
                     cursor="pointer"
                     onClick={(_: any, index: number) => {
-                      const status = ['OPEN', 'LOCKED', 'ARCHIVED'][index];
-                      if (status) navigate(`/periods?status=${status}`);
+                      const entry = periodStatusData[index];
+                      if (entry) navigate(`/periods?status=${entry.name.toUpperCase()}`);
                     }}
                   >
                     {periodStatusData.map((entry, index) => (

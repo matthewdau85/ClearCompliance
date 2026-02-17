@@ -7,6 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
+import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -105,7 +106,12 @@ function ComingSoonTooltip({ children }: { children: React.ReactNode }) {
 
 export function BillingPage() {
   const client = useApiClient();
-  const { data: subData, isLoading: subLoading } = useSubscription(client);
+  const {
+    data: subData,
+    isLoading: subLoading,
+    isError: subError,
+    refetch: refetchSub,
+  } = useSubscription(client);
   const { data: invoiceData, isLoading: invoiceLoading } = useBillingInvoices(client);
 
   const subscription = subData?.subscription;
@@ -125,14 +131,27 @@ export function BillingPage() {
     );
   }
 
-  if (!subscription) {
+  if (subError || !subscription) {
     return (
       <div className="space-y-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Billing & Subscription</h1>
           <p className="text-muted-foreground">Manage your plan, usage, and invoices.</p>
         </div>
-        <p className="text-muted-foreground">Unable to load subscription data.</p>
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <AlertTriangle className="h-8 w-8 text-destructive mb-3" />
+              <p className="text-destructive font-medium">Unable to load subscription data</p>
+              <p className="text-muted-foreground text-sm mt-1">
+                Please check your connection and try again.
+              </p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchSub()}>
+                Try Again
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }

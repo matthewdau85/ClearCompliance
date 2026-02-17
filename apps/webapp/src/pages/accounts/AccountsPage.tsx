@@ -48,6 +48,8 @@ export function AccountsPage() {
   const [editIsTax, setEditIsTax] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<(typeof accounts)[0] | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { data, isLoading } = useAccounts(client);
   const accounts = data?.accounts || [];
@@ -114,20 +116,21 @@ export function AccountsPage() {
     }
   };
 
-  const handleDelete = async (account: (typeof accounts)[0]) => {
-    if (
-      !window.confirm(
-        `Are you sure you want to delete account "${account.code} — ${account.name}"?`,
-      )
-    ) {
-      return;
-    }
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await client.deleteAccount(account.id);
-      showSuccess('Account Deleted', `Account ${account.code} — ${account.name} deleted.`);
+      await client.deleteAccount(deleteTarget.id);
+      showSuccess(
+        'Account Deleted',
+        `Account ${deleteTarget.code} — ${deleteTarget.name} deleted.`,
+      );
       setSelectedAccount(null);
+      setDeleteTarget(null);
     } catch (err) {
       showError('Delete Failed', err instanceof Error ? err.message : 'Failed to delete account');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -465,7 +468,7 @@ export function AccountsPage() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => handleDelete(selectedAccount)}
+                  onClick={() => setDeleteTarget(selectedAccount)}
                 >
                   <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
                   Delete
@@ -475,6 +478,45 @@ export function AccountsPage() {
           </>
         )}
       </DetailPanel>
+
+      {/* Delete Confirmation Dialog */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete Account"
+        >
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDeleteTarget(null)} />
+          <Card className="relative z-10 max-w-sm w-full mx-4">
+            <CardHeader>
+              <CardTitle>Delete Account?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Are you sure you want to delete account{' '}
+                <strong>
+                  {deleteTarget.code} — {deleteTarget.name}
+                </strong>
+                ? This action cannot be undone.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  loading={deleting}
+                >
+                  Delete
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

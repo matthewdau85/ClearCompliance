@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge, IntegrationStatusBadge } from '@/components/ui/Badge';
@@ -68,10 +69,16 @@ export function IntegrationsPage() {
   const [editIsActive, setEditIsActive] = useState(true);
 
   const isReadOnly = useIsReadOnly();
-  const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
+  const {
+    data: connectorsData,
+    isLoading: loadingConnectors,
+    isError: connectorsError,
+    refetch: refetchConnectors,
+  } = useConnectors(client);
   const {
     data: integrationsData,
     isLoading: loadingIntegrations,
+    isError: integrationsError,
     refetch,
   } = useIntegrations(client);
 
@@ -270,6 +277,7 @@ export function IntegrationsPage() {
   };
 
   const isLoading = loadingConnectors || loadingIntegrations;
+  const isError = connectorsError || integrationsError;
 
   return (
     <div className="space-y-8">
@@ -283,8 +291,34 @@ export function IntegrationsPage() {
         <HelpPanel pageId="integrations" />
       </div>
 
+      {/* Error State */}
+      {isError && (
+        <Card>
+          <CardContent className="py-12">
+            <div className="flex flex-col items-center justify-center text-center">
+              <AlertTriangle className="h-8 w-8 text-destructive mb-3" />
+              <p className="text-destructive font-medium">Failed to load integrations</p>
+              <p className="text-muted-foreground text-sm mt-1">
+                Please check your connection and try again.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4"
+                onClick={() => {
+                  if (connectorsError) refetchConnectors();
+                  if (integrationsError) refetch();
+                }}
+              >
+                Try Again
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Connected Integrations */}
-      {integrations.length > 0 && (
+      {!isError && integrations.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Connected Integrations</CardTitle>
@@ -399,137 +433,141 @@ export function IntegrationsPage() {
       )}
 
       {/* Available Connectors */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Available Connectors</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <p className="text-muted-foreground" role="status" aria-busy="true">
-              Loading connectors...
-            </p>
-          ) : connectors.length === 0 ? (
-            <p className="text-muted-foreground">No connectors available.</p>
-          ) : (
-            <div className="space-y-8">
-              {Object.entries(connectorsByCategory).map(([category, categoryConnectors]) => (
-                <div key={category} className="space-y-4">
-                  <h3 className="text-lg font-medium">{categoryLabels[category] || category}</h3>
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {categoryConnectors.map((connector) => {
-                      const existingIntegration = getIntegrationForConnector(connector.type);
-                      const isConnected = existingIntegration?.status === 'CONNECTED';
+      {!isError && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Available Connectors</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <p className="text-muted-foreground" role="status" aria-busy="true">
+                Loading connectors...
+              </p>
+            ) : connectors.length === 0 ? (
+              <p className="text-muted-foreground">No connectors available.</p>
+            ) : (
+              <div className="space-y-8">
+                {Object.entries(connectorsByCategory).map(([category, categoryConnectors]) => (
+                  <div key={category} className="space-y-4">
+                    <h3 className="text-lg font-medium">{categoryLabels[category] || category}</h3>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      {categoryConnectors.map((connector) => {
+                        const existingIntegration = getIntegrationForConnector(connector.type);
+                        const isConnected = existingIntegration?.status === 'CONNECTED';
 
-                      return (
-                        <div key={connector.type} className="rounded-lg border p-4 space-y-3">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-start gap-3">
-                              {connector.logoUrl && (
-                                <img
-                                  src={connector.logoUrl}
-                                  alt={`${connector.name} logo`}
-                                  className="h-10 w-10 rounded-md object-contain shrink-0"
-                                />
-                              )}
-                              <div>
-                                <h4 className="font-medium">{connector.name}</h4>
-                                <p className="text-sm text-muted-foreground">
-                                  {connector.description}
-                                </p>
+                        return (
+                          <div key={connector.type} className="rounded-lg border p-4 space-y-3">
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-start gap-3">
+                                {connector.logoUrl && (
+                                  <img
+                                    src={connector.logoUrl}
+                                    alt={`${connector.name} logo`}
+                                    className="h-10 w-10 rounded-md object-contain shrink-0"
+                                  />
+                                )}
+                                <div>
+                                  <h4 className="font-medium">{connector.name}</h4>
+                                  <p className="text-sm text-muted-foreground">
+                                    {connector.description}
+                                  </p>
+                                </div>
                               </div>
+                              <Badge variant={categoryVariants[category] || 'default'}>
+                                v{connector.version}
+                              </Badge>
                             </div>
-                            <Badge variant={categoryVariants[category] || 'default'}>
-                              v{connector.version}
-                            </Badge>
-                          </div>
 
-                          <div className="flex flex-wrap gap-1">
-                            {connector.capabilities.canFetchTransactions && (
-                              <Badge variant="outline" className="text-xs">
-                                Transactions
-                              </Badge>
-                            )}
-                            {connector.capabilities.canFetchAccounts && (
-                              <Badge variant="outline" className="text-xs">
-                                Accounts
-                              </Badge>
-                            )}
-                            {connector.capabilities.canPushEntries && (
-                              <Badge variant="outline" className="text-xs">
-                                Push
-                              </Badge>
-                            )}
-                            {connector.capabilities.supportsRealTimeSync && (
-                              <Badge variant="outline" className="text-xs">
-                                Real-time
-                              </Badge>
-                            )}
-                          </div>
+                            <div className="flex flex-wrap gap-1">
+                              {connector.capabilities.canFetchTransactions && (
+                                <Badge variant="outline" className="text-xs">
+                                  Transactions
+                                </Badge>
+                              )}
+                              {connector.capabilities.canFetchAccounts && (
+                                <Badge variant="outline" className="text-xs">
+                                  Accounts
+                                </Badge>
+                              )}
+                              {connector.capabilities.canPushEntries && (
+                                <Badge variant="outline" className="text-xs">
+                                  Push
+                                </Badge>
+                              )}
+                              {connector.capabilities.supportsRealTimeSync && (
+                                <Badge variant="outline" className="text-xs">
+                                  Real-time
+                                </Badge>
+                              )}
+                            </div>
 
-                          <div className="flex gap-2">
-                            {isConnected ? (
-                              <Button size="sm" variant="secondary" disabled>
-                                Connected
-                              </Button>
-                            ) : existingIntegration ? (
-                              <Button
-                                size="sm"
-                                onClick={() => handleConnectClick(connector)}
-                                disabled={isReadOnly || createIntegration.isPending}
-                              >
-                                Resume Setup
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                onClick={() => handleConnectClick(connector)}
-                                disabled={isReadOnly || createIntegration.isPending}
-                              >
-                                Connect
-                              </Button>
-                            )}
-                            {connector.documentationUrl && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => window.open(connector.documentationUrl, '_blank')}
-                              >
-                                Docs
-                              </Button>
-                            )}
+                            <div className="flex gap-2">
+                              {isConnected ? (
+                                <Button size="sm" variant="secondary" disabled>
+                                  Connected
+                                </Button>
+                              ) : existingIntegration ? (
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleConnectClick(connector)}
+                                  disabled={isReadOnly || createIntegration.isPending}
+                                >
+                                  Resume Setup
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleConnectClick(connector)}
+                                  disabled={isReadOnly || createIntegration.isPending}
+                                >
+                                  Connect
+                                </Button>
+                              )}
+                              {connector.documentationUrl && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => window.open(connector.documentationUrl, '_blank')}
+                                >
+                                  Docs
+                                </Button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Custom Connector */}
-      <Card>
-        <CardContent className="py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-medium">Custom Connector</h3>
-              <p className="text-xs text-muted-foreground">
-                Connect to a system not listed above using a custom API integration.
-              </p>
+      {!isError && (
+        <Card>
+          <CardContent className="py-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium">Custom Connector</h3>
+                <p className="text-xs text-muted-foreground">
+                  Connect to a system not listed above using a custom API integration.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowCustomModal(true)}
+                disabled={isReadOnly}
+              >
+                Add Custom
+              </Button>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setShowCustomModal(true)}
-              disabled={isReadOnly}
-            >
-              Add Custom
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Connect Modal */}
       {(connectingConnector || showCustomModal) && (
@@ -624,6 +662,9 @@ export function IntegrationsPage() {
               <CardTitle>Imported Transactions</CardTitle>
             </CardHeader>
             <CardContent>
+              <div className="bg-amber-50 border border-amber-200 rounded-md p-3 mb-4 text-sm text-amber-800">
+                Sample data shown below. Connect your bank feed to import real transactions.
+              </div>
               <div className="space-y-2">
                 {[
                   {
@@ -675,9 +716,6 @@ export function IntegrationsPage() {
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground mt-4">
-                Showing sample transactions. Connect your bank feed to import real transactions.
-              </p>
               <div className="flex justify-end mt-4">
                 <Button variant="outline" onClick={() => setShowTransactions(null)}>
                   Close

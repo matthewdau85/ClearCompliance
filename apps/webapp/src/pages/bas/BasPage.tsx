@@ -506,6 +506,7 @@ export function BasPage() {
   const [showAdjustments, setShowAdjustments] = useState(false);
   const [adjustmentsSaving, setAdjustmentsSaving] = useState(false);
   const [deletingBasId, setDeletingBasId] = useState<string | null>(null);
+  const [deleteBasConfirmId, setDeleteBasConfirmId] = useState<string | null>(null);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading, refetch: refetchBas } = useBasReturns(client);
@@ -575,9 +576,9 @@ export function BasPage() {
     }
   };
 
-  const handleDeleteBas = useCallback(
+  const confirmDeleteBas = useCallback(
     async (basId: string) => {
-      if (!window.confirm('Delete this draft BAS return?')) return;
+      setDeleteBasConfirmId(null);
       setDeletingBasId(basId);
       try {
         await client.deleteBasReturn(basId);
@@ -1412,7 +1413,7 @@ export function BasPage() {
                   {!isReadOnly && (
                     <Button
                       variant="outline"
-                      onClick={() => handleDeleteBas(selectedBas.id)}
+                      onClick={() => setDeleteBasConfirmId(selectedBas.id)}
                       disabled={deletingBasId === selectedBas.id}
                       loading={deletingBasId === selectedBas.id}
                     >
@@ -1584,7 +1585,7 @@ export function BasPage() {
                               size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleDeleteBas(bas.id);
+                                setDeleteBasConfirmId(bas.id);
                               }}
                               disabled={deletingBasId === bas.id}
                               loading={deletingBasId === bas.id}
@@ -1619,6 +1620,44 @@ export function BasPage() {
           onConfirm={handleConfirmAto}
           isPending={confirmAto.isPending}
         />
+      )}
+
+      {/* Delete Draft BAS Confirmation Dialog */}
+      {deleteBasConfirmId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete Draft BAS"
+        >
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setDeleteBasConfirmId(null)}
+          />
+          <Card className="relative z-10 max-w-sm w-full mx-4">
+            <CardHeader>
+              <CardTitle>Delete Draft BAS?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Are you sure you want to delete this draft BAS return? This action cannot be undone.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setDeleteBasConfirmId(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => confirmDeleteBas(deleteBasConfirmId)}
+                  disabled={deletingBasId === deleteBasConfirmId}
+                  loading={deletingBasId === deleteBasConfirmId}
+                >
+                  Delete
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {/* History Detail Panel */}
