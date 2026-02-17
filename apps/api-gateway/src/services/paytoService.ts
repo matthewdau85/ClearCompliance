@@ -242,18 +242,27 @@ export class PayToService {
     const paymentStatus = isMockMode ? 'SETTLED' : 'SUBMITTED';
     const settledAt = isMockMode ? now : null;
 
-    const payment = await this.prisma.payToPayment.create({
-      data: {
-        organisationId,
-        agreementId,
-        basReturnId,
-        amountCents,
-        status: paymentStatus,
-        paymentRef,
-        submittedAt: now,
-        settledAt,
-      },
-    });
+    let payment;
+    try {
+      payment = await this.prisma.payToPayment.create({
+        data: {
+          organisationId,
+          agreementId,
+          basReturnId,
+          amountCents,
+          status: paymentStatus,
+          paymentRef,
+          submittedAt: now,
+          settledAt,
+        },
+      });
+    } catch (err: any) {
+      // P2002 = unique constraint violation (partial index on basReturnId)
+      if (err?.code === 'P2002') {
+        throw new Error('A payment already exists for this BAS return');
+      }
+      throw err;
+    }
 
     // 4. Link payment to BAS return
     await this.prisma.basReturn.update({

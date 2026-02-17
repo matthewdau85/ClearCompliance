@@ -263,79 +263,90 @@ export class BasService {
     const t2InstalmentRate = 0; // TODO: Source from ATO PAYG instalment notice
 
     // 13. Create BasReturn record
-    const basReturn = await this.prisma.basReturn.create({
-      data: {
-        organisationId,
-        periodId,
-        status: 'DRAFT',
-        periodType: period.periodType,
-        periodStart: period.startDate,
-        periodEnd: period.endDate,
+    // The partial unique index bas_return_org_period_active catches race conditions
+    // where two concurrent requests pass the application-level check above.
+    let basReturn;
+    try {
+      basReturn = await this.prisma.basReturn.create({
+        data: {
+          organisationId,
+          periodId,
+          status: 'DRAFT',
+          periodType: period.periodType,
+          periodStart: period.startDate,
+          periodEnd: period.endDate,
 
-        // PAYGW
-        w1TotalSalaryWagesCents: w1Cents,
-        w2AmountWithheldCents: w2Cents,
-        w3AbnWithholdingCents: w3Cents,
-        w4TotalPAYGWCents: w4Cents,
-        w5VoluntaryAgreementCents: w5Cents,
+          // PAYGW
+          w1TotalSalaryWagesCents: w1Cents,
+          w2AmountWithheldCents: w2Cents,
+          w3AbnWithholdingCents: w3Cents,
+          w4TotalPAYGWCents: w4Cents,
+          w5VoluntaryAgreementCents: w5Cents,
 
-        // GST
-        g1TotalSalesCents: g1Cents,
-        g2ExportSalesCents: g2Cents,
-        g3OtherGSTFreeCents: g3Cents,
-        g4InputTaxedSalesCents: g4Cents,
-        g5GSTFreeSubtotalCents: g5Cents,
-        g6TotalSalesSubjectCents: g6Cents,
-        g7AdjustmentsCents: g7Cents,
-        g8TotalSalesAfterAdjCents: g8Cents,
-        g9ExportWithGSTCents: g9Cents,
-        g10CapitalPurchasesCents: g10Cents,
-        g11NonCapitalPurchasesCents: g11Cents,
-        g12TotalPurchasesCents: g12Cents,
-        g13InputTaxedPurchasesCents: g13Cents,
-        g14SubtotalPurchasesCents: g14Cents,
-        g15PrivateUsePurchasesCents: g15Cents,
-        g16SubtotalPurchases2Cents: g16Cents,
-        g17TotalPurchasesSubjectCents: g17Cents,
-        g18AdjustmentsPurchCents: g18Cents,
-        g19TotalPurchasesAfterAdjCents: g19Cents,
-        g20PurchasesGSTCents: g20Cents,
-        label1AGSTOnSalesCents: label1ACents,
-        label1BGSTPurchasesCents: label1BCents,
+          // GST
+          g1TotalSalesCents: g1Cents,
+          g2ExportSalesCents: g2Cents,
+          g3OtherGSTFreeCents: g3Cents,
+          g4InputTaxedSalesCents: g4Cents,
+          g5GSTFreeSubtotalCents: g5Cents,
+          g6TotalSalesSubjectCents: g6Cents,
+          g7AdjustmentsCents: g7Cents,
+          g8TotalSalesAfterAdjCents: g8Cents,
+          g9ExportWithGSTCents: g9Cents,
+          g10CapitalPurchasesCents: g10Cents,
+          g11NonCapitalPurchasesCents: g11Cents,
+          g12TotalPurchasesCents: g12Cents,
+          g13InputTaxedPurchasesCents: g13Cents,
+          g14SubtotalPurchasesCents: g14Cents,
+          g15PrivateUsePurchasesCents: g15Cents,
+          g16SubtotalPurchases2Cents: g16Cents,
+          g17TotalPurchasesSubjectCents: g17Cents,
+          g18AdjustmentsPurchCents: g18Cents,
+          g19TotalPurchasesAfterAdjCents: g19Cents,
+          g20PurchasesGSTCents: g20Cents,
+          label1AGSTOnSalesCents: label1ACents,
+          label1BGSTPurchasesCents: label1BCents,
 
-        // PAYG Instalment
-        t1InstalmentIncomeCents: t1InstalmentIncome,
-        t2InstalmentRateBasisPts: t2InstalmentRate,
-        t9InstalmentAmountCents: t9Cents,
+          // PAYG Instalment
+          t1InstalmentIncomeCents: t1InstalmentIncome,
+          t2InstalmentRateBasisPts: t2InstalmentRate,
+          t9InstalmentAmountCents: t9Cents,
 
-        // FBT
-        f1AtoInstalmentCents: f1Cents,
+          // FBT
+          f1AtoInstalmentCents: f1Cents,
 
-        // Credits
-        label5AInstalmentCreditCents: label5ACents,
-        label5BVariationCreditCents: label5BCents,
-        label6ADeferredInstalmentCents: label6ACents,
-        label6BDeferredCreditCents: label6BCents,
+          // Credits
+          label5AInstalmentCreditCents: label5ACents,
+          label5BVariationCreditCents: label5BCents,
+          label6ADeferredInstalmentCents: label6ACents,
+          label6BDeferredCreditCents: label6BCents,
 
-        // Wine Equalisation Tax
-        label1CNetWETPayableCents: label1CCents,
+          // Wine Equalisation Tax
+          label1CNetWETPayableCents: label1CCents,
 
-        // Fuel Tax Credits
-        label7CEligibleLitres: label7CLitres,
-        label7DFuelTaxCreditCents: label7DCents,
+          // Fuel Tax Credits
+          label7CEligibleLitres: label7CLitres,
+          label7DFuelTaxCreditCents: label7DCents,
 
-        // Luxury Car Tax
-        label7ALCTPayableCents: label7ACents,
-        label7BLCTRefundableCents: label7BCents,
+          // Luxury Car Tax
+          label7ALCTPayableCents: label7ACents,
+          label7BLCTRefundableCents: label7BCents,
 
-        // Calculated
-        gstPayableCents,
-        totalPayableCents,
-        fieldMapping: fieldMapping as any,
-        autoPayOnLodge,
-        paymentDueDate,
-      },
-    });
+          // Calculated
+          gstPayableCents,
+          totalPayableCents,
+          fieldMapping: fieldMapping as any,
+          autoPayOnLodge,
+          paymentDueDate,
+        },
+      });
+    } catch (err: any) {
+      // P2002 = unique constraint violation (partial index on org+period)
+      if (err?.code === 'P2002') {
+        throw new Error('A BAS return already exists for this period');
+      }
+      throw err;
+    }
 
     // 14. Audit trail
     await this.auditService.emitAuditEvent({
@@ -966,6 +977,11 @@ export class BasService {
     const g19 = g17 + g18;
     const g20 = Math.round(g19 / 11);
 
+    // Recalculate 1B from G20 — G20 IS the GST on purchases after manual adjustments
+    const newLabel1B = g20;
+    // Recalculate GST payable from 1A (sales GST, unchanged) minus new 1B
+    const newGstPayable = basReturn.label1AGSTOnSalesCents - newLabel1B;
+
     // Credit fields
     const label5A =
       overrides.label5AInstalmentCreditCents ?? basReturn.label5AInstalmentCreditCents;
@@ -975,20 +991,20 @@ export class BasService {
     const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
     const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
 
-    // Recalculate Label 9
+    // Recalculate Label 9 using the updated GST payable (not the stale DB value)
     const totalPayableCents =
-      basReturn.gstPayableCents +
+      newGstPayable +
       basReturn.w4TotalPAYGWCents +
       basReturn.w5VoluntaryAgreementCents +
       basReturn.t9InstalmentAmountCents +
       basReturn.f1AtoInstalmentCents +
-      (basReturn as any).label1CNetWETPayableCents +
-      (basReturn as any).label7ALCTPayableCents -
+      basReturn.label1CNetWETPayableCents +
+      basReturn.label7ALCTPayableCents -
       label5A -
       label5B -
       label6A -
       label6B -
-      (basReturn as any).label7BLCTRefundableCents -
+      basReturn.label7BLCTRefundableCents -
       basReturn.label7DFuelTaxCreditCents;
 
     const updated = await this.prisma.basReturn.update({
@@ -1012,6 +1028,8 @@ export class BasService {
         g18AdjustmentsPurchCents: g18,
         g19TotalPurchasesAfterAdjCents: g19,
         g20PurchasesGSTCents: g20,
+        label1BGSTPurchasesCents: newLabel1B,
+        gstPayableCents: newGstPayable,
         label5AInstalmentCreditCents: label5A,
         label5BVariationCreditCents: label5B,
         label6ADeferredInstalmentCents: label6A,

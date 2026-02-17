@@ -93,6 +93,103 @@ function verifyXeroIdToken(
   return JSON.parse(Buffer.from(parts[1]!, 'base64url').toString('utf-8'));
 }
 
+// ============================================================================
+// OAuth State Store — pluggable backend (in-memory default, Redis for multi-instance)
+// ============================================================================
+
+interface OAuthStateData {
+  codeVerifier: string;
+  mode: 'login' | 'signup';
+  redirectUri: string;
+  createdAt: number;
+}
+
+interface OAuthStateStore {
+  set(state: string, data: OAuthStateData, ttlMs: number): Promise<void>;
+  get(state: string): Promise<OAuthStateData | null>;
+  delete(state: string): Promise<void>;
+}
+
+class InMemoryOAuthStateStore implements OAuthStateStore {
+  private store = new Map<string, { data: OAuthStateData; expiresAt: number }>();
+  private cleanupTimer: ReturnType<typeof setInterval>;
+
+  constructor() {
+    this.cleanupTimer = setInterval(() => this.cleanup(), 5 * 60 * 1000);
+    this.cleanupTimer.unref();
+  }
+
+  async set(state: string, data: OAuthStateData, ttlMs: number): Promise<void> {
+    this.store.set(state, { data, expiresAt: Date.now() + ttlMs });
+  }
+
+  async get(state: string): Promise<OAuthStateData | null> {
+    const entry = this.store.get(state);
+    if (!entry || entry.expiresAt < Date.now()) {
+      this.store.delete(state);
+      return null;
+    }
+    return entry.data;
+  }
+
+  async delete(state: string): Promise<void> {
+    this.store.delete(state);
+  }
+
+  private cleanup(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.store.entries()) {
+      if (entry.expiresAt < now) this.store.delete(key);
+    }
+  }
+}
+
+class RedisOAuthStateStore implements OAuthStateStore {
+  private client: import('ioredis').default | null = null;
+  private fallback = new InMemoryOAuthStateStore();
+  private prefix: string;
+
+  constructor(redisUrl: string, prefix = 'oauth_state:') {
+    this.prefix = prefix;
+    this.initClient(redisUrl);
+  }
+
+  private async initClient(redisUrl: string): Promise<void> {
+    try {
+      const Redis = (await import('ioredis')).default;
+      this.client = new Redis(redisUrl, {
+        maxRetriesPerRequest: 1,
+        enableReadyCheck: false,
+        lazyConnect: true,
+      });
+      await this.client.connect();
+    } catch {
+      this.client = null;
+    }
+  }
+
+  async set(state: string, data: OAuthStateData, ttlMs: number): Promise<void> {
+    if (!this.client) return this.fallback.set(state, data, ttlMs);
+    await this.client.set(this.prefix + state, JSON.stringify(data), 'PX', ttlMs);
+  }
+
+  async get(state: string): Promise<OAuthStateData | null> {
+    if (!this.client) return this.fallback.get(state);
+    const raw = await this.client.get(this.prefix + state);
+    return raw ? (JSON.parse(raw) as OAuthStateData) : null;
+  }
+
+  async delete(state: string): Promise<void> {
+    if (!this.client) return this.fallback.delete(state);
+    await this.client.del(this.prefix + state);
+  }
+}
+
+// Auto-select store based on REDIS_URL
+const oauthStateStore: OAuthStateStore = process.env.REDIS_URL
+  ? new RedisOAuthStateStore(process.env.REDIS_URL)
+  : new InMemoryOAuthStateStore();
+
 const config = loadConfigOrExit();
 
 const SignupSchema = z.object({
@@ -335,25 +432,7 @@ export async function authRoutes(fastify: FastifyInstance) {
   // Xero SSO (OpenID Connect)
   // =========================================================================
 
-  /** In-memory state store for Xero OAuth PKCE — TTL: 10 minutes */
-  const xeroOAuthStates = new Map<
-    string,
-    { codeVerifier: string; mode: 'login' | 'signup'; redirectUri: string; createdAt: number }
-  >();
-
-  // Clean up expired states every 5 minutes
-  const XO_TTL = 10 * 60 * 1000;
-  setInterval(
-    () => {
-      const now = Date.now();
-      for (const [state, data] of xeroOAuthStates.entries()) {
-        if (now - data.createdAt > XO_TTL) {
-          xeroOAuthStates.delete(state);
-        }
-      }
-    },
-    5 * 60 * 1000,
-  ).unref();
+  const XO_TTL = 10 * 60 * 1000; // 10-minute PKCE state TTL
 
   /**
    * POST /auth/xero/authorize — Start Xero SSO flow
@@ -390,7 +469,11 @@ export async function authRoutes(fastify: FastifyInstance) {
       const codeVerifier = randomBytes(64).toString('hex').substring(0, 128);
       const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url');
 
-      xeroOAuthStates.set(state, { codeVerifier, mode, redirectUri, createdAt: Date.now() });
+      await oauthStateStore.set(
+        state,
+        { codeVerifier, mode, redirectUri, createdAt: Date.now() },
+        XO_TTL,
+      );
 
       const authUrl = new URL('https://login.xero.com/identity/connect/authorize');
       authUrl.searchParams.set('response_type', 'code');
@@ -432,11 +515,11 @@ export async function authRoutes(fastify: FastifyInstance) {
         orgName?: string;
       };
 
-      const stateData = xeroOAuthStates.get(state);
+      const stateData = await oauthStateStore.get(state);
       if (!stateData) {
         return reply.status(400).send({ error: 'Invalid or expired state parameter' });
       }
-      xeroOAuthStates.delete(state);
+      await oauthStateStore.delete(state);
 
       const xeroClientId = config.security.xeroClientId!;
       const xeroClientSecret = config.security.xeroClientSecret;
