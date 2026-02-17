@@ -98,18 +98,36 @@ export interface WithdrawalValidationResult {
 }
 
 /**
- * Find a designated tax account by trying multiple patterns.
- * Tries exact code prefix first, then code substring, then name substring.
+ * Find a designated tax account by trying multiple patterns with priority-based matching.
+ *
+ * Matching priority (highest to lowest):
+ * 1. Exact code match (case-insensitive)
+ * 2. Exact name match (case-insensitive)
+ * 3. Code starts with pattern
+ * 4. Code or name includes pattern (last resort)
+ *
+ * This prevents ambiguous matches — e.g., "PAYROLL" matching a "Payroll PAYGW"
+ * account before the correct "Payroll Tax" account.
  */
 function findTaxAccount(accounts: any[], ...patterns: string[]) {
   for (const pattern of patterns) {
-    const found = accounts.find(
-      (a: any) =>
-        a.code.toUpperCase().startsWith(pattern) ||
-        a.code.toUpperCase().includes(pattern) ||
-        a.name.toUpperCase().includes(pattern),
+    // Priority 1: exact code match
+    const exactCode = accounts.find((a: any) => a.code.toUpperCase() === pattern);
+    if (exactCode) return exactCode;
+
+    // Priority 2: exact name match
+    const exactName = accounts.find((a: any) => a.name.toUpperCase() === pattern);
+    if (exactName) return exactName;
+
+    // Priority 3: code starts with pattern
+    const codePrefix = accounts.find((a: any) => a.code.toUpperCase().startsWith(pattern));
+    if (codePrefix) return codePrefix;
+
+    // Priority 4: code or name includes pattern (last resort)
+    const includes = accounts.find(
+      (a: any) => a.code.toUpperCase().includes(pattern) || a.name.toUpperCase().includes(pattern),
     );
-    if (found) return found;
+    if (includes) return includes;
   }
   return undefined;
 }
@@ -408,6 +426,10 @@ export class AllocationService {
     const totalExpected = recommendations.reduce((sum, r) => sum + r.expectedAmountCents, 0);
     const totalAllocated = recommendations.reduce((sum, r) => sum + r.currentAllocatedCents, 0);
 
+    // Resolve effective plugin based on period start date instead of hardcoding
+    const effectivePlugin = this.taxService.getEffectivePlugin('AU', effectiveDate);
+    const pluginId = effectivePlugin?.manifest?.id ?? 'au-2024';
+
     return {
       periodId,
       calculatedAt: new Date().toISOString(),
@@ -415,7 +437,7 @@ export class AllocationService {
       totalExpectedCents: totalExpected,
       totalAllocatedCents: totalAllocated,
       totalGapCents: totalExpected - totalAllocated,
-      pluginId: 'au-2024',
+      pluginId,
     };
   }
 

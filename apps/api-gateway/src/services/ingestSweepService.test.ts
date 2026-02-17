@@ -37,7 +37,7 @@ const {
 // ── Module-level mocks ──
 
 vi.mock('../middleware/tenantIsolation.js', () => ({
-  setTenantContext: vi.fn(),
+  runWithTenantContext: vi.fn((_orgId: string, fn: () => any) => fn()),
 }));
 
 vi.mock('./connectorIntegrationService.js', () => ({
@@ -280,10 +280,9 @@ describe('IngestSweepService', () => {
       expect(result.sweepDetails[0].taxType).toBe('PAYGW');
       expect(result.errors).toHaveLength(0);
 
-      // Verify tenant context was set and cleared
-      const { setTenantContext } = await import('../middleware/tenantIsolation.js');
-      expect(setTenantContext).toHaveBeenCalledWith(ORG_ID);
-      expect(setTenantContext).toHaveBeenCalledWith(null);
+      // Verify tenant context was set via runWithTenantContext
+      const { runWithTenantContext } = await import('../middleware/tenantIsolation.js');
+      expect(runWithTenantContext).toHaveBeenCalledWith(ORG_ID, expect.any(Function));
     });
 
     it('should filter allocations by enabledTaxTypes when set', async () => {

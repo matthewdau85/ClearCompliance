@@ -51,15 +51,17 @@ const mockDraftBasReturn = {
   g18AdjustmentsPurchCents: 0,
 
   // Derived fields (will be recalculated)
+  // Consistent with prepareBas: g14=0 (no override), g16=0, g17=g12=88000,
+  // g19=88000, g20=round(88000/11)=8000 — matches label1B.
   g5GSTFreeSubtotalCents: 0,
   g6TotalSalesSubjectCents: 429000,
   g8TotalSalesAfterAdjCents: 429000,
   g12TotalPurchasesCents: 88000,
-  g14SubtotalPurchasesCents: 88000,
-  g16SubtotalPurchases2Cents: 88000,
-  g17TotalPurchasesSubjectCents: 0,
-  g19TotalPurchasesAfterAdjCents: 0,
-  g20PurchasesGSTCents: 0,
+  g14SubtotalPurchasesCents: 0,
+  g16SubtotalPurchases2Cents: 0,
+  g17TotalPurchasesSubjectCents: 88000,
+  g19TotalPurchasesAfterAdjCents: 88000,
+  g20PurchasesGSTCents: 8000,
 
   // PAYG/FBT fields
   t9InstalmentAmountCents: 0,
@@ -267,16 +269,16 @@ describe('BasService - updateBasAdjustments', () => {
 
       // G12 = G10 + G11 = 100000 + 88000 = 188000
       expect(updateData.g12TotalPurchasesCents).toBe(188000);
-      // G14 = overrides.g14PurchasesNoGSTCents ?? basReturn.g14SubtotalPurchasesCents = 88000
-      expect(updateData.g14SubtotalPurchasesCents).toBe(88000);
-      // G16 = G13 + G14 + G15 = 20000 + 88000 + 10000 = 118000
-      expect(updateData.g16SubtotalPurchases2Cents).toBe(118000);
-      // G17 = G12 - G16 = 188000 - 118000 = 70000
-      expect(updateData.g17TotalPurchasesSubjectCents).toBe(70000);
-      // G19 = G17 + G18 = 70000 + 5000 = 75000
-      expect(updateData.g19TotalPurchasesAfterAdjCents).toBe(75000);
-      // G20 = Math.round(G19 / 11) = Math.round(75000 / 11) = 6818
-      expect(updateData.g20PurchasesGSTCents).toBe(6818);
+      // G14 = overrides.g14PurchasesNoGSTCents ?? basReturn.g14SubtotalPurchasesCents = 0
+      expect(updateData.g14SubtotalPurchasesCents).toBe(0);
+      // G16 = G13 + G14 + G15 = 20000 + 0 + 10000 = 30000
+      expect(updateData.g16SubtotalPurchases2Cents).toBe(30000);
+      // G17 = G12 - G16 = 188000 - 30000 = 158000
+      expect(updateData.g17TotalPurchasesSubjectCents).toBe(158000);
+      // G19 = G17 + G18 = 158000 + 5000 = 163000
+      expect(updateData.g19TotalPurchasesAfterAdjCents).toBe(163000);
+      // G20 = Math.round(G19 / 11) = Math.round(163000 / 11) = 14818
+      expect(updateData.g20PurchasesGSTCents).toBe(14818);
     });
   });
 

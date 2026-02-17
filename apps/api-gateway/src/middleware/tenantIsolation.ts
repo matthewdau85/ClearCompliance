@@ -72,6 +72,35 @@ export function setTenantContext(organisationId: string | null): void {
   tenantStorage.enterWith(organisationId);
 }
 
+/**
+ * Run a function within an isolated tenant context.
+ *
+ * Unlike `setTenantContext` (which uses `enterWith` and replaces the store
+ * for the entire async execution chain), this creates a new isolated context
+ * via `AsyncLocalStorage.run()`. This guarantees that concurrent calls
+ * cannot leak tenant context to each other — critical for batch processing
+ * where multiple orgs are processed in parallel.
+ */
+export function runWithTenantContext<T>(
+  organisationId: string,
+  fn: () => T | Promise<T>,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    tenantStorage.run(organisationId, () => {
+      try {
+        const result = fn();
+        if (result instanceof Promise) {
+          result.then(resolve, reject);
+        } else {
+          resolve(result);
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
 /** Get the current organisation context */
 export function getTenantContext(): string | null {
   return tenantStorage.getStore() ?? null;
