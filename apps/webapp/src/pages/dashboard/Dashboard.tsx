@@ -956,36 +956,69 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Quick Actions */}
-        <Card data-tour="dashboard-quick-actions">
+        {/* What's Due Next */}
+        <Card data-tour="dashboard-quick-actions" className="border-primary/20">
           <CardHeader>
-            <CardTitle className="text-lg">Quick Actions</CardTitle>
+            <div className="flex items-center gap-2">
+              <Clock className="h-5 w-5 text-primary" />
+              <CardTitle className="text-lg">What's Due Next</CardTitle>
+            </div>
           </CardHeader>
-          <CardContent>
-            <nav aria-label="Quick actions" className="grid grid-cols-2 gap-3">
-              <Link to="/periods">
+          <CardContent className="space-y-4">
+            {/* Next BAS / Obligation */}
+            {coreDataLoading ? (
+              <div className="space-y-2">
+                <span className="animate-pulse bg-muted rounded h-4 w-48 block" />
+                <span className="animate-pulse bg-muted rounded h-3 w-32 block" />
+              </div>
+            ) : upcomingObligations.length > 0 ? (
+              <div className="space-y-3">
+                {upcomingObligations.slice(0, 2).map((o: any) => (
+                  <div key={o.id} className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium">{formatLabel(o.obligationType)}</p>
+                      <p
+                        className={`text-xs ${o.status === 'OVERDUE' ? 'text-red-500 font-medium' : 'text-muted-foreground'}`}
+                      >
+                        {o.status === 'OVERDUE' ? 'OVERDUE — ' : ''}Due {formatDate(o.dueDate)}
+                      </p>
+                    </div>
+                    <span className="text-sm font-semibold">{formatCurrency(o.amountCents)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-green-600">
+                <CheckCircle className="h-4 w-4" />
+                <p className="text-sm font-medium">No upcoming deadlines</p>
+              </div>
+            )}
+
+            {/* Workflow CTA */}
+            <div className="pt-2 border-t">
+              <Link to="/workflow">
                 <Button className="w-full" size="sm">
-                  Manage Periods
+                  Continue BAS Workflow
+                  <ArrowRight className="ml-1.5 h-3 w-3" />
                 </Button>
               </Link>
-              <Link to="/ledger">
+            </div>
+
+            {/* Quick links */}
+            <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2">
+              <Link to="/periods">
                 <Button variant="outline" className="w-full" size="sm">
-                  View Ledger
-                </Button>
-              </Link>
-              <Link to="/reconciliation">
-                <Button variant="outline" className="w-full" size="sm">
-                  Reconcile
+                  Periods
                 </Button>
               </Link>
               <Link to="/bas">
                 <Button variant="outline" className="w-full" size="sm">
-                  Prepare BAS
+                  BAS
                 </Button>
               </Link>
               <Link to="/evidence">
                 <Button variant="outline" className="w-full" size="sm">
-                  Evidence Packs
+                  Evidence
                 </Button>
               </Link>
               <Link to="/ai">

@@ -250,7 +250,7 @@ describe('tenantIsolationMiddleware', () => {
   });
 
   it('should scope all 30 expected models', () => {
-    expect(TENANT_SCOPED_MODELS).toHaveLength(30);
+    expect(TENANT_SCOPED_MODELS).toHaveLength(32);
     expect(TENANT_SCOPED_MODELS).toContain('Period');
     expect(TENANT_SCOPED_MODELS).toContain('Account');
     expect(TENANT_SCOPED_MODELS).toContain('LedgerEntry');
@@ -267,6 +267,8 @@ describe('tenantIsolationMiddleware', () => {
     expect(TENANT_SCOPED_MODELS).toContain('PayToPayment');
     expect(TENANT_SCOPED_MODELS).toContain('MfaSecret');
     expect(TENANT_SCOPED_MODELS).toContain('MfaRecoveryCode');
+    expect(TENANT_SCOPED_MODELS).toContain('Subscription');
+    expect(TENANT_SCOPED_MODELS).toContain('BillingInvoice');
     expect(TENANT_SCOPED_MODELS).toContain('WebAuthnCredential');
     expect(TENANT_SCOPED_MODELS).toContain('OutboundPayment');
     expect(TENANT_SCOPED_MODELS).toContain('PaymentEvent');

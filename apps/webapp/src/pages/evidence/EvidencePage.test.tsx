@@ -7,10 +7,11 @@ import { EvidencePage } from './EvidencePage';
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
   useGenerateEvidence: vi.fn(),
+  useEvidencePacks: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
-import { usePeriods, useGenerateEvidence } from '@/api/hooks';
+import { usePeriods, useGenerateEvidence, useEvidencePacks } from '@/api/hooks';
 
 describe('EvidencePage', () => {
   beforeEach(() => {
@@ -27,6 +28,12 @@ describe('EvidencePage', () => {
       mutateAsync: vi.fn(),
       isPending: false,
       isError: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useEvidencePacks).mockReturnValue({
+      data: { packs: [] },
+      isLoading: false,
       error: null,
     } as any);
   });
