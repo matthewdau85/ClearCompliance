@@ -17,12 +17,17 @@ const mockGetAccountMappings = vi.fn();
 const mockDeleteAccountMapping = vi.fn();
 
 const mockGetImportStats = vi.fn();
+const mockUpdateExternalIds = vi.fn();
+const mockGetDecryptedTokens = vi.fn();
+
+const mockGetDecryptedSecret = vi.fn();
 
 vi.mock('../services/connectorCredentialService.js', () => ({
   ConnectorCredentialService: vi.fn().mockImplementation(() => ({
     createCredential: mockCreateCredential,
     listCredentials: mockListCredentials,
     deleteCredential: mockDeleteCredential,
+    getDecryptedSecret: mockGetDecryptedSecret,
   })),
 }));
 
@@ -36,6 +41,8 @@ vi.mock('../services/connectorIntegrationService.js', () => ({
     addAccountMapping: mockAddAccountMapping,
     getAccountMappings: mockGetAccountMappings,
     deleteAccountMapping: mockDeleteAccountMapping,
+    updateExternalIds: mockUpdateExternalIds,
+    getDecryptedTokens: mockGetDecryptedTokens,
   })),
 }));
 
@@ -65,8 +72,12 @@ vi.mock('@clearcompliance/connectors', () => {
       const c = this._connectors.get(type);
       return c ? { type, ...c.info } : null;
     },
-    create(_type: string, _config: any) {
-      return {};
+    _mockTenants: [] as Array<{ tenantId: string; tenantName: string; tenantType: string }>,
+    create(_type: string, _config: unknown) {
+      return {
+        initialize: vi.fn().mockResolvedValue(undefined),
+        getTenants: () => [...mockRegistry._mockTenants],
+      };
     },
   };
 
@@ -457,6 +468,135 @@ describe('Connector Routes', () => {
       });
 
       expect(res.statusCode).toBe(204);
+    });
+  });
+
+  // =========================================================================
+  // TENANT SELECTION
+  // =========================================================================
+
+  describe('GET /connectors/integrations/:integrationId/tenants', () => {
+    it('returns available tenants for a connected integration', async () => {
+      mockGetIntegration.mockResolvedValue(
+        makeIntegration({
+          status: 'CONNECTED',
+          externalTenantId: 'tenant-1',
+          credentialId: null,
+        }),
+      );
+      mockGetDecryptedTokens.mockResolvedValue({
+        accessToken: 'at',
+        refreshToken: 'rt',
+      });
+
+      // Set mock tenants on the registry
+      const { connectorRegistry } = await import('@clearcompliance/connectors');
+      (connectorRegistry as any)._mockTenants = [
+        { tenantId: 'tenant-1', tenantName: 'Org Alpha', tenantType: 'ORGANISATION' },
+        { tenantId: 'tenant-2', tenantName: 'Org Beta', tenantType: 'ORGANISATION' },
+      ];
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/tenants',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.tenants).toHaveLength(2);
+      expect(body.tenants[0].tenantId).toBe('tenant-1');
+      expect(body.tenants[1].tenantName).toBe('Org Beta');
+      expect(body.currentTenantId).toBe('tenant-1');
+
+      // Clean up
+      (connectorRegistry as any)._mockTenants = [];
+    });
+
+    it('returns 404 when integration not found', async () => {
+      mockGetIntegration.mockResolvedValue(null);
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/nonexistent/tenants',
+      });
+
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('returns 400 when integration not connected', async () => {
+      mockGetIntegration.mockResolvedValue(makeIntegration({ status: 'PENDING_AUTHORIZATION' }));
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/tenants',
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('returns empty tenants when connector does not support getTenants', async () => {
+      mockGetIntegration.mockResolvedValue(
+        makeIntegration({ status: 'CONNECTED', credentialId: null }),
+      );
+      mockGetDecryptedTokens.mockResolvedValue({
+        accessToken: 'at',
+        refreshToken: 'rt',
+      });
+
+      // Temporarily override create to return connector without getTenants
+      const { connectorRegistry } = await import('@clearcompliance/connectors');
+      const origCreate = connectorRegistry.create;
+      (connectorRegistry as any).create = () => ({
+        initialize: vi.fn().mockResolvedValue(undefined),
+      });
+
+      const res = await app.inject({
+        method: 'GET',
+        url: '/connectors/integrations/cinteg00000000000001/tenants',
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.tenants).toEqual([]);
+
+      // Restore
+      (connectorRegistry as any).create = origCreate;
+    });
+  });
+
+  describe('PATCH /connectors/integrations/:integrationId/tenant', () => {
+    it('updates selected tenant', async () => {
+      mockGetIntegration.mockResolvedValue(makeIntegration());
+      mockUpdateExternalIds.mockResolvedValue(undefined);
+
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/connectors/integrations/cinteg00000000000001/tenant',
+        payload: { tenantId: 'new-tenant-id' },
+      });
+
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.success).toBe(true);
+      expect(body.tenantId).toBe('new-tenant-id');
+      expect(mockUpdateExternalIds).toHaveBeenCalledWith(
+        ORG_ID,
+        'cinteg00000000000001',
+        undefined,
+        'new-tenant-id',
+      );
+    });
+
+    it('returns 404 when integration not found', async () => {
+      mockGetIntegration.mockResolvedValue(null);
+
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/connectors/integrations/nonexistent/tenant',
+        payload: { tenantId: 'some-tenant' },
+      });
+
+      expect(res.statusCode).toBe(404);
     });
   });
 });

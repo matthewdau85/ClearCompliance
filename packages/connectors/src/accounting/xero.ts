@@ -452,7 +452,11 @@ export class XeroConnector extends OAuthConnector {
     try {
       const dateStr = entry.date.toISOString().split('T')[0];
       const amount = entry.amountCents / 100;
-      const contraAccountCode = (entry.metadata?.contraAccountCode as string) || '999';
+      // Contra account: per-entry metadata overrides integration settings, default '999'
+      const settingsContra = (this.config?.settings as Record<string, unknown> | undefined)
+        ?.contraAccountCode as string | undefined;
+      const contraAccountCode =
+        (entry.metadata?.contraAccountCode as string) || settingsContra || '999';
 
       // Build balanced journal lines:
       //   - Primary line: positive amount = debit, negative = credit

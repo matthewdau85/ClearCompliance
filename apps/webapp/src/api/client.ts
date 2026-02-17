@@ -1090,6 +1090,28 @@ export class ApiClient {
   }
 
   /**
+   * List available tenants for an integration (Xero multi-org)
+   */
+  async getIntegrationTenants(integrationId: string): Promise<{
+    tenants: Array<{ tenantId: string; tenantName: string; tenantType: string }>;
+    currentTenantId: string | null;
+  }> {
+    return this.request('GET', `/connectors/integrations/${integrationId}/tenants`);
+  }
+
+  /**
+   * Select tenant for an integration
+   */
+  async selectIntegrationTenant(
+    integrationId: string,
+    tenantId: string,
+  ): Promise<{ success: boolean; tenantId: string }> {
+    return this.request('PATCH', `/connectors/integrations/${integrationId}/tenant`, {
+      tenantId,
+    });
+  }
+
+  /**
    * Get external accounts from integration
    */
   async getExternalAccounts(

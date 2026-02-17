@@ -328,6 +328,341 @@ describe('XeroConnector', () => {
     });
   });
 
+  describe('Token Refresh', () => {
+    let connector: XeroConnector;
+
+    beforeEach(async () => {
+      connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback', tenantId: 'tenant-123' },
+      });
+      // Simulate connected state with refresh token
+      (connector as unknown as { isConnected: boolean }).isConnected = true;
+      (connector as unknown as { accessToken: string }).accessToken = 'old-access-token';
+      (connector as unknown as { refreshToken: string }).refreshToken = 'valid-refresh-token';
+      (connector as unknown as { tokenExpiresAt: Date }).tokenExpiresAt = new Date(
+        Date.now() + 3600000,
+      );
+      (connector as unknown as { tenantId: string }).tenantId = 'tenant-123';
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should refresh tokens successfully', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            access_token: 'new-access-token',
+            refresh_token: 'new-refresh-token',
+            expires_in: 1800,
+            token_type: 'Bearer',
+            scope: 'openid',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+      await connector.refreshTokens();
+
+      const storedTokens = connector.getTokensForStorage();
+      expect(storedTokens.accessToken).toBe('new-access-token');
+      expect(storedTokens.refreshToken).toBe('new-refresh-token');
+      expect(storedTokens.tokenExpiresAt).toBeDefined();
+    });
+
+    it('should throw when no refresh token is available', async () => {
+      (connector as unknown as { refreshToken: string | null }).refreshToken = null;
+
+      await expect(connector.refreshTokens()).rejects.toThrow('No refresh token available');
+    });
+
+    it('should throw on failed token refresh', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('Unauthorized', { status: 401 }),
+      );
+
+      await expect(connector.refreshTokens()).rejects.toThrow('Token refresh failed');
+    });
+  });
+
+  describe('Tenant Selection', () => {
+    let connector: XeroConnector;
+
+    beforeEach(async () => {
+      connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+      // Simulate connected state with tenants
+      (connector as unknown as { isConnected: boolean }).isConnected = true;
+      (connector as unknown as { accessToken: string }).accessToken = 'test-token';
+      (
+        connector as unknown as { tenants: Array<{ tenantId: string; tenantName: string }> }
+      ).tenants = [
+        { tenantId: 'tenant-1', tenantName: 'Org Alpha' },
+        { tenantId: 'tenant-2', tenantName: 'Org Beta' },
+      ] as Array<{ tenantId: string; tenantName: string }>;
+    });
+
+    it('should list available tenants', () => {
+      const tenants = connector.getTenants();
+      expect(tenants).toHaveLength(2);
+      expect(tenants[0]!.tenantId).toBe('tenant-1');
+      expect(tenants[1]!.tenantName).toBe('Org Beta');
+    });
+
+    it('should set active tenant', () => {
+      connector.setTenant('tenant-2');
+      // Verify tenant is set by checking internals
+      expect((connector as unknown as { tenantId: string }).tenantId).toBe('tenant-2');
+    });
+
+    it('should reject setting invalid tenant', () => {
+      expect(() => connector.setTenant('tenant-invalid')).toThrow(
+        'Tenant tenant-invalid not found',
+      );
+    });
+
+    it('should return a copy of tenants array', () => {
+      const tenants1 = connector.getTenants();
+      const tenants2 = connector.getTenants();
+      expect(tenants1).not.toBe(tenants2); // Different references
+      expect(tenants1).toEqual(tenants2); // Same content
+    });
+  });
+
+  describe('Contra Account Configuration', () => {
+    let connector: XeroConnector;
+
+    beforeEach(async () => {
+      connector = new XeroConnector();
+      (connector as unknown as { isConnected: boolean }).isConnected = true;
+      (connector as unknown as { accessToken: string }).accessToken = 'test-token';
+      (connector as unknown as { tokenExpiresAt: Date }).tokenExpiresAt = new Date(
+        Date.now() + 3600000,
+      );
+      (connector as unknown as { tenantId: string }).tenantId = 'tenant-123';
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should use default contra account code 999', async () => {
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { tenantId: 'tenant-123' },
+      });
+
+      let capturedBody: string | undefined;
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, opts) => {
+        capturedBody = opts?.body as string;
+        return new Response(
+          JSON.stringify({
+            Id: '1',
+            Status: 'OK',
+            ManualJournals: [{ ManualJournalID: 'mj-1' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      });
+
+      await connector.pushEntry({
+        date: new Date('2026-02-17'),
+        amountCents: 10000,
+        description: 'Test journal',
+        accountCode: '200',
+        reference: 'REF-001',
+      });
+
+      expect(capturedBody).toBeDefined();
+      const parsed = JSON.parse(capturedBody!);
+      expect(parsed.ManualJournals[0].JournalLines[1].AccountCode).toBe('999');
+    });
+
+    it('should use contra account from integration settings', async () => {
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { tenantId: 'tenant-123', contraAccountCode: '850' },
+      });
+
+      let capturedBody: string | undefined;
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, opts) => {
+        capturedBody = opts?.body as string;
+        return new Response(
+          JSON.stringify({
+            Id: '1',
+            Status: 'OK',
+            ManualJournals: [{ ManualJournalID: 'mj-2' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      });
+
+      await connector.pushEntry({
+        date: new Date('2026-02-17'),
+        amountCents: 5000,
+        description: 'Test journal 2',
+        accountCode: '400',
+      });
+
+      const parsed = JSON.parse(capturedBody!);
+      expect(parsed.ManualJournals[0].JournalLines[1].AccountCode).toBe('850');
+    });
+
+    it('should prefer per-entry metadata over integration settings', async () => {
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { tenantId: 'tenant-123', contraAccountCode: '850' },
+      });
+
+      let capturedBody: string | undefined;
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, opts) => {
+        capturedBody = opts?.body as string;
+        return new Response(
+          JSON.stringify({
+            Id: '1',
+            Status: 'OK',
+            ManualJournals: [{ ManualJournalID: 'mj-3' }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      });
+
+      await connector.pushEntry({
+        date: new Date('2026-02-17'),
+        amountCents: 7500,
+        description: 'Test journal 3',
+        accountCode: '300',
+        metadata: { contraAccountCode: '777' },
+      });
+
+      const parsed = JSON.parse(capturedBody!);
+      expect(parsed.ManualJournals[0].JournalLines[1].AccountCode).toBe('777');
+    });
+  });
+
+  describe('OAuth Callback', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should auto-select first tenant when only one', async () => {
+      const connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+
+      // Mock token exchange
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              access_token: 'at',
+              refresh_token: 'rt',
+              expires_in: 1800,
+              token_type: 'Bearer',
+              scope: 'openid',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        // Mock tenants fetch
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'conn-1',
+                tenantId: 'single-tenant',
+                tenantType: 'ORGANISATION',
+                tenantName: 'My Org',
+                createdDateUtc: '2026-01-01',
+                updatedDateUtc: '2026-02-01',
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+
+      await connector.handleOAuthCallback('auth-code', 'state-123', 'verifier');
+
+      expect(connector.getTenants()).toHaveLength(1);
+      expect((connector as unknown as { tenantId: string }).tenantId).toBe('single-tenant');
+    });
+
+    it('should not auto-select tenant when multiple exist', async () => {
+      const connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              access_token: 'at',
+              refresh_token: 'rt',
+              expires_in: 1800,
+              token_type: 'Bearer',
+              scope: 'openid',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'conn-1',
+                tenantId: 'tenant-a',
+                tenantType: 'ORGANISATION',
+                tenantName: 'Org A',
+                createdDateUtc: '2026-01-01',
+                updatedDateUtc: '2026-02-01',
+              },
+              {
+                id: 'conn-2',
+                tenantId: 'tenant-b',
+                tenantType: 'ORGANISATION',
+                tenantName: 'Org B',
+                createdDateUtc: '2026-01-01',
+                updatedDateUtc: '2026-02-01',
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        );
+
+      await connector.handleOAuthCallback('auth-code', 'state-456', 'verifier');
+
+      expect(connector.getTenants()).toHaveLength(2);
+      // Should NOT auto-select when multiple tenants
+      expect((connector as unknown as { tenantId: string | null }).tenantId).toBeNull();
+    });
+
+    it('should throw on failed token exchange', async () => {
+      const connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('Invalid grant', { status: 400 }),
+      );
+
+      await expect(connector.handleOAuthCallback('bad-code', 'state', 'verifier')).rejects.toThrow(
+        'Token exchange failed',
+      );
+    });
+  });
+
   describe('Connect URL Construction', () => {
     it('should include all required scopes', async () => {
       const connector = new XeroConnector();
