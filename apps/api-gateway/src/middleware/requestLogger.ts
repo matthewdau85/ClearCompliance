@@ -8,6 +8,9 @@
  */
 
 import type { FastifyRequest, FastifyReply } from 'fastify';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('http');
 
 export interface RequestLogEntry {
   timestamp: string;
@@ -76,4 +79,7 @@ export async function requestLoggerMiddleware(
   if (requestLog.length > MAX_LOG_SIZE) {
     requestLog.splice(0, requestLog.length - MAX_LOG_SIZE);
   }
+
+  // Structured log output (persisted via pino)
+  logger.info(entry, `${request.method} ${request.url} ${reply.statusCode} ${entry.durationMs}ms`);
 }

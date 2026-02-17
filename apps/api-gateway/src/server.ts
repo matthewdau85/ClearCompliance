@@ -14,7 +14,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { securityHeadersMiddleware } from './middleware/securityHeaders.js';
 import { rateLimitMiddleware, stopRateLimitCleanup } from './middleware/rateLimit.js';
 import { tenantContextMiddleware } from './middleware/tenantContext.js';
-import { requestLoggerMiddleware } from './middleware/requestLogger.js';
+import { requestLoggerMiddleware, getRequestLog } from './middleware/requestLogger.js';
 import { periodsRoutes } from './routes/periods.js';
 import { accountsRoutes } from './routes/accounts.js';
 import { ledgersRoutes } from './routes/ledgers.js';
@@ -193,6 +193,31 @@ async function main() {
     } catch {
       return reply.status(503).send({ ok: false, db: 'disconnected' });
     }
+  });
+
+  // Operational metrics endpoint
+  app.get('/health/metrics', async () => {
+    const log = getRequestLog(10000);
+    const uptime = process.uptime();
+    const mem = process.memoryUsage();
+    const totalRequests = log.length;
+    const errorCount = log.filter((e) => e.statusCode >= 500).length;
+    const avgLatency =
+      totalRequests > 0
+        ? Math.round((log.reduce((sum, e) => sum + e.durationMs, 0) / totalRequests) * 100) / 100
+        : 0;
+
+    return {
+      uptime: Math.round(uptime),
+      totalRequests,
+      errorCount,
+      avgLatencyMs: avgLatency,
+      memory: {
+        heapUsedMB: Math.round((mem.heapUsed / 1048576) * 10) / 10,
+        heapTotalMB: Math.round((mem.heapTotal / 1048576) * 10) / 10,
+        rssMB: Math.round((mem.rss / 1048576) * 10) / 10,
+      },
+    };
   });
 
   // API v1 routes — all business endpoints under /v1/ prefix (M2)
