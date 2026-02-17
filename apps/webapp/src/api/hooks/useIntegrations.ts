@@ -58,6 +58,27 @@ export function useCreateIntegration(client: ApiClient) {
 }
 
 /**
+ * Hook to update an integration (displayName, isActive)
+ */
+export function useUpdateIntegration(client: ApiClient) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { displayName?: string; isActive?: boolean };
+    }) => client.updateIntegration(id, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['integrations'] });
+      queryClient.invalidateQueries({ queryKey: ['integrations', variables.id] });
+    },
+  });
+}
+
+/**
  * Hook to authorize an integration (start OAuth flow)
  */
 export function useAuthorizeIntegration(client: ApiClient) {

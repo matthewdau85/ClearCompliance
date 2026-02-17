@@ -355,6 +355,47 @@ export class ConnectorIntegrationService {
   }
 
   /**
+   * Update integration display name and/or active status
+   */
+  async updateIntegration(
+    organisationId: string,
+    integrationId: string,
+    actorUserId: string,
+    data: { displayName?: string; isActive?: boolean },
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.connectorIntegration.findFirst({
+        where: { id: integrationId, organisationId },
+      });
+
+      if (!existing) {
+        return null;
+      }
+
+      const integration = await tx.connectorIntegration.update({
+        where: { id: integrationId },
+        data: {
+          ...(data.displayName !== undefined && { displayName: data.displayName }),
+          ...(data.isActive !== undefined && { isActive: data.isActive }),
+        },
+      });
+
+      // Emit audit event
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'ConnectorIntegration',
+        entityId: integrationId,
+        action: 'UPDATE',
+        actorUserId,
+        metadata: data,
+      });
+
+      return integration;
+    });
+  }
+
+  /**
    * Disconnect integration (soft delete)
    */
   async disconnectIntegration(organisationId: string, integrationId: string, actorUserId: string) {

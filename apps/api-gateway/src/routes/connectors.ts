@@ -117,6 +117,11 @@ const CreateIntegrationRequestSchema = z.object({
   settings: z.record(z.unknown()).optional(),
 });
 
+const UpdateIntegrationRequestSchema = z.object({
+  displayName: z.string().min(1).max(100).optional(),
+  isActive: z.boolean().optional(),
+});
+
 const AuthorizeRequestSchema = z.object({
   redirectUri: z.string().url(),
   settings: z.record(z.unknown()).optional(),
@@ -436,6 +441,59 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       });
 
       return reply.status(201).send({ integration });
+    },
+  );
+
+  /**
+   * PATCH /connectors/integrations/:integrationId
+   * Update integration settings (displayName, isActive)
+   */
+  fastify.patch(
+    '/connectors/integrations/:integrationId',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'Update integration',
+        description: 'Update integration display name and/or active status.',
+        params: {
+          type: 'object',
+          required: ['integrationId'],
+          properties: { integrationId: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          properties: {
+            displayName: { type: 'string', minLength: 1, maxLength: 100 },
+            isActive: { type: 'boolean' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.CONNECTOR_CREATE);
+      const { integrationId } = request.params as { integrationId: string };
+      const body = UpdateIntegrationRequestSchema.parse(request.body);
+
+      if (body.displayName === undefined && body.isActive === undefined) {
+        return reply.status(400).send({ error: 'At least one field must be provided' });
+      }
+
+      const service = new ConnectorIntegrationService(fastify.prisma);
+      const integration = await service.updateIntegration(
+        auth.organisationId,
+        integrationId,
+        auth.userId,
+        body,
+      );
+
+      if (!integration) {
+        return reply.status(404).send({ error: 'Integration not found' });
+      }
+
+      // Remove sensitive data
+      const { encryptedTokens, ...safeIntegration } = integration;
+
+      return { integration: safeIntegration };
     },
   );
 

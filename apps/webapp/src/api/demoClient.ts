@@ -1037,6 +1037,24 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
+  async updateIntegration(
+    id: string,
+    data: { displayName?: string; isActive?: boolean },
+  ): Promise<{ integration: Integration }> {
+    const existing = DEMO_INTEGRATIONS.find((i) => i.id === id);
+    if (!existing) {
+      throw new ApiError('Integration not found', 404);
+    }
+    return {
+      integration: {
+        ...existing,
+        ...(data.displayName !== undefined && { displayName: data.displayName }),
+        ...(data.isActive !== undefined && { isActive: data.isActive }),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
   async authorizeIntegration(
     _integrationId: string,
     _data: { redirectUri: string; settings?: Record<string, unknown> },

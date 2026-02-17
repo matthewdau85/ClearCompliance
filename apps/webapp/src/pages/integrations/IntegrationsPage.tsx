@@ -18,6 +18,7 @@ import {
   useAuthorizeIntegration,
   useSyncIntegration,
   useDisconnectIntegration,
+  useUpdateIntegration,
 } from '@/api/hooks/useIntegrations';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
@@ -61,6 +62,11 @@ export function IntegrationsPage() {
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
   const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
 
+  // Edit mode state for detail panel
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDisplayName, setEditDisplayName] = useState('');
+  const [editIsActive, setEditIsActive] = useState(true);
+
   const isReadOnly = useIsReadOnly();
   const { data: connectorsData, isLoading: loadingConnectors } = useConnectors(client);
   const {
@@ -90,6 +96,7 @@ export function IntegrationsPage() {
   const authorizeIntegration = useAuthorizeIntegration(client);
   const syncIntegration = useSyncIntegration(client);
   const disconnectIntegration = useDisconnectIntegration(client);
+  const updateIntegration = useUpdateIntegration(client);
 
   const connectors = connectorsData?.connectors || [];
   const integrations = integrationsData?.integrations || [];
@@ -220,6 +227,45 @@ export function IntegrationsPage() {
       refetch();
     } catch {
       showError('Failed', 'Could not update tenant selection.');
+    }
+  };
+
+  const handleEditClick = () => {
+    if (selectedIntegration) {
+      setEditDisplayName(selectedIntegration.displayName);
+      setEditIsActive(selectedIntegration.isActive);
+      setIsEditing(true);
+    }
+  };
+
+  const handleEditCancel = () => {
+    setIsEditing(false);
+  };
+
+  const handleEditSave = async () => {
+    if (!selectedIntegration) return;
+    try {
+      const data: { displayName?: string; isActive?: boolean } = {};
+      if (editDisplayName !== selectedIntegration.displayName) {
+        data.displayName = editDisplayName;
+      }
+      if (editIsActive !== selectedIntegration.isActive) {
+        data.isActive = editIsActive;
+      }
+      if (Object.keys(data).length === 0) {
+        setIsEditing(false);
+        return;
+      }
+      const result = await updateIntegration.mutateAsync({ id: selectedIntegration.id, data });
+      setSelectedIntegration(result.integration);
+      setIsEditing(false);
+      showSuccess('Integration Updated', 'Integration settings have been saved.');
+      refetch();
+    } catch (error) {
+      showError(
+        'Update Failed',
+        error instanceof Error ? error.message : 'Failed to update integration',
+      );
     }
   };
 
@@ -645,72 +691,123 @@ export function IntegrationsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedIntegration}
-        onClose={() => setSelectedIntegration(null)}
+        onClose={() => {
+          setSelectedIntegration(null);
+          setIsEditing(false);
+        }}
         title={selectedIntegration?.displayName || 'Integration Detail'}
       >
         {selectedIntegration && (
-          <dl>
-            <DetailRow label="Name" value={selectedIntegration.displayName} />
-            <DetailRow
-              label="Type"
-              value={
-                categoryLabels[selectedIntegration.connectorType] ||
-                selectedIntegration.connectorType
-              }
-            />
-            <DetailRow
-              label="Status"
-              value={<IntegrationStatusBadge status={selectedIntegration.status} />}
-            />
-            <DetailRow label="Connector" value={selectedIntegration.connectorType} />
-            <DetailRow
-              label="Last Sync"
-              value={
-                selectedIntegration.lastSyncAt
-                  ? formatDate(selectedIntegration.lastSyncAt)
-                  : 'Never synced'
-              }
-            />
-            {selectedIntegration.lastSyncStatus && (
-              <DetailRow label="Last Sync Status" value={selectedIntegration.lastSyncStatus} />
-            )}
-            <DetailRow label="Sync Count" value={selectedIntegration.syncCount.toString()} />
-            <DetailRow
-              label="Active"
-              value={
-                selectedIntegration.isActive ? (
-                  <Badge variant="success">Yes</Badge>
-                ) : (
-                  <Badge variant="secondary">No</Badge>
-                )
-              }
-            />
-            <DetailRow label="Created" value={formatDate(selectedIntegration.createdAt)} />
-            <DetailRow label="Updated" value={formatDate(selectedIntegration.updatedAt)} />
-            {selectedIntegration.externalTenantId && (
-              <DetailRow label="Tenant ID" value={selectedIntegration.externalTenantId} mono />
-            )}
-            {tenants.length > 1 && (
+          <div>
+            <dl>
               <DetailRow
-                label="Organisation"
+                label="Name"
                 value={
-                  <select
-                    className="text-sm border rounded px-2 py-1"
-                    value={selectedIntegration.externalTenantId || ''}
-                    onChange={(e) => handleTenantChange(selectedIntegration.id, e.target.value)}
-                  >
-                    {tenants.map((t) => (
-                      <option key={t.tenantId} value={t.tenantId}>
-                        {t.tenantName}
-                      </option>
-                    ))}
-                  </select>
+                  isEditing ? (
+                    <input
+                      type="text"
+                      className="w-full text-sm border rounded px-2 py-1"
+                      value={editDisplayName}
+                      onChange={(e) => setEditDisplayName(e.target.value)}
+                      maxLength={100}
+                    />
+                  ) : (
+                    selectedIntegration.displayName
+                  )
                 }
               />
-            )}
-            {loadingTenants && <DetailRow label="Organisations" value="Loading..." />}
-            <DetailRow label="Connector ID" value={selectedIntegration.id} mono />
-          </dl>
+              <DetailRow
+                label="Type"
+                value={
+                  categoryLabels[selectedIntegration.connectorType] ||
+                  selectedIntegration.connectorType
+                }
+              />
+              <DetailRow
+                label="Status"
+                value={<IntegrationStatusBadge status={selectedIntegration.status} />}
+              />
+              <DetailRow label="Connector" value={selectedIntegration.connectorType} />
+              <DetailRow
+                label="Last Sync"
+                value={
+                  selectedIntegration.lastSyncAt
+                    ? formatDate(selectedIntegration.lastSyncAt)
+                    : 'Never synced'
+                }
+              />
+              {selectedIntegration.lastSyncStatus && (
+                <DetailRow label="Last Sync Status" value={selectedIntegration.lastSyncStatus} />
+              )}
+              <DetailRow label="Sync Count" value={selectedIntegration.syncCount.toString()} />
+              <DetailRow
+                label="Active"
+                value={
+                  isEditing ? (
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-gray-300"
+                        checked={editIsActive}
+                        onChange={(e) => setEditIsActive(e.target.checked)}
+                      />
+                      <span className="text-sm">{editIsActive ? 'Yes' : 'No'}</span>
+                    </label>
+                  ) : selectedIntegration.isActive ? (
+                    <Badge variant="success">Yes</Badge>
+                  ) : (
+                    <Badge variant="secondary">No</Badge>
+                  )
+                }
+              />
+              <DetailRow label="Created" value={formatDate(selectedIntegration.createdAt)} />
+              <DetailRow label="Updated" value={formatDate(selectedIntegration.updatedAt)} />
+              {selectedIntegration.externalTenantId && (
+                <DetailRow label="Tenant ID" value={selectedIntegration.externalTenantId} mono />
+              )}
+              {tenants.length > 1 && (
+                <DetailRow
+                  label="Organisation"
+                  value={
+                    <select
+                      className="text-sm border rounded px-2 py-1"
+                      value={selectedIntegration.externalTenantId || ''}
+                      onChange={(e) => handleTenantChange(selectedIntegration.id, e.target.value)}
+                    >
+                      {tenants.map((t) => (
+                        <option key={t.tenantId} value={t.tenantId}>
+                          {t.tenantName}
+                        </option>
+                      ))}
+                    </select>
+                  }
+                />
+              )}
+              {loadingTenants && <DetailRow label="Organisations" value="Loading..." />}
+              <DetailRow label="Connector ID" value={selectedIntegration.id} mono />
+            </dl>
+            <div className="mt-4 flex gap-2 justify-end">
+              {isEditing ? (
+                <>
+                  <Button variant="outline" size="sm" onClick={handleEditCancel}>
+                    Cancel
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleEditSave}
+                    disabled={updateIntegration.isPending || !editDisplayName.trim()}
+                    loading={updateIntegration.isPending}
+                  >
+                    Save
+                  </Button>
+                </>
+              ) : (
+                <Button variant="outline" size="sm" onClick={handleEditClick} disabled={isReadOnly}>
+                  Edit
+                </Button>
+              )}
+            </div>
+          </div>
         )}
       </DetailPanel>
     </div>

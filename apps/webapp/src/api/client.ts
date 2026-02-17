@@ -1056,6 +1056,16 @@ export class ApiClient {
   }
 
   /**
+   * Update integration settings
+   */
+  async updateIntegration(
+    id: string,
+    data: { displayName?: string; isActive?: boolean },
+  ): Promise<{ integration: Integration }> {
+    return this.request('PATCH', `/connectors/integrations/${id}`, data);
+  }
+
+  /**
    * Start OAuth authorization
    */
   async authorizeIntegration(
