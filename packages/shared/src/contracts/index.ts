@@ -20,6 +20,7 @@ export * from './requests/audit.js';
 export * from './requests/bas.js';
 export * from './requests/payto.js';
 export * from './requests/agentClient.js';
+export * from './requests/outboundPayment.js';
 
 // Responses
 export * from './responses/common.js';

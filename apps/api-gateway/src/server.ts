@@ -43,6 +43,7 @@ import { paytoRoutes } from './routes/payto.js';
 import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { ingestSweepRoutes } from './routes/ingestSweep.js';
 import { mfaRoutes } from './routes/mfa.js';
+import { outboundPaymentRoutes } from './routes/outboundPayments.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -170,6 +171,10 @@ async function main() {
     scheduler = new SchedulerService(app.prisma);
     scheduler.createDefaultTasks();
     scheduler.start();
+
+    // Register domain event subscribers (outbound payment automation)
+    const { registerEventSubscribers } = await import('./events/subscribers.js');
+    registerEventSubscribers(app.prisma);
   });
 
   // Clean up rate limiter timer and scheduler on shutdown
@@ -221,6 +226,7 @@ async function main() {
       await v1.register(trustAccountsRoutes);
       await v1.register(ingestSweepRoutes);
       await v1.register(mfaRoutes);
+      await v1.register(outboundPaymentRoutes);
     },
     { prefix: '/v1' },
   );

@@ -298,6 +298,52 @@ export class SchedulerService {
       },
     });
 
+    // Retry failed outbound payments
+    this.registerTask({
+      id: 'retry-failed-payments',
+      name: 'Retry Failed Outbound Payments',
+      cronPattern: 'every5min',
+      enabled: true,
+      handler: async () => {
+        const { OutboundPaymentService } = await import('./outboundPaymentService.js');
+        const service = new OutboundPaymentService(this.prisma);
+        const result = await service.retryFailedPayments();
+        if (result.retried > 0 || result.skipped > 0) {
+          this.logger.info(result, 'Payment retry completed');
+        }
+      },
+    });
+
+    // Release expired trust holds
+    this.registerTask({
+      id: 'release-expired-holds',
+      name: 'Release Expired Trust Holds',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        const { TrustSubLedgerService } = await import('./trustSubLedgerService.js');
+        const service = new TrustSubLedgerService(this.prisma);
+        const released = await service.releaseExpiredHolds();
+        if (released > 0) {
+          this.logger.info({ released }, 'Released expired trust holds');
+        }
+      },
+    });
+
+    // Daily payment reconciliation
+    this.registerTask({
+      id: 'payment-reconciliation',
+      name: 'Daily Payment Reconciliation',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const { PaymentReconciliationService } = await import('./paymentReconciliationService.js');
+        const service = new PaymentReconciliationService(this.prisma);
+        const result = await service.reconcileAll();
+        this.logger.info(result, 'Payment reconciliation completed');
+      },
+    });
+
     // Health check task
     this.registerTask({
       id: 'health-check',
