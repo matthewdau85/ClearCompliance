@@ -53,6 +53,14 @@ vi.mock('../services/authService.js', () => ({
       Object.setPrototypeOf(this, UnauthorizedError.prototype);
     }
   },
+  TooManyRequestsError: class TooManyRequestsError extends Error {
+    readonly statusCode = 429;
+    constructor(msg: string) {
+      super(msg);
+      this.name = 'TooManyRequestsError';
+      Object.setPrototypeOf(this, TooManyRequestsError.prototype);
+    }
+  },
 }));
 
 import { authRoutes } from './auth.js';

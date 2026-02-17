@@ -48,6 +48,7 @@ import { TrustAccountsPage } from '@/pages/trust/TrustAccountsPage';
 import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
 import { BillingPage } from '@/pages/billing/BillingPage';
 import { TeamPage } from '@/pages/team/TeamPage';
+import { BasWorkflowPage } from '@/pages/workflow/BasWorkflowPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
@@ -110,6 +111,7 @@ function App() {
                           }
                         >
                           <Route index element={<Dashboard />} />
+                          <Route path="workflow" element={<BasWorkflowPage />} />
                           <Route path="periods" element={<PeriodsPage />} />
                           <Route path="periods/:periodId" element={<PeriodDetailPage />} />
                           <Route path="ledger" element={<LedgerPage />} />

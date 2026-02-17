@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StartupWizard } from './StartupWizard';
@@ -68,9 +68,24 @@ function findButton(container: HTMLElement, text: string): HTMLButtonElement | n
   return (buttons.find((b) => b.textContent?.includes(text)) as HTMLButtonElement) || null;
 }
 
+/** Click a button and advance fake timers to complete the step transition */
+async function clickAndAdvance(container: HTMLElement, buttonText: string) {
+  await act(async () => {
+    fireEvent.click(findButton(container, buttonText)!);
+  });
+  await act(async () => {
+    vi.advanceTimersByTime(200);
+  });
+}
+
 describe('StartupWizard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('should render the welcome step initially', () => {
@@ -88,20 +103,20 @@ describe('StartupWizard', () => {
     expect(stepNumbers.length).toBeGreaterThanOrEqual(6);
   });
 
-  it('should navigate to connect step on Get Started click', () => {
+  it('should navigate to connect step on Get Started click', async () => {
     const { container } = renderWizard();
 
     const getStarted = findButton(container, 'Get Started');
     expect(getStarted).toBeTruthy();
-    fireEvent.click(getStarted!);
+    await clickAndAdvance(container, 'Get Started');
 
     expect(container.textContent).toContain('Connect Your Software');
   });
 
-  it('should show connectors grouped by category on connect step', () => {
+  it('should show connectors grouped by category on connect step', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
+    await clickAndAdvance(container, 'Get Started');
 
     expect(container.textContent).toContain('Xero');
     expect(container.textContent).toContain('KeyPay');
@@ -109,52 +124,52 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('Payroll Systems');
   });
 
-  it('should show auth method badges', () => {
+  it('should show auth method badges', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
+    await clickAndAdvance(container, 'Get Started');
 
     expect(container.textContent).toContain('OAuth');
     expect(container.textContent).toContain('API Key');
   });
 
-  it('should navigate to auto-ingest step', () => {
+  it('should navigate to auto-ingest step', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!);
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue');
 
     expect(container.textContent).toContain('Automated Ingestion');
   });
 
-  it('should navigate to PayTo setup step', () => {
+  it('should navigate to PayTo setup step', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
-    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue'); // Connect -> Auto-Ingest
+    await clickAndAdvance(container, 'Continue'); // Auto-Ingest -> PayTo
 
     expect(container.textContent).toContain('PayTo Automatic Payments');
   });
 
-  it('should navigate to education step', () => {
+  it('should navigate to education step', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
-    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
-    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue'); // Connect -> Auto-Ingest
+    await clickAndAdvance(container, 'Continue'); // Auto-Ingest -> PayTo
+    await clickAndAdvance(container, 'Continue'); // PayTo -> Education
 
     expect(container.textContent).toContain('ClearLearn Education Module');
   });
 
-  it('should toggle ClearLearn enabled state', () => {
+  it('should toggle ClearLearn enabled state', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
-    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
-    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue'); // Connect -> Auto-Ingest
+    await clickAndAdvance(container, 'Continue'); // Auto-Ingest -> PayTo
+    await clickAndAdvance(container, 'Continue'); // PayTo -> Education
 
     // Initially enabled
     const enabledBtn = findButton(container, 'Enabled');
@@ -165,13 +180,13 @@ describe('StartupWizard', () => {
     expect(findButton(container, 'Disabled')).toBeTruthy();
   });
 
-  it('should show all 5 course badges on education step', () => {
+  it('should show all 5 course badges on education step', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
-    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
-    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue'); // Connect -> Auto-Ingest
+    await clickAndAdvance(container, 'Continue'); // Auto-Ingest -> PayTo
+    await clickAndAdvance(container, 'Continue'); // PayTo -> Education
 
     expect(container.textContent).toContain('PAYGW Fundamentals');
     expect(container.textContent).toContain('GST Compliance');
@@ -180,27 +195,27 @@ describe('StartupWizard', () => {
     expect(container.textContent).toContain('FBT Overview');
   });
 
-  it('should navigate to ready step and show summary', () => {
+  it('should navigate to ready step and show summary', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
-    fireEvent.click(findButton(container, 'Continue')!); // Connect -> Auto-Ingest
-    fireEvent.click(findButton(container, 'Continue')!); // Auto-Ingest -> PayTo
-    fireEvent.click(findButton(container, 'Continue')!); // PayTo -> Education
-    fireEvent.click(findButton(container, 'Continue')!); // Education -> Ready
+    await clickAndAdvance(container, 'Get Started');
+    await clickAndAdvance(container, 'Continue'); // Connect -> Auto-Ingest
+    await clickAndAdvance(container, 'Continue'); // Auto-Ingest -> PayTo
+    await clickAndAdvance(container, 'Continue'); // PayTo -> Education
+    await clickAndAdvance(container, 'Continue'); // Education -> Ready
 
     expect(container.textContent).toContain("You're All Set!");
     expect(container.textContent).toContain('Test Org Pty Ltd');
     expect(findButton(container, 'Go to Dashboard')).toBeTruthy();
   });
 
-  it('should navigate back from connect to welcome', () => {
+  it('should navigate back from connect to welcome', async () => {
     const { container } = renderWizard();
 
-    fireEvent.click(findButton(container, 'Get Started')!);
+    await clickAndAdvance(container, 'Get Started');
     expect(container.textContent).toContain('Connect Your Software');
 
-    fireEvent.click(findButton(container, 'Back')!);
+    await clickAndAdvance(container, 'Back');
     expect(container.textContent).toContain('Welcome to ClearCompliance');
   });
 

@@ -13,6 +13,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
+  ListChecks,
   Calendar,
   BookOpen,
   FileCheck,
@@ -55,49 +56,47 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Core',
-    items: [{ label: 'Dashboard', href: '/', icon: LayoutDashboard }],
-  },
-  {
-    label: 'Finance',
+    label: 'Do Now',
     items: [
-      { label: 'Periods', href: '/periods', icon: Calendar },
-      { label: 'Ledger', href: '/ledger', icon: BookOpen },
-      { label: 'Accounts', href: '/accounts', icon: Wallet },
-      { label: 'Tax Calc', href: '/tax', icon: Calculator },
-      { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
-      { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
-      { label: 'Trust Accounts', href: '/trust', icon: Vault },
-      { label: 'PayTo', href: '/payto', icon: CreditCard },
+      { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+      { label: 'Workflow', href: '/workflow', icon: ListChecks },
+      { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
+      { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
     ],
   },
   {
-    label: 'Compliance',
+    label: 'Manage',
     items: [
+      { label: 'Periods', href: '/periods', icon: Calendar },
       { label: 'BAS', href: '/bas', icon: Receipt },
+      { label: 'Ledger', href: '/ledger', icon: BookOpen },
+      { label: 'Accounts', href: '/accounts', icon: Wallet },
+      { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
+      { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
+      { label: 'Tax Calc', href: '/tax', icon: Calculator },
+    ],
+  },
+  {
+    label: 'Review',
+    items: [
       { label: 'Evidence', href: '/evidence', icon: FileCheck },
-      { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
-      { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
+      { label: 'Audit Log', href: '/audit', icon: ScrollText },
+      { label: 'AI Insights', href: '/ai', icon: Brain },
+      { label: 'Learn', href: '/learn', icon: GraduationCap },
       { label: 'Incidents', href: '/incidents', icon: ShieldAlert },
     ],
   },
   {
-    label: 'Intelligence',
+    label: 'Setup',
     items: [
-      { label: 'AI Insights', href: '/ai', icon: Brain },
-      { label: 'Learn', href: '/learn', icon: GraduationCap },
-    ],
-  },
-  {
-    label: 'Admin',
-    items: [
-      { label: 'Team', href: '/team', icon: Users },
+      { label: 'Integrations', href: '/integrations', icon: Plug },
       { label: 'Settings', href: '/settings', icon: SettingsIcon },
-      { label: 'Audit Log', href: '/audit', icon: ScrollText },
+      { label: 'Team', href: '/team', icon: Users },
+      { label: 'Billing', href: '/billing', icon: Banknote },
+      { label: 'PayTo', href: '/payto', icon: CreditCard },
+      { label: 'Trust Accounts', href: '/trust', icon: Vault },
       { label: 'Regulator', href: '/regulator', icon: Shield },
       { label: 'Reg. Tokens', href: '/regulator/tokens', icon: KeyRound },
-      { label: 'Integrations', href: '/integrations', icon: Plug },
-      { label: 'Billing', href: '/billing', icon: Banknote },
     ],
   },
 ];
@@ -113,11 +112,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const client = useApiClient();
   const { data: orgSettingsData } = useOrgSettings(client);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    Core: true,
-    Finance: true,
-    Compliance: true,
-    Intelligence: true,
-    Admin: true,
+    'Do Now': true,
+    Manage: true,
+    Review: true,
+    Setup: true,
   });
 
   const toggleGroup = (label: string) => {
@@ -146,7 +144,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
 
     // Add Clients nav item for AGENT role users in Admin group
-    if (group.label === 'Admin' && user.role === 'AGENT') {
+    if (group.label === 'Setup' && user.role === 'AGENT') {
       items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
     }
 
@@ -168,7 +166,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         {filteredGroups.map((group) => (
           <div key={group.label} className="mb-1">
             {/* Group header */}
-            {!collapsed && group.label !== 'Core' && (
+            {!collapsed && (
               <button
                 onClick={() => toggleGroup(group.label)}
                 className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider hover:text-foreground transition-colors"
@@ -261,7 +259,7 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   const filteredGroups = navGroups.map((group) => {
     let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
 
-    if (group.label === 'Admin' && user.role === 'AGENT') {
+    if (group.label === 'Setup' && user.role === 'AGENT') {
       items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
     }
 
@@ -289,11 +287,11 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
         <div className="py-4">
           {filteredGroups.map((group) => (
             <div key={group.label} className="mb-2">
-              {group.label !== 'Core' && (
+              {
                 <div className="px-4 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   {group.label}
                 </div>
-              )}
+              }
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);

@@ -8,6 +8,7 @@ vi.mock('@/api/hooks/useIntegrations', () => ({
   useConnectors: vi.fn(),
   useIntegrations: vi.fn(),
   useCreateIntegration: vi.fn(),
+  useUpdateIntegration: vi.fn(),
   useAuthorizeIntegration: vi.fn(),
   useSyncIntegration: vi.fn(),
   useDisconnectIntegration: vi.fn(),
@@ -21,6 +22,7 @@ import {
   useConnectors,
   useIntegrations,
   useCreateIntegration,
+  useUpdateIntegration,
   useAuthorizeIntegration,
   useSyncIntegration,
   useDisconnectIntegration,
@@ -32,6 +34,10 @@ describe('IntegrationsPage', () => {
 
     // Default mutation mocks
     vi.mocked(useCreateIntegration).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as any);
+    vi.mocked(useUpdateIntegration).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
     } as any);
