@@ -63,7 +63,7 @@ These conclusions remain valid even if one panel is entirely wrong:
 
 ### Truth 1: The product is technically sound and the founder is a capable engineer.
 
-This is uncontested by any panel. Even the hostile panel, whose job is to challenge everything, acknowledges the architecture is "genuinely good" and the tax calculations are "probably correct." The 2,119 tests, the multi-layer immutability enforcement, the Ed25519 evidence packs — these are not trivial implementations. The founder's engineering capability is not in question. What is in question is whether engineering capability translates to commercial capability. Historical base rates suggest it does not, without deliberate effort.
+This is uncontested by any panel. Even the hostile panel, whose job is to challenge everything, acknowledges the architecture is "genuinely good" and the tax calculations are "probably correct." The 2,157 tests, the multi-layer immutability enforcement, the Ed25519 evidence packs — these are not trivial implementations. The founder's engineering capability is not in question. What is in question is whether engineering capability translates to commercial capability. Historical base rates suggest it does not, without deliberate effort.
 
 ### Truth 2: The product has zero real-world validation.
 

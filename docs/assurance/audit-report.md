@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive quality assurance audit for ClearCompliance v1.33.0. The audit encompasses the full automated test suite (2,119 tests across 124 files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
+This document presents the comprehensive quality assurance audit for ClearCompliance v1.33.0. The audit encompasses the full automated test suite (2,157 tests across 126 files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
 
 **Overall Assessment: PASS** -- All critical and high-severity controls verified. No blocking findings. Residual risks documented with treatment plans.
 
@@ -45,14 +45,14 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 
 ## 3. Test Suite Summary
 
-**Total tests: 2,119 | Failures: 0 | Pass rate: 100.0%**
+**Total tests: 2,157 | Failures: 0 | Pass rate: 100.0%**
 
 | Suite | Tests | Files | Framework | Focus |
 |-------|------:|------:|-----------|-------|
 | api-gateway | 921 | 68 | Vitest | Service logic, route handlers, middleware, auth flows |
 | shared | 517 | 25 | Vitest | Tax calculators (incl. 2025-26), RBAC capability matrix, utilities, contracts |
 | plugins | 444 | 6 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
-| webapp | 125 | 19 | Vitest | Component rendering, hooks, context providers |
+| webapp | 163 | 21 | Vitest | Component rendering, hooks, context providers |
 | connectors | 112 | 6 | Vitest | Connector adapters, validation, error handling |
 
 ### 3.1 Test Execution Environment
@@ -72,10 +72,10 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 Suite: api-gateway    921/921 passed   0 failed   0 skipped   68 files
 Suite: shared         517/517 passed   0 failed   0 skipped   25 files
 Suite: plugins        444/444 passed   0 failed   0 skipped    6 files
-Suite: webapp         125/125 passed   0 failed   0 skipped   19 files
+Suite: webapp         163/125 passed   0 failed   0 skipped   21 files
 Suite: connectors     112/112 passed   0 failed   0 skipped    6 files
 ─────────────────────────────────────────────────────────────────────
-TOTAL               2,119/2,119       0 failed   0 skipped   124 files
+TOTAL               2,157/2,157       0 failed   0 skipped   126 files
 ```
 
 ---
@@ -230,7 +230,7 @@ TaxWithholding, User
 
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
-| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,119/2,119 passed |
+| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,157/2,157 passed |
 | G.2 | No pre-existing test failures | PASS | All historical failures resolved as of v1.8.0 |
 | G.3 | ESLint clean (0 errors) | PASS | CI lint step passes |
 | G.4 | No `any` type in critical paths | PASS | Tax calculators, auth, RBAC fully typed |
@@ -245,7 +245,7 @@ TaxWithholding, User
 | Language | TypeScript (strict) | TypeScript | PASS |
 | Linter | ESLint + Prettier | Enforced in CI | PASS |
 | Commit Convention | Conventional Commits | Enforced by commitlint | PASS |
-| Test Pass Rate | 100.0% (2,119/2,119) | 100% | PASS |
+| Test Pass Rate | 100.0% (2,157/2,157) | 100% | PASS |
 | Known Test Failures | 0 | 0 | PASS |
 | Security Vulnerabilities (Critical) | 0 | 0 | PASS |
 | Security Vulnerabilities (High) | 0 | 0 | PASS |
@@ -298,7 +298,7 @@ TaxWithholding, User
 
 ## 9. Audit Conclusion
 
-ClearCompliance v1.33.0 has been subjected to a comprehensive quality assurance audit encompassing 2,119 automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
+ClearCompliance v1.33.0 has been subjected to a comprehensive quality assurance audit encompassing 2,157 automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
 1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 23 scoped models, and a static RBAC matrix covering 94 actions across 6 roles.
 

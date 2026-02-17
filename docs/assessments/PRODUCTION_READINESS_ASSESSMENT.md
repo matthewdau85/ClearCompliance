@@ -8,7 +8,7 @@
 
 ## The Hard Truth Up Front
 
-You've built an **impressive technical prototype** — 2,119 tests, 169 endpoints, 38 fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days. Here's why, and what actually matters.
+You've built an **impressive technical prototype** — 2,157 tests, 169 endpoints, 38 fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days. Here's why, and what actually matters.
 
 ---
 
@@ -80,7 +80,7 @@ You have ~75 documents across `docs/`, `governance/`, `compliance/`. The structu
 - Terms of Use: no effective date, no jurisdiction, no contact email
 - CSF Offer Document: 27 `[NEED]` placeholders — no founder names, no ACN/ABN, no financials, no valuation
 - Privacy Policy: ABN not inserted
-- Birchal Campaign: says "805+ tests" (actual: 2,119), says "12% SG rate" (actual: 11.5%)
+- Birchal Campaign: says "805+ tests" (actual: 2,157), says "12% SG rate" (actual: 11.5%)
 - Marketing copy uses "ATO-certified" and "regulator-grade" — **legally risky under Australian Consumer Law** without formal ATO endorsement
 - No financial projections exist anywhere — no P&L, no burn rate, no runway, no break-even
 
