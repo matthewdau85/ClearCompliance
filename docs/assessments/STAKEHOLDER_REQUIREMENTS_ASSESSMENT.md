@@ -1,14 +1,14 @@
 # Stakeholder Requirements Assessment
 
 **Date:** 2026-02-17
-**Version:** v1.21.0
+**Version:** v1.30.0
 **Assessor:** Automated analysis against documented requirements
 
 ---
 
 ## Executive Summary
 
-181 stakeholder requirements identified across 10 stakeholder groups. 81 (45%) are fully met, 37 (20%) are partially met, and 63 (35%) are not met. Engineering foundations are strong; gaps cluster in regulatory, legal, commercial, and external validation domains.
+181 stakeholder requirements identified across 10 stakeholder groups. 84 (46%) are fully met, 37 (20%) are partially met, and 60 (33%) are not met. Engineering foundations are strong with 2,044 automated tests across 117 files and full MFA implementation (TOTP + WebAuthn). Gaps cluster in regulatory, legal, commercial, and external validation domains.
 
 ---
 
@@ -20,13 +20,13 @@
 | ATO / Tax Compliance | 29 | 17 | 8 | 4 | 72% |
 | Operations / DevOps | 17 | 10 | 4 | 3 | 71% |
 | Governance / Board | 19 | 10 | 7 | 2 | 71% |
-| Security (ISO/SOC2/ASD) | 23 | 13 | 3 | 7 | 63% |
+| Security (ISO/SOC2/ASD) | 23 | 14 | 3 | 6 | 67% |
 | DSPANZ / Tax Agent | 5 | 1 | 3 | 1 | 50% |
+| Auditors / Assurance | 18 | 9 | 0 | 9 | 50% |
 | Legal (TASA/Privacy/ACL) | 19 | 5 | 5 | 9 | 39% |
-| Auditors / Assurance | 18 | 7 | 0 | 11 | 39% |
 | Investors / CSF | 15 | 0 | 2 | 13 | 7% |
 | Market / Commercial | 8 | 0 | 0 | 8 | 0% |
-| **TOTAL** | **181** | **81 (45%)** | **37 (20%)** | **63 (35%)** | — |
+| **TOTAL** | **181** | **84 (46%)** | **37 (20%)** | **60 (33%)** | — |
 
 ---
 
@@ -77,7 +77,7 @@
 | 11 | DSP D3 Information Security | MET | Encryption, key management, threat model comprehensive |
 | 12 | DSP D5 Communications Security | MET | TLS, CORS, rate limiting, input validation |
 | 13 | DSP D6 Access Control | MET | RBAC, tenant isolation, regulator tokens |
-| 14 | DSP D7 System Development | MET | 6-scanner CI, 1,956 tests, secure SDLC |
+| 14 | DSP D7 System Development | MET | 6-scanner CI, 2,044 tests, secure SDLC |
 | 15 | DSP D9 Incident Management | MET | Full IR plan with compliance procedures |
 | 16 | DSP D12 Privacy | MET | Privacy Policy, PIA, retention policy |
 | 17 | Annual legislative update process | MET | Pluggable jurisdiction plugin architecture exists |
@@ -98,7 +98,7 @@
 
 ## 3. Security Stakeholders (ISO 27001, SOC 2, OWASP, ASD E8)
 
-**Score: 63% (13 MET, 3 PARTIAL, 7 NOT MET)**
+**Score: 67% (14 MET, 3 PARTIAL, 6 NOT MET)**
 
 **Source:** `docs/security/threat-model.md`, `docs/assurance/certification-status.md`, `docs/security/auth-model.md`, `docs/security/permissions.md`
 
@@ -117,10 +117,10 @@
 | 11 | Audit log hash chain with tamper detection | MET | Per-org advisory lock; verifyChain() function |
 | 12 | Security headers (CSP, HSTS, X-Frame, X-Content-Type) | MET | Helmet middleware configured |
 | 13 | Refresh token rotation on each use | MET | Old token invalidated, new token issued |
-| 14 | Redis-backed distributed rate limiting | PARTIAL | Redis pluggable backend configured; in-memory default in dev |
-| 15 | HMAC/certificate pinning for connector API calls | PARTIAL | Framework exists; not implemented for any live connector |
-| 16 | Automated JWT secret rotation with dual-key overlap | PARTIAL | Architecture supports it; manual rotation only |
-| 17 | MFA (TOTP/WebAuthn) for OWNER/ADMIN roles | NOT MET | Planned Q2 2026; ASD E8 ML0 |
+| 14 | MFA (TOTP/WebAuthn) for OWNER/ADMIN roles | MET | TOTP + WebAuthn with recovery codes; 88 tests; ASD E8 ML2 |
+| 15 | Redis-backed distributed rate limiting | PARTIAL | Redis pluggable backend configured; in-memory default in dev |
+| 16 | HMAC/certificate pinning for connector API calls | PARTIAL | Framework exists; not implemented for any live connector |
+| 17 | Automated JWT secret rotation with dual-key overlap | PARTIAL | Architecture supports it; manual rotation only |
 | 18 | PostgreSQL Row Level Security as defence-in-depth | NOT MET | Application-layer only; planned Q2 2026 |
 | 19 | Independent penetration test by CREST assessor | NOT MET | Planned Q2 2026; estimated $15-30k |
 | 20 | WAF (AWS WAF or Cloudflare) for DDoS protection | NOT MET | No WAF configured |
@@ -201,13 +201,13 @@
 
 ## 6. Auditors / Assurance Stakeholders
 
-**Score: 39% (7 MET, 0 PARTIAL, 11 NOT MET)**
+**Score: 50% (9 MET, 0 PARTIAL, 9 NOT MET)**
 
 **Source:** `docs/assurance/audit-report.md`, `docs/assurance/certification-status.md`, `docs/assurance/risk-assessment.md`
 
 | # | Requirement | Status | Detail |
 |---|-------------|--------|--------|
-| 1 | 1,956 automated tests (0 failures) | MET | 113 test files, 100% pass rate |
+| 1 | 2,044 automated tests (0 failures) | MET | 117 test files, 100% pass rate |
 | 2 | RBAC: 94 actions across 6 roles verified | MET | Unit tested |
 | 3 | Determinism verification (100-run consistency) | MET | All calculators verified |
 | 4 | BAS field mapping traceable to source entries | MET | Full traceability |
@@ -216,12 +216,12 @@
 | 7 | Health check endpoints | MET | /health and /health/ready |
 | 8 | SOC 2 Type II external audit | NOT MET | Planned Q3 2026; internal audit only |
 | 9 | ISO 27001 gap assessment by external body | NOT MET | Planned Q3 2026 |
-| 10 | ASD Essential Eight: MFA at Maturity Level 2 | NOT MET | ML0 currently |
+| 10 | ASD Essential Eight: MFA at Maturity Level 2 | MET | TOTP + WebAuthn with recovery codes; 88 tests |
 | 11 | Automated daily hash chain verification | NOT MET | Manual only |
 | 12 | Backup restoration testing (quarterly) | NOT MET | No restore tests performed |
 | 13 | DR/BCP testing with formal RTO/RPO | NOT MET | BCP exists but untested |
 | 14 | Tabletop incident response exercise | NOT MET | IR plan documented; no exercises |
-| 15 | Formal asset register (ISO 27001 A.8) | NOT MET | Planned Q3 2026 |
+| 15 | Formal asset register (ISO 27001 A.8) | MET | Asset register at docs/governance/asset-register.md; 20 assets catalogued |
 | 16 | Documented supplier assessments (ISO 27001 A.15) | NOT MET | Dependabot only; no formal assessments |
 | 17 | All governance documents formally signed off | NOT MET | All signatures "Pending" |
 | 18 | Evidence pack independent public verification | NOT MET | No public verification endpoint |
@@ -268,7 +268,7 @@
 | 2 | Secure SDLC Policy with security gates | MET | 6-phase security gates |
 | 3 | Data Retention and Destruction Policy (7 years) | MET | DRP-001 |
 | 4 | Incident Response Plan with P1-P4 severity | MET | Communication templates; escalation paths |
-| 5 | Architecture Decision Records | MET | DECISIONS.md maintained |
+| 5 | Architecture Decision Records | MET | 12 ADRs in Nygard format at docs/adr/ |
 | 6 | Privacy Policy with APP 1-13 mapping | MET | PP-001 |
 | 7 | Acceptable Use Policy | MET | Document exists |
 | 8 | Breach Notification Procedure | MET | 72-hour OAIC timeline |
@@ -324,7 +324,7 @@
 ## Critical Gap Themes
 
 ### Theme 1: Nothing is live yet
-All 17 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely.
+All 17 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely. Xero PKCE + webhook support and SSO have been added at the connector route level, but no live API calls are made.
 
 ### Theme 2: Legal entity doesn't exist
 No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document has 73 placeholders making it legally unusable.
@@ -332,8 +332,8 @@ No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document
 ### Theme 3: External validation hasn't started
 No DSP registration application, no penetration test, no SOC 2 or ISO 27001 engagement, no governance documents signed.
 
-### Theme 4: Security gaps
-No MFA (ASD E8 ML0), no PostgreSQL RLS, no WAF, no external audit log anchoring.
+### Theme 4: Remaining security hardening
+No PostgreSQL RLS, no WAF, no external audit log anchoring. MFA is now fully implemented (TOTP + WebAuthn + recovery codes, ASD E8 ML2) closing the most critical authentication gap.
 
 ### Theme 5: Market validation is zero
 Zero users, zero revenue, zero partnerships, zero marketplace listings.
@@ -343,9 +343,9 @@ Zero users, zero revenue, zero partnerships, zero marketplace listings.
 ## Path to Production
 
 ### Tier 1: Real users can use it (4-8 weeks, $5-10k)
-- 1 real connector (Xero)
+- 1 real connector (Xero) -- PKCE + webhook + SSO framework in place
 - 1 real bank feed (Basiq sandbox)
-- MFA for OWNER/ADMIN
+- ~~MFA for OWNER/ADMIN~~ DONE (TOTP + WebAuthn, 88 tests)
 - Automated pen test
 - Deploy to AWS (Terraform already written)
 - Company incorporated, TOU placeholders filled
@@ -366,6 +366,18 @@ Zero users, zero revenue, zero partnerships, zero marketplace listings.
 - STP Phase 2 integration
 - Machine credential provisioning
 - SOC 2 Type II engagement ($50-100k)
+
+---
+
+## Changes Since v1.21.0
+
+| Version | Key Changes |
+|---------|-------------|
+| v1.22.0-v1.24.0 | Xero PKCE + webhook support, Xero SSO (backend + frontend callback), 9 external assessment checklists added |
+| v1.25.0 | Structured logging migration to Pino with request correlation IDs complete |
+| v1.26.0 | POS connector categorization fix (displayCategory for Square/Lightspeed) |
+| v1.27.0-v1.29.0 | MFA fully implemented (TOTP, WebAuthn, recovery codes), 88 MFA tests, formal asset register (20 assets), 12 ADRs formalized, production load test (1000 VU) |
+| v1.30.0 | Assessment updated; test count 2,044 across 117 files |
 
 ---
 
