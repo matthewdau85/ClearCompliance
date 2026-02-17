@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-16
-**Active documents:** 116 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,100
+**Active documents:** 125 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,100
 
 ---
 
@@ -55,7 +55,7 @@ Formal records of significant architectural decisions.
 
 ---
 
-## Security (5 docs)
+## Security (7 docs)
 
 Authentication, authorization, cryptography, and threat modelling.
 
@@ -66,10 +66,12 @@ Authentication, authorization, cryptography, and threat modelling.
 | [permissions.md](security/permissions.md) | 399 | RBAC capability matrix (6 roles, 94 actions) |
 | [logging.md](security/logging.md) | 540 | Security audit logging and privilege monitoring |
 | [CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md) | 167 | Canonical JSON, SHA-256, Ed25519 signing spec |
+| [essential-eight-assessment.md](security/essential-eight-assessment.md) | — | ACSC Essential Eight maturity self-assessment |
+| [pentest-engagement.md](security/pentest-engagement.md) | — | Penetration testing engagement plan and RFP template |
 
 ---
 
-## Compliance (11 docs)
+## Compliance (16 docs)
 
 Regulatory standards mapping, tax rules, and privacy.
 
@@ -87,10 +89,14 @@ Regulatory standards mapping, tax rules, and privacy.
 | [privacy-impact-assessment.md](compliance/privacy-impact-assessment.md) | 114 | Privacy Act 1988 impact assessment |
 | [TAX_SPEC_CONTENTS.md](compliance/TAX_SPEC_CONTENTS.md) | 61 | Tax specification table of contents |
 | [ATO_RATES_AND_RULES_VERIFICATION.md](compliance/ATO_RATES_AND_RULES_VERIFICATION.md) | 410 | ATO rates, rules, and thresholds verification |
+| [annual-regulatory-review.md](compliance/annual-regulatory-review.md) | — | Annual regulatory review calendar |
+| [iso27001-gap-assessment.md](compliance/iso27001-gap-assessment.md) | — | ISO 27001:2022 clause-by-clause gap assessment |
+| [pia-signoff-checklist.md](compliance/pia-signoff-checklist.md) | — | Privacy Impact Assessment signoff checklist (APPs) |
+| [soc2-engagement.md](compliance/soc2-engagement.md) | — | SOC 2 Type II engagement plan |
 
 ---
 
-## Governance (19 docs)
+## Governance (21 docs)
 
 Internal policies, frameworks, and access controls.
 
@@ -115,10 +121,12 @@ Internal policies, frameworks, and access controls.
 | [physical-security-statement.md](governance/physical-security-statement.md) | 118 | Physical security controls statement |
 | [asset-register.md](governance/asset-register.md) | 90 | ISO 27001 A.8 information asset register (20 assets) |
 | [DECISIONS.md](governance/DECISIONS.md) | 72 | Architecture decision records |
+| [external-assessments.md](governance/external-assessments.md) | — | External assessment tracker (master schedule for all assessments) |
+| [supplier-security-assessments.md](governance/supplier-security-assessments.md) | — | Supplier security assessment framework (ISO 27001 A.15) |
 
 ---
 
-## Operations (10 docs)
+## Operations (11 docs)
 
 Deployment, monitoring, and day-to-day operations.
 
@@ -134,6 +142,7 @@ Deployment, monitoring, and day-to-day operations.
 | [PERFORMANCE.md](operations/PERFORMANCE.md) | 254 | Performance benchmarks and optimisation |
 | [MIGRATIONS.md](operations/MIGRATIONS.md) | 226 | Database migration strategy |
 | [GIT_WORKFLOW.md](operations/GIT_WORKFLOW.md) | 162 | Git workflow and tagging strategy |
+| [dr-testing-plan.md](operations/dr-testing-plan.md) | — | Disaster recovery testing plan (ISO 27001 A.17) |
 
 ---
 
