@@ -404,10 +404,23 @@ export function Dashboard() {
           ) : upcomingObligations.length === 0 &&
             openPeriods.length === 0 &&
             unacknowledgedAlerts === 0 ? (
-            <div className="flex items-center gap-2 text-green-600">
-              <CheckCircle className="h-5 w-5" />
-              <p className="font-medium">All clear! No pending actions.</p>
-            </div>
+            periods.length === 0 ? (
+              <div className="flex items-center gap-2 text-primary">
+                <ArrowRight className="h-5 w-5" />
+                <p className="font-medium">
+                  Get started —{' '}
+                  <Link to="/workflow" className="underline hover:text-primary/80">
+                    head to the BAS Workflow to begin
+                  </Link>
+                  .
+                </p>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-green-600">
+                <CheckCircle className="h-5 w-5" />
+                <p className="font-medium">All clear! No pending actions.</p>
+              </div>
+            )
           ) : (
             <div className="space-y-3">
               {/* Overdue items first */}
@@ -957,7 +970,7 @@ export function Dashboard() {
         </Card>
 
         {/* What's Due Next */}
-        <Card data-tour="dashboard-quick-actions" className="border-primary/20">
+        <Card data-tour="dashboard-quick-actions" className="border-2 border-primary/20">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-primary" />

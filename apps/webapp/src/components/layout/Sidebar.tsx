@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
@@ -32,18 +32,17 @@ import {
   Scale,
   Vault,
   CreditCard,
-  Users,
   Banknote,
   KeyRound,
+  Users,
   Settings as SettingsIcon,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useOrgSettings, useApiClient } from '@/api/hooks';
+import { useFilteredNavGroups } from './useFilteredNavGroups';
 
-interface NavItem {
+export interface NavItem {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -51,14 +50,14 @@ interface NavItem {
   advanced?: boolean;
 }
 
-interface NavGroup {
+export interface NavGroup {
   label: string;
   items: NavItem[];
   /** If true, entire group hidden until wizard is completed */
   advanced?: boolean;
 }
 
-const navGroups: NavGroup[] = [
+export const navGroups: NavGroup[] = [
   {
     label: 'Do Now',
     items: [
@@ -113,10 +112,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const location = useLocation();
-  const { organisation } = useAuth();
-  const client = useApiClient();
-  const { data: orgSettingsData } = useOrgSettings(client);
+  const { filteredGroups, isActive } = useFilteredNavGroups();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'Do Now': true,
     Manage: true,
@@ -128,38 +124,6 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     if (collapsed) return;
     setExpandedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
   };
-
-  // Collect all href values to detect parent/child relationships
-  const allHrefs = navGroups.flatMap((g) => g.items.map((i) => i.href));
-
-  const isActive = (href: string) => {
-    if (href === '/') return location.pathname === '/';
-    if (!location.pathname.startsWith(href)) return false;
-    // If another nav item is a more specific match, this one is not active
-    const hasMoreSpecific = allHrefs.some(
-      (other) => other !== href && other.startsWith(href) && location.pathname.startsWith(other),
-    );
-    return !hasMoreSpecific;
-  };
-
-  // Filter Learn if disabled - check orgSettings first, then fall back to organisation
-  const learnEnabled =
-    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
-  const { user } = useAuth();
-  const wizardDone = !!organisation.wizardCompletedAt;
-  const filteredGroups = navGroups
-    .filter((group) => wizardDone || !group.advanced)
-    .map((group) => {
-      let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
-      if (!wizardDone) items = items.filter((item) => !item.advanced);
-
-      // Add Clients nav item for AGENT role users in Setup group
-      if (group.label === 'Setup' && user.role === 'AGENT') {
-        items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
-      }
-
-      return { ...group, items };
-    });
 
   return (
     <aside
@@ -247,38 +211,7 @@ interface MobileSidebarProps {
 }
 
 export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
-  const location = useLocation();
-  const { organisation, user } = useAuth();
-  const client = useApiClient();
-  const { data: orgSettingsData } = useOrgSettings(client);
-
-  const allHrefs = navGroups.flatMap((g) => g.items.map((i) => i.href));
-
-  const isActive = (href: string) => {
-    if (href === '/') return location.pathname === '/';
-    if (!location.pathname.startsWith(href)) return false;
-    const hasMoreSpecific = allHrefs.some(
-      (other) => other !== href && other.startsWith(href) && location.pathname.startsWith(other),
-    );
-    return !hasMoreSpecific;
-  };
-
-  // Filter Learn if disabled - check orgSettings first, then fall back to organisation
-  const learnEnabled =
-    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
-  const wizardDone = !!organisation.wizardCompletedAt;
-  const filteredGroups = navGroups
-    .filter((group) => wizardDone || !group.advanced)
-    .map((group) => {
-      let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
-      if (!wizardDone) items = items.filter((item) => !item.advanced);
-
-      if (group.label === 'Setup' && user.role === 'AGENT') {
-        items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
-      }
-
-      return { ...group, items };
-    });
+  const { filteredGroups, isActive } = useFilteredNavGroups();
 
   if (!open) return null;
 

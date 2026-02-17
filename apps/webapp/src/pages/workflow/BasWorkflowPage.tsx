@@ -32,12 +32,65 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { formatDate, formatCurrency } from '@/lib/utils';
+import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
 
-type StepStatus = 'complete' | 'current' | 'pending';
+export type StepStatus = 'complete' | 'current' | 'pending';
+
+export interface StepInputs {
+  hasIntegrations: boolean;
+  hasSynced: boolean;
+  hasCurrentPeriod: boolean;
+  hasBasPrepared: boolean;
+  hasBasLodged: boolean;
+}
+
+/**
+ * Pure function to derive the status of each of the 5 workflow steps.
+ * Ensures cascading: a step cannot advance beyond 'pending' unless
+ * all preceding steps are 'complete'.
+ */
+export function deriveStepStatuses(
+  inputs: StepInputs,
+): [StepStatus, StepStatus, StepStatus, StepStatus, StepStatus] {
+  const { hasIntegrations, hasSynced, hasCurrentPeriod, hasBasPrepared, hasBasLodged } = inputs;
+
+  // Step 1: Ingest — complete if integrations connected & synced
+  const s1: StepStatus =
+    hasIntegrations && hasSynced ? 'complete' : hasIntegrations ? 'current' : 'pending';
+
+  // Step 2: Review — complete if there's a current period with BAS prepared
+  const s2: StepStatus =
+    s1 !== 'complete'
+      ? 'pending'
+      : hasCurrentPeriod && hasBasPrepared
+        ? 'complete'
+        : hasCurrentPeriod
+          ? 'current'
+          : 'pending';
+
+  // Step 3: Reconcile — complete if BAS prepared (implies reconciliation done)
+  const s3: StepStatus = s2 !== 'complete' ? 'pending' : hasBasPrepared ? 'complete' : 'current';
+
+  // Step 4: Prepare BAS — complete if BAS lodged, current if BAS prepared
+  const s4: StepStatus =
+    s3 !== 'complete'
+      ? 'pending'
+      : hasBasLodged
+        ? 'complete'
+        : hasBasPrepared
+          ? 'current'
+          : 'pending';
+
+  // Step 5: Lodge & Pay — complete if lodged
+  const s5: StepStatus = s4 !== 'complete' ? 'pending' : hasBasLodged ? 'complete' : 'current';
+
+  return [s1, s2, s3, s4, s5];
+}
 
 interface WorkflowStep {
   number: number;
   title: string;
+  subtitle: string;
   description: string;
   status: StepStatus;
   detail: string;
@@ -71,77 +124,55 @@ export function BasWorkflowPage() {
 
   const isLoading = periodsLoading || integrationsLoading || basLoading;
 
-  const periods = periodsData?.periods || [];
-  const integrations = integrationsData?.integrations || [];
-  const basReturns = basData?.basReturns || [];
-  const obligations = obligationsData?.obligations || [];
+  const periods: Period[] = periodsData?.periods || [];
+  const integrations: Integration[] = integrationsData?.integrations || [];
+  const basReturns: BasReturn[] = basData?.basReturns || [];
+  const obligations: ObligationItem[] = obligationsData?.obligations || [];
 
   // Find the current working period (most recent OPEN period)
-  const openPeriods = periods.filter((p: any) => p.status === 'OPEN');
+  const openPeriods = periods.filter((p: Period) => p.status === 'OPEN');
   const currentPeriod = openPeriods.sort(
-    (a: any, b: any) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
   )[0];
 
   // Check locked periods for completed workflows
-  const lockedPeriods = periods.filter((p: any) => p.status === 'LOCKED');
+  const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
 
   // Connected integrations
-  const connectedIntegrations = integrations.filter((i: any) => i.status === 'CONNECTED');
+  const connectedIntegrations = integrations.filter((i: Integration) => i.status === 'CONNECTED');
   const hasIntegrations = connectedIntegrations.length > 0;
-  const hasSynced = connectedIntegrations.some((i: any) => i.lastSyncAt);
+  const hasSynced = connectedIntegrations.some((i: Integration) => i.lastSyncAt);
 
   // BAS for current period
   const currentBas = currentPeriod
-    ? basReturns.find((b: any) => b.periodId === currentPeriod.id)
+    ? basReturns.find((b: BasReturn) => b.periodId === currentPeriod.id)
     : null;
   const hasBasPrepared = !!currentBas;
   const hasBasLodged = currentBas?.status === 'LODGED' || currentBas?.status === 'ATO_CONFIRMED';
 
   // Upcoming obligations
   const pendingObligations = obligations.filter(
-    (o: any) => o.status === 'PENDING' || o.status === 'OVERDUE',
+    (o: ObligationItem) => o.status === 'PENDING' || o.status === 'OVERDUE',
   );
   const nextDueObligation = pendingObligations.sort(
-    (a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
+    (a: ObligationItem, b: ObligationItem) =>
+      new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
   )[0];
 
-  // Derive step statuses
-  // Step 1: Ingest — complete if integrations connected & synced
-  const step1Status: StepStatus =
-    hasIntegrations && hasSynced ? 'complete' : hasIntegrations ? 'current' : 'pending';
-
-  // Step 2: Review — complete if there's a current period with data, current if period exists
-  const step2Status: StepStatus =
-    step1Status !== 'complete'
-      ? 'pending'
-      : currentPeriod && hasBasPrepared
-        ? 'complete'
-        : currentPeriod
-          ? 'current'
-          : 'pending';
-
-  // Step 3: Reconcile — complete if period has been reconciled (BAS prepared implies reconciliation)
-  const step3Status: StepStatus =
-    step2Status !== 'complete' ? 'pending' : hasBasPrepared ? 'complete' : 'current';
-
-  // Step 4: Prepare BAS — complete if BAS prepared
-  const step4Status: StepStatus =
-    step3Status !== 'complete'
-      ? 'pending'
-      : hasBasLodged
-        ? 'complete'
-        : hasBasPrepared
-          ? 'current'
-          : 'pending';
-
-  // Step 5: Lodge & Pay — complete if lodged
-  const step5Status: StepStatus =
-    step4Status !== 'complete' ? 'pending' : hasBasLodged ? 'complete' : 'current';
+  // Derive step statuses via pure function
+  const [step1Status, step2Status, step3Status, step4Status, step5Status] = deriveStepStatuses({
+    hasIntegrations,
+    hasSynced,
+    hasCurrentPeriod: !!currentPeriod,
+    hasBasPrepared,
+    hasBasLodged,
+  });
 
   const steps: WorkflowStep[] = [
     {
       number: 1,
       title: 'Connect & Ingest Data',
+      subtitle: 'Pull in your financial data',
       description:
         'Connect your accounting software, bank feeds, and payroll system. Sync transactions into APGMS.',
       status: step1Status,
@@ -158,6 +189,7 @@ export function BasWorkflowPage() {
     {
       number: 2,
       title: 'Review & Allocate',
+      subtitle: 'Check your imported transactions',
       description:
         'Review imported transactions in the ledger. Allocate tax amounts to designated accounts.',
       status: step2Status,
@@ -171,6 +203,7 @@ export function BasWorkflowPage() {
     {
       number: 3,
       title: 'Reconcile',
+      subtitle: 'Make sure your numbers match',
       description:
         'Ensure allocated amounts match expected tax calculations. Resolve any variances before BAS.',
       status: step3Status,
@@ -187,6 +220,7 @@ export function BasWorkflowPage() {
     {
       number: 4,
       title: 'Prepare BAS',
+      subtitle: 'Build your quarterly tax report',
       description:
         'Auto-fill your Business Activity Statement from reconciled data. Review all fields before lodging.',
       status: step4Status,
@@ -200,6 +234,7 @@ export function BasWorkflowPage() {
     {
       number: 5,
       title: 'Lodge & Pay',
+      subtitle: 'Submit to the ATO and pay',
       description:
         'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
       status: step5Status,
@@ -255,7 +290,14 @@ export function BasWorkflowPage() {
             )}
           </div>
           {/* Progress bar */}
-          <div className="w-full bg-muted rounded-full h-2.5">
+          <div
+            className="w-full bg-muted rounded-full h-2.5"
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Workflow progress"
+          >
             <div
               className="bg-primary h-2.5 rounded-full transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
@@ -265,8 +307,11 @@ export function BasWorkflowPage() {
       </Card>
 
       {/* Overdue Warning */}
-      {pendingObligations.some((o: any) => o.status === 'OVERDUE') && (
-        <div className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800">
+      {pendingObligations.some((o: ObligationItem) => o.status === 'OVERDUE') && (
+        <div
+          role="alert"
+          className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800"
+        >
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
           <div className="flex-1">
             <p className="text-red-700 dark:text-red-400 font-medium">
@@ -292,6 +337,24 @@ export function BasWorkflowPage() {
         </div>
       )}
 
+      {/* Welcome banner for new users */}
+      {!isLoading && completedSteps === 0 && !currentStep && (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-4">
+              <Plug className="h-8 w-8 text-primary shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-semibold text-lg">Welcome to your BAS Workflow</h2>
+                <p className="text-muted-foreground mt-1">
+                  Start with Step 1 to connect your accounting software. We'll guide you through
+                  each step to prepare and lodge your Business Activity Statement.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Workflow Steps */}
       {!isLoading && (
         <div className="space-y-4">
@@ -312,6 +375,7 @@ export function BasWorkflowPage() {
                         ? 'border-green-200 dark:border-green-800/50 bg-green-50/30 dark:bg-green-950/10'
                         : 'opacity-60'
                   }`}
+                  aria-label={`Step ${step.number}: ${step.title} — ${step.status === 'complete' ? 'Complete' : step.status === 'current' ? 'In progress' : 'Pending'}`}
                 >
                   <CardContent className="pt-6">
                     <div className="flex items-start gap-4">
@@ -338,6 +402,7 @@ export function BasWorkflowPage() {
                             </span>
                           )}
                         </div>
+                        <p className="text-sm text-muted-foreground/70 mb-1">{step.subtitle}</p>
                         <p className="text-sm text-muted-foreground mb-2">{step.description}</p>
                         <p className="text-xs text-muted-foreground/80">{step.detail}</p>
                       </div>
@@ -372,8 +437,8 @@ export function BasWorkflowPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {lockedPeriods.slice(0, 3).map((p: any) => {
-                const bas = basReturns.find((b: any) => b.periodId === p.id);
+              {lockedPeriods.slice(0, 3).map((p: Period) => {
+                const bas = basReturns.find((b: BasReturn) => b.periodId === p.id);
                 return (
                   <div
                     key={p.id}
