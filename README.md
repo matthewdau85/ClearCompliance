@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1956%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2119%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -63,17 +63,17 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.20.0 — All gaps closed (100% spec alignment)
+**Current:** v1.33.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 1,956 tests passing across 113 files
+**Test Coverage:** 2,119 tests passing across 124 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 796 | 60 |
+| api-gateway | 921 | 68 |
 | shared | 517 | 25 |
 | plugins | 444 | 6 |
-| webapp | 108 | 17 |
-| connectors | 91 | 5 |
+| webapp | 125 | 19 |
+| connectors | 112 | 6 |
 
 ### Core Platform
 - Period management with locking, archival, and audit trail
@@ -136,7 +136,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-117 HTTP endpoints across 25 route files, all under the `/v1/` prefix.
+158 HTTP endpoints across 28 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Demo
 

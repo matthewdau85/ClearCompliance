@@ -36,7 +36,7 @@ Regulator-grade status requires external validation, not self-assessment. Specif
 
 **Why not "Conceptually sound but immature":**
 
-Because the implementation goes significantly beyond concept. The tax calculation engines (PAYGW NAT 1004, GST, Super, FBT) are implemented and tested with 1,937 automated tests. The immutability enforcement is not just designed — it is enforced at both the application middleware and database trigger layers. The evidence pack system produces cryptographically verifiable output. This is not a concept or prototype — it is a functional system that needs governance, certification, and operational maturity to reach regulator-grade status.
+Because the implementation goes significantly beyond concept. The tax calculation engines (PAYGW NAT 1004, GST, Super, FBT) are implemented and tested with 2,119 automated tests. The immutability enforcement is not just designed — it is enforced at both the application middleware and database trigger layers. The evidence pack system produces cryptographically verifiable output. This is not a concept or prototype — it is a functional system that needs governance, certification, and operational maturity to reach regulator-grade status.
 
 **Conditions for upgrade to regulator-grade:**
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | COMP-RE-001 |
-| **Version** | 1.20.0 |
+| **Version** | 1.33.0 |
 | **Date** | 2026-02-13 |
 | **Classification** | Internal -- Regulator-Shareable |
 | **Owner** | ClearCompliance Engineering |

@@ -45,7 +45,7 @@
 
 ### 1.3 API Surface
 
-26 route modules registered under `/v1/` prefix:
+28 route modules registered under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|
@@ -93,7 +93,7 @@ Plus: `GET /health` (unauthenticated), `GET /docs` (Swagger UI).
 |---------|---------|----------|
 | `pnpm install --frozen-lockfile` | Install dependencies | ~30s |
 | `pnpm -r build` | Build all packages | ~45s |
-| `pnpm -r test` | Run all 1,956 tests | ~60s |
+| `pnpm -r test` | Run all 2,119 tests | ~60s |
 | `pnpm exec prisma generate` | Generate Prisma client | ~10s |
 | `pnpm exec prisma migrate deploy` | Run migrations | ~5s |
 

@@ -476,7 +476,7 @@ For each control: implementation evidence (exact file paths), confirming test fi
 - `.github/workflows/release.yml` — `test-gate` job: lint + typecheck + unit tests; `release` job depends on `test-gate`
 - `.github/workflows/test.yml` — Runs on push/PR to main/dev: lint, unit tests, E2E
 
-**Confirming Tests:** CI pipeline configuration itself. 1,937 tests are the gate.
+**Confirming Tests:** CI pipeline configuration itself. 2,119 tests are the gate.
 
 **Residual Risks:** E2E tests require browser runtime (Playwright); may be flaky in CI. Unit tests are the primary gate.
 

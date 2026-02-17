@@ -3,7 +3,7 @@
 | Field             | Value                                      |
 |-------------------|--------------------------------------------|
 | **Document ID**   | SEC-TM-001                                 |
-| **Version**       | 1.20.0                                     |
+| **Version**       | 1.33.0                                     |
 | **Date**          | 2026-02-13                                 |
 | **Classification**| CONFIDENTIAL                               |
 | **Methodology**   | STRIDE (Microsoft Threat Modeling)          |

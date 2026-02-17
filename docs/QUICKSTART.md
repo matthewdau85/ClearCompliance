@@ -212,7 +212,7 @@ To switch users, change the `X-User-Id` header or log in with email/password. Th
 ## Running Tests
 
 ```bash
-# All tests (1,956 across 113 files)
+# All tests (2,119 across 124 files)
 pnpm test
 
 # Specific packages
@@ -268,7 +268,7 @@ ClearCompliance/
 ├── apps/
 │   ├── api-gateway/          # Fastify REST API
 │   │   └── src/
-│   │       ├── routes/       # 26 route modules
+│   │       ├── routes/       # 28 route modules
 │   │       ├── services/     # Business logic
 │   │       ├── middleware/    # Auth, rate limit, tenant isolation
 │   │       └── utils/        # Helpers

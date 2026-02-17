@@ -3,7 +3,7 @@
 | Field             | Value                                      |
 |-------------------|--------------------------------------------|
 | **Document ID**   | SEC-LOG-001                                |
-| **Version**       | 1.20.0                                     |
+| **Version**       | 1.33.0                                     |
 | **Date**          | 2026-02-13                                 |
 | **Classification**| CONFIDENTIAL                               |
 | **Scope**         | ClearCompliance Platform Logging Architecture |

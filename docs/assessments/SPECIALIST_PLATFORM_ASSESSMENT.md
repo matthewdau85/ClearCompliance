@@ -1,6 +1,6 @@
 # APGMS Platform: Multi-Angle Specialist Assessment
 
-**Version assessed:** v1.32.0 (2026-02-17)
+**Version assessed:** v1.33.0 (2026-02-17)
 **Assessor:** Independent technical review
 **Scope:** Usefulness, design quality, and market positioning across 8 specialist disciplines
 
@@ -29,7 +29,7 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 | Metric | Value |
 |--------|-------|
 | Prisma models | 37 |
-| HTTP endpoints | 117+ |
+| HTTP endpoints | 158+ |
 | Route modules | 27 |
 | Services | 34 |
 | RBAC actions | 48 |
@@ -37,7 +37,7 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 | Tax types per plugin | 9 + Medicare Levy |
 | Webapp pages | 33 |
 | Automated tests | 2,119 |
-| Source files | 262 |
+| Source files | 270 |
 | Tenant-scoped models | 30 |
 | Connector types | 5 (bank, accounting, payroll, ATO, payment gateway) |
 
@@ -131,7 +131,7 @@ As a codebase, the architecture choices serve the problem domain well. The monor
 
 ### 4.2 Design Rating: 7/10
 
-The architecture is pragmatic and well-suited to a solo developer building an MVP. The codebase is consistent — naming conventions, file structure, and patterns are uniform across all 27 route modules. TypeScript is used throughout with strict types (no `any` in business logic, only in test mocks).
+The architecture is pragmatic and well-suited to a solo developer building an MVP. The codebase is consistent — naming conventions, file structure, and patterns are uniform across all 28 route modules. TypeScript is used throughout with strict types (no `any` in business logic, only in test mocks).
 
 The monorepo structure is clean: root `package.json` for workspace, `apps/` for deployables, `packages/` for libraries, `infra/` for schema. This is a standard and effective layout.
 
@@ -355,8 +355,8 @@ The platform is strongest in domain-specific areas (tax compliance, payment orch
 4. Staging environment with observability
 5. First paying customer
 
-The codebase is in strong shape for its stage. The 2,119 tests, 37 Prisma models, 117 endpoints, and consistent patterns across 262 source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
+The codebase is in strong shape for its stage. The 2,119 tests, 37 Prisma models, 158 endpoints, and consistent patterns across 270 source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
 
 ---
 
-*Assessment generated: 2026-02-17 | Platform version: v1.32.0 | Test suite: 2,119 passing*
+*Assessment generated: 2026-02-17 | Platform version: v1.33.0 | Test suite: 2,119 passing*

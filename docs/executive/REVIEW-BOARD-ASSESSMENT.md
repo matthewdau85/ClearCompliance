@@ -105,7 +105,7 @@
 
 **Why:** A well-architected system with immutable audit trails, deterministic calculations, automated testing, and comprehensive documentation genuinely reduces the operational team needed. If the system is provably correct (reproducible outputs, hash-chained audit logs, signed evidence packs), you need fewer humans watching it. This is the core value proposition of engineering-first approaches. The keyword is "partially" — it buys time, not permanent exemption.
 
-**Evidence:** The codebase demonstrates this: 1,937 automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance.
+**Evidence:** The codebase demonstrates this: 2,119 automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance.
 
 **Confidence:** 75%
 
@@ -308,7 +308,7 @@ Ranked by weight in DSP evaluation:
 
 ### Where a Technical Founder Will Overestimate Readiness
 
-1. **"The system works" does not equal "The system is ready"** — 1,937 passing tests is impressive engineering. Market readiness requires: pricing page, terms of service, privacy policy, customer onboarding, documentation for non-developers, support channel, and accountant-friendly exports.
+1. **"The system works" does not equal "The system is ready"** — 2,119 passing tests is impressive engineering. Market readiness requires: pricing page, terms of service, privacy policy, customer onboarding, documentation for non-developers, support channel, and accountant-friendly exports.
 
 2. **Demo mode confidence** — A demo with mock data always works. The first real customer with messy data (partial periods, mixed GST supplies, mid-year employee starts) will expose assumptions baked into the demo data.
 
