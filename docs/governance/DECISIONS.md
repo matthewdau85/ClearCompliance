@@ -1,5 +1,7 @@
 # Decisions (MVP locked)
 
+> **Note:** These decisions have been formalised as Architecture Decision Records in [`docs/adr/`](../adr/README.md). The ADR directory is the canonical location for all architectural decisions going forward.
+
 This document records MVP decisions for ClearCompliance / APGMS.
 
 ## Product posture
