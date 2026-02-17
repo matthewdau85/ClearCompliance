@@ -1492,12 +1492,42 @@ export class ApiClient {
   // Billing
   // ============================================================================
 
+  async getBillingPlans(): Promise<{ plans: BillingPlan[] }> {
+    return this.request('GET', '/billing/plans');
+  }
+
   async getSubscription(): Promise<{ subscription: BillingSubscription }> {
     return this.request('GET', '/billing/subscription');
   }
 
+  async createSubscription(data: {
+    planSlug: string;
+    billingCycle?: 'MONTHLY' | 'ANNUAL';
+  }): Promise<{ subscription: unknown }> {
+    return this.request('POST', '/billing/subscription', data);
+  }
+
+  async updateSubscription(data: {
+    planSlug?: string;
+    billingCycle?: 'MONTHLY' | 'ANNUAL';
+  }): Promise<{ subscription: unknown }> {
+    return this.request('PATCH', '/billing/subscription', data);
+  }
+
+  async cancelSubscription(): Promise<{ subscription: unknown }> {
+    return this.request('DELETE', '/billing/subscription');
+  }
+
+  async reactivateSubscription(): Promise<{ subscription: unknown }> {
+    return this.request('POST', '/billing/subscription/reactivate');
+  }
+
   async getBillingInvoices(): Promise<{ invoices: BillingInvoice[] }> {
     return this.request('GET', '/billing/invoices');
+  }
+
+  async seedBillingPlans(): Promise<{ seeded: number; total: number }> {
+    return this.request('POST', '/billing/seed-plans');
   }
 
   // ============================================================================
@@ -1969,11 +1999,38 @@ export interface LearnCertificate {
 // Billing Types
 // ============================================================================
 
+export interface BillingPlan {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  monthlyCents: number;
+  annualCents: number;
+  maxUsers: number;
+  maxClients: number;
+  features: {
+    aiFeatures: boolean;
+    payTo: boolean;
+    evidencePacks: boolean;
+    prioritySupport: boolean;
+    apiAccess: boolean;
+    customBranding: boolean;
+  };
+  isActive: boolean;
+  displayOrder: number;
+}
+
 export interface BillingSubscription {
+  id: string;
   plan: string;
-  status: string;
+  planSlug: string;
+  status: 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELLED' | 'EXPIRED';
+  billingCycle: 'MONTHLY' | 'ANNUAL';
   currentPeriodStart: string;
   currentPeriodEnd: string;
+  trialEndsAt: string | null;
+  trialDaysRemaining: number | null;
+  cancelledAt: string | null;
   features: {
     maxUsers: number;
     maxClients: number;
@@ -1981,12 +2038,16 @@ export interface BillingSubscription {
     payToEnabled: boolean;
     evidencePacks: boolean;
     prioritySupport: boolean;
+    apiAccess: boolean;
+    customBranding: boolean;
   };
   usage: {
     users: number;
     clients: number;
     periodsThisMonth: number;
     basLodgementsThisMonth: number;
+    evidencePacksGenerated: number;
+    storageEstimateBytes: number;
   };
   pricing: {
     monthlyAud: number;
@@ -1996,10 +2057,15 @@ export interface BillingSubscription {
 
 export interface BillingInvoice {
   id: string;
-  date: string;
-  amountCents: number;
-  status: string;
+  invoiceNumber: string;
   description: string;
+  amountCents: number;
+  taxCents: number;
+  totalCents: number;
+  status: 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
+  issuedAt: string;
+  dueAt: string;
+  paidAt: string | null;
 }
 
 // ============================================================================

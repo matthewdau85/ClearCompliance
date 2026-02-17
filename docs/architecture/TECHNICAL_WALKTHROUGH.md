@@ -45,7 +45,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 28 route modules (158 endpoints)
+│   │   │   ├── routes/       # 31 route modules (169 endpoints)
 │   │   │   ├── services/     # 34 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -354,7 +354,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-28 route modules register 158 HTTP endpoints under `/v1/`:
+31 route modules register 169 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -364,7 +364,7 @@ const v1 = await fastify.register(async (v1) => {
   await v1.register(ledgerRoutes);
   await v1.register(basRoutes);
   await v1.register(outboundPaymentRoutes);
-  // ... 22 more route modules
+  // ... 25 more route modules
 }, { prefix: '/v1' });
 ```
 
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.33.0*
-*Source: 270 files, 37 models, 158 endpoints, 2,119 tests*
+*Source: 362 files, 37 models, 169 endpoints, 2,119 tests*

@@ -10,6 +10,36 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 
+function getPasswordStrength(password: string): {
+  level: number;
+  label: string;
+  color: string;
+  width: string;
+} {
+  if (password.length < 8) {
+    return { level: 0, label: 'Too short', color: 'bg-red-500', width: 'w-1/5' };
+  }
+
+  const hasLower = /[a-z]/.test(password);
+  const hasUpper = /[A-Z]/.test(password);
+  const hasNumbers = /[0-9]/.test(password);
+  const hasSpecial = /[^a-zA-Z0-9]/.test(password);
+
+  const mixedCase = hasLower && hasUpper;
+
+  if (mixedCase && hasNumbers && hasSpecial) {
+    return { level: 4, label: 'Strong', color: 'bg-green-500', width: 'w-full' };
+  }
+  if (mixedCase && hasNumbers) {
+    return { level: 3, label: 'Good', color: 'bg-lime-500', width: 'w-4/5' };
+  }
+  if (mixedCase) {
+    return { level: 2, label: 'Fair', color: 'bg-yellow-500', width: 'w-3/5' };
+  }
+
+  return { level: 1, label: 'Weak', color: 'bg-orange-500', width: 'w-2/5' };
+}
+
 export function SignupPage() {
   const navigate = useNavigate();
   const { signup, isAuthenticated, isDemoMode, startXeroAuth } = useAuth();
@@ -135,6 +165,18 @@ export function SignupPage() {
                 minLength={8}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {password.length > 0 && (
+                <div className="mt-1.5 space-y-1">
+                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${getPasswordStrength(password).color} ${getPasswordStrength(password).width}`}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {getPasswordStrength(password).label}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div>

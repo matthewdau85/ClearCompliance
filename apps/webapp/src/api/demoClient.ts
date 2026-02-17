@@ -1880,13 +1880,112 @@ export class DemoApiClient extends ApiClient {
   // Billing
   // ============================================================================
 
+  async getBillingPlans(): Promise<{ plans: import('./client').BillingPlan[] }> {
+    return {
+      plans: [
+        {
+          id: 'plan_free',
+          name: 'Free',
+          slug: 'free',
+          description: 'Get started with basic compliance tracking for a single entity.',
+          monthlyCents: 0,
+          annualCents: 0,
+          maxUsers: 2,
+          maxClients: 1,
+          features: {
+            aiFeatures: false,
+            payTo: false,
+            evidencePacks: false,
+            prioritySupport: false,
+            apiAccess: false,
+            customBranding: false,
+          },
+          isActive: true,
+          displayOrder: 0,
+        },
+        {
+          id: 'plan_starter',
+          name: 'Starter',
+          slug: 'starter',
+          description: 'For small businesses managing their own tax compliance.',
+          monthlyCents: 4900,
+          annualCents: 49000,
+          maxUsers: 5,
+          maxClients: 5,
+          features: {
+            aiFeatures: false,
+            payTo: true,
+            evidencePacks: true,
+            prioritySupport: false,
+            apiAccess: false,
+            customBranding: false,
+          },
+          isActive: true,
+          displayOrder: 1,
+        },
+        {
+          id: 'plan_professional',
+          name: 'Professional',
+          slug: 'professional',
+          description: 'For growing practices with AI-powered compliance insights.',
+          monthlyCents: 9900,
+          annualCents: 99000,
+          maxUsers: 25,
+          maxClients: 100,
+          features: {
+            aiFeatures: true,
+            payTo: true,
+            evidencePacks: true,
+            prioritySupport: false,
+            apiAccess: false,
+            customBranding: false,
+          },
+          isActive: true,
+          displayOrder: 2,
+        },
+        {
+          id: 'plan_enterprise',
+          name: 'Enterprise',
+          slug: 'enterprise',
+          description: 'Unlimited access with dedicated support for large firms.',
+          monthlyCents: 24900,
+          annualCents: 249000,
+          maxUsers: 9999,
+          maxClients: 9999,
+          features: {
+            aiFeatures: true,
+            payTo: true,
+            evidencePacks: true,
+            prioritySupport: true,
+            apiAccess: true,
+            customBranding: true,
+          },
+          isActive: true,
+          displayOrder: 3,
+        },
+      ],
+    };
+  }
+
   async getSubscription(): Promise<{ subscription: import('./client').BillingSubscription }> {
+    const now = new Date();
+    const periodEnd = new Date(now);
+    periodEnd.setMonth(periodEnd.getMonth() + 1);
+    const trialEnd = new Date(now);
+    trialEnd.setDate(trialEnd.getDate() + 14);
+
     return {
       subscription: {
+        id: 'sub_demo_001',
         plan: 'Professional',
-        status: 'active',
-        currentPeriodStart: '2026-01-01',
-        currentPeriodEnd: '2026-12-31',
+        planSlug: 'professional',
+        status: 'ACTIVE',
+        billingCycle: 'MONTHLY',
+        currentPeriodStart: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
+        currentPeriodEnd: periodEnd.toISOString(),
+        trialEndsAt: null,
+        trialDaysRemaining: null,
+        cancelledAt: null,
         features: {
           maxUsers: 25,
           maxClients: 100,
@@ -1894,12 +1993,16 @@ export class DemoApiClient extends ApiClient {
           payToEnabled: true,
           evidencePacks: true,
           prioritySupport: false,
+          apiAccess: false,
+          customBranding: false,
         },
         usage: {
           users: 4,
           clients: 1,
           periodsThisMonth: 3,
           basLodgementsThisMonth: 1,
+          evidencePacksGenerated: 5,
+          storageEstimateBytes: 512000,
         },
         pricing: {
           monthlyAud: 99,
@@ -1909,33 +2012,74 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
+  async createSubscription(_data: {
+    planSlug: string;
+    billingCycle?: 'MONTHLY' | 'ANNUAL';
+  }): Promise<{ subscription: unknown }> {
+    return { subscription: { id: 'sub_demo_new', status: 'ACTIVE' } };
+  }
+
+  async updateSubscription(_data: {
+    planSlug?: string;
+    billingCycle?: 'MONTHLY' | 'ANNUAL';
+  }): Promise<{ subscription: unknown }> {
+    return { subscription: { id: 'sub_demo_001', status: 'ACTIVE' } };
+  }
+
+  async cancelSubscription(): Promise<{ subscription: unknown }> {
+    return { subscription: { id: 'sub_demo_001', status: 'CANCELLED' } };
+  }
+
+  async reactivateSubscription(): Promise<{ subscription: unknown }> {
+    return { subscription: { id: 'sub_demo_001', status: 'ACTIVE' } };
+  }
+
   async getBillingInvoices(): Promise<{ invoices: import('./client').BillingInvoice[] }> {
     const now = new Date();
     return {
       invoices: [
         {
           id: 'inv_2026_02',
-          date: new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0],
-          amountCents: 9900,
-          status: 'PAID',
+          invoiceNumber: 'CC-INV-2026-003',
           description: 'Professional Plan - Monthly',
+          amountCents: 9000,
+          taxCents: 900,
+          totalCents: 9900,
+          status: 'PAID',
+          issuedAt: new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString(),
+          dueAt: new Date(now.getFullYear(), now.getMonth() - 1, 15).toISOString(),
+          paidAt: new Date(now.getFullYear(), now.getMonth() - 1, 3).toISOString(),
         },
         {
           id: 'inv_2026_01',
-          date: new Date(now.getFullYear(), now.getMonth() - 2, 1).toISOString().split('T')[0],
-          amountCents: 9900,
-          status: 'PAID',
+          invoiceNumber: 'CC-INV-2026-002',
           description: 'Professional Plan - Monthly',
+          amountCents: 9000,
+          taxCents: 900,
+          totalCents: 9900,
+          status: 'PAID',
+          issuedAt: new Date(now.getFullYear(), now.getMonth() - 2, 1).toISOString(),
+          dueAt: new Date(now.getFullYear(), now.getMonth() - 2, 15).toISOString(),
+          paidAt: new Date(now.getFullYear(), now.getMonth() - 2, 5).toISOString(),
         },
         {
           id: 'inv_2025_12',
-          date: new Date(now.getFullYear(), now.getMonth() - 3, 1).toISOString().split('T')[0],
-          amountCents: 9900,
-          status: 'PAID',
+          invoiceNumber: 'CC-INV-2026-001',
           description: 'Professional Plan - Monthly',
+          amountCents: 9000,
+          taxCents: 900,
+          totalCents: 9900,
+          status: 'PAID',
+          issuedAt: new Date(now.getFullYear(), now.getMonth() - 3, 1).toISOString(),
+          dueAt: new Date(now.getFullYear(), now.getMonth() - 3, 15).toISOString(),
+          paidAt: new Date(now.getFullYear(), now.getMonth() - 3, 2).toISOString(),
         },
       ],
     };
+  }
+
+  async seedBillingPlans(): Promise<{ seeded: number; total: number }> {
+    return { seeded: 0, total: 4 };
   }
 
   // ============================================================================

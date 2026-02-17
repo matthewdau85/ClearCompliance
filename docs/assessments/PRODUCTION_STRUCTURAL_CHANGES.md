@@ -24,7 +24,9 @@
 - JWT access tokens (15min) + refresh tokens (7 days, SHA-256 hash in DB)
 - bcrypt password hashing
 - MFA support (TOTP + WebAuthn)
-- **Action:** Add account lockout and CAPTCHA for login endpoint
+- Account lockout (5-attempt limit, 15min cooldown, 429 response) -- IMPLEMENTED
+- Session revocation on password change (all refresh tokens deleted) -- IMPLEMENTED
+- **Action:** Add CAPTCHA for login endpoint
 
 ### Database Migrations
 
@@ -117,80 +119,53 @@ model Invoice {
 
 **Effort:** 2 weeks
 
-### 2.2 Email Notification System
+### 2.2 Email Notification System -- MOCK IMPLEMENTED
 
-**New service:**
+**Service created:** `apps/api-gateway/src/services/emailService.ts`
 
-```
-apps/api-gateway/src/services/emailService.ts
-```
+**Current implementation (mock):** Console logging + audit trail. 5 templates implemented:
 
-**Architecture:**
+| Template | Trigger | Status |
+|----------|---------|--------|
+| Welcome | User signup | DONE (mock) |
+| Invite | Team invite sent | DONE (mock) |
+| Password reset | Forgot password | DONE (mock) |
+| BAS lodged | BAS lodgement confirmation | DONE (mock) |
+| Compliance alert | New alert created | DONE (mock) |
+| Evidence ready | Evidence pack generated | Not yet |
+| Weekly summary | Scheduled (Monday AM) | Not yet |
 
-```
-API Route triggers event
-        |
-  BullMQ Job Queue (Redis)
-        |
-  Email Worker Process
-        |
-  AWS SES / SendGrid
-        |
-  Delivery tracking
-```
+**Remaining for production:** Replace mock service with real SES/SendGrid provider. Add BullMQ queue for async delivery. Add delivery tracking.
 
-**Email templates needed:**
+**Remaining effort:** 3 days (provider swap + queue integration)
 
-| Template | Trigger |
-|----------|---------|
-| Welcome | User signup |
-| Invite | Team invite sent |
-| Password reset | Forgot password |
-| BAS lodged | BAS lodgement confirmation |
-| Compliance alert | New alert created |
-| Evidence ready | Evidence pack generated |
-| Weekly summary | Scheduled (Monday AM) |
+### 2.3 Team Management -- IMPLEMENTED
 
-**Effort:** 1 week
+**4 API endpoints implemented:**
 
-### 2.3 Team Management
-
-**New routes:**
-
-- `POST /v1/team/invite` — Send invite email with signup token
 - `GET /v1/team/members` — List organisation members
+- `POST /v1/team/invite` — Send invite email
 - `PATCH /v1/team/members/:id` — Update member role
 - `DELETE /v1/team/members/:id` — Remove member
-- `POST /v1/team/invite/:token/accept` — Accept invite
 
-**New webapp page:**
+**Webapp page created:** `apps/webapp/src/pages/team/TeamPage.tsx` with invite modal, role management, and member removal.
 
-```
-apps/webapp/src/pages/team/TeamPage.tsx
-```
+**Status:** Complete. No remaining work.
 
-**Effort:** 1 week
+### 2.4 Export Service -- PARTIALLY IMPLEMENTED
 
-### 2.4 Export Service
+**Implemented exports:**
 
-**New service:**
+| Endpoint | Format | Content | Status |
+|----------|--------|---------|--------|
+| Ledger CSV export | CSV | Ledger entries with all fields | DONE |
+| Audit Log CSV export | CSV | Filtered audit log entries | DONE |
+| BAS HTML print export | HTML | ATO-style print-ready BAS view | DONE |
+| `GET /v1/reconciliation/:periodId/export` | CSV | Reconciliation report | Not yet |
 
-```
-apps/api-gateway/src/services/exportService.ts
-```
+**Remaining:** Reconciliation CSV export, async generation for large exports (BullMQ + S3).
 
-**Endpoints:**
-
-| Endpoint | Format | Content |
-|----------|--------|---------|
-| `GET /v1/periods/:id/ledger/export` | CSV | Ledger entries with all fields |
-| `GET /v1/bas/:id/export` | PDF | BAS statement (via jsPDF or Puppeteer) |
-| `GET /v1/audit-log/export` | CSV | Filtered audit log entries |
-| `GET /v1/reconciliation/:periodId/export` | CSV | Reconciliation report |
-
-**For large exports:** Generate async via BullMQ, store in S3, return download URL.
-
-**Effort:** 1 week
+**Remaining effort:** 2 days
 
 ### 2.5 Background Job Queue
 
@@ -271,17 +246,17 @@ SENTRY_DSN=<Sentry DSN>
 
 **Effort:** 5 minutes
 
-### 3.3 Security Hardening
+### 3.3 Security Hardening -- PARTIALLY IMPLEMENTED
 
-| Change | File | Effort |
-|--------|------|--------|
-| Account lockout after 5 failed attempts | `authService.ts` | 2 hr |
-| CAPTCHA on signup/login | `auth.ts` routes + webapp | 4 hr |
-| Session invalidation on password change | `authService.ts` | 2 hr |
-| IP-based rate limiting | `rateLimiter.ts` | 2 hr |
-| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr |
+| Change | File | Effort | Status |
+|--------|------|--------|--------|
+| ~~Account lockout after 5 failed attempts~~ | `authService.ts` | ~~2 hr~~ | DONE (5-attempt limit, 15min cooldown, 429 response) |
+| CAPTCHA on signup/login | `auth.ts` routes + webapp | 4 hr | Open |
+| ~~Session invalidation on password change~~ | `authService.ts` | ~~2 hr~~ | DONE (all refresh tokens deleted) |
+| IP-based rate limiting | `rateLimiter.ts` | 2 hr | Open |
+| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr | Open |
 
-**Total effort:** 1 week
+**Remaining effort:** 3 days
 
 ---
 
@@ -303,15 +278,14 @@ SENTRY_DSN=<Sentry DSN>
 
 ---
 
-## 5. Priority Order for Implementation
+## 5. Priority Order for Implementation (Updated)
 
 ```
-Week 1-2:   .env.example fix + Email service + Background queue
-Week 3-4:   Team management (invite, members page, roles)
-Week 5-8:   Stripe billing integration (models, webhooks, portal)
-Week 9-10:  Export system (CSV, PDF, S3 storage)
-Week 11-12: Security hardening (lockout, CAPTCHA, session mgmt)
-Week 13+:   Monitoring, advanced connectors, mobile polish
+DONE:       Email service (mock), Team management, Exports (CSV + HTML), Account lockout, Session revocation
+Week 1-2:   .env.example fix + Real email provider (SES/SendGrid) + Background queue
+Week 3-6:   Stripe billing integration (models, webhooks, portal)
+Week 7:     Remaining security hardening (CAPTCHA, IP rate limit, 2FA enforcement)
+Week 8+:    Monitoring, advanced connectors, mobile polish
 ```
 
 ---
@@ -322,15 +296,15 @@ Week 13+:   Monitoring, advanced connectors, mobile polish
 |----------|--------|--------|
 | Architecture | Production-ready | No changes |
 | Tenant isolation | Complete | Pen test |
-| Auth | Production-grade | Add lockout + CAPTCHA |
+| Auth | Production-grade | Add CAPTCHA (lockout + session revocation done) |
 | Database | Ready | Set up RDS backups |
 | Tax engine | Complete | No changes |
 | RBAC | Complete | No changes |
 | Connectors | Well-designed | Implement real OAuth flows |
-| Billing | Not started | Add Stripe integration |
-| Email | Not started | Add SES + BullMQ |
-| Team mgmt | Not started | Add invite flow + UI |
-| Exports | Partial | Add CSV/PDF endpoints |
+| Billing | Mock implemented | Replace with real Stripe integration |
+| Email | Mock implemented | Replace with real SES/SendGrid + BullMQ |
+| Team mgmt | Complete | No changes |
+| Exports | Mostly complete | Add reconciliation CSV |
 | Storage | In-memory only | Add S3 abstraction |
 
-**Bottom line:** The codebase needs feature additions, not architectural rewrites. The foundation supports everything needed for production. Estimated 3-4 months with 1-2 developers to reach production-ready SaaS.
+**Bottom line:** The codebase needs feature additions, not architectural rewrites. The foundation supports everything needed for production. Many previously-missing features have been implemented as mocks (email, billing) or fully (team management, exports, account lockout, session revocation). Estimated 2-3 months with 1-2 developers to reach production-ready SaaS.

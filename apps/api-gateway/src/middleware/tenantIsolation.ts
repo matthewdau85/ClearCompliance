@@ -44,6 +44,8 @@ export const TENANT_SCOPED_MODELS = [
   'OutboundPayment',
   'PaymentEvent',
   'TrustHold',
+  'Subscription',
+  'BillingInvoice',
 ];
 
 /** Operations that read data and need filtering */

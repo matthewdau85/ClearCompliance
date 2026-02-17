@@ -62,6 +62,7 @@ export function IntegrationsPage() {
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [mappingIntegration, setMappingIntegration] = useState<Integration | null>(null);
   const [selectedIntegration, setSelectedIntegration] = useState<Integration | null>(null);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
 
   // Edit mode state for detail panel
   const [isEditing, setIsEditing] = useState(false);
@@ -169,6 +170,7 @@ export function IntegrationsPage() {
 
   // Handle syncing an integration
   const handleSync = async (integration: Integration) => {
+    setSyncingId(integration.id);
     try {
       await syncIntegration.mutateAsync({
         integrationId: integration.id,
@@ -177,6 +179,8 @@ export function IntegrationsPage() {
       refetch();
     } catch (error) {
       showError('Sync Failed', error instanceof Error ? error.message : 'Failed to sync');
+    } finally {
+      setSyncingId(null);
     }
   };
 
@@ -375,9 +379,9 @@ export function IntegrationsPage() {
                           <Button
                             size="sm"
                             onClick={() => handleSync(integration)}
-                            disabled={isReadOnly || syncIntegration.isPending}
+                            disabled={isReadOnly || syncingId === integration.id}
                           >
-                            {syncIntegration.isPending ? 'Syncing...' : 'Sync Now'}
+                            {syncingId === integration.id ? 'Syncing...' : 'Sync Now'}
                           </Button>
                           <Button
                             size="sm"

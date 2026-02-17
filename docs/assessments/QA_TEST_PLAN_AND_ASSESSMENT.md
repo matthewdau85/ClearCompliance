@@ -534,7 +534,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **BAS Mapping** | Production-ready | Automatic mapping: W1 (salary), W2 (withholding), 1A (GST sales), 1B (GST purchases). |
 | **Compliance Alerts** | Production-ready | Auto-generated for reconciliation variances, overdue obligations, missing evidence. Severity escalation (INFO -> WARNING -> ERROR -> CRITICAL). |
 | **Integration Framework** | Production-ready | Connector framework with 17 connectors across 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway), 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), account mapping, sync history, encrypted credentials (AES-256-GCM), SVG logos. |
-| **REST API** | Production-ready | 158 endpoints, OpenAPI 3.1 documentation, idempotency keys, rate limiting. |
+| **REST API** | Production-ready | 169 endpoints, OpenAPI 3.1 documentation, idempotency keys, rate limiting. |
 | **Webapp** | Production-ready | 10 pages, 12+ components, React + Vite + TailwindCSS, responsive design. |
 | **Plugin System** | Production-ready | Versioned tax data per jurisdiction/year (au-2024), SHA-256 checksummed, effective-date routing. |
 
@@ -731,7 +731,7 @@ This is ClearCompliance's uncontested niche.
 
 | Question | Answer |
 |----------|--------|
-| **How to test systematically?** | 2,119 automated tests + the 150+ item manual test matrix above covering all 158 API endpoints and every UI interaction |
+| **How to test systematically?** | 2,119 automated tests + the 150+ item manual test matrix above covering all 169 API endpoints and every UI interaction |
 | **How powerful in production?** | Full-stack compliance platform with 14 production-ready systems, 72 API endpoints, 5 tax types, cryptographic proof chain |
 | **Patentable?** | Potentially yes for the combination of reconciliation-gated locking + immutable ledger + evidence packs. Low risk from existing patents (all blockchain-focused or architecturally distinct). File a provisional patent. |
 | **Anything like it?** | No. Searched 157 AU RegTech companies, all major accounting platforms, Big Four solutions, and international tax engines. No product combines deterministic ATO calculations + immutable hash-chained ledger + Ed25519 evidence packs + reconciliation-gated locking. Yellow Canary (closest) is retrospective audit only. Xero attempted blockchain in 2018 but never shipped it. AWS QLDB was discontinued. |

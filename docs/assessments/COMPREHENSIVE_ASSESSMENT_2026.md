@@ -299,7 +299,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 - Rate limiter is in-memory (not distributed for multi-instance)
 - No WAF (Web Application Firewall) configured
 - No 2FA/MFA support yet
-- No session invalidation on password change
+- ~~No session invalidation on password change~~ -- FIXED (all refresh tokens deleted on password change)
 
 ---
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 270 source files, 2,119 tests, 158 HTTP endpoints, 120+ documentation files*
+*Total codebase: 362 source files, 2,119 tests, 169 HTTP endpoints, 120+ documentation files*
