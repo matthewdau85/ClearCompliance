@@ -29,7 +29,7 @@
     "@embedded-postgres/darwin-arm64": "16.11.0-beta.16",
     "@embedded-postgres/darwin-x64": "16.11.0-beta.16",
     "@embedded-postgres/linux-x64": "^16.11.0-beta.16",
-    "@embedded-postgres/windows-x64": "16.11.0-beta.16"
+    "@embedded-postgres/windows-x64": "^16.11.0-beta.16"
   },
   "devDependencies": {
     "electron": "^33.4.0",
