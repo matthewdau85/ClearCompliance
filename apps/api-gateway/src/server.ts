@@ -44,6 +44,8 @@ import { trustAccountsRoutes } from './routes/trustAccounts.js';
 import { ingestSweepRoutes } from './routes/ingestSweep.js';
 import { mfaRoutes } from './routes/mfa.js';
 import { outboundPaymentRoutes } from './routes/outboundPayments.js';
+import { billingRoutes } from './routes/billing.js';
+import { teamRoutes } from './routes/team.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -145,6 +147,8 @@ async function main() {
         { name: 'actions', description: 'Next compliance actions' },
         { name: 'payto', description: 'PayTo agreements, payments & trust accounts' },
         { name: 'demo', description: 'Demo data management' },
+        { name: 'billing', description: 'Subscription & billing' },
+        { name: 'team', description: 'Team member management' },
       ],
       components: {
         securitySchemes: {
@@ -252,6 +256,8 @@ async function main() {
       await v1.register(ingestSweepRoutes);
       await v1.register(mfaRoutes);
       await v1.register(outboundPaymentRoutes);
+      await v1.register(billingRoutes);
+      await v1.register(teamRoutes);
     },
     { prefix: '/v1' },
   );

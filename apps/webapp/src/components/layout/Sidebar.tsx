@@ -32,6 +32,7 @@ import {
   Vault,
   CreditCard,
   Users,
+  Banknote,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -91,6 +92,7 @@ const navGroups: NavGroup[] = [
       { label: 'Audit Log', href: '/audit', icon: ScrollText },
       { label: 'Regulator', href: '/regulator', icon: Shield },
       { label: 'Integrations', href: '/integrations', icon: Plug },
+      { label: 'Billing', href: '/billing', icon: Banknote },
     ],
   },
 ];

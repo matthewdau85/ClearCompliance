@@ -57,6 +57,8 @@ import {
   type TrustAccount,
   type TrustAccountSummary,
   type AgentClientAccess,
+  type TeamMember,
+  type EvidencePackSummary,
 } from './client';
 
 import {
@@ -466,6 +468,42 @@ export class DemoApiClient extends ApiClient {
     return { entries };
   }
 
+  async downloadLedgerCsv(periodId: string): Promise<void> {
+    const entries = this.ledgerEntries.filter((e) => e.periodId === periodId);
+    const escapeCsv = (val: string): string => {
+      if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+        return `"${val.replace(/"/g, '""')}"`;
+      }
+      return val;
+    };
+
+    const headers = ['Date', 'Type', 'Description', 'Debit', 'Credit', 'Account', 'Reference'];
+    const rows = entries.map((entry) => {
+      const amountDollars = Math.abs(entry.amountCents) / 100;
+      const debit = entry.amountCents > 0 ? amountDollars.toFixed(2) : '';
+      const credit = entry.amountCents < 0 ? amountDollars.toFixed(2) : '';
+      const accountCode = entry.account?.code || entry.accountId;
+      return [
+        escapeCsv(new Date(entry.postedAt).toISOString().slice(0, 10)),
+        escapeCsv(entry.entryType),
+        escapeCsv(entry.description || ''),
+        debit,
+        credit,
+        escapeCsv(accountCode),
+        escapeCsv(entry.id),
+      ].join(',');
+    });
+
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ledger-${periodId}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async postEntry(data: {
     accountId: string;
     periodId: string;
@@ -599,6 +637,38 @@ export class DemoApiClient extends ApiClient {
         signatureValid: true,
       },
     };
+  }
+
+  async listEvidencePacks(periodId?: string): Promise<{ packs: EvidencePackSummary[] }> {
+    const lockedPeriods = this.periods.filter((p) => p.status === 'LOCKED');
+    let packs: EvidencePackSummary[] = lockedPeriods.map((p, i) => {
+      const startDate = new Date(p.startDate);
+      const quarter = Math.ceil((startDate.getMonth() + 1) / 3);
+      const year = startDate.getFullYear();
+      const periodLabel =
+        p.periodType === 'QUARTERLY'
+          ? `Q${quarter} ${year}`
+          : `${startDate.toLocaleString('en-AU', { month: 'short' })} ${year}`;
+      return {
+        id: `demo_evpack_${i}`,
+        packId: `pack-${p.id}`,
+        periodId: p.id,
+        periodLabel,
+        generatedAt: new Date(
+          Date.now() - (lockedPeriods.length - i) * 7 * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+        format: 'JSON',
+        manifestHash: `sha256_demo_${p.id.slice(0, 16)}`,
+        fileCount: 5,
+        sizeBytes: 24576,
+        verified: true,
+        downloadUrl: `/v1/periods/${p.id}/evidence/download`,
+      };
+    });
+    if (periodId) {
+      packs = packs.filter((p) => p.periodId === periodId);
+    }
+    return { packs };
   }
 
   // ============================================================================
@@ -1310,6 +1380,45 @@ export class DemoApiClient extends ApiClient {
     return DEMO_AUDIT_CHAIN_VERIFICATION;
   }
 
+  async downloadAuditLogCsv(filters?: { entityType?: string; entityId?: string }): Promise<void> {
+    let logs = [...DEMO_AUDIT_LOGS];
+    if (filters?.entityType) {
+      logs = logs.filter((l) => l.entityType === filters.entityType);
+    }
+    if (filters?.entityId) {
+      logs = logs.filter((l) => l.entityId === filters.entityId);
+    }
+
+    const escapeCsv = (val: string): string => {
+      if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+        return `"${val.replace(/"/g, '""')}"`;
+      }
+      return val;
+    };
+
+    const headers = ['Timestamp', 'User', 'Action', 'Entity Type', 'Entity ID', 'Details'];
+    const rows = logs.map((log) => {
+      const details = log.changes || log.metadata || '';
+      return [
+        escapeCsv(log.createdAt),
+        escapeCsv(log.actorUserId || 'System'),
+        escapeCsv(log.action),
+        escapeCsv(log.entityType),
+        escapeCsv(log.entityId),
+        escapeCsv(typeof details === 'string' ? details : JSON.stringify(details)),
+      ].join(',');
+    });
+
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   // ============================================================================
   // AI
   // ============================================================================
@@ -1768,6 +1877,68 @@ export class DemoApiClient extends ApiClient {
   }
 
   // ============================================================================
+  // Billing
+  // ============================================================================
+
+  async getSubscription(): Promise<{ subscription: import('./client').BillingSubscription }> {
+    return {
+      subscription: {
+        plan: 'Professional',
+        status: 'active',
+        currentPeriodStart: '2026-01-01',
+        currentPeriodEnd: '2026-12-31',
+        features: {
+          maxUsers: 25,
+          maxClients: 100,
+          aiFeatures: true,
+          payToEnabled: true,
+          evidencePacks: true,
+          prioritySupport: false,
+        },
+        usage: {
+          users: 4,
+          clients: 1,
+          periodsThisMonth: 3,
+          basLodgementsThisMonth: 1,
+        },
+        pricing: {
+          monthlyAud: 99,
+          annualAud: 990,
+        },
+      },
+    };
+  }
+
+  async getBillingInvoices(): Promise<{ invoices: import('./client').BillingInvoice[] }> {
+    const now = new Date();
+    return {
+      invoices: [
+        {
+          id: 'inv_2026_02',
+          date: new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0],
+          amountCents: 9900,
+          status: 'PAID',
+          description: 'Professional Plan - Monthly',
+        },
+        {
+          id: 'inv_2026_01',
+          date: new Date(now.getFullYear(), now.getMonth() - 2, 1).toISOString().split('T')[0],
+          amountCents: 9900,
+          status: 'PAID',
+          description: 'Professional Plan - Monthly',
+        },
+        {
+          id: 'inv_2025_12',
+          date: new Date(now.getFullYear(), now.getMonth() - 3, 1).toISOString().split('T')[0],
+          amountCents: 9900,
+          status: 'PAID',
+          description: 'Professional Plan - Monthly',
+        },
+      ],
+    };
+  }
+
+  // ============================================================================
   // Ingest-Sweep
   // ============================================================================
 
@@ -1820,5 +1991,64 @@ export class DemoApiClient extends ApiClient {
 
   async getIngestSweepHistory() {
     return { logs: [...DEMO_INGEST_SWEEP_LOGS] };
+  }
+
+  // ============================================================================
+  // Team Management
+  // ============================================================================
+
+  async getTeamMembers(): Promise<{ members: TeamMember[] }> {
+    return {
+      members: DEMO_USERS.map((u) => ({
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        role: u.role,
+        createdAt: u.createdAt,
+        updatedAt: u.createdAt,
+      })),
+    };
+  }
+
+  async inviteTeamMember(data: {
+    email: string;
+    name: string;
+    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+  }): Promise<{ member: TeamMember }> {
+    const now = new Date().toISOString();
+    return {
+      member: {
+        id: `demo_user_${Date.now()}`,
+        email: data.email,
+        name: data.name,
+        role: data.role,
+        createdAt: now,
+        updatedAt: now,
+      },
+    };
+  }
+
+  async updateTeamMemberRole(
+    userId: string,
+    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+  ): Promise<{ member: TeamMember }> {
+    const existing = DEMO_USERS.find((u) => u.id === userId);
+    if (!existing) {
+      throw new ApiError('User not found', 404);
+    }
+    return {
+      member: {
+        id: existing.id,
+        email: existing.email,
+        name: existing.name,
+        role,
+        createdAt: existing.createdAt,
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  async removeTeamMember(_userId: string): Promise<{ success: boolean; message: string }> {
+    return { success: true, message: 'Member removed from organisation (demo)' };
   }
 }

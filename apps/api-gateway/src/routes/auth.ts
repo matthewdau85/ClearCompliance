@@ -16,7 +16,12 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { randomBytes, createHash, createPublicKey, createVerify } from 'node:crypto';
 import { loadConfigOrExit } from '@clearcompliance/shared';
-import { AuthService, ConflictError, UnauthorizedError } from '../services/authService.js';
+import {
+  AuthService,
+  ConflictError,
+  UnauthorizedError,
+  TooManyRequestsError,
+} from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
 
 // ============================================================================
@@ -305,6 +310,9 @@ export async function authRoutes(fastify: FastifyInstance) {
         );
         return result;
       } catch (err) {
+        if (err instanceof TooManyRequestsError) {
+          return reply.status(429).send({ error: 'Too Many Requests', message: err.message });
+        }
         if (err instanceof UnauthorizedError) {
           return reply.status(401).send({ error: 'Unauthorized', message: err.message });
         }
@@ -423,6 +431,10 @@ export async function authRoutes(fastify: FastifyInstance) {
         where: { id: auth.userId },
         data: { passwordHash },
       });
+
+      // Revoke all refresh tokens to force re-login on all devices
+      const service = getAuthService(fastify.prisma);
+      await service.revokeAllUserTokens(auth.userId);
 
       return { success: true };
     },

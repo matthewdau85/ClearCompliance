@@ -7,6 +7,7 @@
  */
 
 import { useState, useMemo } from 'react';
+import { Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -37,7 +38,7 @@ const actionColors: Record<string, 'default' | 'success' | 'warning' | 'destruct
 
 export function AuditPage() {
   const client = useApiClient();
-  const { success: showSuccess } = useToast();
+  const { success: showSuccess, error: showError } = useToast();
   const [entityType, setEntityType] = useState('');
   const [entityId, setEntityId] = useState('');
   const [fromDate, setFromDate] = useState('');
@@ -96,6 +97,25 @@ export function AuditPage() {
         </div>
         <div className="flex items-center gap-2">
           <HelpPanel pageId="audit" />
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                await client.downloadAuditLogCsv({
+                  entityType: entityType || undefined,
+                  entityId: entityId || undefined,
+                });
+              } catch (err) {
+                showError(
+                  'Export Failed',
+                  err instanceof Error ? err.message : 'Failed to download CSV',
+                );
+              }
+            }}
+          >
+            <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+            Download CSV
+          </Button>
           <Button
             onClick={handleVerifyChain}
             disabled={chainVerification.isFetching}

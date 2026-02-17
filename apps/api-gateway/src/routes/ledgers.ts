@@ -193,6 +193,71 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
   );
 
   /**
+   * Export ledger entries as CSV
+   * GET /periods/:periodId/ledger/export
+   */
+  fastify.get(
+    '/periods/:periodId/ledger/export',
+    {
+      schema: {
+        tags: ['ledgers'],
+        summary: 'Export ledger entries as CSV',
+        description: 'Export all ledger entries for a period as a CSV file.',
+        params: {
+          type: 'object',
+          required: ['periodId'],
+          properties: { periodId: { type: 'string' } },
+        },
+        querystring: {
+          type: 'object',
+          properties: {
+            format: { type: 'string', enum: ['csv'], default: 'csv' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const periodId = (request.params as any).periodId as string;
+      const service = new LedgerService(fastify.prisma);
+
+      const entries = await service.listEntries(auth.organisationId, periodId);
+
+      // CSV helper: escape fields containing commas, quotes, or newlines
+      const escapeCsv = (val: string): string => {
+        if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+          return `"${val.replace(/"/g, '""')}"`;
+        }
+        return val;
+      };
+
+      const headers = ['Date', 'Type', 'Description', 'Debit', 'Credit', 'Account', 'Reference'];
+      const rows = entries.map((entry: any) => {
+        const amountDollars = Math.abs(entry.amountCents) / 100;
+        const debit = entry.amountCents > 0 ? amountDollars.toFixed(2) : '';
+        const credit = entry.amountCents < 0 ? amountDollars.toFixed(2) : '';
+        const accountCode = entry.account?.code || entry.accountId;
+        const ref = entry.id;
+        return [
+          escapeCsv(new Date(entry.postedAt).toISOString().slice(0, 10)),
+          escapeCsv(entry.entryType),
+          escapeCsv(entry.description || ''),
+          debit,
+          credit,
+          escapeCsv(accountCode),
+          escapeCsv(ref),
+        ].join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+
+      reply.header('Content-Type', 'text/csv');
+      reply.header('Content-Disposition', `attachment; filename="ledger-${periodId}.csv"`);
+      return reply.send(csv);
+    },
+  );
+
+  /**
    * Recompute balances for period
    * POST /periods/:periodId/recompute
    *

@@ -16,6 +16,7 @@ import {
   Sparkles,
   CheckCircle2,
   Upload,
+  Download,
   Search,
   X,
   AlertCircle,
@@ -47,7 +48,7 @@ import {
   DesktopOnlyBanner,
 } from '@/components/shared';
 import type { LedgerEntry } from '@/api/client';
-import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
+import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -535,21 +536,19 @@ export function LedgerPage() {
           {selectedPeriodId && filteredEntries.length > 0 && (
             <Button
               variant="outline"
-              onClick={() =>
-                exportCsv(
-                  `ledger-${selectedPeriodId.slice(0, 8)}`,
-                  ['Date', 'Type', 'Account', 'Description', 'Amount'],
-                  filteredEntries.map((e) => [
-                    formatDate(e.postedAt),
-                    e.entryType,
-                    e.account?.code || e.accountId,
-                    e.description || '',
-                    (e.amountCents / 100).toFixed(2),
-                  ]),
-                )
-              }
+              onClick={async () => {
+                try {
+                  await client.downloadLedgerCsv(selectedPeriodId);
+                } catch (err) {
+                  showError(
+                    'Export Failed',
+                    err instanceof Error ? err.message : 'Failed to download CSV',
+                  );
+                }
+              }}
             >
-              Export CSV
+              <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+              Download CSV
             </Button>
           )}
           {selectedPeriodId && canPost && (

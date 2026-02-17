@@ -59,6 +59,74 @@ export async function auditRoutes(fastify: FastifyInstance) {
   );
 
   /**
+   * GET /audit/logs/export
+   * Export audit logs as CSV
+   */
+  fastify.get(
+    '/audit/logs/export',
+    {
+      schema: {
+        tags: ['audit'],
+        summary: 'Export audit logs as CSV',
+        description: 'Export audit log entries for the organisation as a CSV file.',
+        querystring: {
+          type: 'object',
+          properties: {
+            entityType: { type: 'string' },
+            entityId: { type: 'string' },
+            format: { type: 'string', enum: ['csv'], default: 'csv' },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const query = ListAuditLogsQuerySchema.parse(request.query);
+
+      const service = new AuditLogService(fastify.prisma);
+
+      // Fetch all matching logs (no pagination for export)
+      const auditLogs = await service.listAuditLogs(auth.organisationId, {
+        entityType: query.entityType,
+        entityId: query.entityId,
+        limit: 10000, // reasonable upper bound for CSV export
+        offset: 0,
+      });
+
+      // CSV helper: escape fields containing commas, quotes, or newlines
+      const escapeCsv = (val: string): string => {
+        if (val.includes(',') || val.includes('"') || val.includes('\n')) {
+          return `"${val.replace(/"/g, '""')}"`;
+        }
+        return val;
+      };
+
+      const headers = ['Timestamp', 'User', 'Action', 'Entity Type', 'Entity ID', 'Details'];
+      const rows = auditLogs.map((log) => {
+        const details = log.changes || log.metadata || '';
+        const detailsStr = typeof details === 'string' ? details : JSON.stringify(details);
+        return [
+          escapeCsv(log.createdAt.toISOString()),
+          escapeCsv(log.actorUserId || 'System'),
+          escapeCsv(log.action),
+          escapeCsv(log.entityType),
+          escapeCsv(log.entityId),
+          escapeCsv(detailsStr),
+        ].join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+
+      reply.header('Content-Type', 'text/csv');
+      reply.header(
+        'Content-Disposition',
+        `attachment; filename="audit-log-${new Date().toISOString().slice(0, 10)}.csv"`,
+      );
+      return reply.send(csv);
+    },
+  );
+
+  /**
    * GET /audit/logs/:auditLogId
    * Get a single audit log entry
    */

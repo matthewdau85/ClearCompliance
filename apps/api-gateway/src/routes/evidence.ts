@@ -156,6 +156,79 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
   );
 
   /**
+   * GET /evidence/packs
+   * List previously generated evidence packs for the organisation.
+   *
+   * Query params:
+   * - periodId (optional): Filter by period
+   */
+  fastify.get(
+    '/evidence/packs',
+    {
+      schema: {
+        tags: ['evidence'],
+        summary: 'List evidence packs',
+        description: 'List previously generated evidence packs for the organisation.',
+        querystring: {
+          type: 'object',
+          properties: { periodId: { type: 'string' } },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.EVIDENCE_GENERATE);
+      const { periodId } = (request.query || {}) as { periodId?: string };
+
+      const where: Record<string, unknown> = { organisationId: auth.organisationId };
+      if (periodId) {
+        where.periodId = periodId;
+      }
+
+      const packs = await fastify.prisma.evidencePack.findMany({
+        where,
+        include: {
+          period: {
+            select: {
+              periodType: true,
+              startDate: true,
+              endDate: true,
+            },
+          },
+        },
+        orderBy: { generatedAt: 'desc' },
+        take: 100,
+      });
+
+      return {
+        packs: packs.map((p) => {
+          // Build a human-readable period label
+          const startDate = new Date(p.period.startDate);
+          const quarter = Math.ceil((startDate.getMonth() + 1) / 3);
+          const year = startDate.getFullYear();
+          const periodLabel =
+            p.period.periodType === 'QUARTERLY'
+              ? `Q${quarter} ${year}`
+              : `${startDate.toLocaleString('en-AU', { month: 'short' })} ${year}`;
+
+          return {
+            id: p.id,
+            packId: p.packId,
+            periodId: p.periodId,
+            periodLabel,
+            generatedAt: p.generatedAt.toISOString(),
+            format: p.format,
+            manifestHash: p.manifestHash,
+            fileCount: p.fileCount,
+            sizeBytes: p.sizeBytes,
+            verified: true, // Packs are verified at generation time
+            downloadUrl: `/v1/periods/${p.periodId}/evidence/download`,
+          };
+        }),
+      };
+    },
+  );
+
+  /**
    * POST /evidence/verify
    * Verify the integrity of an evidence pack
    *
