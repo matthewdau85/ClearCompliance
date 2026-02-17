@@ -629,22 +629,24 @@ export class AllocationService {
       where: { organisationId, isDesignatedTaxAccount: true },
     });
 
-    const balances = [];
+    if (taxAccounts.length === 0) return [];
 
-    for (const account of taxAccounts) {
-      const entries = await this.prisma.ledgerEntry.findMany({
-        where: { organisationId, accountId: account.id },
-      });
+    // Single aggregation query instead of N+1 per-account findMany.
+    // Previously this fired one unbounded findMany per tax account,
+    // loading ALL ledger entries into memory — causing heap exhaustion at scale.
+    const accountIds = taxAccounts.map((a) => a.id);
+    const aggregations = await this.prisma.ledgerEntry.groupBy({
+      by: ['accountId'],
+      where: { organisationId, accountId: { in: accountIds } },
+      _sum: { amountCents: true },
+    });
 
-      const balance = entries.reduce((sum, e) => sum + e.amountCents, 0);
+    const balanceMap = new Map(aggregations.map((a) => [a.accountId, a._sum.amountCents || 0]));
 
-      balances.push({
-        accountId: account.id,
-        accountCode: account.code,
-        balanceCents: balance,
-      });
-    }
-
-    return balances;
+    return taxAccounts.map((account) => ({
+      accountId: account.id,
+      accountCode: account.code,
+      balanceCents: balanceMap.get(account.id) || 0,
+    }));
   }
 }
