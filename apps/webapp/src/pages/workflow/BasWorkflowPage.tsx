@@ -96,6 +96,8 @@ interface WorkflowStep {
   detail: string;
   actionLabel: string;
   actionHref: string;
+  secondaryActionLabel?: string;
+  secondaryActionHref?: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -198,6 +200,8 @@ export function BasWorkflowPage() {
         : 'Create a period to begin',
       actionLabel: currentPeriod ? 'View Ledger' : 'Create Period',
       actionHref: currentPeriod ? '/ledger' : '/periods',
+      secondaryActionLabel: currentPeriod ? 'Allocate Taxes' : undefined,
+      secondaryActionHref: currentPeriod ? '/allocations' : undefined,
       icon: BookOpen,
     },
     {
@@ -407,8 +411,8 @@ export function BasWorkflowPage() {
                         <p className="text-xs text-muted-foreground/80">{step.detail}</p>
                       </div>
 
-                      {/* Action button */}
-                      <div className="flex-shrink-0">
+                      {/* Action buttons */}
+                      <div className="flex-shrink-0 flex flex-col gap-2">
                         <Link to={step.actionHref}>
                           <Button
                             size="sm"
@@ -419,6 +423,18 @@ export function BasWorkflowPage() {
                             <ArrowRight className="ml-1.5 h-3 w-3" />
                           </Button>
                         </Link>
+                        {step.secondaryActionHref && step.secondaryActionLabel && (
+                          <Link to={step.secondaryActionHref}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={step.status === 'pending'}
+                            >
+                              {step.secondaryActionLabel}
+                              <ArrowRight className="ml-1.5 h-3 w-3" />
+                            </Button>
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </CardContent>

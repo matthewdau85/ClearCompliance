@@ -201,6 +201,18 @@ resource "aws_ecs_task_definition" "api" {
       {
         name      = "ENCRYPTION_KEY"
         valueFrom = "${var.app_secret_arn}:ENCRYPTION_KEY::"
+      },
+      {
+        name      = "JWT_SECRET"
+        valueFrom = "${var.app_secret_arn}:JWT_SECRET::"
+      },
+      {
+        name      = "EVIDENCE_SIGNING_KEY"
+        valueFrom = "${var.app_secret_arn}:EVIDENCE_SIGNING_KEY::"
+      },
+      {
+        name      = "CONNECTOR_SECRET_KEY"
+        valueFrom = "${var.app_secret_arn}:CONNECTOR_SECRET_KEY::"
       }
     ]
 
