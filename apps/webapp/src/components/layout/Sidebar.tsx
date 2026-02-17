@@ -47,11 +47,15 @@ interface NavItem {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** If true, only shown when wizard is completed (progressive disclosure) */
+  advanced?: boolean;
 }
 
 interface NavGroup {
   label: string;
   items: NavItem[];
+  /** If true, entire group hidden until wizard is completed */
+  advanced?: boolean;
 }
 
 const navGroups: NavGroup[] = [
@@ -66,6 +70,7 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'Manage',
+    advanced: true,
     items: [
       { label: 'Periods', href: '/periods', icon: Calendar },
       { label: 'BAS', href: '/bas', icon: Receipt },
@@ -78,6 +83,7 @@ const navGroups: NavGroup[] = [
   },
   {
     label: 'Review',
+    advanced: true,
     items: [
       { label: 'Evidence', href: '/evidence', icon: FileCheck },
       { label: 'Audit Log', href: '/audit', icon: ScrollText },
@@ -93,10 +99,10 @@ const navGroups: NavGroup[] = [
       { label: 'Settings', href: '/settings', icon: SettingsIcon },
       { label: 'Team', href: '/team', icon: Users },
       { label: 'Billing', href: '/billing', icon: Banknote },
-      { label: 'PayTo', href: '/payto', icon: CreditCard },
-      { label: 'Trust Accounts', href: '/trust', icon: Vault },
-      { label: 'Regulator', href: '/regulator', icon: Shield },
-      { label: 'Reg. Tokens', href: '/regulator/tokens', icon: KeyRound },
+      { label: 'PayTo', href: '/payto', icon: CreditCard, advanced: true },
+      { label: 'Trust Accounts', href: '/trust', icon: Vault, advanced: true },
+      { label: 'Regulator', href: '/regulator', icon: Shield, advanced: true },
+      { label: 'Reg. Tokens', href: '/regulator/tokens', icon: KeyRound, advanced: true },
     ],
   },
 ];
@@ -140,16 +146,20 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const { user } = useAuth();
-  const filteredGroups = navGroups.map((group) => {
-    let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+  const wizardDone = !!organisation.wizardCompletedAt;
+  const filteredGroups = navGroups
+    .filter((group) => wizardDone || !group.advanced)
+    .map((group) => {
+      let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+      if (!wizardDone) items = items.filter((item) => !item.advanced);
 
-    // Add Clients nav item for AGENT role users in Admin group
-    if (group.label === 'Setup' && user.role === 'AGENT') {
-      items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
-    }
+      // Add Clients nav item for AGENT role users in Setup group
+      if (group.label === 'Setup' && user.role === 'AGENT') {
+        items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
+      }
 
-    return { ...group, items };
-  });
+      return { ...group, items };
+    });
 
   return (
     <aside
@@ -256,15 +266,19 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   // Filter Learn if disabled - check orgSettings first, then fall back to organisation
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
-  const filteredGroups = navGroups.map((group) => {
-    let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+  const wizardDone = !!organisation.wizardCompletedAt;
+  const filteredGroups = navGroups
+    .filter((group) => wizardDone || !group.advanced)
+    .map((group) => {
+      let items = learnEnabled ? group.items : group.items.filter((item) => item.href !== '/learn');
+      if (!wizardDone) items = items.filter((item) => !item.advanced);
 
-    if (group.label === 'Setup' && user.role === 'AGENT') {
-      items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
-    }
+      if (group.label === 'Setup' && user.role === 'AGENT') {
+        items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
+      }
 
-    return { ...group, items };
-  });
+      return { ...group, items };
+    });
 
   if (!open) return null;
 
