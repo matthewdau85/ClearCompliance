@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-2119%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2157%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -65,14 +65,14 @@ ClearCompliance/
 
 **Current:** v1.33.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,119 tests passing across 124 files
+**Test Coverage:** 2,157 tests passing across 126 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
 | api-gateway | 921 | 68 |
 | shared | 517 | 25 |
 | plugins | 444 | 6 |
-| webapp | 125 | 19 |
+| webapp | 163 | 21 |
 | connectors | 112 | 6 |
 
 ### Core Platform

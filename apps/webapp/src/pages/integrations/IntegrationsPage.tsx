@@ -378,7 +378,10 @@ export function IntegrationsPage() {
                         <>
                           <Button
                             size="sm"
-                            onClick={() => handleSync(integration)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSync(integration);
+                            }}
                             disabled={isReadOnly || syncingId === integration.id}
                           >
                             {syncingId === integration.id ? 'Syncing...' : 'Sync Now'}
@@ -386,7 +389,10 @@ export function IntegrationsPage() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            onClick={() => setMappingIntegration(integration)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMappingIntegration(integration);
+                            }}
                             disabled={isReadOnly}
                           >
                             Mappings
@@ -394,7 +400,10 @@ export function IntegrationsPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => setShowTransactions(integration.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowTransactions(integration.id);
+                            }}
                           >
                             View Transactions
                           </Button>
@@ -404,7 +413,8 @@ export function IntegrationsPage() {
                         <Button
                           size="sm"
                           disabled={isReadOnly}
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             const connector = connectors.find(
                               (c) => c.type === integration.connectorType,
                             );
@@ -422,12 +432,19 @@ export function IntegrationsPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleDisconnect(integration)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDisconnect(integration);
+                        }}
                         disabled={isReadOnly || disconnectIntegration.isPending}
                       >
                         Disconnect
                       </Button>
                     </div>
+
+                    <p className="text-xs text-muted-foreground italic">
+                      Click card to view settings
+                    </p>
                   </div>
                 );
               })}

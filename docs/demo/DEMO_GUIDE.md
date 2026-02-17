@@ -62,13 +62,19 @@ pnpm dev
 # → http://localhost:5173 with full mock data
 ```
 
-The webapp's `DemoApiClient` provides comprehensive mock data for all 20+ pages:
+The webapp's `DemoApiClient` provides comprehensive mock data for all 25+ pages:
 - 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
 - 17 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData)
 - 3 active integrations, 8 alerts, 10 obligations
 - AI anomaly alerts, BAS forecasts, compliance chat
 - 5 ClearLearn courses with lessons, progress, and certificates
 - Recharts visualizations on Dashboard, Alerts, Allocations, BAS, Ledger, Obligations, Reconciliation
+- BAS Workflow guided 5-step lodgement process
+- Team management with RBAC roles
+- Billing & subscription management
+- Outbound payment automation (PayTo, BPAY, NPP, EFT routing)
+- Progressive disclosure sidebar (hides advanced features until wizard is complete)
+- Connector settings panel (click any connected integration to view/edit settings)
 
 ## Short Demo Path (5-8 minutes)
 
