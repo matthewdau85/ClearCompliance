@@ -265,6 +265,8 @@ export interface ConnectorInfo {
   authMethod: AuthMethod;
   /** Supported capabilities */
   capabilities: ConnectorCapabilities;
+  /** Display category override (e.g. 'POS_SALES' for Square/Lightspeed) */
+  displayCategory?: string;
   /** Logo URL */
   logoUrl?: string;
   /** Documentation URL */
