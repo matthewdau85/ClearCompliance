@@ -33,6 +33,7 @@ import {
   CreditCard,
   Users,
   Banknote,
+  Settings as SettingsIcon,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -89,6 +90,8 @@ const navGroups: NavGroup[] = [
   {
     label: 'Admin',
     items: [
+      { label: 'Team', href: '/team', icon: Users },
+      { label: 'Settings', href: '/settings', icon: SettingsIcon },
       { label: 'Audit Log', href: '/audit', icon: ScrollText },
       { label: 'Regulator', href: '/regulator', icon: Shield },
       { label: 'Integrations', href: '/integrations', icon: Plug },
