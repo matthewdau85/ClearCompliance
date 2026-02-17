@@ -310,7 +310,7 @@ model ConnectorCredential {
   id              String    @id @default(cuid())
   organisationId  String
   name            String    // User-friendly name (e.g., "Production Bank API")
-  connectorType   String    // "BANK", "PAYROLL", "POS", "INVOICE"
+  connectorType   String    // "BANK_FEED", "ACCOUNTING_SOFTWARE", "PAYROLL_SYSTEM", "ATO_PORTAL", "PAYMENT_GATEWAY"
   encryptedSecret String    @db.Text // AES-256-GCM encrypted JSON blob
   keyVersion      Int       @default(1) // For key rotation support
   lastRotatedAt   DateTime? @db.Timestamptz
@@ -973,6 +973,7 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([userId, revokedAt])
   @@map("refresh_tokens")
 }
 

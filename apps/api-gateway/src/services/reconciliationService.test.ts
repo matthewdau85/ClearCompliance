@@ -379,23 +379,18 @@ describe('ReconciliationService', () => {
 
   describe('getReconciliationHistory', () => {
     it('should return reconciliation events for period', async () => {
-      const mockAuditLogs = [
-        {
-          id: 'audit_1',
-          entityType: 'Reconciliation',
-          metadata: JSON.stringify({ periodId: mockPeriodId }),
-        },
-        {
-          id: 'audit_2',
-          entityType: 'Reconciliation',
-          metadata: JSON.stringify({ periodId: 'other_period' }),
-        },
-      ];
+      // DB-level filtering returns only matching records (entityId = periodId)
+      const matchingLog = {
+        id: 'audit_1',
+        entityType: 'Reconciliation',
+        entityId: mockPeriodId,
+        metadata: JSON.stringify({ periodId: mockPeriodId }),
+      };
 
       const prisma = createMockPrisma({
         auditLog: {
           findFirst: vi.fn().mockResolvedValue(null),
-          findMany: vi.fn().mockResolvedValue(mockAuditLogs),
+          findMany: vi.fn().mockResolvedValue([matchingLog]),
           create: vi.fn(),
         },
       });

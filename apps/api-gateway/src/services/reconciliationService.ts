@@ -267,19 +267,10 @@ export class ReconciliationService {
    * @returns Reconciliation audit events
    */
   async getReconciliationHistory(organisationId: string, periodId: string) {
-    const auditLogs = await this.auditService.listAuditLogs(organisationId, {
+    // Filter at DB level — entityId stores periodId for Reconciliation events
+    return this.auditService.listAuditLogs(organisationId, {
       entityType: 'Reconciliation',
-    });
-
-    // Filter to those related to this period
-    return auditLogs.filter((log) => {
-      if (!log.metadata) return false;
-      try {
-        const metadata = JSON.parse(log.metadata);
-        return metadata.periodId === periodId;
-      } catch {
-        return false;
-      }
+      entityId: periodId,
     });
   }
 

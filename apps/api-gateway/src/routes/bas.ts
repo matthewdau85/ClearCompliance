@@ -283,25 +283,28 @@ export async function basRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.BAS_PREPARE);
       const { id } = request.params as { id: string };
 
-      const basReturn = await fastify.prisma.basReturn.findFirst({
-        where: { id, organisationId: auth.organisationId },
+      // Atomic delete — only deletes if status is DRAFT, avoiding TOCTOU race
+      const deleted = await fastify.prisma.basReturn.deleteMany({
+        where: { id, organisationId: auth.organisationId, status: 'DRAFT' },
       });
 
-      if (!basReturn) {
-        return reply.status(404).send({
-          error: 'Not Found',
-          message: 'BAS return not found',
+      if (deleted.count === 0) {
+        // Could be not found or non-DRAFT — check which
+        const existing = await fastify.prisma.basReturn.findFirst({
+          where: { id, organisationId: auth.organisationId },
+          select: { status: true },
         });
-      }
-
-      if (basReturn.status !== 'DRAFT') {
+        if (!existing) {
+          return reply.status(404).send({
+            error: 'Not Found',
+            message: 'BAS return not found',
+          });
+        }
         return reply.status(400).send({
           error: 'Bad Request',
-          message: `Cannot delete BAS return with status ${basReturn.status}`,
+          message: `Cannot delete BAS return with status ${existing.status}`,
         });
       }
-
-      await fastify.prisma.basReturn.delete({ where: { id } });
 
       const auditService = new AuditLogService(fastify.prisma);
       await auditService.emitAuditEvent({
@@ -311,7 +314,6 @@ export async function basRoutes(fastify: FastifyInstance) {
         action: 'DELETE',
         actorUserId: auth.userId,
         requestId: request.id,
-        metadata: { periodId: basReturn.periodId },
       });
 
       return { success: true };
