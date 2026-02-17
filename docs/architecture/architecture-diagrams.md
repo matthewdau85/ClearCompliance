@@ -91,7 +91,7 @@ flowchart LR
     subgraph PrismaStack["Prisma Middleware Stack"]
         PM1["1. Immutability Guard<br/>(LedgerEntry, AuditLog)"]
         PM1 --> PM2["2. Soft Delete<br/>(Account, Obligation,<br/>Alert, Incident)"]
-        PM2 --> PM3["3. Tenant Isolation<br/>(27 models auto-inject<br/>organisationId)"]
+        PM2 --> PM3["3. Tenant Isolation<br/>(30 models auto-inject<br/>organisationId)"]
         PM3 --> DB[(PostgreSQL<br/>+ RLS Policies)]
     end
 ```

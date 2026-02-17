@@ -136,7 +136,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-111 HTTP endpoints across 26 route modules, all under the `/v1/` prefix.
+117 HTTP endpoints across 25 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Demo
 
