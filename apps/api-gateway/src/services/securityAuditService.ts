@@ -7,6 +7,9 @@
 
 import type { PrismaClient, Prisma, SecurityEventSeverity } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('security-audit');
 
 // Event types for type safety
 export type SecurityEventType =
@@ -66,9 +69,9 @@ export async function logSecurityEvent(
       },
     });
   } catch (error) {
-    // Log to console but don't fail the request
+    // Log but don't fail the request
     // Security logging should never block business operations
-    console.error('Failed to log security event:', error);
+    logger.error({ err: error }, 'Failed to log security event');
   }
 }
 

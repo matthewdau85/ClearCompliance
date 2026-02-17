@@ -45,6 +45,7 @@ import { ingestSweepRoutes } from './routes/ingestSweep.js';
 import { mfaRoutes } from './routes/mfa.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
+import { createLogger } from './utils/logger.js';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -240,7 +241,8 @@ async function main() {
   await app.listen({ host: config.server.host, port: config.server.port });
 }
 
+const startupLogger = createLogger('server');
 main().catch((err) => {
-  console.error(err);
+  startupLogger.error(err, 'Server startup failed');
   process.exit(1);
 });

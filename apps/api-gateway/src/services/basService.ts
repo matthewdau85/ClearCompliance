@@ -26,6 +26,7 @@ import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 import { PayToService } from './paytoService.js';
 import type { BASFieldMapping } from '@clearcompliance/shared';
+import { createLogger } from '../utils/logger.js';
 
 /**
  * Manual override fields for BAS labels that require user input.
@@ -55,6 +56,7 @@ export interface BasOverrides {
 export class BasService {
   private static readonly VALID_BAS_STATUSES = ['DRAFT', 'LODGED', 'PAID', 'REJECTED'] as const;
   private auditService: AuditLogService;
+  private logger = createLogger('bas');
 
   constructor(private prisma: PrismaClient) {
     this.auditService = new AuditLogService(prisma);
@@ -539,9 +541,7 @@ export class BasService {
     } catch (err) {
       // Log but don't fail the BAS lodge — the internal ledger entries are
       // already created. The PayTo payment can be retried manually.
-      console.warn(
-        `[BasService] PayTo payment failed for BAS ${basReturnId}: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.logger.warn({ err, basReturnId }, 'PayTo payment failed for BAS');
     }
   }
 

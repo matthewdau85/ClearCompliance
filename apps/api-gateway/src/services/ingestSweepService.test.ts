@@ -78,6 +78,16 @@ vi.mock('@clearcompliance/connectors', () => ({
   },
 }));
 
+const mockLogger = {
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+  debug: vi.fn(),
+};
+vi.mock('../utils/logger.js', () => ({
+  createLogger: () => mockLogger,
+}));
+
 // ── Helpers ──
 
 const ORG_ID = 'org_sweep_001';
@@ -921,8 +931,7 @@ describe('IngestSweepService', () => {
 
       const service = new IngestSweepService(prisma);
 
-      // Suppress console.error during this test
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockLogger.error.mockClear();
 
       const { processed, results } = await service.runAll();
 
@@ -930,10 +939,11 @@ describe('IngestSweepService', () => {
       expect(processed).toBe(1);
       expect(results).toHaveLength(1);
 
-      // The rejected org should have been logged to console.error
-      expect(consoleSpy).toHaveBeenCalledWith('Ingest-sweep failed:', expect.any(Error));
-
-      consoleSpy.mockRestore();
+      // The rejected org should have been logged via structured logger
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: expect.any(Error) }),
+        'Ingest-sweep failed',
+      );
     });
   });
 });
