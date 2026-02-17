@@ -185,7 +185,7 @@ export function AlertsPage() {
               <BarChart data={alertsBySeverity} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                 <XAxis type="number" allowDecimals={false} />
-                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: 12 }} />
+                <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(value: any) => [value, 'Alerts']} />
                 <Bar dataKey="count" name="Alerts" radius={[0, 4, 4, 0]}>
                   {alertsBySeverity.map((entry, index) => (

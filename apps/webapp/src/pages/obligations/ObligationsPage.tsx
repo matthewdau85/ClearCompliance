@@ -30,13 +30,7 @@ import {
 import type { ObligationItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
-import {
-  formatCurrency,
-  formatCurrencyCompact,
-  formatDate,
-  exportCsv,
-  formatLabel,
-} from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -447,9 +441,12 @@ export function ObligationsPage() {
                     outerRadius={85}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, value, percent }: any) =>
-                      `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
-                    }
+                    label={({ name, percent }: any) => {
+                      const p = ((percent ?? 0) * 100).toFixed(0);
+                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                      return `${n} ${p}%`;
+                    }}
+                    style={{ fontSize: 10 }}
                   >
                     {obligationStatusData.map((entry, index) => (
                       <Cell key={index} fill={entry.fill} />

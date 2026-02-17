@@ -47,13 +47,7 @@ import {
   DesktopOnlyBanner,
 } from '@/components/shared';
 import type { LedgerEntry } from '@/api/client';
-import {
-  formatCurrency,
-  formatCurrencyCompact,
-  formatDate,
-  exportCsv,
-  formatLabel,
-} from '@/lib/utils';
+import { formatCurrency, formatDate, exportCsv, formatLabel } from '@/lib/utils';
 import {
   PieChart,
   Pie,
@@ -993,9 +987,12 @@ export function LedgerPage() {
                         outerRadius={85}
                         paddingAngle={3}
                         dataKey="value"
-                        label={({ name, value, percent }: any) =>
-                          `${name} ${formatCurrencyCompact(value)} ${((percent ?? 0) * 100).toFixed(0)}%`
-                        }
+                        label={({ name, percent }: any) => {
+                          const p = ((percent ?? 0) * 100).toFixed(0);
+                          const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                          return `${n} ${p}%`;
+                        }}
+                        style={{ fontSize: 10 }}
                       >
                         {entryTypeChartData.map((entry, index) => (
                           <Cell key={index} fill={entry.fill} />
@@ -1016,7 +1013,7 @@ export function LedgerPage() {
                   <ResponsiveContainer width="100%" height={240}>
                     <BarChart data={debitCreditChartData}>
                       <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                      <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                       <YAxis
                         tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
                         tick={{ fontSize: 11 }}

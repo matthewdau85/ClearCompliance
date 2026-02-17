@@ -374,7 +374,12 @@ export function PayToPage() {
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, value }) => `${name} (${value})`}
+                    label={({ name, percent }: any) => {
+                      const p = ((percent ?? 0) * 100).toFixed(0);
+                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                      return `${n} ${p}%`;
+                    }}
+                    style={{ fontSize: 10 }}
                     outerRadius={100}
                     dataKey="value"
                   >
@@ -401,7 +406,7 @@ export function PayToPage() {
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={monthlyPaymentData}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                   <Tooltip
                     formatter={(value: any) => [

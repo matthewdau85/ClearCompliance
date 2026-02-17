@@ -1450,7 +1450,7 @@ export function BasPage() {
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={basChartData}>
+              <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
                 <defs>
                   <linearGradient id="basGradPAYGW" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
@@ -1462,7 +1462,14 @@ export function BasPage() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                <XAxis
+                  dataKey="period"
+                  tick={{ fontSize: 9 }}
+                  angle={-45}
+                  textAnchor="end"
+                  interval={0}
+                  height={70}
+                />
                 <YAxis
                   tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
                   tick={{ fontSize: 11 }}

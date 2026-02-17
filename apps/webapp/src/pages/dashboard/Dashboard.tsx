@@ -635,10 +635,12 @@ export function Dashboard() {
                     outerRadius={70}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, percent }: any) =>
-                      `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
-                    }
-                    style={{ fontSize: 12 }}
+                    label={({ name, percent }: any) => {
+                      const p = ((percent ?? 0) * 100).toFixed(0);
+                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                      return `${n} ${p}%`;
+                    }}
+                    style={{ fontSize: 10 }}
                     cursor="pointer"
                     onClick={(_: any, index: number) => {
                       const status = ['OPEN', 'LOCKED', 'ARCHIVED'][index];
@@ -672,7 +674,7 @@ export function Dashboard() {
                 <BarChart data={alertSeverityData} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                   <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 12 }} />
+                  <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
                   <Tooltip content={<ChartTooltip />} />
                   <Bar
                     dataKey="value"
@@ -710,10 +712,12 @@ export function Dashboard() {
                     outerRadius={70}
                     paddingAngle={3}
                     dataKey="value"
-                    label={({ name, percent }: any) =>
-                      `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
-                    }
-                    style={{ fontSize: 12 }}
+                    label={({ name, percent }: any) => {
+                      const p = ((percent ?? 0) * 100).toFixed(0);
+                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                      return `${n} ${p}%`;
+                    }}
+                    style={{ fontSize: 10 }}
                     cursor="pointer"
                     onClick={() => navigate('/obligations')}
                   >
@@ -753,16 +757,16 @@ export function Dashboard() {
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart
                   data={balanceChartData}
-                  margin={{ top: 5, right: 10, left: 10, bottom: 40 }}
+                  margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 11 }}
-                    angle={-35}
+                    tick={{ fontSize: 9 }}
+                    angle={-45}
                     textAnchor="end"
                     interval={0}
-                    height={60}
+                    height={70}
                   />
                   <YAxis
                     tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
@@ -796,7 +800,7 @@ export function Dashboard() {
               <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 40 }}>
+                <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
                   <defs>
                     <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
@@ -810,11 +814,11 @@ export function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                   <XAxis
                     dataKey="period"
-                    tick={{ fontSize: 10 }}
-                    angle={-35}
+                    tick={{ fontSize: 9 }}
+                    angle={-45}
                     textAnchor="end"
                     interval={0}
-                    height={60}
+                    height={70}
                   />
                   <YAxis
                     tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
