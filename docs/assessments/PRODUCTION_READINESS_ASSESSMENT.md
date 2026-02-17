@@ -8,7 +8,7 @@
 
 ## The Hard Truth Up Front
 
-You've built an **impressive technical prototype** — 1,937 tests, 111 endpoints, 38 fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days. Here's why, and what actually matters.
+You've built an **impressive technical prototype** — 2,119 tests, 117 endpoints, 38 fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days. Here's why, and what actually matters.
 
 ---
 
