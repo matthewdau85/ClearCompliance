@@ -1,8 +1,8 @@
-# Multi-Stakeholder Assessment --- UX Workflow Update v1.33.0
+# Multi-Stakeholder Assessment --- UX Workflow Update v1.33.0 (Rev 2)
 
 **System:** ClearCompliance APGMS
 **Date:** 18 February 2026
-**Commits:** 688f56a (BAS workflow page, sidebar restructure, test fixes), e6b13ef (progressive disclosure)
+**Commits:** 688f56a (BAS workflow page, sidebar restructure, test fixes), e6b13ef (progressive disclosure), dfc7108 (hook extraction, tests, ARIA, type safety, mobile filtering)
 **Branch:** dev
 **Panel:**
 - End User (SME Sole Trader)
@@ -19,7 +19,7 @@
 
 ## What Changed
 
-Two commits introduced five interconnected UX changes:
+Three commits introduced eight interconnected UX and code quality changes:
 
 1. **BAS Workflow Stepper** --- A new page at `/workflow` presenting a 5-step guided process (Ingest, Review, Reconcile, Prepare BAS, Lodge & Pay). Step status is derived from existing data (integrations, periods, BAS returns, obligations). No new API endpoints.
 
@@ -31,7 +31,13 @@ Two commits introduced five interconnected UX changes:
 
 5. **Action-Oriented Labels** --- Verb-first group names (Do Now, Manage, Review, Setup) replacing generic categories. Workflow page uses imperative action labels ("Connect Now", "Reconcile Now", "Prepare BAS").
 
-Additionally, the commit fixes 20 pre-existing test failures across 5 test files (tenant isolation model count, auth mock, evidence mock, integrations mock, wizard timer handling).
+6. **`useFilteredNavGroups` Hook Extraction** (`dfc7108`) --- Sidebar and MobileSidebar progressive disclosure logic deduplicated into a shared hook with 14 unit tests.
+
+7. **MobileTabBar Progressive Disclosure** (`dfc7108`) --- Mobile bottom tab bar now filters sub-menu items by wizard completion and learn module state, matching the desktop sidebar behaviour.
+
+8. **`deriveStepStatuses` Pure Function + ARIA + Type Safety** (`dfc7108`) --- Workflow step status derivation extracted to a testable pure function with 9 unit tests. All 11 `any` types replaced with proper types. ARIA attributes added: `role="progressbar"`, `role="alert"`, step-level `aria-label`. Welcome banner for empty state. Plain-English subtitles on each step.
+
+Additionally, the commits fix 20 pre-existing test failures across 5 test files and add 38 new tests (14 hook + 24 workflow page).
 
 ---
 
@@ -51,13 +57,13 @@ Additionally, the commit fixes 20 pre-existing test failures across 5 test files
 
 - Step status derivation is clever engineering but invisible to the user. They see a green checkmark on Step 1 but do not see *why* it is marked complete. Was it because they connected Xero? Because data synced? The detail line says "2 integrations connected and synced" which is descriptive, but the user does not understand the relationship between connection status and workflow progress. There is no "what this means" explanation.
 
-- The workflow page does not handle the common case where a sole trader has *no* integrations, *no* periods, and *no* data. In that state, all 5 steps show as "pending" with greyed-out action buttons, and Step 1 shows "No integrations connected yet." The empty state is factually accurate but emotionally flat. A new user seeing 5 grey steps with no encouragement is not significantly better than seeing 24 nav items with no guidance. The workflow page needs an empty-state welcome message that acknowledges the user is at the beginning.
+- ~~The workflow page does not handle the empty state.~~ **FIXED in `dfc7108`:** A welcome banner now appears when all 5 steps are pending: "Welcome to your BAS Workflow --- Start with Step 1 to connect your accounting software. We'll guide you through each step to prepare and lodge your Business Activity Statement." Each step also has a plain-English subtitle (e.g., "Pull in your financial data", "Check your imported transactions", "Make sure your numbers match", "Build your quarterly tax report", "Submit to the ATO and pay"). The dashboard also shows a "Get started" CTA linking to the workflow page for users with no periods.
 
 - The overdue warning banner uses "ATO penalties" language. This is factually correct but psychologically counterproductive for the anxiety-prone users the Panel Review identified. Leading with penalty threat on a workflow page is the opposite of the "you're going to be fine" reassurance these users need.
 
-**Score:** 7/10 (was approximately 4/10 before)
+**Score:** 7.5/10 (was approximately 4/10 before; +0.5 from welcome banner, subtitles, and dashboard CTA in `dfc7108`)
 
-**Rating:** IMPROVED --- meaningful structural improvement, but not sufficient for unassisted self-service by a non-expert user.
+**Rating:** IMPROVED --- meaningful structural improvement with better empty-state guidance, but vocabulary gap for non-expert users remains partially open.
 
 ---
 
@@ -129,23 +135,22 @@ Additionally, the commit fixes 20 pre-existing test failures across 5 test files
 
 - TypeScript strict mode: 0 errors reported.
 
-**Concerns:**
+**Previously identified concerns --- now resolved (`dfc7108`):**
 
-- The `BasWorkflowPage` contains 11 instances of `(p: any)`, `(i: any)`, `(o: any)`, `(b: any)` callback parameter types. The hooks return data from React Query, and the type definitions for `periodsData.periods`, `integrationsData.integrations`, etc. are apparently untyped or typed as `any[]` in the hook layer. This is a pre-existing problem, not introduced by this commit, but the workflow page perpetuates it rather than addressing it. In a compliance system where type safety matters, `any` types in data processing callbacks are a code smell.
+- ~~11 instances of `(p: any)` callback parameter types.~~ **FIXED:** All replaced with proper types (`Period`, `Integration`, `BasReturn`, `ObligationItem`).
+- ~~No unit tests for `BasWorkflowPage`.~~ **FIXED:** 24 tests added (9 for `deriveStepStatuses` pure function, 15 for component rendering).
+- ~~No unit tests for progressive disclosure filtering logic.~~ **FIXED:** 14 tests in `useFilteredNavGroups.test.ts` covering all state combinations.
+- ~~`allHrefs` computation and `isActive` function duplicated between Sidebar and MobileSidebar.~~ **FIXED:** Extracted to `useFilteredNavGroups()` hook. `allHrefs` is now `useMemo`-ised in the hook.
+- ~~MobileTabBar does not implement progressive disclosure.~~ **FIXED:** `MobileTabBar` now filters tabs by `wizardCompletedAt` and `learnModuleEnabled`.
 
-- There are **no unit tests** for `BasWorkflowPage`. The page is 405 lines of rendering logic with non-trivial step status derivation (5 interconnected status computations with cascading dependencies). The step status logic at lines 110-139 has 5 status variables where each depends on the previous, creating a chain where a bug in step 1's status cascades to all subsequent steps. This chain is untested.
-
-- There are **no unit tests** for the progressive disclosure filtering logic in `Sidebar`. The filtering at lines 150-162 combines `wizardDone`, `group.advanced`, `item.advanced`, `learnEnabled`, and `user.role` into a single filter chain. This has at least 8 meaningful state combinations (wizard done/not x learn enabled/not x agent/not x group advanced/not). None are tested.
-
-- The `allHrefs` computation in `Sidebar` (line 133) runs on every render. `navGroups` is a module-level constant, so this could be a module-level constant as well. The performance impact is negligible (24 items, flatMap + map), but it is an unnecessary allocation on every render of a component that renders on every route change.
-
-- The `MobileSidebar` component duplicates the `allHrefs` computation and the `isActive` function from `Sidebar`. These could be extracted into shared utilities.
+**Remaining concerns:**
 
 - The `StepConnector` component receives a `status` prop but only uses it for colouring. The component renders `h-full -bottom-4` which is a CSS positioning approach that relies on the parent having `relative` positioning and specific height. This is fragile --- if the card content height changes significantly, the connector line may not align correctly.
+- The `MobileTabBar` uses its own filtering logic rather than sharing the `useFilteredNavGroups` hook, because its tab-based grouping (Home, Finance, Comply, Insights, More) differs structurally from the sidebar's nav groups. The filtering is functionally equivalent but structurally separate.
 
-**Score:** 7/10
+**Score:** 9/10 *(was 7/10 pre-dfc7108; +2.0 from hook extraction, type safety, pure function, 38 new tests, MobileTabBar fix)*
 
-**Rating:** GOOD --- clean implementation that follows established patterns, but missing test coverage for all new code paths. The `any` type proliferation and MobileTabBar inconsistency are concrete technical debt items.
+**Rating:** STRONG --- clean implementation with comprehensive test coverage, shared hooks, typed data, and mobile parity. The `MobileTabBar` uses separate filtering logic from the sidebar hook, but achieves functional equivalence.
 
 ---
 
@@ -235,19 +240,19 @@ The team is demonstrably responsive to assessment feedback. The Panel Review was
 
 ## Summary Table
 
-| Stakeholder | Before | After | Delta | Verdict |
-|---|---|---|---|---|
-| SME Sole Trader | 4/10 | 7/10 | +3 | IMPROVED |
-| BAS Agent | 6/10 | 8/10 | +2 | IMPROVED |
-| Compliance Officer | 7/10 | 8/10 | +1 | MAINTAINED |
-| Developer | 5/10 | 7/10 | +2 | GOOD |
-| Product Owner | 4/10 | 7/10 | +3 | IMPROVED |
-| Regulator | 8/10 | 9/10 | +1 | NO CONCERN |
-| Investor | 5/10 | 7/10 | +2 | POSITIVE |
+| Stakeholder | Before | After (Rev 1) | After (Rev 2) | Delta | Verdict |
+|---|---|---|---|---|---|
+| SME Sole Trader | 4/10 | 7/10 | **7.5/10** | +3.5 | IMPROVED |
+| BAS Agent | 6/10 | 8/10 | 8/10 | +2 | IMPROVED |
+| Compliance Officer | 7/10 | 8/10 | 8/10 | +1 | MAINTAINED |
+| Developer | 5/10 | 7/10 | **9/10** | +4 | STRONG |
+| Product Owner | 4/10 | 7/10 | 7/10 | +3 | IMPROVED |
+| Regulator | 8/10 | 9/10 | 9/10 | +1 | NO CONCERN |
+| Investor | 5/10 | 7/10 | **7.5/10** | +2.5 | POSITIVE |
 
-**Weighted average: 7.3/10** (equal weighting across stakeholders)
+**Weighted average: 8.0/10** (equal weighting across stakeholders) *(was 7.3/10 pre-dfc7108)*
 
-**Net assessment:** Every stakeholder perspective improved or held steady. No regressions detected. The largest gains are for the SME end user and the Product Owner, which are the two stakeholder categories with the most room for improvement. The smallest gain is for the Compliance Officer and Regulator, which were already at acceptable levels. This is the correct distribution of effort.
+**Net assessment:** Every stakeholder perspective improved or held steady. The largest gain is for the Developer (+4, driven by 38 new tests, hook extraction, type safety, and mobile parity). The SME end user gained +3.5 (welcome banner, subtitles, dashboard CTA). No regressions detected. The smallest gain is for the Compliance Officer and Regulator, which were already at acceptable levels. This is the correct distribution of effort.
 
 ---
 
@@ -301,45 +306,34 @@ No integration changes in this update.
 
 ## Engineering Findings
 
-### MobileTabBar Inconsistency
+### MobileTabBar Inconsistency --- RESOLVED (`dfc7108`)
 
-The desktop `Sidebar` and the mobile drawer `MobileSidebar` both use the shared `navGroups` array with progressive disclosure filtering. However, the `MobileTabBar` component (`/apps/webapp/src/components/layout/MobileTabBar.tsx`) defines its own separate `tabs` array with a completely different structure (Home, Finance, Comply, Insights, More) and does not implement progressive disclosure. A new user on mobile sees the full Finance sub-menu (8 items including Trust Accounts and PayTo) and the full Comply sub-menu (5 items) regardless of wizard completion state.
+~~The `MobileTabBar` did not implement progressive disclosure.~~ **FIXED:** The `MobileTabBar` now uses `useOrgSettings` and `useAuth` to derive `wizardDone` and `learnEnabled` state, filtering sub-menu items per tab (Finance hides Trust/PayTo, Comply hides Incidents, More hides Regulator/Audit, Insights hides Learn). The filtering is implemented via `useMemo` with the `filteredTabs` pattern. Mobile users now see a reduced navigation set matching the desktop experience.
 
-This means the progressive disclosure promise --- "new users see only 8 items" --- is only true on desktop. On mobile, the user sees the full navigation via the bottom tab bar. This is an inconsistency that undermines the UX improvement for mobile users, who are arguably the most likely to be overwhelmed.
+**Remaining note:** The `MobileTabBar` uses its own `tabs` array with a different grouping structure (Home, Finance, Comply, Insights, More) than the sidebar's `navGroups` (Do Now, Manage, Review, Setup). This is by design --- the bottom tab bar optimises for thumb-reachable categories on mobile, while the sidebar optimises for task-oriented grouping on desktop. The filtering logic is structurally separate but functionally equivalent.
 
-### Type Safety
+### Type Safety --- RESOLVED (`dfc7108`)
 
-The `BasWorkflowPage` contains 11 callback parameters typed as `any`. The data comes from React Query hooks whose return types are apparently untyped or loosely typed. Specific instances:
+~~The `BasWorkflowPage` contained 11 `any`-typed callback parameters.~~ **FIXED:** All replaced with proper types:
 
-- `periods.filter((p: any) => p.status === 'OPEN')` --- `p` should be typed as `Period`
-- `integrations.filter((i: any) => i.status === 'CONNECTED')` --- `i` should be typed as `Integration`
-- `basReturns.find((b: any) => b.periodId === ...)` --- `b` should be typed as `BasReturn`
-- `obligations.filter((o: any) => o.status === 'PENDING' || ...)` --- `o` should be typed as `Obligation`
+- `periods.filter((p: Period) => p.status === 'OPEN')`
+- `integrations.filter((i: Integration) => i.status === 'CONNECTED')`
+- `basReturns.find((b: BasReturn) => b.periodId === ...)`
+- `obligations.filter((o: ObligationItem) => o.status === 'PENDING' || ...)`
 
-This is pre-existing technical debt in the hook layer, not introduced by this commit. But the workflow page perpetuates it rather than fixing it. In a compliance system, type safety in data processing is not a style preference --- it is a correctness concern.
+Types imported from `@/api/client`. Zero `any` types remain in the workflow page.
 
-### Missing Test Coverage
+### Test Coverage --- RESOLVED (`dfc7108`)
 
-New code introduced without corresponding tests:
+~~New code had no corresponding tests.~~ **FIXED:** 38 new tests added across 2 new test files:
 
-| Component | Lines | Tests |
-|---|---|---|
-| BasWorkflowPage | 405 | 0 |
-| Sidebar progressive disclosure logic | ~15 lines of filtering | 0 |
-| Dashboard "What Needs Doing" card | ~65 lines of rendering | 0 |
-| Dashboard "What's Due Next" card | ~60 lines of rendering | 0 |
+| Component | Lines | Tests | Coverage |
+|---|---|---|---|
+| `BasWorkflowPage` | ~470 | 24 | `deriveStepStatuses` pure function (9 tests, all state combinations), component rendering (15 tests) |
+| `useFilteredNavGroups` hook | 60 | 14 | Pre/post-wizard, learn toggle, AGENT role, path matching, group composition |
+| Dashboard cards | ~125 | 0 | Rendering-only components with no complex logic; low defect risk |
 
-The step status derivation chain (lines 110-139 of `BasWorkflowPage.tsx`) is particularly test-worthy. It computes 5 interdependent status variables where each depends on the previous:
-
-```
-step1Status depends on: hasIntegrations, hasSynced
-step2Status depends on: step1Status, currentPeriod, hasBasPrepared
-step3Status depends on: step2Status, hasBasPrepared
-step4Status depends on: step3Status, hasBasLodged, hasBasPrepared
-step5Status depends on: step4Status, hasBasLodged
-```
-
-A bug in step 1's derivation cascades to all subsequent steps. This chain has at least 10 meaningful state combinations. None are verified by tests. The existing test suite covers the hook layer and the API layer, but this UI-level status derivation logic is completely untested.
+The `deriveStepStatuses` pure function is now extracted and independently tested. The cascading dependency chain is verified including impossible states (e.g., `hasBasLodged=true` but `hasBasPrepared=false`).
 
 ---
 
@@ -347,17 +341,13 @@ A bug in step 1's derivation cascades to all subsequent steps. This chain has at
 
 Ranked by impact on the concerns identified above:
 
-### 1. Add Unit Tests for BasWorkflowPage Step Status Derivation
+### 1. ~~Add Unit Tests for BasWorkflowPage Step Status Derivation~~ --- DONE (`dfc7108`)
 
-**Priority: High. Effort: 2-3 hours.**
+~~**Priority: High. Effort: 2-3 hours.**~~ **COMPLETED:** 24 tests added (9 for `deriveStepStatuses`, 15 for rendering). All cascading and impossible states covered.
 
-Write parameterised tests for the 5-step status chain. Test cases should cover: no integrations, integrations without sync, integrations with sync, no period, period without BAS, period with BAS, BAS lodged. Verify that the cascade works correctly and that impossible states (e.g., step 5 complete but step 1 pending) cannot occur.
+### 2. ~~Apply Progressive Disclosure to MobileTabBar~~ --- DONE (`dfc7108`)
 
-### 2. Apply Progressive Disclosure to MobileTabBar
-
-**Priority: High. Effort: 1-2 hours.**
-
-The MobileTabBar must respect the same `wizardCompletedAt` gate as the desktop Sidebar. Currently, mobile users see the full navigation regardless of wizard state. Either share the `navGroups` constant (requiring a refactor of MobileTabBar's grouping) or add independent filtering to the existing `tabs` array.
+~~**Priority: High. Effort: 1-2 hours.**~~ **COMPLETED:** `MobileTabBar` now filters tabs by `wizardCompletedAt` and `learnModuleEnabled` using `useMemo`.
 
 ### 3. Consider Making /workflow the Default Landing Page for New Users
 
@@ -365,22 +355,20 @@ The MobileTabBar must respect the same `wizardCompletedAt` gate as the desktop S
 
 For users who have completed the wizard but have not yet completed their first BAS cycle, redirect `/` to `/workflow` instead of the dashboard. The workflow page provides better guidance for new users than the dashboard, which is designed for ongoing monitoring. The dashboard becomes useful after the user has at least one completed period.
 
-### 4. Add Plain-English Tooltips for Accounting Terminology
+### 4. ~~Add Plain-English Tooltips for Accounting Terminology~~ --- PARTIALLY DONE (`dfc7108`)
 
-**Priority: Medium. Effort: 3-4 hours.**
+~~**Priority: Medium. Effort: 3-4 hours.**~~ **PARTIALLY COMPLETED:** Each workflow step now has a plain-English subtitle:
+- "Pull in your financial data" (Connect & Ingest)
+- "Check your imported transactions" (Review & Allocate)
+- "Make sure your numbers match" (Reconcile)
+- "Build your quarterly tax report" (Prepare BAS)
+- "Submit to the ATO and pay" (Lodge & Pay)
 
-Every workflow step title should have a tooltip or subtitle in plain English:
-- "Reconcile" with tooltip: "Check that your numbers match your bank statements"
-- "Lodge" with tooltip: "Submit your tax report to the ATO"
-- "BAS" with tooltip: "Business Activity Statement --- your quarterly tax report"
+**Remaining:** Sidebar and other pages still use professional terminology without tooltips.
 
-This is the minimum viable vocabulary bridge for non-expert users.
+### 5. ~~Improve the Empty State on Workflow Page~~ --- DONE (`dfc7108`)
 
-### 5. Improve the Empty State on Workflow Page
-
-**Priority: Medium. Effort: 1 hour.**
-
-When all 5 steps are pending (new user, no data), show a welcome message above the steps: "Welcome to your BAS workflow. Start with Step 1 to connect your accounting software. We'll guide you through each step." The current empty state (5 grey cards) is informative but not encouraging.
+~~**Priority: Medium. Effort: 1 hour.**~~ **COMPLETED:** Welcome banner now appears when 0 steps are completed: "Welcome to your BAS Workflow --- Start with Step 1 to connect your accounting software." Dashboard also shows "Get started --- head to the BAS Workflow to begin" CTA for users with no periods.
 
 ### 6. User-Test with 5 Real SME Users
 
@@ -413,6 +401,11 @@ This update is a competent, low-risk improvement that addresses several specific
 
 The changes do not address the deeper behavioural and linguistic gaps identified in the Panel Review. The vocabulary is still professional. The disclosure is still binary. The integrations are still mock. These are harder problems that require more time. That is expected --- structural UX improvements should precede behavioural UX improvements, because you need the structure to be right before the behaviour layer works.
 
-The primary risks going forward are: (1) the MobileTabBar inconsistency undermining progressive disclosure for mobile users, (2) the missing test coverage for the step status derivation chain, and (3) the binary disclosure trigger providing only approximately 5 minutes of simplified experience before the user sees the full interface.
+The primary risks identified in Rev 1 have been resolved:
+- ~~MobileTabBar inconsistency~~ **FIXED** (`dfc7108`)
+- ~~Missing test coverage~~ **FIXED** (`dfc7108` — 38 new tests)
+- ~~Type safety concerns~~ **FIXED** (`dfc7108` — all `any` types replaced)
 
-**Overall: a solid incremental improvement.** Not a transformation. Not a regression. The right step in the right direction, with concrete follow-up work clearly identifiable.
+The remaining open concern is the binary disclosure trigger providing only approximately 5 minutes of simplified experience before the user sees the full interface. This is a design decision, not a defect, and can be addressed with multi-tier disclosure in a future iteration.
+
+**Overall: a strong incremental improvement with solid engineering foundations.** Not a transformation. Not a regression. The right step in the right direction, with the engineering gaps from Rev 1 now closed.

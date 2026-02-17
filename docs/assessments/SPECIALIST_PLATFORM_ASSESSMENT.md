@@ -36,7 +36,7 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 | Tax year plugins | 5 (FY2021-2025) |
 | Tax types per plugin | 9 + Medicare Levy |
 | Webapp pages | 33 |
-| Automated tests | 2,119 |
+| Automated tests | 2,157 |
 | Source files | 362 |
 | Tenant-scoped models | 30 |
 | Connector types | 5 (bank, accounting, payroll, ATO, payment gateway) |
@@ -267,7 +267,7 @@ The page count (33) is high for an MVP. A more focused initial release with 10-1
 
 **Strengths:**
 
-- **2,119 automated tests** across 124 test files. This is a strong test suite for an early-stage product. Test coverage spans unit tests (services, middleware), route integration tests, and component tests.
+- **2,157 automated tests** across 126 test files. This is a strong test suite for an early-stage product. Test coverage spans unit tests (services, middleware), route integration tests, and component tests.
 - **CI pipeline** with lint, unit, E2E (webapp + API), integration, and commitlint stages.
 - **Conventional commits** enforced by commitlint. Commit scopes are constrained to [api, webapp, shared, plugins, db, docs, ci, deps, config, release].
 - **AWS deployment architecture** defined (ECS Fargate, Terraform IaC). Not yet deployed but the infrastructure-as-code is ready.
@@ -355,8 +355,8 @@ The platform is strongest in domain-specific areas (tax compliance, payment orch
 4. Staging environment with observability
 5. First paying customer
 
-The codebase is in strong shape for its stage. The 2,119 tests, 37 Prisma models, 169 endpoints, and consistent patterns across 362 source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
+The codebase is in strong shape for its stage. The 2,157 tests, 37 Prisma models, 169 endpoints, and consistent patterns across 362 source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
 
 ---
 
-*Assessment generated: 2026-02-17 | Platform version: v1.33.0 | Test suite: 2,119 passing*
+*Assessment generated: 2026-02-17 | Platform version: v1.33.0 | Test suite: 2,157 passing*

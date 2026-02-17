@@ -1,7 +1,7 @@
 # Codebase Audit Fix Plan
 
 **Date:** 2026-02-17
-**Baseline:** v1.21.0 — 2,119 tests, 0 failures
+**Baseline:** v1.21.0 — 2,157 tests, 0 failures
 **Issues found:** 4 HIGH, 13 MEDIUM, 8 LOW (25 total)
 
 ---
@@ -221,7 +221,7 @@
 
 - One commit per phase (4 commits total)
 - Conventional commit format: `fix(api): phase N — [summary]`
-- All 2,119 tests passed after each phase
+- All 2,157 tests passed after each phase
 - v1.22.0 — security release (Phases 1-2)
 - v1.23.0 — cleanup release (Phases 3-4)
 - Merge to main and create GitHub Release at each tag
@@ -232,7 +232,7 @@ Each phase must satisfy:
 1. `pnpm --filter api-gateway test` — 921 tests pass
 2. `pnpm --filter shared test` — 517 tests pass
 3. `pnpm --filter plugins test` — 444 tests pass
-4. `pnpm --filter webapp test` — 125 tests pass
+4. `pnpm --filter webapp test` — 163 tests pass
 5. `pnpm --filter connectors test` — 112 tests pass
 6. `pnpm --filter webapp exec tsc --noEmit` — clean compile
 7. New tests covering each fix

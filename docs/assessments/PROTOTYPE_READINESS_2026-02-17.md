@@ -398,7 +398,7 @@ pnpm demo:seed && pnpm dev
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,119 (0 failures) |
+| Total tests | 2,157 (0 failures) |
 | Test files | 124 |
 | API endpoints | 169 |
 | Route files | 31 |

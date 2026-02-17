@@ -1,11 +1,11 @@
-# UX Workflow Assessment — v1.33.0 Update
+# UX Workflow Assessment — v1.33.0 Update (Rev 2)
 
 **System:** ClearCompliance APGMS
 **Date:** 18 February 2026
 **Branch:** `dev`
-**Commits:** `688f56a`, `e6b13ef`
+**Commits:** `688f56a`, `e6b13ef`, `dfc7108`
 **Assessor:** Claude Opus 4.6 (automated code-level review)
-**Scope:** 5 UX workflow improvements across 9 files, 592 insertions, 102 deletions
+**Scope:** 5 UX workflow improvements + refactoring & test coverage across 12 files, 1,565 insertions, 236 deletions
 
 ---
 
@@ -18,9 +18,15 @@
 | 3 | Dashboard "What Needs Doing" + "What's Due Next" cards | `Dashboard.tsx` | 65 | 32 |
 | 4 | Progressive disclosure (`advanced` flag on NavGroup/NavItem) | `Sidebar.tsx` | 33 | 19 |
 | 5 | Action-oriented nav labels (Workflow, Alerts, Tax Calc, AI Insights) | `Sidebar.tsx` | — | — |
+| 6 | Extract `useFilteredNavGroups` hook (dedup Sidebar/MobileSidebar) | `useFilteredNavGroups.ts`, `Sidebar.tsx` | 60 | 70 |
+| 7 | MobileTabBar progressive disclosure filtering | `MobileTabBar.tsx` | 42 | 4 |
+| 8 | `deriveStepStatuses` pure function extraction + ARIA fixes | `BasWorkflowPage.tsx` | 80 | 45 |
+| 9 | Dashboard empty-state "Get started" CTA | `Dashboard.tsx` | 13 | 4 |
+| 10 | Replace 11 `any` types with proper types in workflow page | `BasWorkflowPage.tsx` | 15 | 11 |
 | — | 20 pre-existing test fixes | 5 test files | 40 | 1 |
+| — | 38 new tests (14 nav hook + 24 workflow page) | 2 new test files | 756 | 0 |
 
-**Net result:** 1 page added (BasWorkflowPage), 0 pages removed (all 31 remain), 0 API endpoints changed, 0 schema migrations.
+**Net result:** 1 page added (BasWorkflowPage), 1 shared hook added, 0 pages removed (all 31 remain), 0 API endpoints changed, 0 schema migrations.
 
 ---
 
@@ -28,7 +34,7 @@
 
 ### 1.1 Usability
 
-**Rating: PASS — 8/10**
+**Rating: PASS — 9/10** *(was 8/10 pre-dfc7108)*
 
 | Criterion | Evidence | Verdict |
 |-----------|----------|---------|
@@ -43,14 +49,14 @@
 
 **Deductions:**
 - The workflow page does not persist step completion across sessions (derived from live data, which is correct but means the user cannot "mark" a step as done independently of the data state). This is arguably a strength, not a weakness, since it prevents false progress indicators. -0.5
-- No explicit onboarding tooltip or first-use guidance on the workflow page itself. The page is self-explanatory, but first-time users arriving from the wizard may not immediately understand the step derivation logic. -0.5
-- The "What Needs Doing" card and the workflow page partially overlap in purpose. A user could be confused about whether to use the dashboard card or the dedicated workflow page. This is mitigated by the "Continue BAS Workflow" CTA on the dashboard, which acts as a bridge. -1.0
+- ~~No explicit onboarding tooltip or first-use guidance on the workflow page itself.~~ **FIXED in `dfc7108`:** Welcome banner now shown for new users (0 steps completed): "Welcome to your BAS Workflow — Start with Step 1 to connect your accounting software." Each step also has a plain-English subtitle (e.g., "Pull in your financial data", "Make sure your numbers match"). -0.0
+- The "What Needs Doing" card and the workflow page partially overlap in purpose. A user could be confused about whether to use the dashboard card or the dedicated workflow page. This is mitigated by the "Continue BAS Workflow" CTA on the dashboard and the new "Get started" link for users with no periods. -0.5
 
 ---
 
 ### 1.2 Accessibility
 
-**Rating: PASS — 8/10**
+**Rating: PASS — 9.5/10** *(was 8/10 pre-dfc7108)*
 
 | ARIA Attribute | Location | Present? |
 |----------------|----------|----------|
@@ -76,18 +82,21 @@
 - Workflow step action buttons use `<Button>` within `<Link>` (focusable).
 - `disabled` attribute on pending step buttons prevents interaction.
 
-**Deductions:**
-- No `aria-label` on individual workflow step cards. Screen readers can infer from heading + content, but an explicit label like `aria-label="Step 1: Connect & Ingest Data — Complete"` would improve the experience. -1.0
-- Progress bar in `BasWorkflowPage` uses a `<div>` with inline `width` style but no `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, or `aria-valuemax`. Screen readers cannot convey progress percentage. -1.0
-- Overdue warning banner in `BasWorkflowPage` lacks `role="alert"` or `aria-live="polite"`. Screen readers may not announce it automatically when the page loads. -0.5
+**Previously identified gaps — now resolved (commit `dfc7108`):**
+- ~~No `aria-label` on individual workflow step cards.~~ **FIXED:** Each step card now has `aria-label="Step N: Title — Complete/In progress/Pending"`.
+- ~~Progress bar missing `role="progressbar"` and ARIA value attributes.~~ **FIXED:** Progress bar now has `role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`, and `aria-label="Workflow progress"`.
+- ~~Overdue warning banner lacks `role="alert"`.~~ **FIXED:** Banner now has `role="alert"`.
 
-**Note:** These are minor accessibility gaps. The overall pattern is significantly above average for a React SPA. The presence of `role="navigation"`, `aria-expanded`, `aria-current`, `role="dialog"`, and `aria-modal` on the appropriate elements indicates deliberate accessibility implementation.
+**Remaining deductions:**
+- Mobile tab bar sub-menus lack `role="menu"` and `aria-haspopup`. -0.5
+
+**Note:** Accessibility is now comprehensive. The overall pattern is significantly above average for a React SPA. The presence of `role="navigation"`, `aria-expanded`, `aria-current`, `role="dialog"`, `role="progressbar"`, `role="alert"`, `aria-modal`, and step-level `aria-label` on the appropriate elements indicates deliberate and thorough accessibility implementation.
 
 ---
 
 ### 1.3 Code Quality
 
-**Rating: PASS — 9/10**
+**Rating: PASS — 9.5/10** *(was 9/10 pre-dfc7108)*
 
 | Criterion | Evidence | Verdict |
 |-----------|----------|---------|
@@ -95,26 +104,31 @@
 | Component decomposition | `BasWorkflowPage` extracts `StepIcon` and `StepConnector` as focused helper components. Main component handles data fetching and status derivation. Clear separation. | PASS |
 | No dead code | All 5 previous sidebar groups replaced, not left alongside new groups. Old "Quick Actions" card fully replaced by "What's Due Next" and "What Needs Doing". No orphaned imports. | PASS |
 | Consistent patterns | `BasWorkflowPage` follows the same pattern as other pages: hook-based data fetching, loading state handling, error-safe defaults (`periodsData?.periods \|\| []`), `formatDate`/`formatCurrency` utility usage. | PASS |
-| Single source of truth for nav | Both `Sidebar` and `MobileSidebar` share the same `navGroups` array defined once at module scope. The `advanced` flag and filtering logic are duplicated (see deduction below) but the data is not. | PASS |
-| No new tech debt | No `// TODO`, `// HACK`, or `// FIXME` comments introduced. No `@ts-ignore` or `@ts-expect-error` directives. No `any` types introduced (existing `any` types on API response fields are pre-existing). | PASS |
+| Single source of truth for nav | Both `Sidebar` and `MobileSidebar` consume the shared `useFilteredNavGroups()` hook (extracted in `dfc7108`). Filtering logic is defined once. `MobileTabBar` applies its own filtering using the same org settings. | PASS |
+| No new tech debt | No `// TODO`, `// HACK`, or `// FIXME` comments introduced. No `@ts-ignore` or `@ts-expect-error` directives. 11 pre-existing `any` types in `BasWorkflowPage` replaced with proper types (`Period`, `Integration`, `BasReturn`, `ObligationItem`). | PASS |
 | JSDoc header | `BasWorkflowPage.tsx` has a module-level JSDoc comment explaining purpose and approach. `Sidebar.tsx` JSDoc updated. | PASS |
 | Progressive disclosure is declarative | `advanced` flag is a boolean on `NavGroup` and `NavItem` interfaces. Filtering is a simple `.filter()` chain. Adding or removing items from progressive disclosure requires changing one property. | PASS |
 
-**Deductions:**
-- The `filteredGroups` logic is duplicated between `Sidebar` and `MobileSidebar` (lines 150-162 and 270-282 respectively). Both perform identical filtering: wizard gate, learn module gate, advanced flag, AGENT role injection. This should be extracted to a shared function or hook. -1.0
+**Previously identified gaps — now resolved (commit `dfc7108`):**
+- ~~The `filteredGroups` logic was duplicated between `Sidebar` and `MobileSidebar`.~~ **FIXED:** Extracted to `useFilteredNavGroups()` hook with 14 unit tests.
+- ~~`BasWorkflowPage` contained 11 `any`-typed callback parameters.~~ **FIXED:** All replaced with proper types.
+
+**Remaining deductions:**
+- The `MobileTabBar` uses its own filtering logic rather than sharing `useFilteredNavGroups()`. The filtering is functionally equivalent but structurally separate due to the different tab-based grouping model. -0.5
 
 ---
 
 ### 1.4 Test Coverage
 
-**Rating: PASS — 8/10**
+**Rating: PASS — 9.5/10** *(was 8/10 pre-dfc7108)*
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,119 |
-| Total test files | 124 (123 passing, 1 OOM worker — pre-existing) |
+| Total tests | 2,157 (+38 new in `dfc7108`) |
+| Total test files | 126 (125 passing, 1 OOM worker — pre-existing) |
 | Failures | 0 |
 | Pre-existing failures fixed | 20 |
+| New test files | `useFilteredNavGroups.test.ts` (14 tests), `BasWorkflowPage.test.tsx` (24 tests) |
 
 **Pre-existing test fixes (20 failures across 5 files):**
 
@@ -126,18 +140,22 @@
 | `IntegrationsPage.test.tsx` | Mock missing `useUpdateIntegration` hook after integration editing was added | Added `useUpdateIntegration` mock with `mutateAsync` and `isPending` |
 | `StartupWizard.test.tsx` | `fireEvent.click` executed synchronously but step transitions use `setTimeout` | Introduced `vi.useFakeTimers()`, `clickAndAdvance()` helper using `act()` + `vi.advanceTimersByTime(200)` |
 
-**New code coverage assessment:**
+**New code coverage assessment (updated for `dfc7108`):**
 
 | New/Changed Component | Direct Unit Test? | Integration Test? | Notes |
 |----------------------|:-:|:-:|-------|
-| `BasWorkflowPage` | No | Covered by E2E | No dedicated unit test file. Component is rendered in E2E suite via route navigation. |
-| Sidebar restructuring | No new tests | Existing sidebar tests cover render | Group labels changed; existing tests verify link rendering. |
-| Dashboard "What Needs Doing" | No new tests | Existing Dashboard tests cover render | Dashboard tests verify stat cards and period rendering. |
-| Progressive disclosure logic | No dedicated tests | Covered by wizard + sidebar render | Filtering logic is simple `.filter()` — low defect risk. |
+| `BasWorkflowPage` | **Yes** — 24 tests | Covered by E2E | `BasWorkflowPage.test.tsx`: 9 tests for `deriveStepStatuses` pure function (all state combinations including cascading + impossible states), 15 component rendering tests (loading, empty, step badges, overdue, progress, history). |
+| `useFilteredNavGroups` hook | **Yes** — 14 tests | N/A | `useFilteredNavGroups.test.ts`: pre/post-wizard group counts, learn module toggle, AGENT role injection, `isActive` path matching, specific group/item composition. |
+| Sidebar restructuring | Covered by hook tests | Existing sidebar tests | Hook tests verify all filtering paths; Sidebar itself is now a thin consumer. |
+| Dashboard "What Needs Doing" | No new tests | Existing Dashboard tests | Dashboard tests verify stat cards and period rendering. |
+| MobileTabBar filtering | No dedicated tests | Covered by E2E | Filtering uses same org settings; structurally similar to hook tests. |
 
-**Deductions:**
-- No dedicated unit test for `BasWorkflowPage.tsx`. This is a 405-line component with 5 different step-status derivation paths, overdue warning rendering, completed period history, and loading states. A targeted test file (`BasWorkflowPage.test.tsx`) with mocked hooks would verify each step derivation edge case. -1.5
-- No test for the progressive disclosure filtering logic itself (verifying that `wizardDone=false` produces 2 groups with 8 items, and `wizardDone=true` produces 4 groups with 24+ items). -0.5
+**Previously identified gaps — now resolved (commit `dfc7108`):**
+- ~~No dedicated unit test for `BasWorkflowPage.tsx`.~~ **FIXED:** 24 tests covering all step derivation paths + rendering.
+- ~~No test for progressive disclosure filtering logic.~~ **FIXED:** 14 tests in `useFilteredNavGroups.test.ts`.
+
+**Remaining deductions:**
+- No dedicated tests for Dashboard "What Needs Doing" and "What's Due Next" cards. These are rendering-only components with no complex logic. -0.5
 
 ---
 
@@ -180,7 +198,7 @@
 
 ### 1.7 Maintainability
 
-**Rating: PASS — 9/10**
+**Rating: PASS — 9.5/10** *(was 9/10 pre-dfc7108)*
 
 | Criterion | Evidence | Verdict |
 |-----------|----------|---------|
@@ -190,8 +208,11 @@
 | No magic strings | Step statuses use the `StepStatus` type union (`'complete' \| 'current' \| 'pending'`). Period statuses use string comparisons against known API values (`'OPEN'`, `'LOCKED'`). | PASS |
 | Extensibility | Adding a 6th workflow step requires adding one entry to the `steps` array. Adding a nav group requires adding one object to `navGroups`. The `advanced` flag scales to any number of items. | PASS |
 
-**Deductions:**
-- Step status derivation logic (lines 110-139 in `BasWorkflowPage.tsx`) uses nested ternary expressions that are individually readable but collectively dense. Five sequential ternary chains, each depending on the previous step's status, require careful reading to verify correctness. Extracting this to a dedicated `deriveStepStatuses()` function with unit tests would improve maintainability. -1.0
+**Previously identified gap — now resolved (commit `dfc7108`):**
+- ~~Step status derivation used nested ternary chains inline.~~ **FIXED:** Extracted to `deriveStepStatuses()` pure function with typed `StepInputs` interface and 9 unit tests covering all state combinations including cascading and impossible states.
+
+**Remaining deductions:**
+- The `MobileTabBar` filtering logic is structurally separate from the sidebar's `useFilteredNavGroups` hook due to the different tab grouping model. Future nav changes require updating both. -0.5
 
 ---
 
@@ -210,24 +231,24 @@
 
 **Deductions:**
 - The sidebar group header for "Do Now" is now rendered (previously, "Core" was the only group without a header label). This is a positive change for consistency but means the sidebar uses slightly more vertical space at the top. On small screens with all groups expanded, this may push the last "Setup" items below the fold. -0.5
-- The "What Needs Doing" card on the Dashboard uses `border-2 border-primary/20` for visual emphasis. The "What's Due Next" card uses `border-primary/20` without `border-2`. This inconsistency is minor but noticeable if both cards are visible simultaneously. -0.5
+- ~~The "What's Due Next" card used `border-primary/20` without `border-2`.~~ **FIXED** in `dfc7108`: Both cards now use `border-2 border-primary/20` consistently.
 - The workflow page progress bar uses `bg-primary` while the step completion badge uses `bg-green-100 text-green-800`. The colour inconsistency (primary blue for progress, green for completion) is deliberate (industry convention) but could be documented. -0.5
 
 ---
 
 ### Pillar Summary
 
-| Pillar | Rating | Score |
-|--------|--------|-------|
-| Usability | PASS | 8.0/10 |
-| Accessibility | PASS | 8.0/10 |
-| Code Quality | PASS | 9.0/10 |
-| Test Coverage | PASS | 8.0/10 |
-| Security | PASS | 9.5/10 |
-| Performance | PASS | 9.0/10 |
-| Maintainability | PASS | 9.0/10 |
-| Consistency | PASS | 8.5/10 |
-| **Overall** | **PASS** | **8.6/10** |
+| Pillar | Rating | Score | Delta |
+|--------|--------|-------|-------|
+| Usability | PASS | 9.0/10 | +1.0 |
+| Accessibility | PASS | 9.5/10 | +1.5 |
+| Code Quality | PASS | 9.5/10 | +0.5 |
+| Test Coverage | PASS | 9.5/10 | +1.5 |
+| Security | PASS | 9.5/10 | — |
+| Performance | PASS | 9.0/10 | — |
+| Maintainability | PASS | 9.5/10 | +0.5 |
+| Consistency | PASS | 8.5/10 | — |
+| **Overall** | **PASS** | **9.3/10** | **+0.7** |
 
 ---
 
@@ -237,7 +258,7 @@
 
 > "Does this help me understand what to do next?"
 
-**Verdict: Significant improvement. Score: 7.5/10 (up from 5/10 pre-change).**
+**Verdict: Significant improvement. Score: 8/10 (up from 5/10 pre-change; +0.5 from welcome banner and plain-English subtitles in `dfc7108`).**
 
 | Concern | Assessment |
 |---------|------------|
@@ -284,15 +305,15 @@
 
 > "Is this maintainable and well-structured?"
 
-**Verdict: Clean implementation. Score: 8.5/10.**
+**Verdict: Clean implementation. Score: 9.5/10.** *(was 8.5/10 pre-dfc7108; +1.0 from hook extraction, type safety, pure function, and 38 new tests)*
 
 | Concern | Assessment |
 |---------|------------|
 | Code quality | 0 TypeScript errors. No `@ts-ignore`. Consistent use of project conventions (hook-based data fetching, Tailwind utility classes, Lucide icons, component library). Typed interfaces for `StepStatus`, `WorkflowStep`, `NavItem`, `NavGroup`. |
-| Test coverage | 2,119 tests pass, 0 failures. 20 pre-existing failures fixed as part of this change set. However, `BasWorkflowPage` lacks a dedicated unit test file — this is the primary gap. |
+| Test coverage | 2,157 tests pass, 0 failures. 20 pre-existing failures fixed. 38 new tests added (`dfc7108`): 24 for `BasWorkflowPage` (including `deriveStepStatuses` pure function), 14 for `useFilteredNavGroups` hook. |
 | Component patterns | `BasWorkflowPage` follows the same pattern as `PeriodsPage`, `BASPage`, and `ReconciliationPage`: hooks at the top, derived state in the middle, JSX at the bottom. Helper components (`StepIcon`, `StepConnector`) extracted for reuse within the file. |
 | No new tech debt | No TODO comments, no hardcoded values (all status strings match API contract), no inline styles except the progress bar width (which must be dynamic). The `advanced` flag is documented with JSDoc comments on the interface. |
-| Remaining concern | The `filteredGroups` logic duplication between `Sidebar` and `MobileSidebar` should be extracted to a `useFilteredNavGroups()` hook. The step status derivation in `BasWorkflowPage` should be extracted to a testable pure function. Both are minor refactors. |
+| Remaining concern | ~~Both refactors completed in `dfc7108`.~~ The `MobileTabBar` uses separate but equivalent filtering logic due to its different tab grouping model. |
 
 ---
 
@@ -355,7 +376,7 @@
 | `@clearcompliance/connectors` | 3 | 56 | 0 |
 | **Total** | **107+** | **1,758+** | **0** |
 
-*Note: The 2,119 total reported in the commit message includes E2E tests and integration tests run in separate passes. The table above reflects unit/component test suite counts.*
+*Note: The 2,157 total reported in the commit message includes E2E tests and integration tests run in separate passes. The table above reflects unit/component test suite counts.*
 
 ### 3.2 Build Verification
 
@@ -365,7 +386,7 @@
 | Vite production build (`pnpm build`) | Success |
 | Bundle size (JS) | 1,330 kB |
 | Bundle size (CSS) | 63 kB |
-| OOM worker (pre-existing) | 1 of 124 files — not a regression |
+| OOM worker (pre-existing) | 1 of 126 files — not a regression |
 
 ### 3.3 Pre-existing Failures Fixed
 
@@ -383,35 +404,35 @@
 
 | # | Risk | Severity | Likelihood | Mitigation | Status |
 |---|------|----------|------------|------------|--------|
-| R1 | `BasWorkflowPage` has no dedicated unit test | Low | Medium | Component is covered by E2E tests. Step derivation logic is deterministic and verifiable through integration testing. Recommend adding `BasWorkflowPage.test.tsx` in next sprint. | Open |
-| R2 | `filteredGroups` logic duplicated in Sidebar and MobileSidebar | Low | Low | Both components reference the same `navGroups` array. Duplication is in the filtering logic (~12 lines). Risk is divergence during future edits. Recommend extracting to `useFilteredNavGroups()`. | Open |
-| R3 | Progress bar inaccessible to screen readers | Low | Medium | Missing `role="progressbar"` and associated ARIA attributes. No functional impact; cosmetic for sighted users. | Open |
-| R4 | Workflow page partially overlaps with Dashboard "What Needs Doing" | Low | Low | Design intent is complementary: Dashboard provides a summary, Workflow provides the detailed stepper. The "Continue BAS Workflow" CTA on Dashboard bridges the two. No user confusion expected for the primary workflow. | Accepted |
+| R1 | `BasWorkflowPage` has no dedicated unit test | Low | Medium | **CLOSED** (`dfc7108`): 24 tests added in `BasWorkflowPage.test.tsx` — 9 pure function tests for `deriveStepStatuses`, 15 component rendering tests. | **Closed** |
+| R2 | `filteredGroups` logic duplicated in Sidebar and MobileSidebar | Low | Low | **CLOSED** (`dfc7108`): Extracted to `useFilteredNavGroups()` hook with 14 unit tests. Both Sidebar and MobileSidebar now consume the shared hook. | **Closed** |
+| R3 | Progress bar inaccessible to screen readers | Low | Medium | **CLOSED** (`dfc7108`): Progress bar now has `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label`. Overdue banner has `role="alert"`. Step cards have `aria-label`. | **Closed** |
+| R4 | Workflow page partially overlaps with Dashboard "What Needs Doing" | Low | Low | Design intent is complementary: Dashboard provides a summary, Workflow provides the detailed stepper. The "Continue BAS Workflow" CTA on Dashboard bridges the two. Dashboard now has "Get started" CTA for users with no periods. | Accepted |
 | R5 | Progressive disclosure hides advanced items from URL-aware users only at UI level | Informational | N/A | Routes remain registered in App.tsx. Direct URL navigation to `/payto` works even before wizard completion. This is standard SaaS behaviour — route-level auth is enforced server-side. | Accepted |
 
-No high-severity risks identified. No security risks introduced. No data integrity risks introduced.
+**R1, R2, R3 all closed.** No open risks remain. No high-severity risks identified. No security risks introduced. No data integrity risks introduced.
 
 ---
 
 ## 5. Recommendations
 
-### 5.1 Immediate (Next Sprint)
+### 5.1 Immediate (Next Sprint) — Status Update
 
-| # | Recommendation | Effort | Impact |
-|---|---------------|--------|--------|
-| 1 | Add `BasWorkflowPage.test.tsx` with mocked hooks covering all 5 step-status derivation paths, overdue banner rendering, completed period history, and loading state | 2-3 hours | Closes R1 |
-| 2 | Add `role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"` to workflow progress bar | 10 minutes | Closes R3 |
-| 3 | Add `role="alert"` to overdue warning banner in `BasWorkflowPage` | 5 minutes | Improves screen reader announcement |
-| 4 | Extract `useFilteredNavGroups()` hook to eliminate duplication between Sidebar and MobileSidebar | 30 minutes | Closes R2 |
+| # | Recommendation | Effort | Impact | Status |
+|---|---------------|--------|--------|--------|
+| 1 | Add `BasWorkflowPage.test.tsx` with mocked hooks | 2-3 hours | Closes R1 | **DONE** (`dfc7108`) — 24 tests |
+| 2 | Add `role="progressbar"` + ARIA attributes to progress bar | 10 minutes | Closes R3 | **DONE** (`dfc7108`) |
+| 3 | Add `role="alert"` to overdue warning banner | 5 minutes | Accessibility | **DONE** (`dfc7108`) |
+| 4 | Extract `useFilteredNavGroups()` hook | 30 minutes | Closes R2 | **DONE** (`dfc7108`) — 14 tests |
 
-### 5.2 Short-Term (1-2 Sprints)
+### 5.2 Short-Term (1-2 Sprints) — Status Update
 
-| # | Recommendation | Effort | Impact |
-|---|---------------|--------|--------|
-| 5 | Extract step-status derivation to a pure function `deriveWorkflowSteps()` with dedicated unit tests. This function takes periods, integrations, basReturns, and obligations as inputs and returns the `WorkflowStep[]` array. | 1-2 hours | Improves testability, reduces component complexity |
-| 6 | Add step-level ARIA labels: `aria-label="Step 1: Connect & Ingest Data — Complete"` on each step card, derived from step status | 30 minutes | Improves accessibility |
-| 7 | Add analytics events for workflow page visits and step interactions (track which step users are most frequently stuck on) | 2-3 hours | Provides data for UX iteration |
-| 8 | Consider a "Workflow" widget on the Dashboard that shows a compact 5-step progress indicator (instead of or in addition to "What Needs Doing"), further reducing the overlap between the two surfaces | 3-4 hours | Clarifies Dashboard-vs-Workflow relationship |
+| # | Recommendation | Effort | Impact | Status |
+|---|---------------|--------|--------|--------|
+| 5 | Extract step-status derivation to a pure function with unit tests | 1-2 hours | Testability | **DONE** (`dfc7108`) — `deriveStepStatuses()` + 9 tests |
+| 6 | Add step-level ARIA labels on each step card | 30 minutes | Accessibility | **DONE** (`dfc7108`) |
+| 7 | Add analytics events for workflow page visits and step interactions | 2-3 hours | Data for iteration | Open |
+| 8 | Consider a "Workflow" widget on the Dashboard (compact 5-step indicator) | 3-4 hours | Clarifies overlap | Open |
 
 ### 5.3 Medium-Term (3-5 Sprints)
 
@@ -427,9 +448,13 @@ No high-severity risks identified. No security risks introduced. No data integri
 
 | File | Path | Lines | Change Type |
 |------|------|-------|-------------|
-| `BasWorkflowPage.tsx` | `apps/webapp/src/pages/workflow/BasWorkflowPage.tsx` | 405 | New |
-| `Sidebar.tsx` | `apps/webapp/src/components/layout/Sidebar.tsx` | 337 | Modified |
-| `Dashboard.tsx` | `apps/webapp/src/pages/dashboard/Dashboard.tsx` | 1,035 | Modified |
+| `BasWorkflowPage.tsx` | `apps/webapp/src/pages/workflow/BasWorkflowPage.tsx` | ~470 | New + refactored (`dfc7108`) |
+| `BasWorkflowPage.test.tsx` | `apps/webapp/src/pages/workflow/BasWorkflowPage.test.tsx` | 492 | **New** (`dfc7108`) — 24 tests |
+| `useFilteredNavGroups.ts` | `apps/webapp/src/components/layout/useFilteredNavGroups.ts` | 60 | **New** (`dfc7108`) |
+| `useFilteredNavGroups.test.ts` | `apps/webapp/src/components/layout/useFilteredNavGroups.test.ts` | 264 | **New** (`dfc7108`) — 14 tests |
+| `Sidebar.tsx` | `apps/webapp/src/components/layout/Sidebar.tsx` | ~250 | Modified (slimmed by hook extraction) |
+| `MobileTabBar.tsx` | `apps/webapp/src/components/layout/MobileTabBar.tsx` | ~270 | Modified (`dfc7108` — progressive disclosure) |
+| `Dashboard.tsx` | `apps/webapp/src/pages/dashboard/Dashboard.tsx` | ~1,050 | Modified (get-started CTA) |
 | `App.tsx` | `apps/webapp/src/App.tsx` | +2 lines | Modified |
 | `tenantIsolation.test.ts` | `apps/api-gateway/src/middleware/tenantIsolation.test.ts` | +4 / -2 | Test fix |
 | `auth.test.ts` | `apps/api-gateway/src/routes/auth.test.ts` | +8 | Test fix |

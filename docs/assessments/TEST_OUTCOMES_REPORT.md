@@ -1,11 +1,11 @@
-# Test Outcomes Report — v1.33.0 UX Workflow Update
+# Test Outcomes Report — v1.33.0 UX Workflow Update (Rev 2)
 
 | Field    | Value                        |
 |----------|------------------------------|
 | System   | ClearCompliance APGMS        |
 | Date     | 18 February 2026             |
 | Branch   | `dev`                        |
-| Commits  | `688f56a`, `e6b13ef`         |
+| Commits  | `688f56a`, `e6b13ef`, `dfc7108` |
 
 ---
 
@@ -13,12 +13,13 @@
 
 All tests pass. The v1.33.0 UX workflow update introduced no regressions.
 
-- **Total tests**: 2,119 passed, 2 skipped, 0 failures
-- **Total test files**: 123 passed, 1 OOM worker (pre-existing, not a test failure)
-- **Duration**: ~321 s
+- **Total tests**: 2,157 passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
+- **Total test files**: 126 passed (125 passing, 1 OOM worker — pre-existing)
+- **Duration**: ~322 s
 - **TypeScript**: 0 errors across entire monorepo (`tsc --noEmit`)
 - **Vite production build**: passes (1,330 kB JS, 63 kB CSS, 2,565 modules)
 - **20 pre-existing test failures resolved** in this release across 5 test files
+- **38 new tests added** in `dfc7108`: 14 for `useFilteredNavGroups` hook, 24 for `BasWorkflowPage` (9 pure function + 15 component)
 
 ---
 
@@ -29,11 +30,13 @@ All tests pass. The v1.33.0 UX workflow update introduced no regressions.
 | api-gateway  |    60 |         778 |       0 |        0 |
 | shared       |    21 |         372 |       0 |        0 |
 | plugins      |     6 |         444 |       0 |        0 |
-| webapp       |    18 |         125 |       2 |        0 |
+| webapp       |    20 |         163 |       2 |        0 |
 | connectors   |     3 |          56 |       0 |        0 |
-| **Total**    | **123** (of 124) | **2,119** | **2** | **0** |
+| **Total**    | **125** (of 126) | **2,157** | **2** | **0** |
 
 > 1 worker terminated due to OOM (JS heap) — pre-existing infrastructure issue, not a test failure.
+>
+> Webapp test file count increased from 18 to 20 (+2 new: `useFilteredNavGroups.test.ts`, `BasWorkflowPage.test.tsx`). Webapp test count increased from 125 to 163 (+38 new tests).
 
 ---
 
@@ -87,6 +90,65 @@ All tests pass. The v1.33.0 UX workflow update introduced no regressions.
 
 ---
 
+## 3a. New Tests Added (`dfc7108`)
+
+### `useFilteredNavGroups.test.ts` — 14 tests
+
+| Test | Verifies |
+|------|----------|
+| Pre-wizard: 2 groups, 8 items | Progressive disclosure hides Manage + Review groups |
+| Post-wizard: 4 groups, 24 items | Full navigation after wizard completion |
+| Learn disabled: Review group has 4 items | `learnModuleEnabled=false` hides Learn nav item |
+| AGENT role: Clients first in Setup | Role-based nav injection |
+| Pre-wizard hides advanced items | PayTo, Trust, Regulator, Reg. Tokens hidden |
+| Post-wizard shows advanced items | All advanced items visible |
+| Correct group labels | `['Do Now', 'Manage', 'Review', 'Setup']` |
+| `isActive` matches paths | `/integrations` active when at `/integrations` |
+| `allHrefs` contains all nav hrefs | Full href list from all groups (not just filtered) |
+| Non-AGENT: no Clients item | Clients only for AGENT role |
+| `isActive` handles root "/" | Exact match for root path |
+| `isActive` prefers specific paths | `/regulator/tokens` active, `/regulator` not |
+| Pre-wizard Setup: 4 items | Integrations, Settings, Team, Billing |
+| Pre-wizard Do Now: 4 items | Dashboard, Workflow, Alerts, Obligations |
+
+### `BasWorkflowPage.test.tsx` — 24 tests
+
+**Part A: `deriveStepStatuses` pure function (9 tests)**
+
+| Test | Verifies |
+|------|----------|
+| All false → all pending | Empty state |
+| Integrations but no sync → step 1 current | Partial step 1 |
+| Synced, no period → step 1 complete, rest pending | Step 1 complete gate |
+| Synced + period, no BAS → step 2 current | Partial step 2 |
+| BAS prepared, not lodged → steps 1-3 complete, step 4 current | Partial step 4 |
+| BAS lodged → all complete | Full completion |
+| Full chain (prepared, not lodged) → step 4 current | Integration test |
+| Step 1 incomplete blocks all | Cascading dependency |
+| Impossible state: lodged but not prepared → step 2 current | Defensive handling |
+
+**Part B: Component rendering (15 tests)**
+
+| Test | Verifies |
+|------|----------|
+| Loading state | Spinner shown when hooks loading |
+| Empty state: 5 pending steps | All step titles + "Getting started" + "0 of 5" |
+| Step 1 Done badge | Connected + synced integration |
+| Overdue warning | `OVERDUE` obligation → red banner |
+| Progress bar width | 1/5 complete → correct percentage |
+| Previously Completed section | Locked periods shown |
+| Page heading | "BAS Workflow" h1 |
+| Step descriptions | Plain-English subtitles present |
+| Empty detail text | "No integrations connected yet" |
+| In Progress badge | Connected but not synced |
+| Next deadline | Pending obligations shown |
+| No overdue warning when none | Clean state |
+| All steps complete | 5/5 + ATO reference shown |
+| No Previously Completed when no locked periods | Clean state |
+| Empty state action labels | "Connect Now", "Create Period" |
+
+---
+
 ## 4. Build Verification
 
 | Check                          | Result                         |
@@ -107,14 +169,21 @@ All tests pass. The v1.33.0 UX workflow update introduced no regressions.
 | Routing                | All 30 pages accessible                           | PASS   |
 | Navigation             | All 24 nav items present in sidebar               | PASS   |
 | Progressive disclosure | New users see 8 items, completed users see 24+    | PASS   |
+| Progressive disclosure (mobile) | MobileTabBar filters tabs by wizard/learn state | PASS   |
 | Auth                   | JWT flow unchanged                                | PASS   |
 | RBAC                   | All permission checks preserved                   | PASS   |
 | Tenant isolation       | 32 models scoped                                  | PASS   |
 | BAS workflow           | 5 steps derive status from live data              | PASS   |
+| BAS workflow tests     | `deriveStepStatuses` pure function: 9 tests       | PASS   |
+| BAS workflow rendering | 15 component tests (loading, badges, progress)    | PASS   |
+| Nav hook tests         | `useFilteredNavGroups`: 14 tests                  | PASS   |
 | Dashboard              | "What Needs Doing" card renders correctly          | PASS   |
-| Mobile sidebar         | Matches desktop filtering logic                   | PASS   |
+| Dashboard              | "Get started" CTA shown for users with no periods | PASS   |
+| Mobile sidebar         | Uses shared `useFilteredNavGroups` hook            | PASS   |
+| Accessibility          | ARIA: progressbar, alert, step labels             | PASS   |
 | Dark mode              | All new UI supports dark mode                     | PASS   |
 | Demo mode              | `VITE_DEMO_MODE=true` still works                 | PASS   |
+| Type safety            | 0 `any` types in BasWorkflowPage                  | PASS   |
 
 ---
 

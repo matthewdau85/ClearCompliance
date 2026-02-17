@@ -727,7 +727,7 @@ This document constitutes the annual SSAM self-assessment for ClearCompliance AP
 
 In addition to this annual self-assessment, ClearCompliance maintains continuous compliance through:
 
-- **Automated testing:** 2,119 tests across 5 packages (0 failures)
+- **Automated testing:** 2,157 tests across 5 packages (0 failures)
 - **CI/CD pipeline:** Lint, unit, E2E, integration, commitlint on every push
 - **Dependabot:** Automated dependency vulnerability scanning
 - **ECR image scanning:** Vulnerability scanning on every Docker image push
@@ -845,9 +845,9 @@ Internet
 | api-gateway | 921 | 68 | 0 |
 | shared | 517 | 25 | 0 |
 | plugins | 444 | 6 | 0 |
-| webapp | 125 | 19 | 0 |
+| webapp | 163 | 21 | 0 |
 | connectors | 112 | 6 | 0 |
-| **Total** | **2,119** | **124** | **0** |
+| **Total** | **2,157** | **126** | **0** |
 
 ---
 

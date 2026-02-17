@@ -66,10 +66,10 @@ ClearCompliance is a TypeScript monorepo comprising:
 |-------|-------|--------|
 | API Gateway | 921 | All Pass |
 | Shared | 517 | All Pass |
-| Webapp | 125 | All Pass |
+| Webapp | 163 | All Pass |
 | Connectors | 112 | All Pass |
 | Plugins | 444 | All Pass |
-| **Total** | **2,119** | **0 Failures** |
+| **Total** | **2,157** | **0 Failures** |
 
 ## 7. Deployment
 

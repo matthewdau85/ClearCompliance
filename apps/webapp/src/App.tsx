@@ -50,6 +50,7 @@ import { BillingPage } from '@/pages/billing/BillingPage';
 import { TeamPage } from '@/pages/team/TeamPage';
 import { BasWorkflowPage } from '@/pages/workflow/BasWorkflowPage';
 import { NotFound } from '@/pages/NotFound';
+import { ScrollToTop } from '@/components/shared/ScrollToTop';
 
 // Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
 // which doesn't support the History API. Use HashRouter for native, BrowserRouter for web/desktop.
@@ -83,6 +84,7 @@ function App() {
               <TaxSpecProvider>
                 <ToastProvider>
                   <Router>
+                    <ScrollToTop />
                     <TourProvider>
                       <Routes>
                         {/* Public routes */}
