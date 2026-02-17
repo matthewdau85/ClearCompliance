@@ -8,7 +8,7 @@
  * Sub-menus slide up when a tab with children is tapped.
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import {
@@ -40,6 +40,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useOrgSettings, useApiClient } from '@/api/hooks';
 
 interface SubMenuItem {
   label: string;
@@ -122,8 +123,41 @@ function isTabActive(tab: TabItem, pathname: string): boolean {
 export function MobileTabBar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, organisation } = useAuth();
+  const client = useApiClient();
+  const { data: orgSettingsData } = useOrgSettings(client);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+
+  const learnEnabled =
+    orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
+  const wizardDone = !!organisation.wizardCompletedAt;
+
+  const filteredTabs = useMemo(() => {
+    if (wizardDone && learnEnabled) return tabs;
+
+    const hiddenFinance = wizardDone ? [] : ['/trust', '/payto'];
+    const hiddenComply = wizardDone ? [] : ['/incidents'];
+    const hiddenMore = wizardDone ? [] : ['/regulator', '/audit'];
+    const hiddenInsights = learnEnabled ? [] : ['/learn'];
+
+    return tabs.map((tab) => {
+      if (!tab.children) return tab;
+      let children = tab.children;
+      if (tab.id === 'finance' && hiddenFinance.length > 0) {
+        children = children.filter((c) => !hiddenFinance.includes(c.href));
+      }
+      if (tab.id === 'comply' && hiddenComply.length > 0) {
+        children = children.filter((c) => !hiddenComply.includes(c.href));
+      }
+      if (tab.id === 'more' && hiddenMore.length > 0) {
+        children = children.filter((c) => !hiddenMore.includes(c.href));
+      }
+      if (tab.id === 'insights' && hiddenInsights.length > 0) {
+        children = children.filter((c) => !hiddenInsights.includes(c.href));
+      }
+      return { ...tab, children };
+    });
+  }, [wizardDone, learnEnabled]);
 
   const handleTabClick = (tab: TabItem) => {
     if (tab.href) {
@@ -140,7 +174,7 @@ export function MobileTabBar() {
     navigate('/login');
   };
 
-  const activeMenu = tabs.find((t) => t.id === openMenu);
+  const activeMenu = filteredTabs.find((t) => t.id === openMenu);
 
   return (
     <>
@@ -210,7 +244,7 @@ export function MobileTabBar() {
         aria-label="Main navigation"
       >
         <div className="flex items-center justify-around h-16">
-          {tabs.map((tab) => {
+          {filteredTabs.map((tab) => {
             const Icon = tab.icon;
             const active = isTabActive(tab, location.pathname);
             const menuOpen = openMenu === tab.id;

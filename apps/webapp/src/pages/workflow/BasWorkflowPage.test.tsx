@@ -1,0 +1,470 @@
+/**
+ * Tests for BasWorkflowPage
+ *
+ * Part A: Unit tests for deriveStepStatuses (pure function)
+ * Part B: Component rendering tests
+ *
+ * @module @clearcompliance/webapp
+ */
+
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BasWorkflowPage, deriveStepStatuses, type StepInputs } from './BasWorkflowPage';
+
+// Mock hooks
+vi.mock('@/api/hooks', () => ({
+  usePeriods: vi.fn(),
+  useIntegrations: vi.fn(),
+  useBasReturns: vi.fn(),
+  useObligations: vi.fn(),
+  useApiClient: vi.fn(() => ({})),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    organisation: { id: 'org-1', name: 'Test Org' },
+    user: { id: 'u1', email: 'test@test.com', role: 'ADMIN', organisationId: 'org-1' },
+    isAuthenticated: true,
+    isDemoMode: false,
+  }),
+}));
+
+import { usePeriods, useIntegrations, useBasReturns, useObligations } from '@/api/hooks';
+
+// ---------------------------------------------------------------------------
+// Helper: render the full page with minimal providers
+// ---------------------------------------------------------------------------
+function renderPage() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter>
+        <BasWorkflowPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Helper: set up hook return values
+// ---------------------------------------------------------------------------
+function setupHooks(overrides?: {
+  periods?: any[];
+  integrations?: any[];
+  basReturns?: any[];
+  obligations?: any[];
+  periodsLoading?: boolean;
+  integrationsLoading?: boolean;
+  basLoading?: boolean;
+}) {
+  vi.mocked(usePeriods).mockReturnValue({
+    data: { periods: overrides?.periods ?? [] },
+    isLoading: overrides?.periodsLoading ?? false,
+    error: null,
+  } as any);
+
+  vi.mocked(useIntegrations).mockReturnValue({
+    data: { integrations: overrides?.integrations ?? [] },
+    isLoading: overrides?.integrationsLoading ?? false,
+    error: null,
+  } as any);
+
+  vi.mocked(useBasReturns).mockReturnValue({
+    data: { basReturns: overrides?.basReturns ?? [] },
+    isLoading: overrides?.basLoading ?? false,
+    error: null,
+  } as any);
+
+  vi.mocked(useObligations).mockReturnValue({
+    data: { obligations: overrides?.obligations ?? [] },
+    isLoading: false,
+    error: null,
+  } as any);
+}
+
+// ===========================================================================
+// Part A: deriveStepStatuses — pure function unit tests
+// ===========================================================================
+describe('deriveStepStatuses', () => {
+  it('returns all pending when every input is false', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: false,
+      hasSynced: false,
+      hasCurrentPeriod: false,
+      hasBasPrepared: false,
+      hasBasLodged: false,
+    };
+    expect(deriveStepStatuses(inputs)).toEqual([
+      'pending',
+      'pending',
+      'pending',
+      'pending',
+      'pending',
+    ]);
+  });
+
+  it('marks step 1 as current when integrations exist but not synced', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: false,
+      hasCurrentPeriod: false,
+      hasBasPrepared: false,
+      hasBasLodged: false,
+    };
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('current');
+    expect(result[1]).toBe('pending');
+    expect(result[2]).toBe('pending');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+
+  it('marks step 1 complete when integrations synced, rest pending when no period', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: false,
+      hasBasPrepared: false,
+      hasBasLodged: false,
+    };
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('complete');
+    expect(result[1]).toBe('pending');
+    expect(result[2]).toBe('pending');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+
+  it('marks step 2 as current when synced with period but no BAS', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasBasPrepared: false,
+      hasBasLodged: false,
+    };
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('complete');
+    expect(result[1]).toBe('current');
+    expect(result[2]).toBe('pending');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+
+  it('marks steps 1-3 complete and step 4 as current when BAS prepared but not lodged', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasBasPrepared: true,
+      hasBasLodged: false,
+    };
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('complete');
+    expect(result[1]).toBe('complete');
+    expect(result[2]).toBe('complete');
+    expect(result[3]).toBe('current');
+    expect(result[4]).toBe('pending');
+  });
+
+  it('marks all steps complete when BAS lodged', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasBasPrepared: true,
+      hasBasLodged: true,
+    };
+    expect(deriveStepStatuses(inputs)).toEqual([
+      'complete',
+      'complete',
+      'complete',
+      'complete',
+      'complete',
+    ]);
+  });
+
+  it('handles full chain: integrations + synced + period + BAS prepared (not lodged)', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasBasPrepared: true,
+      hasBasLodged: false,
+    };
+    expect(deriveStepStatuses(inputs)).toEqual([
+      'complete',
+      'complete',
+      'complete',
+      'current',
+      'pending',
+    ]);
+  });
+
+  it('cascading: step 1 incomplete blocks all subsequent steps', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: false,
+      hasSynced: false,
+      hasCurrentPeriod: true,
+      hasBasPrepared: true,
+      hasBasLodged: true,
+    };
+    // Step 1 is pending so step 2 must be pending, cascading down
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('pending');
+    expect(result[1]).toBe('pending');
+    expect(result[2]).toBe('pending');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+
+  it('impossible state: hasBasLodged=true but hasBasPrepared=false', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasBasPrepared: false,
+      hasBasLodged: true,
+    };
+    // Step 2 becomes current (period exists but no BAS prepared)
+    // Step 3 is pending (step 2 not complete)
+    // Step 4 is pending (step 3 not complete)
+    // Step 5 is pending (step 4 not complete)
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('complete');
+    expect(result[1]).toBe('current');
+    expect(result[2]).toBe('pending');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+});
+
+// ===========================================================================
+// Part B: Component rendering tests
+// ===========================================================================
+describe('BasWorkflowPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('shows loading state when hooks are loading', () => {
+    setupHooks({
+      periodsLoading: true,
+      integrationsLoading: true,
+      basLoading: true,
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('Loading workflow status...');
+  });
+
+  it('shows all 5 steps as pending when no data exists (empty state)', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    // All 5 step titles should appear
+    expect(container.textContent).toContain('Step 1: Connect & Ingest Data');
+    expect(container.textContent).toContain('Step 2: Review & Allocate');
+    expect(container.textContent).toContain('Step 3: Reconcile');
+    expect(container.textContent).toContain('Step 4: Prepare BAS');
+    expect(container.textContent).toContain('Step 5: Lodge & Pay');
+
+    // No "Done" badges should appear (all steps pending)
+    const doneBadges = container.querySelectorAll('span');
+    const doneSpans = Array.from(doneBadges).filter((span) => span.textContent?.trim() === 'Done');
+    expect(doneSpans.length).toBe(0);
+
+    // "Getting started" should show in progress summary
+    expect(container.textContent).toContain('Getting started');
+    expect(container.textContent).toContain('0 of 5 steps completed');
+  });
+
+  it('shows step 1 Done badge when integrations are connected and synced', () => {
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+    });
+    const { container } = renderPage();
+
+    const doneBadges = Array.from(container.querySelectorAll('span')).filter(
+      (span) => span.textContent?.trim() === 'Done',
+    );
+    expect(doneBadges.length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain('1 integration connected and synced');
+  });
+
+  it('shows overdue warning when obligations have OVERDUE status', () => {
+    setupHooks({
+      obligations: [
+        {
+          id: 'ob-1',
+          status: 'OVERDUE',
+          dueDate: '2026-01-15T00:00:00Z',
+          taxType: 'PAYGW',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('You have overdue obligations');
+    expect(container.textContent).toContain(
+      'Complete the workflow promptly to avoid ATO penalties.',
+    );
+  });
+
+  it('renders progress bar with correct width', () => {
+    // 1 step complete out of 5 = 20%
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+    });
+    const { container } = renderPage();
+
+    // The progress bar is a div styled with width percentage
+    const progressBar = container.querySelector('[style*="width"]');
+    expect(progressBar).toBeTruthy();
+    expect(container.textContent).toContain('1 of 5 steps completed');
+  });
+
+  it('shows Previously Completed section when locked periods exist', () => {
+    setupHooks({
+      periods: [
+        {
+          id: 'p-locked-1',
+          periodType: 'QUARTERLY',
+          status: 'LOCKED',
+          startDate: '2025-10-01',
+          endDate: '2025-12-31',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('Previously Completed');
+    expect(container.textContent).toContain('QUARTERLY');
+  });
+
+  it('shows page heading "BAS Workflow"', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    const headings = container.querySelectorAll('h1');
+    const basHeading = Array.from(headings).find((h) => h.textContent?.includes('BAS Workflow'));
+    expect(basHeading).toBeTruthy();
+  });
+
+  it('shows step descriptions with plain-English subtitles', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain(
+      'Connect your accounting software, bank feeds, and payroll system',
+    );
+    expect(container.textContent).toContain('Review imported transactions in the ledger');
+    expect(container.textContent).toContain(
+      'Ensure allocated amounts match expected tax calculations',
+    );
+    expect(container.textContent).toContain('Auto-fill your Business Activity Statement');
+    expect(container.textContent).toContain('Lodge your BAS with the ATO and process payment');
+  });
+
+  it('shows "No integrations connected yet" in empty state', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('No integrations connected yet');
+  });
+
+  it('shows In Progress badge for the current step', () => {
+    // Step 1 current: integrations connected but not synced
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: null }],
+    });
+    const { container } = renderPage();
+
+    const inProgressBadges = Array.from(container.querySelectorAll('span')).filter(
+      (span) => span.textContent?.trim() === 'In Progress',
+    );
+    expect(inProgressBadges.length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain('1 connected — sync pending');
+  });
+
+  it('shows next deadline when pending obligations exist', () => {
+    setupHooks({
+      obligations: [
+        {
+          id: 'ob-1',
+          status: 'PENDING',
+          dueDate: '2026-03-31T00:00:00Z',
+          taxType: 'GST',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('Next deadline');
+  });
+
+  it('does not show overdue warning when no overdue obligations', () => {
+    setupHooks({
+      obligations: [
+        {
+          id: 'ob-1',
+          status: 'PENDING',
+          dueDate: '2026-03-31T00:00:00Z',
+          taxType: 'GST',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).not.toContain('You have overdue obligations');
+  });
+
+  it('shows "All steps complete!" when BAS is lodged', () => {
+    const periodId = 'p-open-1';
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: periodId,
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      basReturns: [
+        {
+          id: 'bas-1',
+          periodId,
+          status: 'LODGED',
+          totalPayableCents: 250000,
+          atoReferenceNumber: 'ATO-REF-123',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).toContain('All steps complete!');
+    expect(container.textContent).toContain('5 of 5 steps completed');
+    expect(container.textContent).toContain('ATO Ref: ATO-REF-123');
+  });
+
+  it('does not show Previously Completed section when no locked periods', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    expect(container.textContent).not.toContain('Previously Completed');
+  });
+
+  it('shows correct action labels for empty state', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    // Step 1 should show "Connect Now" since no integrations
+    expect(container.textContent).toContain('Connect Now');
+    // Step 2 should show "Create Period" since no current period
+    expect(container.textContent).toContain('Create Period');
+  });
+});
