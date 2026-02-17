@@ -24,9 +24,9 @@
 import type { PrismaClient } from '@prisma/client';
 import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
-import { PayToService } from './paytoService.js';
+// PayToService import removed — outbound payments now handled via BAS_LODGED domain event
 import type { BASFieldMapping } from '@clearcompliance/shared';
-import { createLogger } from '../utils/logger.js';
+// createLogger available for future logging needs
 
 /**
  * Manual override fields for BAS labels that require user input.
@@ -56,7 +56,6 @@ export interface BasOverrides {
 export class BasService {
   private static readonly VALID_BAS_STATUSES = ['DRAFT', 'LODGED', 'PAID', 'REJECTED'] as const;
   private auditService: AuditLogService;
-  private logger = createLogger('bas');
 
   constructor(private prisma: PrismaClient) {
     this.auditService = new AuditLogService(prisma);
@@ -505,56 +504,6 @@ export class BasService {
   }
 
   /**
-   * Submit a PayTo payment if the organisation has PayTo enabled
-   * and an active agreement.
-   *
-   * This bridges internal ledger entries (BAS_PAYMENT withdrawals from
-   * designated tax accounts) to an actual bank payment via PayTo.
-   * In mock mode, the payment auto-settles immediately.
-   */
-  private async submitPayToIfEnabled(
-    tx: PrismaClient,
-    organisationId: string,
-    basReturnId: string,
-    amountCents: number,
-    actorUserId: string,
-    requestId?: string,
-  ): Promise<void> {
-    try {
-      // Check if org has PayTo enabled
-      const org = await tx.organisation.findUnique({
-        where: { id: organisationId },
-        select: { payToEnabled: true },
-      });
-
-      if (!org?.payToEnabled) return;
-
-      // Find an active PayTo agreement
-      const activeAgreement = await tx.payToAgreement.findFirst({
-        where: { organisationId, status: 'ACTIVE' },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      if (!activeAgreement) return;
-
-      // Submit the payment via PayToService
-      const paytoService = new PayToService(tx);
-      await paytoService.submitPayment(
-        organisationId,
-        activeAgreement.id,
-        basReturnId,
-        amountCents,
-        actorUserId,
-        requestId,
-      );
-    } catch (err) {
-      // Log but don't fail the BAS lodge — the internal ledger entries are
-      // already created. The PayTo payment can be retried manually.
-      this.logger.warn({ err, basReturnId }, 'PayTo payment failed for BAS');
-    }
-  }
-
-  /**
    * Create BAS_PAYMENT ledger entries on designated tax accounts.
    *
    * For each tax type with a non-zero amount:
@@ -563,7 +512,12 @@ export class BasService {
    * - Returns the IDs of created entries
    */
   private async createPaymentEntries(
-    tx: PrismaClient,
+    tx:
+      | PrismaClient
+      | Omit<
+          PrismaClient,
+          '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+        >,
     organisationId: string,
     basReturn: {
       id: string;
@@ -617,7 +571,7 @@ export class BasService {
 
         paymentEntryIds.push(entry.id);
 
-        const auditService = new AuditLogService(tx);
+        const auditService = new AuditLogService(tx as unknown as PrismaClient);
         await auditService.emitAuditEvent({
           organisationId,
           entityType: 'LedgerEntry',
@@ -663,7 +617,7 @@ export class BasService {
 
         paymentEntryIds.push(entry.id);
 
-        const auditService = new AuditLogService(tx);
+        const auditService = new AuditLogService(tx as unknown as PrismaClient);
         await auditService.emitAuditEvent({
           organisationId,
           entityType: 'LedgerEntry',

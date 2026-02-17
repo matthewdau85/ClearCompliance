@@ -297,7 +297,7 @@ export class OutboundPaymentService {
           data: {
             status: newStatus,
             externalRef: gatewayResponse.externalRef,
-            externalMetadata: gatewayResponse.metadata ?? undefined,
+            externalMetadata: (gatewayResponse.metadata as never) ?? undefined,
             submittedAt: now,
             settledAt:
               newStatus === 'SETTLED' ? (gatewayResponse.estimatedSettlement ?? now) : undefined,
@@ -713,7 +713,7 @@ export class OutboundPaymentService {
         previousStatus,
         newStatus,
         actorUserId,
-        metadata: metadata ?? undefined,
+        metadata: (metadata as never) ?? undefined,
       },
     });
 

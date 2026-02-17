@@ -12,7 +12,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { createLogger } from '../utils/logger.js';
-import { AuditLogService } from './auditLogService.js';
+// AuditLogService will be added when audit events are wired into hold/release operations
 
 const logger = createLogger('trust-sub-ledger');
 
@@ -30,11 +30,7 @@ export interface SufficientFundsResult {
 }
 
 export class TrustSubLedgerService {
-  private auditService: AuditLogService;
-
-  constructor(private prisma: PrismaClient) {
-    this.auditService = new AuditLogService(prisma);
-  }
+  constructor(private prisma: PrismaClient) {}
 
   /**
    * Get available balance across all designated tax accounts for an org.

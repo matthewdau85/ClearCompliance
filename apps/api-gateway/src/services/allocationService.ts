@@ -140,11 +140,8 @@ function findTaxAccount(accounts: any[], ...patterns: string[]) {
  */
 export class AllocationService {
   private taxService: TaxCalculationService;
-  private auditService: AuditLogService;
-
   constructor(private prisma: PrismaClient) {
     this.taxService = new TaxCalculationService();
-    this.auditService = new AuditLogService(prisma);
   }
 
   /**
