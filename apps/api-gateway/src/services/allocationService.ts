@@ -468,108 +468,112 @@ export class AllocationService {
       throw new Error('Cannot allocate to locked period');
     }
 
-    let entriesCreated = 0;
-    const entryIds: string[] = [];
+    // Wrap all ledger inserts in a transaction to prevent partial allocation
+    return this.prisma.$transaction(async (tx) => {
+      let entriesCreated = 0;
+      const entryIds: string[] = [];
 
-    for (const allocation of input.allocations) {
-      // Verify target account is designated tax account
-      const account = await this.prisma.account.findFirst({
-        where: { id: allocation.targetAccountId, organisationId },
-      });
+      for (const allocation of input.allocations) {
+        // Verify target account is designated tax account
+        const account = await tx.account.findFirst({
+          where: { id: allocation.targetAccountId, organisationId },
+        });
 
-      if (!account?.isDesignatedTaxAccount) {
-        throw new Error(`Account ${allocation.targetAccountId} is not a designated tax account`);
-      }
+        if (!account?.isDesignatedTaxAccount) {
+          throw new Error(`Account ${allocation.targetAccountId} is not a designated tax account`);
+        }
 
-      if (allocation.amountCents <= 0) {
-        throw new Error('Allocation amount must be positive');
-      }
+        if (allocation.amountCents <= 0) {
+          throw new Error('Allocation amount must be positive');
+        }
 
-      // Determine entry type based on tax type
-      let entryType: any;
-      switch (allocation.taxType) {
-        case 'PAYGW':
-          entryType = 'PAYGW_WITHHELD';
-          break;
-        case 'GST':
-          entryType = 'GST_COLLECTED';
-          break;
-        case 'SUPER':
-          entryType = 'SUPER_CONTRIBUTED';
-          break;
-        case 'FBT':
-          entryType = 'FBT_INSTALMENT';
-          break;
-        case 'PAYGI':
-          entryType = 'PAYG_INSTALMENT';
-          break;
-        case 'MEDICARE':
-          entryType = 'FUNDING_ALLOCATED';
-          break;
-        case 'FTC':
-          entryType = 'FUEL_TAX_CREDIT';
-          break;
-        case 'WET':
-          entryType = 'WET_PAYABLE';
-          break;
-        case 'LCT':
-          entryType = 'LCT_PAYABLE';
-          break;
-        case 'PAYROLL_TAX':
-          entryType = 'PAYROLL_TAX_PAID';
-          break;
-        default:
-          throw new Error(`Unknown tax type: ${allocation.taxType}`);
-      }
+        // Determine entry type based on tax type
+        let entryType: any;
+        switch (allocation.taxType) {
+          case 'PAYGW':
+            entryType = 'PAYGW_WITHHELD';
+            break;
+          case 'GST':
+            entryType = 'GST_COLLECTED';
+            break;
+          case 'SUPER':
+            entryType = 'SUPER_CONTRIBUTED';
+            break;
+          case 'FBT':
+            entryType = 'FBT_INSTALMENT';
+            break;
+          case 'PAYGI':
+            entryType = 'PAYG_INSTALMENT';
+            break;
+          case 'MEDICARE':
+            entryType = 'FUNDING_ALLOCATED';
+            break;
+          case 'FTC':
+            entryType = 'FUEL_TAX_CREDIT';
+            break;
+          case 'WET':
+            entryType = 'WET_PAYABLE';
+            break;
+          case 'LCT':
+            entryType = 'LCT_PAYABLE';
+            break;
+          case 'PAYROLL_TAX':
+            entryType = 'PAYROLL_TAX_PAID';
+            break;
+          default:
+            throw new Error(`Unknown tax type: ${allocation.taxType}`);
+        }
 
-      // Deterministic idempotency key — same inputs + run produce the same key
-      const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
-      const idempotencyKey = sha256(
-        `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
-      );
+        // Deterministic idempotency key — same inputs + run produce the same key
+        const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
+        const idempotencyKey = sha256(
+          `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
+        );
 
-      // Idempotency: skip if entry with same key already exists
-      const existing = await this.prisma.ledgerEntry.findFirst({
-        where: { organisationId, idempotencyKey },
-      });
-      if (existing) {
-        entryIds.push(existing.id);
-        continue;
-      }
+        // Idempotency: skip if entry with same key already exists
+        const existing = await tx.ledgerEntry.findFirst({
+          where: { organisationId, idempotencyKey },
+        });
+        if (existing) {
+          entryIds.push(existing.id);
+          continue;
+        }
 
-      const entry = await this.prisma.ledgerEntry.create({
-        data: {
+        const entry = await tx.ledgerEntry.create({
+          data: {
+            organisationId,
+            accountId: allocation.targetAccountId,
+            periodId: input.periodId,
+            entryType,
+            amountCents: allocation.amountCents,
+            description: `Tax allocation for ${allocation.taxType}`,
+            idempotencyKey,
+          },
+        });
+
+        // Audit the allocation
+        const auditService = new AuditLogService(tx as unknown as PrismaClient);
+        await auditService.emitAuditEvent({
           organisationId,
-          accountId: allocation.targetAccountId,
-          periodId: input.periodId,
-          entryType,
-          amountCents: allocation.amountCents,
-          description: `Tax allocation for ${allocation.taxType}`,
-          idempotencyKey,
-        },
-      });
+          entityType: 'Allocation',
+          entityId: entry.id,
+          action: 'CREATE',
+          actorUserId: input.actorUserId,
+          requestId: input.requestId,
+          metadata: {
+            taxType: allocation.taxType,
+            amountCents: allocation.amountCents,
+            targetAccountId: allocation.targetAccountId,
+            periodId: input.periodId,
+          },
+        });
 
-      // Audit the allocation
-      await this.auditService.emitAuditEvent({
-        organisationId,
-        entityType: 'Allocation',
-        entityId: entry.id,
-        action: 'CREATE',
-        actorUserId: input.actorUserId,
-        requestId: input.requestId,
-        metadata: {
-          taxType: allocation.taxType,
-          amountCents: allocation.amountCents,
-          targetAccountId: allocation.targetAccountId,
-          periodId: input.periodId,
-        },
-      });
+        entriesCreated++;
+        entryIds.push(entry.id);
+      }
 
-      entriesCreated++;
-      entryIds.push(entry.id);
-    }
-
-    return { entriesCreated, entryIds };
+      return { entriesCreated, entryIds };
+    });
   }
 
   /**
