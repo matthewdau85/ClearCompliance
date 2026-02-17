@@ -49,11 +49,13 @@ function getConnectorHelpText(connector: ConnectorInfo): string {
     case 'basiq':
       return 'Basiq is an Open Banking data aggregator covering 170+ Australian financial institutions. Generate an API key at dashboard.basiq.io to enable bank feed ingestion.';
 
+    // Payroll — OAuth2
+    case 'employment-hero':
+      return 'You\u2019ll be redirected to Employment Hero to authorise access. Payroll and leave data will be imported for withholding and super tracking.';
+
     // Payroll — API Key
     case 'keypay':
       return 'Find your API key under My Account \u2192 API Keys in your KeyPay dashboard (keypay.com.au). Pay run data will be imported for PAYGW and superannuation reconciliation.';
-    case 'employment-hero':
-      return 'Generate an API key in Employment Hero under Settings \u2192 Integrations \u2192 API. Payroll and leave data will be imported for withholding and super tracking.';
 
     // ATO — Machine Credential
     case 'ato-stp':

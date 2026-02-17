@@ -74,6 +74,7 @@ export class SquareConnector extends OAuthConnector {
       'Import sales and payment transactions from Square POS for GST reconciliation and revenue tracking.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
+    displayCategory: 'POS_SALES',
     authMethod: 'OAUTH2',
     capabilities: {
       canFetchTransactions: true,

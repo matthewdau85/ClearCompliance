@@ -36,6 +36,7 @@ const categoryLabels: Record<string, string> = {
   PAYROLL_SYSTEM: 'Payroll Systems',
   ATO_PORTAL: 'ATO Services',
   PAYMENT_GATEWAY: 'Payment Gateways',
+  POS_SALES: 'Point of Sale',
 };
 
 /**
@@ -47,6 +48,7 @@ const categoryVariants: Record<string, 'default' | 'secondary' | 'success' | 'wa
   PAYROLL_SYSTEM: 'warning',
   ATO_PORTAL: 'success',
   PAYMENT_GATEWAY: 'default',
+  POS_SALES: 'secondary',
 };
 
 export function IntegrationsPage() {
@@ -92,10 +94,10 @@ export function IntegrationsPage() {
   const connectors = connectorsData?.connectors || [];
   const integrations = integrationsData?.integrations || [];
 
-  // Group connectors by category
+  // Group connectors by display category (falls back to category)
   const connectorsByCategory = connectors.reduce(
     (acc, connector) => {
-      const category = connector.category;
+      const category = connector.displayCategory || connector.category;
       if (!acc[category]) {
         acc[category] = [];
       }

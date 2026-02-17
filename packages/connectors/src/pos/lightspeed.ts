@@ -72,6 +72,7 @@ export class LightspeedConnector extends OAuthConnector {
       'Import retail sales data from Lightspeed POS for GST reconciliation, revenue categorisation, and compliance reporting.',
     version: '1.0.0',
     category: 'ACCOUNTING_SOFTWARE',
+    displayCategory: 'POS_SALES',
     authMethod: 'OAUTH2',
     capabilities: {
       canFetchTransactions: true,
