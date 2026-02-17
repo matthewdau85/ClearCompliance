@@ -55,6 +55,60 @@ Tests sudden traffic spikes and recovery (spikes to 500 VUs).
 k6 run tests/load/spike-test.js
 ```
 
+### Production Load Test (`production-load.js`)
+
+Simulates production-scale traffic with 1000 VUs and realistic workload distribution
+(80% reads, 20% writes). Includes weighted scenario selection across periods, ledger,
+accounts, reconciliation, tax calculations, and dashboard endpoints.
+
+```bash
+# Default (header auth)
+k6 run tests/load/production-load.js
+
+# With JWT authentication
+K6_AUTH_MODE=jwt k6 run tests/load/production-load.js
+
+# Against production
+K6_BASE_URL=https://api.clearcompliance.com.au K6_AUTH_MODE=jwt k6 run tests/load/production-load.js
+```
+
+**SLA Thresholds:**
+
+| Metric | Target |
+|--------|--------|
+| p95 response time | < 500ms |
+| p99 response time | < 2000ms |
+| Error rate | < 0.5% |
+
+## Authentication Modes
+
+Load tests support two authentication modes, configured via the `K6_AUTH_MODE` environment variable:
+
+### Header Mode (default)
+
+Uses `X-Organisation-Id` and `X-User-Id` headers for authentication. This is the default
+mode and works with the API gateway's dev/test header fallback.
+
+```bash
+k6 run tests/load/load-test.js
+```
+
+### JWT Mode
+
+Uses Bearer token authentication with real JWT login flow. The auth helper
+(`helpers/auth.js`) handles signup, login, and token caching/refresh automatically.
+
+```bash
+K6_AUTH_MODE=jwt k6 run tests/load/production-load.js
+```
+
+Additional JWT environment variables:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `K6_TEST_EMAIL` | `loadtest@example.com` | Test user email |
+| `K6_TEST_PASSWORD` | `LoadTest123!` | Test user password |
+
 ## Configuration
 
 ### Environment Variables
@@ -62,14 +116,20 @@ k6 run tests/load/spike-test.js
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `K6_BASE_URL` | `http://localhost:3000` | API base URL |
-| `K6_ORG_ID` | `test-org-perf` | Test organisation ID |
-| `K6_USER_ID` | `test-user-perf` | Test user ID |
+| `K6_ORG_ID` | `demo_org_clearcompliance_v1` | Test organisation ID |
+| `K6_USER_ID` | `demo_user_admin` | Test user ID |
+| `K6_AUTH_MODE` | `header` | Auth mode: `header` or `jwt` |
+| `K6_TEST_EMAIL` | `loadtest@example.com` | JWT test user email |
+| `K6_TEST_PASSWORD` | `LoadTest123!` | JWT test user password |
 
 ### Examples
 
 ```bash
 # Test against staging
 K6_BASE_URL=https://staging.example.com k6 run tests/load/load-test.js
+
+# Production load test with JWT auth
+K6_AUTH_MODE=jwt K6_BASE_URL=https://api.clearcompliance.com.au k6 run tests/load/production-load.js
 
 # Output JSON results
 k6 run --out json=results/load-test.json tests/load/load-test.js
@@ -96,6 +156,7 @@ Test results are saved to `tests/load/results/`:
 - `load-test-summary.json` - Load test results
 - `stress-test-summary.json` - Stress test results
 - `spike-test-summary.json` - Spike test results
+- `production-load-summary.json` - Production load test results
 
 ## Grafana Dashboard
 

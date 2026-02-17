@@ -134,7 +134,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | A.5 | Info Security Policies | Documented | Policy docs, threat model, risk assessment | Sign-off pending |
 | A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 94 actions |
 | A.7 | Human Resource Security | Partial | ClearLearn training, certification | Screening not documented |
-| A.8 | Asset Management | Partial | Data classification, Prisma model inventory | Asset register not maintained |
+| A.8 | Asset Management | Implemented | Data classification, Prisma model inventory, asset register | [`asset-register.md`](../governance/asset-register.md) — 20 assets, 4 classification levels |
 | A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 1,956 tests |
 | A.10 | Cryptography | Implemented | AES-256-GCM, Ed25519, SHA-256, bcrypt | AWS Secrets Manager |
 | A.11 | Physical Security | N/A | Cloud-hosted (AWS responsibility) | AWS SOC 2 report |
@@ -150,9 +150,9 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Status | Count | Percentage |
 |--------|------:|----------:|
-| Implemented | 8 | 57% |
+| Implemented | 9 | 64% |
 | Documented | 2 | 14% |
-| Partial | 3 | 22% |
+| Partial | 2 | 15% |
 | Designed | 1 | 7% |
 | N/A | 1 | -- |
 | Gap | 0 | 0% |
@@ -279,7 +279,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 | GAP-002 | DB-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS as defence-in-depth | 2026-Q2 |
 | GAP-003 | External pen test not conducted | SOC 2 | Medium | Engage external pen test vendor | 2026-Q2 |
 | GAP-004 | PIA not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data | 2026-Q2 |
-| GAP-005 | No formal asset register | ISO 27001 A.8 | Low | Create asset inventory | 2026-Q3 |
+| GAP-005 | ~~No formal asset register~~ **CLOSED** | ISO 27001 A.8 | Low | Asset register created: [`docs/governance/asset-register.md`](../governance/asset-register.md) (20 assets, 4 classification levels) | 2026-02-17 |
 | GAP-006 | DR testing not performed | ISO 27001 A.17 | Low | Conduct failover test | 2026-Q3 |
 | GAP-007 | Supplier assessment not documented | ISO 27001 A.15 | Low | Assess key suppliers (AWS, Anthropic) | 2026-Q3 |
 
