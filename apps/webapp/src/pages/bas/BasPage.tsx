@@ -34,7 +34,9 @@ import {
   DetailRow,
   DesktopOnlyBanner,
 } from '@/components/shared';
-import { TrendingUp, Trash2 } from 'lucide-react';
+import { TrendingUp, Trash2, Printer } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { openBasPrintView } from './BasPrintExport';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import type { BasReturn } from '@/api/client';
 import {
@@ -492,6 +494,7 @@ function IntegrationOptionsCard() {
 
 export function BasPage() {
   const client = useApiClient();
+  const { organisation } = useAuth();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
@@ -760,9 +763,20 @@ export function BasPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>BAS Return Detail</CardTitle>
-              <Badge variant={statusColors[selectedBas.status] || 'default'} role="status">
-                {statusLabels[selectedBas.status] || selectedBas.status}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openBasPrintView(selectedBas, organisation.name)}
+                  title="Open print-ready BAS view"
+                >
+                  <Printer className="h-4 w-4 mr-1.5" />
+                  Export / Print
+                </Button>
+                <Badge variant={statusColors[selectedBas.status] || 'default'} role="status">
+                  {statusLabels[selectedBas.status] || selectedBas.status}
+                </Badge>
+              </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">

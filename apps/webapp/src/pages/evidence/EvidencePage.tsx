@@ -2,13 +2,24 @@
  * Evidence Page
  *
  * Generate and download evidence packs for locked periods.
+ * Lists previously generated packs with verification status.
  *
  * @module @clearcompliance/webapp
  */
 
 import { useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, FileCheck, Shield, AlertCircle, FileJson, FileArchive } from 'lucide-react';
+import {
+  Download,
+  FileCheck,
+  Shield,
+  AlertCircle,
+  FileJson,
+  FileArchive,
+  CheckCircle2,
+  XCircle,
+  PackageOpen,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -21,7 +32,7 @@ import {
   DetailPanel,
   DetailRow,
 } from '@/components/shared';
-import { usePeriods, useGenerateEvidence, useApiClient } from '@/api/hooks';
+import { usePeriods, useGenerateEvidence, useEvidencePacks, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
 
@@ -57,6 +68,9 @@ export function EvidencePage() {
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const generateEvidence = useGenerateEvidence(client);
+  const { data: evidencePacksData, isLoading: packsLoading } = useEvidencePacks(client);
+
+  const evidencePacks = evidencePacksData?.packs || [];
 
   // Only show locked periods
   const lockedPeriods = useMemo(() => {
@@ -112,31 +126,35 @@ export function EvidencePage() {
     }
   }, [generatedPack, selectedPeriodId, toast]);
 
-  const handleDownloadZip = useCallback(async () => {
-    if (!selectedPeriodId) return;
-    setIsDownloading(true);
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || ''}/v1/periods/${selectedPeriodId}/evidence/download`,
-        { credentials: 'include' },
-      );
-      if (!response.ok) throw new Error('ZIP download failed');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `evidence-pack-${selectedPeriodId}-${new Date().toISOString().split('T')[0]}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast.success('Download started', 'ZIP evidence pack is being downloaded.');
-    } catch {
-      toast.error('Download failed', 'Could not download the ZIP evidence pack.');
-    } finally {
-      setIsDownloading(false);
-    }
-  }, [selectedPeriodId, toast]);
+  const handleDownloadZip = useCallback(
+    async (periodId?: string) => {
+      const targetPeriodId = periodId || selectedPeriodId;
+      if (!targetPeriodId) return;
+      setIsDownloading(true);
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL || ''}/v1/periods/${targetPeriodId}/evidence/download`,
+          { credentials: 'include' },
+        );
+        if (!response.ok) throw new Error('ZIP download failed');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `evidence-pack-${targetPeriodId}-${new Date().toISOString().split('T')[0]}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast.success('Download started', 'ZIP evidence pack is being downloaded.');
+      } catch {
+        toast.error('Download failed', 'Could not download the ZIP evidence pack.');
+      } finally {
+        setIsDownloading(false);
+      }
+    },
+    [selectedPeriodId, toast],
+  );
 
   const handleDownload = useCallback(() => {
     if (downloadFormat === 'zip') {
@@ -165,13 +183,98 @@ export function EvidencePage() {
         atoLink={ATO_PAGE_CONTEXT.evidence.atoLink}
       />
 
+      {/* Previously Generated Packs */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <PackageOpen className="h-5 w-5" />
+            Generated Evidence Packs
+          </CardTitle>
+          <CardDescription>
+            Previously generated packs are listed below. Click Download to retrieve a pack.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {packsLoading ? (
+            <p className="text-muted-foreground" role="status" aria-busy="true">
+              Loading evidence packs...
+            </p>
+          ) : evidencePacks.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <PackageOpen className="h-10 w-10 text-muted-foreground/50 mb-3" />
+              <p className="text-muted-foreground font-medium">No evidence packs generated yet.</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Generate your first pack below by selecting a locked period.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-2 px-3 font-medium text-muted-foreground">
+                      Period
+                    </th>
+                    <th className="text-left py-2 px-3 font-medium text-muted-foreground">
+                      Generated
+                    </th>
+                    <th className="text-left py-2 px-3 font-medium text-muted-foreground">
+                      Format
+                    </th>
+                    <th className="text-left py-2 px-3 font-medium text-muted-foreground">Files</th>
+                    <th className="text-center py-2 px-3 font-medium text-muted-foreground">
+                      Verified
+                    </th>
+                    <th className="text-right py-2 px-3 font-medium text-muted-foreground">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {evidencePacks.map((pack) => (
+                    <tr key={pack.id} className="border-b last:border-0 hover:bg-muted/50">
+                      <td className="py-2.5 px-3 font-medium">{pack.periodLabel}</td>
+                      <td className="py-2.5 px-3 text-muted-foreground">
+                        {formatDate(pack.generatedAt)}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <Badge variant="outline" className="text-xs">
+                          {pack.format}
+                        </Badge>
+                      </td>
+                      <td className="py-2.5 px-3 text-muted-foreground">{pack.fileCount}</td>
+                      <td className="py-2.5 px-3 text-center">
+                        {pack.verified ? (
+                          <CheckCircle2 className="h-4 w-4 text-green-600 inline-block" />
+                        ) : (
+                          <XCircle className="h-4 w-4 text-red-500 inline-block" />
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownloadZip(pack.periodId)}
+                          disabled={isDownloading}
+                        >
+                          <Download className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+                          Download
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Period Selector */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Select Locked Period</CardTitle>
-          <CardDescription>
-            Evidence packs can only be generated for locked periods.
-          </CardDescription>
+          <CardTitle className="text-lg">Generate New Evidence Pack</CardTitle>
+          <CardDescription>Select a locked period to generate a new evidence pack.</CardDescription>
         </CardHeader>
         <CardContent>
           {periodsLoading ? (

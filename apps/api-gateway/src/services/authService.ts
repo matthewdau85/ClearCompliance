@@ -11,6 +11,34 @@ import crypto from 'crypto';
 import type { Role } from '@clearcompliance/shared';
 
 const BCRYPT_SALT_ROUNDS = 12;
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+
+/**
+ * In-memory failed login tracker.
+ * Maps email -> { count, lockedUntil }.
+ * Fine for single-instance; production would use Redis.
+ */
+interface FailedLoginEntry {
+  count: number;
+  lockedUntil: number | null; // epoch ms
+}
+
+const failedLoginAttempts = new Map<string, FailedLoginEntry>();
+
+/** Periodically clean up expired lockout entries (every 5 minutes) */
+const lockoutCleanupTimer = setInterval(
+  () => {
+    const now = Date.now();
+    for (const [email, entry] of failedLoginAttempts.entries()) {
+      if (entry.lockedUntil && entry.lockedUntil < now) {
+        failedLoginAttempts.delete(email);
+      }
+    }
+  },
+  5 * 60 * 1000,
+);
+lockoutCleanupTimer.unref();
 
 export interface JwtPayload {
   sub: string; // userId
@@ -159,8 +187,23 @@ export class AuthService {
   /**
    * Validate email + password without generating tokens.
    * Used by the login route to check MFA status before issuing tokens.
+   * Enforces account lockout after MAX_FAILED_ATTEMPTS consecutive failures.
    */
   async validateCredentials(email: string, password: string) {
+    // Check for active lockout
+    const lockoutEntry = failedLoginAttempts.get(email);
+    if (lockoutEntry?.lockedUntil) {
+      const now = Date.now();
+      if (lockoutEntry.lockedUntil > now) {
+        const remainingMinutes = Math.ceil((lockoutEntry.lockedUntil - now) / 60_000);
+        throw new TooManyRequestsError(
+          `Account temporarily locked. Try again in ${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}.`,
+        );
+      }
+      // Lockout expired, clear it
+      failedLoginAttempts.delete(email);
+    }
+
     const users = await this.prisma.$queryRaw<
       Array<{
         id: string;
@@ -177,15 +220,42 @@ export class AuthService {
     `;
     const user = users[0];
     if (!user || !user.passwordHash) {
+      this.recordFailedAttempt(email);
       throw new UnauthorizedError('Invalid email or password');
     }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
+      this.recordFailedAttempt(email);
       throw new UnauthorizedError('Invalid email or password');
     }
 
+    // Reset failed attempts on successful login
+    failedLoginAttempts.delete(email);
     return user;
+  }
+
+  /**
+   * Record a failed login attempt and lock the account if threshold is reached.
+   */
+  private recordFailedAttempt(email: string): void {
+    const entry = failedLoginAttempts.get(email) || { count: 0, lockedUntil: null };
+    entry.count += 1;
+    if (entry.count >= MAX_FAILED_ATTEMPTS) {
+      entry.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
+    }
+    failedLoginAttempts.set(email, entry);
+  }
+
+  /**
+   * Revoke all refresh tokens for a user.
+   * Used on password change to force re-login on all devices.
+   */
+  async revokeAllUserTokens(userId: string): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
   }
 
   /**
@@ -420,4 +490,19 @@ export class UnauthorizedError extends Error {
     super(message);
     this.name = 'UnauthorizedError';
   }
+}
+
+export class TooManyRequestsError extends Error {
+  readonly statusCode = 429;
+  constructor(message: string) {
+    super(message);
+    this.name = 'TooManyRequestsError';
+  }
+}
+
+/**
+ * Reset the failed login attempts map. For testing only.
+ */
+export function resetFailedLoginAttempts(): void {
+  failedLoginAttempts.clear();
 }

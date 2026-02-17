@@ -46,6 +46,8 @@ import { ReconciliationPage } from '@/pages/reconciliation/ReconciliationPage';
 import { PayToPage } from '@/pages/payto/PayToPage';
 import { TrustAccountsPage } from '@/pages/trust/TrustAccountsPage';
 import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
+import { BillingPage } from '@/pages/billing/BillingPage';
+import { TeamPage } from '@/pages/team/TeamPage';
 import { NotFound } from '@/pages/NotFound';
 
 // Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
@@ -131,6 +133,8 @@ function App() {
                           <Route path="settings" element={<SettingsPage />} />
                           <Route path="profile" element={<ProfilePage />} />
                           <Route path="clients" element={<AgentClientsPage />} />
+                          <Route path="billing" element={<BillingPage />} />
+                          <Route path="team" element={<TeamPage />} />
                           <Route path="help" element={<HelpPage />} />
                           <Route path="*" element={<NotFound />} />
                         </Route>

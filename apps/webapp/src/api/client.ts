@@ -727,6 +727,35 @@ export class ApiClient {
   }
 
   /**
+   * Download ledger entries as CSV
+   */
+  async downloadLedgerCsv(periodId: string): Promise<void> {
+    const normalizedPath = `/v1/periods/${periodId}/ledger/export?format=csv`;
+    const url = `${this.baseUrl}${normalizedPath}`;
+    const headers: Record<string, string> = {};
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    } else if (this.organisationId && this.userId) {
+      headers['X-Organisation-Id'] = this.organisationId;
+      headers['X-User-Id'] = this.userId;
+    }
+
+    const response = await fetch(url, { method: 'GET', headers });
+    if (!response.ok) {
+      throw new ApiError('Failed to download ledger CSV', response.status);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `ledger-${periodId}.csv`;
+    link.click();
+    URL.revokeObjectURL(blobUrl);
+  }
+
+  /**
    * Post a ledger entry
    */
   async postEntry(data: {
@@ -837,6 +866,14 @@ export class ApiClient {
    */
   async generateEvidence(periodId: string): Promise<{ pack: unknown; manifest: unknown }> {
     return this.request('POST', '/evidence/generate', { periodId });
+  }
+
+  /**
+   * List previously generated evidence packs
+   */
+  async listEvidencePacks(periodId?: string): Promise<{ packs: EvidencePackSummary[] }> {
+    const qs = periodId ? `?periodId=${periodId}` : '';
+    return this.request('GET', `/evidence/packs${qs}`);
   }
 
   // ============================================================================
@@ -1244,6 +1281,38 @@ export class ApiClient {
     return this.request('GET', '/audit/verify');
   }
 
+  /**
+   * Download audit logs as CSV
+   */
+  async downloadAuditLogCsv(filters?: { entityType?: string; entityId?: string }): Promise<void> {
+    const searchParams = new URLSearchParams({ format: 'csv' });
+    if (filters?.entityType) searchParams.set('entityType', filters.entityType);
+    if (filters?.entityId) searchParams.set('entityId', filters.entityId);
+    const normalizedPath = `/v1/audit/logs/export?${searchParams}`;
+    const url = `${this.baseUrl}${normalizedPath}`;
+    const headers: Record<string, string> = {};
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    } else if (this.organisationId && this.userId) {
+      headers['X-Organisation-Id'] = this.organisationId;
+      headers['X-User-Id'] = this.userId;
+    }
+
+    const response = await fetch(url, { method: 'GET', headers });
+    if (!response.ok) {
+      throw new ApiError('Failed to download audit log CSV', response.status);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(blobUrl);
+  }
+
   // ============================================================================
   // AI
   // ============================================================================
@@ -1420,6 +1489,18 @@ export class ApiClient {
   }
 
   // ============================================================================
+  // Billing
+  // ============================================================================
+
+  async getSubscription(): Promise<{ subscription: BillingSubscription }> {
+    return this.request('GET', '/billing/subscription');
+  }
+
+  async getBillingInvoices(): Promise<{ invoices: BillingInvoice[] }> {
+    return this.request('GET', '/billing/invoices');
+  }
+
+  // ============================================================================
   // Ingest-Sweep
   // ============================================================================
 
@@ -1433,6 +1514,33 @@ export class ApiClient {
 
   async getIngestSweepHistory(limit?: number): Promise<{ logs: IngestSweepLog[] }> {
     return this.request('GET', `/v1/ingest-sweep/history${limit ? `?limit=${limit}` : ''}`);
+  }
+
+  // ============================================================================
+  // Team Management
+  // ============================================================================
+
+  async getTeamMembers(): Promise<{ members: TeamMember[] }> {
+    return this.request('GET', '/team/members');
+  }
+
+  async inviteTeamMember(data: {
+    email: string;
+    name: string;
+    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+  }): Promise<{ member: TeamMember }> {
+    return this.request('POST', '/team/invite', data);
+  }
+
+  async updateTeamMemberRole(
+    userId: string,
+    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+  ): Promise<{ member: TeamMember }> {
+    return this.request('PATCH', `/team/members/${userId}`, { role });
+  }
+
+  async removeTeamMember(userId: string): Promise<{ success: boolean; message: string }> {
+    return this.request('DELETE', `/team/members/${userId}`);
   }
 }
 
@@ -1858,6 +1966,61 @@ export interface LearnCertificate {
 }
 
 // ============================================================================
+// Billing Types
+// ============================================================================
+
+export interface BillingSubscription {
+  plan: string;
+  status: string;
+  currentPeriodStart: string;
+  currentPeriodEnd: string;
+  features: {
+    maxUsers: number;
+    maxClients: number;
+    aiFeatures: boolean;
+    payToEnabled: boolean;
+    evidencePacks: boolean;
+    prioritySupport: boolean;
+  };
+  usage: {
+    users: number;
+    clients: number;
+    periodsThisMonth: number;
+    basLodgementsThisMonth: number;
+  };
+  pricing: {
+    monthlyAud: number;
+    annualAud: number;
+  };
+}
+
+export interface BillingInvoice {
+  id: string;
+  date: string;
+  amountCents: number;
+  status: string;
+  description: string;
+}
+
+// ============================================================================
+// Evidence Pack Types
+// ============================================================================
+
+export interface EvidencePackSummary {
+  id: string;
+  packId: string;
+  periodId: string;
+  periodLabel: string;
+  generatedAt: string;
+  format: string;
+  manifestHash: string;
+  fileCount: number;
+  sizeBytes: number;
+  verified: boolean;
+  downloadUrl: string;
+}
+
+// ============================================================================
 // Demo Types
 // ============================================================================
 
@@ -1897,6 +2060,19 @@ export interface RegulatorToken {
   lastUsedAt: string | null;
   useCount: number;
   isValid: boolean;
+}
+
+// ============================================================================
+// Team Types
+// ============================================================================
+
+export interface TeamMember {
+  id: string;
+  email: string;
+  name?: string;
+  role: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
