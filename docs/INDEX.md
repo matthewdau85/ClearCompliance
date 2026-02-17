@@ -32,6 +32,29 @@ System design, API surface, and technical specifications.
 
 ---
 
+## Architecture Decision Records (14 docs)
+
+Formal records of significant architectural decisions.
+
+| Document | Description |
+|----------|-------------|
+| [README.md](adr/README.md) | ADR index, process, and lifecycle |
+| [0000-template.md](adr/0000-template.md) | ADR template |
+| [0001-period-model.md](adr/0001-period-model.md) | Period model (quarterly/monthly, lock lifecycle) |
+| [0002-ledger-invariants.md](adr/0002-ledger-invariants.md) | Ledger immutability and determinism |
+| [0003-idempotency.md](adr/0003-idempotency.md) | Idempotency across mutations |
+| [0004-contract-validation.md](adr/0004-contract-validation.md) | Zod contract / schema validation |
+| [0005-connector-credential-storage.md](adr/0005-connector-credential-storage.md) | Connector credential encryption |
+| [0006-audit-log-integrity.md](adr/0006-audit-log-integrity.md) | Audit log hash-chain tamper protection |
+| [0007-evidence-verification.md](adr/0007-evidence-verification.md) | Evidence pack verification |
+| [0008-regulator-access.md](adr/0008-regulator-access.md) | Scoped regulator access tokens |
+| [0009-demo-seed.md](adr/0009-demo-seed.md) | Demo seed strategy |
+| [0010-testing-strategy.md](adr/0010-testing-strategy.md) | Testing strategy (Vitest + Playwright) |
+| [0011-config-validation.md](adr/0011-config-validation.md) | Startup config validation |
+| [0012-api-versioning-strategy.md](adr/0012-api-versioning-strategy.md) | API versioning strategy (Proposed) |
+
+---
+
 ## Security (5 docs)
 
 Authentication, authorization, cryptography, and threat modelling.
