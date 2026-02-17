@@ -4,7 +4,7 @@
 |-------|-------|
 | **Document ID** | OPS-DEP-001 |
 | **Version** | 1.33.0 |
-| **Date** | 2026-02-13 |
+| **Date** | 2026-02-18 |
 | **Classification** | Internal -- Operations |
 | **Owner** | Platform Engineering |
 
@@ -283,7 +283,8 @@ This is a **fail-fast** design. The server will not start with invalid configura
 | `CORS_ORIGIN` | No | No | `false` | CORS policy (`true` for all origins, `false` for same-origin, or comma-separated URLs) |
 | `ANTHROPIC_API_KEY` | No | No | -- | Anthropic Claude API key for AI features (graceful degradation without it) |
 | `SENTRY_DSN` | No | No | -- | Sentry error monitoring DSN |
-| `ENCRYPTION_KEY` | No | No | -- | Legacy encryption key for backward compatibility |
+| `ENCRYPTION_KEY` | No | No | -- | Legacy encryption key (deprecated; use CONNECTOR_SECRET_KEY) |
+| `JWT_SECRET_PREVIOUS` | No | No | -- | Previous JWT secret for zero-downtime key rotation |
 | `CACHE_ENABLED` | No | No | -- | Enable Redis-based caching |
 | `DEMO_MODE` | No | No | `false` | Enable demo mode features |
 | `JWT_EXPIRES_IN` | No | No | `15m` | Access token expiry duration |
@@ -307,6 +308,7 @@ In production, sensitive configuration is stored in AWS Secrets Manager and inje
 | `EVIDENCE_SIGNING_KEY` | `clearcompliance/prod/evidence-signing-key` | Manual (see Failure Recovery) |
 | `CONNECTOR_SECRET_KEY` | `clearcompliance/prod/connector-secret-key` | Manual |
 | `ANTHROPIC_API_KEY` | `clearcompliance/prod/anthropic-api-key` | As needed |
+| `JWT_SECRET_PREVIOUS` | `clearcompliance/prod/jwt-secret-previous` | On JWT key rotation |
 | `SENTRY_DSN` | `clearcompliance/prod/sentry-dsn` | N/A (not sensitive) |
 
 ---

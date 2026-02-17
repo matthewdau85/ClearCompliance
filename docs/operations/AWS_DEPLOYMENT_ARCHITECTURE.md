@@ -1,7 +1,7 @@
 # AWS Deployment Architecture — ClearCompliance APGMS
 
-**Version:** 1.0.0
-**Date:** 2026-02-06
+**Version:** 1.33.0
+**Date:** 2026-02-18
 **Branch:** `dev`
 **Approach:** Option B — Prototype that Scales Cleanly
 **Region:** `ap-southeast-2` (Sydney)
@@ -38,20 +38,21 @@
 
 ### 1.2 Data Model Summary
 
-- **18 Prisma models**: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident
-- **13 enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity
-- **40+ composite indexes** on `organisationId` + key fields (tenant isolation)
-- **10 migrations** tracked in `infra/prisma/migrations/`
+- **40+ Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
+- **20+ enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
+- **60+ composite indexes** on `organisationId` + key fields (tenant isolation)
+- **20+ migrations** tracked in `infra/prisma/migrations/`
 
 ### 1.3 API Surface
 
-31 route modules registered under `/v1/` prefix:
+28 route files registering 158 HTTP endpoints (156 business + 2 health) under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|
+| auth | `/v1/auth` | Public | Yes (signup, login, refresh, logout) |
 | periods | `/v1/periods` | RBAC | Yes |
 | accounts | `/v1/accounts` | RBAC | Yes |
-| ledgers | `/v1/ledgers` | RBAC | Yes (immutable) |
+| ledgers | `/v1/ledger` | RBAC | Yes (immutable) |
 | tax | `/v1/tax` | RBAC | Read-only |
 | allocations | `/v1/allocations` | RBAC | Yes |
 | reconciliation | `/v1/reconciliation` | RBAC | Read-only |
@@ -61,19 +62,32 @@
 | incidents | `/v1/incidents` | RBAC | Yes |
 | audit | `/v1/audit` | RBAC | Read-only |
 | connectors | `/v1/connectors` | RBAC | Yes |
+| bas | `/v1/bas` | RBAC | Yes |
+| basAdjustments | `/v1/bas/:id/adjustments` | RBAC | Yes |
+| mfa | `/v1/mfa` | RBAC | Yes |
+| learn | `/v1/learn` | RBAC | Yes |
+| ai | `/v1/ai` | RBAC | Yes |
+| payto | `/v1/payto` | RBAC | Yes |
+| trustAccounts | `/v1/trust-accounts` | RBAC | Yes |
+| outboundPayments | `/v1/outbound-payments` | RBAC | Yes |
+| billing | `/v1/billing` | RBAC | Yes |
+| team | `/v1/team` | RBAC | Yes |
+| agentClients | `/v1/agent/clients` | RBAC | Yes |
+| orgSettings | `/v1/org-settings` | RBAC | Yes |
 | regulatorTokens | `/v1/regulator-tokens` | RBAC | Yes |
 | regulator | `/v1/regulator` | Token | Read-only |
 | search | `/v1/search` | RBAC | Read-only |
-| actions | `/v1/actions` | RBAC | Read-only |
 
-Plus: `GET /health` (unauthenticated), `GET /docs` (Swagger UI).
+Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 
 ### 1.4 Required Environment Variables
 
 | Variable | Required | Default | Secret? | Description |
 |----------|----------|---------|---------|-------------|
 | `DATABASE_URL` | Yes | — | Yes | PostgreSQL connection string |
-| `ENCRYPTION_KEY` | Yes | — | Yes | 32-byte hex for AES-256-GCM |
+| `JWT_SECRET` | Yes | — | Yes | JWT signing secret (min 32 chars) |
+| `EVIDENCE_SIGNING_KEY` | Yes | — | Yes | Ed25519 private key (base64) for evidence packs |
+| `CONNECTOR_SECRET_KEY` | No | — | Yes | AES-256-GCM key for credential encryption (64-char hex) |
 | `PORT` | No | `3000` | No | API server port |
 | `HOST` | No | `0.0.0.0` | No | Bind address |
 | `NODE_ENV` | No | `development` | No | Environment mode |
@@ -85,6 +99,10 @@ Plus: `GET /health` (unauthenticated), `GET /docs` (Swagger UI).
 | `CORS_ORIGIN` | No | `true` | No | CORS origin policy |
 | `RATE_LIMIT_ENABLED` | No | `true` | No | Enable rate limiting |
 | `DEMO_MODE` | No | `false` | No | Demo mode flag |
+| `ANTHROPIC_API_KEY` | No | — | Yes | Claude API key for AI features (graceful degradation without) |
+| `SENTRY_DSN` | No | — | No | Sentry error monitoring DSN |
+| `JWT_EXPIRES_IN` | No | `15m` | No | Access token expiry |
+| `JWT_REFRESH_EXPIRES_IN` | No | `7d` | No | Refresh token expiry |
 | `VITE_API_URL` | Build | — | No | API URL for webapp build |
 
 ### 1.5 Build & Test Commands
@@ -109,8 +127,10 @@ Plus: `GET /health` (unauthenticated), `GET /docs` (Swagger UI).
 
 | Control | Implementation |
 |---------|---------------|
-| RBAC | 5 roles, 80+ actions, `authorizeOrThrow()` on every mutation |
-| Tenant isolation | Prisma middleware auto-injects `organisationId` on 16 models |
+| Authentication | JWT HS256 access tokens (15min) + SHA-256 hashed refresh tokens (7 days) |
+| MFA | TOTP (otplib, AES-256-GCM encrypted secrets) + WebAuthn (FIDO2 hardware keys) |
+| RBAC | 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR, AUDITOR), 48 actions, `authorizeOrThrow()` on every route |
+| Tenant isolation | Prisma middleware auto-injects `organisationId` on 49 models via AsyncLocalStorage |
 | Immutability | LedgerEntry + AuditLog: update/delete blocked at middleware |
 | Soft delete | Account, Obligation, Alert, Incident: `deletedAt` pattern |
 | Encryption at rest | AES-256-GCM for connector credentials |
@@ -534,27 +554,30 @@ See `docs/runbooks/aws-operations.md` for:
 | R-007 | **CF stale cache** | Med | Low | Low | Invalidation on deploy. Vite hashes. HTML TTL: 5 min. |
 | R-008 | **Scaling cost overrun** | Low | Medium | Low | Max tasks capped (stg: 2, prod: 6). Billing alarm 150%. |
 | R-009 | **Migration failure** | Low | High | Medium | Staging first. Idempotent. RDS snapshots pre-migration. |
-| R-010 | **Mock auth in prod** | High | Critical | Critical | **MUST deploy JWT.** ALB Cognito interim. WAF blocks. |
+| R-010 | ~~Mock auth in prod~~ | ~~High~~ | ~~Critical~~ | **RESOLVED** | JWT auth (HS256) + MFA (TOTP/WebAuthn) shipped in v1.3.0. Header fallback blocked in production. |
 
 ### Risk Matrix
 
 ```
             Low Impact    Medium Impact   High Impact    Critical Impact
-High Prob   |            |               |              | R-010
+High Prob   |            |               |              |
 Med Prob    |            | R-002, R-006  |              |
 Low Prob    | R-004      | R-008         | R-003, R-009 | R-001, R-005
             |            | R-007         |              |
 ```
 
-### Critical Action Required
+### Resolved Risks
 
-**R-010 (Mock Authentication)** is the only CRITICAL risk. The current `mockAuthMiddleware` trusts request headers without verification. Before any production deployment:
+**R-010 (Mock Authentication)** — RESOLVED in v1.3.0. The platform now implements:
 
-1. Replace `mockAuthMiddleware` with JWT verification (RS256 or EdDSA)
-2. Options: AWS Cognito (managed), Auth0, or custom JWT with `@fastify/jwt`
-3. ALB can provide Cognito authentication as an interim layer
+1. JWT HS256 access tokens (15-minute expiry) + SHA-256 hashed refresh tokens (7-day expiry)
+2. Dual-secret key rotation (`JWT_SECRET` + `JWT_SECRET_PREVIOUS`) for zero-downtime
+3. MFA: TOTP (otplib, AES-256-GCM encrypted secrets) + WebAuthn (FIDO2 hardware keys)
+4. Account lockout: 5 failures → 15-minute lockout
+5. Rate limiting: 20/min (auth), 60/min (regulator), 100/min (default)
+6. Header-based auth fallback **blocked** when `NODE_ENV=production`
 
 ---
 
-*AWS Deployment Architecture v1.0.0 — ClearCompliance APGMS*
-*Date: 2026-02-06*
+*AWS Deployment Architecture v1.33.0 — ClearCompliance APGMS*
+*Date: 2026-02-18*
