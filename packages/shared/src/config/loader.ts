@@ -75,6 +75,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     features: {
       demoMode: env.DEMO_MODE,
     },
+    observability: {
+      logFormat: env.LOG_FORMAT,
+      sentryDsn: env.SENTRY_DSN,
+    },
   };
 
   // Validate with Zod

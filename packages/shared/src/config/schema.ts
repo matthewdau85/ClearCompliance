@@ -48,6 +48,7 @@ export type ServerConfig = z.infer<typeof ServerConfigSchema>;
  */
 export const DatabaseConfigSchema = z.object({
   url: z.string().url().optional(),
+  poolSize: z.coerce.number().int().min(1).max(100).default(10),
 });
 
 export type DatabaseConfig = z.infer<typeof DatabaseConfigSchema>;
@@ -142,6 +143,16 @@ export const FeatureFlagsSchema = z.object({
 export type FeatureFlags = z.infer<typeof FeatureFlagsSchema>;
 
 /**
+ * Observability configuration (logging format, error tracking)
+ */
+export const ObservabilityConfigSchema = z.object({
+  logFormat: z.enum(['json', 'pretty']).default('json'),
+  sentryDsn: z.string().url().optional(),
+});
+
+export type ObservabilityConfig = z.infer<typeof ObservabilityConfigSchema>;
+
+/**
  * Complete application configuration schema
  */
 export const AppConfigSchema = z.object({
@@ -151,6 +162,7 @@ export const AppConfigSchema = z.object({
   security: SecurityConfigSchema,
   cors: CorsConfigSchema,
   features: FeatureFlagsSchema,
+  observability: ObservabilityConfigSchema,
 });
 
 export type AppConfig = z.infer<typeof AppConfigSchema>;
@@ -164,6 +176,7 @@ export const ENV_MAPPINGS = {
   'server.port': 'PORT',
   'server.logLevel': 'LOG_LEVEL',
   'database.url': 'DATABASE_URL',
+  'database.poolSize': 'DATABASE_POOL_SIZE',
   'security.connectorSecretKey': 'CONNECTOR_SECRET_KEY',
   'security.evidenceSigningKey': 'EVIDENCE_SIGNING_KEY',
   'security.jwtSecret': 'JWT_SECRET',
@@ -176,4 +189,6 @@ export const ENV_MAPPINGS = {
   'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',
   'features.demoMode': 'DEMO_MODE',
+  'observability.logFormat': 'LOG_FORMAT',
+  'observability.sentryDsn': 'SENTRY_DSN',
 } as const;
