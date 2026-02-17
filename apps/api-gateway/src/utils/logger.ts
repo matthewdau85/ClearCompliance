@@ -9,6 +9,7 @@
 import pino from 'pino';
 
 const level = process.env.LOG_LEVEL || 'info';
+const format = process.env.LOG_FORMAT || 'json';
 
 /**
  * Create a named child logger for a service.
@@ -17,5 +18,12 @@ const level = process.env.LOG_LEVEL || 'info';
  * @returns A pino logger instance
  */
 export function createLogger(name: string): pino.Logger {
+  if (format === 'pretty') {
+    return pino({
+      name,
+      level,
+      transport: { target: 'pino-pretty', options: { colorize: true } },
+    });
+  }
   return pino({ name, level });
 }
