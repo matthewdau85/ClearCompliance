@@ -13,6 +13,9 @@ export const config = {
   organisationId: __ENV.K6_ORG_ID || 'demo_org_clearcompliance_v1',
   userId: __ENV.K6_USER_ID || 'demo_user_admin',
 
+  // Auth mode: 'header' (X-headers, default) or 'jwt' (Bearer token)
+  authMode: __ENV.K6_AUTH_MODE || 'header',
+
   // Thresholds
   thresholds: {
     // Response time targets

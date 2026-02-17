@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-16
-**Active documents:** 115 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,000
+**Active documents:** 116 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,100
 
 ---
 
@@ -90,7 +90,7 @@ Regulatory standards mapping, tax rules, and privacy.
 
 ---
 
-## Governance (18 docs)
+## Governance (19 docs)
 
 Internal policies, frameworks, and access controls.
 
@@ -113,6 +113,7 @@ Internal policies, frameworks, and access controls.
 | [acceptable-use-policy.md](governance/acceptable-use-policy.md) | 150 | Acceptable use policy |
 | [BRANCH_PROTECTION.md](governance/BRANCH_PROTECTION.md) | 121 | Branch protection rules |
 | [physical-security-statement.md](governance/physical-security-statement.md) | 118 | Physical security controls statement |
+| [asset-register.md](governance/asset-register.md) | 90 | ISO 27001 A.8 information asset register (20 assets) |
 | [DECISIONS.md](governance/DECISIONS.md) | 72 | Architecture decision records |
 
 ---
