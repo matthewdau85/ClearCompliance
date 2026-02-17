@@ -187,12 +187,19 @@ model Organisation {
   trustAccountNumber String?
   trustAccountName   String?
 
+  /// Outbound payment configuration
+  paymentTimingStrategy String  @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
+  atoBpayBillerCode     String? // ATO BPAY biller code
+  atoBpayCRN            String? // ATO BPAY Customer Reference Number
+  atoNppPayeeId         String? // ATO NPP payee identifier
+
   evidencePacks    EvidencePack[]
   obligations   Obligation[]
   alerts        Alert[]
   incidents     Incident[]
   basReturns       BasReturn[]
   payToAgreements  PayToAgreement[]
+  outboundPayments OutboundPayment[]
 
   /// Agent-client relationships (when this org is an agent)
   agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
@@ -834,6 +841,112 @@ model PayToPayment {
   @@index([agreementId])
   @@index([basReturnId])
   @@map("payto_payments")
+}
+
+// ============================================================================
+// OUTBOUND PAYMENT AUTOMATION
+// ============================================================================
+
+model OutboundPayment {
+  id                   String    @id @default(cuid())
+  organisationId       String
+
+  /// Link to the BAS return being paid
+  basReturnId          String
+  periodId             String
+
+  /// Payment details
+  amountCents          Int
+  paymentMethod        String?   // BPAY, NPP_DIRECT_CREDIT, EFT, PAYTO
+  timingStrategy       String    @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
+  scheduledAt          DateTime? @db.Timestamptz
+
+  /// Lifecycle status
+  status               String    @default("PENDING_BALANCE_CHECK")
+  // States: PENDING_BALANCE_CHECK, HELD, SUBMITTING, SUBMITTED, SETTLED, FAILED, REVERSED, CANCELLED
+
+  /// Idempotency + correlation
+  idempotencyKey       String    @unique
+  correlationId        String    @unique
+
+  /// Banking partner details
+  externalRef          String?
+  externalMetadata     Json?     @db.JsonB
+
+  /// ATO payment routing details
+  bpayBillerCode       String?
+  bpayCRN              String?
+  nppPayeeId           String?
+  eftBSB               String?
+  eftAccountNumber     String?
+  eftAccountName       String?
+  eftReference         String?
+
+  /// Error handling + retry
+  retryCount           Int       @default(0)
+  maxRetries           Int       @default(3)
+  lastError            String?   @db.Text
+  nextRetryAt          DateTime? @db.Timestamptz
+
+  /// Status timestamps
+  heldAt               DateTime? @db.Timestamptz
+  submittedAt          DateTime? @db.Timestamptz
+  settledAt            DateTime? @db.Timestamptz
+  failedAt             DateTime? @db.Timestamptz
+  cancelledAt          DateTime? @db.Timestamptz
+
+  createdAt            DateTime  @default(now()) @db.Timestamptz
+  updatedAt            DateTime  @updatedAt @db.Timestamptz
+
+  organisation         Organisation  @relation(fields: [organisationId], references: [id])
+  events               PaymentEvent[]
+  holds                TrustHold[]
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@index([basReturnId])
+  @@index([status, nextRetryAt])
+  @@index([correlationId])
+  @@map("outbound_payments")
+}
+
+model PaymentEvent {
+  id                   String   @id @default(cuid())
+  organisationId       String
+  outboundPaymentId    String
+  eventType            String   // BALANCE_CHECK, HOLD_PLACED, SUBMIT_ATTEMPT, SETTLED, FAILED, RETRY, CANCELLED, REVERSAL
+  previousStatus       String
+  newStatus            String
+  actorUserId          String?
+  idempotencyKey       String?
+  metadata             Json?    @db.JsonB
+  createdAt            DateTime @default(now()) @db.Timestamptz
+
+  outboundPayment      OutboundPayment @relation(fields: [outboundPaymentId], references: [id])
+
+  @@index([outboundPaymentId, createdAt])
+  @@index([organisationId, createdAt])
+  @@map("payment_events")
+}
+
+model TrustHold {
+  id                   String    @id @default(cuid())
+  organisationId       String
+  outboundPaymentId    String
+  basReturnId          String
+  amountCents          Int
+  status               String    @default("ACTIVE") // ACTIVE, RELEASED, EXPIRED
+  expiresAt            DateTime  @db.Timestamptz
+  releasedAt           DateTime? @db.Timestamptz
+  releaseReason        String?   // PAYMENT_SETTLED, PAYMENT_FAILED, EXPIRED, MANUAL
+  createdAt            DateTime  @default(now()) @db.Timestamptz
+
+  outboundPayment      OutboundPayment @relation(fields: [outboundPaymentId], references: [id])
+
+  @@index([organisationId, status])
+  @@index([outboundPaymentId])
+  @@index([expiresAt])
+  @@map("trust_holds")
 }
 
 // ============================================================================

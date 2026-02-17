@@ -389,7 +389,9 @@ export class BasService {
     autoPayOverride?: boolean,
     requestId?: string,
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    let shouldAutoPayResult = false;
+
+    const result = await this.prisma.$transaction(async (tx) => {
       // 1. Atomic status transition — only succeeds if status is DRAFT
       const lodgedAt = new Date();
       const updated = await tx.basReturn.updateMany({
@@ -420,6 +422,7 @@ export class BasService {
       if (!basReturn) throw new Error('BAS return not found');
 
       const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
+      shouldAutoPayResult = shouldAutoPay;
 
       // 3. Audit the lodgment
       const auditService = new AuditLogService(tx as unknown as PrismaClient);
@@ -473,18 +476,6 @@ export class BasService {
           },
         });
 
-        // 7. Auto-PayTo: submit real bank payment if org has PayTo enabled
-        if (basReturn.totalPayableCents > 0) {
-          await this.submitPayToIfEnabled(
-            tx as unknown as PrismaClient,
-            organisationId,
-            basReturnId,
-            basReturn.totalPayableCents,
-            actorUserId,
-            requestId,
-          );
-        }
-
         return updated;
       }
 
@@ -493,6 +484,24 @@ export class BasService {
         where: { id: basReturnId, organisationId },
       });
     });
+
+    // After transaction commits, emit domain event for outbound payment
+    if (result && shouldAutoPayResult && result.totalPayableCents > 0) {
+      const { domainEvents } = await import('../events/typedEventEmitter.js');
+      domainEvents.emit('BAS_LODGED', {
+        basReturnId,
+        organisationId,
+        totalPayableCents: result.totalPayableCents,
+        paymentDueDate: result.paymentDueDate,
+        periodId: result.periodId,
+        periodType: result.periodType,
+        autoPayOnLodge: true,
+        actorUserId,
+        requestId,
+      });
+    }
+
+    return result;
   }
 
   /**

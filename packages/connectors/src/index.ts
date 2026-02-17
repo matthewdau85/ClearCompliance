@@ -105,6 +105,20 @@ export { LightspeedConnector } from './pos/lightspeed.js';
 export { PayToConnector } from './payments/payto.js';
 export type { PayToMandateResult, PayToPaymentResult } from './payments/payto.js';
 
+// Payment gateway abstraction
+export { MockPaymentGateway } from './payments/mockGateway.js';
+export type {
+  PaymentGateway,
+  PaymentMethod,
+  PaymentRailStatus,
+  InitiatePaymentRequest,
+  InitiatePaymentResponse,
+  QueryPaymentRequest,
+  QueryPaymentResponse,
+  VelocityCheckRequest,
+  VelocityCheckResult,
+} from './payments/gateway.js';
+
 // Mock connectors
 export { MockDataConnector } from './mock/mock-data.js';
 

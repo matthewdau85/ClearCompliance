@@ -41,6 +41,9 @@ export const TENANT_SCOPED_MODELS = [
   'MfaSecret',
   'MfaRecoveryCode',
   'WebAuthnCredential',
+  'OutboundPayment',
+  'PaymentEvent',
+  'TrustHold',
 ];
 
 /** Operations that read data and need filtering */

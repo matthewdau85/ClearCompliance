@@ -40,6 +40,10 @@ const UpdateSettingsSchema = z.object({
     )
     .optional(),
   autoIngestEnabled: z.boolean().optional(),
+  paymentTimingStrategy: z.enum(['IMMEDIATE', 'DUE_DATE', 'CUSTOM']).optional(),
+  atoBpayBillerCode: z.string().max(20).optional().nullable(),
+  atoBpayCRN: z.string().max(30).optional().nullable(),
+  atoNppPayeeId: z.string().max(50).optional().nullable(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -71,6 +75,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           enabledTaxTypes: true,
           autoIngestEnabled: true,
           lastIngestAt: true,
+          paymentTimingStrategy: true,
+          atoBpayBillerCode: true,
+          atoBpayCRN: true,
+          atoNppPayeeId: true,
         },
       });
       if (!org) {
@@ -96,6 +104,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
             trustAccountBSB: { type: 'string' },
             trustAccountNumber: { type: 'string' },
             trustAccountName: { type: 'string' },
+            paymentTimingStrategy: { type: 'string', enum: ['IMMEDIATE', 'DUE_DATE', 'CUSTOM'] },
+            atoBpayBillerCode: { type: 'string', nullable: true },
+            atoBpayCRN: { type: 'string', nullable: true },
+            atoNppPayeeId: { type: 'string', nullable: true },
           },
         },
       },
@@ -138,6 +150,18 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.autoIngestEnabled !== undefined) {
         data.autoIngestEnabled = body.autoIngestEnabled;
       }
+      if (body.paymentTimingStrategy !== undefined) {
+        data.paymentTimingStrategy = body.paymentTimingStrategy;
+      }
+      if (body.atoBpayBillerCode !== undefined) {
+        data.atoBpayBillerCode = body.atoBpayBillerCode;
+      }
+      if (body.atoBpayCRN !== undefined) {
+        data.atoBpayCRN = body.atoBpayCRN;
+      }
+      if (body.atoNppPayeeId !== undefined) {
+        data.atoNppPayeeId = body.atoNppPayeeId;
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -158,6 +182,10 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           enabledTaxTypes: true,
           autoIngestEnabled: true,
           lastIngestAt: true,
+          paymentTimingStrategy: true,
+          atoBpayBillerCode: true,
+          atoBpayCRN: true,
+          atoNppPayeeId: true,
         },
       });
 
