@@ -183,21 +183,20 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         (request as any).id,
       );
 
-      // Phase T: Check reconciliation before locking (allocations now in place)
+      // Phase T: Reconcile once and use result for both lock check and audit log
       const reconciliationService = new ReconciliationService(fastify.prisma);
-      const canLock = await reconciliationService.canLockPeriod(auth.organisationId, id);
+      const reconResult = await reconciliationService.reconcilePeriod(auth.organisationId, id);
 
-      if (!canLock.canLock && !forceParam) {
+      if (!reconResult.canLock && !forceParam) {
         _reply.status(422);
         return {
           error: 'Unprocessable Entity',
-          message: canLock.reason,
+          message: reconResult.lockBlockReason,
           hint: 'Add ?force=true to lock anyway (not recommended)',
         };
       }
 
       // Record reconciliation result in audit log
-      const reconResult = await reconciliationService.reconcilePeriod(auth.organisationId, id);
       await reconciliationService.recordReconciliation(
         auth.organisationId,
         id,

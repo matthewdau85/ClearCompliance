@@ -27,11 +27,18 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       return new DemoApiClient();
     }
 
-    // Authenticated — create API client with current token
+    // Authenticated — create API client with current token + refresh token
     const token = localStorage.getItem('cc_access_token');
     if (token && isAuthenticated) {
       const c = new ApiClient();
       c.setToken(token);
+      const refreshToken = localStorage.getItem('cc_refresh_token');
+      if (refreshToken) {
+        c.setRefreshToken(refreshToken);
+        c.setOnTokenRefreshed((newToken) => {
+          localStorage.setItem('cc_access_token', newToken);
+        });
+      }
       return c;
     }
 

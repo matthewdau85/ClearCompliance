@@ -76,7 +76,11 @@ const mockPayrollEntry = {
 // Create mock Prisma client
 function createMockPrisma(overrides?: {
   period?: { findFirst: ReturnType<typeof vi.fn> };
-  ledgerEntry?: { findMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
+  ledgerEntry?: {
+    findMany: ReturnType<typeof vi.fn>;
+    groupBy?: ReturnType<typeof vi.fn>;
+    create: ReturnType<typeof vi.fn>;
+  };
   account?: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
   auditLog?: {
     findFirst: ReturnType<typeof vi.fn>;
@@ -90,6 +94,7 @@ function createMockPrisma(overrides?: {
     },
     ledgerEntry: {
       findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue([]),
+      groupBy: overrides?.ledgerEntry?.groupBy ?? vi.fn().mockResolvedValue([]),
       create:
         overrides?.ledgerEntry?.create ??
         vi.fn().mockImplementation((data) => ({
@@ -201,15 +206,10 @@ describe('ReconciliationService', () => {
       // Mock to return entries that calculate to expected values
       const prisma = createMockPrisma({
         ledgerEntry: {
-          // First call: all entries for allocation calculation
-          // Second call: entries for balance recompute
-          findMany: vi
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry]),
+          groupBy: vi
             .fn()
-            .mockResolvedValueOnce([mockPayrollEntry]) // For allocation calc
-            .mockResolvedValueOnce([paygwAllocation]) // For PAYGW balance
-            .mockResolvedValueOnce([]) // For Super balance
-            .mockResolvedValueOnce([mockPayrollEntry]) // Repeated for allocation
-            .mockResolvedValueOnce([paygwAllocation]), // Repeated for balance
+            .mockResolvedValue([{ accountId: mockPaygwAccount.id, _sum: { amountCents: 100000 } }]),
           create: vi.fn(),
         },
         account: {

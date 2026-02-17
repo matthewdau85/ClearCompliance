@@ -225,6 +225,12 @@ function getClientIp(request: FastifyRequest): string {
 }
 
 function getKey(request: FastifyRequest, category: RateLimitCategory): string {
+  // Per-user rate limiting for authenticated requests;
+  // IP-based for unauthenticated (login, signup, etc.)
+  const userId = (request as any).auth?.userId as string | undefined;
+  if (userId) {
+    return `user:${userId}:${category}`;
+  }
   const clientIp = getClientIp(request);
   return `${clientIp}:${category}`;
 }

@@ -384,6 +384,29 @@ function parseExpiry(expiry: string): number {
   }
 }
 
+/**
+ * Standalone JWT verification — avoids instantiating a full AuthService
+ * just to verify a token (e.g. in auth middleware).
+ */
+export function verifyAccessTokenStandalone(
+  token: string,
+  jwtSecret: string,
+  jwtSecretPrevious?: string,
+): JwtPayload {
+  try {
+    return jwt.verify(token, jwtSecret) as JwtPayload;
+  } catch {
+    if (jwtSecretPrevious) {
+      try {
+        return jwt.verify(token, jwtSecretPrevious) as JwtPayload;
+      } catch {
+        // Both secrets failed
+      }
+    }
+    throw new UnauthorizedError('Invalid or expired token');
+  }
+}
+
 export class ConflictError extends Error {
   readonly statusCode = 409;
   constructor(message: string) {
