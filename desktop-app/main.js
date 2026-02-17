@@ -162,8 +162,9 @@ const DB_NAME = 'clearcompliance';
 const DB_USER = 'clearcompliance';
 const DB_PASS = 'clearcompliance';
 let DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
-const JWT_SECRET = crypto.randomBytes(32).toString('hex');
-const ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
+let JWT_SECRET = '';
+let ENCRYPTION_KEY = '';
+let CONNECTOR_SECRET_KEY = '';
 
 // ---------------------------------------------------------------------------
 // Port availability scanner
@@ -212,6 +213,49 @@ async function findAvailablePort(preferred, label) {
     `Could not find a free port for ${label} after ${MAX_PORT_ATTEMPTS} attempts ` +
     `(tried ${preferred}–${preferred + MAX_PORT_ATTEMPTS - 1}).`,
   );
+}
+
+/**
+ * Load or generate persistent secrets.
+ * Secrets are stored in {userData}/secrets.json so JWT sessions and
+ * encrypted connector credentials survive app restarts.
+ */
+function initSecrets(userDataDir) {
+  const secretsPath = path.join(userDataDir, 'secrets.json');
+  try {
+    if (fs.existsSync(secretsPath)) {
+      const data = JSON.parse(fs.readFileSync(secretsPath, 'utf8'));
+      if (data.jwtSecret && data.encryptionKey && data.connectorSecretKey) {
+        JWT_SECRET = data.jwtSecret;
+        ENCRYPTION_KEY = data.encryptionKey;
+        CONNECTOR_SECRET_KEY = data.connectorSecretKey;
+        console.log('[Desktop] Loaded persistent secrets from secrets.json');
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn(`[Desktop] Could not read secrets.json, generating new secrets: ${err.message}`);
+  }
+
+  // Generate fresh secrets
+  JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
+  CONNECTOR_SECRET_KEY = crypto.randomBytes(32).toString('hex');
+
+  const secrets = {
+    jwtSecret: JWT_SECRET,
+    encryptionKey: ENCRYPTION_KEY,
+    connectorSecretKey: CONNECTOR_SECRET_KEY,
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    fs.writeFileSync(secretsPath, JSON.stringify(secrets, null, 2), { mode: 0o600 });
+    console.log('[Desktop] Generated and saved new secrets to secrets.json');
+  } catch (writeErr) {
+    console.error(`[Desktop] Could not save secrets.json: ${writeErr.message}`);
+    // Continue with in-memory secrets — they'll be regenerated next launch
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1260,7 +1304,7 @@ function startApi() {
     NODE_ENV: 'development',
     JWT_SECRET,
     ENCRYPTION_KEY,
-    CONNECTOR_SECRET_KEY: crypto.randomBytes(32).toString('hex'),
+    CONNECTOR_SECRET_KEY,
     CACHE_ENABLED: 'false',
     CORS_ORIGIN: 'true',
     DEMO_MODE: 'true',
@@ -1475,6 +1519,9 @@ app.whenReady().then(async () => {
   console.log(`[Desktop] APGMS starting (PID=${process.pid})`);
   console.log(`[Desktop] Instance lock acquired: ${gotTheLock}`);
   console.log(`[Desktop] ========================================`);
+
+  // Load or generate persistent secrets before any service starts
+  initSecrets(USER_DATA);
 
   createSplash();
 

@@ -16,6 +16,7 @@ export {
   SecurityConfigSchema,
   CorsConfigSchema,
   FeatureFlagsSchema,
+  ObservabilityConfigSchema,
   LogLevel,
   NodeEnv,
   ENV_MAPPINGS,
@@ -26,6 +27,7 @@ export {
   type SecurityConfig,
   type CorsConfig,
   type FeatureFlags,
+  type ObservabilityConfig,
 } from './schema.js';
 
 export {

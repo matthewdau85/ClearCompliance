@@ -2,6 +2,7 @@ import fp from 'fastify-plugin';
 import pkg from '@prisma/client';
 const { PrismaClient } = pkg;
 import type { FastifyPluginAsync } from 'fastify';
+import { loadConfigOrExit } from '@clearcompliance/shared';
 import { softDeleteMiddleware } from '../middleware/softDelete.js';
 import { tenantIsolationMiddleware } from '../middleware/tenantIsolation.js';
 
@@ -18,7 +19,14 @@ declare module 'fastify' {
 const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
 
 const prismaPlugin: FastifyPluginAsync = async (fastify) => {
-  const prisma = new PrismaClient();
+  const config = loadConfigOrExit();
+  const poolSize = config.database.poolSize;
+  const datasourceUrl = config.database.url
+    ? `${config.database.url}${config.database.url.includes('?') ? '&' : '?'}connection_limit=${poolSize}`
+    : undefined;
+  const prisma = new PrismaClient(
+    datasourceUrl ? { datasources: { db: { url: datasourceUrl } } } : undefined,
+  );
 
   // ------------------------------------------------------------------
   // Ledger & Audit immutability middleware
