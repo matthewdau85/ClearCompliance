@@ -30,7 +30,7 @@
 
 | # | Risk | Rating | Description | Mitigation | Status |
 |---|------|--------|-------------|------------|--------|
-| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. | Built (1,937 tests). Funding for GTM. | Open |
+| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. | Built (2,119 tests). Funding for GTM. | Open |
 | B2 | **Market adoption** | HIGH | Xero/MYOB exist. Switching inertia. | Crypto evidence + compliance-first. | Open |
 | B3 | **Competition** | MED | Xero/MYOB/QBO offer tax in suites. | Immutable audit trail differentiator. | Monitoring |
 | B4 | **Key person** | HIGH | [NEED: Dependencies] | [NEED: Insurance, docs, succession] | [NEED] |

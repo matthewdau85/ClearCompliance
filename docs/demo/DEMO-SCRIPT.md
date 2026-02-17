@@ -1,4 +1,4 @@
-# ClearCompliance — Demo Recording Script (v1.20.0)
+# ClearCompliance — Demo Recording Script (v1.33.0)
 
 ## Recording Setup
 

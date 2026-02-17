@@ -3,7 +3,7 @@
 ## ClearCompliance Platform — Technical and Compliance Status
 
 **Prepared for:** Board of Directors
-**Version:** 1.20.0
+**Version:** 1.33.0
 **Date:** 2026-02-13
 **Classification:** Commercial-in-Confidence
 
@@ -11,7 +11,7 @@
 
 ## 1. Platform Status
 
-ClearCompliance is production-ready. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 1,937 automated tests with zero failures.
+ClearCompliance is production-ready. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,119 automated tests with zero failures.
 
 ## 2. What the Platform Does
 
@@ -62,7 +62,7 @@ The platform's calculation methodologies align with:
 
 ## 6. Test Assurance
 
-The platform maintains 1,937 automated tests across 5 test suites. The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
+The platform maintains 2,119 automated tests across 5 test suites. The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
 
 - Unit tests for all tax calculators, services, and middleware
 - Integration tests for API endpoint behaviour

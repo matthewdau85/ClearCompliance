@@ -22,7 +22,7 @@ System design, API surface, and technical specifications.
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 262 | High-level system architecture |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 876 | All 117 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 876 | All 158 HTTP endpoints |
 | [system-overview.md](architecture/system-overview.md) | 206 | Domain model overview |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [invariants.md](architecture/invariants.md) | 399 | Ledger immutability, period locking, idempotency |
