@@ -319,6 +319,9 @@ export interface TaxSpec {
 export class ApiClient {
   private baseUrl: string;
   private token: string | null = null;
+  private refreshTokenValue: string | null = null;
+  private isRefreshing = false;
+  private onTokenRefreshed: ((token: string) => void) | null = null;
 
   constructor(
     private organisationId: string = '',
@@ -337,10 +340,54 @@ export class ApiClient {
     this.token = token;
   }
 
+  setRefreshToken(refreshToken: string | null) {
+    this.refreshTokenValue = refreshToken;
+  }
+
+  /** Register a callback invoked when the token is auto-refreshed */
+  setOnTokenRefreshed(callback: ((token: string) => void) | null) {
+    this.onTokenRefreshed = callback;
+  }
+
   /**
-   * Make an authenticated API request
+   * Make an authenticated API request.
+   * On 401, automatically attempts token refresh and retries once.
    */
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    try {
+      return await this.doRequest<T>(method, path, body);
+    } catch (error) {
+      // On 401, try refreshing the token and retry once
+      if (
+        error instanceof ApiError &&
+        error.statusCode === 401 &&
+        this.refreshTokenValue &&
+        !this.isRefreshing
+      ) {
+        this.isRefreshing = true;
+        try {
+          const { accessToken } = await this.doRequest<{ accessToken: string }>(
+            'POST',
+            '/v1/auth/refresh',
+            { refreshToken: this.refreshTokenValue },
+          );
+          this.token = accessToken;
+          this.onTokenRefreshed?.(accessToken);
+        } catch {
+          this.isRefreshing = false;
+          throw error; // Refresh failed — throw the original 401
+        }
+        this.isRefreshing = false;
+        return this.doRequest<T>(method, path, body);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Low-level fetch wrapper (no retry logic).
+   */
+  private async doRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 

@@ -16,12 +16,12 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   };
 });
 
-// Mock AuthService for JWT verification
-const mockVerifyAccessToken = vi.fn();
+// Mock verifyAccessTokenStandalone for JWT verification
+const { mockVerifyAccessToken } = vi.hoisted(() => ({
+  mockVerifyAccessToken: vi.fn(),
+}));
 vi.mock('../services/authService.js', () => ({
-  AuthService: vi.fn().mockImplementation(() => ({
-    verifyAccessToken: mockVerifyAccessToken,
-  })),
+  verifyAccessTokenStandalone: mockVerifyAccessToken,
 }));
 
 import { authMiddleware, requireAuth, requireRole } from './auth.js';

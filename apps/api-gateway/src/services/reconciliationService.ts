@@ -137,13 +137,17 @@ export class ReconciliationService {
     let totalExpected = 0;
     let totalActual = 0;
 
+    // Batch all account balance queries into a single groupBy (avoids N+1)
+    const accountIds = allocations.recommendations.map((r) => r.targetAccountId);
+    const balanceRows = await this.prisma.ledgerEntry.groupBy({
+      by: ['accountId'],
+      where: { organisationId, periodId, accountId: { in: accountIds } },
+      _sum: { amountCents: true },
+    });
+    const balanceMap = new Map(balanceRows.map((b) => [b.accountId, b._sum.amountCents ?? 0]));
+
     for (const recommendation of allocations.recommendations) {
-      // Get actual balance for this tax account in this period
-      const actualBalance = await this.ledgerService.recomputeAccountBalanceCents(
-        organisationId,
-        recommendation.targetAccountId,
-        periodId,
-      );
+      const actualBalance = balanceMap.get(recommendation.targetAccountId) ?? 0;
 
       const varianceCents = actualBalance - recommendation.expectedAmountCents;
       const variancePercent =

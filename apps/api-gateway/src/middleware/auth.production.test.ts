@@ -23,12 +23,12 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   };
 });
 
-// Mock AuthService
-const mockVerifyAccessToken = vi.fn();
+// Mock verifyAccessTokenStandalone
+const { mockVerifyAccessToken } = vi.hoisted(() => ({
+  mockVerifyAccessToken: vi.fn(),
+}));
 vi.mock('../services/authService.js', () => ({
-  AuthService: vi.fn().mockImplementation(() => ({
-    verifyAccessToken: mockVerifyAccessToken,
-  })),
+  verifyAccessTokenStandalone: mockVerifyAccessToken,
 }));
 
 import { authMiddleware } from './auth.js';

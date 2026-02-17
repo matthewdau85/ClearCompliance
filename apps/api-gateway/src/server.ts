@@ -156,8 +156,8 @@ async function main() {
   await app.register(prismaPlugin);
 
   app.addHook('preHandler', requestIdMiddleware);
-  app.addHook('preHandler', rateLimitMiddleware);
   app.addHook('preHandler', authMiddleware);
+  app.addHook('preHandler', rateLimitMiddleware); // After auth so per-user keying works
   app.addHook('preHandler', tenantContextMiddleware);
   app.addHook('preHandler', idempotencyMiddleware);
   app.addHook('onSend', securityHeadersMiddleware);

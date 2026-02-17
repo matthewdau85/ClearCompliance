@@ -19,7 +19,17 @@ vi.mock('../services/periodService.js', () => ({
 vi.mock('../services/reconciliationService.js', () => ({
   ReconciliationService: vi.fn().mockImplementation(() => ({
     canLockPeriod: vi.fn().mockResolvedValue({ canLock: true }),
-    reconcilePeriod: vi.fn().mockResolvedValue({ balanced: true, discrepancies: [] }),
+    reconcilePeriod: vi.fn().mockResolvedValue({
+      periodId: 'cperiod0000000000001',
+      status: 'BALANCED',
+      canLock: true,
+      variances: [],
+      totalExpectedCents: 0,
+      totalActualCents: 0,
+      totalVarianceCents: 0,
+      thresholdPercent: 0.01,
+      reconciledAt: new Date().toISOString(),
+    }),
     recordReconciliation: vi.fn().mockResolvedValue(undefined),
   })),
 }));
@@ -204,9 +214,17 @@ describe('Period Routes', () => {
       vi.mocked(ReconciliationService).mockImplementation(
         () =>
           ({
-            canLockPeriod: vi.fn().mockResolvedValue({
+            reconcilePeriod: vi.fn().mockResolvedValue({
+              periodId: 'cperiod0000000000001',
+              status: 'UNBALANCED',
               canLock: false,
-              reason: 'Under-allocated PAYGW',
+              lockBlockReason: 'Under-allocated PAYGW',
+              variances: [],
+              totalExpectedCents: 0,
+              totalActualCents: 0,
+              totalVarianceCents: 0,
+              thresholdPercent: 0.01,
+              reconciledAt: new Date().toISOString(),
             }),
           }) as any,
       );
@@ -223,10 +241,18 @@ describe('Period Routes', () => {
       vi.mocked(ReconciliationService).mockImplementation(
         () =>
           ({
-            canLockPeriod: vi.fn().mockResolvedValue({ canLock: false, reason: 'Issues' }),
-            reconcilePeriod: vi
-              .fn()
-              .mockResolvedValue({ balanced: false, discrepancies: ['Issues'] }),
+            reconcilePeriod: vi.fn().mockResolvedValue({
+              periodId: 'cperiod0000000000001',
+              status: 'UNBALANCED',
+              canLock: false,
+              lockBlockReason: 'Issues',
+              variances: [],
+              totalExpectedCents: 0,
+              totalActualCents: 0,
+              totalVarianceCents: 0,
+              thresholdPercent: 0.01,
+              reconciledAt: new Date().toISOString(),
+            }),
             recordReconciliation: vi.fn().mockResolvedValue(undefined),
           }) as any,
       );

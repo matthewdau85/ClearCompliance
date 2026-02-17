@@ -17,7 +17,7 @@ import {
   loadConfigOrExit,
   isPrivilegeSensitive,
 } from '@clearcompliance/shared';
-import { AuthService } from '../services/authService.js';
+import { verifyAccessTokenStandalone } from '../services/authService.js';
 import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
 const config = loadConfigOrExit();
@@ -79,14 +79,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
     } else {
       try {
         const jwtSecretPrevious = config.security.jwtSecretPrevious;
-        const authService = new AuthService(
-          request.server.prisma,
-          jwtSecret,
-          '15m',
-          7,
-          jwtSecretPrevious,
-        );
-        const payload = authService.verifyAccessToken(token);
+        const payload = verifyAccessTokenStandalone(token, jwtSecret, jwtSecretPrevious);
 
         const isAgentSwitched = !!payload.homeOrg && payload.homeOrg !== payload.org;
 
