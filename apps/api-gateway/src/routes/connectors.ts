@@ -675,12 +675,32 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           });
         }
 
-        // Update status
+        // Extract tenant ID from connector after OAuth (e.g. Xero populates tenants list)
+        let resolvedTenantId: string | null = null;
+        if (
+          'getTenants' in connector &&
+          typeof (connector as unknown as Record<string, unknown>).getTenants === 'function'
+        ) {
+          const tenants = (
+            connector as { getTenants: () => Array<{ tenantId: string }> }
+          ).getTenants();
+          if (tenants.length > 0) {
+            resolvedTenantId = tenants[0]!.tenantId;
+            if (tenants.length > 1) {
+              fastify.log.warn(
+                { integrationId: integration.id, tenantCount: tenants.length },
+                'Multiple tenants found during OAuth, using first',
+              );
+            }
+          }
+        }
+
+        // Update status and store resolved tenant ID
         await fastify.prisma.connectorIntegration.update({
           where: { id: integration.id },
           data: {
             status: 'CONNECTED',
-            externalTenantId: null, // Clear temporary state storage
+            externalTenantId: resolvedTenantId,
           },
         });
 
@@ -1132,6 +1152,152 @@ export async function connectorRoutes(fastify: FastifyInstance) {
       await service.deleteAccountMapping(auth.organisationId, mappingId, integrationId);
 
       return reply.status(204).send();
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // TENANT SELECTION (Xero multi-org support)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * GET /connectors/integrations/:integrationId/tenants
+   * List available tenants (orgs) from a connected OAuth integration
+   */
+  fastify.get(
+    '/connectors/integrations/:integrationId/tenants',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'List available tenants',
+        description:
+          'List available tenants (organisations) from a connected OAuth integration such as Xero.',
+        params: {
+          type: 'object',
+          required: ['integrationId'],
+          properties: { integrationId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const { integrationId } = request.params as { integrationId: string };
+
+      const integrationService = new ConnectorIntegrationService(fastify.prisma);
+      const integration = await integrationService.getIntegration(
+        auth.organisationId,
+        integrationId,
+      );
+
+      if (!integration) {
+        return reply.status(404).send({ error: 'Integration not found' });
+      }
+
+      if (integration.status !== 'CONNECTED') {
+        return reply.status(400).send({ error: 'Integration not connected' });
+      }
+
+      // Get tokens and credentials
+      const tokens = await integrationService.getDecryptedTokens(
+        auth.organisationId,
+        integrationId,
+      );
+      let credentials: Record<string, unknown> = { ...tokens };
+
+      if (integration.credentialId) {
+        const credService = new ConnectorCredentialService(fastify.prisma);
+        const secret = await credService.getDecryptedSecret(
+          auth.organisationId,
+          integration.credentialId,
+        );
+        try {
+          credentials = { ...JSON.parse(secret), ...tokens };
+        } catch {
+          credentials = { apiKey: secret, ...tokens };
+        }
+      }
+
+      // Create connector instance
+      const connector = connectorRegistry.create(integration.connectorType, {
+        credentials,
+        settings: JSON.parse(integration.settings || '{}'),
+      });
+
+      await connector.initialize({
+        credentials,
+        settings: JSON.parse(integration.settings || '{}'),
+      });
+
+      // Check if connector supports tenant listing
+      if (
+        !('getTenants' in connector) ||
+        typeof (connector as unknown as Record<string, unknown>).getTenants !== 'function'
+      ) {
+        return { tenants: [], currentTenantId: integration.externalTenantId };
+      }
+
+      const tenants = (
+        connector as {
+          getTenants: () => Array<{ tenantId: string; tenantName: string; tenantType: string }>;
+        }
+      ).getTenants();
+
+      return {
+        tenants: tenants.map((t) => ({
+          tenantId: t.tenantId,
+          tenantName: t.tenantName,
+          tenantType: t.tenantType,
+        })),
+        currentTenantId: integration.externalTenantId,
+      };
+    },
+  );
+
+  /**
+   * PATCH /connectors/integrations/:integrationId/tenant
+   * Select which tenant (org) to use for sync
+   */
+  fastify.patch(
+    '/connectors/integrations/:integrationId/tenant',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'Select tenant for integration',
+        description: 'Select which tenant (organisation) to use for an integration.',
+        params: {
+          type: 'object',
+          required: ['integrationId'],
+          properties: { integrationId: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          required: ['tenantId'],
+          properties: { tenantId: { type: 'string' } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.CONNECTOR_CREATE);
+      const { integrationId } = request.params as { integrationId: string };
+      const { tenantId } = request.body as { tenantId: string };
+
+      const integrationService = new ConnectorIntegrationService(fastify.prisma);
+      const integration = await integrationService.getIntegration(
+        auth.organisationId,
+        integrationId,
+      );
+
+      if (!integration) {
+        return reply.status(404).send({ error: 'Integration not found' });
+      }
+
+      await integrationService.updateExternalIds(
+        auth.organisationId,
+        integrationId,
+        undefined,
+        tenantId,
+      );
+
+      return { success: true, tenantId };
     },
   );
 

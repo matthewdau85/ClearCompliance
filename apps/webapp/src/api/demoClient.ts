@@ -1074,6 +1074,25 @@ export class DemoApiClient extends ApiClient {
     // No-op in demo mode
   }
 
+  async getIntegrationTenants(_integrationId: string): Promise<{
+    tenants: Array<{ tenantId: string; tenantName: string; tenantType: string }>;
+    currentTenantId: string | null;
+  }> {
+    return {
+      tenants: [
+        { tenantId: 'demo-tenant-1', tenantName: 'Demo Organisation', tenantType: 'ORGANISATION' },
+      ],
+      currentTenantId: 'demo-tenant-1',
+    };
+  }
+
+  async selectIntegrationTenant(
+    _integrationId: string,
+    tenantId: string,
+  ): Promise<{ success: boolean; tenantId: string }> {
+    return { success: true, tenantId };
+  }
+
   async getExternalAccounts(_integrationId: string): Promise<{
     externalAccounts: ExternalAccount[];
     mappings: AccountMapping[];

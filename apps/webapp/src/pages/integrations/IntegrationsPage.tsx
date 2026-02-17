@@ -189,6 +189,40 @@ export function IntegrationsPage() {
     }
   };
 
+  // Tenant selection state for detail panel
+  const [tenants, setTenants] = useState<
+    Array<{ tenantId: string; tenantName: string; tenantType: string }>
+  >([]);
+  const [loadingTenants, setLoadingTenants] = useState(false);
+
+  // Fetch tenants when viewing an integration detail
+  useEffect(() => {
+    if (
+      selectedIntegration &&
+      selectedIntegration.status === 'CONNECTED' &&
+      selectedIntegration.connectorType.toLowerCase().includes('xero')
+    ) {
+      setLoadingTenants(true);
+      client
+        .getIntegrationTenants(selectedIntegration.id)
+        .then((data) => setTenants(data.tenants))
+        .catch(() => setTenants([]))
+        .finally(() => setLoadingTenants(false));
+    } else {
+      setTenants([]);
+    }
+  }, [selectedIntegration, client]);
+
+  const handleTenantChange = async (integrationId: string, tenantId: string) => {
+    try {
+      await client.selectIntegrationTenant(integrationId, tenantId);
+      showSuccess('Tenant Updated', 'Organisation selection has been updated.');
+      refetch();
+    } catch {
+      showError('Failed', 'Could not update tenant selection.');
+    }
+  };
+
   const isLoading = loadingConnectors || loadingIntegrations;
 
   return (
@@ -653,6 +687,28 @@ export function IntegrationsPage() {
             />
             <DetailRow label="Created" value={formatDate(selectedIntegration.createdAt)} />
             <DetailRow label="Updated" value={formatDate(selectedIntegration.updatedAt)} />
+            {selectedIntegration.externalTenantId && (
+              <DetailRow label="Tenant ID" value={selectedIntegration.externalTenantId} mono />
+            )}
+            {tenants.length > 1 && (
+              <DetailRow
+                label="Organisation"
+                value={
+                  <select
+                    className="text-sm border rounded px-2 py-1"
+                    value={selectedIntegration.externalTenantId || ''}
+                    onChange={(e) => handleTenantChange(selectedIntegration.id, e.target.value)}
+                  >
+                    {tenants.map((t) => (
+                      <option key={t.tenantId} value={t.tenantId}>
+                        {t.tenantName}
+                      </option>
+                    ))}
+                  </select>
+                }
+              />
+            )}
+            {loadingTenants && <DetailRow label="Organisations" value="Loading..." />}
             <DetailRow label="Connector ID" value={selectedIntegration.id} mono />
           </dl>
         )}

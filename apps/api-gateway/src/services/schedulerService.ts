@@ -187,6 +187,117 @@ export class SchedulerService {
       },
     });
 
+    // Refresh expiring OAuth tokens
+    this.registerTask({
+      id: 'refresh-expiring-tokens',
+      name: 'Refresh Expiring OAuth Tokens',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        // Find integrations with tokens expiring within 10 minutes
+        const expiringIntegrations = await this.prisma.connectorIntegration.findMany({
+          where: {
+            status: 'CONNECTED',
+            isActive: true,
+            tokenExpiresAt: {
+              lt: new Date(Date.now() + 10 * 60 * 1000),
+              gt: new Date(),
+            },
+            encryptedTokens: { not: null },
+          },
+          include: { credential: true },
+        });
+
+        if (expiringIntegrations.length === 0) return;
+
+        const { ConnectorIntegrationService } = await import('./connectorIntegrationService.js');
+        const { ConnectorCredentialService } = await import('./connectorCredentialService.js');
+        const { connectorRegistry } = await import('@clearcompliance/connectors');
+        const integrationService = new ConnectorIntegrationService(this.prisma);
+        const credService = new ConnectorCredentialService(this.prisma);
+
+        let refreshed = 0;
+        let failed = 0;
+
+        for (const integration of expiringIntegrations) {
+          try {
+            const tokens = await integrationService.getDecryptedTokens(
+              integration.organisationId,
+              integration.id,
+            );
+            if (!tokens?.refreshToken) continue;
+
+            // Get OAuth credentials (clientId, clientSecret) from linked credential
+            let credentials: Record<string, unknown> = { ...tokens };
+            if (integration.credentialId) {
+              const secret = await credService.getDecryptedSecret(
+                integration.organisationId,
+                integration.credentialId,
+              );
+              try {
+                credentials = { ...JSON.parse(secret), ...tokens };
+              } catch {
+                credentials = { apiKey: secret, ...tokens };
+              }
+            }
+
+            const settings = JSON.parse(integration.settings || '{}');
+            const connector = connectorRegistry.create(integration.connectorType, {
+              credentials,
+              settings,
+            });
+            await connector.initialize({ credentials, settings });
+
+            // Refresh tokens if connector supports it
+            if (
+              'refreshTokens' in connector &&
+              typeof (connector as unknown as Record<string, unknown>).refreshTokens === 'function'
+            ) {
+              await (connector as { refreshTokens: () => Promise<void> }).refreshTokens();
+            } else {
+              continue;
+            }
+
+            // Store refreshed tokens
+            if ('getTokensForStorage' in connector) {
+              const newTokens = (
+                connector as {
+                  getTokensForStorage: () => {
+                    accessToken: string | null;
+                    refreshToken: string | null;
+                    tokenExpiresAt: Date | null;
+                  };
+                }
+              ).getTokensForStorage();
+              if (newTokens.accessToken) {
+                await integrationService.updateTokens(integration.organisationId, integration.id, {
+                  accessToken: newTokens.accessToken,
+                  refreshToken: newTokens.refreshToken ?? undefined,
+                  tokenExpiresAt: newTokens.tokenExpiresAt ?? undefined,
+                });
+                refreshed++;
+              }
+            }
+          } catch (err) {
+            failed++;
+            this.logger.error({ integrationId: integration.id, err }, 'Token refresh failed');
+            await this.prisma.connectorIntegration.update({
+              where: { id: integration.id },
+              data: {
+                status: 'ERROR',
+                lastSyncError: `Token refresh failed: ${(err as Error).message}`,
+              },
+            });
+          }
+        }
+
+        this.logger.info(
+          { refreshed, failed, total: expiringIntegrations.length },
+          'Token refresh completed',
+        );
+      },
+    });
+
     // Health check task
     this.registerTask({
       id: 'health-check',
