@@ -1706,42 +1706,81 @@ export const DEMO_RECONCILIATION_RESULT: ReconciliationResult = {
 // Allocation Result
 // ============================================================================
 
-export const DEMO_ALLOCATION_RESULT: AllocationResult = {
-  periodId: 'demo_period_q1fy26',
-  calculatedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-  recommendations: [
-    {
-      taxType: 'PAYGW',
-      sourceEntryIds: ['demo_le_028', 'demo_le_029'],
-      expectedAmountCents: 4523000,
-      currentAllocatedCents: 4402000,
-      recommendedAllocationCents: 121000,
-      targetAccountId: 'demo_acct_paygw',
-      targetAccountCode: 'PAYGW',
-    },
-    {
-      taxType: 'GST',
-      sourceEntryIds: ['demo_le_030', 'demo_le_031'],
-      expectedAmountCents: 1920000,
-      currentAllocatedCents: 1870000,
-      recommendedAllocationCents: 50000,
-      targetAccountId: 'demo_acct_gst',
-      targetAccountCode: 'GST',
-    },
-    {
-      taxType: 'SUPER',
-      sourceEntryIds: ['demo_le_028'],
-      expectedAmountCents: 1704500,
-      currentAllocatedCents: 1633000,
-      recommendedAllocationCents: 71500,
-      targetAccountId: 'demo_acct_super',
-      targetAccountCode: 'SUPER',
-    },
-  ],
-  totalExpectedCents: 8147500,
-  totalAllocatedCents: 7905000,
-  totalGapCents: 242500,
-  pluginId: 'au-tax-allocation-v1',
+export const DEMO_ALLOCATION_RESULTS: Record<string, AllocationResult> = {
+  demo_period_q1fy26: {
+    periodId: 'demo_period_q1fy26',
+    calculatedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+    recommendations: [
+      {
+        taxType: 'PAYGW',
+        sourceEntryIds: ['demo_le_028', 'demo_le_029'],
+        expectedAmountCents: 4523000,
+        currentAllocatedCents: 4402000,
+        recommendedAllocationCents: 121000,
+        targetAccountId: 'demo_acct_paygw',
+        targetAccountCode: 'PAYGW',
+      },
+      {
+        taxType: 'GST',
+        sourceEntryIds: ['demo_le_030', 'demo_le_031'],
+        expectedAmountCents: 1920000,
+        currentAllocatedCents: 1870000,
+        recommendedAllocationCents: 50000,
+        targetAccountId: 'demo_acct_gst',
+        targetAccountCode: 'GST',
+      },
+      {
+        taxType: 'SUPER',
+        sourceEntryIds: ['demo_le_028'],
+        expectedAmountCents: 1704500,
+        currentAllocatedCents: 1633000,
+        recommendedAllocationCents: 71500,
+        targetAccountId: 'demo_acct_super',
+        targetAccountCode: 'SUPER',
+      },
+    ],
+    totalExpectedCents: 8147500,
+    totalAllocatedCents: 7905000,
+    totalGapCents: 242500,
+    pluginId: 'au-tax-allocation-v1',
+  },
+  demo_period_q2fy26: {
+    periodId: 'demo_period_q2fy26',
+    calculatedAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+    recommendations: [
+      {
+        taxType: 'PAYGW',
+        sourceEntryIds: ['demo_le_040', 'demo_le_041'],
+        expectedAmountCents: 4810000,
+        currentAllocatedCents: 3200000,
+        recommendedAllocationCents: 1610000,
+        targetAccountId: 'demo_acct_paygw',
+        targetAccountCode: 'PAYGW',
+      },
+      {
+        taxType: 'GST',
+        sourceEntryIds: ['demo_le_042', 'demo_le_043', 'demo_le_044'],
+        expectedAmountCents: 2150000,
+        currentAllocatedCents: 1450000,
+        recommendedAllocationCents: 700000,
+        targetAccountId: 'demo_acct_gst',
+        targetAccountCode: 'GST',
+      },
+      {
+        taxType: 'SUPER',
+        sourceEntryIds: ['demo_le_040'],
+        expectedAmountCents: 1815000,
+        currentAllocatedCents: 1815000,
+        recommendedAllocationCents: 0,
+        targetAccountId: 'demo_acct_super',
+        targetAccountCode: 'SUPER',
+      },
+    ],
+    totalExpectedCents: 8775000,
+    totalAllocatedCents: 6465000,
+    totalGapCents: 2310000,
+    pluginId: 'au-tax-allocation-v1',
+  },
 };
 
 // ============================================================================
