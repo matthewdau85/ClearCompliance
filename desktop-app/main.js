@@ -140,7 +140,7 @@ let _pgRedirectTo = null;
   };
 })();
 
-const { app, BrowserWindow, Menu, dialog, shell, protocol, net } = require('electron');
+const { app, BrowserWindow, Menu, Tray, Notification, nativeImage, ipcMain, dialog, shell, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -259,6 +259,52 @@ function initSecrets(userDataDir) {
 }
 
 // ---------------------------------------------------------------------------
+// Desktop settings persistence
+//
+// Settings for system tray, auto-start, and notifications are stored in
+// {userData}/desktop-settings.json. Follows the same pattern as secrets.json.
+// ---------------------------------------------------------------------------
+const DEFAULT_DESKTOP_SETTINGS = {
+  minimizeToTray: true,
+  launchAtStartup: false,
+  notifications: {
+    enabled: true,
+    criticalAlerts: true,
+    warningAlerts: true,
+    basDeadlines: true,
+    paymentEvents: true,
+    quietHoursStart: null,
+    quietHoursEnd: null,
+  },
+};
+
+function loadDesktopSettings(userDataDir) {
+  const settingsPath = path.join(userDataDir, 'desktop-settings.json');
+  try {
+    if (fs.existsSync(settingsPath)) {
+      const data = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+      desktopSettings = { ...DEFAULT_DESKTOP_SETTINGS, ...data, notifications: { ...DEFAULT_DESKTOP_SETTINGS.notifications, ...(data.notifications || {}) } };
+      console.log('[Desktop] Loaded desktop settings from desktop-settings.json');
+      return;
+    }
+  } catch (err) {
+    console.warn(`[Desktop] Could not read desktop-settings.json: ${err.message}`);
+  }
+  desktopSettings = { ...DEFAULT_DESKTOP_SETTINGS };
+  console.log('[Desktop] Using default desktop settings');
+}
+
+function saveDesktopSettings(userDataDir) {
+  const settingsPath = path.join(userDataDir, 'desktop-settings.json');
+  try {
+    fs.writeFileSync(settingsPath, JSON.stringify(desktopSettings, null, 2));
+    console.log('[Desktop] Saved desktop settings');
+  } catch (err) {
+    console.error(`[Desktop] Could not save desktop-settings.json: ${err.message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // --shutdown CLI handler
 //
 // The NSIS installer calls `APGMS.exe --shutdown` before overwriting files.
@@ -369,8 +415,9 @@ app.on('second-instance', (_event, argv) => {
     return;
   }
 
-  // Normal second-instance: focus existing window
+  // Normal second-instance: focus existing window (may be hidden in tray)
   if (mainWindow) {
+    mainWindow.show();
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
   }
@@ -565,6 +612,12 @@ let embeddedPg = null;
 let weStartedPostgres = false; // true only if THIS instance started PG
 let isCleaningUp = false;
 let apiExited = null; // null while running, { code, signal, stderr } after exit
+let tray = null;
+let notificationPoller = null;
+let obligationPoller = null;
+let desktopSettings = null;
+const seenAlertIds = new Set();
+const seenObligationIds = new Set();
 
 // ---------------------------------------------------------------------------
 // Read tail of a log file for error dialogs
@@ -1495,9 +1548,256 @@ function createMainWindow() {
     }
   });
 
+  // Close-to-tray: hide instead of closing when tray is active
+  mainWindow.on('close', (e) => {
+    if (desktopSettings?.minimizeToTray && tray && !app.isQuitting) {
+      e.preventDefault();
+      mainWindow.hide();
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+}
+
+// ---------------------------------------------------------------------------
+// System tray
+// ---------------------------------------------------------------------------
+function createTray() {
+  const iconPath = path.join(__dirname, 'icons', 'icon.png');
+  const icon = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
+  tray = new Tray(icon);
+  tray.setToolTip('APGMS \u2014 ClearCompliance');
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Open',
+      click: () => {
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      },
+    },
+    {
+      label: 'Check Now',
+      click: () => {
+        pollAlerts();
+        pollObligations();
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit',
+      click: () => {
+        app.isQuitting = true;
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+
+  tray.on('click', () => {
+    if (mainWindow) {
+      if (mainWindow.isVisible()) {
+        mainWindow.focus();
+      } else {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    }
+  });
+
+  console.log('[Desktop] System tray created');
+}
+
+// ---------------------------------------------------------------------------
+// Auto-start (login item)
+// ---------------------------------------------------------------------------
+function setAutoLaunch(enabled) {
+  app.setLoginItemSettings({
+    openAtLogin: enabled,
+    args: enabled ? ['--minimized'] : [],
+  });
+  console.log(`[Desktop] Auto-launch ${enabled ? 'enabled' : 'disabled'}`);
+}
+
+function getAutoLaunch() {
+  const settings = app.getLoginItemSettings();
+  return settings.openAtLogin;
+}
+
+// ---------------------------------------------------------------------------
+// Notification helpers
+// ---------------------------------------------------------------------------
+function isInQuietHours() {
+  const qs = desktopSettings?.notifications?.quietHoursStart;
+  const qe = desktopSettings?.notifications?.quietHoursEnd;
+  if (!qs || !qe) return false;
+
+  const now = new Date();
+  const [sh, sm] = qs.split(':').map(Number);
+  const [eh, em] = qe.split(':').map(Number);
+  const current = now.getHours() * 60 + now.getMinutes();
+  const start = sh * 60 + sm;
+  const end = eh * 60 + em;
+
+  if (start <= end) {
+    return current >= start && current < end;
+  }
+  // Wraps midnight (e.g. 22:00 - 07:00)
+  return current >= start || current < end;
+}
+
+function showNotification(title, body) {
+  if (!desktopSettings?.notifications?.enabled) return;
+  if (isInQuietHours()) return;
+
+  const iconPath = path.join(__dirname, 'icons', 'icon.png');
+  const n = new Notification({ title, body, icon: iconPath });
+  n.on('click', () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+  n.show();
+}
+
+// ---------------------------------------------------------------------------
+// Alert polling — checks for new unacknowledged alerts
+// ---------------------------------------------------------------------------
+function pollAlerts() {
+  if (!desktopSettings?.notifications?.enabled) return;
+
+  const url = `http://127.0.0.1:${API_PORT}/v1/alerts?acknowledged=false&limit=20`;
+  const req = http.get(url, { headers: { 'X-Org-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
+    let data = '';
+    res.on('data', (chunk) => { data += chunk; });
+    res.on('end', () => {
+      try {
+        const parsed = JSON.parse(data);
+        const alerts = parsed.alerts || parsed.data || [];
+        for (const alert of alerts) {
+          if (seenAlertIds.has(alert.id)) continue;
+          seenAlertIds.add(alert.id);
+
+          const severity = (alert.severity || '').toUpperCase();
+          if (severity === 'CRITICAL' && desktopSettings.notifications.criticalAlerts) {
+            showNotification(`Critical Alert: ${alert.title || 'Compliance Alert'}`, alert.description || alert.message || '');
+          } else if (severity === 'WARNING' && desktopSettings.notifications.warningAlerts) {
+            showNotification(`Warning: ${alert.title || 'Compliance Warning'}`, alert.description || alert.message || '');
+          }
+        }
+      } catch {
+        // Silently ignore parse errors from alert polling
+      }
+    });
+  });
+  req.on('error', () => { /* API not ready yet — ignore */ });
+  req.end();
+}
+
+// ---------------------------------------------------------------------------
+// Obligation polling — checks for upcoming deadlines
+// ---------------------------------------------------------------------------
+function pollObligations() {
+  if (!desktopSettings?.notifications?.basDeadlines) return;
+
+  const url = `http://127.0.0.1:${API_PORT}/v1/obligations?status=PENDING&limit=20`;
+  const req = http.get(url, { headers: { 'X-Org-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
+    let data = '';
+    res.on('data', (chunk) => { data += chunk; });
+    res.on('end', () => {
+      try {
+        const parsed = JSON.parse(data);
+        const obligations = parsed.obligations || parsed.data || [];
+        const now = new Date();
+        const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+
+        for (const ob of obligations) {
+          if (seenObligationIds.has(ob.id)) continue;
+          const dueDate = new Date(ob.dueDate);
+          const diff = dueDate.getTime() - now.getTime();
+          if (diff > 0 && diff <= threeDaysMs) {
+            seenObligationIds.add(ob.id);
+            const daysLeft = Math.ceil(diff / (24 * 60 * 60 * 1000));
+            showNotification(
+              `Upcoming Deadline: ${ob.name || ob.type || 'Obligation'}`,
+              `Due in ${daysLeft} day${daysLeft === 1 ? '' : 's'} (${dueDate.toLocaleDateString()})`,
+            );
+          }
+        }
+      } catch {
+        // Silently ignore parse errors from obligation polling
+      }
+    });
+  });
+  req.on('error', () => { /* API not ready yet — ignore */ });
+  req.end();
+}
+
+function startNotificationPoller() {
+  if (notificationPoller) return;
+  // Poll alerts every 60 seconds
+  notificationPoller = setInterval(pollAlerts, 60 * 1000);
+  // Poll obligations every 5 minutes
+  obligationPoller = setInterval(pollObligations, 5 * 60 * 1000);
+  // Initial poll after a short delay
+  setTimeout(() => { pollAlerts(); pollObligations(); }, 5000);
+  console.log('[Desktop] Notification poller started (alerts: 60s, obligations: 5m)');
+}
+
+function stopNotificationPoller() {
+  if (notificationPoller) {
+    clearInterval(notificationPoller);
+    notificationPoller = null;
+  }
+  if (obligationPoller) {
+    clearInterval(obligationPoller);
+    obligationPoller = null;
+  }
+  console.log('[Desktop] Notification poller stopped');
+}
+
+// ---------------------------------------------------------------------------
+// IPC handlers for desktop settings
+// ---------------------------------------------------------------------------
+function registerIpcHandlers() {
+  ipcMain.handle('desktop:getSettings', () => {
+    return desktopSettings;
+  });
+
+  ipcMain.handle('desktop:setSettings', (_event, newSettings) => {
+    desktopSettings = {
+      ...desktopSettings,
+      ...newSettings,
+      notifications: {
+        ...desktopSettings.notifications,
+        ...(newSettings.notifications || {}),
+      },
+    };
+    saveDesktopSettings(USER_DATA);
+
+    // Apply minimize-to-tray immediately (no restart needed)
+    // Apply notification changes immediately (poller reads from desktopSettings)
+    return desktopSettings;
+  });
+
+  ipcMain.handle('desktop:getAutoLaunch', () => {
+    return getAutoLaunch();
+  });
+
+  ipcMain.handle('desktop:setAutoLaunch', (_event, enabled) => {
+    setAutoLaunch(enabled);
+    desktopSettings.launchAtStartup = enabled;
+    saveDesktopSettings(USER_DATA);
+    return enabled;
+  });
+
+  console.log('[Desktop] IPC handlers registered');
 }
 
 // ---------------------------------------------------------------------------
@@ -1522,6 +1822,15 @@ app.whenReady().then(async () => {
 
   // Load or generate persistent secrets before any service starts
   initSecrets(USER_DATA);
+
+  // Load desktop settings (tray, auto-start, notifications)
+  loadDesktopSettings(USER_DATA);
+
+  // Register IPC handlers before any window is created
+  registerIpcHandlers();
+
+  // Set isQuitting flag for close-to-tray logic
+  app.isQuitting = false;
 
   createSplash();
 
@@ -1607,7 +1916,19 @@ app.whenReady().then(async () => {
     console.log('[Desktop] API is ready — launching UI');
     createMainWindow();
 
-    // Step 12: Start watchdog — monitors child processes and ports
+    // Step 12: Create system tray
+    createTray();
+
+    // Step 13: Handle --minimized flag (auto-start goes to tray, not window)
+    if (process.argv.includes('--minimized')) {
+      console.log('[Desktop] Launched with --minimized flag — hiding to tray');
+      if (mainWindow) mainWindow.hide();
+    }
+
+    // Step 14: Start notification poller
+    startNotificationPoller();
+
+    // Step 15: Start watchdog — monitors child processes and ports
     console.log('[Desktop] Starting process watchdog...');
     pm.watchdog.start({ intervalMs: 10000, ports: [PG_PORT, API_PORT] });
 
@@ -1698,10 +2019,13 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
+  // Don't quit if tray is active — app runs in background
+  if (tray && desktopSettings?.minimizeToTray) return;
   app.quit();
 });
 
 app.on('before-quit', (event) => {
+  app.isQuitting = true;
   if (isCleaningUp) return;
   isCleaningUp = true;
   event.preventDefault();
@@ -1717,6 +2041,15 @@ app.on('before-quit', (event) => {
 async function performCleanup() {
   console.log(`[Desktop] Performing cleanup (PID=${process.pid}, weStartedPostgres=${weStartedPostgres})`);
   lifecycleLog.info('Shutdown sequence initiated');
+
+  // Stop notification pollers
+  stopNotificationPoller();
+
+  // Destroy tray
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
 
   // Stop watchdog first — prevents it from firing during cleanup
   pm.watchdog.stop();

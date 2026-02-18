@@ -11,6 +11,14 @@ ClearCompliance Desktop is a standalone Electron application that bundles the fu
 
 No external database or server setup is required. All menus are removed for a clean app experience; DevTools is accessible via **Ctrl+Shift+I**.
 
+**Desktop-specific features:**
+- **System tray** — app runs in the background with a tray icon (right-click for context menu)
+- **Close-to-tray** — closing the window hides it to the tray instead of quitting (configurable)
+- **Launch at startup** — optional auto-start when the user logs in (`--minimized` flag goes straight to tray)
+- **Windows notifications** — toast notifications for critical alerts, warnings, upcoming BAS deadlines, and payment events
+- **Quiet hours** — suppress notifications during configurable hours
+- **Desktop settings** — persisted in `{userData}/desktop-settings.json`, configurable from Settings page
+
 ## Prerequisites
 
 | Tool   | Version  | Notes                              |
@@ -23,8 +31,8 @@ No external database or server setup is required. All menus are removed for a cl
 
 ```
 desktop-app/
-├── main.js              # Electron main process (PG + API + webapp lifecycle)
-├── preload.js           # Context bridge (exposes desktop version info via argv)
+├── main.js              # Electron main process (PG + API + webapp lifecycle + tray + notifications)
+├── preload.js           # Context bridge (desktop info + IPC settings bridge)
 ├── splash.html          # Animated splash screen shown during startup
 ├── installer.nsh        # NSIS installer hooks (shutdown + uninstaller cleanup)
 ├── scripts/
@@ -118,14 +126,19 @@ The build script also:
 ### Startup Sequence
 
 1. Show splash screen
-2. Clean up orphaned processes from previous crashed sessions
-3. Validate required binaries (PG version guard)
-4. Extract PG binaries to user-writable directory (Windows ASAR workaround)
-5. Ensure PG port (5499) is free; start embedded PostgreSQL
-6. Run Prisma migrations (in-process SQL executor, no CLI engine needed)
-7. Start the API server (via `ELECTRON_RUN_AS_NODE=1`)
-8. Wait for `/health` to respond (early abort if API process exits)
-9. Load the pre-built webapp in BrowserWindow
+2. Load desktop settings (`desktop-settings.json`) and register IPC handlers
+3. Clean up orphaned processes from previous crashed sessions
+4. Validate required binaries (PG version guard)
+5. Extract PG binaries to user-writable directory (Windows ASAR workaround)
+6. Ensure PG port (5499) is free; start embedded PostgreSQL
+7. Run Prisma migrations (in-process SQL executor, no CLI engine needed)
+8. Start the API server (via `ELECTRON_RUN_AS_NODE=1`)
+9. Wait for `/health` to respond (early abort if API process exits)
+10. Load the pre-built webapp in BrowserWindow
+11. Create system tray icon with context menu (Open / Check Now / Quit)
+12. If launched with `--minimized`, hide window to tray
+13. Start notification pollers (alerts every 60s, obligations every 5m)
+14. Start process watchdog
 
 ### API Server Architecture
 
@@ -136,17 +149,25 @@ The API server is shipped as **compiled JavaScript** (NOT bundled). Bundling Nod
 
 ### Preload Script
 
-The preload runs in Electron's sandboxed environment (cannot require Node.js modules or JSON files). It exposes a minimal `window.desktop` API:
+The preload runs in Electron's sandboxed environment (cannot require Node.js modules or JSON files). It exposes the `window.desktop` API:
 
 ```js
 window.desktop = {
   isDesktop: true,
   platform: 'win32' | 'darwin' | 'linux',
   version: '1.33.0',
+  displayVersion: '1.0',
+  apiPort: 3210,
+  apiUrl: 'http://localhost:3210',
+  // IPC bridge methods (async)
+  getDesktopSettings: () => Promise<DesktopSettings>,
+  setDesktopSettings: (settings) => Promise<DesktopSettings>,
+  getAutoLaunchEnabled: () => Promise<boolean>,
+  setAutoLaunchEnabled: (enabled) => Promise<boolean>,
 }
 ```
 
-Version is passed from the main process via `webPreferences.additionalArguments`.
+Version and API port are passed from the main process via `webPreferences.additionalArguments`. IPC methods use `ipcRenderer.invoke()` / `ipcMain.handle()` for desktop settings management.
 
 ## Platform Notes
 
@@ -168,20 +189,28 @@ Version is passed from the main process via `webPreferences.additionalArguments`
 
 ## Configuration
 
-The desktop app generates ephemeral secrets on every launch:
+The desktop app persists secrets and settings in the OS user-data directory:
+
+| File | Purpose |
+| --- | --- |
+| `secrets.json` | JWT secret, encryption key, connector key (generated once, reused) |
+| `desktop-settings.json` | Tray, auto-start, notification preferences |
+| `pgdata/` | PostgreSQL data directory |
+| `logs/` | main.log, backend.log |
 
 | Setting              | Value                          |
 | -------------------- | ------------------------------ |
-| PostgreSQL port      | 5499                           |
-| API port             | 3210                           |
+| PostgreSQL port      | 5499 (fallback +1 up to 10 attempts) |
+| API port             | 3210 (fallback +1 up to 10 attempts) |
 | Database name        | `clearcompliance`              |
-| JWT secret           | Random 32-byte hex per launch  |
-| Encryption key       | Random 32-byte base64 per launch |
+| JWT secret           | Random 32-byte hex (persisted in secrets.json) |
+| Encryption key       | Random 32-byte base64 (persisted) |
 | Demo mode            | Enabled (VITE_DEMO_MODE=true)  |
+| Minimize to tray     | On by default |
+| Launch at startup    | Off by default |
+| Notifications        | On by default (critical, warnings, deadlines, payments) |
 
-Data persists across launches in the OS user-data directory (`%APPDATA%/apgms-desktop/pgdata` on Windows).
-
-**Note:** JWT tokens are invalidated on each app restart because the secret is regenerated. This is acceptable for a single-user desktop app.
+Data persists across launches in `%APPDATA%/apgms-desktop/` on Windows.
 
 ## Troubleshooting
 

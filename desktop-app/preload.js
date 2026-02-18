@@ -6,7 +6,7 @@
  * Version and API port are passed from the main process via additionalArguments.
  */
 
-const { contextBridge } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 function getArg(prefix) {
   const arg = process.argv.find((a) => a.startsWith(prefix));
@@ -24,4 +24,8 @@ contextBridge.exposeInMainWorld('desktop', {
   displayVersion,
   apiPort: Number(apiPort),
   apiUrl: `http://localhost:${apiPort}`,
+  getDesktopSettings: () => ipcRenderer.invoke('desktop:getSettings'),
+  setDesktopSettings: (settings) => ipcRenderer.invoke('desktop:setSettings', settings),
+  getAutoLaunchEnabled: () => ipcRenderer.invoke('desktop:getAutoLaunch'),
+  setAutoLaunchEnabled: (enabled) => ipcRenderer.invoke('desktop:setAutoLaunch', enabled),
 });

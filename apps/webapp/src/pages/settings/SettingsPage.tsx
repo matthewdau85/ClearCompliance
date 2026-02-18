@@ -24,6 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import type { DemoDataset } from '@/api/client';
 import { MfaSetupSection } from './MfaSetupSection';
+import { DesktopSettingsCard } from './DesktopSettingsCard';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -535,6 +536,9 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Desktop Settings (only visible in Electron) */}
+      {window.desktop?.isDesktop && <DesktopSettingsCard />}
 
       {/* Theme */}
       <Card>
