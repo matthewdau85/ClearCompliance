@@ -2176,6 +2176,13 @@ export class DemoApiClient extends ApiClient {
     userId: string,
     role: 'OWNER' | 'ADMIN' | 'MEMBER',
   ): Promise<{ member: TeamMember }> {
+    return this.updateTeamMember(userId, { role });
+  }
+
+  async updateTeamMember(
+    userId: string,
+    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' },
+  ): Promise<{ member: TeamMember }> {
     const existing = DEMO_USERS.find((u) => u.id === userId);
     if (!existing) {
       throw new ApiError('User not found', 404);
@@ -2184,8 +2191,8 @@ export class DemoApiClient extends ApiClient {
       member: {
         id: existing.id,
         email: existing.email,
-        name: existing.name,
-        role,
+        name: data.name ?? existing.name,
+        role: data.role ?? existing.role,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
       },

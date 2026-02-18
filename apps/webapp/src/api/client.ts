@@ -1569,6 +1569,13 @@ export class ApiClient {
     return this.request('PATCH', `/team/members/${userId}`, { role });
   }
 
+  async updateTeamMember(
+    userId: string,
+    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' },
+  ): Promise<{ member: TeamMember }> {
+    return this.request('PATCH', `/team/members/${userId}`, data);
+  }
+
   async removeTeamMember(userId: string): Promise<{ success: boolean; message: string }> {
     return this.request('DELETE', `/team/members/${userId}`);
   }

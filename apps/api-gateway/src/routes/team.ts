@@ -21,8 +21,9 @@ const InviteSchema = z.object({
   role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
 });
 
-const UpdateRoleSchema = z.object({
-  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+const UpdateMemberSchema = z.object({
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']).optional(),
+  name: z.string().min(1).max(200).optional(),
 });
 
 export async function teamRoutes(fastify: FastifyInstance) {
@@ -48,6 +49,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
           createdAt: true,
           updatedAt: true,
@@ -58,6 +60,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
       const members = users.map((u) => ({
         id: u.id,
         email: u.email,
+        name: u.name,
         role: u.role,
         createdAt: u.createdAt.toISOString(),
         updatedAt: u.updatedAt.toISOString(),
@@ -116,6 +119,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
       const user = await fastify.prisma.user.create({
         data: {
           email: body.email,
+          name: body.name,
           passwordHash,
           role: body.role,
           organisationId: auth.organisationId,
@@ -123,6 +127,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
           createdAt: true,
           updatedAt: true,
@@ -176,7 +181,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
         member: {
           id: user.id,
           email: user.email,
-          name: body.name,
+          name: user.name,
           role: user.role,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),
@@ -197,32 +202,31 @@ export async function teamRoutes(fastify: FastifyInstance) {
     {
       schema: {
         tags: ['team'],
-        summary: 'Update a team member role',
+        summary: 'Update a team member',
         body: {
           type: 'object',
           properties: {
             role: { type: 'string', enum: ['OWNER', 'ADMIN', 'MEMBER'] },
+            name: { type: 'string', minLength: 1, maxLength: 200 },
           },
-          required: ['role'],
         },
       },
     },
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
+      const { userId } = request.params;
+      const body = UpdateMemberSchema.parse(request.body);
 
       // Only OWNER can change roles
-      if (auth.role !== 'OWNER') {
+      if (body.role && auth.role !== 'OWNER') {
         return reply.status(403).send({
           error: 'Forbidden',
           message: 'Only the organisation owner can change member roles',
         });
       }
 
-      const { userId } = request.params;
-      const body = UpdateRoleSchema.parse(request.body);
-
       // Cannot change own role
-      if (userId === auth.userId) {
+      if (body.role && userId === auth.userId) {
         return reply.status(400).send({
           error: 'Bad Request',
           message: 'You cannot change your own role',
@@ -241,14 +245,25 @@ export async function teamRoutes(fastify: FastifyInstance) {
         });
       }
 
-      const oldRole = existing.role;
+      const changes: Record<string, { old: unknown; new: unknown }> = {};
+      const data: { role?: 'OWNER' | 'ADMIN' | 'MEMBER'; name?: string } = {};
+
+      if (body.role && body.role !== existing.role) {
+        changes.role = { old: existing.role, new: body.role };
+        data.role = body.role;
+      }
+      if (body.name !== undefined && body.name !== existing.name) {
+        changes.name = { old: existing.name, new: body.name };
+        data.name = body.name;
+      }
 
       const user = await fastify.prisma.user.update({
         where: { id: userId },
-        data: { role: body.role },
+        data,
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
           createdAt: true,
           updatedAt: true,
@@ -256,23 +271,24 @@ export async function teamRoutes(fastify: FastifyInstance) {
       });
 
       // Emit audit event
-      const auditService = new AuditLogService(fastify.prisma);
-      await auditService.emitAuditEvent({
-        organisationId: auth.organisationId,
-        entityType: 'User',
-        entityId: user.id,
-        action: 'UPDATE',
-        actorUserId: auth.userId,
-        requestId: request.id,
-        changes: {
-          role: { old: oldRole, new: body.role },
-        },
-      });
+      if (Object.keys(changes).length > 0) {
+        const auditService = new AuditLogService(fastify.prisma);
+        await auditService.emitAuditEvent({
+          organisationId: auth.organisationId,
+          entityType: 'User',
+          entityId: user.id,
+          action: 'UPDATE',
+          actorUserId: auth.userId,
+          requestId: request.id,
+          changes,
+        });
+      }
 
       return {
         member: {
           id: user.id,
           email: user.email,
+          name: user.name,
           role: user.role,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),

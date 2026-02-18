@@ -48,6 +48,26 @@ export function useUpdateTeamMemberRole(client: ApiClient) {
 }
 
 /**
+ * Hook to update a team member (name, role, etc.)
+ */
+export function useUpdateTeamMember(client: ApiClient) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      data,
+    }: {
+      userId: string;
+      data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' };
+    }) => client.updateTeamMember(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['team', 'members'] });
+    },
+  });
+}
+
+/**
  * Hook to remove a team member
  */
 export function useRemoveTeamMember(client: ApiClient) {
