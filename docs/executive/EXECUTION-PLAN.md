@@ -440,7 +440,7 @@ Three converging forces make this the right moment:
 
 The founder is a technical architect who built the entire platform — backend, frontend, database, deployment, testing — to compliance-grade standards. This is not a business person with a Figma mockup looking for a CTO. The hardest part (building a correct, secure, auditable financial system) is done. The remaining work (go-to-market, traction, scaling) is the standard startup playbook, not a technical moonshot.
 
-The codebase has 169 API endpoints, 2,157 automated tests, immutable audit trails, AES-256-GCM encryption, and Ed25519 digital signatures. It handles multi-tenancy, RBAC, PAYGW coefficient calculations per NAT 1004 Schedule 1, GST at 10%, Super at 11.5% (FY2025) / 12% (FY2026), and FBT at 47%. This is not vapourware.
+The codebase has 158 API endpoints, 2,157 automated tests, immutable audit trails, AES-256-GCM encryption, and Ed25519 digital signatures. It handles multi-tenancy, RBAC, PAYGW coefficient calculations per NAT 1004 Schedule 1, GST at 10%, Super at 11.5% (FY2025) / 12% (FY2026), and FBT at 47%. This is not vapourware.
 
 ---
 
@@ -609,7 +609,7 @@ The codebase has 169 API endpoints, 2,157 automated tests, immutable audit trail
 
 **1. The gap between "working product" and "sellable product" is 6 months of non-coding work.**
 
-The codebase is impressive. It has 169 endpoints, 2,157 tests, hash-chained audit logs, and cryptographic evidence packs. None of this matters to a BAS agent evaluating whether to switch from their current workflow. They will ask: "Can I export to my working papers?" "Does it handle mixed-supply GST?" "What happens when my client changes accountants?" "Can I print a BAS summary for my client to sign?" These are not engineering problems. They are workflow problems that require sitting next to a BAS agent for a week and watching them work.
+The codebase is impressive. It has 158 endpoints, 2,157 tests, hash-chained audit logs, and cryptographic evidence packs. None of this matters to a BAS agent evaluating whether to switch from their current workflow. They will ask: "Can I export to my working papers?" "Does it handle mixed-supply GST?" "What happens when my client changes accountants?" "Can I print a BAS summary for my client to sign?" These are not engineering problems. They are workflow problems that require sitting next to a BAS agent for a week and watching them work.
 
 **2. Support will consume the founder's life during BAS season.**
 
