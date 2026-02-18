@@ -715,7 +715,7 @@ Full narration: "ClearCompliance supports secure regulator access. Administrator
 | | |
 |---|---|
 | **Screenshot** | `45b-team.png` — Team page with member list, roles, and invite |
-| **On Screen** | "Team" page. Member table with roles (OWNER, ADMIN, MEMBER), invite button. |
+| **On Screen** | "Team" page. Clickable member cards showing name, email, and role badge. Invite button. Click any member to open edit modal. |
 | **Narration** | "The Team page manages organisation members with five-tier role-based access control." |
 | **Action** | Navigate to Billing via sidebar. |
 

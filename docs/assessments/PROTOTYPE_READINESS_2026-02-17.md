@@ -12,7 +12,7 @@
 
 1. Missing JWT_SECRET and EVIDENCE_SIGNING_KEY from .env.example
 2. ~~No email notification system~~ -- Mock email service implemented (5 templates: welcome, invite, password reset, BAS lodged, compliance alert)
-3. ~~No team invite/user management flow~~ -- Team management implemented (4 API endpoints + TeamPage with invite modal)
+3. ~~No team invite/user management flow~~ -- Team management implemented (4 API endpoints + TeamPage with clickable member cards and edit modal)
 4. ~~No subscription/billing integration~~ -- Mock billing page implemented (plan info, usage stats, invoice history; 2 API endpoints)
 5. ~~Missing CSV/Excel export for reporting~~ -- CSV exports implemented (Ledger CSV, Audit Log CSV) + BAS HTML print export
 
@@ -128,7 +128,7 @@
 | Priority | Gap | Impact | Status |
 |----------|-----|--------|--------|
 | ~~CRITICAL~~ | ~~No Email Service~~ | ~~No password reset, no invites, no alert emails~~ | IMPLEMENTED (mock) -- emailService.ts with 5 templates, console logging + audit trail |
-| ~~CRITICAL~~ | ~~No Team Invite API~~ | ~~No multi-user organisation support~~ | IMPLEMENTED -- 4 endpoints (list, invite, update role, remove) |
+| ~~CRITICAL~~ | ~~No Team Invite API~~ | ~~No multi-user organisation support~~ | IMPLEMENTED -- 4 endpoints (list, invite, update name/role, remove) |
 | ~~CRITICAL~~ | ~~No Subscription/Billing API~~ | ~~No SaaS revenue model~~ | IMPLEMENTED (mock) -- 2 billing API endpoints |
 | ~~HIGH~~ | ~~No CSV/Excel Export Endpoints~~ | ~~Accountants need Excel exports~~ | IMPLEMENTED -- Ledger CSV, Audit Log CSV, BAS HTML print export |
 | MEDIUM | PAYG Instalment fields hardcoded to 0 | Needs accounting software integration to auto-populate | Open |
