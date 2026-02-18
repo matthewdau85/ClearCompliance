@@ -2203,4 +2203,177 @@ export class DemoApiClient extends ApiClient {
   async removeTeamMember(_userId: string): Promise<{ success: boolean; message: string }> {
     return { success: true, message: 'Member removed from organisation (demo)' };
   }
+
+  // ── ATO Monitor (demo stubs) ─────────────────────────────────────────
+
+  override async getAtoMonitorStatus() {
+    const now = new Date().toISOString();
+    return {
+      monitors: [
+        {
+          id: 'demo-1',
+          url: 'https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
+          name: 'NAT 1004 PAYGW Schedules',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'abc123',
+          lastChecked: now,
+          lastResponseMs: 342,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+        {
+          id: 'demo-2',
+          url: 'https://www.ato.gov.au/tax-rates-and-codes/super-guarantee-percentage',
+          name: 'Super Guarantee Rate',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'def456',
+          lastChecked: now,
+          lastResponseMs: 287,
+          lastStatusCode: 200,
+          uptimeCount: 47,
+          downtimeCount: 1,
+          uptimePercent: 98,
+          createdAt: now,
+        },
+        {
+          id: 'demo-3',
+          url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
+          name: 'GST Registration Thresholds',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'ghi789',
+          lastChecked: now,
+          lastResponseMs: 415,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+        {
+          id: 'demo-4',
+          url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/bas-lodgment-and-payment-dates',
+          name: 'BAS Lodgment Dates',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'jkl012',
+          lastChecked: now,
+          lastResponseMs: 523,
+          lastStatusCode: 200,
+          uptimeCount: 46,
+          downtimeCount: 2,
+          uptimePercent: 96,
+          createdAt: now,
+        },
+        {
+          id: 'demo-5',
+          url: 'https://softwaredevelopers.ato.gov.au/',
+          name: 'Software Developer News',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'mno345',
+          lastChecked: now,
+          lastResponseMs: 198,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+      ],
+    };
+  }
+
+  override async triggerAtoMonitorCheck(_id?: string) {
+    return { checked: 5, changed: 0 };
+  }
+
+  override async getAtoMonitorEvents(_monitorId?: string, _limit = 50) {
+    const now = new Date().toISOString();
+    return {
+      events: [
+        {
+          id: 'evt-1',
+          monitorId: 'demo-1',
+          eventType: 'CHECK_OK',
+          statusCode: 200,
+          responseMs: 342,
+          previousHash: null,
+          newHash: null,
+          errorMessage: null,
+          createdAt: now,
+        },
+        {
+          id: 'evt-2',
+          monitorId: 'demo-2',
+          eventType: 'CHANGE_DETECTED',
+          statusCode: 200,
+          responseMs: 287,
+          previousHash: 'old123',
+          newHash: 'def456',
+          errorMessage: null,
+          createdAt: now,
+        },
+        {
+          id: 'evt-3',
+          monitorId: 'demo-4',
+          eventType: 'CHECK_FAILED',
+          statusCode: 503,
+          responseMs: 1523,
+          previousHash: null,
+          newHash: null,
+          errorMessage: 'HTTP 503',
+          createdAt: now,
+        },
+      ],
+    };
+  }
+
+  override async addAtoMonitorUrl(data: { url: string; name: string; checkFrequency?: string }) {
+    return {
+      monitor: {
+        id: `demo-custom-${Date.now()}`,
+        url: data.url,
+        name: data.name,
+        enabled: true,
+        isCustom: true,
+        checkFrequency: data.checkFrequency || 'daily',
+        lastHash: '',
+        lastChecked: new Date(0).toISOString(),
+        lastResponseMs: null,
+        lastStatusCode: null,
+        uptimeCount: 0,
+        downtimeCount: 0,
+        uptimePercent: 100,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  override async updateAtoMonitorUrl(
+    id: string,
+    data: { name?: string; checkFrequency?: string; enabled?: boolean },
+  ) {
+    const status = await this.getAtoMonitorStatus();
+    const existing = status.monitors.find((m) => m.id === id) || status.monitors[0]!;
+    return { monitor: { ...existing, ...data } };
+  }
+
+  override async deleteAtoMonitorUrl(_id: string) {
+    return { success: true };
+  }
+
+  override async seedAtoMonitorDefaults() {
+    return { seeded: 0 };
+  }
 }

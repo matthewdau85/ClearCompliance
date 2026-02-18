@@ -30,6 +30,7 @@ export * from './useAgentClients';
 export * from './useIngestSweep';
 export * from './useBilling';
 export * from './useTeam';
+export * from './useAtoMonitor';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

@@ -46,6 +46,7 @@ import { mfaRoutes } from './routes/mfa.js';
 import { outboundPaymentRoutes } from './routes/outboundPayments.js';
 import { billingRoutes } from './routes/billing.js';
 import { teamRoutes } from './routes/team.js';
+import { atoMonitorRoutes } from './routes/atoMonitor.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -258,6 +259,7 @@ async function main() {
       await v1.register(outboundPaymentRoutes);
       await v1.register(billingRoutes);
       await v1.register(teamRoutes);
+      await v1.register(atoMonitorRoutes);
     },
     { prefix: '/v1' },
   );
