@@ -24,8 +24,11 @@ export function useInviteTeamMember(client: ApiClient) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { email: string; name: string; role: 'OWNER' | 'ADMIN' | 'MEMBER' }) =>
-      client.inviteTeamMember(data),
+    mutationFn: (data: {
+      email: string;
+      name: string;
+      role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+    }) => client.inviteTeamMember(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team', 'members'] });
     },
@@ -39,8 +42,13 @@ export function useUpdateTeamMemberRole(client: ApiClient) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, role }: { userId: string; role: 'OWNER' | 'ADMIN' | 'MEMBER' }) =>
-      client.updateTeamMemberRole(userId, role),
+    mutationFn: ({
+      userId,
+      role,
+    }: {
+      userId: string;
+      role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+    }) => client.updateTeamMemberRole(userId, role),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team', 'members'] });
     },
@@ -59,7 +67,7 @@ export function useUpdateTeamMember(client: ApiClient) {
       data,
     }: {
       userId: string;
-      data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' };
+      data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' };
     }) => client.updateTeamMember(userId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team', 'members'] });

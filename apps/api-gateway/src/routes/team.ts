@@ -10,7 +10,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { Action } from '@clearcompliance/shared';
+import { Action, type Role } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { EmailService } from '../services/emailService.js';
@@ -18,11 +18,11 @@ import { EmailService } from '../services/emailService.js';
 const InviteSchema = z.object({
   email: z.string().email(),
   name: z.string().min(1).max(200),
-  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY']),
 });
 
 const UpdateMemberSchema = z.object({
-  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']).optional(),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY']).optional(),
   name: z.string().min(1).max(200).optional(),
 });
 
@@ -89,7 +89,10 @@ export async function teamRoutes(fastify: FastifyInstance) {
           properties: {
             email: { type: 'string', format: 'email' },
             name: { type: 'string' },
-            role: { type: 'string', enum: ['OWNER', 'ADMIN', 'MEMBER'] },
+            role: {
+              type: 'string',
+              enum: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+            },
           },
           required: ['email', 'name', 'role'],
         },
@@ -206,7 +209,10 @@ export async function teamRoutes(fastify: FastifyInstance) {
         body: {
           type: 'object',
           properties: {
-            role: { type: 'string', enum: ['OWNER', 'ADMIN', 'MEMBER'] },
+            role: {
+              type: 'string',
+              enum: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+            },
             name: { type: 'string', minLength: 1, maxLength: 200 },
           },
         },
@@ -246,7 +252,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
       }
 
       const changes: Record<string, { old: unknown; new: unknown }> = {};
-      const data: { role?: 'OWNER' | 'ADMIN' | 'MEMBER'; name?: string } = {};
+      const data: { role?: Role; name?: string } = {};
 
       if (body.role && body.role !== existing.role) {
         changes.role = { old: existing.role, new: body.role };

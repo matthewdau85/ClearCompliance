@@ -47,6 +47,8 @@ const ROLE_VARIANTS: Record<string, 'default' | 'success' | 'warning' | 'destruc
   ADMIN: 'warning',
   MEMBER: 'default',
   AGENT: 'success',
+  REGULATOR_READONLY: 'default',
+  SYSTEM: 'default',
 };
 
 const ROLE_DESCRIPTIONS: Record<string, string> = {
@@ -54,6 +56,7 @@ const ROLE_DESCRIPTIONS: Record<string, string> = {
   ADMIN: 'Can manage most features but cannot change billing or ownership.',
   MEMBER: 'Standard access to compliance features and reports.',
   AGENT: 'Tax agent access with client switching capabilities.',
+  REGULATOR_READONLY: 'Read-only access for regulatory oversight and audits.',
 };
 
 export function TeamPage() {
@@ -67,7 +70,8 @@ export function TeamPage() {
   const [showInvite, setShowInvite] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
-  const [inviteRole, setInviteRole] = useState<'OWNER' | 'ADMIN' | 'MEMBER'>('MEMBER');
+  type TeamRole = 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+  const [inviteRole, setInviteRole] = useState<TeamRole>('MEMBER');
   const [removeTarget, setRemoveTarget] = useState<{
     id: string;
     name: string;
@@ -75,7 +79,7 @@ export function TeamPage() {
   } | null>(null);
   const [editTarget, setEditTarget] = useState<TeamMember | null>(null);
   const [editName, setEditName] = useState('');
-  const [editRole, setEditRole] = useState<'OWNER' | 'ADMIN' | 'MEMBER'>('MEMBER');
+  const [editRole, setEditRole] = useState<TeamRole>('MEMBER');
 
   const { data, isLoading, isError, refetch } = useTeamMembers(client);
   const inviteMutation = useInviteTeamMember(client);
@@ -89,7 +93,7 @@ export function TeamPage() {
   const openEditModal = (member: TeamMember) => {
     setEditTarget(member);
     setEditName(member.name || '');
-    setEditRole(member.role as 'OWNER' | 'ADMIN' | 'MEMBER');
+    setEditRole(member.role as TeamRole);
   };
 
   const handleInvite = async (e: React.FormEvent) => {
@@ -125,7 +129,7 @@ export function TeamPage() {
     if (!editTarget) return;
 
     const isSelf = editTarget.id === user.id;
-    const updates: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' } = {};
+    const updates: { name?: string; role?: TeamRole } = {};
 
     if (editName.trim() !== (editTarget.name || '')) {
       updates.name = editName.trim();
@@ -339,14 +343,14 @@ export function TeamPage() {
                       <select
                         id="edit-role"
                         value={editRole}
-                        onChange={(e) =>
-                          setEditRole(e.target.value as 'OWNER' | 'ADMIN' | 'MEMBER')
-                        }
+                        onChange={(e) => setEditRole(e.target.value as TeamRole)}
                         className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                       >
                         <option value="OWNER">Owner</option>
                         <option value="ADMIN">Admin</option>
                         <option value="MEMBER">Member</option>
+                        <option value="AGENT">Agent</option>
+                        <option value="REGULATOR_READONLY">Regulator</option>
                       </select>
                       <p className="text-xs text-muted-foreground mt-1.5">
                         {ROLE_DESCRIPTIONS[editRole]}
@@ -472,11 +476,13 @@ export function TeamPage() {
                   <select
                     id="invite-role"
                     value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value as 'OWNER' | 'ADMIN' | 'MEMBER')}
+                    onChange={(e) => setInviteRole(e.target.value as TeamRole)}
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   >
                     <option value="MEMBER">Member</option>
                     <option value="ADMIN">Admin</option>
+                    <option value="AGENT">Agent</option>
+                    <option value="REGULATOR_READONLY">Regulator</option>
                     <option value="OWNER">Owner</option>
                   </select>
                   <p className="text-xs text-muted-foreground mt-1.5">
