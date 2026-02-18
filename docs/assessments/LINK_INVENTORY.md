@@ -31,29 +31,29 @@ These link to ato.gov.au pages for user help and legal disclaimers.
 |-----|---------|---------|
 | `https://www.ato.gov.au` | Main ATO website reference | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding` | PAYGW help link | AccountDetailModal.tsx, LegalDisclaimer.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/gst` | GST account type help | AccountDetailModal.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income` | Income account help | AccountDetailModal.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/deductions` | Expense account help | AccountDetailModal.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst` | GST account type help | AccountDetailModal.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/assessable-income` | Income account help | AccountDetailModal.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/deductions` | Expense account help | AccountDetailModal.tsx |
 | `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas` | BAS general info | LegalDisclaimer.tsx, demoClient.ts, BasPage.tsx |
 | `https://www.ato.gov.au/businesses-and-organisations/super-for-employers` | Super employer obligations | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/your-practice/digital-service-providers` | DSP reference | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/tax-rates-and-codes/tax-table-for-daily-and-casual-workers` | Tax coefficient reference | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/bas-agent-lodgment-program` | BAS agent lodgment program | LegalDisclaimer.tsx, dueDateCalculator.ts |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato` | Payment info | LegalDisclaimer.tsx, demoClient.ts |
+| `https://www.ato.gov.au/individuals-and-families/paying-the-ato` | Payment info | LegalDisclaimer.tsx, demoClient.ts |
 | `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business` | Record keeping requirements | LegalDisclaimer.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/how-to-keep-your-records` | Record keeping guide | LegalDisclaimer.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-reporting-and-paying/gst-reconciliation-tool` | GST reconciliation tool | LegalDisclaimer.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/overview-of-record-keeping-rules-for-business` | Record keeping guide | LegalDisclaimer.tsx |
+| `https://www.ato.gov.au/calculators-and-tools/gst-bas-worksheet` | GST reconciliation worksheet | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-contributions/how-much-super-to-pay` | Super calculation | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst` | GST registration threshold | LegalDisclaimer.tsx, atoMonitorService.ts |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay` | Payment methods | LegalDisclaimer.tsx |
+| `https://www.ato.gov.au/individuals-and-families/paying-the-ato/how-to-pay` | Payment methods | LegalDisclaimer.tsx |
 | `https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/` | GIC rates reference | demoClient.ts, ObligationsPage.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty` | FTL penalty info | demoClient.ts |
-| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest` | Penalties and interest general | demoClient.ts, PeriodsPage.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge` | SGC information | demoClient.ts |
-| `https://www.ato.gov.au/payments/payment-plans` | Payment plans | demoClient.ts, ObligationsPage.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/keeping-records` | Record keeping | PeriodsPage.tsx |
-| `https://www.ato.gov.au/businesses-and-organisations/paying-and-getting-help/your-obligations` | Obligations overview | AccountDetailModal.tsx |
-| `https://www.ato.gov.au/tax-rates-and-codes/schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld` | PAYGW formula (NAT 1004) | atoMonitorService.ts |
+| `https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties/penalties/failure-to-lodge-on-time-penalty` | FTL penalty info | demoClient.ts |
+| `https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties` | Penalties and interest general | demoClient.ts, PeriodsPage.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/the-super-guarantee-charge` | SGC information | demoClient.ts |
+| `https://www.ato.gov.au/individuals-and-families/paying-the-ato/help-with-paying/payment-plans` | Payment plans | demoClient.ts, ObligationsPage.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business` | Record keeping | PeriodsPage.tsx |
+| `https://www.ato.gov.au/businesses-and-organisations/starting-registering-or-closing-a-business/starting-your-own-business/business-structures-key-tax-obligations` | Obligations overview | AccountDetailModal.tsx |
+| `https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld` | PAYGW formula (NAT 1004) | atoMonitorService.ts |
 
 ---
 
@@ -75,8 +75,8 @@ These link to the ATO Business Portal where users lodge BAS.
 |-----|---------|---------|
 | `https://softwaredevelopers.ato.gov.au/` | ATO software developer site | atoMonitorService.ts |
 | `https://softwaredevelopers.ato.gov.au/stpphase2` | STP Phase 2 connector docs | demoData.ts, ato/index.ts |
-| `https://softwaredevelopers.ato.gov.au/bas` | BAS connector docs | demoData.ts, ato/index.ts |
-| `https://sbr.ato.gov.au/sbr` | Standard Business Reporting endpoint | ato/index.ts |
+| `https://softwaredevelopers.ato.gov.au/sbr` | BAS/SBR connector docs | demoData.ts, ato/index.ts |
+| `https://softwaredevelopers.ato.gov.au/sbr` | Standard Business Reporting endpoint | ato/index.ts |
 
 ---
 
@@ -120,7 +120,7 @@ These are the production API endpoints for data fetching.
 | **KeyPay** | `https://api.yourpayroll.com.au/api/v2` | Payroll API | keypay.ts |
 | **Employment Hero** | `https://api.employmenthero.com/api/v1` | Payroll API | employment-hero.ts |
 | **Anthropic** | `https://api.anthropic.com/v1/messages` | Claude AI API | aiService.ts |
-| **ATO SBR** | `https://sbr.ato.gov.au/sbr` | Standard Business Reporting | ato/index.ts |
+| **ATO SBR** | `https://softwaredevelopers.ato.gov.au/sbr` | Standard Business Reporting | ato/index.ts |
 
 ---
 
@@ -140,7 +140,7 @@ These appear on connector cards and in help text.
 | **KeyPay** | `https://api.keypay.com.au/` | demoData.ts, keypay.ts |
 | **Employment Hero** | `https://developer.employmenthero.com/` | demoData.ts, employment-hero.ts |
 | **ATO STP** | `https://softwaredevelopers.ato.gov.au/stpphase2` | demoData.ts, ato/index.ts |
-| **ATO BAS** | `https://softwaredevelopers.ato.gov.au/bas` | demoData.ts, ato/index.ts |
+| **ATO BAS** | `https://softwaredevelopers.ato.gov.au/sbr` | demoData.ts, ato/index.ts |
 
 ---
 
@@ -217,13 +217,13 @@ These are constructed at runtime from `window.location.origin`.
 
 ## Checklist for Review
 
-### ATO Links (Check These Are Current)
-- [ ] All `ato.gov.au` URLs resolve (ATO restructured in 2024/2025)
-- [ ] `onlineservices.ato.gov.au` login URL is current
-- [ ] `softwaredevelopers.ato.gov.au` paths are valid
-- [ ] `sbr.ato.gov.au/sbr` SBR endpoint is current
-- [ ] GIC rates URL hasn't moved
-- [ ] NAT 1004 Schedule 1 URL is valid
+### ATO Links (Last checked: 18 Feb 2026)
+- [x] All `ato.gov.au` URLs updated to current paths (restructured 2025-2026)
+- [x] `onlineservices.ato.gov.au` login URL is current
+- [x] `softwaredevelopers.ato.gov.au` paths are valid
+- [x] SBR endpoint updated from `sbr.ato.gov.au` to `softwaredevelopers.ato.gov.au/sbr`
+- [x] GIC rates URL verified
+- [x] NAT 1004 Schedule 1 URL updated with `payg-withholding-` prefix
 
 ### Connector Provider Links (Check Registration Required)
 - [ ] Xero developer portal URL works
