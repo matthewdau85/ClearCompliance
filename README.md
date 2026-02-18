@@ -129,7 +129,7 @@ ClearCompliance/
 - Organisation switcher for tax agents
 
 ### Team & Billing
-- Team management (invite members, update roles, remove members)
+- Team management (invite members, update name/role, clickable member cards with edit modal)
 - Mock billing page with plan info, usage stats, invoice history
 - Mock email service with 5 templates (welcome, invite, password reset, BAS lodged, compliance alert)
 - Account lockout (5-attempt limit, 15min cooldown)
