@@ -527,7 +527,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **Immutable Ledger** | Production-ready | Append-only with SHA-256 hash chains. Prisma middleware blocks all updates/deletes on LedgerEntry and AuditLog. Corrections via ADJUSTMENT/REVERSAL entries only. |
 | **Evidence Packs** | Production-ready | Cryptographically signed (Ed25519) bundles with SHA-256 checksums per file, manifest verification, and standalone verifier. |
 | **Reconciliation Engine** | Production-ready | Expected vs actual tax allocation comparison with configurable thresholds. Period locking blocked when variances exceed threshold. |
-| **RBAC** | Production-ready | 5 roles (Owner, Admin, Member, Regulator, System), 43 granular actions, capability-based authorization. |
+| **RBAC** | Production-ready | 6 roles (Owner, Admin, Member, Regulator, Auditor, System), 48 granular actions, capability-based authorization. |
 | **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (16 models) + AsyncLocalStorage request-scoped context. |
 | **Audit Trail** | Production-ready | Hash-chained audit logs for every API action. Chain integrity verification endpoint. |
 | **Period Lifecycle** | Production-ready | OPEN -> LOCKED -> ARCHIVED with reconciliation gating, force-lock override, and reopen with reason. |

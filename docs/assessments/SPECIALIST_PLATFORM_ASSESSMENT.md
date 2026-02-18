@@ -29,8 +29,8 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 | Metric | Value |
 |--------|-------|
 | Prisma models | 37 |
-| HTTP endpoints | 169 |
-| Route modules | 31 |
+| HTTP endpoints | 158 |
+| Route modules | 28 |
 | Services | 34 |
 | RBAC actions | 48 |
 | Tax year plugins | 5 (FY2021-2025) |

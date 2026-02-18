@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (31 route files, 169 endpoints)
+### API Routes (28 route files, 158 endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -120,7 +120,7 @@
 - Error handling middleware with sanitised error codes
 - Idempotency middleware with SHA-256 fingerprinting
 - Tenant isolation middleware (30 models)
-- RBAC enforcement (6 roles, 94 actions)
+- RBAC enforcement (6 roles, 48 actions)
 - Request logging with metrics endpoint
 
 ### Missing Backend Features
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (29 pages, 169 endpoints)
+- Comprehensive feature set (29 pages, 158 endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -400,8 +400,8 @@ pnpm demo:seed && pnpm dev
 |--------|-------|
 | Total tests | 2,157 (0 failures) |
 | Test files | 124 |
-| API endpoints | 169 |
-| Route files | 31 |
+| API endpoints | 158 |
+| Route files | 28 |
 | Source files | 362 |
 | Webapp pages | 29 |
 | Prisma models | 30+ tenant-isolated |

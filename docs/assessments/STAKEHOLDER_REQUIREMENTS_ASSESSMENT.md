@@ -176,7 +176,7 @@
 | 6 | Reconciliation-gated period locking | MET | Variance threshold enforced |
 | 7 | Cryptographically signed evidence packs | MET | Ed25519 + SHA-256 |
 | 8 | Compliance alerts with severity and remediation | MET | Fully implemented |
-| 9 | Multi-tenant architecture | MET | 24-model tenant isolation |
+| 9 | Multi-tenant architecture | MET | 30-model tenant isolation |
 | 10 | RBAC with 6 roles | MET | Owner/Admin/Member/Regulator/Agent/System |
 | 11 | ClearLearn education module | MET | 5 courses, progress, certificates |
 | 12 | AI anomaly detection | MET | Z-score on PAYGW/GST (3+ periods) |

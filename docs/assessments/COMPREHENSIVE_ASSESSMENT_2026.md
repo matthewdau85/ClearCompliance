@@ -212,7 +212,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 
 | Requirement | Status | Details |
 |---|---|---|
-| Tenant data isolation | Done | Prisma middleware on 16 models, AsyncLocalStorage |
+| Tenant data isolation | Done | Prisma middleware on 30 models, AsyncLocalStorage |
 | Encryption at rest | Done | AES-256-GCM for credentials, DB encryption |
 | Encryption in transit | Done | TLS 1.3 required |
 | Data retention | Done | Soft deletes preserve history, no hard deletes |
@@ -268,7 +268,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 
 | Control | Status | Details |
 |---|---|---|
-| RBAC | Done | 5 roles, 43+ actions, capability map |
+| RBAC | Done | 6 roles, 48 actions, capability map |
 | Tenant isolation | Done | Prisma middleware, AsyncLocalStorage, default-deny |
 | Cross-tenant prevention | Done | 404 for cross-tenant access attempts |
 | Regulator scoping | Done | REGULATOR_READONLY role, evidence-only access |
@@ -328,9 +328,9 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Metric | Value |
 |---|---|
 | TypeScript strict mode | Yes |
-| Source files | 200 total (62 api-gw, 42 shared, 4 plugins, 76 webapp, 16 connectors) |
-| Route files | 22 |
-| HTTP endpoints | 101 (99 business + 2 health) |
+| Source files | 270+ total (62 api-gw, 42 shared, 4 plugins, 76 webapp, 16 connectors) |
+| Route files | 28 |
+| HTTP endpoints | 158 (156 business + 2 health) |
 | Zod validation | All endpoints |
 | ESLint + Prettier | Enforced in CI |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 362 source files, 2,157 tests, 169 HTTP endpoints, 120+ documentation files*
+*Total codebase: 362 source files, 2,157 tests, 158 HTTP endpoints, 120+ documentation files*
