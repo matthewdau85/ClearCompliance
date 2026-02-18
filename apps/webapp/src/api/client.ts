@@ -1571,7 +1571,12 @@ export class ApiClient {
 
   async updateTeamMember(
     userId: string,
-    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' },
+    data: {
+      name?: string;
+      role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+      isActive?: boolean;
+      mfaRequired?: boolean;
+    },
   ): Promise<{ member: TeamMember }> {
     return this.request('PATCH', `/team/members/${userId}`, data);
   }
@@ -2186,6 +2191,9 @@ export interface TeamMember {
   email: string;
   name?: string;
   role: string;
+  isActive: boolean;
+  mfaEnabled: boolean;
+  mfaRequired: boolean;
   createdAt: string;
   updatedAt: string;
 }

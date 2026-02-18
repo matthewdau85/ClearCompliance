@@ -211,7 +211,7 @@ pnpm demo:seed && pnpm dev
 | HIGH | No CAPTCHA on signup/login | Open |
 | ~~HIGH~~ | ~~No account lockout after failed attempts~~ | FIXED -- 5-attempt limit, 15min cooldown, 429 response |
 | MEDIUM | No IP-based rate limiting (only user-based) | Open |
-| MEDIUM | No 2FA enforcement for OWNER role | Open |
+| MEDIUM | MFA can be required per-user via team management (`mfaRequired` field). Login enforcement pending. | Partial |
 | MEDIUM | No webhook signature verification for connectors | Open |
 
 ---

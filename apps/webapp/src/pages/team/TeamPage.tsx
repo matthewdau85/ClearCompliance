@@ -17,6 +17,8 @@ import {
   Shield,
   Mail,
   Calendar,
+  Power,
+  Lock,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -33,15 +35,17 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
 import type { TeamMember } from '@/api/client';
 
-/** Roles each caller can invite (mirrors shared RBAC constants) */
+/** Roles each caller can invite (mirrors shared RBAC constants).
+ * OWNER is locked (set at signup only) and cannot be invited. */
 const INVITABLE_ROLES: Record<string, readonly string[]> = {
-  OWNER: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+  OWNER: ['ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
   ADMIN: ['ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
 };
 
-/** Roles each caller can assign/change/remove (mirrors shared RBAC constants) */
+/** Roles each caller can assign/change/remove (mirrors shared RBAC constants).
+ * OWNER is locked and cannot be assigned through the platform. */
 const ASSIGNABLE_ROLES: Record<string, readonly string[]> = {
-  OWNER: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+  OWNER: ['ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
   ADMIN: ['MEMBER', 'AGENT', 'REGULATOR_READONLY'],
 };
 
@@ -92,6 +96,8 @@ export function TeamPage() {
   const [editTarget, setEditTarget] = useState<TeamMember | null>(null);
   const [editName, setEditName] = useState('');
   const [editRole, setEditRole] = useState<TeamRole>('MEMBER');
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [editMfaRequired, setEditMfaRequired] = useState(false);
 
   const { data, isLoading, isError, refetch } = useTeamMembers(client);
   const inviteMutation = useInviteTeamMember(client);
@@ -106,6 +112,8 @@ export function TeamPage() {
     setEditTarget(member);
     setEditName(member.name || '');
     setEditRole(member.role as TeamRole);
+    setEditIsActive(member.isActive ?? true);
+    setEditMfaRequired(member.mfaRequired ?? false);
   };
 
   const handleInvite = async (e: React.FormEvent) => {
@@ -141,7 +149,8 @@ export function TeamPage() {
     if (!editTarget) return;
 
     const isSelf = editTarget.id === user.id;
-    const updates: { name?: string; role?: TeamRole } = {};
+    const updates: { name?: string; role?: TeamRole; isActive?: boolean; mfaRequired?: boolean } =
+      {};
 
     if (editName.trim() !== (editTarget.name || '')) {
       updates.name = editName.trim();
@@ -149,6 +158,12 @@ export function TeamPage() {
     const assignable = ASSIGNABLE_ROLES[user.role] ?? [];
     if (!isSelf && editRole !== editTarget.role && assignable.includes(editRole)) {
       updates.role = editRole;
+    }
+    if (!isSelf && canManage && editIsActive !== (editTarget.isActive ?? true)) {
+      updates.isActive = editIsActive;
+    }
+    if (!isSelf && canManage && editMfaRequired !== (editTarget.mfaRequired ?? false)) {
+      updates.mfaRequired = editMfaRequired;
     }
 
     if (Object.keys(updates).length === 0) {
@@ -283,6 +298,16 @@ export function TeamPage() {
                         <Badge variant={ROLE_VARIANTS[member.role] || 'default'}>
                           {ROLE_LABELS[member.role] || member.role}
                         </Badge>
+                        {member.isActive === false && (
+                          <Badge variant="destructive" className="text-xs">
+                            Disabled
+                          </Badge>
+                        )}
+                        {member.mfaEnabled && (
+                          <Badge variant="success" className="text-xs">
+                            MFA
+                          </Badge>
+                        )}
                         <span className="text-xs text-muted-foreground hidden sm:inline">
                           Joined {formatDate(member.createdAt)}
                         </span>
@@ -392,6 +417,60 @@ export function TeamPage() {
                     );
                   })()}
                 </div>
+
+                {/* Account Active toggle */}
+                {canManage && editTarget.id !== user.id && (
+                  <div className="flex items-center justify-between rounded-md border px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <Power className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                      <div>
+                        <span className="text-sm font-medium">Account Active</span>
+                        <p className="text-xs text-muted-foreground">
+                          Disabled accounts cannot log in.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={editIsActive}
+                      onClick={() => setEditIsActive(!editIsActive)}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${editIsActive ? 'bg-primary' : 'bg-muted'}`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${editIsActive ? 'translate-x-6' : 'translate-x-1'}`}
+                      />
+                    </button>
+                  </div>
+                )}
+
+                {/* MFA Required toggle */}
+                {canManage && editTarget.id !== user.id && (
+                  <div className="flex items-center justify-between rounded-md border px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                      <div>
+                        <span className="text-sm font-medium">Require MFA</span>
+                        <p className="text-xs text-muted-foreground">
+                          {editTarget.mfaEnabled
+                            ? 'MFA is currently enabled.'
+                            : 'Force this user to set up MFA on next login.'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={editMfaRequired}
+                      onClick={() => setEditMfaRequired(!editMfaRequired)}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${editMfaRequired ? 'bg-primary' : 'bg-muted'}`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${editMfaRequired ? 'translate-x-6' : 'translate-x-1'}`}
+                      />
+                    </button>
+                  </div>
+                )}
 
                 {/* Joined date */}
                 <div>

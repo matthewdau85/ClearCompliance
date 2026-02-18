@@ -30,11 +30,11 @@ The system defines six roles. Roles are static and assigned at the user level. T
 
 | Role | Code | Description | Assignable by |
 |------|------|-------------|---------------|
-| **OWNER** | `OWNER` | Full access incl. destructive/admin. One per org. | System (signup) |
-| **ADMIN** | `ADMIN` | Near-full; excl. reopen/delete, tokens, settings, users. | OWNER |
+| **OWNER** | `OWNER` | Full access incl. destructive/admin. One per org. Locked — set at signup only, cannot be invited or assigned. | System (signup) |
+| **ADMIN** | `ADMIN` | Near-full; excl. reopen/delete, tokens, settings. Can manage team (hierarchy-restricted). | OWNER |
 | **MEMBER** | `MEMBER` | Read most, create ledger/accounts, calc. No admin. | OWNER, ADMIN |
-| **REGULATOR_READONLY** | `REGULATOR_READONLY` | Read-only: evidence, audit, compliance. No writes. | OWNER (via token) |
-| **AGENT** | `AGENT` | Multi-org client mgmt with scoped access levels. | OWNER |
+| **REGULATOR_READONLY** | `REGULATOR_READONLY` | Read-only: evidence, audit, compliance. No writes. | OWNER, ADMIN |
+| **AGENT** | `AGENT` | Multi-org client mgmt with scoped access levels. | OWNER, ADMIN |
 | **SYSTEM** | `SYSTEM` | All capabilities. Never human-assigned. Auto only. | Never (code only) |
 
 ---
@@ -215,7 +215,7 @@ Legend: Y = Permitted, -- = Denied
 | 29 | `regulator-token:issue`     | Y     | --    | --     | --                 | --    | Y      |
 | 30 | `regulator-token:list`      | Y     | Y     | --     | --                 | Y     | Y      |
 | 31 | `regulator-token:revoke`    | Y     | --    | --     | --                 | --    | Y      |
-| 32 | `org:users:manage`          | Y     | --    | --     | --                 | --    | Y      |
+| 32 | `org:users:manage`          | Y     | Y     | --     | --                 | --    | Y      |
 | 33 | `org:settings:manage`       | Y     | --    | --     | --                 | --    | Y      |
 | 34 | `obligation:read`           | Y     | Y     | Y      | Y                  | Y     | Y      |
 | 35 | `obligation:update`         | Y     | Y     | --     | --                 | Y     | Y      |
@@ -382,13 +382,17 @@ When an AGENT user switches to a client organisation via `POST /v1/organisations
 | Rule                                                           | Enforced By        |
 |----------------------------------------------------------------|--------------------|
 | First user in an organisation is always OWNER                  | AuthService.signup |
-| Only OWNER can manage user roles (`org:users:manage`)          | RBAC capability matrix |
+| OWNER role is locked — cannot be invited or assigned through the platform | INVITABLE_ROLES / ASSIGNABLE_ROLES |
+| OWNER and ADMIN can manage team members (`org:users:manage`)   | RBAC capability matrix |
+| ADMIN team management is hierarchy-restricted (cannot invite/change/remove OWNER or other ADMIN roles) | Route-level hierarchy enforcement |
 | Only OWNER can manage org settings (`org:settings:manage`)     | RBAC capability matrix |
 | SYSTEM role is never assigned to human users                   | Code convention (no API endpoint assigns SYSTEM) |
 | AGENT role is exclusive to agent users (no client-org capabilities like period:create) | RBAC capability matrix |
 | Agent client actions are exclusive to AGENT role               | RBAC capability matrix |
 | Role changes take effect within 15 minutes (access token expiry) | JWT architecture |
 | Role is re-read from database on token refresh                 | AuthService.refreshAccessToken |
+| User accounts can be disabled (`isActive=false`) by OWNER/ADMIN | Team management route |
+| MFA can be required (`mfaRequired=true`) for individual users  | Team management route |
 
 ---
 

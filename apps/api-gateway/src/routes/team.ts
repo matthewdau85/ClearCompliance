@@ -24,6 +24,8 @@ const InviteSchema = z.object({
 const UpdateMemberSchema = z.object({
   role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY']).optional(),
   name: z.string().min(1).max(200).optional(),
+  isActive: z.boolean().optional(),
+  mfaRequired: z.boolean().optional(),
 });
 
 export async function teamRoutes(fastify: FastifyInstance) {
@@ -51,6 +53,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
           email: true,
           name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -62,6 +67,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
         email: u.email,
         name: u.name,
         role: u.role,
+        isActive: u.isActive,
+        mfaEnabled: u.mfaEnabled,
+        mfaRequired: u.mfaRequired,
         createdAt: u.createdAt.toISOString(),
         updatedAt: u.updatedAt.toISOString(),
       }));
@@ -141,6 +149,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
           email: true,
           name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -195,6 +206,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
           email: user.email,
           name: user.name,
           role: user.role,
+          isActive: user.isActive,
+          mfaEnabled: user.mfaEnabled,
+          mfaRequired: user.mfaRequired,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),
         },
@@ -223,6 +237,8 @@ export async function teamRoutes(fastify: FastifyInstance) {
               enum: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
             },
             name: { type: 'string', minLength: 1, maxLength: 200 },
+            isActive: { type: 'boolean' },
+            mfaRequired: { type: 'boolean' },
           },
         },
       },
@@ -272,7 +288,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
       }
 
       const changes: Record<string, { old: unknown; new: unknown }> = {};
-      const data: { role?: Role; name?: string } = {};
+      const data: { role?: Role; name?: string; isActive?: boolean; mfaRequired?: boolean } = {};
 
       if (body.role && body.role !== existing.role) {
         changes.role = { old: existing.role, new: body.role };
@@ -281,6 +297,14 @@ export async function teamRoutes(fastify: FastifyInstance) {
       if (body.name !== undefined && body.name !== existing.name) {
         changes.name = { old: existing.name, new: body.name };
         data.name = body.name;
+      }
+      if (body.isActive !== undefined && body.isActive !== existing.isActive) {
+        changes.isActive = { old: existing.isActive, new: body.isActive };
+        data.isActive = body.isActive;
+      }
+      if (body.mfaRequired !== undefined && body.mfaRequired !== existing.mfaRequired) {
+        changes.mfaRequired = { old: existing.mfaRequired, new: body.mfaRequired };
+        data.mfaRequired = body.mfaRequired;
       }
 
       const user = await fastify.prisma.user.update({
@@ -291,6 +315,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
           email: true,
           name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -316,6 +343,9 @@ export async function teamRoutes(fastify: FastifyInstance) {
           email: user.email,
           name: user.name,
           role: user.role,
+          isActive: user.isActive,
+          mfaEnabled: user.mfaEnabled,
+          mfaRequired: user.mfaRequired,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),
         },

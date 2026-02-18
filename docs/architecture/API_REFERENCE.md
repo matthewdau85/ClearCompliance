@@ -799,7 +799,7 @@ Returns all users in the authenticated user's organisation.
 POST /v1/team/invite
 ```
 
-Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE).
+Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE). Role hierarchy enforced — callers can only invite roles they have authority over. OWNER is locked and cannot be invited.
 
 **Request Body:**
 ```json
@@ -814,7 +814,7 @@ Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE).
 |-------|------|----------|-------------|
 | email | string | Yes | Email address (must be unique) |
 | name | string | Yes | Display name (1-200 chars) |
-| role | string | Yes | `OWNER`, `ADMIN`, or `MEMBER` |
+| role | string | Yes | `ADMIN`, `MEMBER`, `AGENT`, or `REGULATOR_READONLY` |
 
 **Response (201):**
 ```json
@@ -824,6 +824,9 @@ Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE).
     "email": "jane@company.com",
     "name": "Jane Smith",
     "role": "MEMBER",
+    "isActive": true,
+    "mfaEnabled": false,
+    "mfaRequired": false,
     "createdAt": "2026-02-18T00:00:00.000Z",
     "updatedAt": "2026-02-18T00:00:00.000Z"
   }
@@ -836,20 +839,24 @@ Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE).
 PATCH /v1/team/members/:userId
 ```
 
-Update a member's name and/or role. Role changes require OWNER. Name changes require OWNER or ADMIN (ORG_USERS_MANAGE).
+Update a member's name, role, active status, or MFA requirement. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE). Role changes enforced by hierarchy — ADMIN can only change MEMBER/AGENT/REGULATOR roles.
 
 **Request Body:**
 ```json
 {
   "name": "Jane S. Smith",
-  "role": "ADMIN"
+  "role": "ADMIN",
+  "isActive": true,
+  "mfaRequired": false
 }
 ```
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | name | string | No | Updated display name (1-200 chars) |
-| role | string | No | `OWNER`, `ADMIN`, or `MEMBER` (OWNER only) |
+| role | string | No | `ADMIN`, `MEMBER`, `AGENT`, or `REGULATOR_READONLY` (hierarchy-restricted) |
+| isActive | boolean | No | Whether account can log in (default: true) |
+| mfaRequired | boolean | No | Whether user must set up MFA (default: false) |
 
 **Response:**
 ```json
@@ -859,6 +866,9 @@ Update a member's name and/or role. Role changes require OWNER. Name changes req
     "email": "jane@company.com",
     "name": "Jane S. Smith",
     "role": "ADMIN",
+    "isActive": true,
+    "mfaEnabled": false,
+    "mfaRequired": false,
     "createdAt": "2026-02-18T00:00:00.000Z",
     "updatedAt": "2026-02-18T12:00:00.000Z"
   }
@@ -871,7 +881,7 @@ Update a member's name and/or role. Role changes require OWNER. Name changes req
 DELETE /v1/team/members/:userId
 ```
 
-Remove a member from the organisation. RBAC: OWNER only. Cannot remove self.
+Remove a member from the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE), hierarchy-restricted. ADMIN can only remove MEMBER/AGENT/REGULATOR. Cannot remove self.
 
 **Response:**
 ```json

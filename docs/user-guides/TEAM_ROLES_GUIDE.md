@@ -116,14 +116,27 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 
 ---
 
+## Owner Role — Locked
+
+The **Owner** role is assigned only to the account creator at signup. It **cannot be assigned, invited, or transferred** through the platform. This ensures that the original account holder always retains exclusive control over:
+
+- Organisation Settings (including billing, PayTo, trust accounts)
+- Regulator token issuance and revocation
+- ATO Monitor
+- Period reopen and delete
+
+The highest role that can be invited or assigned is **Admin**.
+
+---
+
 ## Invitation Restrictions
 
 Not every role can invite every other role. The system enforces a strict hierarchy:
 
 | Your Role | Can Invite | Cannot Invite |
 |-----------|-----------|--------------|
-| **Owner** | Owner, Admin, Member, Agent, Regulator | — |
-| **Admin** | Admin, Member, Agent, Regulator | Owner |
+| **Owner** | Admin, Member, Agent, Regulator | Owner (locked) |
+| **Admin** | Admin, Member, Agent, Regulator | Owner (locked) |
 | **Member** | — | All (no invite permission) |
 | **Agent** | — | All (no invite permission) |
 | **Regulator** | — | All (no invite permission) |
@@ -132,11 +145,11 @@ Not every role can invite every other role. The system enforces a strict hierarc
 
 | Your Role | Can Change Roles Of | Can Change To |
 |-----------|-------------------|--------------|
-| **Owner** | Anyone (except self) | Any role |
+| **Owner** | Anyone (except self) | Admin, Member, Agent, Regulator |
 | **Admin** | Member, Agent, Regulator | Member, Agent, Regulator only |
 | Others | — | Cannot change roles |
 
-**Important:** Admins cannot change the role of another Admin or an Owner. Only the Owner can promote someone to Admin or Owner, or demote an Admin.
+**Important:** The Owner role cannot be assigned to anyone through the platform. Admins cannot change the role of another Admin or the Owner.
 
 ## Removal Restrictions
 
@@ -145,6 +158,17 @@ Not every role can invite every other role. The system enforces a strict hierarc
 | **Owner** | Anyone (except self) |
 | **Admin** | Member, Agent, Regulator only |
 | Others | Cannot remove members |
+
+## Account Controls
+
+When editing a team member, the Owner and Admin can toggle:
+
+| Control | Description |
+|---------|-------------|
+| **Account Active** | Disabled accounts cannot log in. Toggle off to temporarily suspend access. |
+| **Require MFA** | When enabled, the user must set up multi-factor authentication on their next login. |
+
+These controls are only visible when editing another member's account (not your own).
 
 ---
 

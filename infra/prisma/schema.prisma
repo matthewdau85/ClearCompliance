@@ -126,7 +126,9 @@ model User {
   name           String?
   passwordHash   String?
   role           Role     @default(MEMBER)
+  isActive       Boolean  @default(true)
   mfaEnabled     Boolean  @default(false)
+  mfaRequired    Boolean  @default(false)
   mfaMethod      String?  // "TOTP" | "WEBAUTHN"
   organisationId String
   createdAt      DateTime @default(now()) @db.Timestamptz

@@ -67,7 +67,12 @@ export function useUpdateTeamMember(client: ApiClient) {
       data,
     }: {
       userId: string;
-      data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' };
+      data: {
+        name?: string;
+        role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+        isActive?: boolean;
+        mfaRequired?: boolean;
+      };
     }) => client.updateTeamMember(userId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team', 'members'] });
