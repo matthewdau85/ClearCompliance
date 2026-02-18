@@ -49,9 +49,6 @@ test-results/
 apps/webapp/vite.config.js
 apps/webapp/vite.config.d.ts
 
-# Scratch files
-code.sh
-
 # Claude Code user-specific files (project commands/settings ARE tracked)
 .claude/settings.local.json
 .claude/projects/
@@ -64,3 +61,8 @@ mobile-app/www/
 mobile-app/android/
 mobile-app/ios/
 mobile-app/node_modules/
+
+
+# Learning study notes (local reference material)
+docs/learning/*.txt
+docs/learning/*.txt:Zone.Identifier
