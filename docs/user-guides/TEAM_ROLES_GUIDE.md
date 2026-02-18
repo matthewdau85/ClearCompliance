@@ -2,7 +2,7 @@
 
 ## Overview
 
-APGMS uses role-based access control (RBAC) to manage what each team member can see and do. As the account Owner, you decide who to invite and which role to assign them. Roles can be changed at any time from the **Team** page.
+APGMS uses role-based access control (RBAC) to manage what each team member can see and do. As the account Owner or Admin, you can invite new members — but only to roles you have authority over. Roles can be changed at any time from the **Team** page, subject to the same hierarchy.
 
 ---
 
@@ -21,13 +21,13 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 | Allocations & Reconciliation | Full |
 | Tax Calculator | Full |
 | Integrations | Add, view, remove |
-| Team Management | Invite, edit roles, remove members |
+| Team Management | Invite all roles, edit all roles, remove anyone |
 | Organisation Settings | Full (billing, PayTo, trust accounts, ATO Monitor) |
 | Regulator Tokens | Issue, list, revoke |
 | Incidents | Read, resolve |
 | PayTo & Payments | Full management |
 
-**Key privilege:** Only Owners can manage organisation settings, billing, regulator tokens, and the ATO Monitor.
+**Key privilege:** Only Owners can manage organisation settings, billing, regulator tokens, and the ATO Monitor. Owners can invite and manage all roles.
 
 ---
 
@@ -44,13 +44,13 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 | Allocations & Reconciliation | Full |
 | Tax Calculator | Full |
 | Integrations | Full |
-| Team Management | **No** (Owner only) |
+| Team Management | Invite Admin/Member/Agent/Regulator; change and remove Member/Agent/Regulator |
 | Organisation Settings | **No** (Owner only) |
 | Regulator Tokens | List only (no issue/revoke) |
 | Incidents | Read, resolve |
 | PayTo & Payments | Full management |
 
-**Key difference from Owner:** Cannot manage team members, organisation settings, billing, or regulator token issuance.
+**Key difference from Owner:** Cannot manage organisation settings, billing, or regulator token issuance. Cannot invite or modify Owner accounts. Can invite peer Admins but cannot change or remove them.
 
 ---
 
@@ -72,7 +72,7 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 | Incidents | Read only |
 | PayTo | Read only |
 
-**Key difference from Admin:** Cannot lock periods, lodge BAS, manage integrations, or resolve incidents.
+**Key difference from Admin:** Cannot lock periods, lodge BAS, manage integrations, or resolve incidents. Cannot invite or manage team members.
 
 ---
 
@@ -94,7 +94,7 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 | Team Management | **No** |
 | Organisation Settings | **No** |
 
-**Key privilege:** Can switch between client organisations. Cannot manage periods, delete accounts, or change integrations.
+**Key privilege:** Can switch between client organisations. Cannot manage periods, delete accounts, or change integrations. Cannot invite or manage team members.
 
 ---
 
@@ -112,7 +112,39 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 | PayTo | Read only |
 | Everything else | **No access** |
 
-**Key characteristic:** Strictly read-only. Cannot create, modify, or delete anything.
+**Key characteristic:** Strictly read-only. Cannot create, modify, or delete anything. Cannot invite or manage team members.
+
+---
+
+## Invitation Restrictions
+
+Not every role can invite every other role. The system enforces a strict hierarchy:
+
+| Your Role | Can Invite | Cannot Invite |
+|-----------|-----------|--------------|
+| **Owner** | Owner, Admin, Member, Agent, Regulator | — |
+| **Admin** | Admin, Member, Agent, Regulator | Owner |
+| **Member** | — | All (no invite permission) |
+| **Agent** | — | All (no invite permission) |
+| **Regulator** | — | All (no invite permission) |
+
+## Role Change Restrictions
+
+| Your Role | Can Change Roles Of | Can Change To |
+|-----------|-------------------|--------------|
+| **Owner** | Anyone (except self) | Any role |
+| **Admin** | Member, Agent, Regulator | Member, Agent, Regulator only |
+| Others | — | Cannot change roles |
+
+**Important:** Admins cannot change the role of another Admin or an Owner. Only the Owner can promote someone to Admin or Owner, or demote an Admin.
+
+## Removal Restrictions
+
+| Your Role | Can Remove |
+|-----------|-----------|
+| **Owner** | Anyone (except self) |
+| **Admin** | Member, Agent, Regulator only |
+| Others | Cannot remove members |
 
 ---
 
@@ -121,7 +153,7 @@ APGMS uses role-based access control (RBAC) to manage what each team member can 
 1. Go to **Team** in the sidebar (under Setup)
 2. Click **Invite Member**
 3. Enter their full name and email address
-4. Select the appropriate role from the dropdown
+4. Select the appropriate role from the dropdown (only roles you have authority to assign will appear)
 5. Click **Send Invite**
 
 The invited user will be added to your organisation with the selected role.
@@ -130,19 +162,19 @@ The invited user will be added to your organisation with the selected role.
 
 1. Go to **Team** in the sidebar
 2. Click on the team member's row
-3. In the edit modal, select a new role from the **Role** dropdown
+3. In the edit modal, select a new role from the **Role** dropdown (only roles you can assign will appear; if you don't have authority, the role will be shown as read-only)
 4. Click **Save Changes**
 
-**Note:** Only the Owner can change roles. You cannot change your own role.
+**Note:** You cannot change your own role. The dropdown will only show roles within your authority.
 
 ## How to Remove a Team Member
 
 1. Go to **Team** in the sidebar
 2. Click on the team member's row
-3. Click the red **Remove** button at the bottom left
+3. Click the red **Remove** button at the bottom left (only visible if you have authority over their role)
 4. Confirm the removal
 
-**Note:** Only the Owner can remove members. This action cannot be undone.
+**Note:** This action cannot be undone.
 
 ---
 
@@ -161,6 +193,7 @@ The invited user will be added to your organisation with the selected role.
 ## Security Notes
 
 - The **System** role is reserved for internal automated processes and cannot be assigned to users
-- All role changes are recorded in the **Audit Log**
+- All role changes, invitations, and removals are recorded in the **Audit Log**
 - Regulator accounts have the most restricted access by design
 - Agent accounts can only access client organisations they have been explicitly granted access to
+- The role hierarchy prevents privilege escalation — an Admin cannot create an Owner, and a Member cannot invite anyone

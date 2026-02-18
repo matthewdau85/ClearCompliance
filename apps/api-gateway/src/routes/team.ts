@@ -10,7 +10,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { Action, type Role } from '@clearcompliance/shared';
+import { Action, type Role, INVITABLE_ROLES, ASSIGNABLE_ROLES } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { EmailService } from '../services/emailService.js';
@@ -101,6 +101,15 @@ export async function teamRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
       const body = InviteSchema.parse(request.body);
+
+      // Enforce role hierarchy: callers can only invite roles they're allowed to
+      const allowedRoles = INVITABLE_ROLES[auth.role] ?? [];
+      if (!allowedRoles.includes(body.role)) {
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: `Your role (${auth.role}) cannot invite users as ${body.role}`,
+        });
+      }
 
       // Check if user with this email already exists
       const existing = await fastify.prisma.user.findUnique({
@@ -196,8 +205,8 @@ export async function teamRoutes(fastify: FastifyInstance) {
   /**
    * PATCH /team/members/:userId
    *
-   * Update a member's role.
-   * RBAC: OWNER only (ORG_USERS_MANAGE, but additional check: must be OWNER).
+   * Update a member's name or role.
+   * RBAC: ORG_USERS_MANAGE (OWNER/ADMIN). Role changes enforced by hierarchy.
    * Cannot change own role.
    */
   fastify.patch<{ Params: { userId: string } }>(
@@ -223,14 +232,6 @@ export async function teamRoutes(fastify: FastifyInstance) {
       const { userId } = request.params;
       const body = UpdateMemberSchema.parse(request.body);
 
-      // Only OWNER can change roles
-      if (body.role && auth.role !== 'OWNER') {
-        return reply.status(403).send({
-          error: 'Forbidden',
-          message: 'Only the organisation owner can change member roles',
-        });
-      }
-
       // Cannot change own role
       if (body.role && userId === auth.userId) {
         return reply.status(400).send({
@@ -249,6 +250,25 @@ export async function teamRoutes(fastify: FastifyInstance) {
           error: 'Not Found',
           message: 'User not found in this organisation',
         });
+      }
+
+      // Enforce role hierarchy for role changes
+      if (body.role) {
+        const assignable = ASSIGNABLE_ROLES[auth.role] ?? [];
+        // Caller must be allowed to assign the new role
+        if (!assignable.includes(body.role)) {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: `Your role (${auth.role}) cannot assign the ${body.role} role`,
+          });
+        }
+        // Caller must also have authority over the target's current role
+        if (!assignable.includes(existing.role)) {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: `Your role (${auth.role}) cannot change the role of a ${existing.role}`,
+          });
+        }
       }
 
       const changes: Record<string, { old: unknown; new: unknown }> = {};
@@ -307,7 +327,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
    * DELETE /team/members/:userId
    *
    * Remove (deactivate) a member from the organisation.
-   * RBAC: OWNER only (ORG_USERS_MANAGE, but additional check: must be OWNER).
+   * RBAC: ORG_USERS_MANAGE (OWNER/ADMIN). Enforced by role hierarchy.
    * Cannot remove self.
    */
   fastify.delete<{ Params: { userId: string } }>(
@@ -320,15 +340,6 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
-
-      // Only OWNER can remove members
-      if (auth.role !== 'OWNER') {
-        return reply.status(403).send({
-          error: 'Forbidden',
-          message: 'Only the organisation owner can remove members',
-        });
-      }
-
       const { userId } = request.params;
 
       // Cannot remove self
@@ -348,6 +359,15 @@ export async function teamRoutes(fastify: FastifyInstance) {
         return reply.status(404).send({
           error: 'Not Found',
           message: 'User not found in this organisation',
+        });
+      }
+
+      // Enforce role hierarchy: caller must have authority over the target's role
+      const assignable = ASSIGNABLE_ROLES[auth.role] ?? [];
+      if (!assignable.includes(existing.role)) {
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: `Your role (${auth.role}) cannot remove a ${existing.role}`,
         });
       }
 

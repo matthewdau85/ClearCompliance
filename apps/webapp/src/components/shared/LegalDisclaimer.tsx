@@ -9,6 +9,7 @@
  * @module @clearcompliance/webapp
  */
 
+import { Link } from 'react-router-dom';
 import { Scale, ExternalLink } from 'lucide-react';
 
 interface LegalDisclaimerProps {
@@ -36,7 +37,11 @@ export function LegalDisclaimer({ compact = false, className = '' }: LegalDiscla
         >
           ATO
         </a>{' '}
-        or a registered tax agent for guidance.
+        or a registered tax agent for guidance.{' '}
+        <Link to="/legal" className="underline hover:text-foreground">
+          View full disclaimer
+        </Link>
+        .
       </p>
     );
   }

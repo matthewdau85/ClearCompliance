@@ -373,3 +373,21 @@ export function getCapabilities(role: Role): Action[] {
 export function isValidRole(role: string): role is Role {
   return Object.values(Role).includes(role as Role);
 }
+
+/**
+ * Which roles each role can invite to the organisation.
+ * OWNER can invite all; ADMIN can invite peers and below (not OWNER).
+ */
+export const INVITABLE_ROLES: Record<string, readonly string[]> = {
+  [Role.OWNER]: [Role.OWNER, Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+  [Role.ADMIN]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+};
+
+/**
+ * Which roles each role can assign (change a member's role to).
+ * OWNER can assign any role; ADMIN can only assign subordinate roles.
+ */
+export const ASSIGNABLE_ROLES: Record<string, readonly string[]> = {
+  [Role.OWNER]: [Role.OWNER, Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+  [Role.ADMIN]: [Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+};
