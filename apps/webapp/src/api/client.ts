@@ -1557,21 +1557,21 @@ export class ApiClient {
   async inviteTeamMember(data: {
     email: string;
     name: string;
-    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
   }): Promise<{ member: TeamMember }> {
     return this.request('POST', '/team/invite', data);
   }
 
   async updateTeamMemberRole(
     userId: string,
-    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY',
   ): Promise<{ member: TeamMember }> {
     return this.request('PATCH', `/team/members/${userId}`, { role });
   }
 
   async updateTeamMember(
     userId: string,
-    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' },
+    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' },
   ): Promise<{ member: TeamMember }> {
     return this.request('PATCH', `/team/members/${userId}`, data);
   }

@@ -2158,7 +2158,7 @@ export class DemoApiClient extends ApiClient {
   async inviteTeamMember(data: {
     email: string;
     name: string;
-    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
   }): Promise<{ member: TeamMember }> {
     const now = new Date().toISOString();
     return {
@@ -2175,14 +2175,14 @@ export class DemoApiClient extends ApiClient {
 
   async updateTeamMemberRole(
     userId: string,
-    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY',
   ): Promise<{ member: TeamMember }> {
     return this.updateTeamMember(userId, { role });
   }
 
   async updateTeamMember(
     userId: string,
-    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' },
+    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' },
   ): Promise<{ member: TeamMember }> {
     const existing = DEMO_USERS.find((u) => u.id === userId);
     if (!existing) {
