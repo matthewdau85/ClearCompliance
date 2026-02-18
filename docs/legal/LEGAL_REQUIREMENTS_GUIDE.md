@@ -454,43 +454,43 @@ These placeholders are in documents that must be completed before any capital ra
 
 ## 9. Gap Analysis Table
 
-| # | Requirement | Statute | Document | Status | Action |
-|---|-------------|---------|----------|--------|--------|
-| 1 | Tax agent disclaimer in ToU | TASA s90-1 | TOU-001 s3 | **Compliant** | None |
-| 2 | Tax agent disclaimer in marketing | TASA s90-5 | Birchal copy | **Partial** | Add "not a registered tax/BAS agent" |
-| 3 | TASA disclaimer in ClearLearn | TASA s90-1 | None | **Gap** | Add "educational only, not tax advice" |
-| 4 | AFSL / no financial advice | Corp Act Ch 7 | TOU-001 s3 | **Compliant** | None |
-| 5 | CSF Offer Document | Corp Act s738G | CSF Offer Doc | **Gap** | Complete 73 placeholders; securities lawyer |
-| 6 | CSF risk warning | Corp Act s738ZG | Birchal copy s5 | **Compliant** | Text correctly drafted |
-| 7 | CSF cooling-off disclosure | Corp Act s738ZF | CSF Offer Doc s7.2 | **Compliant** | Text correct |
-| 8 | CSF intermediary engagement | Corp Act s738C | None | **Gap** | Engage Birchal |
-| 9 | Financial statements for CSF | Corp Act s738L | None | **Gap** | Prepare audited/reviewed statements |
-| 10 | Directors sign-off on offer doc | Corp Act s738K | None | **Gap** | Obtain formal sign-off |
-| 11 | Company constitution | Corp Act | None in repo | **Gap** | Obtain; review for CSF compatibility |
-| 12 | Privacy Policy APP 1-13 | Privacy Act 1988 | PP-001 | **Compliant** | Complete ABN placeholder |
-| 13 | Privacy Impact Assessment | Privacy Act 1988 | PIA-001 | **Compliant** | Sign-off pending |
-| 14 | NDB procedures | Privacy Act Part IIIC | PP-001 s9, IR runbook | **Compliant** | None |
-| 15 | Cross-border disclosure (AI) | Privacy Act APP 8 | PP-001 s5 | **Partial** | Assess Claude API cross-border |
-| 16 | TFN handling policy | Privacy Act s8WB | None | **Gap** | Document TFN procedures |
-| 17 | Consumer guarantees | ACL s60-62 | TOU-001 s7.2 | **Compliant** | None |
-| 18 | Unfair contract terms | ACL Part 2-3 | TOU-001 | **Partial** | Legal review of s8 and s11 |
-| 19 | No misleading conduct | ACL s18 | Marketing docs | **Partial** | Review marketing claims |
-| 20 | ATO DSP registration | ATO DSP | None submitted | **Gap** | Submit DSP application |
-| 21 | DSP OSF self-assessment | ATO DSP OSF | DSP-001 | **Partial** | Resolve 5 Partially Compliant domains |
-| 22 | DSP integration testing | ATO DSP | None | **Gap** | SBR/STP testing with ATO |
-| 23 | ISO 27001 SoA | ISO 27001:2022 | ISO-SOA-001 | **Compliant** | 76% full, 92% inc. partial |
-| 24 | SOC 2 TSC mapping | AICPA SOC 2 | SOC2-001 | **Compliant** | 96% coverage |
-| 25 | ASD E8 MFA | ASD E8 | QA-CS-001 | **Gap** | MFA planned for v1.12.0 |
-| 26 | Patent filing | Patents Act 1990 | Patent spec | **Gap** | Drafted; not filed |
-| 27 | ToU complete placeholders | Multiple | TOU-001 | **Partial** | 3 [INSERT] to complete |
-| 28 | Data retention | TAA 1953 s262A | DRP-001 | **Compliant** | 7-year retention |
-| 29 | Record-keeping disclosure | TAA 1953 s262A | TOU-001 s4.6 | **Compliant** | Users informed |
-| 30 | CSF annual reporting | Corp Act s738ZI | CSF Offer Doc s7.2 | **Partial** | Procedure not documented |
-| 31 | CSF ongoing disclosure | Corp Act s738ZM | None | **Gap** | Document requirements |
-| 32 | Governance sign-offs | All frameworks | All governance docs | **Partial** | All have "Pending" sign-off |
-| 33 | External pen test | DSP D7, ISO A.5.35 | PTP-001 | **Gap** | Target Q2 2026 |
-| 34 | Vendor assessment | DSP D8, ISO A.5.19 | VMP-001 | **Partial** | No formal assessments done |
-| 35 | BAS lodgment TASA boundary | TASA s50-10 | None | **Gap** | Document legal analysis |
+| # | Requirement | Statute | Status / Document | Action |
+|---|-------------|---------|------------------|--------|
+| 1 | Tax agent disclaimer in ToU | TASA s90-1 | **Compliant** — TOU-001 s3 | None |
+| 2 | Tax agent disclaimer in marketing | TASA s90-5 | **Partial** — Birchal copy | Add "not a registered tax/BAS agent" |
+| 3 | TASA disclaimer in ClearLearn | TASA s90-1 | **Gap** — None | Add "educational only, not tax advice" |
+| 4 | AFSL / no financial advice | Corp Act Ch 7 | **Compliant** — TOU-001 s3 | None |
+| 5 | CSF Offer Document | Corp Act s738G | **Gap** — CSF Offer Doc | Complete 73 placeholders; securities lawyer |
+| 6 | CSF risk warning | Corp Act s738ZG | **Compliant** — Birchal copy s5 | Text correctly drafted |
+| 7 | CSF cooling-off disclosure | Corp Act s738ZF | **Compliant** — CSF Offer Doc s7.2 | Text correct |
+| 8 | CSF intermediary engagement | Corp Act s738C | **Gap** — None | Engage Birchal |
+| 9 | Financial statements for CSF | Corp Act s738L | **Gap** — None | Prepare audited/reviewed statements |
+| 10 | Directors sign-off on offer doc | Corp Act s738K | **Gap** — None | Obtain formal sign-off |
+| 11 | Company constitution | Corp Act | **Gap** — None in repo | Obtain; review for CSF compatibility |
+| 12 | Privacy Policy APP 1-13 | Privacy Act 1988 | **Compliant** — PP-001 | Complete ABN placeholder |
+| 13 | Privacy Impact Assessment | Privacy Act 1988 | **Compliant** — PIA-001 | Sign-off pending |
+| 14 | NDB procedures | Privacy Act Part IIIC | **Compliant** — PP-001 s9, IR runbook | None |
+| 15 | Cross-border disclosure (AI) | Privacy Act APP 8 | **Partial** — PP-001 s5 | Assess Claude API cross-border |
+| 16 | TFN handling policy | Privacy Act s8WB | **Gap** — None | Document TFN procedures |
+| 17 | Consumer guarantees | ACL s60-62 | **Compliant** — TOU-001 s7.2 | None |
+| 18 | Unfair contract terms | ACL Part 2-3 | **Partial** — TOU-001 | Legal review of s8 and s11 |
+| 19 | No misleading conduct | ACL s18 | **Partial** — Marketing docs | Review marketing claims |
+| 20 | ATO DSP registration | ATO DSP | **Gap** — None submitted | Submit DSP application |
+| 21 | DSP OSF self-assessment | ATO DSP OSF | **Partial** — DSP-001 | Resolve 5 Partially Compliant domains |
+| 22 | DSP integration testing | ATO DSP | **Gap** — None | SBR/STP testing with ATO |
+| 23 | ISO 27001 SoA | ISO 27001:2022 | **Compliant** — ISO-SOA-001 | 76% full, 92% inc. partial |
+| 24 | SOC 2 TSC mapping | AICPA SOC 2 | **Compliant** — SOC2-001 | 96% coverage |
+| 25 | ASD E8 MFA | ASD E8 | **Gap** — QA-CS-001 | MFA planned for v1.12.0 |
+| 26 | Patent filing | Patents Act 1990 | **Gap** — Patent spec | Drafted; not filed |
+| 27 | ToU complete placeholders | Multiple | **Partial** — TOU-001 | 3 [INSERT] to complete |
+| 28 | Data retention | TAA 1953 s262A | **Compliant** — DRP-001 | 7-year retention |
+| 29 | Record-keeping disclosure | TAA 1953 s262A | **Compliant** — TOU-001 s4.6 | Users informed |
+| 30 | CSF annual reporting | Corp Act s738ZI | **Partial** — CSF Offer Doc s7.2 | Procedure not documented |
+| 31 | CSF ongoing disclosure | Corp Act s738ZM | **Gap** — None | Document requirements |
+| 32 | Governance sign-offs | All frameworks | **Partial** — All governance docs | All have "Pending" sign-off |
+| 33 | External pen test | DSP D7, ISO A.5.35 | **Gap** — PTP-001 | Target Q2 2026 |
+| 34 | Vendor assessment | DSP D8, ISO A.5.19 | **Partial** — VMP-001 | No formal assessments done |
+| 35 | BAS lodgment TASA boundary | TASA s50-10 | **Gap** — None | Document legal analysis |
 
 ---
 

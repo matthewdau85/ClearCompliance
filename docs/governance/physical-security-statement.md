@@ -55,11 +55,11 @@ ClearCompliance requires the following certifications from its cloud hosting pro
 
 ### Major Cloud Providers — Certification Status
 
-| Provider | ISO 27001 | SOC 2 | ISO 27017 | ISO 27018 | IRAP | AU Region |
-|----------|-----------|-------|-----------|-----------|------|-----------|
-| AWS | Yes | Yes | Yes | Yes | Yes | ap-southeast-2 (Sydney) |
-| Google Cloud | Yes | Yes | Yes | Yes | Yes | australia-southeast1 (Sydney) |
-| Azure | Yes | Yes | Yes | Yes | Yes | Australia East (Sydney) |
+| Provider | ISO 27001 / SOC 2 | ISO 27017 / 27018 | IRAP | AU Region |
+|----------|-------------------|-------------------|------|-----------|
+| AWS | Yes / Yes | Yes / Yes | Yes | ap-southeast-2 (Sydney) |
+| Google Cloud | Yes / Yes | Yes / Yes | Yes | australia-southeast1 (Sydney) |
+| Azure | Yes / Yes | Yes / Yes | Yes | Australia East (Sydney) |
 
 ## 5. Data Residency
 

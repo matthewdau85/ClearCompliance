@@ -299,20 +299,20 @@ Create a 10% ESOP before the raise. This dilutes the founder, not investors, and
 
 ### Year 1 Revenue (Months 1-12)
 
-| Month | New Users | Total Users | Paying Users | MRR | Notes |
-|-------|-----------|-------------|--------------|-----|-------|
-| 1 | 5 | 5 | 0 | $0 | Free beta |
-| 2 | 5 | 10 | 0 | $0 | Free beta |
-| 3 | 8 | 18 | 0 | $0 | Free beta |
-| 4 | 7 | 25 | 5 | $245 | First conversions from month 1 cohort |
-| 5 | 10 | 35 | 10 | $540 | |
-| 6 | 15 | 50 | 18 | $1,070 | End of free period for early cohorts |
-| 7 | 12 | 58 | 25 | $1,525 | First BAS agent partnership |
-| 8 | 15 | 68 | 32 | $2,010 | |
-| 9 | 18 | 80 | 40 | $2,620 | September quarter BAS — peak usage |
-| 10 | 15 | 88 | 48 | $3,240 | |
-| 11 | 20 | 100 | 55 | $3,795 | **Birchal campaign launches** |
-| 12 | 25 | 115 | 65 | $4,535 | |
+| Month | Users (New / Total) | Paying | MRR | Notes |
+|-------|---------------------|--------|-----|-------|
+| 1 | 5 / 5 | 0 | $0 | Free beta |
+| 2 | 5 / 10 | 0 | $0 | Free beta |
+| 3 | 8 / 18 | 0 | $0 | Free beta |
+| 4 | 7 / 25 | 5 | $245 | First conversions from month 1 cohort |
+| 5 | 10 / 35 | 10 | $540 | |
+| 6 | 15 / 50 | 18 | $1,070 | End of free period for early cohorts |
+| 7 | 12 / 58 | 25 | $1,525 | First BAS agent partnership |
+| 8 | 15 / 68 | 32 | $2,010 | |
+| 9 | 18 / 80 | 40 | $2,620 | September quarter BAS — peak usage |
+| 10 | 15 / 88 | 48 | $3,240 | |
+| 11 | 20 / 100 | 55 | $3,795 | **Birchal campaign launches** |
+| 12 | 25 / 115 | 65 | $4,535 | |
 
 **Year 1 total revenue: ~$19,580**
 **Year 1 ARR (exit rate): ~$54,420**
@@ -321,12 +321,12 @@ Assumptions: 3% monthly churn. Average revenue per user $55/month (weighted mix 
 
 ### Year 2 Revenue (Months 13-24)
 
-| Quarter | New Users | Total Users | Paying Users | Quarterly Revenue | Notes |
-|---------|-----------|-------------|--------------|-------------------|-------|
-| Q1 Y2 | 80 | 175 | 110 | $20,500 | Post-raise momentum, 2 new hires |
-| Q2 Y2 | 100 | 245 | 160 | $32,800 | First accounting firm partnership |
-| Q3 Y2 | 120 | 320 | 220 | $48,400 | March quarter BAS — peak |
-| Q4 Y2 | 140 | 400 | 280 | $64,400 | |
+| Quarter | Users (New / Total) | Paying Users | Quarterly Revenue | Notes |
+|---------|---------------------|--------------|-------------------|-------|
+| Q1 Y2 | 80 / 175 | 110 | $20,500 | Post-raise momentum, 2 new hires |
+| Q2 Y2 | 100 / 245 | 160 | $32,800 | First accounting firm partnership |
+| Q3 Y2 | 120 / 320 | 220 | $48,400 | March quarter BAS — peak |
+| Q4 Y2 | 140 / 400 | 280 | $64,400 | |
 
 **Year 2 total revenue: ~$166,100**
 **Year 2 ARR (exit rate): ~$257,600**
@@ -371,13 +371,13 @@ Assumptions: Churn drops to 2% monthly. ARPU increases to $72/month. Xero market
 
 ### Hire Sequence
 
-| # | Role | When | Trigger | Why | Cost |
-|---|------|------|---------|-----|------|
-| 1 | **Cust. Success** | M4-5 | 20+ users, support unsustainable | Onboarding, support, calc validation. | $80-100k |
-| 2 | **Full-Stack Dev** | M12-14 | Backlog, integrations >30% | Bus factor 1->2. Integrations + features. | $120-150k |
-| 3 | **Growth** | M15-18 | 150+ users, organic plateau | Content, SEO, paid, partnerships. | $90-120k |
-| 4 | **Compliance** | M18-20 | SOC 2 or DSP starts | ISMS docs, audits, privacy. Part-time. | $60-90k |
-| 5 | **Senior Dev** | M20-24 | 500+ users, specialisation | SBR, perf, enterprise (SSO, multi-entity). | $140-170k |
+| # | Role | When | Trigger | Rationale / Cost |
+|---|------|------|---------|------------------|
+| 1 | **Cust. Success** | M4-5 | 20+ users, support unsustainable | Onboarding, support, calc validation. $80-100k |
+| 2 | **Full-Stack Dev** | M12-14 | Backlog, integrations >30% | Bus factor 1->2. Integrations + features. $120-150k |
+| 3 | **Growth** | M15-18 | 150+ users, organic plateau | Content, SEO, paid, partnerships. $90-120k |
+| 4 | **Compliance** | M18-20 | SOC 2 or DSP starts | ISMS docs, audits, privacy. Part-time. $60-90k |
+| 5 | **Senior Dev** | M20-24 | 500+ users, specialisation | SBR, perf, enterprise (SSO, multi-entity). $140-170k |
 
 ### Advisory Board (No Cost / Equity Only)
 
@@ -448,20 +448,18 @@ The codebase has 169 API endpoints, 2,157 automated tests, immutable audit trail
 
 ### Top 10 Risks Ranked by Probability
 
-| # | Risk | Prob | Impact | Why It Matters | Mitigation |
-|---|------|------|--------|----------------|------------|
-| # | Risk | Prob | Impact | Why | Mitigation |
-|---|------|------|--------|-----|------------|
-| 1 | **Sales cycle too long** | 70% | Crit | 3-9mo cycles. SMEs slow. | Free tier. BAS agents 10+. Burn <$40k/mo. |
-| 2 | **Founder burnout** | 65% | Crit | 80hr weeks 12+ months. | Hire support M5. Boundaries. Automate. |
-| 3 | **First calc error** | 55% | High | Wrong PAYGW = harm + liability. | 2,157 tests. Parallel run. PI insurance. |
-| 4 | **No PMF (direct SME)** | 50% | High | SMEs prefer accountants. | Validate B2B2C. Pivot if needed. |
-| 5 | **Competitor launches** | 45% | Med | Xero/MYOB add BAS prep. | Firm lock-in. Crypto evidence moat. |
-| 6 | **DSP harder** | 40% | High | SBR+BCP: 6-12mo, $50-100k. | Start now. SBR in Y2. Engage ATO. |
-| 7 | **Birchal underperforms** | 40% | Med | Retail may not get RegTech. | Backup: angels + grants. |
-| 8 | **Integration breaks** | 35% | Med | API changes consume dev time. | Connector abstraction. 20-30% budget. |
-| 9 | **Regulatory change** | 25% | High | ATO changes rules/mandates. | Plugin arch. Monitor ATO/IPA/CPA. |
-| 10 | **Data breach** | 15% | Crit | NDB, media, fines to $50M. | Encryption + isolation. Pen test. Insurance. |
+| # | Risk | Risk (Prob / Impact) | Why | Mitigation |
+|---|------|----------------------|-----|------------|
+| 1 | **Sales cycle too long** | 70% / Crit | 3-9mo cycles. SMEs slow. | Free tier. BAS agents 10+. Burn <$40k/mo. |
+| 2 | **Founder burnout** | 65% / Crit | 80hr weeks 12+ months. | Hire support M5. Boundaries. Automate. |
+| 3 | **First calc error** | 55% / High | Wrong PAYGW = harm + liability. | 2,157 tests. Parallel run. PI insurance. |
+| 4 | **No PMF (direct SME)** | 50% / High | SMEs prefer accountants. | Validate B2B2C. Pivot if needed. |
+| 5 | **Competitor launches** | 45% / Med | Xero/MYOB add BAS prep. | Firm lock-in. Crypto evidence moat. |
+| 6 | **DSP harder** | 40% / High | SBR+BCP: 6-12mo, $50-100k. | Start now. SBR in Y2. Engage ATO. |
+| 7 | **Birchal underperforms** | 40% / Med | Retail may not get RegTech. | Backup: angels + grants. |
+| 8 | **Integration breaks** | 35% / Med | API changes consume dev time. | Connector abstraction. 20-30% budget. |
+| 9 | **Regulatory change** | 25% / High | ATO changes rules/mandates. | Plugin arch. Monitor ATO/IPA/CPA. |
+| 10 | **Data breach** | 15% / Crit | NDB, media, fines to $50M. | Encryption + isolation. Pen test. Insurance. |
 
 ---
 

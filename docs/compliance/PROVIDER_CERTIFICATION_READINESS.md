@@ -527,25 +527,25 @@ Mock connector fully functional. Select and integrate with a PayTo aggregator fo
 
 ## Summary Table
 
-| # | Provider | Developer Program | Auth Method | Connector Status | Certification Status | Priority |
-|---|----------|-------------------|-------------|------------------|---------------------|----------|
-| 1 | **Xero** | Xero App Partner | OAuth 2.0 + PKCE | Built (768 lines) | READY FOR CERTIFICATION | P0 -- Critical |
-| 2 | **MYOB** | MYOB Developer Partner | OAuth 2.0 | Built (644 lines) | READY TO APPLY | P0 -- Critical |
-| 3 | **QuickBooks** | Intuit App Partner | OAuth 2.0 | Built (311 lines) | READY TO APPLY | P1 -- High |
-| 4a | **KeyPay** | Open API | API Key | Built (186 lines) | READY TO INTEGRATE | P1 -- High |
-| 4b | **Employment Hero** | Open API | OAuth 2.0 | Built (240 lines) | READY TO INTEGRATE | P1 -- High |
-| 5 | **Reckon** | Reckon Developer | API Key | Built (250 lines) | READY TO INTEGRATE | P2 -- Medium |
-| 6 | **Square** | Square App Partner | OAuth 2.0 | Built (227 lines) | READY TO APPLY | P2 -- Medium |
-| 7 | **Tyro** | Tyro Activate Partner | OAuth 2.0 | Not built | PARTNERSHIP INQUIRY NEEDED | P2 -- Medium |
-| 8 | **Zeller** | Developer Suite | TBD | Not built | INQUIRY NEEDED | P3 -- Low |
-| 9 | **Lightspeed** | REST API | OAuth 2.0 | Built (227 lines) | READY TO APPLY | P3 -- Low |
-| 10 | **Shopify POS** | Shopify Partners | OAuth 2.0 | Not built | CONNECTOR NEEDED | P3 -- Low |
-| 11a | **Banking (CDR)** | ACCC Accreditation | CDR consent | N/A | FUTURE PHASE | P3 -- Low |
-| 11b | **Banking (Basiq)** | Basiq API | API Key | Built (484 lines + Big 4 stubs) | READY TO INTEGRATE | P0 -- Critical |
-| 12 | **ATO** | DSP Registration | Machine Credential | Framework (1,051 lines) | DSP REGISTRATION REQUIRED | P0 -- Critical |
-| 13 | **ADP** | ADP Marketplace | TBD | Not built | INQUIRY NEEDED | P3 -- Low |
-| 14 | **Deel** | REST API | OAuth 2.0 | Not built | CONNECTOR NEEDED | P3 -- Low |
-| 15 | **PayTo** | NPP Aggregator | API Key | Built -- mock (152 lines) | AGGREGATOR NEEDED | P1 -- High |
+| # | Provider | Auth Method | Readiness | Priority |
+|---|----------|-------------|-----------|----------|
+| 1 | **Xero** | OAuth 2.0 + PKCE | Built (768 lines) -- READY FOR CERTIFICATION | P0 -- Critical |
+| 2 | **MYOB** | OAuth 2.0 | Built (644 lines) -- READY TO APPLY | P0 -- Critical |
+| 3 | **QuickBooks** | OAuth 2.0 | Built (311 lines) -- READY TO APPLY | P1 -- High |
+| 4a | **KeyPay** | API Key | Built (186 lines) -- READY TO INTEGRATE | P1 -- High |
+| 4b | **Employment Hero** | OAuth 2.0 | Built (240 lines) -- READY TO INTEGRATE | P1 -- High |
+| 5 | **Reckon** | API Key | Built (250 lines) -- READY TO INTEGRATE | P2 -- Medium |
+| 6 | **Square** | OAuth 2.0 | Built (227 lines) -- READY TO APPLY | P2 -- Medium |
+| 7 | **Tyro** | OAuth 2.0 | Not built -- PARTNERSHIP INQUIRY NEEDED | P2 -- Medium |
+| 8 | **Zeller** | TBD | Not built -- INQUIRY NEEDED | P3 -- Low |
+| 9 | **Lightspeed** | OAuth 2.0 | Built (227 lines) -- READY TO APPLY | P3 -- Low |
+| 10 | **Shopify POS** | OAuth 2.0 | Not built -- CONNECTOR NEEDED | P3 -- Low |
+| 11a | **Banking (CDR)** | CDR consent | N/A -- FUTURE PHASE | P3 -- Low |
+| 11b | **Banking (Basiq)** | API Key | Built (484 lines + Big 4) -- READY TO INTEGRATE | P0 -- Critical |
+| 12 | **ATO** | Machine Credential | Framework (1,051 lines) -- DSP REGISTRATION REQUIRED | P0 -- Critical |
+| 13 | **ADP** | TBD | Not built -- INQUIRY NEEDED | P3 -- Low |
+| 14 | **Deel** | OAuth 2.0 | Not built -- CONNECTOR NEEDED | P3 -- Low |
+| 15 | **PayTo** | API Key | Built mock (152 lines) -- AGGREGATOR NEEDED | P1 -- High |
 
 ### Readiness Summary
 

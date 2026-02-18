@@ -325,10 +325,10 @@ const reconciliationService = new ReconciliationService(prisma, config);
 
 **Variance Analysis:**
 
-| Tax Type | Expected | Actual | Variance | Variance % | Status |
-|----------|----------|--------|----------|------------|--------|
-| PAYGW | 215,000 | 215,000 | 0 | 0.00% | MATCHED |
-| GST | 50,000 | 50,000 | 0 | 0.00% | MATCHED |
+| Tax Type | Expected | Actual | Variance (%) | Status |
+|----------|----------|--------|-------------|--------|
+| PAYGW | 215,000 | 215,000 | 0 (0.00%) | MATCHED |
+| GST | 50,000 | 50,000 | 0 (0.00%) | MATCHED |
 
 **Result:** `status: BALANCED`, `canLock: true`
 
@@ -352,10 +352,10 @@ const reconciliationService = new ReconciliationService(prisma, config);
 
 **Variance Analysis:**
 
-| Tax Type | Expected | Actual | Variance | Variance % | Status |
-|----------|----------|--------|----------|------------|--------|
-| PAYGW | 215,000 | 200,000 | -15,000 | -6.98% | UNDER |
-| GST | 50,000 | 50,000 | 0 | 0.00% | MATCHED |
+| Tax Type | Expected | Actual | Variance (%) | Status |
+|----------|----------|--------|-------------|--------|
+| PAYGW | 215,000 | 200,000 | -15,000 (-6.98%) | UNDER |
+| GST | 50,000 | 50,000 | 0 (0.00%) | MATCHED |
 
 **Decision:**
 - PAYGW under-allocation: |{-6.98%}| = 6.98% > 1.00% threshold
@@ -381,9 +381,9 @@ const reconciliationService = new ReconciliationService(prisma, config);
 
 **Variance Analysis:**
 
-| Tax Type | Expected | Actual | Variance | Variance % | Status |
-|----------|----------|--------|----------|------------|--------|
-| PAYGW | 215,000 | 250,000 | +35,000 | +16.28% | OVER |
+| Tax Type | Expected | Actual | Variance (%) | Status |
+|----------|----------|--------|-------------|--------|
+| PAYGW | 215,000 | 250,000 | +35,000 (+16.28%) | OVER |
 
 **Decision:**
 - PAYGW over-allocation: 16.28% > 1.00% threshold, but `allowOverAllocation: true`
@@ -408,9 +408,9 @@ const reconciliationService = new ReconciliationService(prisma, config);
 
 **Variance Analysis:**
 
-| Tax Type | Expected | Actual | Variance | Variance % | Status |
-|----------|----------|--------|----------|------------|--------|
-| PAYGW | 215,000 | 214,000 | -1,000 | -0.47% | UNDER |
+| Tax Type | Expected | Actual | Variance (%) | Status |
+|----------|----------|--------|-------------|--------|
+| PAYGW | 215,000 | 214,000 | -1,000 (-0.47%) | UNDER |
 
 **Decision:**
 - PAYGW under-allocation: |{-0.47%}| = 0.47% <= 1.00% threshold

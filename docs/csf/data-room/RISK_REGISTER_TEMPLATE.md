@@ -18,41 +18,41 @@
 
 ## Technology & Product Risks
 
-| # | Risk | Rating | Description | Mitigation | Status |
-|---|------|--------|-------------|------------|--------|
-| T1 | **Mock auth** | HIGH | Header-based dev auth; prod needs JWT. | JWT top priority. ALB Cognito as interim. | Open |
-| T2 | **Tax tables** | MED | PAYGW hardcoded 2024/25. Annual update. | Pluggable tables. Process documented. | Monitoring |
-| T3 | **Connectors** | HIGH | Xero/MYOB connectors framework-only. | Framework complete. Funded. | Open |
-| T4 | **Rate limiting** | LOW | In-memory; no horizontal scaling. | Redis-backed planned for prod. | Planned |
-| T5 | **Single cloud** | LOW | AWS ap-southeast-2 only. | Standard arch; migration possible. | Accepted |
+| # | Risk | Rating | Description & Mitigation | Status |
+|---|------|--------|--------------------------|--------|
+| T1 | **Mock auth** | HIGH | Header-based dev auth; prod needs JWT. *Mitigation:* JWT top priority. ALB Cognito as interim. | Open |
+| T2 | **Tax tables** | MED | PAYGW hardcoded 2024/25. Annual update. *Mitigation:* Pluggable tables. Process documented. | Monitoring |
+| T3 | **Connectors** | HIGH | Xero/MYOB connectors framework-only. *Mitigation:* Framework complete. Funded. | Open |
+| T4 | **Rate limiting** | LOW | In-memory; no horizontal scaling. *Mitigation:* Redis-backed planned for prod. | Planned |
+| T5 | **Single cloud** | LOW | AWS ap-southeast-2 only. *Mitigation:* Standard arch; migration possible. | Accepted |
 
 ## Business & Market Risks
 
-| # | Risk | Rating | Description | Mitigation | Status |
-|---|------|--------|-------------|------------|--------|
-| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. | Built (2,157 tests). Funding for GTM. | Open |
-| B2 | **Market adoption** | HIGH | Xero/MYOB exist. Switching inertia. | Crypto evidence + compliance-first. | Open |
-| B3 | **Competition** | MED | Xero/MYOB/QBO offer tax in suites. | Immutable audit trail differentiator. | Monitoring |
-| B4 | **Key person** | HIGH | [NEED: Dependencies] | [NEED: Insurance, docs, succession] | [NEED] |
-| B5 | **More funding** | MED | May need capital for profitability. | Runway estimates. Milestone spending. | Open |
+| # | Risk | Rating | Description & Mitigation | Status |
+|---|------|--------|--------------------------|--------|
+| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. *Mitigation:* Built (2,157 tests). Funding for GTM. | Open |
+| B2 | **Market adoption** | HIGH | Xero/MYOB exist. Switching inertia. *Mitigation:* Crypto evidence + compliance-first. | Open |
+| B3 | **Competition** | MED | Xero/MYOB/QBO offer tax in suites. *Mitigation:* Immutable audit trail differentiator. | Monitoring |
+| B4 | **Key person** | HIGH | [NEED: Dependencies] *Mitigation:* [NEED: Insurance, docs, succession] | [NEED] |
+| B5 | **More funding** | MED | May need capital for profitability. *Mitigation:* Runway estimates. Milestone spending. | Open |
 
 ## Regulatory & Compliance Risks
 
-| # | Risk | Rating | Description | Mitigation | Status |
-|---|------|--------|-------------|------------|--------|
-| R1 | **DSP registration** | HIGH | ATO DSP required. May be delayed. | 30 docs. 7/12 domains Compliant. | In progress |
-| R2 | **Regulatory change** | MED | ATO changes may need updates. | Pluggable tax rules engine. | Monitoring |
-| R3 | **Data breach** | MED | Sensitive data. Breach = action. | AES-256-GCM, RBAC, isolation (16 models). | Controls |
-| R4 | **Privacy Act** | LOW | Must comply with APPs. | PP-001 + DRP-001: 7-year retention. | Controls |
+| # | Risk | Rating | Description & Mitigation | Status |
+|---|------|--------|--------------------------|--------|
+| R1 | **DSP registration** | HIGH | ATO DSP required. May be delayed. *Mitigation:* 30 docs. 7/12 domains Compliant. | In progress |
+| R2 | **Regulatory change** | MED | ATO changes may need updates. *Mitigation:* Pluggable tax rules engine. | Monitoring |
+| R3 | **Data breach** | MED | Sensitive data. Breach = action. *Mitigation:* AES-256-GCM, RBAC, isolation (16 models). | Controls |
+| R4 | **Privacy Act** | LOW | Must comply with APPs. *Mitigation:* PP-001 + DRP-001: 7-year retention. | Controls |
 
 ## Investment-Specific Risks
 
-| # | Risk | Rating | Description | Mitigation | Status |
-|---|------|--------|-------------|------------|--------|
-| I1 | **Illiquidity** | HIGH | No listing. No secondary market. | Only invest what you can hold long-term. | Inherent |
-| I2 | **Dilution** | MEDIUM | Future raises may dilute CSF holders. | [NEED: Anti-dilution protections] | [NEED] |
-| I3 | **No dividends** | HIGH | Pre-revenue; no near-term dividends. | Returns via future exit or event. | Expected |
-| I4 | **Valuation** | MED | Pre-revenue valuation uncertain. | [NEED: Valuation basis] | [NEED] |
+| # | Risk | Rating | Description & Mitigation | Status |
+|---|------|--------|--------------------------|--------|
+| I1 | **Illiquidity** | HIGH | No listing. No secondary market. *Mitigation:* Only invest what you can hold long-term. | Inherent |
+| I2 | **Dilution** | MEDIUM | Future raises may dilute CSF holders. *Mitigation:* [NEED: Anti-dilution protections] | [NEED] |
+| I3 | **No dividends** | HIGH | Pre-revenue; no near-term dividends. *Mitigation:* Returns via future exit or event. | Expected |
+| I4 | **Valuation** | MED | Pre-revenue valuation uncertain. *Mitigation:* [NEED: Valuation basis] | [NEED] |
 
 ---
 

@@ -473,18 +473,20 @@ The following table shows the distribution of risks after mitigating controls ar
 
 ### 6.2 Mitigation Actions
 
-| Action ID | Risk ID | Action | Priority | Owner | Target | Status |
-|-----------|---------|--------|----------|-------|--------|--------|
-| MA-001 | R-001 | Implement PostgreSQL Row Level Security (RLS) policies | High | Engineering | 2026-Q2 | Planned |
-| MA-002 | R-002 | Implement automated JWT secret rotation with dual-key overlap | High | Engineering | 2026-Q2 | Planned |
-| MA-003 | R-003 | Implement MFA (TOTP + WebAuthn) for elevated operations | High | Engineering | 2026-Q2 | Planned |
-| MA-004 | R-005 | Add PostgreSQL trigger to enforce ledger immutability at database level | Medium | Engineering | 2026-Q2 | Planned |
-| MA-005 | R-006 | Implement automated daily hash chain verification with alerting | Medium | Engineering | 2026-Q3 | Planned |
-| MA-006 | R-007 | Implement Ed25519 signing key rotation with key ID tracking | Medium | Engineering | 2026-Q3 | Planned |
-| MA-007 | R-008 | Deploy multi-region architecture with Route 53 failover | Medium | Infrastructure | 2026-Q4 | Planned |
-| MA-008 | R-010 | Implement BAS validation checksums and pre-lodgment comparison | Medium | Engineering | 2026-Q3 | Planned |
-| MA-009 | R-012 | Implement dual-approval for FULL agent access grants | Low | Product | 2026-Q3 | Planned |
-| MA-010 | R-014 | Implement quarterly automated backup restoration tests | Medium | Infrastructure | 2026-Q3 | Planned |
+| Action ID | Risk ID | Action | Priority | Status |
+|-----------|---------|--------|----------|--------|
+| MA-001 | R-001 | Implement PostgreSQL Row Level Security (RLS) policies | High | Planned |
+| MA-002 | R-002 | Implement automated JWT secret rotation with dual-key overlap | High | Planned |
+| MA-003 | R-003 | Implement MFA (TOTP + WebAuthn) for elevated operations | High | Planned |
+| MA-004 | R-005 | Add PostgreSQL trigger to enforce ledger immutability at database level | Medium | Planned |
+| MA-005 | R-006 | Implement automated daily hash chain verification with alerting | Medium | Planned |
+| MA-006 | R-007 | Implement Ed25519 signing key rotation with key ID tracking | Medium | Planned |
+| MA-007 | R-008 | Deploy multi-region architecture with Route 53 failover | Medium | Planned |
+| MA-008 | R-010 | Implement BAS validation checksums and pre-lodgment comparison | Medium | Planned |
+| MA-009 | R-012 | Implement dual-approval for FULL agent access grants | Low | Planned |
+| MA-010 | R-014 | Implement quarterly automated backup restoration tests | Medium | Planned |
+
+*All actions owned by Engineering or Infrastructure. Targets: Q2–Q4 2026.*
 
 ### 6.3 Mitigation Timeline
 
@@ -614,23 +616,25 @@ A review of this risk assessment must be triggered by any of the following event
 
 ## Appendix A: Risk Register Summary Table
 
-| ID | Risk | Category | Likelihood | Impact | Inherent | Residual | Treatment |
-|----|------|----------|------------|--------|----------|----------|-----------|
-| R-001 | Cross-tenant data exposure | Security | Low | Critical | High | Medium | Mitigate |
-| R-002 | JWT secret compromise | Security | Low | Critical | High | Medium | Mitigate |
-| R-003 | Authentication bypass | Security | Low | Critical | High | Medium | Mitigate |
-| R-004 | Incorrect tax calculation | Compliance | Low | Critical | High | Medium | Monitor |
-| R-005 | Ledger data corruption | Data Integrity | Very Low | Critical | Medium | Low | Mitigate |
-| R-006 | Audit trail gap | Data Integrity | Very Low | High | Medium | Low | Mitigate |
-| R-007 | Evidence pack tampering | Data Integrity | Very Low | High | Medium | Low | Mitigate |
-| R-008 | Service unavailability | Operational | Medium | Medium | Medium | Medium | Mitigate |
-| R-009 | Privilege escalation | Security | Low | High | Medium | Low | Monitor |
-| R-010 | BAS lodgment error | Compliance | Low | High | Medium | Medium | Mitigate |
-| R-011 | Concurrent modification | Data Integrity | Medium | Medium | Medium | Low | Accept |
-| R-012 | Agent access abuse | Security | Medium | Medium | Medium | Medium | Mitigate |
-| R-013 | Dependency vulnerability | Security | Medium | Medium | Medium | Medium | Transfer |
-| R-014 | Backup failure | Operational | Low | High | Medium | Medium | Mitigate |
-| R-015 | Regulatory non-compliance | Regulatory | Low | High | Medium | Medium | Monitor |
+| ID | Risk | Category | Risk Level (Inherent → Residual) | Treatment |
+|----|------|----------|----------------------------------|-----------|
+| R-001 | Cross-tenant data exposure | Security | High → Medium | Mitigate |
+| R-002 | JWT secret compromise | Security | High → Medium | Mitigate |
+| R-003 | Authentication bypass | Security | High → Medium | Mitigate |
+| R-004 | Incorrect tax calculation | Compliance | High → Medium | Monitor |
+| R-005 | Ledger data corruption | Data Integrity | Medium → Low | Mitigate |
+| R-006 | Audit trail gap | Data Integrity | Medium → Low | Mitigate |
+| R-007 | Evidence pack tampering | Data Integrity | Medium → Low | Mitigate |
+| R-008 | Service unavailability | Operational | Medium → Medium | Mitigate |
+| R-009 | Privilege escalation | Security | Medium → Low | Monitor |
+| R-010 | BAS lodgment error | Compliance | Medium → Medium | Mitigate |
+| R-011 | Concurrent modification | Data Integrity | Medium → Low | Accept |
+| R-012 | Agent access abuse | Security | Medium → Medium | Mitigate |
+| R-013 | Dependency vulnerability | Security | Medium → Medium | Transfer |
+| R-014 | Backup failure | Operational | Medium → Medium | Mitigate |
+| R-015 | Regulatory non-compliance | Regulatory | Medium → Medium | Monitor |
+
+*Likelihood × Impact detail: R-001–R-004 (Low × Critical), R-005–R-007 (Very Low × Critical/High), R-008/R-011–R-013 (Medium × Medium), R-009–R-010/R-014–R-015 (Low × High).*
 
 ## Appendix B: Glossary
 
