@@ -254,7 +254,7 @@ SENTRY_DSN=<Sentry DSN>
 | CAPTCHA on signup/login | `auth.ts` routes + webapp | 4 hr | Open |
 | ~~Session invalidation on password change~~ | `authService.ts` | ~~2 hr~~ | DONE (all refresh tokens deleted) |
 | IP-based rate limiting | `rateLimiter.ts` | 2 hr | Open |
-| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr | Open |
+| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr | Partial (`mfaRequired` field added; login check pending) |
 
 **Remaining effort:** 3 days
 

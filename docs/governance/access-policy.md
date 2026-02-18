@@ -21,13 +21,13 @@ ClearCompliance implements Role-Based Access Control (RBAC) with a static capabi
 
 ### 3.1 OWNER
 
-The organisation owner. Has full access to all platform capabilities including destructive operations (period deletion, archival), user management, organisation settings, and regulator token issuance.
+The organisation owner. Has full access to all platform capabilities including destructive operations (period deletion, archival), user management, organisation settings, and regulator token issuance. The OWNER role is **locked** — it is assigned only at account signup and cannot be invited, assigned, or transferred through the platform. This ensures the original account holder always retains exclusive control.
 
 **Intended for:** Business owners, sole practitioners, primary account holders.
 
 ### 3.2 ADMIN
 
-Administrative role with broad operational access. Can create periods, lock periods, manage connectors, execute allocations, and perform tax calculations. Cannot reopen periods, delete periods, manage organisation users, or issue regulator tokens.
+Administrative role with broad operational access. Can create periods, lock periods, manage connectors, execute allocations, perform tax calculations, and manage team members (hierarchy-restricted: can invite ADMIN/MEMBER/AGENT/REGULATOR, can change/remove MEMBER/AGENT/REGULATOR only). Cannot reopen periods, delete periods, manage organisation settings, or issue regulator tokens. Cannot invite or modify OWNER accounts.
 
 **Intended for:** Senior bookkeepers, office managers, compliance officers.
 
@@ -92,7 +92,7 @@ Internal system role with full access to all capabilities. Used exclusively for 
 
 | Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
 |--------|-------|-------|--------|-----------|-------|--------|
-| org:users:manage | Yes | No | No | No | No | Yes |
+| org:users:manage | Yes | Yes (hierarchy-restricted) | No | No | No | Yes |
 | org:settings:manage | Yes | No | No | No | No | Yes |
 
 ### 4.5 Agent Client Management

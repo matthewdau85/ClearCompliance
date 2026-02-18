@@ -2149,6 +2149,9 @@ export class DemoApiClient extends ApiClient {
         email: u.email,
         name: u.name,
         role: u.role,
+        isActive: true,
+        mfaEnabled: false,
+        mfaRequired: false,
         createdAt: u.createdAt,
         updatedAt: u.createdAt,
       })),
@@ -2167,6 +2170,9 @@ export class DemoApiClient extends ApiClient {
         email: data.email,
         name: data.name,
         role: data.role,
+        isActive: true,
+        mfaEnabled: false,
+        mfaRequired: false,
         createdAt: now,
         updatedAt: now,
       },
@@ -2182,7 +2188,12 @@ export class DemoApiClient extends ApiClient {
 
   async updateTeamMember(
     userId: string,
-    data: { name?: string; role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY' },
+    data: {
+      name?: string;
+      role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+      isActive?: boolean;
+      mfaRequired?: boolean;
+    },
   ): Promise<{ member: TeamMember }> {
     const existing = DEMO_USERS.find((u) => u.id === userId);
     if (!existing) {
@@ -2194,6 +2205,9 @@ export class DemoApiClient extends ApiClient {
         email: existing.email,
         name: data.name ?? existing.name,
         role: data.role ?? existing.role,
+        isActive: data.isActive ?? true,
+        mfaEnabled: false,
+        mfaRequired: data.mfaRequired ?? false,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
       },
