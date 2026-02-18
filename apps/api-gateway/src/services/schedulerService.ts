@@ -159,6 +159,7 @@ export class SchedulerService {
       enabled: true,
       handler: async () => {
         const monitor = new AtoMonitorService(this.prisma);
+        await monitor.seedDefaults();
         const result = await monitor.checkForChanges();
         this.logger.info(
           { checked: result.checked, changed: result.changed },
