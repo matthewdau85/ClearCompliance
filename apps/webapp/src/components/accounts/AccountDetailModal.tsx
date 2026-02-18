@@ -49,15 +49,15 @@ const ATO_LINKS: Record<string, { url: string; title: string }> = {
     title: 'PAYG Withholding - ATO Guidance',
   },
   TAX_GST: {
-    url: 'https://www.ato.gov.au/businesses-and-organisations/gst',
+    url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst',
     title: 'GST - ATO Guidance',
   },
   REVENUE: {
-    url: 'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income',
+    url: 'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/assessable-income',
     title: 'Business Income - ATO Guidance',
   },
   EXPENSE: {
-    url: 'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/deductions',
+    url: 'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/income-and-deductions-for-business/deductions',
     title: 'Business Deductions - ATO Guidance',
   },
 };
@@ -168,7 +168,7 @@ export function AccountDetailModal({ account, onClose }: AccountDetailModalProps
                   the ATO.
                 </p>
                 <a
-                  href="https://www.ato.gov.au/businesses-and-organisations/paying-and-getting-help/your-obligations"
+                  href="https://www.ato.gov.au/businesses-and-organisations/starting-registering-or-closing-a-business/starting-your-own-business/business-structures-key-tax-obligations"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm font-medium text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1 mt-2"

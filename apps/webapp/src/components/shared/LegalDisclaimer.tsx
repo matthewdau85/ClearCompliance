@@ -155,7 +155,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       message:
         'Allocation amounts are estimates based on your recorded transactions. Actual tax payable is determined when you prepare your BAS or activity statement. Set aside at least the recommended amount to avoid shortfalls at lodgment time. Under-allocated super triggers the Super Guarantee Charge (SGC): the SG shortfall + 10% nominal interest + $20 admin fee per employee per quarter. The SGC is not tax deductible.',
       atoLink: {
-        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
+        url: 'https://www.ato.gov.au/individuals-and-families/paying-the-ato',
         text: 'ATO Payment Options',
       },
     },
@@ -173,7 +173,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       message:
         'Ledger entries form the basis of your tax calculations and BAS preparation. Ensure all entries are accurate and supported by source documents. Entries cannot be modified once posted — corrections are made via reversal entries to maintain a complete audit trail.',
       atoLink: {
-        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/how-to-keep-your-records',
+        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business/overview-of-record-keeping-rules-for-business',
         text: 'ATO How to Keep Records',
       },
     },
@@ -182,7 +182,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       message:
         'Reconcile your accounts before locking a period and preparing your BAS. Unresolved variances may indicate missing transactions, duplicate entries, or data entry errors that could lead to incorrect lodgment.',
       atoLink: {
-        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-reporting-and-paying/gst-reconciliation-tool',
+        url: 'https://www.ato.gov.au/calculators-and-tools/gst-bas-worksheet',
         text: 'ATO GST Reconciliation Tool',
       },
     },
@@ -208,7 +208,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       message:
         'Always verify that payments initiated through this system have been received by the ATO. Payment processing times vary. Check your ATO account via the ATO Business Portal or myGov to confirm receipt before the due date.',
       atoLink: {
-        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato/how-to-pay',
+        url: 'https://www.ato.gov.au/individuals-and-families/paying-the-ato/how-to-pay',
         text: 'ATO How to Pay',
       },
     },
@@ -217,7 +217,7 @@ function ATO_PAGE_CONTEXT_STATIC(gstRate: number, superRate: number) {
       message:
         'Trust accounts hold funds earmarked for tax obligations. Ensuring adequate trust account balances before payment due dates avoids the General Interest Charge (GIC) on any shortfall. GIC compounds daily on unpaid tax debts. Regularly review trust account balances against upcoming obligations.',
       atoLink: {
-        url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/paying-the-ato',
+        url: 'https://www.ato.gov.au/individuals-and-families/paying-the-ato',
         text: 'ATO Paying the ATO',
       },
     },

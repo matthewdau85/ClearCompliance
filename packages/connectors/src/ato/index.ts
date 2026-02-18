@@ -268,7 +268,7 @@ export class STPConnector extends BaseConnector {
 
   // ATO SBR endpoints (would be actual endpoints in production)
 
-  private readonly _sbrEndpoint = 'https://sbr.ato.gov.au/sbr';
+  private readonly _sbrEndpoint = 'https://softwaredevelopers.ato.gov.au/sbr';
 
   static readonly info: ConnectorInfo = {
     type: 'ato-stp',
@@ -466,7 +466,7 @@ export class BASConnector extends BaseConnector {
       supportsRealTimeSync: false,
     },
     logoUrl: '/connectors/ato.svg',
-    documentationUrl: 'https://softwaredevelopers.ato.gov.au/bas',
+    documentationUrl: 'https://softwaredevelopers.ato.gov.au/sbr',
   };
 
   static factory(_config: ConnectorConfig): BASConnector {
