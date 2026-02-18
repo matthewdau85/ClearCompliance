@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
@@ -43,11 +43,8 @@ import {
   ATOBanner,
   LegalDisclaimer,
   ATO_PAGE_CONTEXT,
-  DetailPanel,
-  DetailRow,
   DesktopOnlyBanner,
 } from '@/components/shared';
-import type { LedgerEntry } from '@/api/client';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import {
   PieChart,
@@ -241,7 +238,7 @@ export function LedgerPage() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [page, setPage] = useState(0);
   const pageSize = 25;
-  const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
+  const [expandedEntryId, setExpandedEntryId] = useState<string | null>(null);
 
   // Search state (6b)
   const [searchQuery, setSearchQuery] = useState('');
@@ -1169,31 +1166,81 @@ export function LedgerPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {paginateArray(filteredEntries, page, pageSize).map((entry) => (
-                          <tr
-                            key={entry.id}
-                            className="border-b cursor-pointer hover:bg-muted/50"
-                            onClick={() => setSelectedEntry(entry)}
-                          >
-                            <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
-                            <td className="py-3">
-                              <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
-                                {formatLabel(entry.entryType)}
-                              </Badge>
-                            </td>
-                            <td className="py-3">{entry.account?.code || entry.accountId}</td>
-                            <td className="py-3 text-sm text-muted-foreground">
-                              {entry.description || '-'}
-                            </td>
-                            <td
-                              className={`py-3 text-right font-medium ${
-                                entry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
-                              }`}
-                            >
-                              {formatCurrency(entry.amountCents)}
-                            </td>
-                          </tr>
-                        ))}
+                        {paginateArray(filteredEntries, page, pageSize).map((entry) => {
+                          const isExpanded = expandedEntryId === entry.id;
+                          return (
+                            <React.Fragment key={entry.id}>
+                              <tr
+                                className={`border-b cursor-pointer hover:bg-muted/50 ${isExpanded ? 'bg-muted/30' : ''}`}
+                                onClick={() => setExpandedEntryId(isExpanded ? null : entry.id)}
+                              >
+                                <td className="py-3 text-sm">{formatDate(entry.postedAt)}</td>
+                                <td className="py-3">
+                                  <Badge variant={entryTypeColors[entry.entryType] || 'default'}>
+                                    {formatLabel(entry.entryType)}
+                                  </Badge>
+                                </td>
+                                <td className="py-3">{entry.account?.code || entry.accountId}</td>
+                                <td className="py-3 text-sm text-muted-foreground">
+                                  {entry.description || '-'}
+                                </td>
+                                <td
+                                  className={`py-3 text-right font-medium ${
+                                    entry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'
+                                  }`}
+                                >
+                                  {formatCurrency(entry.amountCents)}
+                                </td>
+                              </tr>
+                              {isExpanded && (
+                                <tr className="border-b bg-muted/20">
+                                  <td colSpan={5} className="px-4 py-3">
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-2 text-sm">
+                                      <div>
+                                        <span className="text-muted-foreground text-xs">
+                                          Account
+                                        </span>
+                                        <p className="font-medium">
+                                          {entry.account
+                                            ? `${entry.account.code} — ${entry.account.name}`
+                                            : entry.accountId}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <span className="text-muted-foreground text-xs">
+                                          Period
+                                        </span>
+                                        <p className="font-medium">
+                                          {selectedPeriod
+                                            ? `${selectedPeriod.periodType} — ${formatDate(selectedPeriod.startDate)}`
+                                            : entry.periodId}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <span className="text-muted-foreground text-xs">
+                                          Posted At
+                                        </span>
+                                        <p className="font-medium">{formatDate(entry.postedAt)}</p>
+                                      </div>
+                                      <div>
+                                        <span className="text-muted-foreground text-xs">
+                                          Created
+                                        </span>
+                                        <p className="font-medium">{formatDate(entry.createdAt)}</p>
+                                      </div>
+                                      <div className="col-span-2 md:col-span-4">
+                                        <span className="text-muted-foreground text-xs">
+                                          Entry ID
+                                        </span>
+                                        <p className="font-mono text-xs">{entry.id}</p>
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -1219,56 +1266,6 @@ export function LedgerPage() {
           </CardContent>
         </Card>
       )}
-
-      {/* Detail Panel */}
-      <DetailPanel
-        open={!!selectedEntry}
-        onClose={() => setSelectedEntry(null)}
-        title="Ledger Entry Detail"
-      >
-        {selectedEntry && (
-          <dl>
-            <DetailRow
-              label="Entry Type"
-              value={
-                <Badge variant={entryTypeColors[selectedEntry.entryType] || 'default'}>
-                  {formatLabel(selectedEntry.entryType)}
-                </Badge>
-              }
-            />
-            <DetailRow
-              label="Amount"
-              value={
-                <span
-                  className={selectedEntry.amountCents >= 0 ? 'text-green-600' : 'text-red-600'}
-                >
-                  {formatCurrency(selectedEntry.amountCents)}
-                </span>
-              }
-            />
-            <DetailRow label="Description" value={selectedEntry.description || 'No description'} />
-            <DetailRow
-              label="Account"
-              value={
-                selectedEntry.account
-                  ? `${selectedEntry.account.code} - ${selectedEntry.account.name}`
-                  : selectedEntry.accountId
-              }
-            />
-            <DetailRow
-              label="Period"
-              value={
-                selectedPeriod
-                  ? `${selectedPeriod.periodType} - ${formatDate(selectedPeriod.startDate)}`
-                  : selectedEntry.periodId
-              }
-            />
-            <DetailRow label="Posted At" value={formatDate(selectedEntry.postedAt)} />
-            <DetailRow label="Created" value={formatDate(selectedEntry.createdAt)} />
-            <DetailRow label="Entry ID" value={selectedEntry.id} mono />
-          </dl>
-        )}
-      </DetailPanel>
 
       <LegalDisclaimer />
     </div>

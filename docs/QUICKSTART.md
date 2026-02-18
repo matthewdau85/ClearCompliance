@@ -128,10 +128,12 @@ cd desktop-app
 ```
 
 The installer will be in `desktop-app/dist/`. Run it to install. The app bundles:
-- Embedded PostgreSQL (port 5499)
-- Fastify API server (port 3210)
+- Embedded PostgreSQL (port 5499, with fallback)
+- Fastify API server (port 3210, with fallback)
 - React webapp in an Electron window
 - Auto-migrations on every launch
+- System tray with notifications for alerts and deadlines
+- Optional launch at startup (configurable in Settings)
 
 See [DISTRIBUTION.md](../DISTRIBUTION.md) for full details.
 

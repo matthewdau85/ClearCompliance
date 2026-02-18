@@ -47,7 +47,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (169 endpoints, 31 route files, 36 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (158 endpoints, 28 route files, 36 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (37 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
@@ -81,7 +81,7 @@ Database operations are intercepted in fixed order:
 |-------|-----------|--------|--------|
 | 1 | Immutability | LedgerEntry, AuditLog | Block update/delete/upsert |
 | 2 | Soft Delete | Account, Obligation, Alert, Incident | Convert delete to `deletedAt` update |
-| 3 | Tenant Isolation | 23 models | Auto-inject organisationId, reject cross-tenant access |
+| 3 | Tenant Isolation | 30 models | Auto-inject organisationId, reject cross-tenant access |
 
 ### 4.3 Service Layer
 
@@ -94,7 +94,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.4 Route Organisation
 
-31 route files registered under `/v1/` prefix:
+28 route files registered under `/v1/` prefix:
 
 | Category | Routes | Endpoints |
 |----------|--------|-----------|

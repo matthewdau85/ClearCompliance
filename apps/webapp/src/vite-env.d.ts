@@ -11,6 +11,22 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+interface DesktopNotificationSettings {
+  enabled: boolean;
+  criticalAlerts: boolean;
+  warningAlerts: boolean;
+  basDeadlines: boolean;
+  paymentEvents: boolean;
+  quietHoursStart: string | null;
+  quietHoursEnd: string | null;
+}
+
+interface DesktopSettings {
+  minimizeToTray: boolean;
+  launchAtStartup: boolean;
+  notifications: DesktopNotificationSettings;
+}
+
 /** Injected by desktop-app/preload.js when running in Electron */
 interface DesktopBridge {
   isDesktop: true;
@@ -18,6 +34,10 @@ interface DesktopBridge {
   version: string;
   apiPort: number;
   apiUrl: string;
+  getDesktopSettings?: () => Promise<DesktopSettings>;
+  setDesktopSettings?: (settings: Partial<DesktopSettings>) => Promise<DesktopSettings>;
+  getAutoLaunchEnabled?: () => Promise<boolean>;
+  setAutoLaunchEnabled?: (enabled: boolean) => Promise<boolean>;
 }
 
 declare interface Window {

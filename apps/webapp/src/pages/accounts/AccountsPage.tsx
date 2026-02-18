@@ -6,13 +6,13 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
-import { HelpPanel, useToast, DetailPanel, DetailRow } from '@/components/shared';
+import { HelpPanel, useToast } from '@/components/shared';
 import { useAccounts, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 
@@ -42,7 +42,7 @@ export function AccountsPage() {
   const [newIsTax, setNewIsTax] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
-  const [selectedAccount, setSelectedAccount] = useState<(typeof accounts)[0] | null>(null);
+  const [expandedAccountId, setExpandedAccountId] = useState<string | null>(null);
   const [editingAccount, setEditingAccount] = useState<(typeof accounts)[0] | null>(null);
   const [editName, setEditName] = useState('');
   const [editIsTax, setEditIsTax] = useState(false);
@@ -108,7 +108,6 @@ export function AccountsPage() {
       });
       showSuccess('Account Updated', `Account ${editingAccount.code} updated.`);
       setEditingAccount(null);
-      setSelectedAccount(null);
     } catch (err) {
       showError('Update Failed', err instanceof Error ? err.message : 'Failed to update account');
     } finally {
@@ -125,7 +124,7 @@ export function AccountsPage() {
         'Account Deleted',
         `Account ${deleteTarget.code} — ${deleteTarget.name} deleted.`,
       );
-      setSelectedAccount(null);
+      setExpandedAccountId(null);
       setDeleteTarget(null);
     } catch (err) {
       showError('Delete Failed', err instanceof Error ? err.message : 'Failed to delete account');
@@ -156,7 +155,11 @@ export function AccountsPage() {
       {taxAccounts.length > 0 && (
         <div className="grid gap-4 md:grid-cols-3">
           {taxAccounts.map((acc) => (
-            <Card key={acc.id}>
+            <Card
+              key={acc.id}
+              className={`cursor-pointer transition-all hover:shadow-md ${expandedAccountId === acc.id ? 'ring-2 ring-primary' : ''}`}
+              onClick={() => setExpandedAccountId(expandedAccountId === acc.id ? null : acc.id)}
+            >
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -165,6 +168,53 @@ export function AccountsPage() {
                   </div>
                   <Badge variant="success">Tax Account</Badge>
                 </div>
+                {expandedAccountId === acc.id && (
+                  <div className="mt-4 pt-3 border-t space-y-2">
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div>
+                        <span className="text-muted-foreground text-xs">Type</span>
+                        <p>
+                          <Badge variant={typeVariant[acc.accountType] || 'default'}>
+                            {acc.accountType.replace(/_/g, ' ')}
+                          </Badge>
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground text-xs">Account ID</span>
+                        <p className="font-mono text-xs truncate">{acc.id}</p>
+                      </div>
+                    </div>
+                    {!isReadOnly && (
+                      <div className="flex gap-2 pt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditName(acc.name);
+                            setEditIsTax(acc.isDesignatedTaxAccount);
+                            setEditError('');
+                            setEditingAccount(acc);
+                          }}
+                        >
+                          <Pencil className="h-3 w-3 mr-1" aria-hidden="true" />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(acc);
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                          Delete
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
@@ -220,34 +270,105 @@ export function AccountsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {paginateArray(filtered, page, pageSize).map((acc) => (
-                      <tr
-                        key={acc.id}
-                        className="border-b hover:bg-accent cursor-pointer transition-colors"
-                        onClick={() => setSelectedAccount(acc)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelectedAccount(acc);
-                          }
-                        }}
-                      >
-                        <td className="py-3 font-mono">{acc.code}</td>
-                        <td className="py-3">{acc.name}</td>
-                        <td className="py-3">
-                          <Badge variant={typeVariant[acc.accountType] || 'default'}>
-                            {acc.accountType}
-                          </Badge>
-                        </td>
-                        <td className="py-3">
-                          {acc.isDesignatedTaxAccount && (
-                            <Badge variant="success">Tax Holding</Badge>
+                    {paginateArray(filtered, page, pageSize).map((acc) => {
+                      const isExpanded = expandedAccountId === acc.id;
+                      return (
+                        <React.Fragment key={acc.id}>
+                          <tr
+                            className={`border-b hover:bg-accent cursor-pointer transition-colors ${isExpanded ? 'bg-muted/30' : ''}`}
+                            onClick={() => setExpandedAccountId(isExpanded ? null : acc.id)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setExpandedAccountId(isExpanded ? null : acc.id);
+                              }
+                            }}
+                          >
+                            <td className="py-3 font-mono">{acc.code}</td>
+                            <td className="py-3">{acc.name}</td>
+                            <td className="py-3">
+                              <Badge variant={typeVariant[acc.accountType] || 'default'}>
+                                {acc.accountType}
+                              </Badge>
+                            </td>
+                            <td className="py-3">
+                              {acc.isDesignatedTaxAccount && (
+                                <Badge variant="success">Tax Holding</Badge>
+                              )}
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="border-b bg-muted/20">
+                              <td colSpan={4} className="px-4 py-3">
+                                <div className="flex items-start justify-between">
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+                                    <div>
+                                      <span className="text-muted-foreground text-xs">
+                                        Tax Designation
+                                      </span>
+                                      <p className="font-medium">
+                                        {acc.isDesignatedTaxAccount ? (
+                                          <Badge variant="success">Tax Holding</Badge>
+                                        ) : (
+                                          'Standard Account'
+                                        )}
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <span className="text-muted-foreground text-xs">
+                                        Account Type
+                                      </span>
+                                      <p>
+                                        <Badge variant={typeVariant[acc.accountType] || 'default'}>
+                                          {acc.accountType.replace(/_/g, ' ')}
+                                        </Badge>
+                                      </p>
+                                    </div>
+                                    <div className="col-span-2 md:col-span-1">
+                                      <span className="text-muted-foreground text-xs">
+                                        Account ID
+                                      </span>
+                                      <p className="font-mono text-xs">{acc.id}</p>
+                                    </div>
+                                  </div>
+                                  {!isReadOnly && (
+                                    <div className="flex gap-2 ml-4">
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setEditName(acc.name);
+                                          setEditIsTax(acc.isDesignatedTaxAccount);
+                                          setEditError('');
+                                          setEditingAccount(acc);
+                                        }}
+                                      >
+                                        <Pencil className="h-3 w-3 mr-1" aria-hidden="true" />
+                                        Edit
+                                      </Button>
+                                      <Button
+                                        variant="destructive"
+                                        size="sm"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setDeleteTarget(acc);
+                                        }}
+                                      >
+                                        <Trash2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                                        Delete
+                                      </Button>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
                           )}
-                        </td>
-                      </tr>
-                    ))}
+                        </React.Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -418,66 +539,6 @@ export function AccountsPage() {
           </Card>
         </div>
       )}
-
-      {/* Detail Panel */}
-      <DetailPanel
-        open={!!selectedAccount}
-        onClose={() => setSelectedAccount(null)}
-        title="Account Detail"
-      >
-        {selectedAccount && (
-          <>
-            <dl>
-              <DetailRow label="Name" value={selectedAccount.name} />
-              <DetailRow label="Code" value={selectedAccount.code} mono />
-              <DetailRow
-                label="Type"
-                value={
-                  <Badge variant={typeVariant[selectedAccount.accountType] || 'default'}>
-                    {selectedAccount.accountType.replace(/_/g, ' ')}
-                  </Badge>
-                }
-              />
-              <DetailRow
-                label="Tax Designation"
-                value={
-                  selectedAccount.isDesignatedTaxAccount ? (
-                    <Badge variant="success">Tax Holding</Badge>
-                  ) : (
-                    'Standard Account'
-                  )
-                }
-              />
-              <DetailRow label="Account ID" value={selectedAccount.id} mono />
-            </dl>
-            {!isReadOnly && (
-              <div className="flex gap-2 mt-4 pt-4 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditName(selectedAccount.name);
-                    setEditIsTax(selectedAccount.isDesignatedTaxAccount);
-                    setEditError('');
-                    setEditingAccount(selectedAccount);
-                  }}
-                >
-                  <Pencil className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => setDeleteTarget(selectedAccount)}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Delete
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </DetailPanel>
 
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (
