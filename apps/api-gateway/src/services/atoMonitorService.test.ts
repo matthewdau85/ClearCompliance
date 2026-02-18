@@ -40,7 +40,7 @@ const SAMPLE_HTML = '<html><body><h1>ATO Tax Rates</h1></body></html>';
 
 /** The 5 monitored URLs (must match the service source). */
 const MONITORED_URLS = [
-  'https://www.ato.gov.au/tax-rates-and-codes/schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
+  'https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
   'https://www.ato.gov.au/tax-rates-and-codes/super-guarantee-percentage',
   'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
   'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/bas-lodgment-and-payment-dates',

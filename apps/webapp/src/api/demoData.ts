@@ -1564,7 +1564,7 @@ export const DEMO_CONNECTORS: ConnectorInfo[] = [
       supportsRealTimeSync: false,
     },
     logoUrl: '/connectors/ato.svg',
-    documentationUrl: 'https://softwaredevelopers.ato.gov.au/bas',
+    documentationUrl: 'https://softwaredevelopers.ato.gov.au/sbr',
   },
   // ── Payment Gateways ─────────────────────────────────────────────────
   {

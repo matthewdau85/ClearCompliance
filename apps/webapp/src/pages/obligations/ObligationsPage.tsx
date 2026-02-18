@@ -341,7 +341,8 @@ export function ObligationsPage() {
           penaltyConfig?.atoLinks?.gicRates ||
           'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/';
         const paymentPlanLink =
-          penaltyConfig?.atoLinks?.paymentPlans || 'https://www.ato.gov.au/payments/payment-plans';
+          penaltyConfig?.atoLinks?.paymentPlans ||
+          'https://www.ato.gov.au/individuals-and-families/paying-the-ato/help-with-paying/payment-plans';
 
         return (
           <>

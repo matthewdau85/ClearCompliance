@@ -13,7 +13,7 @@ import { createLogger } from '../utils/logger.js';
 
 const ATO_MONITORED_URLS = [
   {
-    url: 'https://www.ato.gov.au/tax-rates-and-codes/schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
+    url: 'https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
     name: 'NAT 1004 PAYGW Schedules',
   },
   {
