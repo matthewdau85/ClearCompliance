@@ -33,6 +33,18 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
 import type { TeamMember } from '@/api/client';
 
+/** Roles each caller can invite (mirrors shared RBAC constants) */
+const INVITABLE_ROLES: Record<string, readonly string[]> = {
+  OWNER: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+  ADMIN: ['ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+};
+
+/** Roles each caller can assign/change/remove (mirrors shared RBAC constants) */
+const ASSIGNABLE_ROLES: Record<string, readonly string[]> = {
+  OWNER: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+  ADMIN: ['MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+};
+
 const ROLE_LABELS: Record<string, string> = {
   OWNER: 'Owner',
   ADMIN: 'Admin',
@@ -134,7 +146,8 @@ export function TeamPage() {
     if (editName.trim() !== (editTarget.name || '')) {
       updates.name = editName.trim();
     }
-    if (!isSelf && editRole !== editTarget.role && isOwner) {
+    const assignable = ASSIGNABLE_ROLES[user.role] ?? [];
+    if (!isSelf && editRole !== editTarget.role && assignable.includes(editRole)) {
       updates.role = editRole;
     }
 
@@ -338,36 +351,46 @@ export function TeamPage() {
                     <Shield className="h-3.5 w-3.5 inline mr-1" aria-hidden="true" />
                     Role
                   </label>
-                  {isOwner && editTarget.id !== user.id ? (
-                    <>
-                      <select
-                        id="edit-role"
-                        value={editRole}
-                        onChange={(e) => setEditRole(e.target.value as TeamRole)}
-                        className="w-full rounded-md border px-3 py-2 text-sm bg-background"
-                      >
-                        <option value="OWNER">Owner</option>
-                        <option value="ADMIN">Admin</option>
-                        <option value="MEMBER">Member</option>
-                        <option value="AGENT">Agent</option>
-                        <option value="REGULATOR_READONLY">Regulator</option>
-                      </select>
-                      <p className="text-xs text-muted-foreground mt-1.5">
-                        {ROLE_DESCRIPTIONS[editRole]}
+                  {(() => {
+                    const assignable = ASSIGNABLE_ROLES[user.role] ?? [];
+                    const canChangeRole =
+                      editTarget.id !== user.id &&
+                      assignable.length > 0 &&
+                      assignable.includes(editTarget.role);
+                    if (canChangeRole) {
+                      return (
+                        <>
+                          <select
+                            id="edit-role"
+                            value={editRole}
+                            onChange={(e) => setEditRole(e.target.value as TeamRole)}
+                            className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                          >
+                            {assignable.map((r) => (
+                              <option key={r} value={r}>
+                                {ROLE_LABELS[r] || r}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-xs text-muted-foreground mt-1.5">
+                            {ROLE_DESCRIPTIONS[editRole]}
+                          </p>
+                        </>
+                      );
+                    }
+                    return (
+                      <p className="text-sm bg-muted/50 rounded-md px-3 py-2 flex items-center gap-2">
+                        <Badge variant={ROLE_VARIANTS[editTarget.role] || 'default'}>
+                          {ROLE_LABELS[editTarget.role] || editTarget.role}
+                        </Badge>
+                        {editTarget.id === user.id && (
+                          <span className="text-xs text-muted-foreground">
+                            Cannot change own role
+                          </span>
+                        )}
                       </p>
-                    </>
-                  ) : (
-                    <p className="text-sm bg-muted/50 rounded-md px-3 py-2 flex items-center gap-2">
-                      <Badge variant={ROLE_VARIANTS[editTarget.role] || 'default'}>
-                        {ROLE_LABELS[editTarget.role] || editTarget.role}
-                      </Badge>
-                      {editTarget.id === user.id && (
-                        <span className="text-xs text-muted-foreground">
-                          Cannot change own role
-                        </span>
-                      )}
-                    </p>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 {/* Joined date */}
@@ -384,24 +407,30 @@ export function TeamPage() {
                 {/* Actions */}
                 <div className="flex items-center justify-between pt-2">
                   <div>
-                    {isOwner && editTarget.id !== user.id && (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          setEditTarget(null);
-                          setRemoveTarget({
-                            id: editTarget.id,
-                            name: editTarget.name || editTarget.email.split('@')[0],
-                            email: editTarget.email,
-                          });
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 mr-1" aria-hidden="true" />
-                        Remove
-                      </Button>
-                    )}
+                    {(() => {
+                      const removable = ASSIGNABLE_ROLES[user.role] ?? [];
+                      const canRemove =
+                        editTarget.id !== user.id && removable.includes(editTarget.role);
+                      if (!canRemove) return null;
+                      return (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setEditTarget(null);
+                            setRemoveTarget({
+                              id: editTarget.id,
+                              name: editTarget.name || editTarget.email.split('@')[0],
+                              email: editTarget.email,
+                            });
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" aria-hidden="true" />
+                          Remove
+                        </Button>
+                      );
+                    })()}
                   </div>
                   <div className="flex gap-2">
                     <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
@@ -479,11 +508,11 @@ export function TeamPage() {
                     onChange={(e) => setInviteRole(e.target.value as TeamRole)}
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   >
-                    <option value="MEMBER">Member</option>
-                    <option value="ADMIN">Admin</option>
-                    <option value="AGENT">Agent</option>
-                    <option value="REGULATOR_READONLY">Regulator</option>
-                    <option value="OWNER">Owner</option>
+                    {(INVITABLE_ROLES[user.role] ?? []).map((r) => (
+                      <option key={r} value={r}>
+                        {ROLE_LABELS[r] || r}
+                      </option>
+                    ))}
                   </select>
                   <p className="text-xs text-muted-foreground mt-1.5">
                     {ROLE_DESCRIPTIONS[inviteRole]}
