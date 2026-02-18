@@ -17,17 +17,19 @@
 
 ## Current Share Register
 
-| # | Shareholder Name | Share Class | Shares Held | % of Total | Consideration Paid | Date Acquired |
-|---|-----------------|-------------|-------------|------------|-------------------|---------------|
-| 1 | [NEED] | Ordinary | [NEED] | [NEED] | [NEED] | [NEED] |
-| 2 | [NEED] | Ordinary | [NEED] | [NEED] | [NEED] | [NEED] |
-| | **Total** | | **[NEED]** | **100%** | | |
+| # | Shareholder Name | Share Class | Shares Held | % of Total |
+|---|-----------------|-------------|-------------|------------|
+| 1 | [NEED] | Ordinary | [NEED] | [NEED] |
+| 2 | [NEED] | Ordinary | [NEED] | [NEED] |
+| | **Total** | | **[NEED]** | **100%** |
+
+*For each shareholder, record: Consideration Paid: [NEED], Date Acquired: [NEED].*
 
 ## Options / Convertible Notes / Other Securities
 
-| Holder | Instrument Type | Number | Exercise Price | Expiry Date | Vesting Schedule |
-|--------|----------------|--------|---------------|-------------|-----------------|
-| [NEED] | [NEED] | [NEED] | [NEED] | [NEED] | [NEED] |
+| Holder | Instrument Type | Number | Exercise / Expiry | Vesting Schedule |
+|--------|----------------|--------|-------------------|-----------------|
+| [NEED] | [NEED] | [NEED] | [NEED] / [NEED] | [NEED] |
 
 If none: "No options, convertible notes, or other securities are on issue."
 

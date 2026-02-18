@@ -25,16 +25,16 @@
 
 ### 1.1 Component Inventory
 
-| Component | Type | Source | Runtime | Port | Health Check |
-|-----------|------|--------|---------|------|-------------|
-| **api-gateway** | Fastify HTTP API | `apps/api-gateway/` | Node 20 (Alpine) | 3000 | `GET /health → {"ok":true}` |
-| **webapp** | React SPA | `apps/webapp/` | nginx:alpine (static) | 80 | `GET /health → "healthy"` |
-| **shared** | TypeScript library | `packages/shared/` | Build-time only | — | — |
-| **plugins** | Plugin framework | `packages/plugins/` | Build-time only | — | — |
-| **connectors** | Integration adapters | `packages/connectors/` | Build-time only | — | — |
-| **PostgreSQL** | Primary datastore | Prisma schema: `infra/prisma/schema.prisma` | postgres:15 | 5432 | `pg_isready` |
-| **Redis** | Cache + rate limiting | ioredis client | redis:7 | 6379 | `redis-cli ping` |
-| **Prisma Migrate** | Schema migration runner | Dockerfile target: `builder` | One-shot job | — | Exit code 0 |
+| Component | Type | Source | Runtime | Health / Port |
+|-----------|------|--------|---------|---------------|
+| **api-gateway** | Fastify HTTP API | `apps/api-gateway/` | Node 20 (Alpine) | `:3000` — `GET /health → {"ok":true}` |
+| **webapp** | React SPA | `apps/webapp/` | nginx:alpine (static) | `:80` — `GET /health → "healthy"` |
+| **shared** | TypeScript library | `packages/shared/` | Build-time only | — |
+| **plugins** | Plugin framework | `packages/plugins/` | Build-time only | — |
+| **connectors** | Integration adapters | `packages/connectors/` | Build-time only | — |
+| **PostgreSQL** | Primary datastore | Prisma schema: `infra/prisma/schema.prisma` | postgres:15 | `:5432` — `pg_isready` |
+| **Redis** | Cache + rate limiting | ioredis client | redis:7 | `:6379` — `redis-cli ping` |
+| **Prisma Migrate** | Schema migration runner | Dockerfile target: `builder` | One-shot job | Exit code 0 |
 
 ### 1.2 Data Model Summary
 
@@ -543,18 +543,18 @@ See `docs/runbooks/aws-operations.md` for:
 
 ### Top 10 Deployment Risks
 
-| # | Risk | Likelihood | Impact | Severity | Mitigation |
-|---|------|-----------|--------|----------|------------|
-| R-001 | **DB credential leak** | Low | Critical | High | Secrets Manager + KMS; IAM-only; no env var in logs |
-| R-002 | **NAT GW failure (stg)** | Med | Medium | Medium | Accepted for staging. Prod 3x HA NAT. ~5 min. |
-| R-003 | **RDS failover** | Low | High | Medium | Multi-AZ < 60s. Pool reconnects. Test quarterly. |
-| R-004 | **ECS task OOM kill** | Med | Low | Low | Memory limit 20% above peak. CloudWatch alarm > 85%. |
-| R-005 | **TF state corruption** | Low | Critical | High | S3 versioning + DynamoDB lock. No concurrent applies. |
-| R-006 | **Container image vuln** | Med | Medium | Medium | ECR scan on push. Dependabot base images. Monthly review. |
-| R-007 | **CF stale cache** | Med | Low | Low | Invalidation on deploy. Vite hashes. HTML TTL: 5 min. |
-| R-008 | **Scaling cost overrun** | Low | Medium | Low | Max tasks capped (stg: 2, prod: 6). Billing alarm 150%. |
-| R-009 | **Migration failure** | Low | High | Medium | Staging first. Idempotent. RDS snapshots pre-migration. |
-| R-010 | ~~Mock auth in prod~~ | ~~High~~ | ~~Critical~~ | **RESOLVED** | JWT auth (HS256) + MFA (TOTP/WebAuthn) shipped in v1.3.0. Header fallback blocked in production. |
+| # | Risk | Risk Level | Mitigation | Status |
+|---|------|-----------|------------|--------|
+| R-001 | **DB credential leak** | Low likelihood / Critical impact = **High** | Secrets Manager + KMS; IAM-only; no env var in logs | Open |
+| R-002 | **NAT GW failure (stg)** | Med likelihood / Medium impact = **Medium** | Accepted for staging. Prod 3x HA NAT. ~5 min. | Accepted |
+| R-003 | **RDS failover** | Low likelihood / High impact = **Medium** | Multi-AZ < 60s. Pool reconnects. Test quarterly. | Open |
+| R-004 | **ECS task OOM kill** | Med likelihood / Low impact = **Low** | Memory limit 20% above peak. CloudWatch alarm > 85%. | Open |
+| R-005 | **TF state corruption** | Low likelihood / Critical impact = **High** | S3 versioning + DynamoDB lock. No concurrent applies. | Open |
+| R-006 | **Container image vuln** | Med likelihood / Medium impact = **Medium** | ECR scan on push. Dependabot base images. Monthly review. | Open |
+| R-007 | **CF stale cache** | Med likelihood / Low impact = **Low** | Invalidation on deploy. Vite hashes. HTML TTL: 5 min. | Open |
+| R-008 | **Scaling cost overrun** | Low likelihood / Medium impact = **Low** | Max tasks capped (stg: 2, prod: 6). Billing alarm 150%. | Open |
+| R-009 | **Migration failure** | Low likelihood / High impact = **Medium** | Staging first. Idempotent. RDS snapshots pre-migration. | Open |
+| R-010 | ~~Mock auth in prod~~ | ~~High/Critical~~ | JWT auth (HS256) + MFA shipped in v1.3.0. Header fallback blocked in production. | **RESOLVED** |
 
 ### Risk Matrix
 

@@ -69,9 +69,9 @@
 
 ## Test History
 
-| Date | Scenario | RTO Achieved | RPO Achieved | Issues Found | Remediation |
-|------|----------|-------------|-------------|--------------|-------------|
-| TBD | | | | | |
+| Date | Scenario | RTO / RPO Achieved | Issues Found | Remediation |
+|------|----------|-------------------|--------------|-------------|
+| TBD | | | | |
 
 ---
 

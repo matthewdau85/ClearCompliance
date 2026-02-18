@@ -206,13 +206,13 @@ Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xer
 
 **Competitive landscape:**
 
-| Competitor | BAS Prep | Trust Account | ATO Payment | Multi-Tax | Evidence Packs |
-|-----------|---------|--------------|------------|----------|---------------|
-| Xero | Partial | No | No | GST + PAYGW | No |
-| MYOB | Partial | No | No | GST + PAYGW | No |
-| BGL360 | SMSF only | No | No | SMSF specific | No |
-| Tax agent portals | Manual | Manual | Manual | All | Manual |
-| **APGMS** | **Automated** | **Automated** | **Automated** | **9 types** | **Automated** |
+| Competitor | BAS Prep | Trust / ATO Payment | Multi-Tax | Evidence Packs |
+|-----------|---------|-------------------|----------|---------------|
+| Xero | Partial | No / No | GST + PAYGW | No |
+| MYOB | Partial | No / No | GST + PAYGW | No |
+| BGL360 | SMSF only | No / No | SMSF specific | No |
+| Tax agent portals | Manual | Manual / Manual | All | Manual |
+| **APGMS** | **Automated** | **Automated / Automated** | **9 types** | **Automated** |
 
 **Differentiation:**
 

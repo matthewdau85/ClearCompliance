@@ -30,22 +30,24 @@ This policy applies to all data created, collected, processed, or stored by the 
 
 ## 3. Data Classification and Retention Schedule
 
-| Data Class | Classification | Retention | Start | Legal Basis | Destruction |
-|------------|---------------|-----------|-------|-------------|-------------|
-| **Payroll transactions** | Confidential | 7 years | EOFY of period close | TAA 1953 s.262A | Crypto erasure + DB purge |
-| **Tax calculations** | Confidential | 7 years | EOFY of calculation | TAA 1953 s.262A | Crypto erasure + DB purge |
-| **Ledger entries** | Confidential | 7 years | EOFY of entry | TAA 1953 s.262A | Crypto erasure + DB purge |
-| **Period snapshots** | Confidential | 7 years | Period lock date | Audit integrity | Crypto erasure + DB purge |
-| **Evidence packs** | Confidential | 7 years | Period lock date | Regulatory audit | Crypto erasure + file deletion |
-| **Audit logs** | Internal | 7 years | Log creation date | Compliance auditability | DB purge |
-| **User accounts** | Confidential | Lifetime + 90d | Deactivation date | Reactivation grace | DB purge |
-| **Organisation data** | Internal | Lifetime + 90d | Termination date | Tenant management | DB purge |
-| **Regulator tokens** | Confidential | Expiry + 1yr | Token expiry date | Access audit trail | DB purge |
-| **Connector credentials** | Confidential | Lifetime + 30d | Revocation date | Integration mgmt | Crypto erasure |
-| **Access logs** | Internal | 12 months | Log creation date | Security monitoring | Log rotation + deletion |
-| **Session tokens** | Internal | Lifetime + 24h | Session expiry | Access management | Automatic expiry |
-| **CI/CD artefacts** | Internal | 6 months | Build date | Debugging/audit | Automated cleanup |
-| **Database backups** | Confidential | 90d daily / 1yr monthly | Backup date | Disaster recovery | Secure deletion |
+| Data Class | Classification | Retention | Retention Start | Destruction Method |
+|------------|---------------|-----------|-----------------|-------------------|
+| **Payroll transactions** | Confidential | 7 years | EOFY of period close | Crypto erasure + DB purge |
+| **Tax calculations** | Confidential | 7 years | EOFY of calculation | Crypto erasure + DB purge |
+| **Ledger entries** | Confidential | 7 years | EOFY of entry | Crypto erasure + DB purge |
+| **Period snapshots** | Confidential | 7 years | Period lock date | Crypto erasure + DB purge |
+| **Evidence packs** | Confidential | 7 years | Period lock date | Crypto erasure + file deletion |
+| **Audit logs** | Internal | 7 years | Log creation date | DB purge |
+| **User accounts** | Confidential | Lifetime + 90d | Deactivation date | DB purge |
+| **Organisation data** | Internal | Lifetime + 90d | Termination date | DB purge |
+| **Regulator tokens** | Confidential | Expiry + 1yr | Token expiry date | DB purge |
+| **Connector credentials** | Confidential | Lifetime + 30d | Revocation date | Crypto erasure |
+| **Access logs** | Internal | 12 months | Log creation date | Log rotation + deletion |
+| **Session tokens** | Internal | Lifetime + 24h | Session expiry | Automatic expiry |
+| **CI/CD artefacts** | Internal | 6 months | Build date | Automated cleanup |
+| **Database backups** | Confidential | 90d daily / 1yr monthly | Backup date | Secure deletion |
+
+*Legal basis: Tax records (7-year retention) per TAA 1953 s.262A. All other retention per operational or regulatory requirements.*
 
 ## 4. Retention Rules
 

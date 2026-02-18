@@ -483,27 +483,27 @@ Elevation of privilege threats target authorization -- an attacker gains higher 
 
 ## 5. Risk Summary Matrix
 
-| Threat ID | Threat                            | STRIDE    | Inherent Risk | Mitigated Risk | Status      |
-|-----------|-----------------------------------|-----------|---------------|----------------|-------------|
-| S-01      | JWT Token Forgery                 | Spoofing  | Critical      | Low            | Mitigated   |
-| S-02      | Refresh Token Theft               | Spoofing  | High          | Medium         | Partially Mitigated |
-| S-03      | Header Auth Bypass (Production)   | Spoofing  | Critical      | Negligible     | Mitigated   |
-| S-04      | Regulator Token Impersonation     | Spoofing  | High          | Medium         | Partially Mitigated |
-| T-01      | Ledger Entry Modification         | Tampering | Critical      | Low            | Mitigated   |
-| T-02      | Audit Log Corruption              | Tampering | Critical      | Low            | Mitigated   |
-| T-03      | Evidence Pack Alteration          | Tampering | High          | Low            | Mitigated   |
-| R-01      | Denial of Privileged Operations   | Repudiation | High        | Low            | Mitigated   |
-| I-01      | Cross-Tenant Data Leak            | Info Disc | Critical      | Low            | Mitigated   |
-| I-02      | Connector Credential Exposure     | Info Disc | High          | Medium         | Partially Mitigated |
-| I-03      | JWT Payload Leakage               | Info Disc | Medium        | Low            | Mitigated   |
-| I-04      | Error Response Leakage            | Info Disc | Medium        | Low            | Mitigated   |
-| D-01      | API Rate Exhaustion               | DoS       | High          | Medium         | Partially Mitigated |
-| D-02      | Request Body Amplification        | DoS       | Medium        | Low            | Mitigated   |
-| E-01      | Cross-Tenant Privilege Escalation | EoP       | Critical      | Low            | Mitigated   |
-| E-02      | Vertical Privilege Escalation     | EoP       | High          | Low            | Mitigated   |
-| E-03      | Agent Access Level Bypass         | EoP       | High          | Low            | Mitigated   |
-| T-04      | Duplicate Transaction Injection   | Tampering | High          | Low            | Mitigated   |
-| T-05      | SQL Injection                     | Tampering | High          | Low            | Mitigated   |
+| Threat ID | Threat                            | STRIDE    | Risk (Inherent → Mitigated) | Status      |
+|-----------|-----------------------------------|-----------|----------------------------|-------------|
+| S-01      | JWT Token Forgery                 | Spoofing  | Critical → Low            | Mitigated   |
+| S-02      | Refresh Token Theft               | Spoofing  | High → Medium         | Partially Mitigated |
+| S-03      | Header Auth Bypass (Production)   | Spoofing  | Critical → Negligible     | Mitigated   |
+| S-04      | Regulator Token Impersonation     | Spoofing  | High → Medium         | Partially Mitigated |
+| T-01      | Ledger Entry Modification         | Tampering | Critical → Low            | Mitigated   |
+| T-02      | Audit Log Corruption              | Tampering | Critical → Low            | Mitigated   |
+| T-03      | Evidence Pack Alteration          | Tampering | High → Low            | Mitigated   |
+| R-01      | Denial of Privileged Operations   | Repudiation | High → Low            | Mitigated   |
+| I-01      | Cross-Tenant Data Leak            | Info Disc | Critical → Low            | Mitigated   |
+| I-02      | Connector Credential Exposure     | Info Disc | High → Medium         | Partially Mitigated |
+| I-03      | JWT Payload Leakage               | Info Disc | Medium → Low            | Mitigated   |
+| I-04      | Error Response Leakage            | Info Disc | Medium → Low            | Mitigated   |
+| D-01      | API Rate Exhaustion               | DoS       | High → Medium         | Partially Mitigated |
+| D-02      | Request Body Amplification        | DoS       | Medium → Low            | Mitigated   |
+| E-01      | Cross-Tenant Privilege Escalation | EoP       | Critical → Low            | Mitigated   |
+| E-02      | Vertical Privilege Escalation     | EoP       | High → Low            | Mitigated   |
+| E-03      | Agent Access Level Bypass         | EoP       | High → Low            | Mitigated   |
+| T-04      | Duplicate Transaction Injection   | Tampering | High → Low            | Mitigated   |
+| T-05      | SQL Injection                     | Tampering | High → Low            | Mitigated   |
 
 ---
 

@@ -402,13 +402,13 @@
 
 ## 4. Risk Register
 
-| # | Risk | Severity | Likelihood | Mitigation | Status |
-|---|------|----------|------------|------------|--------|
-| R1 | `BasWorkflowPage` has no dedicated unit test | Low | Medium | **CLOSED** (`dfc7108`): 24 tests added in `BasWorkflowPage.test.tsx` — 9 pure function tests for `deriveStepStatuses`, 15 component rendering tests. | **Closed** |
-| R2 | `filteredGroups` logic duplicated in Sidebar and MobileSidebar | Low | Low | **CLOSED** (`dfc7108`): Extracted to `useFilteredNavGroups()` hook with 14 unit tests. Both Sidebar and MobileSidebar now consume the shared hook. | **Closed** |
-| R3 | Progress bar inaccessible to screen readers | Low | Medium | **CLOSED** (`dfc7108`): Progress bar now has `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label`. Overdue banner has `role="alert"`. Step cards have `aria-label`. | **Closed** |
-| R4 | Workflow page partially overlaps with Dashboard "What Needs Doing" | Low | Low | Design intent is complementary: Dashboard provides a summary, Workflow provides the detailed stepper. The "Continue BAS Workflow" CTA on Dashboard bridges the two. Dashboard now has "Get started" CTA for users with no periods. | Accepted |
-| R5 | Progressive disclosure hides advanced items from URL-aware users only at UI level | Informational | N/A | Routes remain registered in App.tsx. Direct URL navigation to `/payto` works even before wizard completion. This is standard SaaS behaviour — route-level auth is enforced server-side. | Accepted |
+| # | Risk | Risk Level (Sev / Like.) | Mitigation | Status |
+|---|------|--------------------------|------------|--------|
+| R1 | `BasWorkflowPage` has no dedicated unit test | Low / Medium | **CLOSED** (`dfc7108`): 24 tests added in `BasWorkflowPage.test.tsx` — 9 pure function tests for `deriveStepStatuses`, 15 component rendering tests. | **Closed** |
+| R2 | `filteredGroups` logic duplicated in Sidebar and MobileSidebar | Low / Low | **CLOSED** (`dfc7108`): Extracted to `useFilteredNavGroups()` hook with 14 unit tests. Both Sidebar and MobileSidebar now consume the shared hook. | **Closed** |
+| R3 | Progress bar inaccessible to screen readers | Low / Medium | **CLOSED** (`dfc7108`): Progress bar now has `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label`. Overdue banner has `role="alert"`. Step cards have `aria-label`. | **Closed** |
+| R4 | Workflow page partially overlaps with Dashboard "What Needs Doing" | Low / Low | Design intent is complementary: Dashboard provides a summary, Workflow provides the detailed stepper. The "Continue BAS Workflow" CTA on Dashboard bridges the two. Dashboard now has "Get started" CTA for users with no periods. | Accepted |
+| R5 | Progressive disclosure hides advanced items from URL-aware users only at UI level | Informational / N/A | Routes remain registered in App.tsx. Direct URL navigation to `/payto` works even before wizard completion. This is standard SaaS behaviour — route-level auth is enforced server-side. | Accepted |
 
 **R1, R2, R3 all closed.** No open risks remain. No high-severity risks identified. No security risks introduced. No data integrity risks introduced.
 

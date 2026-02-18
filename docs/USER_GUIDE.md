@@ -106,10 +106,10 @@ Status indicators:
 
 Detailed table showing variances by tax type:
 
-| Tax Type | Account | Expected | Actual | Variance | Status |
-|----------|---------|----------|--------|----------|--------|
-| PAYGW | TAX-PAYGW | $5,000.00 | $5,000.00 | $0.00 | MATCHED |
-| GST | TAX-GST | $2,000.00 | $1,800.00 | -$200.00 | UNDER |
+| Tax Type | Account | Expected / Actual | Variance | Status |
+|----------|---------|------------------|----------|--------|
+| PAYGW | TAX-PAYGW | $5,000.00 / $5,000.00 | $0.00 | MATCHED |
+| GST | TAX-GST | $2,000.00 / $1,800.00 | -$200.00 | UNDER |
 
 Variance status:
 - **MATCHED**: Actual equals expected
