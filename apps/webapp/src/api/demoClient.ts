@@ -71,7 +71,7 @@ import {
   DEMO_CONNECTORS,
   DEMO_INTEGRATIONS,
   DEMO_RECONCILIATION_RESULT,
-  DEMO_ALLOCATION_RESULT,
+  DEMO_ALLOCATION_RESULTS,
   DEMO_TAX_ACCOUNT_BALANCES,
   DEMO_NEXT_ACTIONS,
   DEMO_INCIDENTS,
@@ -578,8 +578,9 @@ export class DemoApiClient extends ApiClient {
   // Allocations
   // ============================================================================
 
-  async calculateAllocations(_periodId: string): Promise<{ allocation: AllocationResult }> {
-    return { allocation: DEMO_ALLOCATION_RESULT };
+  async calculateAllocations(periodId: string): Promise<{ allocation: AllocationResult }> {
+    const result = DEMO_ALLOCATION_RESULTS[periodId] ?? Object.values(DEMO_ALLOCATION_RESULTS)[0];
+    return { allocation: result };
   }
 
   async executeAllocations(_data: {
