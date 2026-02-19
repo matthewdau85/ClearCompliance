@@ -412,10 +412,10 @@ These areas are production-ready as-is:
 | Tax calculation engine | NAT 1004 coefficients verified, 381 tests passing, multi-year plugin system |
 | Hash-chained audit log | SHA-256 chain with tamper-detection endpoint, Prisma immutability middleware |
 | Evidence pack generation | Crypto-signed period snapshots with manifest verification |
-| Tenant isolation | AsyncLocalStorage + Prisma middleware on 24 models |
+| Tenant isolation | AsyncLocalStorage + Prisma middleware on 30 models |
 | Credential encryption | AES-256-GCM with key versioning |
-| RBAC | 41+ protected actions, 6 roles, OWNER-only org settings |
-| Connector architecture | 13 production-ready connectors, extensible registry |
+| RBAC | 48 protected actions, 6 roles, OWNER-only org settings |
+| Connector architecture | 17 production-ready connectors, extensible registry |
 | Idempotency | Request-level dedup on ledger posting and BAS payment |
 | Reconciliation engine | Variance detection with configurable threshold gating |
 

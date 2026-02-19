@@ -104,18 +104,18 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 ### 2.2 SOC 2 Readiness Summary
 
-| Category | Criteria Count | Implemented | Documented | Designed | Gap |
-|----------|---------------|-------------|------------|----------|-----|
-| CC1: Control Environment | 5 | 3 | 2 | 0 | 0 |
-| CC2: Communication | 3 | 2 | 1 | 0 | 0 |
-| CC3: Risk Assessment | 4 | 2 | 2 | 0 | 0 |
-| CC4: Monitoring | 2 | 2 | 0 | 0 | 0 |
-| CC5: Logical Access | 5 | 5 | 0 | 0 | 0 |
-| CC6: Change Management | 4 | 3 | 1 | 0 | 0 |
-| CC7: System Operations | 5 | 3 | 1 | 1 | 0 |
-| CC8: Process Integrity | 1 | 1 | 0 | 0 | 0 |
-| CC9: Availability | 2 | 0 | 0 | 2 | 0 |
-| **Total** | **31** | **21** | **7** | **3** | **0** |
+| Category | Criteria Count | Status (Impl / Doc / Design / Gap) |
+|----------|---------------|-------------------------------------|
+| CC1: Control Environment | 5 | 3 / 2 / 0 / 0 |
+| CC2: Communication | 3 | 2 / 1 / 0 / 0 |
+| CC3: Risk Assessment | 4 | 2 / 2 / 0 / 0 |
+| CC4: Monitoring | 2 | 2 / 0 / 0 / 0 |
+| CC5: Logical Access | 5 | 5 / 0 / 0 / 0 |
+| CC6: Change Management | 4 | 3 / 1 / 0 / 0 |
+| CC7: System Operations | 5 | 3 / 1 / 1 / 0 |
+| CC8: Process Integrity | 1 | 1 / 0 / 0 / 0 |
+| CC9: Availability | 2 | 0 / 0 / 2 / 0 |
+| **Total** | **31** | **21 / 7 / 3 / 0** |
 
 **Legend:**
 - **Implemented**: Technical control deployed and verified by automated tests
@@ -273,15 +273,15 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 ## 8. Gap Analysis Summary
 
-| Gap ID | Description | Framework | Severity | Remediation | Target Date |
-|--------|------------|-----------|----------|-------------|-------------|
-| GAP-001 | MFA not implemented | ASD E8 | High | TOTP + WebAuthn planned | 2026-Q2 |
-| GAP-002 | DB-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS as defence-in-depth | 2026-Q2 |
-| GAP-003 | External pen test not conducted | SOC 2 | Medium | Engage external pen test vendor | 2026-Q2 |
-| GAP-004 | PIA not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data | 2026-Q2 |
-| GAP-005 | ~~No formal asset register~~ **CLOSED** | ISO 27001 A.8 | Low | Asset register created: [`docs/governance/asset-register.md`](../governance/asset-register.md) (20 assets, 4 classification levels) | 2026-02-17 |
-| GAP-006 | DR testing not performed | ISO 27001 A.17 | Low | Conduct failover test | 2026-Q3 |
-| GAP-007 | Supplier assessment not documented | ISO 27001 A.15 | Low | Assess key suppliers (AWS, Anthropic) | 2026-Q3 |
+| Gap ID | Description | Framework | Severity | Remediation (Target) |
+|--------|------------|-----------|----------|---------------------|
+| GAP-001 | MFA not implemented | ASD E8 | High | TOTP + WebAuthn planned (2026-Q2) |
+| GAP-002 | DB-level RLS not implemented | SOC 2, ISO 27001 | Medium | PostgreSQL RLS as defence-in-depth (2026-Q2) |
+| GAP-003 | External pen test not conducted | SOC 2 | Medium | Engage external pen test vendor (2026-Q2) |
+| GAP-004 | PIA not completed | ATO DSP, APP | Medium | Formal PIA for taxpayer data (2026-Q2) |
+| GAP-005 | ~~No formal asset register~~ **CLOSED** | ISO 27001 A.8 | Low | Asset register created: [`docs/governance/asset-register.md`](../governance/asset-register.md) (20 assets, 4 classification levels) (2026-02-17) |
+| GAP-006 | DR testing not performed | ISO 27001 A.17 | Low | Conduct failover test (2026-Q3) |
+| GAP-007 | Supplier assessment not documented | ISO 27001 A.15 | Low | Assess key suppliers (AWS, Anthropic) (2026-Q3) |
 
 ---
 

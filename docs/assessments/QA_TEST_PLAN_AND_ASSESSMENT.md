@@ -287,14 +287,14 @@ Test each endpoint using curl. Headers for all authenticated requests:
 
 #### Periods (6 endpoints)
 
-| # | Method | Path | Curl | Expected | Pass? |
-|---|--------|------|------|----------|-------|
-| 1 | GET | /v1/periods | `curl -s http://localhost:3000/v1/periods -H "X-Organisation-Id: demo_org_clearcompliance_v1" -H "X-User-Id: demo_user_admin"` | Array of 2 periods | |
-| 2 | POST | /v1/periods | See below | Creates new period | |
-| 3 | GET | /v1/periods/:id | Use ID from GET | Period detail | |
-| 4 | POST | /v1/periods/:id/lock | Use OPEN period ID | Locks period | |
-| 5 | POST | /v1/periods/:id/reopen | Use LOCKED period ID, body: `{"reason":"test"}` | Reopens period | |
-| 6 | POST | /v1/periods/:id/archive | Use LOCKED period ID | Archives period | |
+| # | Endpoint | Curl | Expected | Pass? |
+|---|----------|------|----------|-------|
+| 1 | GET /v1/periods | `curl -s http://localhost:3000/v1/periods -H "X-Organisation-Id: demo_org_clearcompliance_v1" -H "X-User-Id: demo_user_admin"` | Array of 2 periods | |
+| 2 | POST /v1/periods | See below | Creates new period | |
+| 3 | GET /v1/periods/:id | Use ID from GET | Period detail | |
+| 4 | POST /v1/periods/:id/lock | Use OPEN period ID | Locks period | |
+| 5 | POST /v1/periods/:id/reopen | Use LOCKED period ID, body: `{"reason":"test"}` | Reopens period | |
+| 6 | POST /v1/periods/:id/archive | Use LOCKED period ID | Archives period | |
 
 ```bash
 # Create period
@@ -308,29 +308,29 @@ curl -s -X POST http://localhost:3000/v1/periods \
 
 #### Ledger (4 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 7 | POST | /v1/ledger/entries | Creates entry (needs accountId, periodId) | |
-| 8 | GET | /v1/periods/:periodId/ledger/entries | Array of entries for period | |
-| 9 | GET | /v1/ledger/entries?periodId=xxx | Same as above (query alias) | |
-| 10 | POST | /v1/periods/:periodId/recompute | Recomputed balances | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 7 | POST /v1/ledger/entries | Creates entry (needs accountId, periodId) | |
+| 8 | GET /v1/periods/:periodId/ledger/entries | Array of entries for period | |
+| 9 | GET /v1/ledger/entries?periodId=xxx | Same as above (query alias) | |
+| 10 | POST /v1/periods/:periodId/recompute | Recomputed balances | |
 
 #### Accounts (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 11 | GET | /v1/accounts | Array of 5 accounts | |
-| 12 | POST | /v1/accounts | Creates account | |
-| 13 | GET | /v1/accounts/:id | Account detail | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 11 | GET /v1/accounts | Array of 5 accounts | |
+| 12 | POST /v1/accounts | Creates account | |
+| 13 | GET /v1/accounts/:id | Account detail | |
 
 #### Tax Calculations (4 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 14 | POST | /v1/tax/calculate | Tax calculation result | |
-| 15 | GET | /v1/tax/plugins | List of plugins | |
-| 16 | GET | /v1/tax/plugins/effective | Effective plugin for date | |
-| 17 | POST | /v1/tax/calculate/batch | Batch results (max 100) | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 14 | POST /v1/tax/calculate | Tax calculation result | |
+| 15 | GET /v1/tax/plugins | List of plugins | |
+| 16 | GET /v1/tax/plugins/effective | Effective plugin for date | |
+| 17 | POST /v1/tax/calculate/batch | Batch results (max 100) | |
 
 ```bash
 # PAYGW calculation
@@ -370,120 +370,120 @@ curl -s -X POST http://localhost:3000/v1/tax/calculate \
 
 #### Allocations (5 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 18 | POST | /v1/allocations/calculate | Allocation recommendations | |
-| 19 | POST | /v1/allocations/execute | Execute allocations (creates entries) | |
-| 20 | GET | /v1/allocations/balances | Tax account balances | |
-| 21 | GET | /v1/allocations/history/:periodId | Allocation history | |
-| 22 | POST | /v1/allocations/validate-withdrawal | Validation result | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 18 | POST /v1/allocations/calculate | Allocation recommendations | |
+| 19 | POST /v1/allocations/execute | Execute allocations (creates entries) | |
+| 20 | GET /v1/allocations/balances | Tax account balances | |
+| 21 | GET /v1/allocations/history/:periodId | Allocation history | |
+| 22 | POST /v1/allocations/validate-withdrawal | Validation result | |
 
 #### Reconciliation (6 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 23 | POST | /v1/reconciliation/reconcile | Reconciliation result | |
-| 24 | GET | /v1/reconciliation/:periodId | Stored reconciliation | |
-| 25 | GET | /v1/reconciliation/:periodId/can-lock | {canLock: boolean} | |
-| 26 | GET | /v1/reconciliation/:periodId/history | History array | |
-| 27 | GET | /v1/reconciliation/config | Threshold config | |
-| 28 | PUT | /v1/reconciliation/config | Updated config | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 23 | POST /v1/reconciliation/reconcile | Reconciliation result | |
+| 24 | GET /v1/reconciliation/:periodId | Stored reconciliation | |
+| 25 | GET /v1/reconciliation/:periodId/can-lock | {canLock: boolean} | |
+| 26 | GET /v1/reconciliation/:periodId/history | History array | |
+| 27 | GET /v1/reconciliation/config | Threshold config | |
+| 28 | PUT /v1/reconciliation/config | Updated config | |
 
 #### Evidence (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 29 | GET | /v1/periods/:periodId/evidence | JSON evidence pack (for LOCKED period) | |
-| 30 | GET | /v1/periods/:periodId/evidence/download | ZIP file download | |
-| 31 | POST | /v1/evidence/verify | Verification result | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 29 | GET /v1/periods/:periodId/evidence | JSON evidence pack (for LOCKED period) | |
+| 30 | GET /v1/periods/:periodId/evidence/download | ZIP file download | |
+| 31 | POST /v1/evidence/verify | Verification result | |
 
 #### Alerts (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 32 | GET | /v1/alerts | Alert list | |
-| 33 | GET | /v1/alerts/:id | Alert detail | |
-| 34 | POST | /v1/alerts/:id/acknowledge | Acknowledged alert | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 32 | GET /v1/alerts | Alert list | |
+| 33 | GET /v1/alerts/:id | Alert detail | |
+| 34 | POST /v1/alerts/:id/acknowledge | Acknowledged alert | |
 
 #### Obligations (4 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 35 | GET | /v1/obligations | Obligation list | |
-| 36 | GET | /v1/obligations/:id | Obligation detail | |
-| 37 | POST | /v1/obligations/:id/satisfy | Satisfied obligation | |
-| 38 | POST | /v1/obligations/:id/waive | Waived obligation | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 35 | GET /v1/obligations | Obligation list | |
+| 36 | GET /v1/obligations/:id | Obligation detail | |
+| 37 | POST /v1/obligations/:id/satisfy | Satisfied obligation | |
+| 38 | POST /v1/obligations/:id/waive | Waived obligation | |
 
 #### Incidents (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 39 | GET | /v1/incidents | Incident list | |
-| 40 | GET | /v1/incidents/:id | Incident detail | |
-| 41 | POST | /v1/incidents/:id/resolve | Resolved incident | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 39 | GET /v1/incidents | Incident list | |
+| 40 | GET /v1/incidents/:id | Incident detail | |
+| 41 | POST /v1/incidents/:id/resolve | Resolved incident | |
 
 #### Connectors (18 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 42 | GET | /v1/connectors | Connector types (no auth) | |
-| 43 | GET | /v1/connectors/:type | Connector info (no auth) | |
-| 44 | POST | /v1/connectors/credentials | Store credential | |
-| 45 | GET | /v1/connectors/credentials | List credentials | |
-| 46 | DELETE | /v1/connectors/credentials/:id | Soft delete | |
-| 47 | GET | /v1/connectors/integrations | Integration list | |
-| 48 | GET | /v1/connectors/integrations/:id | Integration detail | |
-| 49 | POST | /v1/connectors/integrations | Create integration | |
-| 50 | POST | /v1/connectors/integrations/:id/authorize | Start OAuth | |
-| 51 | GET | /v1/connectors/callback/:type | OAuth callback | |
-| 52 | POST | /v1/connectors/integrations/:id/sync | Trigger sync | |
-| 53 | GET | /v1/connectors/integrations/:id/sync-history | Sync history | |
-| 54 | GET | /v1/connectors/integrations/:id/import-stats | Import stats | |
-| 55 | DELETE | /v1/connectors/integrations/:id | Disconnect | |
-| 56 | GET | /v1/connectors/integrations/:id/accounts | External accounts | |
-| 57 | POST | /v1/connectors/integrations/:id/mappings | Add mapping | |
-| 58 | GET | /v1/connectors/integrations/:id/mappings | List mappings | |
-| 59 | DELETE | /v1/connectors/integrations/:id/mappings/:mid | Delete mapping | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 42 | GET /v1/connectors | Connector types (no auth) | |
+| 43 | GET /v1/connectors/:type | Connector info (no auth) | |
+| 44 | POST /v1/connectors/credentials | Store credential | |
+| 45 | GET /v1/connectors/credentials | List credentials | |
+| 46 | DELETE /v1/connectors/credentials/:id | Soft delete | |
+| 47 | GET /v1/connectors/integrations | Integration list | |
+| 48 | GET /v1/connectors/integrations/:id | Integration detail | |
+| 49 | POST /v1/connectors/integrations | Create integration | |
+| 50 | POST /v1/connectors/integrations/:id/authorize | Start OAuth | |
+| 51 | GET /v1/connectors/callback/:type | OAuth callback | |
+| 52 | POST /v1/connectors/integrations/:id/sync | Trigger sync | |
+| 53 | GET /v1/connectors/integrations/:id/sync-history | Sync history | |
+| 54 | GET /v1/connectors/integrations/:id/import-stats | Import stats | |
+| 55 | DELETE /v1/connectors/integrations/:id | Disconnect | |
+| 56 | GET /v1/connectors/integrations/:id/accounts | External accounts | |
+| 57 | POST /v1/connectors/integrations/:id/mappings | Add mapping | |
+| 58 | GET /v1/connectors/integrations/:id/mappings | List mappings | |
+| 59 | DELETE /v1/connectors/integrations/:id/mappings/:mid | Delete mapping | |
 
 #### Audit (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 60 | GET | /v1/audit/logs | Audit log list | |
-| 61 | GET | /v1/audit/logs/:id | Single log entry | |
-| 62 | GET | /v1/audit/verify | Hash chain verification | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 60 | GET /v1/audit/logs | Audit log list | |
+| 61 | GET /v1/audit/logs/:id | Single log entry | |
+| 62 | GET /v1/audit/verify | Hash chain verification | |
 
 #### Regulator Tokens (3 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 63 | POST | /v1/regulator-tokens | Issue token (OWNER only) | |
-| 64 | GET | /v1/regulator-tokens | List tokens | |
-| 65 | DELETE | /v1/regulator-tokens/:id | Revoke token | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 63 | POST /v1/regulator-tokens | Issue token (OWNER only) | |
+| 64 | GET /v1/regulator-tokens | List tokens | |
+| 65 | DELETE /v1/regulator-tokens/:id | Revoke token | |
 
 #### Regulator Portal (5 endpoints — uses token auth)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 66 | GET | /v1/regulator/periods | Locked periods only | |
-| 67 | GET | /v1/regulator/periods/:id | Period detail | |
-| 68 | GET | /v1/regulator/periods/:id/evidence | Evidence pack | |
-| 69 | GET | /v1/regulator/audit/verify | Chain verification | |
-| 70 | GET | /v1/regulator/whoami | Token info | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 66 | GET /v1/regulator/periods | Locked periods only | |
+| 67 | GET /v1/regulator/periods/:id | Period detail | |
+| 68 | GET /v1/regulator/periods/:id/evidence | Evidence pack | |
+| 69 | GET /v1/regulator/audit/verify | Chain verification | |
+| 70 | GET /v1/regulator/whoami | Token info | |
 
 #### Search & Actions (2 endpoints)
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 71 | GET | /v1/search?q=PAYGW | Search results across all entity types | |
-| 72 | GET | /v1/next-actions | Prioritized compliance actions | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 71 | GET /v1/search?q=PAYGW | Search results across all entity types | |
+| 72 | GET /v1/next-actions | Prioritized compliance actions | |
 
 #### Infrastructure
 
-| # | Method | Path | Expected | Pass? |
-|---|--------|------|----------|-------|
-| 73 | GET | /health | `{"ok":true}` | |
-| 74 | GET | /docs | Swagger UI | |
+| # | Endpoint | Expected | Pass? |
+|---|----------|----------|-------|
+| 73 | GET /health | `{"ok":true}` | |
+| 74 | GET /docs | Swagger UI | |
 
 ---
 
@@ -527,7 +527,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **Immutable Ledger** | Production-ready | Append-only with SHA-256 hash chains. Prisma middleware blocks all updates/deletes on LedgerEntry and AuditLog. Corrections via ADJUSTMENT/REVERSAL entries only. |
 | **Evidence Packs** | Production-ready | Cryptographically signed (Ed25519) bundles with SHA-256 checksums per file, manifest verification, and standalone verifier. |
 | **Reconciliation Engine** | Production-ready | Expected vs actual tax allocation comparison with configurable thresholds. Period locking blocked when variances exceed threshold. |
-| **RBAC** | Production-ready | 5 roles (Owner, Admin, Member, Regulator, System), 43 granular actions, capability-based authorization. |
+| **RBAC** | Production-ready | 6 roles (Owner, Admin, Member, Regulator, Auditor, System), 48 granular actions, capability-based authorization. |
 | **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (16 models) + AsyncLocalStorage request-scoped context. |
 | **Audit Trail** | Production-ready | Hash-chained audit logs for every API action. Chain integrity verification endpoint. |
 | **Period Lifecycle** | Production-ready | OPEN -> LOCKED -> ARCHIVED with reconciliation gating, force-lock override, and reopen with reason. |
@@ -688,20 +688,22 @@ The Australian RegTech market reached **USD $316M in 2024**, projected to reach 
 
 ### Feature Comparison Matrix
 
-| Capability | Xero/MYOB/QB | KeyPay/Tanda | Yellow Canary | PwC/ONESOURCE | ClearCompliance |
-|-----------|:----------:|:----------:|:----------:|:----------:|:----------:|
-| PAYGW calculation | Hidden | Hidden | N/A | Hidden | **NAT 1004 transparent** |
-| GST calculation | Yes | N/A | N/A | Yes | **Yes** |
-| BAS lodgment | Yes | N/A | N/A | Yes | Planned |
-| STP Phase 2 | Yes | Yes | N/A | Enterprise | Planned |
-| Immutable ledger | No | No | No | No | **Yes** |
-| Hash-chained audit | No | No | No | No | **Yes (SHA-256)** |
-| Evidence packs | No | No | No | No | **Yes (Ed25519)** |
-| Independent verification | No | No | No | No | **Yes (CLI verifier)** |
-| Deterministic proofs | No | No | No | No | **Yes** |
-| Reconciliation gating | No | No | No | No | **Yes** |
-| Compliance audit (retro) | No | No | **Yes** | Partial | Planned |
-| Self-serve SaaS | Yes | Yes | Yes | No | **Yes** |
+| Capability | Xero/MYOB/QB | KeyPay/Tanda | Yellow Canary | ClearCompliance |
+|-----------|:----------:|:----------:|:----------:|:----------:|
+| PAYGW calculation | Hidden | Hidden | N/A | **NAT 1004 transparent** |
+| GST calculation | Yes | N/A | N/A | **Yes** |
+| BAS lodgment | Yes | N/A | N/A | Planned |
+| STP Phase 2 | Yes | Yes | N/A | Planned |
+| Immutable ledger | No | No | No | **Yes** |
+| Hash-chained audit | No | No | No | **Yes (SHA-256)** |
+| Evidence packs | No | No | No | **Yes (Ed25519)** |
+| Independent verification | No | No | No | **Yes (CLI verifier)** |
+| Deterministic proofs | No | No | No | **Yes** |
+| Reconciliation gating | No | No | No | **Yes** |
+| Compliance audit (retro) | No | No | **Yes** | Planned |
+| Self-serve SaaS | Yes | Yes | Yes | **Yes** |
+
+*PwC/ONESOURCE comparison: Hidden PAYGW calc, Yes GST, Yes BAS lodgment, Enterprise STP, No immutable ledger/hashing/evidence/verification/proofs/gating, Partial compliance audit, No self-serve.*
 
 ### The Core Insight
 

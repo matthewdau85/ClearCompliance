@@ -25,6 +25,9 @@ export {
   hasCapability,
   getCapabilities,
   isValidRole,
+  // Role hierarchy
+  INVITABLE_ROLES,
+  ASSIGNABLE_ROLES,
 } from './capabilities.js';
 
 export {

@@ -101,7 +101,7 @@ export function PeriodsPage() {
         title="Tax Period Management"
         message="Accounting periods align with your tax reporting obligations. Once a period is locked, ledger entries cannot be modified to ensure data integrity for ATO reporting. The ATO requires accurate record-keeping for each BAS period, and locked periods provide an audit trail of your tax position at lodgment time."
         atoLink={{
-          url: 'https://www.ato.gov.au/businesses-and-organisations/keeping-records',
+          url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business',
           text: 'View ATO record-keeping requirements',
         }}
       />
@@ -115,7 +115,7 @@ export function PeriodsPage() {
         if (overduePeriods.length === 0) return null;
         const penaltiesLink =
           penaltyConfig?.atoLinks?.penaltiesOverview ||
-          'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest';
+          'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties';
         return (
           <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-950/20 dark:border-amber-800">
             <div className="h-5 w-5 text-amber-600 mt-0.5 shrink-0">&#9888;</div>

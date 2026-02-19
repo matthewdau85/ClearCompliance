@@ -13,7 +13,7 @@
 | Need | Document |
 |------|----------|
 | System architecture | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) |
-| API endpoints (111) | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
+| API endpoints (158) | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
 | Security and auth | [security/auth-model.md](security/auth-model.md) |
 | Threat model | [security/threat-model.md](security/threat-model.md) |
 | RBAC permissions | [security/permissions.md](security/permissions.md) |
@@ -28,3 +28,8 @@
 - **[security/CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md)** is the authoritative canonicalisation and hashing specification. Other docs should reference it, not restate it.
 - **[security/threat-model.md](security/threat-model.md)** is the single threat model (STRIDE methodology, 19 threats).
 - **[governance/incident-response.md](governance/incident-response.md)** is the single incident response plan (GOV-IR-001).
+
+## Learning Notes
+
+The docs/learning/*.txt study-note artifacts are local reference files and are ignored by git.
+Keep only canonical project documentation in tracked markdown files.

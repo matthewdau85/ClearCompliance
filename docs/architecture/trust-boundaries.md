@@ -407,12 +407,23 @@ All data processed by ClearCompliance is classified into four tiers:
 
 **Cross-classification with trust boundaries:**
 
-| Data Class | TB-1 (Client) | TB-2 (Database) | TB-3 (Redis) | TB-4 (External) | TB-5 (Agent) | TB-6 (Regulator) |
-|---|---|---|---|---|---|---|
-| RESTRICTED | Never sent to client | Encrypted at rest | Never stored | Sent as auth headers | Never exposed | Never exposed |
-| CONFIDENTIAL | Sent to authorised users | Stored with tenant isolation | Never stored | Sent per integration need | Access-level gated | Read-only via token |
-| INTERNAL | Sent to authorised users | Stored with tenant isolation | Counters only | Not sent | Access-level gated | Audit logs read-only |
-| PUBLIC | Freely available | Not stored as classified | Not stored | Not sent | Freely available | Freely available |
+#### Client, Database & Cache Boundaries
+
+| Data Class | TB-1 (Client) | TB-2 (Database) | TB-3 (Redis) |
+|---|---|---|---|
+| RESTRICTED | Never sent to client | Encrypted at rest | Never stored |
+| CONFIDENTIAL | Sent to authorised users | Stored with tenant isolation | Never stored |
+| INTERNAL | Sent to authorised users | Stored with tenant isolation | Counters only |
+| PUBLIC | Freely available | Not stored as classified | Not stored |
+
+#### External, Agent & Regulator Boundaries
+
+| Data Class | TB-4 (External) | TB-5 (Agent) | TB-6 (Regulator) |
+|---|---|---|---|
+| RESTRICTED | Sent as auth headers | Never exposed | Never exposed |
+| CONFIDENTIAL | Sent per integration need | Access-level gated | Read-only via token |
+| INTERNAL | Not sent | Access-level gated | Audit logs read-only |
+| PUBLIC | Not sent | Freely available | Freely available |
 
 ---
 

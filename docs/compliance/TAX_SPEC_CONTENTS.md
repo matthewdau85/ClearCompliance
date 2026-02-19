@@ -16,13 +16,13 @@ Each tax spec plugin is a self-contained bundle of **regulatory knowledge** for 
 
 ## Key Rates Across Years
 
-| Spec | Period | Super Rate | Max SG Base/Qtr | PAYGW Brackets | Statutory Dates |
-|------|--------|-----------|-----------------|----------------|-----------------|
-| **au-2021** | 1 Jul 2021 – 30 Jun 2022 | **10%** | $58,920 | Pre-Stage 3 | 9 dates |
-| **au-2022** | 1 Jul 2022 – 30 Jun 2023 | **10.5%** | $60,220 | Pre-Stage 3 | 9 dates |
-| **au-2023** | 1 Jul 2023 – 30 Jun 2024 | **11%** | $62,270 | Pre-Stage 3 | 9 dates |
-| **au-2024** | 1 Jul 2024 – 30 Jun 2025 | **11.5%** | $65,070 | Post-Stage 3 | 9 dates |
-| **au-2025** | 1 Jul 2025 – 30 Jun 2026 | **12%** | $62,500 | Post-Stage 3 | 13 dates |
+| Spec | Period | Super Rate | SG Base / PAYGW Brackets | Statutory Dates |
+|------|--------|-----------|-------------------------|-----------------|
+| **au-2021** | 1 Jul 2021 – 30 Jun 2022 | **10%** | $58,920 / Pre-Stage 3 | 9 dates |
+| **au-2022** | 1 Jul 2022 – 30 Jun 2023 | **10.5%** | $60,220 / Pre-Stage 3 | 9 dates |
+| **au-2023** | 1 Jul 2023 – 30 Jun 2024 | **11%** | $62,270 / Pre-Stage 3 | 9 dates |
+| **au-2024** | 1 Jul 2024 – 30 Jun 2025 | **11.5%** | $65,070 / Post-Stage 3 | 9 dates |
+| **au-2025** | 1 Jul 2025 – 30 Jun 2026 | **12%** | $62,500 / Post-Stage 3 | 13 dates |
 
 ## Additional Modules in au-2025 Only
 

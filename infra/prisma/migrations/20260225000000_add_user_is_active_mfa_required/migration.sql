@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "users" ADD COLUMN "isActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "users" ADD COLUMN "mfaRequired" BOOLEAN NOT NULL DEFAULT false;

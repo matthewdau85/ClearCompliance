@@ -74,30 +74,30 @@ Exhaustive mapping from every numbered audit item to: existing mitigating contro
 
 ## Part 2: FMEA Edge Case Gaps
 
-| FMEA # | Edge Case | D | B | A | E | Control | Tests |
-|--------|-----------|:-:|:-:|:-:|:-:|---------|-------|
-| 1 | Zero gross pay | Y | Y | N | Y | Existing CC-030 | Existing |
-| 2 | Negative cash flow | P | P | N | Y | **C7** (alert) | +2 |
-| 3 | Late payroll runs | N | N | N | P | **C5** | +6 |
-| 4 | Payroll reversals | Y | Y | N | Y | Existing CC-031 | Existing |
-| 5 | Employee backpay | N | N | N | P | **C6** | +4 |
-| 6 | Termination payouts | N | N | N | P | **C6** | +6 |
-| 7 | Contractor reclass | N | N | N | P | **C9** | +8 |
-| 8 | BAS after lock | Y | Y | N | Y | Existing CC-032 | Existing |
-| 9 | Bank feed outage | P | N | N | Y | **C7** | +3 |
-| 10 | Duplicate transactions | Y | Y | N | Y | Existing CC-015 | Existing |
-| 11 | User overrides | N | P | N | P | **C15** | +2 |
-| 12 | Partial payments | N | N | P | Y | **C7** | +3 |
-| 13 | Insolvency | N | N | N | N | **C8** | +4 |
-| 14 | Director change | N | N | N | N | Out of scope | -- |
-| 15 | Business shutdown | N | N | N | N | **C8** | +2 |
-| 16 | Multi-period corrections | N | P | N | Y | **C10** | +4 |
-| 17 | Rounding discrepancies | P | P | P | Y | Existing | -- |
-| 18 | Concurrent modifications | P | P | N | Y | Existing | -- |
-| 19 | Tax year boundary | N | N | N | Y | **C5** (warn) | +2 |
-| 20 | Negative tax result | Y | Y | N | Y | Existing CC-001 | Existing |
+| FMEA # | Edge Case | Capabilities (D/B/A/E) | Control | Tests |
+|--------|-----------|------------------------|---------|-------|
+| 1 | Zero gross pay | Y/Y/N/Y | Existing CC-030 | Existing |
+| 2 | Negative cash flow | P/P/N/Y | **C7** (alert) | +2 |
+| 3 | Late payroll runs | N/N/N/P | **C5** | +6 |
+| 4 | Payroll reversals | Y/Y/N/Y | Existing CC-031 | Existing |
+| 5 | Employee backpay | N/N/N/P | **C6** | +4 |
+| 6 | Termination payouts | N/N/N/P | **C6** | +6 |
+| 7 | Contractor reclass | N/N/N/P | **C9** | +8 |
+| 8 | BAS after lock | Y/Y/N/Y | Existing CC-032 | Existing |
+| 9 | Bank feed outage | P/N/N/Y | **C7** | +3 |
+| 10 | Duplicate transactions | Y/Y/N/Y | Existing CC-015 | Existing |
+| 11 | User overrides | N/P/N/P | **C15** | +2 |
+| 12 | Partial payments | N/N/P/Y | **C7** | +3 |
+| 13 | Insolvency | N/N/N/N | **C8** | +4 |
+| 14 | Director change | N/N/N/N | Out of scope | -- |
+| 15 | Business shutdown | N/N/N/N | **C8** | +2 |
+| 16 | Multi-period corrections | N/P/N/Y | **C10** | +4 |
+| 17 | Rounding discrepancies | P/P/P/Y | Existing | -- |
+| 18 | Concurrent modifications | P/P/N/Y | Existing | -- |
+| 19 | Tax year boundary | N/N/N/Y | **C5** (warn) | +2 |
+| 20 | Negative tax result | Y/Y/N/Y | Existing CC-001 | Existing |
 
-*Column key: D=Detect, B=Block, A=Alert, E=Evidence. Y=Yes, N=No, P=Partial.*
+*Capabilities key: D=Detect, B=Block, A=Alert, E=Evidence. Y=Yes, N=No, P=Partial. Format: D/B/A/E.*
 
 **FMEA code change details:**
 

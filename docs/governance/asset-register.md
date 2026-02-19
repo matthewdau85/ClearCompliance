@@ -10,28 +10,70 @@
 
 ## Asset Inventory
 
-| ID | Asset Name | Type | Classification | Owner | Location | Protection Controls | Status |
-|----|-----------|------|----------------|-------|----------|-------------------|--------|
-| A-01 | PostgreSQL Database | Data Store | Confidential | Engineering | AWS RDS / Embedded PG | Encryption at rest (AES-256), TLS in transit, daily backups, tenant isolation middleware | Active |
-| A-02 | Application Source Code | Information | Internal | Engineering | GitHub (private repo) | Branch protection, signed commits, code review, 2FA required | Active |
-| A-03 | API Gateway (Fastify) | Software | Internal | Engineering | AWS ECS Fargate / Desktop | JWT auth, rate limiting, CORS, security headers, request logging | Active |
-| A-04 | Web Application (React) | Software | Public-facing | Engineering | AWS S3 + CloudFront / Desktop | CSP headers, XSS protection, CSRF tokens, input validation | Active |
-| A-05 | Audit Log Chain | Data Store | Confidential | Compliance | PostgreSQL | Hash chaining (SHA-256), immutability middleware, tamper detection | Active |
-| A-06 | Ledger Entries | Data Store | Confidential | Finance | PostgreSQL | Immutability middleware, idempotency keys, tenant isolation | Active |
-| A-07 | Connector Credentials | Data Store | Restricted | Engineering | PostgreSQL (encrypted) | AES-256 encryption, env-var key management, audit on access | Active |
-| A-08 | Evidence Packs | Data Store | Confidential | Compliance | File system / S3 | SHA-256 manifest checksums, signed export, period-locked | Active |
-| A-09 | User Credentials | Data Store | Restricted | Engineering | PostgreSQL | bcrypt hashing, JWT access tokens (15min), refresh token rotation | Active |
-| A-10 | Tax Calculation Engine | Software | Internal | Engineering | Node.js runtime | Plugin architecture, golden fixture tests, deterministic computation | Active |
-| A-11 | CI/CD Pipeline | Infrastructure | Internal | Engineering | GitHub Actions | Secret scanning, dependency audit, lint + test gates, branch protection | Active |
-| A-12 | Desktop Application | Software | Internal | Engineering | Electron (local install) | Embedded PostgreSQL, port isolation, ASAR unpacking controls | Active |
-| A-13 | Mobile Application | Software | Internal | Engineering | Capacitor (iOS/Android) | HashRouter, safe area CSS, desktop-only feature gating | Active |
-| A-14 | Redis Cache | Infrastructure | Internal | Engineering | AWS ElastiCache / In-memory | TLS in transit, rate limit state, OAuth state storage, TTL expiry | Active |
-| A-15 | Terraform IaC | Infrastructure | Internal | Engineering | GitHub (private repo) | State file encryption, plan review before apply, least-privilege IAM | Active |
-| A-16 | k6 Load Tests | Testing | Internal | Engineering | GitHub (private repo) | SLA threshold validation, JWT auth support, results archival | Active |
-| A-17 | ATO Monitor Service | Software | Internal | Compliance | Node.js runtime | Scheduled page checks, SHA-256 change detection, alert creation | Active |
-| A-18 | PayTo Payment Gateway | Integration | Confidential | Finance | NPP via aggregator API | Transaction wrapping, idempotency, mock mode for testing | Active |
-| A-19 | Xero Integration | Integration | Confidential | Engineering | OAuth2 + API | PKCE flow, JWKS token verification, webhook signature validation | Active |
-| A-20 | BAS Returns | Data Store | Confidential | Finance | PostgreSQL | Status lifecycle (DRAFT→LODGED→PAID), unique constraints, manual overrides | Active |
+| ID | Asset Name | Type | Classification | Status |
+|----|-----------|------|----------------|--------|
+| A-01 | PostgreSQL Database | Data Store | Confidential | Active |
+| A-02 | Application Source Code | Information | Internal | Active |
+| A-03 | API Gateway (Fastify) | Software | Internal | Active |
+| A-04 | Web Application (React) | Software | Public-facing | Active |
+| A-05 | Audit Log Chain | Data Store | Confidential | Active |
+| A-06 | Ledger Entries | Data Store | Confidential | Active |
+| A-07 | Connector Credentials | Data Store | Restricted | Active |
+| A-08 | Evidence Packs | Data Store | Confidential | Active |
+| A-09 | User Credentials | Data Store | Restricted | Active |
+| A-10 | Tax Calculation Engine | Software | Internal | Active |
+| A-11 | CI/CD Pipeline | Infrastructure | Internal | Active |
+| A-12 | Desktop Application | Software | Internal | Active |
+| A-13 | Mobile Application | Software | Internal | Active |
+| A-14 | Redis Cache | Infrastructure | Internal | Active |
+| A-15 | Terraform IaC | Infrastructure | Internal | Active |
+| A-16 | k6 Load Tests | Testing | Internal | Active |
+| A-17 | ATO Monitor Service | Software | Internal | Active |
+| A-18 | PayTo Payment Gateway | Integration | Confidential | Active |
+| A-19 | Xero Integration | Integration | Confidential | Active |
+| A-20 | BAS Returns | Data Store | Confidential | Active |
+
+#### Asset Details
+
+**A-01 PostgreSQL Database** — Owner: Engineering. Location: AWS RDS / Embedded PG. Controls: Encryption at rest (AES-256), TLS in transit, daily backups, tenant isolation middleware.
+
+**A-02 Application Source Code** — Owner: Engineering. Location: GitHub (private repo). Controls: Branch protection, signed commits, code review, 2FA required.
+
+**A-03 API Gateway (Fastify)** — Owner: Engineering. Location: AWS ECS Fargate / Desktop. Controls: JWT auth, rate limiting, CORS, security headers, request logging.
+
+**A-04 Web Application (React)** — Owner: Engineering. Location: AWS S3 + CloudFront / Desktop. Controls: CSP headers, XSS protection, CSRF tokens, input validation.
+
+**A-05 Audit Log Chain** — Owner: Compliance. Location: PostgreSQL. Controls: Hash chaining (SHA-256), immutability middleware, tamper detection.
+
+**A-06 Ledger Entries** — Owner: Finance. Location: PostgreSQL. Controls: Immutability middleware, idempotency keys, tenant isolation.
+
+**A-07 Connector Credentials** — Owner: Engineering. Location: PostgreSQL (encrypted). Controls: AES-256 encryption, env-var key management, audit on access.
+
+**A-08 Evidence Packs** — Owner: Compliance. Location: File system / S3. Controls: SHA-256 manifest checksums, signed export, period-locked.
+
+**A-09 User Credentials** — Owner: Engineering. Location: PostgreSQL. Controls: bcrypt hashing, JWT access tokens (15min), refresh token rotation.
+
+**A-10 Tax Calculation Engine** — Owner: Engineering. Location: Node.js runtime. Controls: Plugin architecture, golden fixture tests, deterministic computation.
+
+**A-11 CI/CD Pipeline** — Owner: Engineering. Location: GitHub Actions. Controls: Secret scanning, dependency audit, lint + test gates, branch protection.
+
+**A-12 Desktop Application** — Owner: Engineering. Location: Electron (local install). Controls: Embedded PostgreSQL, port isolation, ASAR unpacking controls.
+
+**A-13 Mobile Application** — Owner: Engineering. Location: Capacitor (iOS/Android). Controls: HashRouter, safe area CSS, desktop-only feature gating.
+
+**A-14 Redis Cache** — Owner: Engineering. Location: AWS ElastiCache / In-memory. Controls: TLS in transit, rate limit state, OAuth state storage, TTL expiry.
+
+**A-15 Terraform IaC** — Owner: Engineering. Location: GitHub (private repo). Controls: State file encryption, plan review before apply, least-privilege IAM.
+
+**A-16 k6 Load Tests** — Owner: Engineering. Location: GitHub (private repo). Controls: SLA threshold validation, JWT auth support, results archival.
+
+**A-17 ATO Monitor Service** — Owner: Compliance. Location: Node.js runtime. Controls: Scheduled page checks, SHA-256 change detection, alert creation.
+
+**A-18 PayTo Payment Gateway** — Owner: Finance. Location: NPP via aggregator API. Controls: Transaction wrapping, idempotency, mock mode for testing.
+
+**A-19 Xero Integration** — Owner: Engineering. Location: OAuth2 + API. Controls: PKCE flow, JWKS token verification, webhook signature validation.
+
+**A-20 BAS Returns** — Owner: Finance. Location: PostgreSQL. Controls: Status lifecycle (DRAFT→LODGED→PAID), unique constraints, manual overrides.
 
 ---
 
@@ -48,12 +90,12 @@
 
 ## Protection Requirements by Classification
 
-| Classification | Encryption at Rest | Encryption in Transit | Access Control | Audit Logging | Backup |
-|---------------|-------------------|---------------------|----------------|---------------|--------|
-| Restricted | Required (AES-256) | Required (TLS 1.2+) | MFA + role-based | Full audit trail | Encrypted backups |
-| Confidential | Required | Required (TLS 1.2+) | Role-based | Full audit trail | Daily backups |
-| Internal | Recommended | Required (TLS 1.2+) | Authentication | Access logging | Regular backups |
-| Public-facing | N/A | Required (TLS 1.2+) | Public access | Request logging | CDN caching |
+| Classification | Encryption | Access Control | Audit Logging | Backup |
+|---------------|-----------|----------------|---------------|--------|
+| Restricted | AES-256 at rest + TLS 1.2+ in transit | MFA + role-based | Full audit trail | Encrypted backups |
+| Confidential | Required at rest + TLS 1.2+ in transit | Role-based | Full audit trail | Daily backups |
+| Internal | Recommended at rest + TLS 1.2+ in transit | Authentication | Access logging | Regular backups |
+| Public-facing | TLS 1.2+ in transit | Public access | Request logging | CDN caching |
 
 ---
 

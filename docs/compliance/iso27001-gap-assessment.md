@@ -83,13 +83,15 @@ See [ISO 27001 Statement of Applicability](iso27001-soa.md) for full control map
 
 ## Remediation Tracker
 
-| Gap ID | Clause | Description | Priority | Owner | Target Date | Status |
-|--------|--------|-------------|----------|-------|-------------|--------|
-| G-01 | 4.1 | Formal context analysis | Medium | CTO | TBD | Open |
-| G-02 | 4.2 | Stakeholder register | Medium | CTO | TBD | Open |
-| G-03 | 4.3 | ISMS scope statement | High | CTO | TBD | Open |
-| G-04 | 9.2 | Internal audit programme | High | Compliance | TBD | Open |
-| G-05 | 9.3 | Management review process | High | CTO | TBD | Open |
+| Gap ID | Clause | Description | Priority | Status |
+|--------|--------|-------------|----------|--------|
+| G-01 | 4.1 | Formal context analysis | Medium | Open |
+| G-02 | 4.2 | Stakeholder register | Medium | Open |
+| G-03 | 4.3 | ISMS scope statement | High | Open |
+| G-04 | 9.2 | Internal audit programme | High | Open |
+| G-05 | 9.3 | Management review process | High | Open |
+
+*All gaps owned by CTO or Compliance. Target dates: TBD.*
 
 ---
 

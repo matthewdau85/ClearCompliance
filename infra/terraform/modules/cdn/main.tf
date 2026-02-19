@@ -139,6 +139,27 @@ resource "aws_cloudfront_distribution" "webapp" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
   }
 
+  # Service worker — must not be cached at CDN edge
+  ordered_cache_behavior {
+    path_pattern     = "sw.js"
+    allowed_methods  = ["GET", "HEAD"]
+    cached_methods   = ["GET", "HEAD"]
+    target_origin_id = "s3-webapp"
+
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
+
+    viewer_protocol_policy = "redirect-to-https"
+    min_ttl                = 0
+    default_ttl            = 0
+    max_ttl                = 0
+    compress               = true
+  }
+
   # Static assets — long cache
   ordered_cache_behavior {
     path_pattern     = "/assets/*"

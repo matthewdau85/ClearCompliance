@@ -6,7 +6,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -87,6 +88,7 @@ export function ReconciliationPage() {
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
+  const [searchParams] = useSearchParams();
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: reconData, isLoading: reconLoading } = useReconciliation(client, selectedPeriodId);
@@ -96,6 +98,15 @@ export function ReconciliationPage() {
   const periods = periodsData?.periods || [];
   const recon = reconData?.reconciliation;
   const canLock = canLockData;
+
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (!periodIdFromQuery) return;
+    if (selectedPeriodId === periodIdFromQuery) return;
+    if (periods.some((p) => p.id === periodIdFromQuery)) {
+      setSelectedPeriodId(periodIdFromQuery);
+    }
+  }, [periods, searchParams, selectedPeriodId]);
 
   const handleReconcile = async () => {
     if (!selectedPeriodId) return;
@@ -295,7 +306,7 @@ export function ReconciliationPage() {
                             <th className="py-3 text-right font-medium">Expected</th>
                             <th className="py-3 text-right font-medium">Actual</th>
                             <th className="py-3 text-right font-medium">Variance</th>
-                            <th className="py-3 text-right font-medium">%</th>
+                            <th className="py-3 text-right font-medium">Variance %</th>
                             <th className="py-3 text-left font-medium">Status</th>
                           </tr>
                         </thead>
@@ -327,7 +338,8 @@ export function ReconciliationPage() {
                   )}
 
                   <p className="text-xs text-muted-foreground">
-                    Threshold: {(recon.thresholdPercent * 100).toFixed(1)}% — Reconciled at{' '}
+                    Variance % = ((Actual - Expected) / Expected) × 100. Threshold:{' '}
+                    {(recon.thresholdPercent * 100).toFixed(1)}% — Reconciled at{' '}
                     {formatDate(recon.reconciledAt)}
                   </p>
                 </div>

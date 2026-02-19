@@ -12,7 +12,7 @@
 
 1. Missing JWT_SECRET and EVIDENCE_SIGNING_KEY from .env.example
 2. ~~No email notification system~~ -- Mock email service implemented (5 templates: welcome, invite, password reset, BAS lodged, compliance alert)
-3. ~~No team invite/user management flow~~ -- Team management implemented (4 API endpoints + TeamPage with invite modal)
+3. ~~No team invite/user management flow~~ -- Team management implemented (4 API endpoints + TeamPage with clickable member cards and edit modal)
 4. ~~No subscription/billing integration~~ -- Mock billing page implemented (plan info, usage stats, invoice history; 2 API endpoints)
 5. ~~Missing CSV/Excel export for reporting~~ -- CSV exports implemented (Ledger CSV, Audit Log CSV) + BAS HTML print export
 
@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (31 route files, 169 endpoints)
+### API Routes (28 route files, 158 endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -120,7 +120,7 @@
 - Error handling middleware with sanitised error codes
 - Idempotency middleware with SHA-256 fingerprinting
 - Tenant isolation middleware (30 models)
-- RBAC enforcement (6 roles, 94 actions)
+- RBAC enforcement (6 roles, 48 actions)
 - Request logging with metrics endpoint
 
 ### Missing Backend Features
@@ -128,7 +128,7 @@
 | Priority | Gap | Impact | Status |
 |----------|-----|--------|--------|
 | ~~CRITICAL~~ | ~~No Email Service~~ | ~~No password reset, no invites, no alert emails~~ | IMPLEMENTED (mock) -- emailService.ts with 5 templates, console logging + audit trail |
-| ~~CRITICAL~~ | ~~No Team Invite API~~ | ~~No multi-user organisation support~~ | IMPLEMENTED -- 4 endpoints (list, invite, update role, remove) |
+| ~~CRITICAL~~ | ~~No Team Invite API~~ | ~~No multi-user organisation support~~ | IMPLEMENTED -- 4 endpoints (list, invite, update name/role, remove) |
 | ~~CRITICAL~~ | ~~No Subscription/Billing API~~ | ~~No SaaS revenue model~~ | IMPLEMENTED (mock) -- 2 billing API endpoints |
 | ~~HIGH~~ | ~~No CSV/Excel Export Endpoints~~ | ~~Accountants need Excel exports~~ | IMPLEMENTED -- Ledger CSV, Audit Log CSV, BAS HTML print export |
 | MEDIUM | PAYG Instalment fields hardcoded to 0 | Needs accounting software integration to auto-populate | Open |
@@ -211,7 +211,7 @@ pnpm demo:seed && pnpm dev
 | HIGH | No CAPTCHA on signup/login | Open |
 | ~~HIGH~~ | ~~No account lockout after failed attempts~~ | FIXED -- 5-attempt limit, 15min cooldown, 429 response |
 | MEDIUM | No IP-based rate limiting (only user-based) | Open |
-| MEDIUM | No 2FA enforcement for OWNER role | Open |
+| MEDIUM | MFA can be required per-user via team management (`mfaRequired` field). Login enforcement pending. | Partial |
 | MEDIUM | No webhook signature verification for connectors | Open |
 
 ---
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (29 pages, 169 endpoints)
+- Comprehensive feature set (29 pages, 158 endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -400,8 +400,8 @@ pnpm demo:seed && pnpm dev
 |--------|-------|
 | Total tests | 2,157 (0 failures) |
 | Test files | 124 |
-| API endpoints | 169 |
-| Route files | 31 |
+| API endpoints | 158 |
+| Route files | 28 |
 | Source files | 362 |
 | Webapp pages | 29 |
 | Prisma models | 30+ tenant-isolated |

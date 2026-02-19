@@ -21,13 +21,13 @@ ClearCompliance implements Role-Based Access Control (RBAC) with a static capabi
 
 ### 3.1 OWNER
 
-The organisation owner. Has full access to all platform capabilities including destructive operations (period deletion, archival), user management, organisation settings, and regulator token issuance.
+The organisation owner. Has full access to all platform capabilities including destructive operations (period deletion, archival), user management, organisation settings, and regulator token issuance. The OWNER role is **locked** — it is assigned only at account signup and cannot be invited, assigned, or transferred through the platform. This ensures the original account holder always retains exclusive control.
 
 **Intended for:** Business owners, sole practitioners, primary account holders.
 
 ### 3.2 ADMIN
 
-Administrative role with broad operational access. Can create periods, lock periods, manage connectors, execute allocations, and perform tax calculations. Cannot reopen periods, delete periods, manage organisation users, or issue regulator tokens.
+Administrative role with broad operational access. Can create periods, lock periods, manage connectors, execute allocations, perform tax calculations, and manage team members (hierarchy-restricted: can invite ADMIN/MEMBER/AGENT/REGULATOR, can change/remove MEMBER/AGENT/REGULATOR only). Cannot reopen periods, delete periods, manage organisation settings, or issue regulator tokens. Cannot invite or modify OWNER accounts.
 
 **Intended for:** Senior bookkeepers, office managers, compliance officers.
 
@@ -59,50 +59,107 @@ Internal system role with full access to all capabilities. Used exclusively for 
 
 ### 4.1 Period Operations
 
-| Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
-|--------|-------|-------|--------|-----------|-------|--------|
-| period:create | Yes | Yes | No | No | No | Yes |
-| period:read | Yes | Yes | Yes | Yes | Yes | Yes |
-| period:lock | Yes | Yes | No | No | No | Yes |
-| period:reopen | Yes | No | No | No | No | Yes |
-| period:delete | Yes | No | No | No | No | Yes |
-| period:archive | Yes | Yes | No | No | No | Yes |
+#### Internal Roles
+
+| Action | OWNER | ADMIN | MEMBER |
+|--------|-------|-------|--------|
+| period:create | Yes | Yes | No |
+| period:read | Yes | Yes | Yes |
+| period:lock | Yes | Yes | No |
+| period:reopen | Yes | No | No |
+| period:delete | Yes | No | No |
+| period:archive | Yes | Yes | No |
+
+#### External Roles
+
+| Action | REGULATOR | AGENT | SYSTEM |
+|--------|-----------|-------|--------|
+| period:create | No | No | Yes |
+| period:read | Yes | Yes | Yes |
+| period:lock | No | No | Yes |
+| period:reopen | No | No | Yes |
+| period:delete | No | No | Yes |
+| period:archive | No | No | Yes |
 
 ### 4.2 Account and Ledger Operations
 
-| Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
-|--------|-------|-------|--------|-----------|-------|--------|
-| account:create | Yes | Yes | Yes | No | Yes | Yes |
-| account:read | Yes | Yes | Yes | No | Yes | Yes |
-| account:update | Yes | Yes | No | No | Yes | Yes |
-| account:delete | Yes | Yes | No | No | No | Yes |
-| ledger:create | Yes | Yes | Yes | No | Yes | Yes |
-| ledger:read | Yes | Yes | Yes | No | Yes | Yes |
-| ledger:recompute | Yes | Yes | No | No | No | Yes |
+#### Internal Roles
+
+| Action | OWNER | ADMIN | MEMBER |
+|--------|-------|-------|--------|
+| account:create | Yes | Yes | Yes |
+| account:read | Yes | Yes | Yes |
+| account:update | Yes | Yes | No |
+| account:delete | Yes | Yes | No |
+| ledger:create | Yes | Yes | Yes |
+| ledger:read | Yes | Yes | Yes |
+| ledger:recompute | Yes | Yes | No |
+
+#### External Roles
+
+| Action | REGULATOR | AGENT | SYSTEM |
+|--------|-----------|-------|--------|
+| account:create | No | Yes | Yes |
+| account:read | No | Yes | Yes |
+| account:update | No | Yes | Yes |
+| account:delete | No | No | Yes |
+| ledger:create | No | Yes | Yes |
+| ledger:read | No | Yes | Yes |
+| ledger:recompute | No | No | Yes |
 
 ### 4.3 BAS Operations
 
-| Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
-|--------|-------|-------|--------|-----------|-------|--------|
-| bas:prepare | Yes | Yes | No | No | Yes | Yes |
-| bas:lodge | Yes | Yes | No | No | Yes | Yes |
-| bas:read | Yes | Yes | Yes | Yes | Yes | Yes |
+#### Internal Roles
+
+| Action | OWNER | ADMIN | MEMBER |
+|--------|-------|-------|--------|
+| bas:prepare | Yes | Yes | No |
+| bas:lodge | Yes | Yes | No |
+| bas:read | Yes | Yes | Yes |
+
+#### External Roles
+
+| Action | REGULATOR | AGENT | SYSTEM |
+|--------|-----------|-------|--------|
+| bas:prepare | No | Yes | Yes |
+| bas:lodge | No | Yes | Yes |
+| bas:read | Yes | Yes | Yes |
 
 ### 4.4 Organisation Administration
 
-| Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
-|--------|-------|-------|--------|-----------|-------|--------|
-| org:users:manage | Yes | No | No | No | No | Yes |
-| org:settings:manage | Yes | No | No | No | No | Yes |
+#### Internal Roles
+
+| Action | OWNER | ADMIN | MEMBER |
+|--------|-------|-------|--------|
+| org:users:manage | Yes | Yes (hierarchy-restricted) | No |
+| org:settings:manage | Yes | No | No |
+
+#### External Roles
+
+| Action | REGULATOR | AGENT | SYSTEM |
+|--------|-----------|-------|--------|
+| org:users:manage | No | No | Yes |
+| org:settings:manage | No | No | Yes |
 
 ### 4.5 Agent Client Management
 
-| Action | OWNER | ADMIN | MEMBER | REGULATOR | AGENT | SYSTEM |
-|--------|-------|-------|--------|-----------|-------|--------|
-| agent:client:grant | No | No | No | No | Yes | Yes |
-| agent:client:revoke | No | No | No | No | Yes | Yes |
-| agent:client:update | No | No | No | No | Yes | Yes |
-| agent:client:read | No | No | No | No | Yes | Yes |
+#### Internal Roles
+
+| Action | OWNER | ADMIN | MEMBER |
+|--------|-------|-------|--------|
+| agent:client:grant | No | No | No |
+| agent:client:revoke | No | No | No |
+| agent:client:update | No | No | No |
+| agent:client:read | No | No | No |
+
+#### External Roles
+
+| Action | REGULATOR | AGENT | SYSTEM |
+|--------|-----------|-------|--------|
+| agent:client:grant | No | Yes | Yes |
+| agent:client:revoke | No | Yes | Yes |
+| agent:client:update | No | Yes | Yes |
+| agent:client:read | No | Yes | Yes |
 
 ## 5. Agent Access Levels
 

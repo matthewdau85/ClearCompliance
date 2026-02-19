@@ -285,6 +285,21 @@ resource "random_password" "encryption_key" {
   special = false
 }
 
+resource "random_password" "jwt_secret" {
+  length  = 128
+  special = false
+}
+
+resource "random_password" "evidence_signing_key" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "connector_secret_key" {
+  length  = 64
+  special = false
+}
+
 resource "aws_secretsmanager_secret" "app" {
   name_prefix = "${local.name}-app-"
   description = "Application secrets for ClearCompliance staging"
@@ -296,6 +311,9 @@ resource "aws_secretsmanager_secret" "app" {
 resource "aws_secretsmanager_secret_version" "app" {
   secret_id = aws_secretsmanager_secret.app.id
   secret_string = jsonencode({
-    ENCRYPTION_KEY = random_password.encryption_key.result
+    ENCRYPTION_KEY       = random_password.encryption_key.result
+    JWT_SECRET           = random_password.jwt_secret.result
+    EVIDENCE_SIGNING_KEY = random_password.evidence_signing_key.result
+    CONNECTOR_SECRET_KEY = random_password.connector_secret_key.result
   })
 }

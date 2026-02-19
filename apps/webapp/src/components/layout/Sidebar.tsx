@@ -39,6 +39,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronDown,
+  Radar,
 } from 'lucide-react';
 import { useFilteredNavGroups } from './useFilteredNavGroups';
 
@@ -48,6 +49,8 @@ export interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   /** If true, only shown when wizard is completed (progressive disclosure) */
   advanced?: boolean;
+  /** If true, only shown to users with OWNER role */
+  ownerOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -95,13 +98,20 @@ export const navGroups: NavGroup[] = [
     label: 'Setup',
     items: [
       { label: 'Integrations', href: '/integrations', icon: Plug },
-      { label: 'Settings', href: '/settings', icon: SettingsIcon },
+      { label: 'Settings', href: '/settings', icon: SettingsIcon, ownerOnly: true },
       { label: 'Team', href: '/team', icon: Users },
-      { label: 'Billing', href: '/billing', icon: Banknote },
+      { label: 'Billing', href: '/billing', icon: Banknote, ownerOnly: true },
       { label: 'PayTo', href: '/payto', icon: CreditCard, advanced: true },
       { label: 'Trust Accounts', href: '/trust', icon: Vault, advanced: true },
       { label: 'Regulator', href: '/regulator', icon: Shield, advanced: true },
-      { label: 'Reg. Tokens', href: '/regulator/tokens', icon: KeyRound, advanced: true },
+      {
+        label: 'Reg. Tokens',
+        href: '/regulator/tokens',
+        icon: KeyRound,
+        ownerOnly: true,
+        advanced: true,
+      },
+      { label: 'ATO Monitor', href: '/monitor', icon: Radar, ownerOnly: true, advanced: true },
     ],
   },
 ];

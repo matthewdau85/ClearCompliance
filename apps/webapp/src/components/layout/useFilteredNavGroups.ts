@@ -46,6 +46,8 @@ export function useFilteredNavGroups() {
           ? group.items
           : group.items.filter((item) => item.href !== '/learn');
         if (!wizardDone) items = items.filter((item) => !item.advanced);
+        // Hide owner-only items for non-owners
+        items = items.filter((item) => !item.ownerOnly || user.role === 'OWNER');
 
         // Add Clients nav item for AGENT role users in Setup group
         if (group.label === 'Setup' && user.role === 'AGENT') {

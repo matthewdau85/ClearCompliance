@@ -19,6 +19,7 @@ vi.mock('@/api/hooks', () => ({
   useIntegrations: vi.fn(),
   useBasReturns: vi.fn(),
   useObligations: vi.fn(),
+  useCalculateAllocations: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
@@ -31,7 +32,13 @@ vi.mock('@/contexts/AuthContext', () => ({
   }),
 }));
 
-import { usePeriods, useIntegrations, useBasReturns, useObligations } from '@/api/hooks';
+import {
+  usePeriods,
+  useIntegrations,
+  useBasReturns,
+  useObligations,
+  useCalculateAllocations,
+} from '@/api/hooks';
 
 // ---------------------------------------------------------------------------
 // Helper: render the full page with minimal providers
@@ -82,10 +89,16 @@ function setupHooks(overrides?: {
     isLoading: false,
     error: null,
   } as any);
+
+  vi.mocked(useCalculateAllocations).mockReturnValue({
+    data: { allocation: null },
+    isLoading: false,
+    error: null,
+  } as any);
 }
 
 // ===========================================================================
-// Part A: deriveStepStatuses — pure function unit tests
+// Part A: deriveStepStatuses - pure function unit tests
 // ===========================================================================
 describe('deriveStepStatuses', () => {
   it('returns all pending when every input is false', () => {
@@ -158,6 +171,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -174,6 +188,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: true,
     };
@@ -191,6 +206,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -386,7 +402,7 @@ describe('BasWorkflowPage', () => {
       (span) => span.textContent?.trim() === 'In Progress',
     );
     expect(inProgressBadges.length).toBeGreaterThanOrEqual(1);
-    expect(container.textContent).toContain('1 connected — sync pending');
+    expect(container.textContent).toContain('sync pending');
   });
 
   it('shows next deadline when pending obligations exist', () => {
@@ -449,6 +465,54 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('All steps complete!');
     expect(container.textContent).toContain('5 of 5 steps completed');
     expect(container.textContent).toContain('ATO Ref: ATO-REF-123');
+  });
+
+  it('does not show all steps complete when no BAS exists for locked period', () => {
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: 'p-locked-1',
+          periodType: 'QUARTERLY',
+          status: 'LOCKED',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      basReturns: [],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).not.toContain('All steps complete!');
+    expect(container.textContent).toContain('BAS not yet prepared for latest locked period');
+    expect(container.textContent).toContain('Prepare BAS');
+  });
+
+  it('shows active BAS workflow selector when outstanding BAS entries exist', () => {
+    setupHooks({
+      periods: [
+        {
+          id: 'p-open-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      basReturns: [
+        {
+          id: 'bas-1',
+          periodId: 'p-open-1',
+          periodStart: '2026-01-01',
+          periodEnd: '2026-03-31',
+          status: 'DRAFT',
+          totalPayableCents: 100000,
+        },
+      ],
+    });
+    renderPage();
+
+    expect(screen.getByLabelText('Select BAS for workflow tracking')).toBeInTheDocument();
   });
 
   it('does not show Previously Completed section when no locked periods', () => {

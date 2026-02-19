@@ -507,12 +507,12 @@ in tax calculation and reconciliation engines.
 
 ## Critical Gaps (Block Phase 1 – Compliance Core)
 
-| ID | Gap | Module | Impact | Effort Estimate | Priority |
-|----|-----|--------|--------|-----------------|----------|
-| G1 | **No tax rules engine** | Tax | Cannot calculate PAYGW/GST/Super | 2-3 weeks | P0 |
-| G2 | **No allocation engine** | Allocation | Cannot determine tax holding requirements | 1-2 weeks | P0 |
-| G3 | **No reconciliation engine** | Reconciliation | Cannot compare expected vs actual | 1-2 weeks | P0 |
-| G4 | **No plugin system** | Plugins | Cannot version regulatory knowledge | 2-3 weeks | P0 |
+| ID | Gap | Module | Impact | Effort / Priority |
+|----|-----|--------|--------|-------------------|
+| G1 | **No tax rules engine** | Tax | Cannot calculate PAYGW/GST/Super | 2-3 weeks / P0 |
+| G2 | **No allocation engine** | Allocation | Cannot determine tax holding requirements | 1-2 weeks / P0 |
+| G3 | **No reconciliation engine** | Reconciliation | Cannot compare expected vs actual | 1-2 weeks / P0 |
+| G4 | **No plugin system** | Plugins | Cannot version regulatory knowledge | 2-3 weeks / P0 |
 
 ### G1 Detail: Tax Rules Engine
 
@@ -583,30 +583,30 @@ packages/plugins/
 
 ## High Priority Gaps
 
-| ID | Gap | Module | Impact | Effort Estimate | Priority |
-|----|-----|--------|--------|-----------------|----------|
-| G5 | No real connectors | Connectors | Manual data entry only | 3-4 weeks | P1 |
-| G6 | No webapp | UI | Unusable for end users | 2-3 weeks | P1 |
-| G7 | Tax holding enforcement incomplete | Ledger | Improper withdrawals possible | 1 week | P1 |
-| G8 | No backup/restore runbooks | Operations | Recoverability risk | 1 week | P1 |
+| ID | Gap | Module | Impact | Effort / Priority |
+|----|-----|--------|--------|-------------------|
+| G5 | No real connectors | Connectors | Manual data entry only | 3-4 weeks / P1 |
+| G6 | No webapp | UI | Unusable for end users | 2-3 weeks / P1 |
+| G7 | Tax holding enforcement incomplete | Ledger | Improper withdrawals possible | 1 week / P1 |
+| G8 | No backup/restore runbooks | Operations | Recoverability risk | 1 week / P1 |
 
 ## Medium Priority Gaps
 
-| ID | Gap | Module | Impact | Effort Estimate | Priority |
-|----|-----|--------|--------|-----------------|----------|
-| G9 | No HA/failover | Infrastructure | Availability risk | 2 weeks | P2 |
-| G10 | No data classification | Privacy | Compliance unclear | 1 week | P2 |
-| G11 | Limited observability | Operations | Production monitoring gaps | 2 weeks | P2 |
-| G12 | No CI/CD pipeline | DevOps | Manual deployment risk | 1 week | P2 |
-| G13 | Mock auth only | Security | Not production-ready | 2 weeks | P2 |
+| ID | Gap | Module | Impact | Effort / Priority |
+|----|-----|--------|--------|-------------------|
+| G9 | No HA/failover | Infrastructure | Availability risk | 2 weeks / P2 |
+| G10 | No data classification | Privacy | Compliance unclear | 1 week / P2 |
+| G11 | Limited observability | Operations | Production monitoring gaps | 2 weeks / P2 |
+| G12 | No CI/CD pipeline | DevOps | Manual deployment risk | 1 week / P2 |
+| G13 | Mock auth only | Security | Not production-ready | 2 weeks / P2 |
 
 ## Low Priority Gaps
 
-| ID | Gap | Module | Impact | Effort Estimate | Priority |
-|----|-----|--------|--------|-----------------|----------|
-| G14 | Documentation gaps | Docs | Onboarding friction | 1 week | P3 |
-| G15 | Comment coverage | Code | Maintenance difficulty | 1 week | P3 |
-| G16 | No property-based tests | Testing | Edge case coverage | 1 week | P3 |
+| ID | Gap | Module | Impact | Effort / Priority |
+|----|-----|--------|--------|-------------------|
+| G14 | Documentation gaps | Docs | Onboarding friction | 1 week / P3 |
+| G15 | Comment coverage | Code | Maintenance difficulty | 1 week / P3 |
+| G16 | No property-based tests | Testing | Edge case coverage | 1 week / P3 |
 
 ---
 
@@ -1071,16 +1071,16 @@ POST /evidence/generate
 
 ## Threat Matrix
 
-| Threat | Vector | Likelihood | Impact | Mitigation | Test |
-|--------|--------|------------|--------|------------|------|
-| Token theft | Network sniffing | Medium | Full account access | HTTPS (deploy-time) | — |
-| Credential exposure | Database breach | Low | Third-party compromise | AES-256-GCM encryption | `encryption.test.ts` |
-| Tenant breakout | Malformed queries | Low | Data breach | All queries org-scoped | E2E tests |
-| Evidence tampering | Direct DB access | Low | Audit failure | Hash verification | `verifyChain()` |
-| RBAC bypass | API manipulation | Medium | Unauthorized actions | Capability checks | `authorize.test.ts` |
-| Rate abuse | Automated requests | Medium | Service degradation | Rate limiting | `rateLimit.test.ts` |
-| SQL injection | User input | Low | Data breach | Prisma ORM (parameterized) | — |
-| XSS | User input | Low | Session hijack | No UI (API only) | — |
+| Threat | Vector | Risk (Like. / Impact) | Mitigation | Test |
+|--------|--------|----------------------|------------|------|
+| Token theft | Network sniffing | Medium / Full account access | HTTPS (deploy-time) | — |
+| Credential exposure | Database breach | Low / Third-party compromise | AES-256-GCM encryption | `encryption.test.ts` |
+| Tenant breakout | Malformed queries | Low / Data breach | All queries org-scoped | E2E tests |
+| Evidence tampering | Direct DB access | Low / Audit failure | Hash verification | `verifyChain()` |
+| RBAC bypass | API manipulation | Medium / Unauthorized actions | Capability checks | `authorize.test.ts` |
+| Rate abuse | Automated requests | Medium / Service degradation | Rate limiting | `rateLimit.test.ts` |
+| SQL injection | User input | Low / Data breach | Prisma ORM (parameterized) | — |
+| XSS | User input | Low / Session hijack | No UI (API only) | — |
 
 ## Security Controls Implementation
 

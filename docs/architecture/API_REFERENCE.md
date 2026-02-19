@@ -1,7 +1,7 @@
 # API Reference
 
-**Document Version:** 1.3
-**Last Updated:** 2026-02-15
+**Document Version:** 1.4
+**Last Updated:** 2026-02-18
 **Base URL:** `http://localhost:3000/v1` (web) or `http://localhost:3210/v1` (desktop)
 
 ---
@@ -767,6 +767,132 @@ GET /v1/audit/verify
 
 ---
 
+## Team Management
+
+### List Team Members
+
+```
+GET /v1/team/members
+```
+
+Returns all users in the authenticated user's organisation.
+
+**Response:**
+```json
+{
+  "members": [
+    {
+      "id": "clxyz123",
+      "email": "sarah@company.com",
+      "name": "Sarah Chen",
+      "role": "OWNER",
+      "createdAt": "2024-06-01T00:00:00.000Z",
+      "updatedAt": "2024-06-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+### Invite Team Member
+
+```
+POST /v1/team/invite
+```
+
+Creates a new user in the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE). Role hierarchy enforced — callers can only invite roles they have authority over. OWNER is locked and cannot be invited.
+
+**Request Body:**
+```json
+{
+  "email": "jane@company.com",
+  "name": "Jane Smith",
+  "role": "MEMBER"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| email | string | Yes | Email address (must be unique) |
+| name | string | Yes | Display name (1-200 chars) |
+| role | string | Yes | `ADMIN`, `MEMBER`, `AGENT`, or `REGULATOR_READONLY` |
+
+**Response (201):**
+```json
+{
+  "member": {
+    "id": "clxyz456",
+    "email": "jane@company.com",
+    "name": "Jane Smith",
+    "role": "MEMBER",
+    "isActive": true,
+    "mfaEnabled": false,
+    "mfaRequired": false,
+    "createdAt": "2026-02-18T00:00:00.000Z",
+    "updatedAt": "2026-02-18T00:00:00.000Z"
+  }
+}
+```
+
+### Update Team Member
+
+```
+PATCH /v1/team/members/:userId
+```
+
+Update a member's name, role, active status, or MFA requirement. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE). Role changes enforced by hierarchy — ADMIN can only change MEMBER/AGENT/REGULATOR roles.
+
+**Request Body:**
+```json
+{
+  "name": "Jane S. Smith",
+  "role": "ADMIN",
+  "isActive": true,
+  "mfaRequired": false
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| name | string | No | Updated display name (1-200 chars) |
+| role | string | No | `ADMIN`, `MEMBER`, `AGENT`, or `REGULATOR_READONLY` (hierarchy-restricted) |
+| isActive | boolean | No | Whether account can log in (default: true) |
+| mfaRequired | boolean | No | Whether user must set up MFA (default: false) |
+
+**Response:**
+```json
+{
+  "member": {
+    "id": "clxyz456",
+    "email": "jane@company.com",
+    "name": "Jane S. Smith",
+    "role": "ADMIN",
+    "isActive": true,
+    "mfaEnabled": false,
+    "mfaRequired": false,
+    "createdAt": "2026-02-18T00:00:00.000Z",
+    "updatedAt": "2026-02-18T12:00:00.000Z"
+  }
+}
+```
+
+### Remove Team Member
+
+```
+DELETE /v1/team/members/:userId
+```
+
+Remove a member from the organisation. RBAC: OWNER or ADMIN (ORG_USERS_MANAGE), hierarchy-restricted. ADMIN can only remove MEMBER/AGENT/REGULATOR. Cannot remove self.
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Member removed from organisation"
+}
+```
+
+---
+
 ## Rate Limiting
 
 The API enforces rate limiting to ensure fair usage:
@@ -844,6 +970,12 @@ curl -X GET http://localhost:3000/v1/periods \
 ---
 
 ## Changelog
+
+### v1.4.0 (2026-02-18)
+- Team management endpoints documented (list, invite, update, remove)
+- User model `name` field added (optional)
+- PATCH `/team/members/:userId` now accepts both `name` and `role`
+- GET `/team/members` now returns `name` field
 
 ### v1.3.0 (2026-02-08)
 - JWT authentication (signup, login, refresh, logout)

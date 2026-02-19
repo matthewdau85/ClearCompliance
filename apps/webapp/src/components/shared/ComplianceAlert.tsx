@@ -109,6 +109,7 @@ export function ComplianceAlert({
   const [showAckForm, setShowAckForm] = useState(false);
   const [ackReason, setAckReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ackError, setAckError] = useState('');
 
   const config = severityConfig[severity];
   const Icon = config.icon;
@@ -117,10 +118,13 @@ export function ComplianceAlert({
     if (!onAcknowledge || !ackReason.trim()) return;
 
     setIsSubmitting(true);
+    setAckError('');
     try {
       await onAcknowledge(ackReason);
       setShowAckForm(false);
       setAckReason('');
+    } catch (error) {
+      setAckError(error instanceof Error ? error.message : 'Failed to record acknowledgement');
     } finally {
       setIsSubmitting(false);
     }
@@ -242,6 +246,7 @@ export function ComplianceAlert({
                       className="w-full p-2 text-sm border rounded resize-none"
                       rows={2}
                     />
+                    {ackError && <p className="text-xs text-destructive">{ackError}</p>}
                     <div className="flex gap-2">
                       <Button
                         size="sm"

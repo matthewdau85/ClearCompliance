@@ -8,16 +8,16 @@
 
 ## Current Supplier Inventory
 
-| Supplier | Service | Data Access | Risk Tier | Last Assessed | Status |
-|----------|---------|-------------|-----------|---------------|--------|
-| AWS | Cloud infrastructure (ECS, RDS, S3) | All application data | Critical | TBD | Pending |
-| GitHub | Source code hosting, CI/CD | Source code, secrets (encrypted) | High | TBD | Pending |
-| Xero | Accounting integration | Financial transactions (OAuth2) | High | TBD | Pending |
-| Basiq | Open Banking data aggregation | Bank transactions | High | TBD | Pending |
-| Anthropic | AI features (Claude API) | Compliance queries (no PII) | Medium | TBD | Pending |
-| KeyPay | Payroll integration | Pay run data (API key) | High | TBD | Pending |
-| Employment Hero | Payroll integration | Payroll data (OAuth2) | High | TBD | Pending |
-| Monoova/Zepto | PayTo payments | Payment instructions | Critical | TBD | Pending |
+| Supplier | Service | Data Access | Risk Tier | Assessment Status |
+|----------|---------|-------------|-----------|-------------------|
+| AWS | Cloud infrastructure (ECS, RDS, S3) | All application data | Critical | Pending (TBD) |
+| GitHub | Source code hosting, CI/CD | Source code, secrets (encrypted) | High | Pending (TBD) |
+| Xero | Accounting integration | Financial transactions (OAuth2) | High | Pending (TBD) |
+| Basiq | Open Banking data aggregation | Bank transactions | High | Pending (TBD) |
+| Anthropic | AI features (Claude API) | Compliance queries (no PII) | Medium | Pending (TBD) |
+| KeyPay | Payroll integration | Pay run data (API key) | High | Pending (TBD) |
+| Employment Hero | Payroll integration | Payroll data (OAuth2) | High | Pending (TBD) |
+| Monoova/Zepto | PayTo payments | Payment instructions | Critical | Pending (TBD) |
 
 ---
 
@@ -69,9 +69,9 @@
 
 ## Assessment Record
 
-| Supplier | Assessor | Date | Risk Rating | Issues | Next Review |
-|----------|----------|------|-------------|--------|-------------|
-| | | | | | |
+| Supplier | Assessor | Date | Risk / Issues | Next Review |
+|----------|----------|------|---------------|-------------|
+| | | | | |
 
 ---
 

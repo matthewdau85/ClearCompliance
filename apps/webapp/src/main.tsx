@@ -20,6 +20,30 @@ if (
   document.documentElement.classList.remove('dark');
 }
 
+// Register service worker for PWA (skip on Capacitor native and in dev)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const w = window as unknown as Record<string, unknown>;
+  const cap = w?.Capacitor as { isNativePlatform?: () => boolean } | undefined;
+  const isNative = typeof cap?.isNativePlatform === 'function' && cap.isNativePlatform();
+
+  if (!isNative) {
+    import('virtual:pwa-register')
+      .then(({ registerSW }) => {
+        registerSW({
+          immediate: true,
+          onRegisteredSW(_swUrl, registration) {
+            if (registration) {
+              setInterval(() => registration.update(), 60 * 60 * 1000);
+            }
+          },
+        });
+      })
+      .catch(() => {
+        // SW registration unavailable — non-fatal
+      });
+  }
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

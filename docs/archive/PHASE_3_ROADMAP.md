@@ -1907,13 +1907,13 @@ export function IntegrationsPage() {
 
 ### Resource Requirements
 
-| Role | Phase Y | Phase Z | Phase AA | Phase AB | Phase AC |
-|------|---------|---------|----------|----------|----------|
-| DevOps Engineer | Lead | Support | Support | Lead | Support |
-| Security Engineer | Support | Lead | - | Support | Support |
-| Backend Developer | Support | Support | Lead | Support | Lead |
-| Frontend Developer | - | - | Support | - | Support |
-| QA Engineer | Support | Support | Lead | Support | Support |
+| Role | Phase Y | Phase Z | Phase AA | Phase AB/AC |
+|------|---------|---------|----------|-------------|
+| DevOps Engineer | Lead | Support | Support | Lead / Support |
+| Security Engineer | Support | Lead | - | Support / Support |
+| Backend Developer | Support | Support | Lead | Support / Lead |
+| Frontend Developer | - | - | Support | - / Support |
+| QA Engineer | Support | Support | Lead | Support / Support |
 
 ### Risk Mitigation
 

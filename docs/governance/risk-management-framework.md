@@ -77,13 +77,23 @@ Risks are identified through:
 
 #### Risk Matrix
 
-| | Negligible (1) | Minor (2) | Moderate (3) | Major (4) | Severe (5) |
-|---|---|---|---|---|---|
-| **Almost Certain (5)** | Medium | High | High | Critical | Critical |
-| **Likely (4)** | Low | Medium | High | High | Critical |
-| **Possible (3)** | Low | Medium | Medium | High | High |
-| **Unlikely (2)** | Low | Low | Medium | Medium | High |
-| **Rare (1)** | Low | Low | Low | Medium | Medium |
+**Impact levels: Negligible (1) to Severe (5)**
+
+| Likelihood | Negligible (1) | Minor (2) | Moderate (3) |
+|------------|---------------|-----------|--------------|
+| **Almost Certain (5)** | Medium | High | High |
+| **Likely (4)** | Low | Medium | High |
+| **Possible (3)** | Low | Medium | Medium |
+| **Unlikely (2)** | Low | Low | Medium |
+| **Rare (1)** | Low | Low | Low |
+
+| Likelihood | Major (4) | Severe (5) |
+|------------|-----------|------------|
+| **Almost Certain (5)** | Critical | Critical |
+| **Likely (4)** | High | Critical |
+| **Possible (3)** | High | High |
+| **Unlikely (2)** | Medium | High |
+| **Rare (1)** | Medium | Medium |
 
 #### Risk Ratings
 

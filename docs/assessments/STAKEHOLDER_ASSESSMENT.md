@@ -240,15 +240,15 @@ The team is demonstrably responsive to assessment feedback. The Panel Review was
 
 ## Summary Table
 
-| Stakeholder | Before | After (Rev 1) | After (Rev 2) | Delta | Verdict |
-|---|---|---|---|---|---|
-| SME Sole Trader | 4/10 | 7/10 | **7.5/10** | +3.5 | IMPROVED |
-| BAS Agent | 6/10 | 8/10 | 8/10 | +2 | IMPROVED |
-| Compliance Officer | 7/10 | 8/10 | 8/10 | +1 | MAINTAINED |
-| Developer | 5/10 | 7/10 | **9/10** | +4 | STRONG |
-| Product Owner | 4/10 | 7/10 | 7/10 | +3 | IMPROVED |
-| Regulator | 8/10 | 9/10 | 9/10 | +1 | NO CONCERN |
-| Investor | 5/10 | 7/10 | **7.5/10** | +2.5 | POSITIVE |
+| Stakeholder | Score (Before → After) | Delta | Verdict |
+|---|---|---|---|
+| SME Sole Trader | 4/10 → **7.5/10** | +3.5 | IMPROVED |
+| BAS Agent | 6/10 → 8/10 | +2 | IMPROVED |
+| Compliance Officer | 7/10 → 8/10 | +1 | MAINTAINED |
+| Developer | 5/10 → **9/10** | +4 | STRONG |
+| Product Owner | 4/10 → 7/10 | +3 | IMPROVED |
+| Regulator | 8/10 → 9/10 | +1 | NO CONCERN |
+| Investor | 5/10 → **7.5/10** | +2.5 | POSITIVE |
 
 **Weighted average: 8.0/10** (equal weighting across stakeholders) *(was 7.3/10 pre-dfc7108)*
 

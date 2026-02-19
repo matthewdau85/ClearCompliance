@@ -23,7 +23,7 @@ The platform supports a multi-organisation agent model where accounting firms ca
 
 ### 3.1 Data Isolation
 
-Every organisation's data is isolated at the application layer through mandatory tenant context enforcement. All 24 tenant-scoped database models are protected by middleware that automatically injects the correct organisation identifier into every query. Cross-tenant access attempts are detected and rejected. This prevents any data leakage between organisations.
+Every organisation's data is isolated at the application layer through mandatory tenant context enforcement. All 30 tenant-scoped database models are protected by middleware that automatically injects the correct organisation identifier into every query. Cross-tenant access attempts are detected and rejected. This prevents any data leakage between organisations.
 
 ### 3.2 Authentication and Authorisation
 

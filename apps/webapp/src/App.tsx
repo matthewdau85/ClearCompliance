@@ -49,6 +49,8 @@ import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
 import { BillingPage } from '@/pages/billing/BillingPage';
 import { TeamPage } from '@/pages/team/TeamPage';
 import { BasWorkflowPage } from '@/pages/workflow/BasWorkflowPage';
+import { AtoMonitorPage } from '@/pages/monitor/AtoMonitorPage';
+import { LegalPage } from '@/pages/legal/LegalPage';
 import { NotFound } from '@/pages/NotFound';
 import { ScrollToTop } from '@/components/shared/ScrollToTop';
 
@@ -139,6 +141,8 @@ function App() {
                           <Route path="clients" element={<AgentClientsPage />} />
                           <Route path="billing" element={<BillingPage />} />
                           <Route path="team" element={<TeamPage />} />
+                          <Route path="monitor" element={<AtoMonitorPage />} />
+                          <Route path="legal" element={<LegalPage />} />
                           <Route path="help" element={<HelpPage />} />
                           <Route path="*" element={<NotFound />} />
                         </Route>

@@ -417,14 +417,15 @@ const penaltyConfig: PenaltyConfig = {
   atoLinks: {
     gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
     failureToLodge:
-      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+      'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties/penalties/failure-to-lodge-on-time-penalty',
     administrativePenalties:
-      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+      'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties',
     sgCharge:
-      'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+      'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/the-super-guarantee-charge',
     penaltiesOverview:
-      'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
-    paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+      'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties',
+    paymentPlans:
+      'https://www.ato.gov.au/individuals-and-families/paying-the-ato/help-with-paying/payment-plans',
   },
 };
 

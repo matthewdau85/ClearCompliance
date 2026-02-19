@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import {
@@ -17,10 +17,9 @@ import {
   usePeriods,
   useApiClient,
 } from '@/api/hooks';
-import { useToast, DetailPanel, DetailRow } from '@/components/shared';
+import { useToast } from '@/components/shared';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
-import type { TrustAccount } from '@/api/client';
 import { Vault, Shield, Receipt, Users } from 'lucide-react';
 import {
   AreaChart,
@@ -82,8 +81,7 @@ export function TrustAccountsPage() {
   const summary = summaryData?.summary;
   const periods = periodsData?.periods ?? [];
 
-  // Detail panel state
-  const [selectedAccount, setSelectedAccount] = useState<TrustAccount | null>(null);
+  const [expandedAccountId, setExpandedAccountId] = useState<string | null>(null);
 
   // Fund dialog state
   const [showFundForm, setShowFundForm] = useState(false);
@@ -301,19 +299,55 @@ export function TrustAccountsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {accounts.map((account) => (
-                    <tr
-                      key={account.accountId}
-                      className="border-b cursor-pointer hover:bg-muted/50"
-                      onClick={() => setSelectedAccount(account)}
-                    >
-                      <td className="py-2 font-mono">{account.code}</td>
-                      <td className="py-2">{account.name}</td>
-                      <td className="py-2 text-right font-medium">
-                        {formatCurrency(account.balanceCents)}
-                      </td>
-                    </tr>
-                  ))}
+                  {accounts.map((account) => {
+                    const isExpanded = expandedAccountId === account.accountId;
+                    return (
+                      <React.Fragment key={account.accountId}>
+                        <tr
+                          className={`border-b cursor-pointer hover:bg-muted/50 ${isExpanded ? 'bg-muted/30' : ''}`}
+                          onClick={() =>
+                            setExpandedAccountId(isExpanded ? null : account.accountId)
+                          }
+                        >
+                          <td className="py-2 font-mono">{account.code}</td>
+                          <td className="py-2">{account.name}</td>
+                          <td className="py-2 text-right font-medium">
+                            {formatCurrency(account.balanceCents)}
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="border-b bg-muted/20">
+                            <td colSpan={3} className="px-4 py-3">
+                              <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+                                <div>
+                                  <span className="text-muted-foreground text-xs">
+                                    Account Name
+                                  </span>
+                                  <p className="font-medium">{account.name}</p>
+                                </div>
+                                <div>
+                                  <span className="text-muted-foreground text-xs">Balance</span>
+                                  <p className="font-medium">
+                                    {formatCurrency(account.balanceCents)}
+                                  </p>
+                                </div>
+                                <div>
+                                  <span className="text-muted-foreground text-xs">
+                                    Account Code
+                                  </span>
+                                  <p className="font-mono">{account.code}</p>
+                                </div>
+                                <div className="col-span-2 md:col-span-3">
+                                  <span className="text-muted-foreground text-xs">Account ID</span>
+                                  <p className="font-mono text-xs">{account.accountId}</p>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -351,22 +385,6 @@ export function TrustAccountsPage() {
           </CardContent>
         </Card>
       )}
-
-      {/* Trust Account Detail Panel */}
-      <DetailPanel
-        open={!!selectedAccount}
-        onClose={() => setSelectedAccount(null)}
-        title="Trust Account Detail"
-      >
-        {selectedAccount && (
-          <dl>
-            <DetailRow label="Account Name" value={selectedAccount.name} />
-            <DetailRow label="Account Code" value={selectedAccount.code} mono />
-            <DetailRow label="Balance" value={formatCurrency(selectedAccount.balanceCents)} />
-            <DetailRow label="Account ID" value={selectedAccount.accountId} mono />
-          </dl>
-        )}
-      </DetailPanel>
     </div>
   );
 }
