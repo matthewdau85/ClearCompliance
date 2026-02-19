@@ -28,6 +28,9 @@ export function usePrepareBas(client: ApiClient) {
     mutationFn: (data: { periodId: string; autoPayOnLodge?: boolean }) => client.prepareBas(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger'] });
     },
   });
 }
@@ -40,6 +43,9 @@ export function useLodgeBas(client: ApiClient) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bas'] });
       queryClient.invalidateQueries({ queryKey: ['ledger'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
     },
   });
 }
@@ -51,6 +57,8 @@ export function useConfirmAtoLodgment(client: ApiClient) {
       client.confirmAtoLodgment(basId, { atoReferenceNumber }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
     },
   });
 }

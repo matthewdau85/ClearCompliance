@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ShieldAlert, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -41,7 +41,7 @@ export function IncidentsPage() {
   const [resolveTarget, setResolveTarget] = useState<string | null>(null);
   const [resolution, setResolution] = useState('');
   const [rootCause, setRootCause] = useState('');
-  const [selectedIncident, setSelectedIncident] = useState<IncidentItem | null>(null);
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
@@ -65,6 +65,10 @@ export function IncidentsPage() {
   const resolveMutation = useResolveIncident(client);
 
   const incidents = data?.incidents || [];
+  const selectedIncident = useMemo(
+    () => incidents.find((i) => i.id === selectedIncidentId) ?? null,
+    [incidents, selectedIncidentId],
+  );
 
   const handleResolve = async () => {
     if (!resolveTarget || !resolution.trim()) return;
@@ -198,7 +202,7 @@ export function IncidentsPage() {
                   <div
                     key={incident.id}
                     className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
-                    onClick={() => setSelectedIncident(incident)}
+                    onClick={() => setSelectedIncidentId(incident.id)}
                   >
                     <IncidentCard
                       incident={incident}
@@ -392,7 +396,7 @@ export function IncidentsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedIncident}
-        onClose={() => setSelectedIncident(null)}
+        onClose={() => setSelectedIncidentId(null)}
         title={selectedIncident?.title || 'Incident Detail'}
       >
         {selectedIncident && (

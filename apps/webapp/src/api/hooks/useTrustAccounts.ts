@@ -30,9 +30,11 @@ export function useFundTrustAccount(client: ApiClient) {
       description?: string;
       periodId: string;
     }) => client.fundTrustAccount(data),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['trustAccounts'] });
       queryClient.invalidateQueries({ queryKey: ['trustAccountSummary'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
     },
   });
 }

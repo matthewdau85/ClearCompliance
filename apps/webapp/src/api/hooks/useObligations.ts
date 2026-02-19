@@ -55,6 +55,7 @@ export function useSatisfyObligation(client: ApiClient) {
     onSuccess: ({ obligation }) => {
       updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
     },
   });
 }
@@ -67,6 +68,7 @@ export function useWaiveObligation(client: ApiClient) {
     onSuccess: ({ obligation }) => {
       updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
     },
   });
 }

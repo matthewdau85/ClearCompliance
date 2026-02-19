@@ -121,6 +121,8 @@ export function useSyncIntegration(client: ApiClient) {
       queryClient.invalidateQueries({
         queryKey: ['syncHistory', variables.integrationId],
       });
+      queryClient.invalidateQueries({ queryKey: ['ledger'] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
     },
   });
 }

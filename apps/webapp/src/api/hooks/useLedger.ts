@@ -5,7 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 /**
  * Hook to list ledger entries for a period
@@ -36,6 +36,7 @@ export function usePostEntry(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['ledger', variables.periodId] });
       queryClient.invalidateQueries({ queryKey: ['allocations', variables.periodId] });
       queryClient.invalidateQueries({ queryKey: ['reconciliation', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
     },
   });
 }

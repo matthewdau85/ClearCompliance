@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -38,8 +38,13 @@ export function PeriodsPage() {
   }
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+
+  const selectedPeriod = useMemo(
+    () => periods.find((p) => p.id === selectedPeriodId) ?? null,
+    [periods, selectedPeriodId],
+  );
 
   // Auto-open detail panel when periodId is in URL search params
   useEffect(() => {
@@ -47,7 +52,7 @@ export function PeriodsPage() {
     if (periodId && periods.length > 0) {
       const match = periods.find((p) => p.id === periodId);
       if (match) {
-        setSelectedPeriod(match);
+        setSelectedPeriodId(match.id);
         // Clear the search param so it doesn't re-trigger on subsequent renders
         setSearchParams({}, { replace: true });
       }
@@ -246,7 +251,7 @@ export function PeriodsPage() {
                     <tr
                       key={period.id}
                       className="border-b cursor-pointer hover:bg-muted/50"
-                      onClick={() => setSelectedPeriod(period)}
+                      onClick={() => setSelectedPeriodId(period.id)}
                     >
                       <td className="py-3">{period.periodType}</td>
                       <td className="py-3">{formatDate(period.startDate)}</td>
@@ -282,7 +287,7 @@ export function PeriodsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedPeriod}
-        onClose={() => setSelectedPeriod(null)}
+        onClose={() => setSelectedPeriodId(null)}
         title="Period Detail"
       >
         {selectedPeriod && (

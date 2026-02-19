@@ -543,34 +543,43 @@ export class DemoApiClient extends ApiClient {
     accountType: string;
     isDesignatedTaxAccount?: boolean;
   }): Promise<{ account: Account }> {
-    return {
-      account: {
-        id: `demo_acct_${Date.now()}`,
-        organisationId: 'demo_org_clearcompliance_v1',
-        code: data.code,
-        name: data.name,
-        accountType: data.accountType,
-        isDesignatedTaxAccount: data.isDesignatedTaxAccount || false,
-      },
+    const account: Account = {
+      id: `demo_acct_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      code: data.code,
+      name: data.name,
+      accountType: data.accountType,
+      isDesignatedTaxAccount: data.isDesignatedTaxAccount || false,
     };
+    DEMO_ACCOUNTS.push(account);
+    return { account };
   }
 
   async updateAccount(
     id: string,
     data: { name?: string; isDesignatedTaxAccount?: boolean; version: number },
   ) {
+    const idx = DEMO_ACCOUNTS.findIndex((a) => a.id === id);
+    if (idx >= 0) {
+      if (data.name !== undefined) DEMO_ACCOUNTS[idx].name = data.name;
+      if (data.isDesignatedTaxAccount !== undefined)
+        DEMO_ACCOUNTS[idx].isDesignatedTaxAccount = data.isDesignatedTaxAccount;
+      return { account: { ...DEMO_ACCOUNTS[idx] } };
+    }
     return {
       account: {
         id,
         ...data,
-        code: '4100',
+        code: '0000',
         accountType: 'EXPENSE',
         version: (data.version || 1) + 1,
       },
     };
   }
 
-  async deleteAccount(_id: string) {
+  async deleteAccount(id: string) {
+    const idx = DEMO_ACCOUNTS.findIndex((a) => a.id === id);
+    if (idx >= 0) DEMO_ACCOUNTS.splice(idx, 1);
     return { success: true };
   }
 
@@ -1115,37 +1124,33 @@ export class DemoApiClient extends ApiClient {
     credentialId?: string;
     settings?: Record<string, unknown>;
   }): Promise<{ integration: Integration }> {
-    return {
-      integration: {
-        id: `demo_integ_${Date.now()}`,
-        organisationId: 'demo_org_clearcompliance_v1',
-        connectorType: data.connectorType,
-        displayName: data.displayName,
-        status: 'PENDING_AUTHORIZATION',
-        syncCount: 0,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
+    const integration: Integration = {
+      id: `demo_integ_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      connectorType: data.connectorType,
+      displayName: data.displayName,
+      status: 'PENDING_AUTHORIZATION',
+      syncCount: 0,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
+    DEMO_INTEGRATIONS.push(integration);
+    return { integration };
   }
 
   async updateIntegration(
     id: string,
     data: { displayName?: string; isActive?: boolean },
   ): Promise<{ integration: Integration }> {
-    const existing = DEMO_INTEGRATIONS.find((i) => i.id === id);
-    if (!existing) {
+    const idx = DEMO_INTEGRATIONS.findIndex((i) => i.id === id);
+    if (idx < 0) {
       throw new ApiError('Integration not found', 404);
     }
-    return {
-      integration: {
-        ...existing,
-        ...(data.displayName !== undefined && { displayName: data.displayName }),
-        ...(data.isActive !== undefined && { isActive: data.isActive }),
-        updatedAt: new Date().toISOString(),
-      },
-    };
+    if (data.displayName !== undefined) DEMO_INTEGRATIONS[idx].displayName = data.displayName;
+    if (data.isActive !== undefined) DEMO_INTEGRATIONS[idx].isActive = data.isActive;
+    DEMO_INTEGRATIONS[idx].updatedAt = new Date().toISOString();
+    return { integration: { ...DEMO_INTEGRATIONS[idx] } };
   }
 
   async authorizeIntegration(
@@ -1181,8 +1186,13 @@ export class DemoApiClient extends ApiClient {
     return { history: logs.length > 0 ? logs : DEMO_SYNC_LOGS };
   }
 
-  async disconnectIntegration(_integrationId: string): Promise<void> {
-    // No-op in demo mode
+  async disconnectIntegration(integrationId: string): Promise<void> {
+    const idx = DEMO_INTEGRATIONS.findIndex((i) => i.id === integrationId);
+    if (idx >= 0) {
+      DEMO_INTEGRATIONS[idx].status = 'DISCONNECTED';
+      DEMO_INTEGRATIONS[idx].isActive = false;
+      DEMO_INTEGRATIONS[idx].updatedAt = new Date().toISOString();
+    }
   }
 
   async getIntegrationTenants(_integrationId: string): Promise<{
