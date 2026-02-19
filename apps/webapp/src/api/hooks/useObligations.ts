@@ -33,6 +33,38 @@ export function useSatisfyObligation(client: ApiClient) {
   });
 }
 
+export function useCreateObligation(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      periodId: string;
+      obligationType: string;
+      dueDate: string;
+      amountCents: number;
+      notes?: string;
+    }) => client.createObligation(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+    },
+  });
+}
+
+export function useUpdateObligation(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { dueDate: string; amountCents: number; notes?: string; version: number };
+    }) => client.updateObligation(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+    },
+  });
+}
+
 export function useWaiveObligation(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({

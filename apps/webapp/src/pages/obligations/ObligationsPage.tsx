@@ -25,6 +25,8 @@ import {
   useObligations,
   useSatisfyObligation,
   useWaiveObligation,
+  useCreateObligation,
+  useUpdateObligation,
   useApiClient,
 } from '@/api/hooks';
 import type { ObligationItem } from '@/api/client';
@@ -124,7 +126,6 @@ export function ObligationsPage() {
   const [newAmount, setNewAmount] = useState('');
   const [newNotes, setNewNotes] = useState('');
   const [createError, setCreateError] = useState('');
-  const [creating, setCreating] = useState(false);
 
   // Edit obligation state
   const [editingObligation, setEditingObligation] = useState<ObligationItem | null>(null);
@@ -132,7 +133,6 @@ export function ObligationsPage() {
   const [editAmount, setEditAmount] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [editError, setEditError] = useState('');
-  const [saving, setSaving] = useState(false);
 
   const queryParams = {
     ...(statusFilter !== 'ALL' && { status: statusFilter }),
@@ -141,6 +141,8 @@ export function ObligationsPage() {
   const { data, isLoading } = useObligations(client, queryParams);
   const satisfyMutation = useSatisfyObligation(client);
   const waiveMutation = useWaiveObligation(client);
+  const createMutation = useCreateObligation(client);
+  const updateMutation = useUpdateObligation(client);
 
   const obligations = data?.obligations || [];
 
@@ -193,9 +195,8 @@ export function ObligationsPage() {
       return;
     }
     setCreateError('');
-    setCreating(true);
     try {
-      await client.createObligation({
+      await createMutation.mutateAsync({
         periodId: newPeriodId,
         obligationType: newType,
         dueDate: newDueDate,
@@ -215,8 +216,6 @@ export function ObligationsPage() {
         title: 'Failed to create obligation',
         message: err instanceof Error ? err.message : undefined,
       });
-    } finally {
-      setCreating(false);
     }
   };
 
@@ -231,13 +230,15 @@ export function ObligationsPage() {
       return;
     }
     setEditError('');
-    setSaving(true);
     try {
-      await client.updateObligation(editingObligation.id, {
-        dueDate: editDueDate,
-        amountCents: Math.round(parseFloat(editAmount) * 100),
-        notes: editNotes || undefined,
-        version: (editingObligation as any).version,
+      await updateMutation.mutateAsync({
+        id: editingObligation.id,
+        data: {
+          dueDate: editDueDate,
+          amountCents: Math.round(parseFloat(editAmount) * 100),
+          notes: editNotes || undefined,
+          version: (editingObligation as any).version,
+        },
       });
       addToast({ type: 'success', title: 'Obligation updated' });
       setEditingObligation(null);
@@ -248,8 +249,6 @@ export function ObligationsPage() {
         title: 'Failed to update obligation',
         message: err instanceof Error ? err.message : undefined,
       });
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -761,7 +760,11 @@ export function ObligationsPage() {
                 <Button variant="outline" onClick={() => setShowCreate(false)}>
                   Cancel
                 </Button>
-                <Button onClick={handleCreateObligation} disabled={creating} loading={creating}>
+                <Button
+                  onClick={handleCreateObligation}
+                  disabled={createMutation.isPending}
+                  loading={createMutation.isPending}
+                >
                   Create
                 </Button>
               </div>
@@ -847,7 +850,11 @@ export function ObligationsPage() {
                 <Button variant="outline" onClick={() => setEditingObligation(null)}>
                   Cancel
                 </Button>
-                <Button onClick={handleEditObligation} disabled={saving} loading={saving}>
+                <Button
+                  onClick={handleEditObligation}
+                  disabled={updateMutation.isPending}
+                  loading={updateMutation.isPending}
+                >
                   Save
                 </Button>
               </div>

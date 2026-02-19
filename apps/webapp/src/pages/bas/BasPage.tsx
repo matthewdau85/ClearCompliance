@@ -8,7 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -519,6 +519,23 @@ export function BasPage() {
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
   const basReturns = basData?.basReturns || [];
+
+  useEffect(() => {
+    if (selectedBas) {
+      const nextSelectedBas = basReturns.find((bas) => bas.id === selectedBas.id) || null;
+      if (nextSelectedBas !== selectedBas) {
+        setSelectedBas(nextSelectedBas);
+      }
+    }
+
+    if (selectedHistoryBas) {
+      const nextSelectedHistoryBas =
+        basReturns.find((bas) => bas.id === selectedHistoryBas.id) || null;
+      if (nextSelectedHistoryBas !== selectedHistoryBas) {
+        setSelectedHistoryBas(nextSelectedHistoryBas);
+      }
+    }
+  }, [basReturns, selectedBas, selectedHistoryBas]);
 
   const basChartData = useMemo(() => {
     return basReturns

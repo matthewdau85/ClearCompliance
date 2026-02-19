@@ -96,7 +96,7 @@ export function AlertsPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showAcknowledged, setShowAcknowledged] = useState(false);
   const [page, setPage] = useState(0);
-  const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null);
+  const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
 
@@ -109,6 +109,7 @@ export function AlertsPage() {
   const acknowledgeMutation = useAcknowledgeAlert(client);
 
   const alerts = data?.alerts || [];
+  const selectedAlert = alerts.find((alert) => alert.id === selectedAlertId) || null;
 
   const handleAcknowledge = async (id: string, reason: string) => {
     await acknowledgeMutation.mutateAsync({ id, reason });
@@ -246,7 +247,7 @@ export function AlertsPage() {
                     <div
                       key={alert.id}
                       className="cursor-pointer hover:bg-muted/50 rounded-lg transition-colors"
-                      onClick={() => setSelectedAlert(alert)}
+                      onClick={() => setSelectedAlertId(alert.id)}
                     >
                       <ComplianceAlert {...mapAlertToProps(alert, isReadOnly, handleAcknowledge)} />
                     </div>
@@ -267,7 +268,7 @@ export function AlertsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedAlert}
-        onClose={() => setSelectedAlert(null)}
+        onClose={() => setSelectedAlertId(null)}
         title={selectedAlert?.title || 'Alert Detail'}
       >
         {selectedAlert && (
