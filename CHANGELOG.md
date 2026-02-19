@@ -14,6 +14,8 @@ All notable changes to ClearCompliance APGMS.
 - *(webapp)* Add ledger query invalidation after allocation execution
 - *(webapp)* Remove non-existent ATO_CONFIRMED status from BAS workflow stepper
 - *(webapp)* Fix BasWorkflowPage test data (missing periodStart/periodEnd) and double-render assertion
+- *(webapp)* Fix 10 demo mutations that failed to persist changes to source arrays (alerts, obligations, BAS, incidents, anomalies)
+- *(webapp)* Improve obligation action wording: "Mark Satisfied" → "Paid / Fulfilled", "Record Waiver" → "Waive"
 
 ## [1.17.0] — 2026-02-15
 
