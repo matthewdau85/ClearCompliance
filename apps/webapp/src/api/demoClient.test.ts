@@ -566,3 +566,144 @@ describe('Health & Navigation', () => {
     expect(actions.length).toBeGreaterThan(0);
   });
 });
+
+// ===========================================================================
+// Reset Demo Data
+// ===========================================================================
+describe('resetDemoData', () => {
+  it('restores accounts after mutation', async () => {
+    const beforeCount = (await client.listAccounts()).accounts.length;
+    await client.createAccount({ name: 'Temp Account', accountType: 'REVENUE', code: 'TMP-999' });
+    expect((await client.listAccounts()).accounts.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listAccounts()).accounts.length).toBe(beforeCount);
+  });
+
+  it('restores BAS returns after lodgement', async () => {
+    const { periods } = await client.listPeriods();
+    const openPeriod = periods.find((p) => p.status === 'OPEN');
+    if (!openPeriod) return;
+
+    const { basReturn } = await client.prepareBas(openPeriod.id);
+    await client.lodgeBas(basReturn.id);
+
+    await client.resetDemoData('full-compliance');
+    const after = await client.listBasReturns();
+    const lodged = after.basReturns.filter((b) => b.status === 'LODGED');
+    // Pristine data should have original LODGED count (check it didn't grow)
+    const freshClient = new DemoApiClient();
+    const pristineLodged = (await freshClient.listBasReturns()).basReturns.filter(
+      (b) => b.status === 'LODGED',
+    );
+    expect(lodged.length).toBe(pristineLodged.length);
+  });
+
+  it('restores obligations after mutation', async () => {
+    const beforeCount = (await client.listObligations()).obligations.length;
+    await client.createObligation({
+      taxType: 'GST',
+      periodId: 'demo_period_q4fy25',
+      dueDate: '2026-06-01',
+      amountCents: 5000,
+    });
+    expect((await client.listObligations()).obligations.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listObligations()).obligations.length).toBe(beforeCount);
+  });
+
+  it('restores alerts after acknowledgement', async () => {
+    const { alerts } = await client.listAlerts();
+    const unacked = alerts.find((a) => !a.acknowledgedAt);
+    if (!unacked) return;
+
+    await client.acknowledgeAlert(unacked.id);
+    expect(
+      (await client.listAlerts()).alerts.find((a) => a.id === unacked.id)?.acknowledgedAt,
+    ).toBeTruthy();
+
+    await client.resetDemoData('full-compliance');
+    expect(
+      (await client.listAlerts()).alerts.find((a) => a.id === unacked.id)?.acknowledgedAt,
+    ).toBeFalsy();
+  });
+
+  it('restores incidents after creation', async () => {
+    const beforeCount = (await client.listIncidents()).incidents.length;
+    await client.createIncident({
+      title: 'Temp Incident',
+      severity: 'LOW',
+      description: 'test',
+    });
+    expect((await client.listIncidents()).incidents.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listIncidents()).incidents.length).toBe(beforeCount);
+  });
+
+  it('restores integrations after creation', async () => {
+    const beforeCount = (await client.listIntegrations()).integrations.length;
+    await client.createIntegration({
+      connectorType: 'xero',
+      displayName: 'Temp Integration',
+    });
+    expect((await client.listIntegrations()).integrations.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listIntegrations()).integrations.length).toBe(beforeCount);
+  });
+
+  it('restores periods after creation', async () => {
+    const beforeCount = (await client.listPeriods()).periods.length;
+    await client.createPeriod({
+      periodType: 'MONTHLY',
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+    });
+    expect((await client.listPeriods()).periods.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listPeriods()).periods.length).toBe(beforeCount);
+  });
+
+  it('restores org settings after update', async () => {
+    const original = (await client.getOrgSettings()).settings.name;
+    await client.updateOrgSettings({ name: 'Changed Name' });
+    expect((await client.getOrgSettings()).settings.name).toBe('Changed Name');
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.getOrgSettings()).settings.name).toBe(original);
+  });
+
+  it('restores PayTo agreements after creation', async () => {
+    const beforeCount = (await client.listPayToAgreements()).agreements.length;
+    await client.createPayToAgreement({
+      provider: 'MOCK',
+      debtorName: 'Reset Test',
+      debtorBSB: '063-000',
+      debtorAccountNumber: '11223344',
+      maxAmountCents: 50000,
+    });
+    expect((await client.listPayToAgreements()).agreements.length).toBe(beforeCount + 1);
+
+    await client.resetDemoData('full-compliance');
+    expect((await client.listPayToAgreements()).agreements.length).toBe(beforeCount);
+  });
+
+  it('restores AI anomalies after acknowledgement', async () => {
+    const { anomalies } = await client.aiListAnomalies(false);
+    const unacked = anomalies.find((a) => !a.acknowledged);
+    if (!unacked) return;
+
+    await client.aiAcknowledgeAnomaly(unacked.id);
+    expect(
+      (await client.aiListAnomalies()).anomalies.find((a) => a.id === unacked.id)?.acknowledged,
+    ).toBe(true);
+
+    await client.resetDemoData('full-compliance');
+    expect(
+      (await client.aiListAnomalies()).anomalies.find((a) => a.id === unacked.id)?.acknowledged,
+    ).toBe(false);
+  });
+});
