@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   HelpPanel,
   useToast,
@@ -106,15 +107,17 @@ function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 
 export function ObligationsPage() {
   const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [selectedObligation, setSelectedObligation] = useState<ObligationItem | null>(null);
+  const [selectedObligationId, setSelectedObligationId] = useState<string | null>(null);
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
   const [waiveError, setWaiveError] = useState('');
+  const [satisfyTarget, setSatisfyTarget] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
   const { penaltyConfig } = useTaxSpec();
+  const queryClient = useQueryClient();
 
   // Create obligation state
   const [showCreate, setShowCreate] = useState(false);
@@ -143,8 +146,13 @@ export function ObligationsPage() {
   const waiveMutation = useWaiveObligation(client);
 
   const obligations = data?.obligations || [];
+  const selectedObligation = useMemo(
+    () => obligations.find((o) => o.id === selectedObligationId) ?? null,
+    [obligations, selectedObligationId],
+  );
 
   const handleSatisfy = async (id: string) => {
+    setSatisfyTarget(id);
     try {
       await satisfyMutation.mutateAsync({ id });
       addToast({ type: 'success', title: 'Obligation marked as satisfied' });
@@ -202,6 +210,7 @@ export function ObligationsPage() {
         amountCents: Math.round(parseFloat(newAmount) * 100),
         ...(newNotes.trim() && { notes: newNotes }),
       });
+      await queryClient.invalidateQueries({ queryKey: ['obligations'] });
       addToast({ type: 'success', title: 'Obligation created' });
       setShowCreate(false);
       setNewPeriodId('');
@@ -239,9 +248,10 @@ export function ObligationsPage() {
         notes: editNotes || undefined,
         version: (editingObligation as any).version,
       });
+      await queryClient.invalidateQueries({ queryKey: ['obligations'] });
       addToast({ type: 'success', title: 'Obligation updated' });
       setEditingObligation(null);
-      setSelectedObligation(null);
+      setSelectedObligationId(null);
     } catch (err) {
       addToast({
         type: 'error',
@@ -528,7 +538,7 @@ export function ObligationsPage() {
                       <tr
                         key={obl.id}
                         className="border-b last:border-0 cursor-pointer hover:bg-muted/50"
-                        onClick={() => setSelectedObligation(obl)}
+                        onClick={() => setSelectedObligationId(obl.id)}
                       >
                         <td className="py-3 px-2">{formatLabel(obl.obligationType)}</td>
                         <td className="py-3 px-2 text-muted-foreground">
@@ -556,9 +566,11 @@ export function ObligationsPage() {
                                     e.stopPropagation();
                                     handleSatisfy(obl.id);
                                   }}
-                                  disabled={satisfyMutation.isPending}
+                                  disabled={satisfyMutation.isPending || waiveMutation.isPending}
                                 >
-                                  Satisfy
+                                  {satisfyTarget === obl.id && satisfyMutation.isPending
+                                    ? 'Satisfying...'
+                                    : 'Satisfy'}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -860,7 +872,7 @@ export function ObligationsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedObligation}
-        onClose={() => setSelectedObligation(null)}
+        onClose={() => setSelectedObligationId(null)}
         title="Obligation Detail"
       >
         {selectedObligation && (

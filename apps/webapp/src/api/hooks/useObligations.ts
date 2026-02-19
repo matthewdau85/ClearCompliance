@@ -5,7 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ApiClient } from '../client';
+import type { ApiClient, ObligationItem } from '../client';
 
 export type { ObligationItem } from '../client';
 
@@ -15,6 +15,31 @@ export function useObligations(client: ApiClient, params?: { periodId?: string; 
     queryFn: () => client.listObligations(params),
     refetchInterval: 60_000,
   });
+}
+
+function updateObligationQueries(
+  queryClient: ReturnType<typeof useQueryClient>,
+  updated: ObligationItem,
+) {
+  const queries = queryClient.getQueriesData<{ obligations: ObligationItem[] }>({
+    queryKey: ['obligations'],
+  });
+
+  for (const [queryKey, data] of queries) {
+    if (!data?.obligations) continue;
+
+    const keyParams = (Array.isArray(queryKey) ? queryKey[1] : undefined) as
+      | { status?: string }
+      | undefined;
+
+    const statusFilter = keyParams?.status;
+    const matchesFilter = !statusFilter || statusFilter === updated.status;
+
+    const replaced = data.obligations.map((o) => (o.id === updated.id ? updated : o));
+    const next = matchesFilter ? replaced : replaced.filter((o) => o.id !== updated.id);
+
+    queryClient.setQueryData(queryKey, { ...data, obligations: next });
+  }
 }
 
 export function useSatisfyObligation(client: ApiClient) {
@@ -27,7 +52,8 @@ export function useSatisfyObligation(client: ApiClient) {
       id: string;
       data?: { evidencePackId?: string; notes?: string };
     }) => client.satisfyObligation(id, data),
-    onSuccess: () => {
+    onSuccess: ({ obligation }) => {
+      updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
     },
   });
@@ -38,7 +64,8 @@ export function useWaiveObligation(client: ApiClient) {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       client.waiveObligation(id, reason),
-    onSuccess: () => {
+    onSuccess: ({ obligation }) => {
+      updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
     },
   });
