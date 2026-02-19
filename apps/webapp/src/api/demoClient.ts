@@ -1088,14 +1088,17 @@ export class DemoApiClient extends ApiClient {
     title: string;
     description: string;
   }) {
-    return {
-      incident: {
-        id: `inc-${Date.now()}`,
-        ...data,
-        resolvedAt: null,
-        createdAt: new Date().toISOString(),
-      },
+    const incident = {
+      id: `inc-${Date.now()}`,
+      ...data,
+      resolution: null,
+      rootCause: null,
+      resolvedAt: null,
+      resolvedByUserId: null,
+      createdAt: new Date().toISOString(),
     };
+    DEMO_INCIDENTS.push(incident as any);
+    return { incident };
   }
 
   // ============================================================================
@@ -1735,22 +1738,34 @@ export class DemoApiClient extends ApiClient {
     maxAmountCents: number;
     frequency?: string;
   }): Promise<{ agreement: PayToAgreement }> {
-    return {
-      agreement: {
-        ...DEMO_PAYTO_AGREEMENTS[0],
-        ...data,
-        id: 'demo_new_payto',
-        mandateId: 'PAYTO-MOCK-new',
-        status: 'ACTIVE',
-        frequency: data.frequency || 'QUARTERLY',
-      },
-    };
+    const agreement: PayToAgreement = {
+      ...(DEMO_PAYTO_AGREEMENTS[0] || {}),
+      ...data,
+      id: `demo_payto_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      mandateId: `PAYTO-MOCK-${Date.now()}`,
+      status: 'ACTIVE',
+      frequency: data.frequency || 'QUARTERLY',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as PayToAgreement;
+    DEMO_PAYTO_AGREEMENTS.push(agreement);
+    return { agreement };
   }
 
   async updatePayToAgreement(
     id: string,
     data: { status: string },
   ): Promise<{ agreement: PayToAgreement }> {
+    const idx = DEMO_PAYTO_AGREEMENTS.findIndex((a) => a.id === id);
+    if (idx >= 0) {
+      DEMO_PAYTO_AGREEMENTS[idx] = {
+        ...DEMO_PAYTO_AGREEMENTS[idx],
+        ...data,
+        updatedAt: new Date().toISOString(),
+      };
+      return { agreement: DEMO_PAYTO_AGREEMENTS[idx] };
+    }
     return { agreement: { ...DEMO_PAYTO_AGREEMENTS[0], id, ...data } };
   }
 
