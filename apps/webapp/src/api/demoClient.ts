@@ -915,16 +915,16 @@ export class DemoApiClient extends ApiClient {
   }
 
   async acknowledgeAlert(id: string, reason: string): Promise<{ alert: AlertItem }> {
-    const { alert } = await this.getAlert(id);
-    return {
-      alert: {
-        ...alert,
-        acknowledged: true,
-        acknowledgedAt: new Date().toISOString(),
-        acknowledgedByUserId: 'demo_user_admin',
-        acknowledgementReason: reason,
-      },
+    const idx = DEMO_ALERTS.findIndex((a) => a.id === id);
+    if (idx === -1) throw new ApiError('Alert not found', 404);
+    DEMO_ALERTS[idx] = {
+      ...DEMO_ALERTS[idx],
+      acknowledged: true,
+      acknowledgedAt: new Date().toISOString(),
+      acknowledgedByUserId: 'demo_user_admin',
+      acknowledgementReason: reason,
     };
+    return { alert: DEMO_ALERTS[idx] };
   }
 
   // ============================================================================
@@ -957,29 +957,31 @@ export class DemoApiClient extends ApiClient {
     id: string,
     _data: { version: number; evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
-    const { obligation } = await this.getObligation(id);
-    return {
-      obligation: {
-        ...obligation,
-        status: 'SATISFIED',
-        satisfiedAt: new Date().toISOString(),
-        satisfiedByUserId: 'demo_user_admin',
-      },
+    const idx = DEMO_OBLIGATIONS.findIndex((o) => o.id === id);
+    if (idx === -1) throw new ApiError('Obligation not found', 404);
+    DEMO_OBLIGATIONS[idx] = {
+      ...DEMO_OBLIGATIONS[idx],
+      status: 'SATISFIED',
+      satisfiedAt: new Date().toISOString(),
+      satisfiedByUserId: 'demo_user_admin',
+      version: DEMO_OBLIGATIONS[idx].version + 1,
     };
+    return { obligation: DEMO_OBLIGATIONS[idx] };
   }
 
   async waiveObligation(
     id: string,
     data: { reason: string; version: number },
   ): Promise<{ obligation: ObligationItem }> {
-    const { obligation } = await this.getObligation(id);
-    return {
-      obligation: {
-        ...obligation,
-        status: 'WAIVED',
-        notes: data.reason,
-      },
+    const idx = DEMO_OBLIGATIONS.findIndex((o) => o.id === id);
+    if (idx === -1) throw new ApiError('Obligation not found', 404);
+    DEMO_OBLIGATIONS[idx] = {
+      ...DEMO_OBLIGATIONS[idx],
+      status: 'WAIVED',
+      notes: data.reason,
+      version: DEMO_OBLIGATIONS[idx].version + 1,
     };
+    return { obligation: DEMO_OBLIGATIONS[idx] };
   }
 
   async createObligation(data: {
@@ -989,24 +991,40 @@ export class DemoApiClient extends ApiClient {
     amountCents: number;
     notes?: string;
   }) {
-    return {
-      obligation: {
-        id: `obl-${Date.now()}`,
-        ...data,
-        status: 'PENDING',
-        version: 1,
-        createdAt: new Date().toISOString(),
-      },
-    };
+    const newObl: ObligationItem = {
+      id: `obl-${Date.now()}`,
+      periodId: data.periodId,
+      obligationType: data.obligationType,
+      dueDate: data.dueDate,
+      amountCents: data.amountCents,
+      notes: data.notes || null,
+      status: 'PENDING',
+      version: 1,
+      satisfiedAt: null,
+      satisfiedByUserId: null,
+      period: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as ObligationItem;
+    DEMO_OBLIGATIONS.push(newObl);
+    return { obligation: newObl };
   }
 
   async updateObligation(
     id: string,
     data: { dueDate?: string; amountCents?: number; notes?: string; version: number },
   ) {
-    return {
-      obligation: { id, ...data, status: 'PENDING', version: (data.version || 1) + 1 },
+    const idx = DEMO_OBLIGATIONS.findIndex((o) => o.id === id);
+    if (idx === -1) throw new ApiError('Obligation not found', 404);
+    DEMO_OBLIGATIONS[idx] = {
+      ...DEMO_OBLIGATIONS[idx],
+      ...(data.dueDate && { dueDate: data.dueDate }),
+      ...(data.amountCents && { amountCents: data.amountCents }),
+      ...(data.notes !== undefined && { notes: data.notes }),
+      version: (data.version || 1) + 1,
+      updatedAt: new Date().toISOString(),
     };
+    return { obligation: DEMO_OBLIGATIONS[idx] };
   }
 
   // ============================================================================
@@ -1043,16 +1061,16 @@ export class DemoApiClient extends ApiClient {
     id: string,
     data: { resolution: string; rootCause?: string },
   ): Promise<{ incident: IncidentItem }> {
-    const { incident } = await this.getIncident(id);
-    return {
-      incident: {
-        ...incident,
-        resolution: data.resolution,
-        rootCause: data.rootCause || incident.rootCause,
-        resolvedAt: new Date().toISOString(),
-        resolvedByUserId: 'demo_user_admin',
-      },
+    const idx = DEMO_INCIDENTS.findIndex((i) => i.id === id);
+    if (idx === -1) throw new ApiError('Incident not found', 404);
+    DEMO_INCIDENTS[idx] = {
+      ...DEMO_INCIDENTS[idx],
+      resolution: data.resolution,
+      rootCause: data.rootCause || DEMO_INCIDENTS[idx].rootCause,
+      resolvedAt: new Date().toISOString(),
+      resolvedByUserId: 'demo_user_admin',
     };
+    return { incident: DEMO_INCIDENTS[idx] };
   }
 
   async createIncident(data: {
@@ -1271,37 +1289,47 @@ export class DemoApiClient extends ApiClient {
     periodId: string;
     autoPayOnLodge?: boolean;
   }): Promise<{ basReturn: BasReturn }> {
-    const existing = DEMO_BAS_RETURNS.find((b) => b.periodId === data.periodId);
-    if (existing) {
-      return { basReturn: existing };
+    const existingIdx = DEMO_BAS_RETURNS.findIndex((b) => b.periodId === data.periodId);
+    if (existingIdx !== -1) {
+      return { basReturn: DEMO_BAS_RETURNS[existingIdx] };
     }
-    return { basReturn: DEMO_BAS_RETURNS[0] };
+    const template = DEMO_BAS_RETURNS[0];
+    const newBas: BasReturn = {
+      ...template,
+      id: `bas-${Date.now()}`,
+      periodId: data.periodId,
+      status: 'DRAFT',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    DEMO_BAS_RETURNS.push(newBas);
+    return { basReturn: newBas };
   }
 
   async lodgeBas(
     basId: string,
     _data?: { autoPayOnLodge?: boolean },
   ): Promise<{ basReturn: BasReturn }> {
-    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
-    if (existing) {
-      return {
-        basReturn: {
-          ...existing,
-          status: 'LODGED',
-          lodgedAt: new Date().toISOString(),
-          lodgedByUserId: 'demo_user_admin',
-          atoReferenceNumber: null,
-        },
-      };
-    }
-    return {
-      basReturn: {
-        ...DEMO_BAS_RETURNS[0],
-        id: basId,
+    const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
+    if (idx !== -1) {
+      DEMO_BAS_RETURNS[idx] = {
+        ...DEMO_BAS_RETURNS[idx],
         status: 'LODGED',
         lodgedAt: new Date().toISOString(),
-      },
+        lodgedByUserId: 'demo_user_admin',
+        atoReferenceNumber: null,
+        updatedAt: new Date().toISOString(),
+      };
+      return { basReturn: DEMO_BAS_RETURNS[idx] };
+    }
+    const fallback: BasReturn = {
+      ...DEMO_BAS_RETURNS[0],
+      id: basId,
+      status: 'LODGED',
+      lodgedAt: new Date().toISOString(),
     };
+    DEMO_BAS_RETURNS.push(fallback);
+    return { basReturn: fallback };
   }
 
   async listBasReturns(_periodId?: string): Promise<{ basReturns: BasReturn[] }> {
@@ -1324,37 +1352,33 @@ export class DemoApiClient extends ApiClient {
     basId: string,
     data: { atoReferenceNumber: string },
   ): Promise<{ basReturn: BasReturn }> {
-    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
-    if (!existing) {
-      throw new ApiError('BAS return not found', 404);
-    }
-    return {
-      basReturn: {
-        ...existing,
-        atoReferenceNumber: data.atoReferenceNumber,
-        updatedAt: new Date().toISOString(),
-      },
+    const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
+    if (idx === -1) throw new ApiError('BAS return not found', 404);
+    DEMO_BAS_RETURNS[idx] = {
+      ...DEMO_BAS_RETURNS[idx],
+      atoReferenceNumber: data.atoReferenceNumber,
+      updatedAt: new Date().toISOString(),
     };
+    return { basReturn: DEMO_BAS_RETURNS[idx] };
   }
 
   async updateBasAdjustments(
     basId: string,
     overrides: Record<string, number>,
   ): Promise<{ basReturn: BasReturn }> {
-    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
-    if (!existing) {
-      throw new ApiError('BAS return not found', 404);
-    }
-    return {
-      basReturn: {
-        ...existing,
-        ...overrides,
-        updatedAt: new Date().toISOString(),
-      },
+    const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
+    if (idx === -1) throw new ApiError('BAS return not found', 404);
+    DEMO_BAS_RETURNS[idx] = {
+      ...DEMO_BAS_RETURNS[idx],
+      ...overrides,
+      updatedAt: new Date().toISOString(),
     };
+    return { basReturn: DEMO_BAS_RETURNS[idx] };
   }
 
-  async deleteBasReturn(_id: string) {
+  async deleteBasReturn(id: string) {
+    const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === id);
+    if (idx !== -1) DEMO_BAS_RETURNS.splice(idx, 1);
     return { success: true };
   }
 
@@ -1527,13 +1551,10 @@ export class DemoApiClient extends ApiClient {
   }
 
   async aiAcknowledgeAnomaly(id: string): Promise<{ anomaly: AiAnomaly }> {
-    const anomaly = DEMO_AI_ANOMALIES.find((a) => a.id === id);
-    if (!anomaly) {
-      throw new ApiError('Anomaly not found', 404);
-    }
-    return {
-      anomaly: { ...anomaly, acknowledged: true },
-    };
+    const idx = DEMO_AI_ANOMALIES.findIndex((a) => a.id === id);
+    if (idx === -1) throw new ApiError('Anomaly not found', 404);
+    DEMO_AI_ANOMALIES[idx] = { ...DEMO_AI_ANOMALIES[idx], acknowledged: true };
+    return { anomaly: DEMO_AI_ANOMALIES[idx] };
   }
 
   async aiForecast(): Promise<AiForecastResponse> {

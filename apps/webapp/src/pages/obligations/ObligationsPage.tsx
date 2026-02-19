@@ -160,7 +160,7 @@ export function ObligationsPage() {
     setSatisfyTarget(id);
     try {
       await satisfyMutation.mutateAsync({ id, data: { version: target.version } });
-      addToast({ type: 'success', title: 'Obligation marked as satisfied (internal)' });
+      addToast({ type: 'success', title: 'Obligation fulfilled — status updated to Satisfied' });
     } catch {
       addToast({ type: 'error', title: 'Failed to satisfy obligation' });
     } finally {
@@ -183,7 +183,7 @@ export function ObligationsPage() {
         reason: waiveReason,
         version: waiveTarget.version,
       });
-      addToast({ type: 'success', title: 'Obligation marked as waived (internal)' });
+      addToast({ type: 'success', title: 'Obligation waived — no longer required' });
       setWaiveTarget(null);
       setWaiveReason('');
       setWaiveError('');
@@ -559,7 +559,9 @@ export function ObligationsPage() {
                         </td>
                         <td className="py-3 px-2">{formatDate(obl.dueDate)}</td>
                         <td className="py-3 px-2">
-                          <Badge variant={statusVariant(obl.status)}>{obl.status}</Badge>
+                          <Badge variant={statusVariant(obl.status)}>
+                            {formatLabel(obl.status)}
+                          </Badge>
                         </td>
                         <td className="py-3 px-2 text-muted-foreground max-w-[200px] truncate">
                           {obl.notes || '—'}
@@ -578,8 +580,8 @@ export function ObligationsPage() {
                                   loading={satisfyTarget === obl.id && satisfyMutation.isPending}
                                 >
                                   {satisfyTarget === obl.id && satisfyMutation.isPending
-                                    ? 'Satisfying...'
-                                    : 'Mark Satisfied'}
+                                    ? 'Updating...'
+                                    : 'Paid / Fulfilled'}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -590,7 +592,7 @@ export function ObligationsPage() {
                                   }}
                                   disabled={satisfyMutation.isPending || waiveMutation.isPending}
                                 >
-                                  Record Waiver
+                                  Waive
                                 </Button>
                               </div>
                             )}
@@ -622,11 +624,12 @@ export function ObligationsPage() {
         >
           <Card className="w-full max-w-md mx-4">
             <CardHeader>
-              <CardTitle>Record Waiver (Internal)</CardTitle>
+              <CardTitle>Waive Obligation</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                This will mark the obligation as waived and requires a reason for audit trail.
+                Waiving removes this obligation without payment. A reason is required for the audit
+                trail. The obligation status will change to <strong>Waived</strong>.
               </p>
               <div>
                 <label className="text-sm font-medium">
@@ -666,7 +669,7 @@ export function ObligationsPage() {
                   disabled={!waiveReason.trim() || waiveMutation.isPending}
                   loading={waiveMutation.isPending}
                 >
-                  {waiveMutation.isPending ? 'Recording waiver...' : 'Confirm Record Waiver'}
+                  {waiveMutation.isPending ? 'Waiving...' : 'Confirm Waiver'}
                 </Button>
               </div>
             </CardContent>
