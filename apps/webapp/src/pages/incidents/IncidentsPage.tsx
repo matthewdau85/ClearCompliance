@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
+import { useQueryClient } from '@tanstack/react-query';
 import { HelpPanel, useToast, DetailPanel, DetailRow } from '@/components/shared';
 import { useIncidents, useResolveIncident, useApiClient } from '@/api/hooks';
 import type { IncidentItem } from '@/api/client';
@@ -34,6 +35,7 @@ function severityVariant(severity: string): 'destructive' | 'warning' | 'default
 
 export function IncidentsPage() {
   const client = useApiClient();
+  const queryClient = useQueryClient();
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showResolved, setShowResolved] = useState(false);
   const [resolveTarget, setResolveTarget] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export function IncidentsPage() {
         title: newTitle,
         description: newDescription,
       });
+      await queryClient.invalidateQueries({ queryKey: ['incidents'] });
       addToast({ type: 'success', title: 'Incident reported' });
       setShowCreate(false);
       setNewType('SECURITY_EVENT');

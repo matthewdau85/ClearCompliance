@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
+import { useQueryClient } from '@tanstack/react-query';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAccounts, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
@@ -29,6 +30,7 @@ const typeVariant: Record<string, 'default' | 'success' | 'warning' | 'secondary
 
 export function AccountsPage() {
   const client = useApiClient();
+  const queryClient = useQueryClient();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
 
@@ -79,6 +81,7 @@ export function AccountsPage() {
         accountType: newType,
         isDesignatedTaxAccount: newIsTax,
       });
+      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
       showSuccess('Account Created', `Account ${newCode} — ${newName} created.`);
       setShowCreate(false);
       setNewCode('');
@@ -106,6 +109,7 @@ export function AccountsPage() {
         isDesignatedTaxAccount: editIsTax,
         version: (editingAccount as any).version,
       });
+      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
       showSuccess('Account Updated', `Account ${editingAccount.code} updated.`);
       setEditingAccount(null);
     } catch (err) {
@@ -120,6 +124,7 @@ export function AccountsPage() {
     setDeleting(true);
     try {
       await client.deleteAccount(deleteTarget.id);
+      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
       showSuccess(
         'Account Deleted',
         `Account ${deleteTarget.code} — ${deleteTarget.name} deleted.`,
