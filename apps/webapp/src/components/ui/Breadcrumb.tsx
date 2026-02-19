@@ -7,12 +7,13 @@
  * @module @clearcompliance/webapp
  */
 
-import { Link, useLocation, useParams } from 'react-router-dom';
-import { ChevronRight, Home } from 'lucide-react';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
+import { ChevronRight, Home, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ROUTE_LABELS: Record<string, string> = {
   '': 'Dashboard',
+  workflow: 'BAS Workflow',
   periods: 'Periods',
   ledger: 'Ledger',
   accounts: 'Accounts',
@@ -31,12 +32,19 @@ const ROUTE_LABELS: Record<string, string> = {
   regulator: 'Regulator Portal',
   tokens: 'Tokens',
   settings: 'Settings',
+  profile: 'Profile',
+  clients: 'Clients',
+  billing: 'Billing',
+  team: 'Team',
+  payto: 'PayTo',
+  trust: 'Trust Accounts',
   help: 'Help',
 };
 
 export function Breadcrumb() {
   const location = useLocation();
   const params = useParams();
+  const navigate = useNavigate();
 
   const segments = location.pathname.split('/').filter(Boolean);
 
@@ -60,7 +68,16 @@ export function Breadcrumb() {
   }
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-4">
+    <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-3">
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        aria-label="Go back"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        <span className="hidden sm:inline">Back</span>
+      </button>
+      <div className="h-4 w-px bg-border" aria-hidden="true" />
       <ol className="flex items-center gap-1.5 text-sm text-muted-foreground" role="list">
         {crumbs.map((crumb, idx) => {
           const isLast = idx === crumbs.length - 1;

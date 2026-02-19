@@ -238,6 +238,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // PayTo actions (manage + read for ADMIN)
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
+    // Team management (hierarchy-restricted in route handler)
+    Action.ORG_USERS_MANAGE,
   ]),
 
   [Role.MEMBER]: new Set([
@@ -373,3 +375,23 @@ export function getCapabilities(role: Role): Action[] {
 export function isValidRole(role: string): role is Role {
   return Object.values(Role).includes(role as Role);
 }
+
+/**
+ * Which roles each role can invite to the organisation.
+ * OWNER is a locked role (set at signup only) — it cannot be invited.
+ * OWNER can invite ADMIN and below; ADMIN can invite peers and below.
+ */
+export const INVITABLE_ROLES: Record<string, readonly string[]> = {
+  [Role.OWNER]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+  [Role.ADMIN]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+};
+
+/**
+ * Which roles each role can assign (change a member's role to).
+ * OWNER is locked — cannot be assigned through the platform.
+ * OWNER can assign ADMIN and below; ADMIN can only assign subordinate roles.
+ */
+export const ASSIGNABLE_ROLES: Record<string, readonly string[]> = {
+  [Role.OWNER]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+  [Role.ADMIN]: [Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+};

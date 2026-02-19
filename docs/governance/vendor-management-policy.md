@@ -89,16 +89,16 @@ A DPA aligned with the Privacy Act 1988 is required for any vendor processing pe
 
 ### 5.1 Current Vendor Inventory
 
-| Vendor | Category | Tier | Service | Data Access | Status |
-|--------|----------|------|---------|-------------|--------|
-| **GitHub** | CI/CD, Source Control | Medium (3) | Code hosting, CI/CD pipeline | Source code, CI artefacts | Active |
-| **npm Registry** | Package Registry | Medium (3) | Package distribution | No data access | Active |
-| **PostgreSQL (self-hosted)** | Database | Critical (1) | Data storage | All application data | Active |
-| **Xero** | Integration | High (2) | Payroll data connector | Payroll data (via API) | Planned |
-| **MYOB** | Integration | High (2) | Accounting data connector | Financial data (via API) | Planned |
-| **AWS / GCP / Azure** | Cloud Hosting | Critical (1) | Infrastructure hosting | All application data | Planned |
-| **Snyk** | Security | Medium (3) | Dependency scanning | Dependency metadata | Active |
-| **Let's Encrypt** | Certificate Authority | Low (4) | TLS certificates | No data access | Planned |
+| Vendor | Category / Tier | Service | Data Access | Status |
+|--------|----------------|---------|-------------|--------|
+| **GitHub** | CI/CD, Source Control / Medium (3) | Code hosting, CI/CD pipeline | Source code, CI artefacts | Active |
+| **npm Registry** | Package Registry / Medium (3) | Package distribution | No data access | Active |
+| **PostgreSQL (self-hosted)** | Database / Critical (1) | Data storage | All application data | Active |
+| **Xero** | Integration / High (2) | Payroll data connector | Payroll data (via API) | Planned |
+| **MYOB** | Integration / High (2) | Accounting data connector | Financial data (via API) | Planned |
+| **AWS / GCP / Azure** | Cloud Hosting / Critical (1) | Infrastructure hosting | All application data | Planned |
+| **Snyk** | Security / Medium (3) | Dependency scanning | Dependency metadata | Active |
+| **Let's Encrypt** | Certificate Authority / Low (4) | TLS certificates | No data access | Planned |
 
 ### 5.2 Open Source Dependency Management
 

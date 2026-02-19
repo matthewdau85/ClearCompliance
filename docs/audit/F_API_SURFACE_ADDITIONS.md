@@ -448,21 +448,41 @@ await v1.register(featureFlagRoutes);     // Phase 9
 
 ## RBAC Capability Matrix Additions
 
-| Endpoint | OWNER | ADMIN | MEMBER | REGULATOR_READONLY | SYSTEM |
-|----------|:-----:|:-----:|:------:|:-----------------:|:------:|
-| POST /bas/prepare | Yes | Yes | No | No | No |
-| POST /bas/:id/finalise | Yes | No | No | No | No |
-| GET /bas/:id | Yes | Yes | Yes | Yes | No |
-| PATCH /organisation/status | Yes | No | No | No | No |
-| PATCH /organisation/accounting-method | Yes | No | No | No | No |
-| POST /payees | Yes | Yes | No | No | No |
-| GET /payees | Yes | Yes | Yes | No | No |
-| POST /payees/:id/reclassify | Yes | No | No | No | No |
-| POST /alerts/evaluate | Yes | Yes | No | No | Yes |
-| GET /learning/modules | Yes | Yes | Yes | No | No |
-| POST /learning/progress | Yes | Yes | Yes | No | No |
-| GET /learning/certificates/verify | Public | Public | Public | Public | Public |
-| PUT /feature-flags/:key | Yes | No | No | No | No |
+#### Internal Roles
+
+| Endpoint | OWNER | ADMIN | MEMBER |
+|----------|:-----:|:-----:|:------:|
+| POST /bas/prepare | Yes | Yes | No |
+| POST /bas/:id/finalise | Yes | No | No |
+| GET /bas/:id | Yes | Yes | Yes |
+| PATCH /organisation/status | Yes | No | No |
+| PATCH /organisation/accounting-method | Yes | No | No |
+| POST /payees | Yes | Yes | No |
+| GET /payees | Yes | Yes | Yes |
+| POST /payees/:id/reclassify | Yes | No | No |
+| POST /alerts/evaluate | Yes | Yes | No |
+| GET /learning/modules | Yes | Yes | Yes |
+| POST /learning/progress | Yes | Yes | Yes |
+| GET /learning/certificates/verify | Public | Public | Public |
+| PUT /feature-flags/:key | Yes | No | No |
+
+#### External Roles
+
+| Endpoint | REGULATOR | SYSTEM |
+|----------|:---------:|:------:|
+| POST /bas/prepare | No | No |
+| POST /bas/:id/finalise | No | No |
+| GET /bas/:id | Yes | No |
+| PATCH /organisation/status | No | No |
+| PATCH /organisation/accounting-method | No | No |
+| POST /payees | No | No |
+| GET /payees | No | No |
+| POST /payees/:id/reclassify | No | No |
+| POST /alerts/evaluate | No | Yes |
+| GET /learning/modules | No | No |
+| POST /learning/progress | No | No |
+| GET /learning/certificates/verify | Public | Public |
+| PUT /feature-flags/:key | No | No |
 
 ---
 

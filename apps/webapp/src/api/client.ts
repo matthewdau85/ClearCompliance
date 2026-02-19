@@ -992,13 +992,16 @@ export class ApiClient {
 
   async satisfyObligation(
     id: string,
-    data?: { evidencePackId?: string; notes?: string },
+    data: { version: number; evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
-    return this.request('POST', `/obligations/${id}/satisfy`, data || {});
+    return this.request('POST', `/obligations/${id}/satisfy`, data);
   }
 
-  async waiveObligation(id: string, reason: string): Promise<{ obligation: ObligationItem }> {
-    return this.request('POST', `/obligations/${id}/waive`, { reason });
+  async waiveObligation(
+    id: string,
+    data: { reason: string; version: number },
+  ): Promise<{ obligation: ObligationItem }> {
+    return this.request('POST', `/obligations/${id}/waive`, data);
   }
 
   async createObligation(data: {
@@ -1557,20 +1560,74 @@ export class ApiClient {
   async inviteTeamMember(data: {
     email: string;
     name: string;
-    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
   }): Promise<{ member: TeamMember }> {
     return this.request('POST', '/team/invite', data);
   }
 
   async updateTeamMemberRole(
     userId: string,
-    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY',
   ): Promise<{ member: TeamMember }> {
     return this.request('PATCH', `/team/members/${userId}`, { role });
   }
 
+  async updateTeamMember(
+    userId: string,
+    data: {
+      name?: string;
+      role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+      isActive?: boolean;
+      mfaRequired?: boolean;
+    },
+  ): Promise<{ member: TeamMember }> {
+    return this.request('PATCH', `/team/members/${userId}`, data);
+  }
+
   async removeTeamMember(userId: string): Promise<{ success: boolean; message: string }> {
     return this.request('DELETE', `/team/members/${userId}`);
+  }
+
+  // ── ATO Monitor ──────────────────────────────────────────────────────
+
+  async getAtoMonitorStatus(): Promise<{ monitors: AtoMonitor[] }> {
+    return this.request('GET', '/ato-monitor/status');
+  }
+
+  async triggerAtoMonitorCheck(id?: string): Promise<{ checked: number; changed: number }> {
+    if (id) return this.request('POST', `/ato-monitor/check/${id}`);
+    return this.request('POST', '/ato-monitor/check');
+  }
+
+  async getAtoMonitorEvents(
+    monitorId?: string,
+    limit = 50,
+  ): Promise<{ events: AtoMonitorEvent[] }> {
+    if (monitorId) return this.request('GET', `/ato-monitor/events/${monitorId}?limit=${limit}`);
+    return this.request('GET', `/ato-monitor/events?limit=${limit}`);
+  }
+
+  async addAtoMonitorUrl(data: {
+    url: string;
+    name: string;
+    checkFrequency?: string;
+  }): Promise<{ monitor: AtoMonitor }> {
+    return this.request('POST', '/ato-monitor/urls', data);
+  }
+
+  async updateAtoMonitorUrl(
+    id: string,
+    data: { name?: string; checkFrequency?: string; enabled?: boolean },
+  ): Promise<{ monitor: AtoMonitor }> {
+    return this.request('PATCH', `/ato-monitor/urls/${id}`, data);
+  }
+
+  async deleteAtoMonitorUrl(id: string): Promise<{ success: boolean }> {
+    return this.request('DELETE', `/ato-monitor/urls/${id}`);
+  }
+
+  async seedAtoMonitorDefaults(): Promise<{ seeded: number }> {
+    return this.request('POST', '/ato-monitor/seed');
   }
 }
 
@@ -1690,6 +1747,7 @@ export interface ObligationItem {
   id: string;
   organisationId: string;
   periodId: string;
+  version: number;
   obligationType: string;
   dueDate: string;
   amountCents: number;
@@ -2137,8 +2195,44 @@ export interface TeamMember {
   email: string;
   name?: string;
   role: string;
+  isActive: boolean;
+  mfaEnabled: boolean;
+  mfaRequired: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================================
+// ATO Monitor Types
+// ============================================================================
+
+export interface AtoMonitor {
+  id: string;
+  url: string;
+  name: string;
+  enabled: boolean;
+  isCustom: boolean;
+  checkFrequency: string;
+  lastHash: string;
+  lastChecked: string;
+  lastResponseMs: number | null;
+  lastStatusCode: number | null;
+  uptimeCount: number;
+  downtimeCount: number;
+  uptimePercent: number;
+  createdAt: string;
+}
+
+export interface AtoMonitorEvent {
+  id: string;
+  monitorId: string;
+  eventType: string;
+  statusCode: number | null;
+  responseMs: number | null;
+  previousHash: string | null;
+  newHash: string | null;
+  errorMessage: string | null;
+  createdAt: string;
 }
 
 /**

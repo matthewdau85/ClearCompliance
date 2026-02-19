@@ -1,7 +1,8 @@
 /**
  * ATO Page Change Monitoring Service Tests
  *
- * Tests for baseline storage, change detection, alert creation, and error handling.
+ * Tests for baseline storage, change detection, alert creation,
+ * custom URL management, event recording, and error handling.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -9,7 +10,6 @@ import { createHash } from 'crypto';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
 
-// Mock the logger before importing the service
 const mockLogger = {
   info: vi.fn(),
   warn: vi.fn(),
@@ -20,32 +20,36 @@ vi.mock('../utils/logger.js', () => ({
   createLogger: () => mockLogger,
 }));
 
-import { AtoMonitorService } from './atoMonitorService.js';
+import { AtoMonitorService, ATO_DEFAULT_URLS, normaliseHtml } from './atoMonitorService.js';
 
 /** Compute the same SHA-256 hash the service computes internally. */
 function expectedHash(html: string): string {
-  const normalised = html
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/data-[a-z-]+="[^"]*"/gi, '')
-    .replace(/nonce="[^"]*"/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const normalised = normaliseHtml(html);
   return createHash('sha256').update(normalised).digest('hex');
 }
 
-/** Minimal HTML body used in most tests. */
 const SAMPLE_HTML = '<html><body><h1>ATO Tax Rates</h1></body></html>';
 
-/** The 5 monitored URLs (must match the service source). */
-const MONITORED_URLS = [
-  'https://www.ato.gov.au/tax-rates-and-codes/schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
-  'https://www.ato.gov.au/tax-rates-and-codes/super-guarantee-percentage',
-  'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
-  'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/bas-lodgment-and-payment-dates',
-  'https://softwaredevelopers.ato.gov.au/',
-];
+/** Helper: create a mock monitor record */
+function mockMonitor(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    id: 'mon-1',
+    url: 'https://example.com',
+    name: 'Test URL',
+    lastHash: expectedHash(SAMPLE_HTML),
+    lastChecked: new Date(),
+    lastResponseMs: 200,
+    lastStatusCode: 200,
+    checkFrequency: 'daily',
+    enabled: true,
+    isCustom: false,
+    uptimeCount: 10,
+    downtimeCount: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    ...overrides,
+  };
+}
 
 describe('AtoMonitorService', () => {
   let prisma: DeepMockProxy<PrismaClient>;
@@ -55,15 +59,10 @@ describe('AtoMonitorService', () => {
   beforeEach(() => {
     prisma = mockDeep<PrismaClient>();
     service = new AtoMonitorService(prisma as any);
-
-    // Save original fetch so we can restore it
     originalFetch = globalThis.fetch;
-
-    // Reset mock logger calls
     mockLogger.info.mockClear();
     mockLogger.warn.mockClear();
     mockLogger.error.mockClear();
-    mockLogger.debug.mockClear();
   });
 
   afterEach(() => {
@@ -71,10 +70,7 @@ describe('AtoMonitorService', () => {
     vi.restoreAllMocks();
   });
 
-  /**
-   * Helper: install a global.fetch mock that returns the given HTML for every URL.
-   */
-  function mockFetchReturning(html: string): ReturnType<typeof vi.fn> {
+  function mockFetchReturning(html: string) {
     const mockFn = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -84,391 +80,360 @@ describe('AtoMonitorService', () => {
     return mockFn;
   }
 
-  /**
-   * Helper: install a global.fetch mock that maps each URL to a specific response.
-   */
-  function mockFetchByUrl(
-    responses: Record<string, { ok: boolean; status: number; html?: string } | 'throw'>,
-  ): ReturnType<typeof vi.fn> {
-    const mockFn = vi.fn().mockImplementation((url: string) => {
-      const entry = responses[url];
-      if (entry === 'throw') {
-        return Promise.reject(new Error('Network failure'));
-      }
-      if (entry) {
-        return Promise.resolve({
-          ok: entry.ok,
-          status: entry.status,
-          text: () => Promise.resolve(entry.html ?? ''),
-        });
-      }
-      // Default: valid response with sample HTML
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        text: () => Promise.resolve(SAMPLE_HTML),
-      });
-    });
-    globalThis.fetch = mockFn as any;
-    return mockFn;
-  }
-
   // --------------------------------------------------------------------------
-  // 1. First run stores baselines
+  // seedDefaults
   // --------------------------------------------------------------------------
-  describe('first run stores baselines', () => {
-    it('should create baseline hash records for all URLs when none exist', async () => {
-      mockFetchReturning(SAMPLE_HTML);
-
-      // No existing records — first run
+  describe('seedDefaults', () => {
+    it('should create records for missing default URLs', async () => {
       prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
       prisma.atoMonitorHash.create.mockResolvedValue({} as any);
 
-      const result = await service.checkForChanges();
+      const seeded = await service.seedDefaults();
 
-      // All 5 URLs should be checked
-      expect(result.checked).toBe(5);
-      // No changes on first run (baselines only)
-      expect(result.changed).toBe(0);
-
-      // A baseline record should be created for each URL
+      expect(seeded).toBe(5);
       expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(5);
-
-      const hash = expectedHash(SAMPLE_HTML);
-      for (const url of MONITORED_URLS) {
-        expect(prisma.atoMonitorHash.create).toHaveBeenCalledWith({
-          data: {
-            url,
-            lastHash: hash,
-            lastChecked: expect.any(Date),
-          },
-        });
-      }
-
-      // No alerts should be created on first run
-      expect(prisma.alert.create).not.toHaveBeenCalled();
-      // No updates either
-      expect(prisma.atoMonitorHash.update).not.toHaveBeenCalled();
+      expect(prisma.atoMonitorHash.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          url: ATO_DEFAULT_URLS[0]!.url,
+          name: ATO_DEFAULT_URLS[0]!.name,
+          isCustom: false,
+        }),
+      });
     });
-  });
 
-  // --------------------------------------------------------------------------
-  // 2. No change = no alerts
-  // --------------------------------------------------------------------------
-  describe('no change detected', () => {
-    it('should update lastChecked only when hash matches stored hash', async () => {
-      mockFetchReturning(SAMPLE_HTML);
-      const hash = expectedHash(SAMPLE_HTML);
-
-      // Existing records with same hash
-      prisma.atoMonitorHash.findUnique.mockResolvedValue({
-        url: 'any',
-        lastHash: hash,
-        lastChecked: new Date('2026-01-01'),
-      } as any);
+    it('should skip existing URLs and backfill missing names', async () => {
+      prisma.atoMonitorHash.findUnique.mockResolvedValue(mockMonitor({ name: '' }) as any);
       prisma.atoMonitorHash.update.mockResolvedValue({} as any);
 
-      const result = await service.checkForChanges();
+      const seeded = await service.seedDefaults();
 
-      expect(result.checked).toBe(5);
-      expect(result.changed).toBe(0);
-
-      // Should update lastChecked for each URL
-      expect(prisma.atoMonitorHash.update).toHaveBeenCalledTimes(5);
-      for (const call of prisma.atoMonitorHash.update.mock.calls) {
-        const arg = call[0] as any;
-        expect(arg.data).toEqual({ lastChecked: expect.any(Date) });
-        // Should NOT include lastHash in the update (only lastChecked)
-        expect(arg.data.lastHash).toBeUndefined();
-      }
-
-      // No alerts
-      expect(prisma.alert.create).not.toHaveBeenCalled();
-      // No new baselines
+      expect(seeded).toBe(0);
       expect(prisma.atoMonitorHash.create).not.toHaveBeenCalled();
+      // Should backfill name
+      expect(prisma.atoMonitorHash.update).toHaveBeenCalled();
     });
   });
 
   // --------------------------------------------------------------------------
-  // 3. Change detected = alerts created
+  // getStatus
   // --------------------------------------------------------------------------
-  describe('change detected', () => {
-    it('should create alerts for all orgs and update the stored hash', async () => {
-      mockFetchReturning(SAMPLE_HTML);
-      const newHash = expectedHash(SAMPLE_HTML);
-      const oldHash = 'old_hash_that_does_not_match';
+  describe('getStatus', () => {
+    it('should return monitors with uptime percent', async () => {
+      prisma.atoMonitorHash.findMany.mockResolvedValue([
+        mockMonitor({ uptimeCount: 9, downtimeCount: 1 }) as any,
+      ]);
 
-      // Existing records with different hash
-      prisma.atoMonitorHash.findUnique.mockResolvedValue({
-        url: 'any',
-        lastHash: oldHash,
-        lastChecked: new Date('2026-01-01'),
-      } as any);
+      const result = await service.getStatus();
+
+      expect(result).toHaveLength(1);
+      expect(result[0]!.uptimePercent).toBe(90);
+    });
+
+    it('should return 100% for monitors with no checks', async () => {
+      prisma.atoMonitorHash.findMany.mockResolvedValue([
+        mockMonitor({ uptimeCount: 0, downtimeCount: 0 }) as any,
+      ]);
+
+      const result = await service.getStatus();
+      expect(result[0]!.uptimePercent).toBe(100);
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // getEvents
+  // --------------------------------------------------------------------------
+  describe('getEvents', () => {
+    it('should return events for a specific monitor', async () => {
+      prisma.atoMonitorEvent.findMany.mockResolvedValue([
+        { id: 'evt-1', monitorId: 'mon-1', eventType: 'CHECK_OK' } as any,
+      ]);
+
+      const events = await service.getEvents('mon-1', 10);
+
+      expect(events).toHaveLength(1);
+      expect(prisma.atoMonitorEvent.findMany).toHaveBeenCalledWith({
+        where: { monitorId: 'mon-1' },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+    });
+
+    it('should return all events when no monitorId given', async () => {
+      prisma.atoMonitorEvent.findMany.mockResolvedValue([]);
+
+      await service.getEvents(undefined, 50);
+
+      expect(prisma.atoMonitorEvent.findMany).toHaveBeenCalledWith({
+        where: {},
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      });
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // addUrl
+  // --------------------------------------------------------------------------
+  describe('addUrl', () => {
+    it('should create a custom monitor with CREATED event', async () => {
+      prisma.atoMonitorHash.create.mockResolvedValue(
+        mockMonitor({ id: 'new-1', isCustom: true }) as any,
+      );
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+
+      const result = await service.addUrl('https://example.com', 'Test', 'weekly');
+
+      expect(result.isCustom).toBe(true);
+      expect(prisma.atoMonitorHash.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          url: 'https://example.com',
+          name: 'Test',
+          isCustom: true,
+          checkFrequency: 'weekly',
+        }),
+      });
+      expect(prisma.atoMonitorEvent.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ eventType: 'CREATED' }),
+      });
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // updateUrl
+  // --------------------------------------------------------------------------
+  describe('updateUrl', () => {
+    it('should update monitor settings', async () => {
+      prisma.atoMonitorHash.update.mockResolvedValue(
+        mockMonitor({ name: 'New Name', enabled: false }) as any,
+      );
+
+      const result = await service.updateUrl('mon-1', {
+        name: 'New Name',
+        enabled: false,
+      });
+
+      expect(result.name).toBe('New Name');
+      expect(prisma.atoMonitorHash.update).toHaveBeenCalledWith({
+        where: { id: 'mon-1' },
+        data: { name: 'New Name', enabled: false },
+      });
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // removeUrl
+  // --------------------------------------------------------------------------
+  describe('removeUrl', () => {
+    it('should delete custom URLs', async () => {
+      prisma.atoMonitorHash.findUnique.mockResolvedValue(mockMonitor({ isCustom: true }) as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.deleteMany.mockResolvedValue({ count: 0 } as any);
+      prisma.atoMonitorHash.delete.mockResolvedValue({} as any);
+
+      await service.removeUrl('mon-1');
+
+      expect(prisma.atoMonitorHash.delete).toHaveBeenCalledWith({
+        where: { id: 'mon-1' },
+      });
+    });
+
+    it('should reject deletion of built-in URLs', async () => {
+      prisma.atoMonitorHash.findUnique.mockResolvedValue(mockMonitor({ isCustom: false }) as any);
+
+      await expect(service.removeUrl('mon-1')).rejects.toThrow('built-in');
+    });
+
+    it('should throw for non-existent monitors', async () => {
+      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
+
+      await expect(service.removeUrl('missing')).rejects.toThrow('not found');
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // checkForChanges
+  // --------------------------------------------------------------------------
+  describe('checkForChanges', () => {
+    it('should check all enabled monitors from DB', async () => {
+      const monitors = [
+        mockMonitor({ id: 'mon-1', url: 'https://a.com', lastHash: '' }),
+        mockMonitor({ id: 'mon-2', url: 'https://b.com', lastHash: '' }),
+      ];
+      prisma.atoMonitorHash.findMany.mockResolvedValue(monitors as any);
       prisma.atoMonitorHash.update.mockResolvedValue({} as any);
-
-      // Two organisations in the system
-      const orgs = [{ id: 'org-1' }, { id: 'org-2' }];
-      prisma.organisation.findMany.mockResolvedValue(orgs as any);
-      prisma.alert.create.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+      mockFetchReturning(SAMPLE_HTML);
 
       const result = await service.checkForChanges();
 
-      expect(result.checked).toBe(5);
-      expect(result.changed).toBe(5);
+      expect(result.checked).toBe(2);
+      // First check stores baselines — no "change"
+      expect(result.changed).toBe(0);
+    });
 
-      // Alerts should be created for every org for every changed URL = 5 * 2 = 10
-      expect(prisma.alert.create).toHaveBeenCalledTimes(10);
+    it('should detect changes and create alerts', async () => {
+      const monitor = mockMonitor({
+        id: 'mon-1',
+        url: 'https://a.com',
+        lastHash: 'old_hash',
+      });
+      prisma.atoMonitorHash.findMany.mockResolvedValue([monitor as any]);
+      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+      prisma.organisation.findMany.mockResolvedValue([{ id: 'org-1' }] as any);
+      prisma.alert.create.mockResolvedValue({} as any);
+      mockFetchReturning(SAMPLE_HTML);
 
-      // Verify alert structure for the first URL
+      const result = await service.checkForChanges();
+
+      expect(result.changed).toBe(1);
       expect(prisma.alert.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           organisationId: 'org-1',
           alertType: 'ATO_CHANGE_DETECTED',
           severity: 'WARNING',
-          title: expect.stringContaining('ATO Page Updated'),
-          description: expect.stringContaining('has been updated'),
-          evidence: expect.objectContaining({
-            previousHash: oldHash,
-            newHash,
-            detectedAt: expect.any(String),
-          }),
         }),
       });
-
-      // Second org should also get alerts
-      expect(prisma.alert.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          organisationId: 'org-2',
-          alertType: 'ATO_CHANGE_DETECTED',
-        }),
+      expect(prisma.atoMonitorEvent.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ eventType: 'CHANGE_DETECTED' }),
       });
-
-      // Hash should be updated for each URL
-      expect(prisma.atoMonitorHash.update).toHaveBeenCalledTimes(5);
-      for (const call of prisma.atoMonitorHash.update.mock.calls) {
-        const arg = call[0] as any;
-        expect(arg.data.lastHash).toBe(newHash);
-        expect(arg.data.lastChecked).toEqual(expect.any(Date));
-      }
     });
 
-    it('should include the correct page name in alert title', async () => {
-      // Only the first URL changes; the rest match
-      const changedHtml = '<html><body><h1>Updated PAYGW Schedule</h1></body></html>';
-      const changedHash = expectedHash(changedHtml);
-      const baseHash = expectedHash(SAMPLE_HTML);
+    it('should record CHECK_OK events when hash unchanged', async () => {
+      const hash = expectedHash(SAMPLE_HTML);
+      const monitor = mockMonitor({ lastHash: hash });
+      prisma.atoMonitorHash.findMany.mockResolvedValue([monitor as any]);
+      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+      mockFetchReturning(SAMPLE_HTML);
 
-      const fetchMock = mockFetchByUrl({
-        [MONITORED_URLS[0]!]: { ok: true, status: 200, html: changedHtml },
-        // All other URLs return SAMPLE_HTML
+      const result = await service.checkForChanges();
+
+      expect(result.changed).toBe(0);
+      expect(prisma.atoMonitorEvent.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ eventType: 'CHECK_OK' }),
       });
+    });
 
-      // First URL has old hash, others match
-      prisma.atoMonitorHash.findUnique.mockImplementation(((args: any) => {
-        if (args.where.url === MONITORED_URLS[0]) {
-          return Promise.resolve({
-            url: MONITORED_URLS[0],
-            lastHash: 'stale',
-            lastChecked: new Date(),
-          });
+    it('should handle HTTP errors and record CHECK_FAILED', async () => {
+      const monitor = mockMonitor({ id: 'mon-1', url: 'https://fail.com' });
+      prisma.atoMonitorHash.findMany.mockResolvedValue([monitor as any]);
+      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        text: () => Promise.resolve(''),
+      }) as any;
+
+      const result = await service.checkForChanges();
+
+      expect(result.checked).toBe(1);
+      expect(result.changed).toBe(0);
+      expect(prisma.atoMonitorEvent.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          eventType: 'CHECK_FAILED',
+          statusCode: 503,
+        }),
+      });
+    });
+
+    it('should handle network errors gracefully', async () => {
+      const monitors = [
+        mockMonitor({ id: 'mon-1', url: 'https://fail.com' }),
+        mockMonitor({ id: 'mon-2', url: 'https://ok.com', lastHash: '' }),
+      ];
+      prisma.atoMonitorHash.findMany.mockResolvedValue(monitors as any);
+      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
+
+      globalThis.fetch = vi.fn().mockImplementation((url: string) => {
+        if (url === 'https://fail.com') {
+          return Promise.reject(new Error('Network failure'));
         }
         return Promise.resolve({
-          url: args.where.url,
-          lastHash: baseHash,
-          lastChecked: new Date(),
+          ok: true,
+          status: 200,
+          text: () => Promise.resolve(SAMPLE_HTML),
         });
-      }) as any);
+      }) as any;
+
+      const result = await service.checkForChanges();
+
+      // First URL fails (caught), second succeeds
+      expect(result.checked).toBe(1);
+      expect(mockLogger.error).toHaveBeenCalled();
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // checkSingle
+  // --------------------------------------------------------------------------
+  describe('checkSingle', () => {
+    it('should check a single URL by ID', async () => {
+      prisma.atoMonitorHash.findUnique.mockResolvedValue(mockMonitor({ lastHash: 'old' }) as any);
       prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
       prisma.organisation.findMany.mockResolvedValue([{ id: 'org-1' }] as any);
       prisma.alert.create.mockResolvedValue({} as any);
+      mockFetchReturning(SAMPLE_HTML);
 
-      const result = await service.checkForChanges();
+      const result = await service.checkSingle('mon-1');
 
-      expect(result.checked).toBe(5);
-      expect(result.changed).toBe(1);
-
-      // Alert should reference the correct page name
-      expect(prisma.alert.create).toHaveBeenCalledTimes(1);
-      expect(prisma.alert.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          title: 'ATO Page Updated: NAT 1004 PAYGW Schedules',
-          evidence: expect.objectContaining({
-            url: MONITORED_URLS[0],
-          }),
-        }),
-      });
+      expect(result.changed).toBe(true);
     });
-  });
 
-  // --------------------------------------------------------------------------
-  // 4. Network failure = graceful handling
-  // --------------------------------------------------------------------------
-  describe('network failure handling', () => {
-    it('should continue to the next URL when fetch throws', async () => {
-      // First URL throws, rest succeed
-      mockFetchByUrl({
-        [MONITORED_URLS[0]!]: 'throw',
-      });
-
+    it('should throw for non-existent monitor', async () => {
       prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
-      prisma.atoMonitorHash.create.mockResolvedValue({} as any);
 
-      const result = await service.checkForChanges();
-
-      // First URL failed, so only 4 were checked
-      expect(result.checked).toBe(4);
-      expect(result.changed).toBe(0);
-
-      // Baselines created for the 4 successful URLs only
-      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(4);
-
-      // The error should be logged via structured logger
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.objectContaining({ target: expect.stringContaining('NAT 1004') }),
-        expect.any(String),
-      );
-    });
-
-    it('should not crash when all URLs fail', async () => {
-      const failAll: Record<string, 'throw'> = {};
-      for (const url of MONITORED_URLS) {
-        failAll[url] = 'throw';
-      }
-      mockFetchByUrl(failAll);
-
-      const result = await service.checkForChanges();
-
-      expect(result.checked).toBe(0);
-      expect(result.changed).toBe(0);
+      await expect(service.checkSingle('missing')).rejects.toThrow('not found');
     });
   });
 
   // --------------------------------------------------------------------------
-  // 5. HTTP error = skip
+  // HTML normalisation
   // --------------------------------------------------------------------------
-  describe('HTTP error handling', () => {
-    it('should skip URLs that return non-OK status', async () => {
-      // First two URLs return 404, rest succeed
-      mockFetchByUrl({
-        [MONITORED_URLS[0]!]: { ok: false, status: 404 },
-        [MONITORED_URLS[1]!]: { ok: false, status: 503 },
-      });
-
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
-      prisma.atoMonitorHash.create.mockResolvedValue({} as any);
-
-      const result = await service.checkForChanges();
-
-      // Only 3 URLs succeeded
-      expect(result.checked).toBe(3);
-      expect(result.changed).toBe(0);
-
-      // Baselines created for successful URLs only
-      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(3);
-
-      // Warnings logged for the HTTP errors via structured logger
-      expect(mockLogger.warn).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 404 }),
-        expect.any(String),
-      );
-      expect(mockLogger.warn).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 503 }),
-        expect.any(String),
-      );
+  describe('normaliseHtml', () => {
+    it('should strip scripts and styles', () => {
+      const html =
+        '<html><body><script>var x=1;</script><h1>Content</h1><style>.a{}</style></body></html>';
+      const clean = '<html><body><h1>Content</h1></body></html>';
+      expect(normaliseHtml(html)).toBe(normaliseHtml(clean));
     });
 
-    it('should not call findUnique for skipped URLs', async () => {
-      mockFetchByUrl({
-        [MONITORED_URLS[0]!]: { ok: false, status: 500 },
-      });
+    it('should strip HTML comments and data attributes', () => {
+      const html = '<!-- comment --><div data-id="123">Hello</div>';
+      const clean = '<div >Hello</div>';
+      expect(normaliseHtml(html)).toBe(normaliseHtml(clean));
+    });
 
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
-      prisma.atoMonitorHash.create.mockResolvedValue({} as any);
-
-      await service.checkForChanges();
-
-      // findUnique should only be called for the 4 successful URLs
-      expect(prisma.atoMonitorHash.findUnique).toHaveBeenCalledTimes(4);
+    it('should strip nonce attributes', () => {
+      const html = '<script nonce="abc123">x</script><p>Hello</p>';
+      const clean = '<p>Hello</p>';
+      expect(normaliseHtml(html)).toBe(normaliseHtml(clean));
     });
   });
 
   // --------------------------------------------------------------------------
-  // Normalisation edge cases
-  // --------------------------------------------------------------------------
-  describe('HTML normalisation', () => {
-    it('should strip scripts and styles before hashing', async () => {
-      const htmlWithScripts =
-        '<html><body><script>var x = 1;</script><h1>Content</h1><style>.a{color:red}</style></body></html>';
-      const htmlClean = '<html><body><h1>Content</h1></body></html>';
-
-      // Both should produce the same hash after normalisation
-      expect(expectedHash(htmlWithScripts)).toBe(expectedHash(htmlClean));
-
-      mockFetchReturning(htmlWithScripts);
-      const hash = expectedHash(htmlWithScripts);
-
-      prisma.atoMonitorHash.findUnique.mockResolvedValue({
-        url: 'any',
-        lastHash: hash,
-        lastChecked: new Date(),
-      } as any);
-      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
-
-      const result = await service.checkForChanges();
-
-      // No changes because normalised hashes match
-      expect(result.changed).toBe(0);
-    });
-
-    it('should strip HTML comments and data attributes', async () => {
-      const htmlWithNoise =
-        '<html><body><!-- session: abc123 --><div data-session-id="xyz" data-nonce="123">Content</div></body></html>';
-      // After stripping comments and data-* attrs, a residual space remains before '>',
-      // which the whitespace normaliser preserves (it collapses runs but doesn't remove them).
-      const htmlClean = '<html><body><div >Content</div></body></html>';
-
-      expect(expectedHash(htmlWithNoise)).toBe(expectedHash(htmlClean));
-    });
-
-    it('should strip nonce attributes', async () => {
-      const htmlWithNonce =
-        '<html><body><script nonce="abc123">x</script><p>Hello</p></body></html>';
-      const htmlClean = '<html><body><p>Hello</p></body></html>';
-
-      expect(expectedHash(htmlWithNonce)).toBe(expectedHash(htmlClean));
-    });
-  });
-
-  // --------------------------------------------------------------------------
-  // fetch is called with correct options
+  // fetch configuration
   // --------------------------------------------------------------------------
   describe('fetch configuration', () => {
-    it('should pass the correct User-Agent header', async () => {
+    it('should pass correct User-Agent and timeout', async () => {
       const fetchMock = mockFetchReturning(SAMPLE_HTML);
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
-      prisma.atoMonitorHash.create.mockResolvedValue({} as any);
+      const monitor = mockMonitor({ lastHash: '' });
+      prisma.atoMonitorHash.findMany.mockResolvedValue([monitor as any]);
+      prisma.atoMonitorHash.update.mockResolvedValue({} as any);
+      prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
 
       await service.checkForChanges();
 
-      for (const call of fetchMock.mock.calls) {
-        const options = call[1] as RequestInit;
-        expect((options.headers as Record<string, string>)['User-Agent']).toBe(
-          'ClearCompliance-Monitor/1.0',
-        );
-      }
-    });
-
-    it('should set a 15-second timeout signal', async () => {
-      const fetchMock = mockFetchReturning(SAMPLE_HTML);
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
-      prisma.atoMonitorHash.create.mockResolvedValue({} as any);
-
-      await service.checkForChanges();
-
-      for (const call of fetchMock.mock.calls) {
-        const options = call[1] as RequestInit;
-        expect(options.signal).toBeDefined();
-      }
+      const call = fetchMock.mock.calls[0]!;
+      const options = call[1] as RequestInit;
+      expect((options.headers as Record<string, string>)['User-Agent']).toBe(
+        'ClearCompliance-Monitor/1.0',
+      );
+      expect(options.signal).toBeDefined();
     });
   });
 });

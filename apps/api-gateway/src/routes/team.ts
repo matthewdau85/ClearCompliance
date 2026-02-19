@@ -10,7 +10,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { Action } from '@clearcompliance/shared';
+import { Action, type Role, INVITABLE_ROLES, ASSIGNABLE_ROLES } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { EmailService } from '../services/emailService.js';
@@ -18,11 +18,14 @@ import { EmailService } from '../services/emailService.js';
 const InviteSchema = z.object({
   email: z.string().email(),
   name: z.string().min(1).max(200),
-  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY']),
 });
 
-const UpdateRoleSchema = z.object({
-  role: z.enum(['OWNER', 'ADMIN', 'MEMBER']),
+const UpdateMemberSchema = z.object({
+  role: z.enum(['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY']).optional(),
+  name: z.string().min(1).max(200).optional(),
+  isActive: z.boolean().optional(),
+  mfaRequired: z.boolean().optional(),
 });
 
 export async function teamRoutes(fastify: FastifyInstance) {
@@ -48,7 +51,11 @@ export async function teamRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -58,7 +65,11 @@ export async function teamRoutes(fastify: FastifyInstance) {
       const members = users.map((u) => ({
         id: u.id,
         email: u.email,
+        name: u.name,
         role: u.role,
+        isActive: u.isActive,
+        mfaEnabled: u.mfaEnabled,
+        mfaRequired: u.mfaRequired,
         createdAt: u.createdAt.toISOString(),
         updatedAt: u.updatedAt.toISOString(),
       }));
@@ -86,7 +97,10 @@ export async function teamRoutes(fastify: FastifyInstance) {
           properties: {
             email: { type: 'string', format: 'email' },
             name: { type: 'string' },
-            role: { type: 'string', enum: ['OWNER', 'ADMIN', 'MEMBER'] },
+            role: {
+              type: 'string',
+              enum: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+            },
           },
           required: ['email', 'name', 'role'],
         },
@@ -95,6 +109,15 @@ export async function teamRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
       const body = InviteSchema.parse(request.body);
+
+      // Enforce role hierarchy: callers can only invite roles they're allowed to
+      const allowedRoles = INVITABLE_ROLES[auth.role] ?? [];
+      if (!allowedRoles.includes(body.role)) {
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: `Your role (${auth.role}) cannot invite users as ${body.role}`,
+        });
+      }
 
       // Check if user with this email already exists
       const existing = await fastify.prisma.user.findUnique({
@@ -116,6 +139,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
       const user = await fastify.prisma.user.create({
         data: {
           email: body.email,
+          name: body.name,
           passwordHash,
           role: body.role,
           organisationId: auth.organisationId,
@@ -123,7 +147,11 @@ export async function teamRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -176,8 +204,11 @@ export async function teamRoutes(fastify: FastifyInstance) {
         member: {
           id: user.id,
           email: user.email,
-          name: body.name,
+          name: user.name,
           role: user.role,
+          isActive: user.isActive,
+          mfaEnabled: user.mfaEnabled,
+          mfaRequired: user.mfaRequired,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),
         },
@@ -188,8 +219,8 @@ export async function teamRoutes(fastify: FastifyInstance) {
   /**
    * PATCH /team/members/:userId
    *
-   * Update a member's role.
-   * RBAC: OWNER only (ORG_USERS_MANAGE, but additional check: must be OWNER).
+   * Update a member's name or role.
+   * RBAC: ORG_USERS_MANAGE (OWNER/ADMIN). Role changes enforced by hierarchy.
    * Cannot change own role.
    */
   fastify.patch<{ Params: { userId: string } }>(
@@ -197,32 +228,28 @@ export async function teamRoutes(fastify: FastifyInstance) {
     {
       schema: {
         tags: ['team'],
-        summary: 'Update a team member role',
+        summary: 'Update a team member',
         body: {
           type: 'object',
           properties: {
-            role: { type: 'string', enum: ['OWNER', 'ADMIN', 'MEMBER'] },
+            role: {
+              type: 'string',
+              enum: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
+            },
+            name: { type: 'string', minLength: 1, maxLength: 200 },
+            isActive: { type: 'boolean' },
+            mfaRequired: { type: 'boolean' },
           },
-          required: ['role'],
         },
       },
     },
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
-
-      // Only OWNER can change roles
-      if (auth.role !== 'OWNER') {
-        return reply.status(403).send({
-          error: 'Forbidden',
-          message: 'Only the organisation owner can change member roles',
-        });
-      }
-
       const { userId } = request.params;
-      const body = UpdateRoleSchema.parse(request.body);
+      const body = UpdateMemberSchema.parse(request.body);
 
       // Cannot change own role
-      if (userId === auth.userId) {
+      if (body.role && userId === auth.userId) {
         return reply.status(400).send({
           error: 'Bad Request',
           message: 'You cannot change your own role',
@@ -241,39 +268,84 @@ export async function teamRoutes(fastify: FastifyInstance) {
         });
       }
 
-      const oldRole = existing.role;
+      // Enforce role hierarchy for role changes
+      if (body.role) {
+        const assignable = ASSIGNABLE_ROLES[auth.role] ?? [];
+        // Caller must be allowed to assign the new role
+        if (!assignable.includes(body.role)) {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: `Your role (${auth.role}) cannot assign the ${body.role} role`,
+          });
+        }
+        // Caller must also have authority over the target's current role
+        if (!assignable.includes(existing.role)) {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: `Your role (${auth.role}) cannot change the role of a ${existing.role}`,
+          });
+        }
+      }
+
+      const changes: Record<string, { old: unknown; new: unknown }> = {};
+      const data: { role?: Role; name?: string; isActive?: boolean; mfaRequired?: boolean } = {};
+
+      if (body.role && body.role !== existing.role) {
+        changes.role = { old: existing.role, new: body.role };
+        data.role = body.role;
+      }
+      if (body.name !== undefined && body.name !== existing.name) {
+        changes.name = { old: existing.name, new: body.name };
+        data.name = body.name;
+      }
+      if (body.isActive !== undefined && body.isActive !== existing.isActive) {
+        changes.isActive = { old: existing.isActive, new: body.isActive };
+        data.isActive = body.isActive;
+      }
+      if (body.mfaRequired !== undefined && body.mfaRequired !== existing.mfaRequired) {
+        changes.mfaRequired = { old: existing.mfaRequired, new: body.mfaRequired };
+        data.mfaRequired = body.mfaRequired;
+      }
 
       const user = await fastify.prisma.user.update({
         where: { id: userId },
-        data: { role: body.role },
+        data,
         select: {
           id: true,
           email: true,
+          name: true,
           role: true,
+          isActive: true,
+          mfaEnabled: true,
+          mfaRequired: true,
           createdAt: true,
           updatedAt: true,
         },
       });
 
       // Emit audit event
-      const auditService = new AuditLogService(fastify.prisma);
-      await auditService.emitAuditEvent({
-        organisationId: auth.organisationId,
-        entityType: 'User',
-        entityId: user.id,
-        action: 'UPDATE',
-        actorUserId: auth.userId,
-        requestId: request.id,
-        changes: {
-          role: { old: oldRole, new: body.role },
-        },
-      });
+      if (Object.keys(changes).length > 0) {
+        const auditService = new AuditLogService(fastify.prisma);
+        await auditService.emitAuditEvent({
+          organisationId: auth.organisationId,
+          entityType: 'User',
+          entityId: user.id,
+          action: 'UPDATE',
+          actorUserId: auth.userId,
+          requestId: request.id,
+          changes,
+        });
+      }
 
       return {
         member: {
           id: user.id,
           email: user.email,
+          name: user.name,
           role: user.role,
+          isActive: user.isActive,
+          mfaEnabled: user.mfaEnabled,
+          mfaRequired: user.mfaRequired,
           createdAt: user.createdAt.toISOString(),
           updatedAt: user.updatedAt.toISOString(),
         },
@@ -285,7 +357,7 @@ export async function teamRoutes(fastify: FastifyInstance) {
    * DELETE /team/members/:userId
    *
    * Remove (deactivate) a member from the organisation.
-   * RBAC: OWNER only (ORG_USERS_MANAGE, but additional check: must be OWNER).
+   * RBAC: ORG_USERS_MANAGE (OWNER/ADMIN). Enforced by role hierarchy.
    * Cannot remove self.
    */
   fastify.delete<{ Params: { userId: string } }>(
@@ -298,15 +370,6 @@ export async function teamRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const auth = requireRole(request, Action.ORG_USERS_MANAGE);
-
-      // Only OWNER can remove members
-      if (auth.role !== 'OWNER') {
-        return reply.status(403).send({
-          error: 'Forbidden',
-          message: 'Only the organisation owner can remove members',
-        });
-      }
-
       const { userId } = request.params;
 
       // Cannot remove self
@@ -326,6 +389,15 @@ export async function teamRoutes(fastify: FastifyInstance) {
         return reply.status(404).send({
           error: 'Not Found',
           message: 'User not found in this organisation',
+        });
+      }
+
+      // Enforce role hierarchy: caller must have authority over the target's role
+      const assignable = ASSIGNABLE_ROLES[auth.role] ?? [];
+      if (!assignable.includes(existing.role)) {
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: `Your role (${auth.role}) cannot remove a ${existing.role}`,
         });
       }
 

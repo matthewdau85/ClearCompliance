@@ -715,11 +715,11 @@ Full narration: "ClearCompliance supports secure regulator access. Administrator
 | | |
 |---|---|
 | **Screenshot** | `45b-team.png` — Team page with member list, roles, and invite |
-| **On Screen** | "Team" page. Member table with roles (OWNER, ADMIN, MEMBER), invite button. |
+| **On Screen** | "Team" page. Clickable member cards showing name, email, and role badge. Invite button. Click any member to open edit modal. |
 | **Narration** | "The Team page manages organisation members with five-tier role-based access control." |
 | **Action** | Navigate to Billing via sidebar. |
 
-Full narration: "The Team page manages organisation members. Five roles provide tiered access: Owner has full control including period deletion and regulator token management. Admin has broad operational access. Member can create entries and run calculations. Agent manages cross-client BAS work. Regulator has read-only evidence access. Each role has 48+ granular permission actions enforced at every API endpoint."
+Full narration: "The Team page manages organisation members. Five roles provide tiered access: Owner is the locked account creator with full control including settings, billing, period deletion, and regulator token management — this role cannot be assigned to anyone else. Admin has broad operational access and can manage team members within their authority. Member can create entries and run calculations. Agent manages cross-client BAS work. Regulator has read-only evidence access. Each role has 48+ granular permission actions enforced at every API endpoint. Admins and Owners can also toggle account active status and MFA requirements per user."
 
 ---
 

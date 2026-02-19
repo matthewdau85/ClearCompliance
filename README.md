@@ -80,7 +80,7 @@ ClearCompliance/
 - Double-entry ledger with hash-chained entries and Prisma-enforced immutability
 - Deterministic balance recompute with golden fixtures
 - Global idempotency with SHA-256 fingerprinting
-- DB-level tenant isolation (24 models) and soft delete (4 models)
+- DB-level tenant isolation (30 models) and soft delete (4 models)
 - OpenAPI 3.1 spec generation via @fastify/swagger
 - Multi-organisation support with agent client switching
 
@@ -129,7 +129,7 @@ ClearCompliance/
 - Organisation switcher for tax agents
 
 ### Team & Billing
-- Team management (invite members, update roles, remove members)
+- Team management (invite members, update name/role, clickable member cards with edit modal)
 - Mock billing page with plan info, usage stats, invoice history
 - Mock email service with 5 templates (welcome, invite, password reset, BAS lodged, compliance alert)
 - Account lockout (5-attempt limit, 15min cooldown)
@@ -144,12 +144,15 @@ ClearCompliance/
 ### Desktop App
 - Standalone Electron application with embedded PostgreSQL
 - NSIS installer for Windows, AppImage/deb for Linux, DMG for macOS
-- Auto-migrations on launch, ephemeral secrets, persistent data
+- Auto-migrations on launch, persistent secrets, persistent data
+- System tray with context menu, close-to-tray, launch at startup
+- Windows toast notifications for alerts, deadlines, and payment events
+- Desktop settings (tray, auto-start, notifications, quiet hours) in Settings page
 - See [DISTRIBUTION.md](DISTRIBUTION.md)
 
 ## API Endpoints
 
-169 HTTP endpoints across 31 route files, all under the `/v1/` prefix.
+158 HTTP endpoints across 28 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Team, Billing, Exports, Demo
 
@@ -222,3 +225,8 @@ ANTHROPIC_API_KEY="sk-ant-..."
 - Multi-tenant with server-enforced org scoping
 - All tax calculations are deterministic and testable
 - See [CHANGELOG.md](CHANGELOG.md) for release history
+
+## Packaging
+
+- Windows EXE installer: cd desktop-app && pnpm package:win
+- Mobile build + native sync: cd mobile-app && pnpm build && pnpm sync

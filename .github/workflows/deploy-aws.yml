@@ -281,7 +281,7 @@ jobs:
           if [ -n "$DISTRIBUTION_ID" ]; then
             aws cloudfront create-invalidation \
               --distribution-id "$DISTRIBUTION_ID" \
-              --paths "/index.html" "/manifest.json"
+              --paths "/index.html" "/manifest.webmanifest" "/sw.js"
             echo "CloudFront invalidation created"
           else
             echo "No CloudFront distribution ID configured, skipping invalidation"

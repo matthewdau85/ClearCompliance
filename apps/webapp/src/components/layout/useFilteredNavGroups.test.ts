@@ -63,7 +63,7 @@ describe('useFilteredNavGroups', () => {
     mockLearnEnabled = true;
   });
 
-  it('returns 2 groups with 8 total items when wizard is NOT completed', () => {
+  it('returns 2 groups with 6 total items when wizard is NOT completed (ADMIN role)', () => {
     mockWizardDone = null;
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
@@ -78,12 +78,12 @@ describe('useFilteredNavGroups', () => {
     expect(groupLabels).not.toContain('Manage');
     expect(groupLabels).not.toContain('Review');
 
-    // Count all items across groups
+    // ADMIN doesn't see ownerOnly items (Settings, Billing) so 4+2=6
     const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
-    expect(totalItems).toBe(8);
+    expect(totalItems).toBe(6);
   });
 
-  it('returns 4 groups with 24 total items when wizard IS completed', () => {
+  it('returns 4 groups with 21 total items when wizard IS completed (ADMIN role)', () => {
     mockWizardDone = '2026-01-01T00:00:00Z';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
@@ -91,8 +91,24 @@ describe('useFilteredNavGroups', () => {
 
     expect(filteredGroups.length).toBe(4);
 
+    // ADMIN doesn't see ownerOnly items (Settings, Billing, Reg. Tokens, ATO Monitor)
+    // so 24-3=21 (ATO Monitor was already ownerOnly)
     const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
-    expect(totalItems).toBe(24);
+    expect(totalItems).toBe(21);
+  });
+
+  it('returns 4 groups with 25 total items when wizard IS completed (OWNER role)', () => {
+    mockWizardDone = '2026-01-01T00:00:00Z';
+    mockRole = 'OWNER';
+
+    const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
+    const { filteredGroups } = result.current;
+
+    expect(filteredGroups.length).toBe(4);
+
+    // OWNER sees all items including ownerOnly (Settings, Billing, Reg. Tokens, ATO Monitor)
+    const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
+    expect(totalItems).toBe(25);
   });
 
   it('removes Learn item from Review group when learn module is disabled', () => {
@@ -111,9 +127,9 @@ describe('useFilteredNavGroups', () => {
     // Review should have 4 items without Learn (Evidence, Audit Log, AI Insights, Incidents)
     expect(reviewGroup!.items.length).toBe(4);
 
-    // Total items should be 23 (24 - 1 Learn)
+    // ADMIN total: 21 - 1 Learn = 20
     const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
-    expect(totalItems).toBe(23);
+    expect(totalItems).toBe(20);
   });
 
   it('adds Clients as first item in Setup group for AGENT role', () => {
@@ -144,7 +160,7 @@ describe('useFilteredNavGroups', () => {
     expect(allItemHrefs).not.toContain('/regulator/tokens');
   });
 
-  it('shows all advanced items (PayTo, Trust Accounts, Regulator, Reg. Tokens) post-wizard', () => {
+  it('shows advanced items (PayTo, Trust Accounts, Regulator) post-wizard for ADMIN', () => {
     mockWizardDone = '2026-01-01T00:00:00Z';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
@@ -155,7 +171,26 @@ describe('useFilteredNavGroups', () => {
     expect(allItemHrefs).toContain('/payto');
     expect(allItemHrefs).toContain('/trust');
     expect(allItemHrefs).toContain('/regulator');
+    // Reg. Tokens is ownerOnly, hidden for ADMIN
+    expect(allItemHrefs).not.toContain('/regulator/tokens');
+  });
+
+  it('shows all advanced items including ownerOnly post-wizard for OWNER', () => {
+    mockWizardDone = '2026-01-01T00:00:00Z';
+    mockRole = 'OWNER';
+
+    const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
+    const { filteredGroups } = result.current;
+
+    const allItemHrefs = filteredGroups.flatMap((g) => g.items.map((i) => i.href));
+
+    expect(allItemHrefs).toContain('/payto');
+    expect(allItemHrefs).toContain('/trust');
+    expect(allItemHrefs).toContain('/regulator');
     expect(allItemHrefs).toContain('/regulator/tokens');
+    expect(allItemHrefs).toContain('/settings');
+    expect(allItemHrefs).toContain('/billing');
+    expect(allItemHrefs).toContain('/monitor');
   });
 
   it('returns correct group labels when wizard is completed', () => {
@@ -234,8 +269,24 @@ describe('useFilteredNavGroups', () => {
     expect(isActive('/regulator')).toBe(false);
   });
 
-  it('pre-wizard Setup group has exactly 4 items: Integrations, Settings, Team, Billing', () => {
+  it('pre-wizard Setup group has 2 items for ADMIN: Integrations, Team', () => {
     mockWizardDone = null;
+
+    const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
+    const { filteredGroups } = result.current;
+
+    const setupGroup = filteredGroups.find((g) => g.label === 'Setup');
+    expect(setupGroup).toBeTruthy();
+    // Settings and Billing are ownerOnly, hidden for ADMIN
+    expect(setupGroup!.items.length).toBe(2);
+
+    const labels = setupGroup!.items.map((i) => i.label);
+    expect(labels).toEqual(['Integrations', 'Team']);
+  });
+
+  it('pre-wizard Setup group has 4 items for OWNER: Integrations, Settings, Team, Billing', () => {
+    mockWizardDone = null;
+    mockRole = 'OWNER';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;

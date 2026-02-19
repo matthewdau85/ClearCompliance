@@ -123,9 +123,12 @@ enum OrganisationType {
 model User {
   id             String   @id @default(cuid())
   email          String   @unique
+  name           String?
   passwordHash   String?
   role           Role     @default(MEMBER)
+  isActive       Boolean  @default(true)
   mfaEnabled     Boolean  @default(false)
+  mfaRequired    Boolean  @default(false)
   mfaMethod      String?  // "TOTP" | "WEBAUTHN"
   organisationId String
   createdAt      DateTime @default(now()) @db.Timestamptz
@@ -787,14 +790,41 @@ model BasReturn {
 // ============================================================================
 
 model AtoMonitorHash {
-  id          String   @id @default(cuid())
-  url         String   @unique
-  lastHash    String
-  lastChecked DateTime @db.Timestamptz
-  createdAt   DateTime @default(now()) @db.Timestamptz
-  updatedAt   DateTime @updatedAt @db.Timestamptz
+  id             String   @id @default(cuid())
+  url            String   @unique
+  name           String   @default("")
+  lastHash       String
+  lastChecked    DateTime @db.Timestamptz
+  lastResponseMs Int?
+  lastStatusCode Int?
+  checkFrequency String   @default("daily")
+  enabled        Boolean  @default(true)
+  isCustom       Boolean  @default(false)
+  uptimeCount    Int      @default(0)
+  downtimeCount  Int      @default(0)
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  events AtoMonitorEvent[]
 
   @@map("ato_monitor_hashes")
+}
+
+model AtoMonitorEvent {
+  id           String   @id @default(cuid())
+  monitorId    String
+  eventType    String
+  statusCode   Int?
+  responseMs   Int?
+  previousHash String?
+  newHash      String?
+  errorMessage String?
+  createdAt    DateTime @default(now()) @db.Timestamptz
+
+  monitor AtoMonitorHash @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, createdAt])
+  @@map("ato_monitor_events")
 }
 
 // ============================================================================

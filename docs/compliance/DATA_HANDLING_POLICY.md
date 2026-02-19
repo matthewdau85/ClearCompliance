@@ -322,8 +322,8 @@ ClearCompliance enforces granular RBAC with 6 roles and 48 distinct permissions:
 
 | Role | Description | Data Access |
 |------|-------------|-------------|
-| **OWNER** | Organisation owner | Full read/write access to all organisation data; manages users, settings, regulator tokens |
-| **ADMIN** | Organisation administrator | Operational read/write; cannot reopen/delete periods or manage regulator tokens |
+| **OWNER** | Organisation owner (locked — set at signup only) | Full read/write access to all organisation data; manages users, settings, billing, regulator tokens. Cannot be invited or assigned through the platform. |
+| **ADMIN** | Organisation administrator | Operational read/write; can manage team (hierarchy-restricted). Cannot reopen/delete periods, manage settings/billing, or issue regulator tokens. |
 | **MEMBER** | Standard team member | Read access to most data; can create ledger entries and run calculations |
 | **AGENT** | Tax/BAS agent | Cross-client read access with scoped write capabilities (BAS preparation, lodgement) |
 | **REGULATOR_READONLY** | ATO/regulator representative | Read-only access to evidence packs, audit logs, periods, and BAS data via time-limited tokens |

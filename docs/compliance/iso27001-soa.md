@@ -136,13 +136,13 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 
 ## 5. Summary
 
-| Category | Total | Implemented | Partial | Planned | N/A |
-|----------|-------|-------------|---------|---------|-----|
-| A.5 Organisational (37) | 37 | 30 | 5 | 2 | 0 |
-| A.6 People (8) | 8 | 2 | 1 | 4 | 1 |
-| A.7 Physical (14) | 14 | 0 | 1 | 0 | 13 |
-| A.8 Technological (34) | 34 | 26 | 5 | 0 | 3 |
-| **Total (93)** | **93** | **58** | **12** | **6** | **17** |
+| Category | Total | Implemented / Partial | Planned / N/A |
+|----------|-------|----------------------|---------------|
+| A.5 Organisational (37) | 37 | 30 / 5 | 2 / 0 |
+| A.6 People (8) | 8 | 2 / 1 | 4 / 1 |
+| A.7 Physical (14) | 14 | 0 / 1 | 0 / 13 |
+| A.8 Technological (34) | 34 | 26 / 5 | 0 / 3 |
+| **Total (93)** | **93** | **58 / 12** | **6 / 17** |
 
 **Implementation Rate:** 58/76 applicable controls = **76%**
 **Including Partial:** 70/76 = **92%**

@@ -1,6 +1,6 @@
 # Documentation Index
 
-**Last updated:** 2026-02-16
+**Last updated:** 2026-02-20
 **Active documents:** 125 | **Archived:** 9 (+design-extract) | **Total lines:** ~37,100
 
 ---
@@ -22,7 +22,7 @@ System design, API surface, and technical specifications.
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 262 | High-level system architecture |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 876 | All 169 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 876 | All 158 HTTP endpoints |
 | [system-overview.md](architecture/system-overview.md) | 206 | Domain model overview |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [invariants.md](architecture/invariants.md) | 399 | Ledger immutability, period locking, idempotency |
@@ -63,7 +63,7 @@ Authentication, authorization, cryptography, and threat modelling.
 |----------|------:|-------------|
 | [threat-model.md](security/threat-model.md) | 547 | STRIDE threat model (19 threats, risk matrix) |
 | [auth-model.md](security/auth-model.md) | 483 | JWT auth, refresh tokens, regulator tokens |
-| [permissions.md](security/permissions.md) | 399 | RBAC capability matrix (6 roles, 94 actions) |
+| [permissions.md](security/permissions.md) | 399 | RBAC capability matrix (6 roles, 48 actions) |
 | [logging.md](security/logging.md) | 540 | Security audit logging and privilege monitoring |
 | [CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md) | 167 | Canonical JSON, SHA-256, Ed25519 signing spec |
 | [essential-eight-assessment.md](security/essential-eight-assessment.md) | — | ACSC Essential Eight maturity self-assessment |

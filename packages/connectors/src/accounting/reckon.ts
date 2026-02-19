@@ -65,7 +65,7 @@ export class ReckonConnector extends BaseConnector {
 
   private apiKey: string | null = null;
   private bookId: string | null = null;
-  private readonly apiUrl = 'https://api.reckon.com/r1';
+  private readonly apiUrl = 'https://api.reckonapp.io';
 
   static readonly info: ConnectorInfo = {
     type: 'reckon',

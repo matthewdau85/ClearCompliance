@@ -145,10 +145,10 @@ model Invoice {
 
 - `GET /v1/team/members` — List organisation members
 - `POST /v1/team/invite` — Send invite email
-- `PATCH /v1/team/members/:id` — Update member role
+- `PATCH /v1/team/members/:id` — Update member name and/or role
 - `DELETE /v1/team/members/:id` — Remove member
 
-**Webapp page created:** `apps/webapp/src/pages/team/TeamPage.tsx` with invite modal, role management, and member removal.
+**Webapp page created:** `apps/webapp/src/pages/team/TeamPage.tsx` with clickable member cards, edit modal (name, role), invite modal, and member removal.
 
 **Status:** Complete. No remaining work.
 
@@ -254,7 +254,7 @@ SENTRY_DSN=<Sentry DSN>
 | CAPTCHA on signup/login | `auth.ts` routes + webapp | 4 hr | Open |
 | ~~Session invalidation on password change~~ | `authService.ts` | ~~2 hr~~ | DONE (all refresh tokens deleted) |
 | IP-based rate limiting | `rateLimiter.ts` | 2 hr | Open |
-| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr | Open |
+| 2FA enforcement for OWNER role | `authMiddleware.ts` | 2 hr | Partial (`mfaRequired` field added; login check pending) |
 
 **Remaining effort:** 3 days
 

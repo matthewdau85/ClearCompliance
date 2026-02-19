@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Pagination, paginateArray } from '@/components/ui/Pagination';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   HelpPanel,
   useToast,
@@ -106,15 +107,17 @@ function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 
 export function ObligationsPage() {
   const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [selectedObligation, setSelectedObligation] = useState<ObligationItem | null>(null);
-  const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
+  const [selectedObligationId, setSelectedObligationId] = useState<string | null>(null);
+  const [waiveTarget, setWaiveTarget] = useState<{ id: string; version: number } | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
   const [waiveError, setWaiveError] = useState('');
+  const [satisfyTarget, setSatisfyTarget] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
   const { addToast } = useToast();
   const { penaltyConfig } = useTaxSpec();
+  const queryClient = useQueryClient();
 
   // Create obligation state
   const [showCreate, setShowCreate] = useState(false);
@@ -143,13 +146,25 @@ export function ObligationsPage() {
   const waiveMutation = useWaiveObligation(client);
 
   const obligations = data?.obligations || [];
+  const selectedObligation = useMemo(
+    () => obligations.find((o) => o.id === selectedObligationId) ?? null,
+    [obligations, selectedObligationId],
+  );
 
   const handleSatisfy = async (id: string) => {
+    const target = obligations.find((o) => o.id === id);
+    if (!target) {
+      addToast({ type: 'error', title: 'Unable to find obligation' });
+      return;
+    }
+    setSatisfyTarget(id);
     try {
-      await satisfyMutation.mutateAsync({ id });
-      addToast({ type: 'success', title: 'Obligation marked as satisfied' });
+      await satisfyMutation.mutateAsync({ id, data: { version: target.version } });
+      addToast({ type: 'success', title: 'Obligation marked as satisfied (internal)' });
     } catch {
       addToast({ type: 'error', title: 'Failed to satisfy obligation' });
+    } finally {
+      setSatisfyTarget(null);
     }
   };
 
@@ -164,10 +179,11 @@ export function ObligationsPage() {
     setWaiveError('');
     try {
       await waiveMutation.mutateAsync({
-        id: waiveTarget,
+        id: waiveTarget.id,
         reason: waiveReason,
+        version: waiveTarget.version,
       });
-      addToast({ type: 'success', title: 'Obligation waived' });
+      addToast({ type: 'success', title: 'Obligation marked as waived (internal)' });
       setWaiveTarget(null);
       setWaiveReason('');
       setWaiveError('');
@@ -202,6 +218,7 @@ export function ObligationsPage() {
         amountCents: Math.round(parseFloat(newAmount) * 100),
         ...(newNotes.trim() && { notes: newNotes }),
       });
+      await queryClient.invalidateQueries({ queryKey: ['obligations'] });
       addToast({ type: 'success', title: 'Obligation created' });
       setShowCreate(false);
       setNewPeriodId('');
@@ -239,9 +256,10 @@ export function ObligationsPage() {
         notes: editNotes || undefined,
         version: (editingObligation as any).version,
       });
+      await queryClient.invalidateQueries({ queryKey: ['obligations'] });
       addToast({ type: 'success', title: 'Obligation updated' });
       setEditingObligation(null);
-      setSelectedObligation(null);
+      setSelectedObligationId(null);
     } catch (err) {
       addToast({
         type: 'error',
@@ -341,7 +359,8 @@ export function ObligationsPage() {
           penaltyConfig?.atoLinks?.gicRates ||
           'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/';
         const paymentPlanLink =
-          penaltyConfig?.atoLinks?.paymentPlans || 'https://www.ato.gov.au/payments/payment-plans';
+          penaltyConfig?.atoLinks?.paymentPlans ||
+          'https://www.ato.gov.au/individuals-and-families/paying-the-ato/help-with-paying/payment-plans';
 
         return (
           <>
@@ -527,7 +546,7 @@ export function ObligationsPage() {
                       <tr
                         key={obl.id}
                         className="border-b last:border-0 cursor-pointer hover:bg-muted/50"
-                        onClick={() => setSelectedObligation(obl)}
+                        onClick={() => setSelectedObligationId(obl.id)}
                       >
                         <td className="py-3 px-2">{formatLabel(obl.obligationType)}</td>
                         <td className="py-3 px-2 text-muted-foreground">
@@ -555,19 +574,23 @@ export function ObligationsPage() {
                                     e.stopPropagation();
                                     handleSatisfy(obl.id);
                                   }}
-                                  disabled={satisfyMutation.isPending}
+                                  disabled={satisfyMutation.isPending || waiveMutation.isPending}
+                                  loading={satisfyTarget === obl.id && satisfyMutation.isPending}
                                 >
-                                  Satisfy
+                                  {satisfyTarget === obl.id && satisfyMutation.isPending
+                                    ? 'Satisfying...'
+                                    : 'Mark Satisfied'}
                                 </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setWaiveTarget(obl.id);
+                                    setWaiveTarget({ id: obl.id, version: obl.version });
                                   }}
+                                  disabled={satisfyMutation.isPending || waiveMutation.isPending}
                                 >
-                                  Waive
+                                  Record Waiver
                                 </Button>
                               </div>
                             )}
@@ -595,13 +618,16 @@ export function ObligationsPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           role="dialog"
           aria-modal="true"
-          aria-label="Waive Obligation"
+          aria-label="Record Waiver"
         >
           <Card className="w-full max-w-md mx-4">
             <CardHeader>
-              <CardTitle>Waive Obligation</CardTitle>
+              <CardTitle>Record Waiver (Internal)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This will mark the obligation as waived and requires a reason for audit trail.
+              </p>
               <div>
                 <label className="text-sm font-medium">
                   Reason for waiver <span className="text-destructive">*</span>
@@ -638,8 +664,9 @@ export function ObligationsPage() {
                 <Button
                   onClick={handleWaive}
                   disabled={!waiveReason.trim() || waiveMutation.isPending}
+                  loading={waiveMutation.isPending}
                 >
-                  Confirm Waiver
+                  {waiveMutation.isPending ? 'Recording waiver...' : 'Confirm Record Waiver'}
                 </Button>
               </div>
             </CardContent>
@@ -859,7 +886,7 @@ export function ObligationsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedObligation}
-        onClose={() => setSelectedObligation(null)}
+        onClose={() => setSelectedObligationId(null)}
         title="Obligation Detail"
       >
         {selectedObligation && (

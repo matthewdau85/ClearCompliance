@@ -6,7 +6,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -81,6 +82,7 @@ export function AllocationsPage() {
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
+  const [searchParams] = useSearchParams();
   const [showConfirm, setShowConfirm] = useState(false);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
@@ -95,6 +97,15 @@ export function AllocationsPage() {
   const openPeriods = periods.filter((p) => p.status === 'OPEN');
   const allocation = allocData?.allocation;
   const balances = balancesData?.balances || [];
+
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (!periodIdFromQuery) return;
+    if (selectedPeriodId === periodIdFromQuery) return;
+    if (openPeriods.some((p) => p.id === periodIdFromQuery)) {
+      setSelectedPeriodId(periodIdFromQuery);
+    }
+  }, [openPeriods, searchParams, selectedPeriodId]);
 
   const handleExecute = async () => {
     if (!allocation || !selectedPeriodId) return;

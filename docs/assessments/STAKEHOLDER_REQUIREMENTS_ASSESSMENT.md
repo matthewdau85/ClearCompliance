@@ -14,19 +14,19 @@
 
 ## Scorecard
 
-| Stakeholder | Total | MET | PARTIAL | NOT MET | Score |
-|-------------|-------|-----|---------|---------|-------|
-| Users / Customers | 28 | 18 | 5 | 5 | 73% |
-| ATO / Tax Compliance | 29 | 17 | 8 | 4 | 72% |
-| Operations / DevOps | 17 | 10 | 4 | 3 | 71% |
-| Governance / Board | 19 | 10 | 7 | 2 | 71% |
-| Security (ISO/SOC2/ASD) | 23 | 14 | 3 | 6 | 67% |
-| DSPANZ / Tax Agent | 5 | 1 | 3 | 1 | 50% |
-| Auditors / Assurance | 18 | 9 | 0 | 9 | 50% |
-| Legal (TASA/Privacy/ACL) | 19 | 5 | 5 | 9 | 39% |
-| Investors / CSF | 15 | 0 | 2 | 13 | 7% |
-| Market / Commercial | 8 | 0 | 0 | 8 | 0% |
-| **TOTAL** | **181** | **84 (46%)** | **37 (20%)** | **60 (33%)** | — |
+| Stakeholder | Total | Met / Partial / Not Met | Score |
+|-------------|-------|------------------------|-------|
+| Users / Customers | 28 | 18 / 5 / 5 | 73% |
+| ATO / Tax Compliance | 29 | 17 / 8 / 4 | 72% |
+| Operations / DevOps | 17 | 10 / 4 / 3 | 71% |
+| Governance / Board | 19 | 10 / 7 / 2 | 71% |
+| Security (ISO/SOC2/ASD) | 23 | 14 / 3 / 6 | 67% |
+| DSPANZ / Tax Agent | 5 | 1 / 3 / 1 | 50% |
+| Auditors / Assurance | 18 | 9 / 0 / 9 | 50% |
+| Legal (TASA/Privacy/ACL) | 19 | 5 / 5 / 9 | 39% |
+| Investors / CSF | 15 | 0 / 2 / 13 | 7% |
+| Market / Commercial | 8 | 0 / 0 / 8 | 0% |
+| **TOTAL** | **181** | **84 / 37 / 60** | — |
 
 ---
 
@@ -176,7 +176,7 @@
 | 6 | Reconciliation-gated period locking | MET | Variance threshold enforced |
 | 7 | Cryptographically signed evidence packs | MET | Ed25519 + SHA-256 |
 | 8 | Compliance alerts with severity and remediation | MET | Fully implemented |
-| 9 | Multi-tenant architecture | MET | 24-model tenant isolation |
+| 9 | Multi-tenant architecture | MET | 30-model tenant isolation |
 | 10 | RBAC with 6 roles | MET | Owner/Admin/Member/Regulator/Agent/System |
 | 11 | ClearLearn education module | MET | 5 courses, progress, certificates |
 | 12 | AI anomaly detection | MET | Z-score on PAYGW/GST (3+ periods) |

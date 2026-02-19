@@ -30,18 +30,18 @@ The system defines six roles. Roles are static and assigned at the user level. T
 
 | Role | Code | Description | Assignable by |
 |------|------|-------------|---------------|
-| **OWNER** | `OWNER` | Full access incl. destructive/admin. One per org. | System (signup) |
-| **ADMIN** | `ADMIN` | Near-full; excl. reopen/delete, tokens, settings, users. | OWNER |
+| **OWNER** | `OWNER` | Full access incl. destructive/admin. One per org. Locked — set at signup only, cannot be invited or assigned. | System (signup) |
+| **ADMIN** | `ADMIN` | Near-full; excl. reopen/delete, tokens, settings. Can manage team (hierarchy-restricted). | OWNER |
 | **MEMBER** | `MEMBER` | Read most, create ledger/accounts, calc. No admin. | OWNER, ADMIN |
-| **REGULATOR_READONLY** | `REGULATOR_READONLY` | Read-only: evidence, audit, compliance. No writes. | OWNER (via token) |
-| **AGENT** | `AGENT` | Multi-org client mgmt with scoped access levels. | OWNER |
+| **REGULATOR_READONLY** | `REGULATOR_READONLY` | Read-only: evidence, audit, compliance. No writes. | OWNER, ADMIN |
+| **AGENT** | `AGENT` | Multi-org client mgmt with scoped access levels. | OWNER, ADMIN |
 | **SYSTEM** | `SYSTEM` | All capabilities. Never human-assigned. Auto only. | Never (code only) |
 
 ---
 
 ## 2. Action Catalogue
 
-94 actions organised into 17 categories.
+48 actions organised into 17 categories.
 
 ### 2.1 Period Actions (6)
 
@@ -182,56 +182,111 @@ The system defines six roles. Roles are static and assigned at the user level. T
 
 Legend: Y = Permitted, -- = Denied
 
-| #  | Action                      | OWNER | ADMIN | MEMBER | REGULATOR_READONLY | AGENT | SYSTEM |
-|----|-----------------------------|-------|-------|--------|--------------------|-------|--------|
-| 1  | `period:create`             | Y     | Y     | --     | --                 | --    | Y      |
-| 2  | `period:read`               | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 3  | `period:lock`               | Y     | Y     | --     | --                 | --    | Y      |
-| 4  | `period:reopen`             | Y     | --    | --     | --                 | --    | Y      |
-| 5  | `period:delete`             | Y     | --    | --     | --                 | --    | Y      |
-| 6  | `period:archive`            | Y     | Y     | --     | --                 | --    | Y      |
-| 7  | `account:create`            | Y     | Y     | Y      | --                 | Y     | Y      |
-| 8  | `account:read`              | Y     | Y     | Y      | --                 | Y     | Y      |
-| 9  | `account:update`            | Y     | Y     | --     | --                 | Y     | Y      |
-| 10 | `account:delete`            | Y     | Y     | --     | --                 | --    | Y      |
-| 11 | `ledger:create`             | Y     | Y     | Y      | --                 | Y     | Y      |
-| 12 | `ledger:read`               | Y     | Y     | Y      | --                 | Y     | Y      |
-| 13 | `ledger:recompute`          | Y     | Y     | --     | --                 | --    | Y      |
-| 14 | `connector:create`          | Y     | Y     | --     | --                 | --    | Y      |
-| 15 | `connector:read`            | Y     | Y     | Y      | --                 | Y     | Y      |
-| 16 | `connector:delete`          | Y     | Y     | --     | --                 | --    | Y      |
-| 17 | `audit:read`                | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 18 | `audit:verify`              | Y     | Y     | --     | Y                  | Y     | Y      |
-| 19 | `evidence:generate`         | Y     | Y     | --     | --                 | Y     | Y      |
-| 20 | `evidence:read`             | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 21 | `evidence:verify`           | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 22 | `allocation:calculate`      | Y     | Y     | Y      | --                 | Y     | Y      |
-| 23 | `allocation:execute`        | Y     | Y     | Y      | --                 | Y     | Y      |
-| 24 | `allocation:read`           | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 25 | `reconciliation:reconcile`  | Y     | Y     | Y      | --                 | Y     | Y      |
-| 26 | `reconciliation:read`       | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 27 | `tax:calculate`             | Y     | Y     | Y      | --                 | Y     | Y      |
-| 28 | `tax:read`                  | Y     | Y     | Y      | --                 | Y     | Y      |
-| 29 | `regulator-token:issue`     | Y     | --    | --     | --                 | --    | Y      |
-| 30 | `regulator-token:list`      | Y     | Y     | --     | --                 | Y     | Y      |
-| 31 | `regulator-token:revoke`    | Y     | --    | --     | --                 | --    | Y      |
-| 32 | `org:users:manage`          | Y     | --    | --     | --                 | --    | Y      |
-| 33 | `org:settings:manage`       | Y     | --    | --     | --                 | --    | Y      |
-| 34 | `obligation:read`           | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 35 | `obligation:update`         | Y     | Y     | --     | --                 | Y     | Y      |
-| 36 | `alert:read`                | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 37 | `alert:acknowledge`         | Y     | Y     | --     | --                 | Y     | Y      |
-| 38 | `incident:read`             | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 39 | `incident:resolve`          | Y     | Y     | --     | --                 | --    | Y      |
-| 40 | `bas:prepare`               | Y     | Y     | --     | --                 | Y     | Y      |
-| 41 | `bas:lodge`                 | Y     | Y     | --     | --                 | Y     | Y      |
-| 42 | `bas:read`                  | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 43 | `payto:manage`              | Y     | Y     | --     | --                 | --    | Y      |
-| 44 | `payto:read`                | Y     | Y     | Y      | Y                  | Y     | Y      |
-| 45 | `agent:client:grant`        | --    | --    | --     | --                 | Y     | Y      |
-| 46 | `agent:client:revoke`       | --    | --    | --     | --                 | Y     | Y      |
-| 47 | `agent:client:update`       | --    | --    | --     | --                 | Y     | Y      |
-| 48 | `agent:client:read`         | --    | --    | --     | --                 | Y     | Y      |
+#### Internal Roles
+
+| #  | Action                      | OWNER | ADMIN | MEMBER |
+|----|-----------------------------|-------|-------|--------|
+| 1  | `period:create`             | Y     | Y     | --     |
+| 2  | `period:read`               | Y     | Y     | Y      |
+| 3  | `period:lock`               | Y     | Y     | --     |
+| 4  | `period:reopen`             | Y     | --    | --     |
+| 5  | `period:delete`             | Y     | --    | --     |
+| 6  | `period:archive`            | Y     | Y     | --     |
+| 7  | `account:create`            | Y     | Y     | Y      |
+| 8  | `account:read`              | Y     | Y     | Y      |
+| 9  | `account:update`            | Y     | Y     | --     |
+| 10 | `account:delete`            | Y     | Y     | --     |
+| 11 | `ledger:create`             | Y     | Y     | Y      |
+| 12 | `ledger:read`               | Y     | Y     | Y      |
+| 13 | `ledger:recompute`          | Y     | Y     | --     |
+| 14 | `connector:create`          | Y     | Y     | --     |
+| 15 | `connector:read`            | Y     | Y     | Y      |
+| 16 | `connector:delete`          | Y     | Y     | --     |
+| 17 | `audit:read`                | Y     | Y     | Y      |
+| 18 | `audit:verify`              | Y     | Y     | --     |
+| 19 | `evidence:generate`         | Y     | Y     | --     |
+| 20 | `evidence:read`             | Y     | Y     | Y      |
+| 21 | `evidence:verify`           | Y     | Y     | Y      |
+| 22 | `allocation:calculate`      | Y     | Y     | Y      |
+| 23 | `allocation:execute`        | Y     | Y     | Y      |
+| 24 | `allocation:read`           | Y     | Y     | Y      |
+| 25 | `reconciliation:reconcile`  | Y     | Y     | Y      |
+| 26 | `reconciliation:read`       | Y     | Y     | Y      |
+| 27 | `tax:calculate`             | Y     | Y     | Y      |
+| 28 | `tax:read`                  | Y     | Y     | Y      |
+| 29 | `regulator-token:issue`     | Y     | --    | --     |
+| 30 | `regulator-token:list`      | Y     | Y     | --     |
+| 31 | `regulator-token:revoke`    | Y     | --    | --     |
+| 32 | `org:users:manage`          | Y     | Y     | --     |
+| 33 | `org:settings:manage`       | Y     | --    | --     |
+| 34 | `obligation:read`           | Y     | Y     | Y      |
+| 35 | `obligation:update`         | Y     | Y     | --     |
+| 36 | `alert:read`                | Y     | Y     | Y      |
+| 37 | `alert:acknowledge`         | Y     | Y     | --     |
+| 38 | `incident:read`             | Y     | Y     | Y      |
+| 39 | `incident:resolve`          | Y     | Y     | --     |
+| 40 | `bas:prepare`               | Y     | Y     | --     |
+| 41 | `bas:lodge`                 | Y     | Y     | --     |
+| 42 | `bas:read`                  | Y     | Y     | Y      |
+| 43 | `payto:manage`              | Y     | Y     | --     |
+| 44 | `payto:read`                | Y     | Y     | Y      |
+| 45 | `agent:client:grant`        | --    | --    | --     |
+| 46 | `agent:client:revoke`       | --    | --    | --     |
+| 47 | `agent:client:update`       | --    | --    | --     |
+| 48 | `agent:client:read`         | --    | --    | --     |
+
+#### External Roles
+
+| #  | Action                      | REGULATOR | AGENT | SYSTEM |
+|----|-----------------------------|-----------|-------|--------|
+| 1  | `period:create`             | --        | --    | Y      |
+| 2  | `period:read`               | Y         | Y     | Y      |
+| 3  | `period:lock`               | --        | --    | Y      |
+| 4  | `period:reopen`             | --        | --    | Y      |
+| 5  | `period:delete`             | --        | --    | Y      |
+| 6  | `period:archive`            | --        | --    | Y      |
+| 7  | `account:create`            | --        | Y     | Y      |
+| 8  | `account:read`              | --        | Y     | Y      |
+| 9  | `account:update`            | --        | Y     | Y      |
+| 10 | `account:delete`            | --        | --    | Y      |
+| 11 | `ledger:create`             | --        | Y     | Y      |
+| 12 | `ledger:read`               | --        | Y     | Y      |
+| 13 | `ledger:recompute`          | --        | --    | Y      |
+| 14 | `connector:create`          | --        | --    | Y      |
+| 15 | `connector:read`            | --        | Y     | Y      |
+| 16 | `connector:delete`          | --        | --    | Y      |
+| 17 | `audit:read`                | Y         | Y     | Y      |
+| 18 | `audit:verify`              | Y         | Y     | Y      |
+| 19 | `evidence:generate`         | --        | Y     | Y      |
+| 20 | `evidence:read`             | Y         | Y     | Y      |
+| 21 | `evidence:verify`           | Y         | Y     | Y      |
+| 22 | `allocation:calculate`      | --        | Y     | Y      |
+| 23 | `allocation:execute`        | --        | Y     | Y      |
+| 24 | `allocation:read`           | Y         | Y     | Y      |
+| 25 | `reconciliation:reconcile`  | --        | Y     | Y      |
+| 26 | `reconciliation:read`       | Y         | Y     | Y      |
+| 27 | `tax:calculate`             | --        | Y     | Y      |
+| 28 | `tax:read`                  | --        | Y     | Y      |
+| 29 | `regulator-token:issue`     | --        | --    | Y      |
+| 30 | `regulator-token:list`      | --        | Y     | Y      |
+| 31 | `regulator-token:revoke`    | --        | --    | Y      |
+| 32 | `org:users:manage`          | --        | --    | Y      |
+| 33 | `org:settings:manage`       | --        | --    | Y      |
+| 34 | `obligation:read`           | Y         | Y     | Y      |
+| 35 | `obligation:update`         | --        | Y     | Y      |
+| 36 | `alert:read`                | Y         | Y     | Y      |
+| 37 | `alert:acknowledge`         | --        | Y     | Y      |
+| 38 | `incident:read`             | Y         | Y     | Y      |
+| 39 | `incident:resolve`          | --        | --    | Y      |
+| 40 | `bas:prepare`               | --        | Y     | Y      |
+| 41 | `bas:lodge`                 | --        | Y     | Y      |
+| 42 | `bas:read`                  | Y         | Y     | Y      |
+| 43 | `payto:manage`              | --        | --    | Y      |
+| 44 | `payto:read`                | Y         | Y     | Y      |
+| 45 | `agent:client:grant`        | --        | Y     | Y      |
+| 46 | `agent:client:revoke`       | --        | Y     | Y      |
+| 47 | `agent:client:update`       | --        | Y     | Y      |
+| 48 | `agent:client:read`         | --        | Y     | Y      |
 
 **Total capabilities per role:**
 
@@ -314,7 +369,7 @@ Authorization is enforced at five distinct layers, providing defence-in-depth:
 ### 5.3 Layer 3: Database Tenant Isolation Middleware
 
 - **Location:** `apps/api-gateway/src/middleware/tenantIsolation.ts`
-- **Trigger:** Every Prisma query on 21 tenant-scoped models (registered as Prisma middleware)
+- **Trigger:** Every Prisma query on 30 tenant-scoped models (registered as Prisma middleware)
 - **Function:** Injects `organisationId` filter on reads, validates `organisationId` on writes, rejects cross-tenant queries
 - **Failure mode:** Throws `Error` (caught by error handler, returns `403 Access denied`)
 - **Design:** Default-deny. Queries without a tenant context on tenant-scoped models are rejected.
@@ -382,13 +437,17 @@ When an AGENT user switches to a client organisation via `POST /v1/organisations
 | Rule                                                           | Enforced By        |
 |----------------------------------------------------------------|--------------------|
 | First user in an organisation is always OWNER                  | AuthService.signup |
-| Only OWNER can manage user roles (`org:users:manage`)          | RBAC capability matrix |
+| OWNER role is locked — cannot be invited or assigned through the platform | INVITABLE_ROLES / ASSIGNABLE_ROLES |
+| OWNER and ADMIN can manage team members (`org:users:manage`)   | RBAC capability matrix |
+| ADMIN team management is hierarchy-restricted (cannot invite/change/remove OWNER or other ADMIN roles) | Route-level hierarchy enforcement |
 | Only OWNER can manage org settings (`org:settings:manage`)     | RBAC capability matrix |
 | SYSTEM role is never assigned to human users                   | Code convention (no API endpoint assigns SYSTEM) |
 | AGENT role is exclusive to agent users (no client-org capabilities like period:create) | RBAC capability matrix |
 | Agent client actions are exclusive to AGENT role               | RBAC capability matrix |
 | Role changes take effect within 15 minutes (access token expiry) | JWT architecture |
 | Role is re-read from database on token refresh                 | AuthService.refreshAccessToken |
+| User accounts can be disabled (`isActive=false`) by OWNER/ADMIN | Team management route |
+| MFA can be required (`mfaRequired=true`) for individual users  | Team management route |
 
 ---
 

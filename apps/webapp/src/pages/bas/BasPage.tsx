@@ -8,7 +8,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -494,6 +495,7 @@ function IntegrationOptionsCard() {
 
 export function BasPage() {
   const client = useApiClient();
+  const [searchParams] = useSearchParams();
   const { organisation } = useAuth();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
@@ -519,6 +521,24 @@ export function BasPage() {
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
   const basReturns = basData?.basReturns || [];
+
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (!periodIdFromQuery) return;
+    if (selectedPeriodId === periodIdFromQuery) return;
+    if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
+      setSelectedPeriodId(periodIdFromQuery);
+    }
+  }, [lockedPeriods, searchParams, selectedPeriodId]);
+
+  useEffect(() => {
+    const basIdFromQuery = searchParams.get('basId');
+    if (!basIdFromQuery) return;
+    const bas = basReturns.find((b) => b.id === basIdFromQuery);
+    if (!bas) return;
+    if (selectedBas?.id === bas.id) return;
+    setSelectedBas(bas);
+  }, [basReturns, searchParams, selectedBas?.id]);
 
   const basChartData = useMemo(() => {
     return basReturns

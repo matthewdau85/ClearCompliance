@@ -71,7 +71,7 @@ import {
   DEMO_CONNECTORS,
   DEMO_INTEGRATIONS,
   DEMO_RECONCILIATION_RESULT,
-  DEMO_ALLOCATION_RESULT,
+  DEMO_ALLOCATION_RESULTS,
   DEMO_TAX_ACCOUNT_BALANCES,
   DEMO_NEXT_ACTIONS,
   DEMO_INCIDENTS,
@@ -578,8 +578,9 @@ export class DemoApiClient extends ApiClient {
   // Allocations
   // ============================================================================
 
-  async calculateAllocations(_periodId: string): Promise<{ allocation: AllocationResult }> {
-    return { allocation: DEMO_ALLOCATION_RESULT };
+  async calculateAllocations(periodId: string): Promise<{ allocation: AllocationResult }> {
+    const result = DEMO_ALLOCATION_RESULTS[periodId] ?? Object.values(DEMO_ALLOCATION_RESULTS)[0];
+    return { allocation: result };
   }
 
   async executeAllocations(_data: {
@@ -838,14 +839,15 @@ export class DemoApiClient extends ApiClient {
         atoLinks: {
           gicRates: 'https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/',
           failureToLodge:
-            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest/failure-to-lodge-on-time-penalty',
+            'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties/penalties/failure-to-lodge-on-time-penalty',
           administrativePenalties:
-            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
+            'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties',
           sgCharge:
-            'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/super-guarantee-charge',
+            'https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-and-late-super-guarantee-payments/the-super-guarantee-charge',
           penaltiesOverview:
-            'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/penalties-and-interest',
-          paymentPlans: 'https://www.ato.gov.au/payments/payment-plans',
+            'https://www.ato.gov.au/individuals-and-families/paying-the-ato/interest-and-penalties',
+          paymentPlans:
+            'https://www.ato.gov.au/individuals-and-families/paying-the-ato/help-with-paying/payment-plans',
         },
       },
     },
@@ -953,7 +955,7 @@ export class DemoApiClient extends ApiClient {
 
   async satisfyObligation(
     id: string,
-    _data?: { evidencePackId?: string; notes?: string },
+    _data: { version: number; evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
     const { obligation } = await this.getObligation(id);
     return {
@@ -966,13 +968,16 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async waiveObligation(id: string, _reason: string): Promise<{ obligation: ObligationItem }> {
+  async waiveObligation(
+    id: string,
+    data: { reason: string; version: number },
+  ): Promise<{ obligation: ObligationItem }> {
     const { obligation } = await this.getObligation(id);
     return {
       obligation: {
         ...obligation,
         status: 'WAIVED',
-        notes: _reason,
+        notes: data.reason,
       },
     };
   }
@@ -2148,6 +2153,9 @@ export class DemoApiClient extends ApiClient {
         email: u.email,
         name: u.name,
         role: u.role,
+        isActive: true,
+        mfaEnabled: false,
+        mfaRequired: false,
         createdAt: u.createdAt,
         updatedAt: u.createdAt,
       })),
@@ -2157,7 +2165,7 @@ export class DemoApiClient extends ApiClient {
   async inviteTeamMember(data: {
     email: string;
     name: string;
-    role: 'OWNER' | 'ADMIN' | 'MEMBER';
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
   }): Promise<{ member: TeamMember }> {
     const now = new Date().toISOString();
     return {
@@ -2166,6 +2174,9 @@ export class DemoApiClient extends ApiClient {
         email: data.email,
         name: data.name,
         role: data.role,
+        isActive: true,
+        mfaEnabled: false,
+        mfaRequired: false,
         createdAt: now,
         updatedAt: now,
       },
@@ -2174,7 +2185,19 @@ export class DemoApiClient extends ApiClient {
 
   async updateTeamMemberRole(
     userId: string,
-    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+    role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY',
+  ): Promise<{ member: TeamMember }> {
+    return this.updateTeamMember(userId, { role });
+  }
+
+  async updateTeamMember(
+    userId: string,
+    data: {
+      name?: string;
+      role?: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
+      isActive?: boolean;
+      mfaRequired?: boolean;
+    },
   ): Promise<{ member: TeamMember }> {
     const existing = DEMO_USERS.find((u) => u.id === userId);
     if (!existing) {
@@ -2184,8 +2207,11 @@ export class DemoApiClient extends ApiClient {
       member: {
         id: existing.id,
         email: existing.email,
-        name: existing.name,
-        role,
+        name: data.name ?? existing.name,
+        role: data.role ?? existing.role,
+        isActive: data.isActive ?? true,
+        mfaEnabled: false,
+        mfaRequired: data.mfaRequired ?? false,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
       },
@@ -2194,5 +2220,178 @@ export class DemoApiClient extends ApiClient {
 
   async removeTeamMember(_userId: string): Promise<{ success: boolean; message: string }> {
     return { success: true, message: 'Member removed from organisation (demo)' };
+  }
+
+  // ── ATO Monitor (demo stubs) ─────────────────────────────────────────
+
+  override async getAtoMonitorStatus() {
+    const now = new Date().toISOString();
+    return {
+      monitors: [
+        {
+          id: 'demo-1',
+          url: 'https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld',
+          name: 'NAT 1004 PAYGW Schedules',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'abc123',
+          lastChecked: now,
+          lastResponseMs: 342,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+        {
+          id: 'demo-2',
+          url: 'https://www.ato.gov.au/tax-rates-and-codes/super-guarantee-percentage',
+          name: 'Super Guarantee Rate',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'def456',
+          lastChecked: now,
+          lastResponseMs: 287,
+          lastStatusCode: 200,
+          uptimeCount: 47,
+          downtimeCount: 1,
+          uptimePercent: 98,
+          createdAt: now,
+        },
+        {
+          id: 'demo-3',
+          url: 'https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst',
+          name: 'GST Registration Thresholds',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'ghi789',
+          lastChecked: now,
+          lastResponseMs: 415,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+        {
+          id: 'demo-4',
+          url: 'https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/bas-lodgment-and-payment-dates',
+          name: 'BAS Lodgment Dates',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'jkl012',
+          lastChecked: now,
+          lastResponseMs: 523,
+          lastStatusCode: 200,
+          uptimeCount: 46,
+          downtimeCount: 2,
+          uptimePercent: 96,
+          createdAt: now,
+        },
+        {
+          id: 'demo-5',
+          url: 'https://softwaredevelopers.ato.gov.au/',
+          name: 'Software Developer News',
+          enabled: true,
+          isCustom: false,
+          checkFrequency: 'daily',
+          lastHash: 'mno345',
+          lastChecked: now,
+          lastResponseMs: 198,
+          lastStatusCode: 200,
+          uptimeCount: 48,
+          downtimeCount: 0,
+          uptimePercent: 100,
+          createdAt: now,
+        },
+      ],
+    };
+  }
+
+  override async triggerAtoMonitorCheck(_id?: string) {
+    return { checked: 5, changed: 0 };
+  }
+
+  override async getAtoMonitorEvents(_monitorId?: string, _limit = 50) {
+    const now = new Date().toISOString();
+    return {
+      events: [
+        {
+          id: 'evt-1',
+          monitorId: 'demo-1',
+          eventType: 'CHECK_OK',
+          statusCode: 200,
+          responseMs: 342,
+          previousHash: null,
+          newHash: null,
+          errorMessage: null,
+          createdAt: now,
+        },
+        {
+          id: 'evt-2',
+          monitorId: 'demo-2',
+          eventType: 'CHANGE_DETECTED',
+          statusCode: 200,
+          responseMs: 287,
+          previousHash: 'old123',
+          newHash: 'def456',
+          errorMessage: null,
+          createdAt: now,
+        },
+        {
+          id: 'evt-3',
+          monitorId: 'demo-4',
+          eventType: 'CHECK_FAILED',
+          statusCode: 503,
+          responseMs: 1523,
+          previousHash: null,
+          newHash: null,
+          errorMessage: 'HTTP 503',
+          createdAt: now,
+        },
+      ],
+    };
+  }
+
+  override async addAtoMonitorUrl(data: { url: string; name: string; checkFrequency?: string }) {
+    return {
+      monitor: {
+        id: `demo-custom-${Date.now()}`,
+        url: data.url,
+        name: data.name,
+        enabled: true,
+        isCustom: true,
+        checkFrequency: data.checkFrequency || 'daily',
+        lastHash: '',
+        lastChecked: new Date(0).toISOString(),
+        lastResponseMs: null,
+        lastStatusCode: null,
+        uptimeCount: 0,
+        downtimeCount: 0,
+        uptimePercent: 100,
+        createdAt: new Date().toISOString(),
+      },
+    };
+  }
+
+  override async updateAtoMonitorUrl(
+    id: string,
+    data: { name?: string; checkFrequency?: string; enabled?: boolean },
+  ) {
+    const status = await this.getAtoMonitorStatus();
+    const existing = status.monitors.find((m) => m.id === id) || status.monitors[0]!;
+    return { monitor: { ...existing, ...data } };
+  }
+
+  override async deleteAtoMonitorUrl(_id: string) {
+    return { success: true };
+  }
+
+  override async seedAtoMonitorDefaults() {
+    return { seeded: 0 };
   }
 }
