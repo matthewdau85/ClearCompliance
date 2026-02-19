@@ -148,11 +148,11 @@ export function BasWorkflowPage() {
     (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
   )[0];
 
-  // BAS returns that still require workflow actions (can select any one explicitly)
+  // BAS returns that still require workflow actions (DRAFT only — LODGED is complete)
   const outstandingBasReturns = useMemo(
     () =>
       basReturns
-        .filter((b: BasReturn) => b.status === 'DRAFT' || b.status === 'LODGED')
+        .filter((b: BasReturn) => b.status === 'DRAFT')
         .sort((a: BasReturn, b: BasReturn) => {
           const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
           const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
@@ -195,9 +195,13 @@ export function BasWorkflowPage() {
   const hasIntegrations = connectedIntegrations.length > 0;
   const hasSynced = connectedIntegrations.some((i: Integration) => i.lastSyncAt);
 
-  // BAS for the active workflow period
-  const hasBasPrepared = !!activeBas;
-  const hasBasLodged = activeBas?.status === 'LODGED' || activeBas?.status === 'PAID';
+  // BAS for the active workflow period — check activeBas (DRAFT from selector)
+  // or fall back to any BAS for the active period (includes LODGED)
+  const basForActivePeriod =
+    activeBas ?? basReturns.find((b: BasReturn) => b.periodId === activePeriod?.id) ?? null;
+  const hasBasPrepared = !!basForActivePeriod;
+  const hasBasLodged =
+    basForActivePeriod?.status === 'LODGED' || basForActivePeriod?.status === 'PAID';
   const hasReviewAllocateComplete =
     hasBasPrepared || (!!activePeriod && !!allocation && allocation.totalGapCents === 0);
 
@@ -279,11 +283,11 @@ export function BasWorkflowPage() {
         'Auto-fill your Business Activity Statement from reconciled data. Review all fields before lodging.',
       status: step4Status,
       detail: hasBasPrepared
-        ? `BAS prepared — Total payable: ${formatCurrency(activeBas?.totalPayableCents ?? 0)}`
+        ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
         : 'BAS not yet prepared',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'Prepare BAS',
       actionHref: hasBasPrepared
-        ? `/bas?basId=${activeBas?.id ?? ''}`
+        ? `/bas?basId=${basForActivePeriod?.id ?? ''}`
         : activePeriod
           ? `/bas?periodId=${activePeriod.id}`
           : '/bas',
@@ -297,10 +301,14 @@ export function BasWorkflowPage() {
         'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
       status: step5Status,
       detail: hasBasLodged
-        ? `BAS lodged${activeBas?.atoReferenceNumber ? ` — ATO Ref: ${activeBas.atoReferenceNumber}` : ''}`
+        ? `BAS lodged${basForActivePeriod?.atoReferenceNumber ? ` — ATO Ref: ${basForActivePeriod.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
       actionLabel: hasBasLodged ? 'View Evidence' : 'Lodge BAS',
-      actionHref: hasBasLodged ? '/evidence' : activeBas ? `/bas?basId=${activeBas.id}` : '/bas',
+      actionHref: hasBasLodged
+        ? '/evidence'
+        : basForActivePeriod
+          ? `/bas?basId=${basForActivePeriod.id}`
+          : '/bas',
       icon: Send,
     },
   ];
