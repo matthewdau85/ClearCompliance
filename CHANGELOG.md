@@ -16,6 +16,9 @@ All notable changes to ClearCompliance APGMS.
 - *(webapp)* Fix BasWorkflowPage test data (missing periodStart/periodEnd) and double-render assertion
 - *(webapp)* Fix 10 demo mutations that failed to persist changes to source arrays (alerts, obligations, BAS, incidents, anomalies)
 - *(webapp)* Improve obligation action wording: "Mark Satisfied" → "Paid / Fulfilled", "Record Waiver" → "Waive"
+- *(webapp)* Add cross-page query invalidation to 10 mutation hooks (period lock/reopen, BAS prepare/lodge/confirm, ledger post, ingest sweep, connector sync, trust fund, PayTo payment)
+- *(webapp)* Fix stale detail panels on Periods, Incidents, and PayTo pages — derive from cache via useMemo
+- *(webapp)* Fix 6 remaining demo mutations (accounts CRUD, integrations CRUD) to persist to source arrays
 
 ## [1.17.0] — 2026-02-15
 
