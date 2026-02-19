@@ -29,6 +29,7 @@ import {
   useIntegrations,
   useBasReturns,
   useObligations,
+  useCalculateAllocations,
   useApiClient,
 } from '@/api/hooks';
 import { formatDate, formatCurrency } from '@/lib/utils';
@@ -40,6 +41,7 @@ export interface StepInputs {
   hasIntegrations: boolean;
   hasSynced: boolean;
   hasCurrentPeriod: boolean;
+  hasReviewAllocateComplete?: boolean;
   hasBasPrepared: boolean;
   hasBasLodged: boolean;
 }
@@ -52,7 +54,14 @@ export interface StepInputs {
 export function deriveStepStatuses(
   inputs: StepInputs,
 ): [StepStatus, StepStatus, StepStatus, StepStatus, StepStatus] {
-  const { hasIntegrations, hasSynced, hasCurrentPeriod, hasBasPrepared, hasBasLodged } = inputs;
+  const {
+    hasIntegrations,
+    hasSynced,
+    hasCurrentPeriod,
+    hasReviewAllocateComplete,
+    hasBasPrepared,
+    hasBasLodged,
+  } = inputs;
 
   // Step 1: Ingest — complete if integrations connected & synced
   const s1: StepStatus =
@@ -62,7 +71,7 @@ export function deriveStepStatuses(
   const s2: StepStatus =
     s1 !== 'complete'
       ? 'pending'
-      : hasCurrentPeriod && hasBasPrepared
+      : hasCurrentPeriod && !!hasReviewAllocateComplete
         ? 'complete'
         : hasCurrentPeriod
           ? 'current'
@@ -152,6 +161,8 @@ export function BasWorkflowPage() {
   const activePeriod = activeBas
     ? periods.find((p: Period) => p.id === activeBas.periodId)
     : currentPeriod;
+  const { data: allocationData } = useCalculateAllocations(client, activePeriod?.id || '');
+  const allocation = allocationData?.allocation;
 
   // Check locked periods for completed workflows
   const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
@@ -167,6 +178,8 @@ export function BasWorkflowPage() {
     activeBas?.status === 'LODGED' ||
     activeBas?.status === 'ATO_CONFIRMED' ||
     activeBas?.status === 'PAID';
+  const hasReviewAllocateComplete =
+    hasBasPrepared || (!!activePeriod && !!allocation && allocation.totalGapCents === 0);
 
   // Upcoming obligations
   const pendingObligations = obligations.filter(
@@ -182,6 +195,7 @@ export function BasWorkflowPage() {
     hasIntegrations,
     hasSynced,
     hasCurrentPeriod: !!activePeriod,
+    hasReviewAllocateComplete,
     hasBasPrepared,
     hasBasLodged,
   });

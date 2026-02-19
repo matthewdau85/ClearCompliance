@@ -19,7 +19,7 @@ import {
   type AlertSeverity,
   type AlertEvidence,
 } from '@/components/shared/ComplianceAlert';
-import { HelpPanel } from '@/components/shared';
+import { HelpPanel, useToast } from '@/components/shared';
 import { useAlerts, useAcknowledgeAlert, useApiClient } from '@/api/hooks';
 import type { AlertItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
@@ -98,6 +98,7 @@ export function AlertsPage() {
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const isReadOnly = useIsReadOnly();
+  const { success: showSuccess, error: showError } = useToast();
 
   const queryParams = {
     ...(severityFilter !== 'ALL' && { severity: severityFilter }),
@@ -110,7 +111,16 @@ export function AlertsPage() {
   const alerts = data?.alerts || [];
 
   const handleAcknowledge = async (id: string, reason: string) => {
-    await acknowledgeMutation.mutateAsync({ id, reason });
+    try {
+      await acknowledgeMutation.mutateAsync({ id, reason });
+      showSuccess('Alert acknowledged', 'Acknowledgement was recorded in the audit trail.');
+    } catch (error) {
+      showError(
+        'Acknowledge failed',
+        error instanceof Error ? error.message : 'Failed to acknowledge alert',
+      );
+      throw error;
+    }
   };
 
   const alertsBySeverity = useMemo(() => {

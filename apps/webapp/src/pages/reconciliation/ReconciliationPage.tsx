@@ -295,7 +295,7 @@ export function ReconciliationPage() {
                             <th className="py-3 text-right font-medium">Expected</th>
                             <th className="py-3 text-right font-medium">Actual</th>
                             <th className="py-3 text-right font-medium">Variance</th>
-                            <th className="py-3 text-right font-medium">%</th>
+                            <th className="py-3 text-right font-medium">Variance %</th>
                             <th className="py-3 text-left font-medium">Status</th>
                           </tr>
                         </thead>
@@ -327,7 +327,8 @@ export function ReconciliationPage() {
                   )}
 
                   <p className="text-xs text-muted-foreground">
-                    Threshold: {(recon.thresholdPercent * 100).toFixed(1)}% — Reconciled at{' '}
+                    Variance % = ((Actual - Expected) / Expected) × 100. Threshold:{' '}
+                    {(recon.thresholdPercent * 100).toFixed(1)}% — Reconciled at{' '}
                     {formatDate(recon.reconciledAt)}
                   </p>
                 </div>
