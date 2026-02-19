@@ -66,3 +66,9 @@ mobile-app/node_modules/
 # Learning study notes (local reference material)
 docs/learning/*.txt
 docs/learning/*.txt:Zone.Identifier
+
+# Local Android SDK folders accidentally created at repo root
+/build-tools/
+/platform-tools/
+/platforms/
+/licenses/
