@@ -158,6 +158,8 @@ export function ObligationsPage() {
       addToast({ type: 'success', title: 'Obligation marked as satisfied' });
     } catch {
       addToast({ type: 'error', title: 'Failed to satisfy obligation' });
+    } finally {
+      setSatisfyTarget(null);
     }
   };
 
@@ -567,6 +569,7 @@ export function ObligationsPage() {
                                     handleSatisfy(obl.id);
                                   }}
                                   disabled={satisfyMutation.isPending || waiveMutation.isPending}
+                                  loading={satisfyTarget === obl.id && satisfyMutation.isPending}
                                 >
                                   {satisfyTarget === obl.id && satisfyMutation.isPending
                                     ? 'Satisfying...'
@@ -579,6 +582,7 @@ export function ObligationsPage() {
                                     e.stopPropagation();
                                     setWaiveTarget(obl.id);
                                   }}
+                                  disabled={satisfyMutation.isPending || waiveMutation.isPending}
                                 >
                                   Waive
                                 </Button>
@@ -651,8 +655,9 @@ export function ObligationsPage() {
                 <Button
                   onClick={handleWaive}
                   disabled={!waiveReason.trim() || waiveMutation.isPending}
+                  loading={waiveMutation.isPending}
                 >
-                  Confirm Waiver
+                  {waiveMutation.isPending ? 'Recording waiver...' : 'Confirm Waiver'}
                 </Button>
               </div>
             </CardContent>

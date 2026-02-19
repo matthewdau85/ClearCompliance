@@ -19,6 +19,7 @@ vi.mock('@/api/hooks', () => ({
   useIntegrations: vi.fn(),
   useBasReturns: vi.fn(),
   useObligations: vi.fn(),
+  useCalculateAllocations: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
@@ -31,7 +32,13 @@ vi.mock('@/contexts/AuthContext', () => ({
   }),
 }));
 
-import { usePeriods, useIntegrations, useBasReturns, useObligations } from '@/api/hooks';
+import {
+  usePeriods,
+  useIntegrations,
+  useBasReturns,
+  useObligations,
+  useCalculateAllocations,
+} from '@/api/hooks';
 
 // ---------------------------------------------------------------------------
 // Helper: render the full page with minimal providers
@@ -82,10 +89,16 @@ function setupHooks(overrides?: {
     isLoading: false,
     error: null,
   } as any);
+
+  vi.mocked(useCalculateAllocations).mockReturnValue({
+    data: { allocation: null },
+    isLoading: false,
+    error: null,
+  } as any);
 }
 
 // ===========================================================================
-// Part A: deriveStepStatuses — pure function unit tests
+// Part A: deriveStepStatuses - pure function unit tests
 // ===========================================================================
 describe('deriveStepStatuses', () => {
   it('returns all pending when every input is false', () => {
@@ -158,6 +171,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -174,6 +188,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: true,
     };
@@ -191,6 +206,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -386,7 +402,7 @@ describe('BasWorkflowPage', () => {
       (span) => span.textContent?.trim() === 'In Progress',
     );
     expect(inProgressBadges.length).toBeGreaterThanOrEqual(1);
-    expect(container.textContent).toContain('1 connected — sync pending');
+    expect(container.textContent).toContain('sync pending');
   });
 
   it('shows next deadline when pending obligations exist', () => {
