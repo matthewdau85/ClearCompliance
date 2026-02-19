@@ -97,6 +97,18 @@ import {
   DEMO_USERS,
 } from './demoData';
 
+// Pristine deep copies captured at module load (before any mutations)
+const PRISTINE_ACCOUNTS = JSON.parse(JSON.stringify(DEMO_ACCOUNTS));
+const PRISTINE_ALERTS = JSON.parse(JSON.stringify(DEMO_ALERTS));
+const PRISTINE_OBLIGATIONS = JSON.parse(JSON.stringify(DEMO_OBLIGATIONS));
+const PRISTINE_BAS_RETURNS = JSON.parse(JSON.stringify(DEMO_BAS_RETURNS));
+const PRISTINE_INTEGRATIONS = JSON.parse(JSON.stringify(DEMO_INTEGRATIONS));
+const PRISTINE_INCIDENTS = JSON.parse(JSON.stringify(DEMO_INCIDENTS));
+const PRISTINE_AI_ANOMALIES = JSON.parse(JSON.stringify(DEMO_AI_ANOMALIES));
+const PRISTINE_PAYTO_AGREEMENTS = JSON.parse(JSON.stringify(DEMO_PAYTO_AGREEMENTS));
+const PRISTINE_PERIODS = JSON.parse(JSON.stringify(DEMO_PERIODS));
+const PRISTINE_LEDGER_ENTRIES = JSON.parse(JSON.stringify(DEMO_LEDGER_ENTRIES));
+
 /**
  * Demo API Client
  *
@@ -1665,6 +1677,26 @@ export class DemoApiClient extends ApiClient {
   }
 
   async resetDemoData(dataset: string): Promise<DemoResetResult> {
+    // Restore all mutated module-level arrays to pristine state
+    const restore = <T>(target: T[], source: T[]) => {
+      target.length = 0;
+      target.push(...JSON.parse(JSON.stringify(source)));
+    };
+    restore(DEMO_ACCOUNTS, PRISTINE_ACCOUNTS);
+    restore(DEMO_ALERTS, PRISTINE_ALERTS);
+    restore(DEMO_OBLIGATIONS, PRISTINE_OBLIGATIONS);
+    restore(DEMO_BAS_RETURNS, PRISTINE_BAS_RETURNS);
+    restore(DEMO_INTEGRATIONS, PRISTINE_INTEGRATIONS);
+    restore(DEMO_INCIDENTS, PRISTINE_INCIDENTS);
+    restore(DEMO_AI_ANOMALIES, PRISTINE_AI_ANOMALIES);
+    restore(DEMO_PAYTO_AGREEMENTS, PRISTINE_PAYTO_AGREEMENTS);
+
+    // Reset instance-level state
+    this.periods = JSON.parse(JSON.stringify(PRISTINE_PERIODS));
+    this.ledgerEntries = JSON.parse(JSON.stringify(PRISTINE_LEDGER_ENTRIES));
+    this.orgSettings = { ...DemoApiClient.DEFAULT_SETTINGS };
+    localStorage.removeItem(DemoApiClient.SETTINGS_KEY);
+
     // Vary seeded counts per dataset to match server behavior
     const isStarter = dataset === 'starter';
     const isFull = dataset === 'full-compliance';
