@@ -9,6 +9,7 @@
  */
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -500,8 +501,8 @@ export function BasPage() {
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
-  const [selectedBas, setSelectedBas] = useState<BasReturn | null>(null);
-  const [selectedHistoryBas, setSelectedHistoryBas] = useState<BasReturn | null>(null);
+  const [selectedBasId, setSelectedBasId] = useState<string | null>(null);
+  const [selectedHistoryBasId, setSelectedHistoryBasId] = useState<string | null>(null);
   const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
@@ -511,16 +512,25 @@ export function BasPage() {
   const [deleteBasConfirmId, setDeleteBasConfirmId] = useState<string | null>(null);
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: basData, isLoading: basLoading, refetch: refetchBas } = useBasReturns(client);
+  const { data: basData, isLoading: basLoading } = useBasReturns(client);
   const { data: forecastData } = useAiForecast(client);
   const { penaltyConfig } = useTaxSpec();
   const prepareBas = usePrepareBas(client);
   const lodgeBas = useLodgeBas(client);
   const confirmAto = useConfirmAtoLodgment(client);
 
+  const queryClient = useQueryClient();
   const periods = periodsData?.periods || [];
   const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
   const basReturns = basData?.basReturns || [];
+  const selectedBas = useMemo(
+    () => basReturns.find((b) => b.id === selectedBasId) ?? null,
+    [basReturns, selectedBasId],
+  );
+  const selectedHistoryBas = useMemo(
+    () => basReturns.find((b) => b.id === selectedHistoryBasId) ?? null,
+    [basReturns, selectedHistoryBasId],
+  );
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
@@ -534,11 +544,11 @@ export function BasPage() {
   useEffect(() => {
     const basIdFromQuery = searchParams.get('basId');
     if (!basIdFromQuery) return;
-    const bas = basReturns.find((b) => b.id === basIdFromQuery);
-    if (!bas) return;
-    if (selectedBas?.id === bas.id) return;
-    setSelectedBas(bas);
-  }, [basReturns, searchParams, selectedBas?.id]);
+    if (selectedBasId === basIdFromQuery) return;
+    if (basReturns.some((b) => b.id === basIdFromQuery)) {
+      setSelectedBasId(basIdFromQuery);
+    }
+  }, [basReturns, searchParams, selectedBasId]);
 
   const basChartData = useMemo(() => {
     return basReturns
@@ -558,7 +568,7 @@ export function BasPage() {
     try {
       const result = await prepareBas.mutateAsync({ periodId: selectedPeriodId });
       showSuccess('BAS Prepared', 'BAS statement prepared from locked period data.');
-      setSelectedBas(result.basReturn);
+      setSelectedBasId(result.basReturn.id);
     } catch (err) {
       showError('Prepare Failed', err instanceof Error ? err.message : 'Failed to prepare BAS');
     }
@@ -571,7 +581,7 @@ export function BasPage() {
         ? 'BAS recorded and payment entries created in ledger.'
         : 'BAS recorded. No payment entries created.';
       showSuccess('BAS Recorded', msg);
-      setSelectedBas(result.basReturn);
+      setSelectedBasId(result.basReturn.id);
       setShowLodgeConfirm(false);
     } catch (err) {
       showError('Record Failed', err instanceof Error ? err.message : 'Failed to record BAS');
@@ -586,7 +596,7 @@ export function BasPage() {
         `Reference ${atoReferenceNumber} recorded successfully. → Next: Check your compliance alerts`,
       );
       markStepComplete('submitted_bas');
-      setSelectedBas(result.basReturn);
+      setSelectedBasId(result.basReturn.id);
       setShowAtoConfirmModal(false);
     } catch (err) {
       showError(
@@ -603,9 +613,9 @@ export function BasPage() {
       try {
         await client.deleteBasReturn(basId);
         showSuccess('Deleted', 'Draft BAS return deleted successfully.');
-        if (selectedBas?.id === basId) setSelectedBas(null);
-        if (selectedHistoryBas?.id === basId) setSelectedHistoryBas(null);
-        await refetchBas();
+        if (selectedBasId === basId) setSelectedBasId(null);
+        if (selectedHistoryBasId === basId) setSelectedHistoryBasId(null);
+        await queryClient.invalidateQueries({ queryKey: ['bas'] });
       } catch (err) {
         showError(
           'Delete Failed',
@@ -615,7 +625,7 @@ export function BasPage() {
         setDeletingBasId(null);
       }
     },
-    [client, showSuccess, showError, selectedBas, selectedHistoryBas, refetchBas],
+    [client, showSuccess, showError, selectedBasId, selectedHistoryBasId, queryClient],
   );
 
   return (
@@ -1209,8 +1219,8 @@ export function BasPage() {
                       }
                       setAdjustmentsSaving(true);
                       try {
-                        const result = await client.updateBasAdjustments(selectedBas.id, overrides);
-                        setSelectedBas(result.basReturn);
+                        await client.updateBasAdjustments(selectedBas.id, overrides);
+                        await queryClient.invalidateQueries({ queryKey: ['bas'] });
                         showSuccess('Adjustments saved and totals recalculated');
                       } catch {
                         showError('Failed to save adjustments');
@@ -1569,7 +1579,7 @@ export function BasPage() {
                     <tr
                       key={bas.id}
                       className="border-b cursor-pointer hover:bg-muted/50 transition-colors"
-                      onClick={() => setSelectedHistoryBas(bas)}
+                      onClick={() => setSelectedHistoryBasId(bas.id)}
                     >
                       <td className="py-3 text-sm">
                         {formatDate(bas.periodStart)} - {formatDate(bas.periodEnd)}
@@ -1596,7 +1606,11 @@ export function BasPage() {
                       </td>
                       <td className="py-3">
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => setSelectedBas(bas)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedBasId(bas.id)}
+                          >
                             View
                           </Button>
                           {bas.status === 'DRAFT' && !isReadOnly && (
@@ -1683,7 +1697,7 @@ export function BasPage() {
       {/* History Detail Panel */}
       <DetailPanel
         open={!!selectedHistoryBas}
-        onClose={() => setSelectedHistoryBas(null)}
+        onClose={() => setSelectedHistoryBasId(null)}
         title="BAS Return Detail"
       >
         {selectedHistoryBas && (

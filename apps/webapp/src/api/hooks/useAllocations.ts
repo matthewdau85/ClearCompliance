@@ -79,6 +79,7 @@ export function useExecuteAllocations(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['allocations', variables.periodId] });
       queryClient.invalidateQueries({ queryKey: ['reconciliation', variables.periodId] });
       queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger'] });
     },
   });
 }

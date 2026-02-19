@@ -152,10 +152,7 @@ export function BasWorkflowPage() {
   const outstandingBasReturns = useMemo(
     () =>
       basReturns
-        .filter(
-          (b: BasReturn) =>
-            b.status === 'DRAFT' || b.status === 'LODGED' || b.status === 'ATO_CONFIRMED',
-        )
+        .filter((b: BasReturn) => b.status === 'DRAFT' || b.status === 'LODGED')
         .sort((a: BasReturn, b: BasReturn) => {
           const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
           const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
@@ -200,10 +197,7 @@ export function BasWorkflowPage() {
 
   // BAS for the active workflow period
   const hasBasPrepared = !!activeBas;
-  const hasBasLodged =
-    activeBas?.status === 'LODGED' ||
-    activeBas?.status === 'ATO_CONFIRMED' ||
-    activeBas?.status === 'PAID';
+  const hasBasLodged = activeBas?.status === 'LODGED' || activeBas?.status === 'PAID';
   const hasReviewAllocateComplete =
     hasBasPrepared || (!!activePeriod && !!allocation && allocation.totalGapCents === 0);
 
