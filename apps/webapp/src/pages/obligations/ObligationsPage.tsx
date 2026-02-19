@@ -108,7 +108,7 @@ export function ObligationsPage() {
   const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [selectedObligationId, setSelectedObligationId] = useState<string | null>(null);
-  const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
+  const [waiveTarget, setWaiveTarget] = useState<{ id: string; version: number } | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
   const [waiveError, setWaiveError] = useState('');
   const [satisfyTarget, setSatisfyTarget] = useState<string | null>(null);
@@ -152,10 +152,15 @@ export function ObligationsPage() {
   );
 
   const handleSatisfy = async (id: string) => {
+    const target = obligations.find((o) => o.id === id);
+    if (!target) {
+      addToast({ type: 'error', title: 'Unable to find obligation' });
+      return;
+    }
     setSatisfyTarget(id);
     try {
-      await satisfyMutation.mutateAsync({ id });
-      addToast({ type: 'success', title: 'Obligation marked as satisfied' });
+      await satisfyMutation.mutateAsync({ id, data: { version: target.version } });
+      addToast({ type: 'success', title: 'Obligation marked as satisfied (internal)' });
     } catch {
       addToast({ type: 'error', title: 'Failed to satisfy obligation' });
     } finally {
@@ -174,10 +179,11 @@ export function ObligationsPage() {
     setWaiveError('');
     try {
       await waiveMutation.mutateAsync({
-        id: waiveTarget,
+        id: waiveTarget.id,
         reason: waiveReason,
+        version: waiveTarget.version,
       });
-      addToast({ type: 'success', title: 'Obligation waived' });
+      addToast({ type: 'success', title: 'Obligation marked as waived (internal)' });
       setWaiveTarget(null);
       setWaiveReason('');
       setWaiveError('');
@@ -573,18 +579,18 @@ export function ObligationsPage() {
                                 >
                                   {satisfyTarget === obl.id && satisfyMutation.isPending
                                     ? 'Satisfying...'
-                                    : 'Satisfy'}
+                                    : 'Mark Satisfied'}
                                 </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setWaiveTarget(obl.id);
+                                    setWaiveTarget({ id: obl.id, version: obl.version });
                                   }}
                                   disabled={satisfyMutation.isPending || waiveMutation.isPending}
                                 >
-                                  Waive
+                                  Record Waiver
                                 </Button>
                               </div>
                             )}
@@ -612,13 +618,16 @@ export function ObligationsPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           role="dialog"
           aria-modal="true"
-          aria-label="Waive Obligation"
+          aria-label="Record Waiver"
         >
           <Card className="w-full max-w-md mx-4">
             <CardHeader>
-              <CardTitle>Waive Obligation</CardTitle>
+              <CardTitle>Record Waiver (Internal)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                This will mark the obligation as waived and requires a reason for audit trail.
+              </p>
               <div>
                 <label className="text-sm font-medium">
                   Reason for waiver <span className="text-destructive">*</span>
@@ -657,7 +666,7 @@ export function ObligationsPage() {
                   disabled={!waiveReason.trim() || waiveMutation.isPending}
                   loading={waiveMutation.isPending}
                 >
-                  {waiveMutation.isPending ? 'Recording waiver...' : 'Confirm Waiver'}
+                  {waiveMutation.isPending ? 'Recording waiver...' : 'Confirm Record Waiver'}
                 </Button>
               </div>
             </CardContent>

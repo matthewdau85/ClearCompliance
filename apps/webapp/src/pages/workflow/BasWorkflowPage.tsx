@@ -8,6 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Download,
@@ -32,7 +33,7 @@ import {
   useCalculateAllocations,
   useApiClient,
 } from '@/api/hooks';
-import { formatDate, formatCurrency } from '@/lib/utils';
+import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
 import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
 
 export type StepStatus = 'complete' | 'current' | 'pending';
@@ -128,6 +129,7 @@ function StepConnector({ status }: { status: StepStatus }) {
 
 export function BasWorkflowPage() {
   const client = useApiClient();
+  const [selectedBasId, setSelectedBasId] = useState<string>('');
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: integrationsData, isLoading: integrationsLoading } = useIntegrations(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -146,26 +148,50 @@ export function BasWorkflowPage() {
     (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
   )[0];
 
-  // BAS returns that still require workflow actions
-  const outstandingBasReturns = basReturns.filter(
-    (b: BasReturn) => b.status === 'DRAFT' || b.status === 'LODGED' || b.status === 'ATO_CONFIRMED',
+  // BAS returns that still require workflow actions (can select any one explicitly)
+  const outstandingBasReturns = useMemo(
+    () =>
+      basReturns
+        .filter(
+          (b: BasReturn) =>
+            b.status === 'DRAFT' || b.status === 'LODGED' || b.status === 'ATO_CONFIRMED',
+        )
+        .sort((a: BasReturn, b: BasReturn) => {
+          const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
+          const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
+          return aDue - bDue;
+        }),
+    [basReturns],
   );
 
+  useEffect(() => {
+    if (!outstandingBasReturns.length) {
+      if (selectedBasId) setSelectedBasId('');
+      return;
+    }
+    if (!selectedBasId || !outstandingBasReturns.some((b) => b.id === selectedBasId)) {
+      setSelectedBasId(outstandingBasReturns[0].id);
+    }
+  }, [outstandingBasReturns, selectedBasId]);
+
   const activeBas =
-    outstandingBasReturns.sort((a: BasReturn, b: BasReturn) => {
-      const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
-      const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
-      return aDue - bDue;
-    })[0] ?? null;
+    (selectedBasId ? outstandingBasReturns.find((b) => b.id === selectedBasId) : undefined) ??
+    outstandingBasReturns[0] ??
+    null;
+
+  // Check locked periods for completed workflows and BAS preparation gaps
+  const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
+  const lockedPeriodsWithoutBas = lockedPeriods
+    .filter((p: Period) => !basReturns.some((b: BasReturn) => b.periodId === p.id))
+    .sort(
+      (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    );
 
   const activePeriod = activeBas
     ? periods.find((p: Period) => p.id === activeBas.periodId)
-    : currentPeriod;
+    : lockedPeriodsWithoutBas[0] ?? currentPeriod;
   const { data: allocationData } = useCalculateAllocations(client, activePeriod?.id || '');
   const allocation = allocationData?.allocation;
-
-  // Check locked periods for completed workflows
-  const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
 
   // Connected integrations
   const connectedIntegrations = integrations.filter((i: Integration) => i.status === 'CONNECTED');
@@ -229,9 +255,9 @@ export function BasWorkflowPage() {
         ? `Working period: ${formatDate(activePeriod.startDate)} — ${formatDate(activePeriod.endDate)}`
         : 'Create a period to begin',
       actionLabel: activePeriod ? 'View Ledger' : 'Create Period',
-      actionHref: activePeriod ? '/ledger' : '/periods',
+      actionHref: activePeriod ? `/ledger?periodId=${activePeriod.id}` : '/periods',
       secondaryActionLabel: activePeriod ? 'Allocate Taxes' : undefined,
-      secondaryActionHref: activePeriod ? '/allocations' : undefined,
+      secondaryActionHref: activePeriod ? `/allocations?periodId=${activePeriod.id}` : undefined,
       icon: BookOpen,
     },
     {
@@ -248,7 +274,7 @@ export function BasWorkflowPage() {
             ? 'Reconciliation pending'
             : 'Waiting for period data',
       actionLabel: 'Reconcile Now',
-      actionHref: '/reconciliation',
+      actionHref: activePeriod ? `/reconciliation?periodId=${activePeriod.id}` : '/reconciliation',
       icon: Scale,
     },
     {
@@ -259,10 +285,14 @@ export function BasWorkflowPage() {
         'Auto-fill your Business Activity Statement from reconciled data. Review all fields before lodging.',
       status: step4Status,
       detail: hasBasPrepared
-        ? `BAS prepared — Total payable: ${formatCurrency(activeBas!.totalPayableCents)}`
+        ? `BAS prepared — Total payable: ${formatCurrency(activeBas?.totalPayableCents ?? 0)}`
         : 'BAS not yet prepared',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'Prepare BAS',
-      actionHref: '/bas',
+      actionHref: hasBasPrepared
+        ? `/bas?basId=${activeBas?.id ?? ''}`
+        : activePeriod
+          ? `/bas?periodId=${activePeriod.id}`
+          : '/bas',
       icon: Receipt,
     },
     {
@@ -276,7 +306,11 @@ export function BasWorkflowPage() {
         ? `BAS lodged${activeBas?.atoReferenceNumber ? ` — ATO Ref: ${activeBas.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
       actionLabel: hasBasLodged ? 'View Evidence' : 'Lodge BAS',
-      actionHref: hasBasLodged ? '/evidence' : '/bas',
+      actionHref: hasBasLodged
+        ? '/evidence'
+        : activeBas
+          ? `/bas?basId=${activeBas.id}`
+          : '/bas',
       icon: Send,
     },
   ];
@@ -299,6 +333,30 @@ export function BasWorkflowPage() {
       {/* Progress Summary */}
       <Card className="border-primary/20">
         <CardContent className="pt-6">
+          {outstandingBasReturns.length > 0 && (
+            <div className="mb-4">
+              <label
+                htmlFor="bas-workflow-selector"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                Active BAS Workflow Target
+              </label>
+              <select
+                id="bas-workflow-selector"
+                value={activeBas?.id ?? ''}
+                onChange={(e) => setSelectedBasId(e.target.value)}
+                className="mt-1 w-full max-w-xl rounded-md border px-3 py-2 text-sm bg-background"
+                aria-label="Select BAS for workflow tracking"
+              >
+                {outstandingBasReturns.map((bas) => (
+                  <option key={bas.id} value={bas.id}>
+                    {formatDate(bas.periodStart)} - {formatDate(bas.periodEnd)} (
+                    {formatLabel(bas.status)})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex items-center justify-between mb-3">
             <div>
               <p className="text-sm font-medium">
@@ -339,6 +397,25 @@ export function BasWorkflowPage() {
           </div>
         </CardContent>
       </Card>
+
+      {!isLoading && !activeBas && lockedPeriodsWithoutBas.length > 0 && (
+        <Card className="border-amber-200 bg-amber-50/60 dark:border-amber-800 dark:bg-amber-950/20">
+          <CardContent className="pt-6 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+                BAS not yet prepared for latest locked period
+              </p>
+              <p className="text-xs text-amber-700/90 dark:text-amber-400/90">
+                {formatDate(lockedPeriodsWithoutBas[0].startDate)} -{' '}
+                {formatDate(lockedPeriodsWithoutBas[0].endDate)}
+              </p>
+            </div>
+            <Link to="/bas">
+              <Button size="sm">Prepare BAS</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Overdue Warning */}
       {pendingObligations.some((o: ObligationItem) => o.status === 'OVERDUE') && (

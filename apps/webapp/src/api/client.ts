@@ -992,13 +992,16 @@ export class ApiClient {
 
   async satisfyObligation(
     id: string,
-    data?: { evidencePackId?: string; notes?: string },
+    data: { version: number; evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
-    return this.request('POST', `/obligations/${id}/satisfy`, data || {});
+    return this.request('POST', `/obligations/${id}/satisfy`, data);
   }
 
-  async waiveObligation(id: string, reason: string): Promise<{ obligation: ObligationItem }> {
-    return this.request('POST', `/obligations/${id}/waive`, { reason });
+  async waiveObligation(
+    id: string,
+    data: { reason: string; version: number },
+  ): Promise<{ obligation: ObligationItem }> {
+    return this.request('POST', `/obligations/${id}/waive`, data);
   }
 
   async createObligation(data: {
@@ -1744,6 +1747,7 @@ export interface ObligationItem {
   id: string;
   organisationId: string;
   periodId: string;
+  version: number;
   obligationType: string;
   dueDate: string;
   amountCents: number;

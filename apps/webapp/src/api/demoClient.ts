@@ -955,7 +955,7 @@ export class DemoApiClient extends ApiClient {
 
   async satisfyObligation(
     id: string,
-    _data?: { evidencePackId?: string; notes?: string },
+    _data: { version: number; evidencePackId?: string; notes?: string },
   ): Promise<{ obligation: ObligationItem }> {
     const { obligation } = await this.getObligation(id);
     return {
@@ -968,13 +968,16 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async waiveObligation(id: string, _reason: string): Promise<{ obligation: ObligationItem }> {
+  async waiveObligation(
+    id: string,
+    data: { reason: string; version: number },
+  ): Promise<{ obligation: ObligationItem }> {
     const { obligation } = await this.getObligation(id);
     return {
       obligation: {
         ...obligation,
         status: 'WAIVED',
-        notes: _reason,
+        notes: data.reason,
       },
     };
   }

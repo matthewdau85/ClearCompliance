@@ -249,6 +249,19 @@ export function SettingsPage() {
     }
   };
 
+  const updateOrgSettingField = async (
+    data: Parameters<typeof updateOrgSettings.mutateAsync>[0],
+    successTitle: string,
+    successMessage: string,
+  ) => {
+    try {
+      await updateOrgSettings.mutateAsync(data);
+      showSuccess(successTitle, successMessage);
+    } catch (err) {
+      showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -398,12 +411,16 @@ export function SettingsPage() {
                 variant={orgSettingsData?.settings?.autoIngestEnabled ? 'default' : 'outline'}
                 size="sm"
                 onClick={() =>
-                  updateOrgSettings.mutate({
+                  void updateOrgSettingField(
+                    {
                     autoIngestEnabled: !orgSettingsData?.settings?.autoIngestEnabled,
                     autoSweepEnabled:
                       !orgSettingsData?.settings?.autoIngestEnabled ||
                       orgSettingsData?.settings?.autoSweepEnabled,
-                  })
+                    },
+                    'Automated Ingestion Updated',
+                    `Auto-ingest has been ${orgSettingsData?.settings?.autoIngestEnabled ? 'disabled' : 'enabled'}.`,
+                  )
                 }
                 disabled={isReadOnly}
               >
@@ -420,9 +437,13 @@ export function SettingsPage() {
                       className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
                       value={orgSettingsData?.settings?.sweepFrequency ?? 'MONTHLY'}
                       onChange={(e) =>
-                        updateOrgSettings.mutate({
+                        void updateOrgSettingField(
+                          {
                           sweepFrequency: e.target.value as 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY',
-                        })
+                          },
+                          'Sweep Frequency Updated',
+                          `Sweep frequency set to ${e.target.value.toLowerCase()}.`,
+                        )
                       }
                       disabled={isReadOnly}
                     >
@@ -457,7 +478,11 @@ export function SettingsPage() {
                               const next = e.target.checked
                                 ? [...current, value]
                                 : current.filter((t: string) => t !== value);
-                              updateOrgSettings.mutate({ enabledTaxTypes: next });
+                              void updateOrgSettingField(
+                                { enabledTaxTypes: next },
+                                'Tax Types Updated',
+                                'Enabled tax types updated.',
+                              );
                             }}
                             disabled={isReadOnly}
                             className="rounded"

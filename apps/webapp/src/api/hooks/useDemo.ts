@@ -18,7 +18,7 @@ export function useResetDemoData(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (dataset: string) => client.resetDemoData(dataset),
-    onSuccess: () => {
+    onSuccess: async () => {
       // Clear stale application state that lives outside React Query
       localStorage.removeItem('clearcompliance:selectedPeriodId');
       localStorage.removeItem('cc_demo_progress');
@@ -30,7 +30,8 @@ export function useResetDemoData(client: ApiClient) {
 
       // Invalidate all React Query caches — forces refetch on active queries
       // and marks inactive queries stale so they refetch on next mount
-      queryClient.invalidateQueries();
+      await queryClient.invalidateQueries();
+      await queryClient.refetchQueries({ type: 'active' });
     },
   });
 }

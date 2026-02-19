@@ -6,7 +6,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -87,6 +88,7 @@ export function ReconciliationPage() {
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
+  const [searchParams] = useSearchParams();
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: reconData, isLoading: reconLoading } = useReconciliation(client, selectedPeriodId);
@@ -96,6 +98,15 @@ export function ReconciliationPage() {
   const periods = periodsData?.periods || [];
   const recon = reconData?.reconciliation;
   const canLock = canLockData;
+
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (!periodIdFromQuery) return;
+    if (selectedPeriodId === periodIdFromQuery) return;
+    if (periods.some((p) => p.id === periodIdFromQuery)) {
+      setSelectedPeriodId(periodIdFromQuery);
+    }
+  }, [periods, searchParams, selectedPeriodId]);
 
   const handleReconcile = async () => {
     if (!selectedPeriodId) return;
