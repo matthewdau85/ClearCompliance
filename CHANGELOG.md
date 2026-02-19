@@ -19,6 +19,8 @@ All notable changes to ClearCompliance APGMS.
 - *(webapp)* Add cross-page query invalidation to 10 mutation hooks (period lock/reopen, BAS prepare/lodge/confirm, ledger post, ingest sweep, connector sync, trust fund, PayTo payment)
 - *(webapp)* Fix stale detail panels on Periods, Incidents, and PayTo pages — derive from cache via useMemo
 - *(webapp)* Fix 6 remaining demo mutations (accounts CRUD, integrations CRUD) to persist to source arrays
+- *(webapp)* Fix createIncident, createPayToAgreement, updatePayToAgreement demo persistence
+- *(webapp)* Add 44-test comprehensive DemoApiClient functional test suite
 
 ## [1.17.0] — 2026-02-15
 
