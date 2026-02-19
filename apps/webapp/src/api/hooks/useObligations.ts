@@ -50,7 +50,7 @@ export function useSatisfyObligation(client: ApiClient) {
       data,
     }: {
       id: string;
-      data?: { evidencePackId?: string; notes?: string };
+      data: { version: number; evidencePackId?: string; notes?: string };
     }) => client.satisfyObligation(id, data),
     onSuccess: ({ obligation }) => {
       updateObligationQueries(queryClient, obligation);
@@ -62,8 +62,8 @@ export function useSatisfyObligation(client: ApiClient) {
 export function useWaiveObligation(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      client.waiveObligation(id, reason),
+    mutationFn: ({ id, reason, version }: { id: string; reason: string; version: number }) =>
+      client.waiveObligation(id, { reason, version }),
     onSuccess: ({ obligation }) => {
       updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });

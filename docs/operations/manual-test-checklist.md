@@ -8,7 +8,7 @@ Use this checklist to manually test all features step-by-step.
 - [ ] Server running: `pnpm dev`
 - [ ] Set test variables:
   ```bash
-  export BASE_URL="http://localhost:3000"
+  export BASE_URL="http://localhost:3000/v1"
   export ORG_ID="org-manual-test"
   export USER_ID="user-manual-test"
   ```

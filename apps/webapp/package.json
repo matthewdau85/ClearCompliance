@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "./scripts/run-vitest-sequential.sh",
     "test:e2e": "playwright test",
     "test:e2e:setup": "playwright install chromium"
   },
