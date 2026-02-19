@@ -461,6 +461,7 @@ export function LedgerPage() {
     queryClient.invalidateQueries({ queryKey: ['ledger', selectedPeriodId] });
     queryClient.invalidateQueries({ queryKey: ['allocations', selectedPeriodId] });
     queryClient.invalidateQueries({ queryKey: ['reconciliation', selectedPeriodId] });
+    queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
 
     if (successCount > 0) {
       showSuccess(

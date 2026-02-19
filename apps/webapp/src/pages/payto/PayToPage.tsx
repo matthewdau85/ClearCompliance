@@ -27,7 +27,7 @@ import {
   DetailRow,
 } from '@/components/shared';
 import { formatCurrency, formatLabel, formatDate } from '@/lib/utils';
-import type { PayToAgreement, PayToPayment } from '@/api/client';
+// PayToAgreement and PayToPayment types inferred from hook return values
 import {
   PieChart,
   Pie,
@@ -76,9 +76,17 @@ export function PayToPage() {
   const agreements = agreementsData?.agreements ?? [];
   const payments = paymentsData?.payments ?? [];
 
-  // Detail panel state
-  const [selectedAgreement, setSelectedAgreement] = useState<PayToAgreement | null>(null);
-  const [selectedPayment, setSelectedPayment] = useState<PayToPayment | null>(null);
+  // Detail panel state — store IDs, derive objects from cache
+  const [selectedAgreementId, setSelectedAgreementId] = useState<string | null>(null);
+  const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
+  const selectedAgreement = useMemo(
+    () => agreements.find((a) => a.id === selectedAgreementId) ?? null,
+    [agreements, selectedAgreementId],
+  );
+  const selectedPayment = useMemo(
+    () => payments.find((p) => p.id === selectedPaymentId) ?? null,
+    [payments, selectedPaymentId],
+  );
 
   // Form state
   const [provider, setProvider] = useState<string>('MONOOVA');
@@ -179,7 +187,7 @@ export function PayToPage() {
                 <div
                   key={agreement.id}
                   className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-muted/50"
-                  onClick={() => setSelectedAgreement(agreement)}
+                  onClick={() => setSelectedAgreementId(agreement.id)}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -334,7 +342,7 @@ export function PayToPage() {
                     <tr
                       key={payment.id}
                       className="border-b cursor-pointer hover:bg-muted/50"
-                      onClick={() => setSelectedPayment(payment)}
+                      onClick={() => setSelectedPaymentId(payment.id)}
                     >
                       <td className="py-2">
                         {new Date(payment.createdAt).toLocaleDateString('en-AU')}
@@ -427,7 +435,7 @@ export function PayToPage() {
       {/* Agreement Detail Panel */}
       <DetailPanel
         open={!!selectedAgreement}
-        onClose={() => setSelectedAgreement(null)}
+        onClose={() => setSelectedAgreementId(null)}
         title="Agreement Detail"
       >
         {selectedAgreement && (
@@ -460,7 +468,7 @@ export function PayToPage() {
       {/* Payment Detail Panel */}
       <DetailPanel
         open={!!selectedPayment}
-        onClose={() => setSelectedPayment(null)}
+        onClose={() => setSelectedPaymentId(null)}
         title="Payment Detail"
       >
         {selectedPayment && (

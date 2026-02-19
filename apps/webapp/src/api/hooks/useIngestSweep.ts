@@ -22,6 +22,8 @@ export function useTriggerIngestSweep(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['ingestSweepStatus'] });
       queryClient.invalidateQueries({ queryKey: ['ingestSweepHistory'] });
       queryClient.invalidateQueries({ queryKey: ['integrations'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger'] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
     },
   });
 }

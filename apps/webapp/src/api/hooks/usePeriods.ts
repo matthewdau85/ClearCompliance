@@ -5,7 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 /**
  * Hook to list all periods
@@ -42,6 +42,7 @@ export function useCreatePeriod(client: ApiClient) {
     }) => client.createPeriod(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['periods'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
     },
   });
 }
@@ -58,6 +59,13 @@ export function useLockPeriod(client: ApiClient) {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['periods'] });
       queryClient.invalidateQueries({ queryKey: ['periods', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['reconciliation', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['allocations', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger', variables.periodId] });
     },
   });
 }
@@ -74,6 +82,13 @@ export function useReopenPeriod(client: ApiClient) {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['periods'] });
       queryClient.invalidateQueries({ queryKey: ['periods', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['reconciliation', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['allocations', variables.periodId] });
+      queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['ledger', variables.periodId] });
     },
   });
 }
