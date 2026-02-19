@@ -121,7 +121,7 @@ describe('deriveStepStatuses', () => {
     expect(result[4]).toBe('pending');
   });
 
-  it('marks step 1 complete when integrations synced, rest pending when no period', () => {
+  it('marks step 1 complete and step 2 current when integrations synced with no period', () => {
     const inputs: StepInputs = {
       hasIntegrations: true,
       hasSynced: true,
@@ -131,13 +131,13 @@ describe('deriveStepStatuses', () => {
     };
     const result = deriveStepStatuses(inputs);
     expect(result[0]).toBe('complete');
-    expect(result[1]).toBe('pending');
+    expect(result[1]).toBe('current');
     expect(result[2]).toBe('pending');
     expect(result[3]).toBe('pending');
     expect(result[4]).toBe('pending');
   });
 
-  it('marks step 2 as current when synced with period but no BAS', () => {
+  it('marks step 2 complete and step 3 current when synced with period but no BAS', () => {
     const inputs: StepInputs = {
       hasIntegrations: true,
       hasSynced: true,
@@ -147,8 +147,8 @@ describe('deriveStepStatuses', () => {
     };
     const result = deriveStepStatuses(inputs);
     expect(result[0]).toBe('complete');
-    expect(result[1]).toBe('current');
-    expect(result[2]).toBe('pending');
+    expect(result[1]).toBe('complete');
+    expect(result[2]).toBe('current');
     expect(result[3]).toBe('pending');
     expect(result[4]).toBe('pending');
   });
@@ -234,8 +234,8 @@ describe('deriveStepStatuses', () => {
     // Step 5 is pending (step 4 not complete)
     const result = deriveStepStatuses(inputs);
     expect(result[0]).toBe('complete');
-    expect(result[1]).toBe('current');
-    expect(result[2]).toBe('pending');
+    expect(result[1]).toBe('complete');
+    expect(result[2]).toBe('current');
     expect(result[3]).toBe('pending');
     expect(result[4]).toBe('pending');
   });

@@ -108,9 +108,10 @@ function statusVariant(status: string): 'destructive' | 'warning' | 'success' | 
 export function ObligationsPage() {
   const client = useApiClient();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [selectedObligation, setSelectedObligation] = useState<ObligationItem | null>(null);
+  const [selectedObligationId, setSelectedObligationId] = useState<string | null>(null);
   const [waiveTarget, setWaiveTarget] = useState<string | null>(null);
   const [waiveReason, setWaiveReason] = useState('');
+  const [activeActionObligationId, setActiveActionObligationId] = useState<string | null>(null);
   const [waiveError, setWaiveError] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = 25;
@@ -145,13 +146,22 @@ export function ObligationsPage() {
   const updateMutation = useUpdateObligation(client);
 
   const obligations = data?.obligations || [];
+  const selectedObligation =
+    obligations.find((obligation) => obligation.id === selectedObligationId) || null;
 
   const handleSatisfy = async (id: string) => {
+    setActiveActionObligationId(id);
     try {
       await satisfyMutation.mutateAsync({ id });
-      addToast({ type: 'success', title: 'Obligation marked as satisfied' });
+      addToast({
+        type: 'success',
+        title: 'Obligation satisfied',
+        message: 'Status updated to Satisfied (fulfilled/cleared).',
+      });
     } catch {
-      addToast({ type: 'error', title: 'Failed to satisfy obligation' });
+      addToast({ type: 'error', title: 'Failed to mark obligation as satisfied' });
+    } finally {
+      setActiveActionObligationId(null);
     }
   };
 
@@ -164,17 +174,24 @@ export function ObligationsPage() {
       return;
     }
     setWaiveError('');
+    setActiveActionObligationId(waiveTarget);
     try {
       await waiveMutation.mutateAsync({
         id: waiveTarget,
         reason: waiveReason,
       });
-      addToast({ type: 'success', title: 'Obligation waived' });
+      addToast({
+        type: 'success',
+        title: 'Obligation waived',
+        message: 'Status updated to Waived (cancelled without payment).',
+      });
       setWaiveTarget(null);
       setWaiveReason('');
       setWaiveError('');
     } catch {
       addToast({ type: 'error', title: 'Failed to waive obligation' });
+    } finally {
+      setActiveActionObligationId(null);
     }
   };
 
@@ -242,7 +259,7 @@ export function ObligationsPage() {
       });
       addToast({ type: 'success', title: 'Obligation updated' });
       setEditingObligation(null);
-      setSelectedObligation(null);
+      setSelectedObligationId(null);
     } catch (err) {
       addToast({
         type: 'error',
@@ -526,7 +543,7 @@ export function ObligationsPage() {
                       <tr
                         key={obl.id}
                         className="border-b last:border-0 cursor-pointer hover:bg-muted/50"
-                        onClick={() => setSelectedObligation(obl)}
+                        onClick={() => setSelectedObligationId(obl.id)}
                       >
                         <td className="py-3 px-2">{formatLabel(obl.obligationType)}</td>
                         <td className="py-3 px-2 text-muted-foreground">
@@ -554,15 +571,21 @@ export function ObligationsPage() {
                                     e.stopPropagation();
                                     handleSatisfy(obl.id);
                                   }}
-                                  disabled={satisfyMutation.isPending}
+                                  disabled={
+                                    satisfyMutation.isPending && activeActionObligationId === obl.id
+                                  }
+                                  loading={
+                                    satisfyMutation.isPending && activeActionObligationId === obl.id
+                                  }
                                 >
-                                  Satisfy
+                                  Mark Satisfied
                                 </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={(e) => {
                                     e.stopPropagation();
+                                    setActiveActionObligationId(obl.id);
                                     setWaiveTarget(obl.id);
                                   }}
                                 >
@@ -598,7 +621,7 @@ export function ObligationsPage() {
         >
           <Card className="w-full max-w-md mx-4">
             <CardHeader>
-              <CardTitle>Waive Obligation</CardTitle>
+              <CardTitle>Waive Obligation (cancel without payment)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -613,7 +636,7 @@ export function ObligationsPage() {
                     setWaiveReason(e.target.value);
                     if (waiveError) setWaiveError('');
                   }}
-                  placeholder="Provide a reason for waiving this obligation..."
+                  placeholder="Provide waiver reason (required): explain why this is cancelled without payment."
                   aria-label="Reason for waiver"
                   aria-required="true"
                   aria-invalid={!!waiveError}
@@ -637,8 +660,9 @@ export function ObligationsPage() {
                 <Button
                   onClick={handleWaive}
                   disabled={!waiveReason.trim() || waiveMutation.isPending}
+                  loading={waiveMutation.isPending}
                 >
-                  Confirm Waiver
+                  Confirm Waived Status
                 </Button>
               </div>
             </CardContent>
@@ -866,7 +890,7 @@ export function ObligationsPage() {
       {/* Detail Panel */}
       <DetailPanel
         open={!!selectedObligation}
-        onClose={() => setSelectedObligation(null)}
+        onClose={() => setSelectedObligationId(null)}
         title="Obligation Detail"
       >
         {selectedObligation && (

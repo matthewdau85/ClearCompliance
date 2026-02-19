@@ -58,17 +58,10 @@ export function deriveStepStatuses(
   const s1: StepStatus =
     hasIntegrations && hasSynced ? 'complete' : hasIntegrations ? 'current' : 'pending';
 
-  // Step 2: Review — complete if there's a current period with BAS prepared
-  const s2: StepStatus =
-    s1 !== 'complete'
-      ? 'pending'
-      : hasCurrentPeriod && hasBasPrepared
-        ? 'complete'
-        : hasCurrentPeriod
-          ? 'current'
-          : 'pending';
+  // Step 2: Review — complete once current period exists and data can be reviewed
+  const s2: StepStatus = s1 !== 'complete' ? 'pending' : hasCurrentPeriod ? 'complete' : 'current';
 
-  // Step 3: Reconcile — complete if BAS prepared (implies reconciliation done)
+  // Step 3: Reconcile — current after review, complete once BAS is prepared
   const s3: StepStatus = s2 !== 'complete' ? 'pending' : hasBasPrepared ? 'complete' : 'current';
 
   // Step 4: Prepare BAS — complete if BAS lodged, current if BAS prepared

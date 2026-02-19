@@ -26,7 +26,14 @@ export function useReconcilePeriod(client: ApiClient) {
 
   return useMutation({
     mutationFn: (periodId: string) => client.reconcilePeriod(periodId),
-    onSuccess: (_data, periodId) => {
+    onSuccess: (data, periodId) => {
+      queryClient.setQueryData(['reconciliation', periodId], data);
+      queryClient.setQueryData(
+        ['canLock', periodId],
+        data?.reconciliation
+          ? { canLock: data.reconciliation.canLock, reason: data.reconciliation.lockBlockReason }
+          : undefined,
+      );
       queryClient.invalidateQueries({ queryKey: ['reconciliation', periodId] });
       queryClient.invalidateQueries({ queryKey: ['canLock', periodId] });
       queryClient.invalidateQueries({ queryKey: ['periods'] });

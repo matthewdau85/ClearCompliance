@@ -35,7 +35,28 @@ export function useUpdateOrgSettings(client: ApiClient) {
         >
       >,
     ) => client.updateOrgSettings(data),
-    onSuccess: () => {
+    onMutate: async (patch) => {
+      await queryClient.cancelQueries({ queryKey: ['orgSettings'] });
+      const previous = queryClient.getQueryData<{ settings: OrgSettings }>(['orgSettings']);
+
+      if (previous?.settings) {
+        queryClient.setQueryData(['orgSettings'], {
+          settings: {
+            ...previous.settings,
+            ...patch,
+          },
+        });
+      }
+
+      return { previous };
+    },
+    onError: (_error, _patch, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['orgSettings'], context.previous);
+      }
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['orgSettings'], data);
       queryClient.invalidateQueries({ queryKey: ['orgSettings'] });
       queryClient.invalidateQueries({ queryKey: ['activeTaxSpecs'] });
     },
