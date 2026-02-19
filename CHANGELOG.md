@@ -2,6 +2,19 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [unreleased]
+
+### Bug Fixes
+
+- *(webapp)* Derive BAS detail state from query cache — eliminates stale local copies after mutations
+- *(webapp)* BAS adjustments and delete now invalidate query cache for cross-page consistency
+- *(webapp)* Restore live workflow/status updates and settings refresh after mutations
+- *(webapp)* Live mutation UX state updates (Alerts, Obligations, Reconciliation)
+- *(webapp)* Sync workflow and obligation live status updates
+- *(webapp)* Add ledger query invalidation after allocation execution
+- *(webapp)* Remove non-existent ATO_CONFIRMED status from BAS workflow stepper
+- *(webapp)* Fix BasWorkflowPage test data (missing periodStart/periodEnd) and double-render assertion
+
 ## [1.17.0] — 2026-02-15
 
 ### Added
@@ -56,7 +69,7 @@ All notable changes to ClearCompliance APGMS.
 - Allocation service: updated with idempotency mock
 - Periods route: updated with auto-sweep mock
 
-## [unreleased]
+## [1.14.0] — 2026-02-15
 
 ### Bug Fixes
 
