@@ -454,6 +454,8 @@ describe('BasWorkflowPage', () => {
         {
           id: 'bas-1',
           periodId,
+          periodStart: '2026-01-01',
+          periodEnd: '2026-03-31',
           status: 'LODGED',
           totalPayableCents: 250000,
           atoReferenceNumber: 'ATO-REF-123',
@@ -510,9 +512,11 @@ describe('BasWorkflowPage', () => {
         },
       ],
     });
-    renderPage();
+    const { container } = renderPage();
 
-    expect(screen.getByLabelText('Select BAS for workflow tracking')).toBeInTheDocument();
+    expect(
+      container.querySelector('[aria-label="Select BAS for workflow tracking"]'),
+    ).toBeInTheDocument();
   });
 
   it('does not show Previously Completed section when no locked periods', () => {
