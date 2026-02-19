@@ -467,6 +467,54 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('ATO Ref: ATO-REF-123');
   });
 
+  it('does not show all steps complete when no BAS exists for locked period', () => {
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: 'p-locked-1',
+          periodType: 'QUARTERLY',
+          status: 'LOCKED',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      basReturns: [],
+    });
+    const { container } = renderPage();
+
+    expect(container.textContent).not.toContain('All steps complete!');
+    expect(container.textContent).toContain('BAS not yet prepared for latest locked period');
+    expect(container.textContent).toContain('Prepare BAS');
+  });
+
+  it('shows active BAS workflow selector when outstanding BAS entries exist', () => {
+    setupHooks({
+      periods: [
+        {
+          id: 'p-open-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      basReturns: [
+        {
+          id: 'bas-1',
+          periodId: 'p-open-1',
+          periodStart: '2026-01-01',
+          periodEnd: '2026-03-31',
+          status: 'DRAFT',
+          totalPayableCents: 100000,
+        },
+      ],
+    });
+    renderPage();
+
+    expect(screen.getByLabelText('Select BAS for workflow tracking')).toBeInTheDocument();
+  });
+
   it('does not show Previously Completed section when no locked periods', () => {
     setupHooks();
     const { container } = renderPage();
