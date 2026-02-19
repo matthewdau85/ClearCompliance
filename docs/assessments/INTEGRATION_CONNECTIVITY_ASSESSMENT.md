@@ -137,7 +137,7 @@ User clicks "Connect ANZ" → Basiq server token obtained
 
 **What IS fully implemented for ATO:**
 - BAS field calculation from locked period ledger entries (14 manual override fields)
-- BAS lifecycle: DRAFT → LODGED → ATO_CONFIRMED → PAID
+- BAS lifecycle: DRAFT → LODGED → PAID (with ATO reference number confirmation)
 - PAYGW coefficient calculator (NAT 1004 Schedule 1, ATO-published rates)
 - FBT calculator (47% rate, Type 1/2 gross-up)
 - Obligation tracking with ATO deadlines
