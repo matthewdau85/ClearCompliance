@@ -5,7 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 /**
  * Hook to get reconciliation status
@@ -26,8 +26,10 @@ export function useReconcilePeriod(client: ApiClient) {
 
   return useMutation({
     mutationFn: (periodId: string) => client.reconcilePeriod(periodId),
-    onSuccess: (_data, periodId) => {
+    onSuccess: (data, periodId) => {
+      queryClient.setQueryData(['reconciliation', periodId], data);
       queryClient.invalidateQueries({ queryKey: ['reconciliation', periodId] });
+      queryClient.invalidateQueries({ queryKey: ['canLock', periodId] });
     },
   });
 }

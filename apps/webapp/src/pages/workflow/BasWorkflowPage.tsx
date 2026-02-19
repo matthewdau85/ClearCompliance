@@ -137,6 +137,22 @@ export function BasWorkflowPage() {
     (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
   )[0];
 
+  // BAS returns that still require workflow actions
+  const outstandingBasReturns = basReturns.filter(
+    (b: BasReturn) => b.status === 'DRAFT' || b.status === 'LODGED' || b.status === 'ATO_CONFIRMED',
+  );
+
+  const activeBas =
+    outstandingBasReturns.sort((a: BasReturn, b: BasReturn) => {
+      const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
+      const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
+      return aDue - bDue;
+    })[0] ?? null;
+
+  const activePeriod = activeBas
+    ? periods.find((p: Period) => p.id === activeBas.periodId)
+    : currentPeriod;
+
   // Check locked periods for completed workflows
   const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
 
@@ -145,12 +161,12 @@ export function BasWorkflowPage() {
   const hasIntegrations = connectedIntegrations.length > 0;
   const hasSynced = connectedIntegrations.some((i: Integration) => i.lastSyncAt);
 
-  // BAS for current period
-  const currentBas = currentPeriod
-    ? basReturns.find((b: BasReturn) => b.periodId === currentPeriod.id)
-    : null;
-  const hasBasPrepared = !!currentBas;
-  const hasBasLodged = currentBas?.status === 'LODGED' || currentBas?.status === 'ATO_CONFIRMED';
+  // BAS for the active workflow period
+  const hasBasPrepared = !!activeBas;
+  const hasBasLodged =
+    activeBas?.status === 'LODGED' ||
+    activeBas?.status === 'ATO_CONFIRMED' ||
+    activeBas?.status === 'PAID';
 
   // Upcoming obligations
   const pendingObligations = obligations.filter(
@@ -165,7 +181,7 @@ export function BasWorkflowPage() {
   const [step1Status, step2Status, step3Status, step4Status, step5Status] = deriveStepStatuses({
     hasIntegrations,
     hasSynced,
-    hasCurrentPeriod: !!currentPeriod,
+    hasCurrentPeriod: !!activePeriod,
     hasBasPrepared,
     hasBasLodged,
   });
@@ -195,13 +211,13 @@ export function BasWorkflowPage() {
       description:
         'Review imported transactions in the ledger. Allocate tax amounts to designated accounts.',
       status: step2Status,
-      detail: currentPeriod
-        ? `Current period: ${formatDate(currentPeriod.startDate)} — ${formatDate(currentPeriod.endDate)}`
+      detail: activePeriod
+        ? `Working period: ${formatDate(activePeriod.startDate)} — ${formatDate(activePeriod.endDate)}`
         : 'Create a period to begin',
-      actionLabel: currentPeriod ? 'View Ledger' : 'Create Period',
-      actionHref: currentPeriod ? '/ledger' : '/periods',
-      secondaryActionLabel: currentPeriod ? 'Allocate Taxes' : undefined,
-      secondaryActionHref: currentPeriod ? '/allocations' : undefined,
+      actionLabel: activePeriod ? 'View Ledger' : 'Create Period',
+      actionHref: activePeriod ? '/ledger' : '/periods',
+      secondaryActionLabel: activePeriod ? 'Allocate Taxes' : undefined,
+      secondaryActionHref: activePeriod ? '/allocations' : undefined,
       icon: BookOpen,
     },
     {
@@ -214,7 +230,7 @@ export function BasWorkflowPage() {
       detail:
         step3Status === 'complete'
           ? 'Reconciliation complete'
-          : currentPeriod
+          : activePeriod
             ? 'Reconciliation pending'
             : 'Waiting for period data',
       actionLabel: 'Reconcile Now',
@@ -229,7 +245,7 @@ export function BasWorkflowPage() {
         'Auto-fill your Business Activity Statement from reconciled data. Review all fields before lodging.',
       status: step4Status,
       detail: hasBasPrepared
-        ? `BAS prepared — Total payable: ${formatCurrency(currentBas!.totalPayableCents)}`
+        ? `BAS prepared — Total payable: ${formatCurrency(activeBas!.totalPayableCents)}`
         : 'BAS not yet prepared',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'Prepare BAS',
       actionHref: '/bas',
@@ -243,7 +259,7 @@ export function BasWorkflowPage() {
         'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
       status: step5Status,
       detail: hasBasLodged
-        ? `BAS lodged${currentBas?.atoReferenceNumber ? ` — ATO Ref: ${currentBas.atoReferenceNumber}` : ''}`
+        ? `BAS lodged${activeBas?.atoReferenceNumber ? ` — ATO Ref: ${activeBas.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
       actionLabel: hasBasLodged ? 'View Evidence' : 'Lodge BAS',
       actionHref: hasBasLodged ? '/evidence' : '/bas',
