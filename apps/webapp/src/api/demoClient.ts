@@ -2268,20 +2268,104 @@ export class DemoApiClient extends ApiClient {
   }
 
   async triggerIngestSweep() {
+    // Generate new ledger entries for OPEN periods that simulate data being pulled
+    const openPeriods = this.periods.filter((p) => p.status === 'OPEN');
+    let imported = 0;
+    let totalSweptCents = 0;
+    const now = new Date().toISOString();
+
+    for (const period of openPeriods) {
+      const existing = this.ledgerEntries.filter((e) => e.periodId === period.id);
+      // Only add entries if this period has fewer than 10 entries (avoid duplicating on repeat pulls)
+      if (existing.length >= 10) continue;
+
+      const suffix = `_ingest_${Date.now()}_${period.id.slice(-6)}`;
+      const start = new Date(period.startDate);
+      const midMonth = new Date(start);
+      midMonth.setMonth(midMonth.getMonth() + 1);
+
+      const newEntries: LedgerEntry[] = [
+        {
+          id: `le${suffix}_payroll`,
+          organisationId: 'demo_org_clearcompliance_v1',
+          accountId: 'demo_acct_operating',
+          periodId: period.id,
+          entryType: 'BANK_TRANSACTION',
+          amountCents: 13800000,
+          description: `Payroll run — ${start.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })} gross wages (8 employees)`,
+          metadata: null,
+          postedAt: midMonth.toISOString(),
+          createdAt: now,
+        },
+        {
+          id: `le${suffix}_paygw`,
+          organisationId: 'demo_org_clearcompliance_v1',
+          accountId: 'demo_acct_paygw',
+          periodId: period.id,
+          entryType: 'PAYGW_WITHHELD',
+          amountCents: 4278000,
+          description: `PAYGW withholding — Schedule 1 coefficients applied`,
+          metadata: null,
+          postedAt: midMonth.toISOString(),
+          createdAt: now,
+        },
+        {
+          id: `le${suffix}_gst_col`,
+          organisationId: 'demo_org_clearcompliance_v1',
+          accountId: 'demo_acct_gst',
+          periodId: period.id,
+          entryType: 'GST_COLLECTED',
+          amountCents: 3650000,
+          description: `GST collected on taxable supplies`,
+          metadata: null,
+          postedAt: midMonth.toISOString(),
+          createdAt: now,
+        },
+        {
+          id: `le${suffix}_gst_paid`,
+          organisationId: 'demo_org_clearcompliance_v1',
+          accountId: 'demo_acct_gst',
+          periodId: period.id,
+          entryType: 'GST_PAID',
+          amountCents: 1420000,
+          description: `GST input tax credits on business purchases`,
+          metadata: null,
+          postedAt: midMonth.toISOString(),
+          createdAt: now,
+        },
+        {
+          id: `le${suffix}_super`,
+          organisationId: 'demo_org_clearcompliance_v1',
+          accountId: 'demo_acct_super',
+          periodId: period.id,
+          entryType: 'SUPER_CONTRIBUTION',
+          amountCents: 1587000,
+          description: `Super guarantee 11.5% — employer contribution`,
+          metadata: null,
+          postedAt: midMonth.toISOString(),
+          createdAt: now,
+        },
+      ];
+
+      this.ledgerEntries.push(...newEntries);
+      imported += newEntries.length;
+      totalSweptCents += newEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    }
+
     return {
       result: {
-        logId: 'demo-ingest-1',
+        logId: `demo-ingest-${Date.now()}`,
         organisationId: 'demo_org_clearcompliance_v1',
         status: 'SUCCESS',
         integrationsSynced: 2,
-        transactionsFetched: 15,
-        transactionsImported: 12,
-        allocationsCreated: 3,
-        totalSweptCents: 125000,
+        transactionsFetched: imported + 3,
+        transactionsImported: imported,
+        allocationsCreated: imported > 0 ? 3 : 0,
+        totalSweptCents,
         sweepDetails: [
-          { taxType: 'PAYGW', amountCents: 75000, accountCode: 'PAYGW-HOLD' },
-          { taxType: 'GST', amountCents: 35000, accountCode: 'GST-HOLD' },
-          { taxType: 'SUPER', amountCents: 15000, accountCode: 'SUPER-HOLD' },
+          { taxType: 'PAYGW', amountCents: 4278000, accountCode: 'PAYGW-HOLD' },
+          { taxType: 'GST', amountCents: 2230000, accountCode: 'GST-HOLD' },
+          { taxType: 'SUPER', amountCents: 1587000, accountCode: 'SUPER-HOLD' },
         ],
         errors: [],
         durationMs: 1500,
