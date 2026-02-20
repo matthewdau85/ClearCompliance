@@ -18,7 +18,10 @@
  */
 export interface GstConfig {
   standardRate: number;
+  /** GST-free categories (no GST charged, but ITCs claimable on inputs) */
   exemptions: string[];
+  /** Input-taxed categories (no GST charged, and NO ITCs claimable on related inputs) */
+  inputTaxedCategories?: string[];
 }
 
 /**
@@ -47,8 +50,10 @@ export interface GstResult {
   gstInclusiveAmountCents: number;
   /** GST rate applied */
   rate: number;
-  /** Whether category is exempt */
+  /** Whether category is exempt (GST-free or input-taxed) */
   isExempt: boolean;
+  /** Exemption classification: GST_FREE (ITCs claimable), INPUT_TAXED (no ITCs), or null (taxable) */
+  exemptionType: 'GST_FREE' | 'INPUT_TAXED' | null;
 }
 
 /**
@@ -90,10 +95,24 @@ export class GstCalculator {
         gstInclusiveAmountCents: 0,
         rate: 0,
         isExempt: false,
+        exemptionType: null,
       };
     }
 
-    // Check for exemptions
+    // Check for input-taxed categories (no GST, no ITCs claimable)
+    if (input.category && this.config.inputTaxedCategories?.includes(input.category)) {
+      return {
+        inputAmountCents: input.amountCents,
+        gstAmountCents: 0,
+        gstExclusiveAmountCents: input.amountCents,
+        gstInclusiveAmountCents: input.amountCents,
+        rate: 0,
+        isExempt: true,
+        exemptionType: 'INPUT_TAXED',
+      };
+    }
+
+    // Check for GST-free categories (no GST, but ITCs ARE claimable on inputs)
     if (input.category && this.config.exemptions.includes(input.category)) {
       return {
         inputAmountCents: input.amountCents,
@@ -102,6 +121,7 @@ export class GstCalculator {
         gstInclusiveAmountCents: input.amountCents,
         rate: 0,
         isExempt: true,
+        exemptionType: 'GST_FREE',
       };
     }
 
@@ -121,6 +141,7 @@ export class GstCalculator {
         gstInclusiveAmountCents: input.amountCents,
         rate,
         isExempt: false,
+        exemptionType: null,
       };
     } else {
       // GST-exclusive: need to add GST
@@ -134,6 +155,7 @@ export class GstCalculator {
         gstInclusiveAmountCents,
         rate,
         isExempt: false,
+        exemptionType: null,
       };
     }
   }

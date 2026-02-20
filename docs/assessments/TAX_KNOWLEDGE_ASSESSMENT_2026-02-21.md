@@ -6,11 +6,17 @@
 
 ---
 
-## Overall Grade: B- (Competent Breadth, Shallow Depth)
+## Overall Grade: B (Competent Breadth, Improving Depth)
 
-The codebase covers 10 tax types — impressive scope. But most calculators are thin wrappers around a single multiplication. Only PAYGW and Medicare Levy have genuine algorithmic depth. Several calculators have material simplifications that would produce incorrect results in common real-world scenarios.
+> **Updated 2026-02-21:** Following the initial assessment, material fixes were applied:
+> LCT formula corrected (added /1.1 GST removal), super max contribution base
+> now pro-rated by pay period, GST-free vs input-taxed categories properly
+> separated, WA diminishing payroll tax threshold implemented, and au-2025
+> LCT thresholds corrected to ATO-published values.
 
-**This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgement. But the niche tax calculators are simplified to the point where some would produce incorrect results.
+The codebase covers 10 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, GST, and Payroll Tax calculators have been corrected. FBT remains a stub requiring external benefit valuation.
+
+**This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgement with the 14-field override system as a safety net.
 
 ---
 
@@ -19,15 +25,15 @@ The codebase covers 10 tax types — impressive scope. But most calculators are 
 | Tax Type | Depth | Accuracy | Edge Cases | Grade |
 |----------|-------|----------|------------|-------|
 | **PAYGW** | Deep | High (Scale 1/2 only) | Good | **A-** |
-| **GST** | Basic | Adequate for BAS | Minimal | **C+** |
-| **Superannuation** | Basic | Has a bug | Minimal | **C** |
+| **GST** | Basic | Correct classification | Minimal | **B-** |
+| **Superannuation** | Basic | Correct (pro-rated) | Pay periods | **B-** |
 | **FBT** | Stub | Arithmetic correct | None | **D+** |
 | **Medicare Levy** | Moderate | Good | Some | **B** |
 | **PAYG Instalments** | Basic | Adequate | Minimal | **C+** |
 | **Fuel Tax Credits** | Basic | Adequate | Minimal | **C** |
 | **Wine Equalisation Tax** | Basic | Adequate | Minimal | **C** |
-| **Luxury Car Tax** | Basic | **Has a formula error** | None | **D** |
-| **Payroll Tax** | Basic | **Threshold model wrong** | None | **D+** |
+| **Luxury Car Tax** | Basic | **Correct formula** | None | **B-** |
+| **Payroll Tax** | Basic | WA diminishing, others flat | WA | **C+** |
 
 ---
 

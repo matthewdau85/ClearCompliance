@@ -27,7 +27,14 @@ export interface PayrollTaxJurisdictionConfig {
   jurisdiction: string;
   rate: number;
   thresholdCents: number;
-  marginalCapCents?: number;
+  /**
+   * Upper payroll limit for diminishing threshold calculation.
+   * When set, the deduction tapers linearly from full threshold at
+   * thresholdCents down to zero at this ceiling.
+   * Formula: deduction = threshold × (1 - (wages - threshold) / (ceiling - threshold))
+   * Used by WA ($7.5M ceiling). NSW, VIC, SA, ACT, NT use flat thresholds.
+   */
+  diminishingCeilingCents?: number;
   mentalHealthSurcharge?: Array<{
     minPayrollCents: number;
     rate: number;
@@ -118,10 +125,28 @@ export class PayrollTaxCalculator {
       };
     }
 
-    const taxablePayrollCents = Math.max(
-      0,
-      input.annualPayrollCents - jurisdictionConfig.thresholdCents,
-    );
+    // Calculate effective deduction (may diminish for jurisdictions with a ceiling)
+    let deductionCents: number;
+    if (
+      jurisdictionConfig.diminishingCeilingCents &&
+      input.annualPayrollCents > jurisdictionConfig.thresholdCents
+    ) {
+      if (input.annualPayrollCents >= jurisdictionConfig.diminishingCeilingCents) {
+        // Above ceiling: no deduction at all
+        deductionCents = 0;
+      } else {
+        // Between threshold and ceiling: linear taper
+        const range =
+          jurisdictionConfig.diminishingCeilingCents - jurisdictionConfig.thresholdCents;
+        const excess = input.annualPayrollCents - jurisdictionConfig.thresholdCents;
+        deductionCents = Math.round(jurisdictionConfig.thresholdCents * (1 - excess / range));
+      }
+    } else {
+      // Flat threshold (NSW, VIC, SA, ACT, NT, TAS)
+      deductionCents = jurisdictionConfig.thresholdCents;
+    }
+
+    const taxablePayrollCents = Math.max(0, input.annualPayrollCents - deductionCents);
     const payrollTaxCents = Math.round(taxablePayrollCents * jurisdictionConfig.rate);
 
     // Mental health surcharge (VIC only)

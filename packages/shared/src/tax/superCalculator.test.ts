@@ -361,6 +361,60 @@ describe('SuperCalculator (2025-26)', () => {
     });
   });
 
+  describe('pay period pro-rating of max contribution base', () => {
+    it('should pro-rate quarterly $62,500 cap to weekly (3/13 of quarterly)', () => {
+      // Weekly cap = round(6250000 * 3 / 13) = round(1442308) = 1442308
+      const weeklyCap = Math.round((6250000 * 3) / 13);
+      expect(calculator.getMaxContributionBaseForPeriod('WEEKLY')).toBe(weeklyCap);
+
+      // $20,000 weekly OTE should be capped
+      const result = calculator.calculate({ oteCents: 2000000, payPeriod: 'WEEKLY' });
+      expect(result.wasCapped).toBe(true);
+      expect(result.cappedOteCents).toBe(weeklyCap);
+      expect(result.superAmountCents).toBe(Math.round(weeklyCap * 0.12));
+    });
+
+    it('should pro-rate quarterly cap to fortnightly (6/13 of quarterly)', () => {
+      const fortnightlyCap = Math.round((6250000 * 6) / 13);
+      expect(calculator.getMaxContributionBaseForPeriod('FORTNIGHTLY')).toBe(fortnightlyCap);
+
+      const result = calculator.calculate({ oteCents: 5000000, payPeriod: 'FORTNIGHTLY' });
+      expect(result.wasCapped).toBe(true);
+      expect(result.cappedOteCents).toBe(fortnightlyCap);
+    });
+
+    it('should pro-rate quarterly cap to monthly (1/3 of quarterly)', () => {
+      const monthlyCap = Math.round(6250000 / 3);
+      expect(calculator.getMaxContributionBaseForPeriod('MONTHLY')).toBe(monthlyCap);
+
+      // $25,000 monthly OTE should be capped (cap is ~$20,833)
+      const result = calculator.calculate({ oteCents: 2500000, payPeriod: 'MONTHLY' });
+      expect(result.wasCapped).toBe(true);
+      expect(result.cappedOteCents).toBe(monthlyCap);
+    });
+
+    it('should use full quarterly cap for QUARTERLY period', () => {
+      expect(calculator.getMaxContributionBaseForPeriod('QUARTERLY')).toBe(6250000);
+    });
+
+    it('should multiply quarterly cap by 4 for ANNUAL period', () => {
+      expect(calculator.getMaxContributionBaseForPeriod('ANNUAL')).toBe(25000000);
+    });
+
+    it('should not cap weekly OTE below weekly cap', () => {
+      const weeklyCap = Math.round((6250000 * 3) / 13);
+      const result = calculator.calculate({ oteCents: weeklyCap - 1, payPeriod: 'WEEKLY' });
+      expect(result.wasCapped).toBe(false);
+    });
+
+    it('should calculate correct super for weekly pay below cap', () => {
+      // $1000 weekly OTE, well below weekly cap
+      const result = calculator.calculate({ oteCents: 100000, payPeriod: 'WEEKLY' });
+      expect(result.wasCapped).toBe(false);
+      expect(result.superAmountCents).toBe(12000); // 12% of $1000
+    });
+  });
+
   describe('determinism (2025-26)', () => {
     it('should produce identical results across 100 iterations at 12%', () => {
       const input = { oteCents: 5555555, payPeriod: 'QUARTERLY' as const };

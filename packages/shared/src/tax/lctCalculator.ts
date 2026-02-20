@@ -6,15 +6,13 @@
  * - Standard vehicles: $69,152 (2024-25)
  * - Fuel-efficient vehicles: $76,950 (2024-25)
  *
- * Formula:
- *   taxableAmount = max(0, carValue - threshold)
- *   lctAmount     = round(taxableAmount × rate)
+ * Formula (ATO):
+ *   taxableExcess = max(0, carValue - threshold)
+ *   lctAmount     = round((taxableExcess / 1.1) × rate)
  *
  * The LCT value is the GST-inclusive price minus the threshold,
- * divided by 1.1 (to remove GST), then multiplied by the LCT rate.
- *
- * Simplified formula (used here):
- *   lctAmount = round(max(0, carValue - threshold) × rate)
+ * divided by 1.1 (to remove GST from the excess), then multiplied
+ * by the LCT rate (33%).
  *
  * MUST be deterministic: same inputs → same outputs
  *
@@ -53,8 +51,10 @@ export interface LctResult {
   carValueCents: number;
   /** Applicable threshold in cents */
   thresholdCents: number;
-  /** Taxable amount above threshold in cents */
+  /** GST-inclusive excess above threshold in cents */
   taxableAmountCents: number;
+  /** GST-exclusive taxable amount (excess / 1.1) in cents */
+  gstExclusiveTaxableAmountCents: number;
   /** LCT amount payable in cents */
   lctAmountCents: number;
   /** LCT rate applied */
@@ -93,19 +93,24 @@ export class LctCalculator {
         carValueCents: 0,
         thresholdCents,
         taxableAmountCents: 0,
+        gstExclusiveTaxableAmountCents: 0,
         lctAmountCents: 0,
         rate: this.config.rate,
         isFuelEfficient: input.isFuelEfficient,
       };
     }
 
+    // GST-inclusive excess above threshold
     const taxableAmountCents = Math.max(0, input.carValueCents - thresholdCents);
-    const lctAmountCents = Math.round(taxableAmountCents * this.config.rate);
+    // Remove GST from the excess (/1.1) before applying LCT rate
+    const gstExclusiveTaxableAmountCents = Math.round(taxableAmountCents / 1.1);
+    const lctAmountCents = Math.round(gstExclusiveTaxableAmountCents * this.config.rate);
 
     return {
       carValueCents: input.carValueCents,
       thresholdCents,
       taxableAmountCents,
+      gstExclusiveTaxableAmountCents,
       lctAmountCents,
       rate: this.config.rate,
       isFuelEfficient: input.isFuelEfficient,

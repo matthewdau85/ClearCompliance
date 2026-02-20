@@ -89,9 +89,12 @@ export class SuperCalculator {
     let applicableOte = input.oteCents;
     let wasCapped = false;
 
-    // Apply maximum contribution base
-    if (input.oteCents > this.config.maxContributionBaseCents) {
-      applicableOte = this.config.maxContributionBaseCents;
+    // Pro-rate quarterly max contribution base for the actual pay period
+    const periodCapCents = this.getMaxContributionBaseForPeriod(input.payPeriod);
+
+    // Apply maximum contribution base (pro-rated)
+    if (input.oteCents > periodCapCents) {
+      applicableOte = periodCapCents;
       wasCapped = true;
     }
 
@@ -103,15 +106,44 @@ export class SuperCalculator {
       superAmountCents,
       rate: this.config.guaranteeRate,
       wasCapped,
-      cappedOteCents: wasCapped ? this.config.maxContributionBaseCents : undefined,
+      cappedOteCents: wasCapped ? periodCapCents : undefined,
     };
   }
 
   /**
-   * Get the maximum contribution base for the configured period
+   * Get the quarterly maximum contribution base
    */
   getMaxContributionBase(): number {
     return this.config.maxContributionBaseCents;
+  }
+
+  /**
+   * Get the maximum contribution base pro-rated for a specific pay period.
+   *
+   * The ATO publishes quarterly max contribution base. For non-quarterly
+   * pay periods, the cap must be pro-rated:
+   * - WEEKLY: quarterly × 3/13 (13 weeks per quarter)
+   * - FORTNIGHTLY: quarterly × 6/13
+   * - MONTHLY: quarterly / 3
+   * - QUARTERLY: unchanged
+   * - ANNUAL: quarterly × 4
+   */
+  getMaxContributionBaseForPeriod(payPeriod: SuperInput['payPeriod']): number {
+    const quarterly = this.config.maxContributionBaseCents;
+    switch (payPeriod) {
+      case 'WEEKLY':
+        return Math.round((quarterly * 3) / 13);
+      case 'FORTNIGHTLY':
+        return Math.round((quarterly * 6) / 13);
+      case 'MONTHLY':
+        return Math.round(quarterly / 3);
+      case 'QUARTERLY':
+        return quarterly;
+      case 'ANNUAL':
+        return quarterly * 4;
+      default:
+        return quarterly;
+    }
   }
 
   /**
