@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "pnpm --filter @clearcompliance/api-gateway dev",
     "dev:webapp": "pnpm --filter @clearcompliance/webapp dev",
+    "dev:real": "bash scripts/dev-real.sh",
+    "dev:mock": "bash scripts/dev-mock.sh",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
@@ -37,6 +39,9 @@
     "docker:logs": "docker compose logs -f",
     "docker:dev": "docker compose -f docker-compose.dev.yml up -d",
     "docker:dev:down": "docker compose -f docker-compose.dev.yml down",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
+    "db:reset": "docker compose -f docker-compose.dev.yml down -v && docker compose -f docker-compose.dev.yml up -d",
     "prepare": "husky"
   },
   "devDependencies": {

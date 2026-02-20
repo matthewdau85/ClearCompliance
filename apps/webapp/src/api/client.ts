@@ -226,6 +226,8 @@ export function isMfaRequired(response: LoginResponse): response is MfaRequiredR
 export interface OrgSettings {
   id: string;
   name: string;
+  abn: string | null;
+  acn: string | null;
   learnModuleEnabled: boolean;
   wizardCompletedAt: string | null;
   reconciliationThresholdPercent: number;
@@ -239,6 +241,10 @@ export interface OrgSettings {
   enabledTaxTypes: string[];
   autoIngestEnabled: boolean;
   lastIngestAt: string | null;
+  termsAcceptedAt: string | null;
+  termsVersion: string | null;
+  payToConsentAt: string | null;
+  paymentTimingStrategy: string;
 }
 
 export interface IngestSweepStatus {
@@ -500,8 +506,14 @@ export class ApiClient {
   // Auth
   // ============================================================================
 
-  async signup(orgName: string, email: string, password: string): Promise<AuthResponse> {
-    return this.request('POST', '/v1/auth/signup', { orgName, email, password });
+  async signup(
+    orgName: string,
+    email: string,
+    password: string,
+    name?: string,
+    acceptTerms?: boolean,
+  ): Promise<AuthResponse> {
+    return this.request('POST', '/v1/auth/signup', { orgName, name, email, password, acceptTerms });
   }
 
   async login(email: string, password: string): Promise<LoginResponse> {
@@ -624,6 +636,8 @@ export class ApiClient {
       Pick<
         OrgSettings,
         | 'name'
+        | 'abn'
+        | 'acn'
         | 'learnModuleEnabled'
         | 'wizardCompletedAt'
         | 'payToEnabled'
@@ -635,6 +649,10 @@ export class ApiClient {
         | 'sweepFrequency'
         | 'enabledTaxTypes'
         | 'autoIngestEnabled'
+        | 'paymentTimingStrategy'
+        | 'termsAcceptedAt'
+        | 'termsVersion'
+        | 'payToConsentAt'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {

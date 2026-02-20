@@ -26,6 +26,7 @@ import {
   DetailPanel,
   DetailRow,
 } from '@/components/shared';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatLabel, formatDate } from '@/lib/utils';
 // PayToAgreement and PayToPayment types inferred from hook return values
 import {
@@ -66,6 +67,7 @@ const FREQUENCIES = ['QUARTERLY', 'MONTHLY', 'AD_HOC'] as const;
 
 export function PayToPage() {
   const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
   const { success, error: showError } = useToast();
 
   const { data: agreementsData, isLoading: loadingAgreements } = usePayToAgreements(client);
@@ -208,7 +210,7 @@ export function PayToPage() {
                       <span>Freq: {formatLabel(agreement.frequency)}</span>
                     </div>
                   </div>
-                  {agreement.status === 'ACTIVE' && (
+                  {!isReadOnly && agreement.status === 'ACTIVE' && (
                     <Button
                       variant="destructive"
                       size="sm"
@@ -228,92 +230,94 @@ export function PayToPage() {
         </CardContent>
       </Card>
 
-      {/* Create Agreement */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Create Agreement</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Provider</label>
-              <select
-                value={provider}
-                onChange={(e) => setProvider(e.target.value)}
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              >
-                {PROVIDERS.map((p) => (
-                  <option key={p} value={p}>
-                    {formatLabel(p)}
-                  </option>
-                ))}
-              </select>
+      {/* Create Agreement — OWNER/ADMIN only */}
+      {!isReadOnly && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Create Agreement</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Provider</label>
+                <select
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value)}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  {PROVIDERS.map((p) => (
+                    <option key={p} value={p}>
+                      {formatLabel(p)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Debtor Name</label>
+                <input
+                  type="text"
+                  value={debtorName}
+                  onChange={(e) => setDebtorName(e.target.value)}
+                  placeholder="Business name"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">BSB</label>
+                <input
+                  type="text"
+                  value={bsb}
+                  onChange={(e) => setBsb(e.target.value)}
+                  placeholder="063-021"
+                  maxLength={7}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Number</label>
+                <input
+                  type="text"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value)}
+                  placeholder="12345678"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Max Amount ($)</label>
+                <input
+                  type="number"
+                  value={maxAmount}
+                  onChange={(e) => setMaxAmount(e.target.value)}
+                  placeholder="500000.00"
+                  min="0"
+                  step="0.01"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Frequency</label>
+                <select
+                  value={frequency}
+                  onChange={(e) => setFrequency(e.target.value)}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  {FREQUENCIES.map((f) => (
+                    <option key={f} value={f}>
+                      {formatLabel(f)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Debtor Name</label>
-              <input
-                type="text"
-                value={debtorName}
-                onChange={(e) => setDebtorName(e.target.value)}
-                placeholder="Business name"
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              />
+            <div className="mt-4">
+              <Button onClick={handleCreate} disabled={createAgreement.isPending}>
+                {createAgreement.isPending ? 'Creating...' : 'Create Agreement'}
+              </Button>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">BSB</label>
-              <input
-                type="text"
-                value={bsb}
-                onChange={(e) => setBsb(e.target.value)}
-                placeholder="063-021"
-                maxLength={7}
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Account Number</label>
-              <input
-                type="text"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                placeholder="12345678"
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Max Amount ($)</label>
-              <input
-                type="number"
-                value={maxAmount}
-                onChange={(e) => setMaxAmount(e.target.value)}
-                placeholder="500000.00"
-                min="0"
-                step="0.01"
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Frequency</label>
-              <select
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value)}
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-              >
-                {FREQUENCIES.map((f) => (
-                  <option key={f} value={f}>
-                    {formatLabel(f)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="mt-4">
-            <Button onClick={handleCreate} disabled={createAgreement.isPending}>
-              {createAgreement.isPending ? 'Creating...' : 'Create Agreement'}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Payments Table */}
       <Card>

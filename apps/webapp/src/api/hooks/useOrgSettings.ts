@@ -21,6 +21,8 @@ export function useUpdateOrgSettings(client: ApiClient) {
       data: Partial<
         Pick<
           OrgSettings,
+          | 'abn'
+          | 'acn'
           | 'learnModuleEnabled'
           | 'wizardCompletedAt'
           | 'payToEnabled'
@@ -32,6 +34,10 @@ export function useUpdateOrgSettings(client: ApiClient) {
           | 'sweepFrequency'
           | 'enabledTaxTypes'
           | 'autoIngestEnabled'
+          | 'paymentTimingStrategy'
+          | 'termsAcceptedAt'
+          | 'termsVersion'
+          | 'payToConsentAt'
         >
       >,
     ) => client.updateOrgSettings(data),

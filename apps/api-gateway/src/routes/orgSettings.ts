@@ -11,6 +11,8 @@ import { Action } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const UpdateSettingsSchema = z.object({
+  abn: z.string().max(20).optional().nullable(),
+  acn: z.string().max(20).optional().nullable(),
   learnModuleEnabled: z.boolean().optional(),
   wizardCompletedAt: z.string().datetime().optional(),
   payToEnabled: z.boolean().optional(),
@@ -44,6 +46,9 @@ const UpdateSettingsSchema = z.object({
   atoBpayBillerCode: z.string().max(20).optional().nullable(),
   atoBpayCRN: z.string().max(30).optional().nullable(),
   atoNppPayeeId: z.string().max(50).optional().nullable(),
+  termsAcceptedAt: z.string().datetime().optional(),
+  termsVersion: z.string().max(20).optional(),
+  payToConsentAt: z.string().datetime().optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -62,6 +67,8 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           name: true,
+          abn: true,
+          acn: true,
           learnModuleEnabled: true,
           wizardCompletedAt: true,
           reconciliationThresholdPercent: true,
@@ -79,6 +86,9 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           atoBpayBillerCode: true,
           atoBpayCRN: true,
           atoNppPayeeId: true,
+          termsAcceptedAt: true,
+          termsVersion: true,
+          payToConsentAt: true,
         },
       });
       if (!org) {
@@ -117,6 +127,12 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       const body = UpdateSettingsSchema.parse(request.body);
 
       const data: Record<string, unknown> = {};
+      if (body.abn !== undefined) {
+        data.abn = body.abn;
+      }
+      if (body.acn !== undefined) {
+        data.acn = body.acn;
+      }
       if (body.learnModuleEnabled !== undefined) {
         data.learnModuleEnabled = body.learnModuleEnabled;
       }
@@ -162,6 +178,15 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.atoNppPayeeId !== undefined) {
         data.atoNppPayeeId = body.atoNppPayeeId;
       }
+      if (body.termsAcceptedAt !== undefined) {
+        data.termsAcceptedAt = new Date(body.termsAcceptedAt);
+      }
+      if (body.termsVersion !== undefined) {
+        data.termsVersion = body.termsVersion;
+      }
+      if (body.payToConsentAt !== undefined) {
+        data.payToConsentAt = new Date(body.payToConsentAt);
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -169,6 +194,8 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
         select: {
           id: true,
           name: true,
+          abn: true,
+          acn: true,
           learnModuleEnabled: true,
           wizardCompletedAt: true,
           reconciliationThresholdPercent: true,
@@ -186,6 +213,9 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           atoBpayBillerCode: true,
           atoBpayCRN: true,
           atoNppPayeeId: true,
+          termsAcceptedAt: true,
+          termsVersion: true,
+          payToConsentAt: true,
         },
       });
 

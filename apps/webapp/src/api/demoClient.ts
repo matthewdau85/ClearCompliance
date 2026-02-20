@@ -129,6 +129,8 @@ export class DemoApiClient extends ApiClient {
   private static readonly DEFAULT_SETTINGS: OrgSettings = {
     id: 'demo_org_clearcompliance_v1',
     name: 'Greenfield Consulting Pty Ltd',
+    abn: '51 824 753 556',
+    acn: null,
     learnModuleEnabled: true,
     wizardCompletedAt: '2024-06-15T00:00:00.000Z',
     reconciliationThresholdPercent: 2.0,
@@ -153,6 +155,10 @@ export class DemoApiClient extends ApiClient {
     ],
     autoIngestEnabled: true,
     lastIngestAt: '2026-02-01T09:15:03.400Z',
+    termsAcceptedAt: '2024-06-15T00:00:00.000Z',
+    termsVersion: '1.0.0',
+    payToConsentAt: '2024-06-15T00:00:00.000Z',
+    paymentTimingStrategy: 'IMMEDIATE',
   };
 
   // Mutable state for demo data that can be modified
@@ -189,7 +195,13 @@ export class DemoApiClient extends ApiClient {
   // Auth
   // ============================================================================
 
-  async signup(_orgName: string, _email: string, _password: string): Promise<AuthResponse> {
+  async signup(
+    _orgName: string,
+    _email: string,
+    _password: string,
+    _name?: string,
+    _acceptTerms?: boolean,
+  ): Promise<AuthResponse> {
     return {
       user: {
         id: 'demo_user_admin',
