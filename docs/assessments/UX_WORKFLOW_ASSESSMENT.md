@@ -278,10 +278,10 @@
 | Concern | Assessment |
 |---------|------------|
 | Workflow-to-BAS mapping | The 5 steps (Ingest, Review & Allocate, Reconcile, Prepare BAS, Lodge & Pay) map directly to the BAS agent's quarterly workflow. This is the standard process: pull data, classify transactions, reconcile to bank, prepare BAS, lodge and pay. No steps are missing. No extraneous steps are included. |
-| Evidence trail | Step 5 changes its action label to "View Evidence" and links to `/evidence` after BAS lodgement. The completed period history section shows locked periods with BAS totals. The evidence trail remains accessible through the Review group (Evidence, Audit Log). |
+| Evidence trail | Step 5 changes its action label to "View Evidence" and links to `/evidence` after BAS lodgment. The completed period history section shows locked periods with BAS totals. The evidence trail remains accessible through the Review group (Evidence, Audit Log). |
 | Period history | The workflow page shows up to 3 most recently completed (locked) periods with their BAS totals. This gives the agent a quick reference for prior quarters without navigating to the Periods page. A "View all" link is provided for agents managing many periods. |
 | Multi-client efficiency | The sidebar restructuring places Integrations and Settings in the Setup group, separate from the daily workflow items in Do Now and Manage. For an agent switching between clients, the Do Now group (Dashboard, Workflow, Alerts, Obligations) provides immediate situational awareness. |
-| Remaining gap | The workflow page shows only one "current" period (the most recent OPEN period). A BAS agent managing multiple open periods simultaneously (e.g., catch-up lodgements) would need to navigate to the Periods page to see all open periods. The workflow page is optimised for the common case (one active BAS cycle), not the catch-up scenario. |
+| Remaining gap | The workflow page shows only one "current" period (the most recent OPEN period). A BAS agent managing multiple open periods simultaneously (e.g., catch-up lodgments) would need to navigate to the Periods page to see all open periods. The workflow page is optimised for the common case (one active BAS cycle), not the catch-up scenario. |
 
 ---
 
@@ -296,7 +296,7 @@
 | No functionality removed | All 30 pre-existing pages remain. The Audit Log, Evidence, and Incidents pages are untouched. They have moved from the Compliance and Admin groups to the Review group, but their routes, content, and functionality are unchanged. |
 | Audit log accessibility | Audit Log is now in the Review group (previously in Admin). It remains accessible at `/audit` and is visible to all authenticated users after wizard completion. The progressive disclosure does hide it before wizard completion, which is appropriate since no auditable activity occurs before the wizard is completed. |
 | RBAC unchanged | No permission checks were added, removed, or modified. The `BasWorkflowPage` is a read-only component that calls existing hooks. All underlying API endpoints enforce the same RBAC they always have. |
-| Evidence pages preserved | Evidence Packs page remains at `/evidence`. The workflow page links to it as the action for Step 5 after lodgement. The page itself is unmodified. |
+| Evidence pages preserved | Evidence Packs page remains at `/evidence`. The workflow page links to it as the action for Step 5 after lodgment. The page itself is unmodified. |
 | Data integrity | The workflow step statuses are derived from read-only API data. No mutations are triggered by viewing the workflow page. Step status cannot be manually overridden by the user. |
 
 ---
@@ -343,7 +343,7 @@
 | Data integrity preserved | The workflow page is read-only. It derives step statuses from existing API data without modifying any records. No new write operations introduced. |
 | No shortcuts in tax calculations | The BAS preparation engine, PAYGW coefficient calculator, GST calculator, and all other tax computation logic are untouched by these changes. The workflow page links to BAS preparation; it does not perform BAS preparation. |
 | Audit trail intact | The hash-chained audit log, immutable ledger entry middleware, and evidence pack generation are unmodified. Audit Log page moved to the Review sidebar group but remains at the same route and with the same functionality. |
-| ATO submission pathway unchanged | BAS lodgement, ATO reference numbers, and payment processing are not modified. The workflow Step 5 ("Lodge & Pay") links to the existing BAS page. |
+| ATO submission pathway unchanged | BAS lodgment, ATO reference numbers, and payment processing are not modified. The workflow Step 5 ("Lodge & Pay") links to the existing BAS page. |
 | No new data collection | No new user data is collected. No new PII is transmitted. The `wizardCompletedAt` field (used for progressive disclosure) is an existing organisation setting, not a new field. |
 
 ---
@@ -357,7 +357,7 @@
 | Concern | Assessment |
 |---------|------------|
 | User dropout reduction | Progressive disclosure reduces the initial navigation surface by 67% (from 24+ items to 8). The workflow page provides an explicit "what to do next" path. Both directly address the dropout risk identified in the Panel Review. This is measurable: track the percentage of users who complete all 5 workflow steps vs. the pre-change baseline (if user analytics are implemented). |
-| Progressive disclosure as retention strategy | The `advanced` flag pattern is extensible. Future features can be gated behind progressive milestones (e.g., "advanced AI features" unlocked after first BAS lodgement). This is a standard SaaS retention technique (cf. Notion's onboarding, Linear's progressive feature unlock). |
+| Progressive disclosure as retention strategy | The `advanced` flag pattern is extensible. Future features can be gated behind progressive milestones (e.g., "advanced AI features" unlocked after first BAS lodgment). This is a standard SaaS retention technique (cf. Notion's onboarding, Linear's progressive feature unlock). |
 | Professional UX | The workflow stepper, priority-sorted dashboard cards, and task-oriented sidebar grouping are patterns found in mature SaaS products (Asana, Monday.com, Gusto). Their presence signals product maturity to potential investors during a demo. |
 | Remaining risk | These are UI improvements to a product with zero paying users and zero real integrations. The Panel Review and Production Readiness Assessment both correctly identify that UX improvements do not substitute for a working Xero integration and real-world validation. The investor concern is not "is the UX good?" but "will anyone use this?" These changes make it more likely that someone who signs up will persist, but they do not address the upstream acquisition problem. |
 
@@ -440,7 +440,7 @@
 |---|---------------|--------|--------|
 | 9 | Implement role-based progressive disclosure: OWNER/SME sees simplified labels ("Check your transactions" vs "Review & Allocate"), ACCOUNTANT/AGENT sees professional labels. Driven by `user.role`. | 1-2 days | Addresses Panel Review vocabulary mismatch concern |
 | 10 | Add push notification triggers for BAS deadlines at 30/14/7/1 day intervals, with "Continue BAS Workflow" deep link. This extends the workflow page's value beyond in-app usage. | 3-5 days | Addresses compliance avoidance behaviour |
-| 11 | Add multi-period workflow support for BAS agents handling catch-up lodgements (period selector within the workflow page). | 2-3 days | Addresses agent catch-up scenario |
+| 11 | Add multi-period workflow support for BAS agents handling catch-up lodgments (period selector within the workflow page). | 2-3 days | Addresses agent catch-up scenario |
 
 ---
 

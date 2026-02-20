@@ -580,7 +580,7 @@ describe('resetDemoData', () => {
     expect((await client.listAccounts()).accounts.length).toBe(beforeCount);
   });
 
-  it('restores BAS returns after lodgement', async () => {
+  it('restores BAS returns after lodgment', async () => {
     const { periods } = await client.listPeriods();
     const openPeriod = periods.find((p) => p.status === 'OPEN');
     if (!openPeriod) return;

@@ -97,7 +97,7 @@
 
 ---
 
-## Pillar 5: BAS Preparation & Lodgement
+## Pillar 5: BAS Preparation & Lodgment
 
 **Status: PASS (with notes)**
 
@@ -275,7 +275,7 @@
 | 2. Immutable Ledger | PASS | 10/10 |
 | 3. Period Lifecycle | PASS | 9/10 |
 | 4. Evidence Packs | PASS | 9/10 |
-| 5. BAS Preparation & Lodgement | PASS (with notes) | 9/10 |
+| 5. BAS Preparation & Lodgment | PASS (with notes) | 9/10 |
 | 6. Reconciliation Engine | PASS | 8/10 |
 | 7. Tenant Isolation | PASS | 9/10 |
 | 8. Authentication & Authorization | PASS | 9/10 |

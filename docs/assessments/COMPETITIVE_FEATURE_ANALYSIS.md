@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-ClearCompliance occupies a unique position in the Australian compliance software market. The platform's core differentiator — **cryptographic provability** — is not offered by any competitor at any price point. Meanwhile, competitors lead on established features like STP Phase 2 lodgement and real-time bank feeds.
+ClearCompliance occupies a unique position in the Australian compliance software market. The platform's core differentiator — **cryptographic provability** — is not offered by any competitor at any price point. Meanwhile, competitors lead on established features like STP Phase 2 lodgment and real-time bank feeds.
 
 ---
 
@@ -14,7 +14,7 @@ ClearCompliance occupies a unique position in the Australian compliance software
 
 ### Category A: Accounting Platforms (Xero, MYOB, QuickBooks)
 
-Mass-market accounting software with BAS/tax as a feature within a broader product. Serve millions of Australian businesses. BAS lodgement is built-in. Tax calculations happen internally but are opaque — users cannot inspect or verify the methodology.
+Mass-market accounting software with BAS/tax as a feature within a broader product. Serve millions of Australian businesses. BAS lodgment is built-in. Tax calculations happen internally but are opaque — users cannot inspect or verify the methodology.
 
 ### Category B: Payroll Platforms (KeyPay, Tanda, Employment Hero)
 
@@ -32,14 +32,14 @@ Large-firm tax management platforms. Full GST/BAS/income tax capability but ente
 
 ## 2. Feature Comparison
 
-### 2.1 Tax Calculation & Lodgement
+### 2.1 Tax Calculation & Lodgment
 
 | Feature | ClearCompliance | Xero/MYOB/QB | KeyPay/Tanda | Yellow Canary | PwC/ONESOURCE |
 |---------|:-:|:-:|:-:|:-:|:-:|
 | PAYGW calculation | **Transparent** | Hidden | Hidden | No | Hidden |
 | GST calculation | Yes | Yes | No | No | Yes |
 | BAS preparation | Yes | Yes | No | No | Yes |
-| BAS lodgement (SBR) | Planned | Yes | No | No | Yes |
+| BAS lodgment (SBR) | Planned | Yes | No | No | Yes |
 | STP Phase 2 | Planned | Yes | Yes | No | Enterprise |
 | FBT calculation | Yes | Partial | No | No | Yes |
 | Super guarantee calc | Yes | Yes | Yes | No | Yes |
@@ -48,7 +48,7 @@ Large-firm tax management platforms. Full GST/BAS/income tax capability but ente
 
 **What ClearCompliance does that others don't:** Transparent PAYGW methodology. Every calculation traces back to ATO-published NAT 1004 Schedule 1 coefficients. Users can see exactly which tax bracket, which coefficient, and which formula produced every dollar. Every other platform treats this as a black box.
 
-**What others do that ClearCompliance doesn't yet:** STP Phase 2 lodgement and direct SBR (Standard Business Reporting) connectivity to the ATO. These are on the roadmap and require DSP (Digital Service Provider) registration.
+**What others do that ClearCompliance doesn't yet:** STP Phase 2 lodgment and direct SBR (Standard Business Reporting) connectivity to the ATO. These are on the roadmap and require DSP (Digital Service Provider) registration.
 
 ### 2.2 Compliance Provability
 
@@ -136,8 +136,8 @@ Large-firm tax management platforms. Full GST/BAS/income tax capability but ente
 
 ### What Competitors Have That ClearCompliance Doesn't
 
-1. **STP Phase 2 lodgement** — KeyPay, Xero, MYOB (requires DSP registration)
-2. **Direct SBR BAS lodgement** — Xero, MYOB (requires DSP registration)
+1. **STP Phase 2 lodgment** — KeyPay, Xero, MYOB (requires DSP registration)
+2. **Direct SBR BAS lodgment** — Xero, MYOB (requires DSP registration)
 3. **Real-time bank feeds** — Xero, MYOB (requires bank partnerships)
 4. **Retrospective underpayment audit** — Yellow Canary (planned for ClearCompliance)
 5. **Invoicing and accounts receivable** — Xero, MYOB, QuickBooks (out of scope)
@@ -189,7 +189,7 @@ ClearCompliance is the only platform that combines high calculation capability w
 
 ### Near-Term Priorities (Close Competitive Gaps)
 
-1. **DSP registration + SBR lodgement** — removes the biggest "but can it lodge?" objection
+1. **DSP registration + SBR lodgment** — removes the biggest "but can it lodge?" objection
 2. **Real bank feed connectors** — Basiq or Yodlee integration for live transaction data
 3. **STP Phase 2** — table stakes for any platform touching payroll
 

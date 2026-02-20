@@ -20,7 +20,7 @@
 
 ---
 
-## 1. BAS Preparation & Lodgement (`basService.ts`)
+## 1. BAS Preparation & Lodgment (`basService.ts`)
 
 ### Finding 1 — INCORRECT: G14 formula adds rather than excludes
 

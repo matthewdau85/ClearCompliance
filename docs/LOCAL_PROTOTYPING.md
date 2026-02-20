@@ -84,7 +84,7 @@ Opens http://localhost:5173 with comprehensive mock data:
 - AI anomaly alerts, BAS forecasts, compliance chatbot
 - 5 ClearLearn courses with progress and certificates
 - PayTo agreements, outbound payments, trust accounts
-- Full BAS workflow (5-step guided lodgement)
+- Full BAS workflow (5-step guided lodgment)
 - Team management, billing, audit logs
 
 ### How It Works

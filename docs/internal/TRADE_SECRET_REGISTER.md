@@ -33,7 +33,7 @@
 
 | ID | Secret | Files | Description |
 |----|--------|-------|-------------|
-| TS-001 | Debt lifecycle orchestration | Multiple services | End-to-end flow: obligation → allocation → reconciliation gate → period lock → BAS → lodgement → trust hold → ATO payment routing → settlement → evidence pack |
+| TS-001 | Debt lifecycle orchestration | Multiple services | End-to-end flow: obligation → allocation → reconciliation gate → period lock → BAS → lodgment → trust hold → ATO payment routing → settlement → evidence pack |
 | TS-002 | Reconciliation tolerance algorithm | `reconciliationService.ts` | Dual-threshold (absolute $5 + relative 1%), over-allocation allowance, `canLock` advisory gate with `?force=true` bypass governance |
 | TS-003 | ATO payment routing priority | `atoPaymentRoutingService.ts` | PayTo → BPAY → NPP → EFT cascade, per-org configuration, velocity checks, 72-hour trust holds, exponential retry |
 | TS-004 | Middleware stack ordering | `prisma.ts` | Immutability → Soft Delete → Tenant Isolation; why that order matters |

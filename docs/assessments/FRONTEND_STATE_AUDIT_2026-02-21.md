@@ -172,7 +172,7 @@ Implications:
 
 **NOT polled (potentially critical):**
 - `['periods']` — period status changes by another user not detected
-- `['bas']` — BAS lodgement by another team member not detected
+- `['bas']` — BAS lodgment by another team member not detected
 - `['reconciliation']` — reconciliation status changes not detected
 - `['ledger']` — new transactions from background sync not reflected
 

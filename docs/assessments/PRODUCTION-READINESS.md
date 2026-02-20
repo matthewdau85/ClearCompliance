@@ -62,14 +62,14 @@ The PayTo connector (`MockPayToConnector`) returns hardcoded IDs and settles pay
 
 #### 3. ATO Submission Does Not Exist
 
-BAS lodgement and STP submission are framework-only (type definitions, no actual submission logic).
+BAS lodgment and STP submission are framework-only (type definitions, no actual submission logic).
 
 **To fix (major undertaking):**
 1. Register as a Digital Service Provider (DSP) with the ATO
 2. Implement SBR (Standard Business Reporting) XML generation
 3. Implement machine credential authentication with ATO
 4. Build STP event submission (payroll reporting)
-5. Build BAS lodgement submission
+5. Build BAS lodgment submission
 6. Test against ATO sandbox, then production
 
 #### 4. Response Mapping Issues
@@ -110,7 +110,7 @@ QuickBooks, Reckon, KeyPay, and Employment Hero connectors map transaction field
 1. ATO DSP registration and credential setup
 2. SBR XML generation and validation
 3. STP submission (payroll reporting)
-4. BAS lodgement submission
+4. BAS lodgment submission
 5. ATO sandbox testing, then production certification
 
 ### What Works Today

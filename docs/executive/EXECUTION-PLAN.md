@@ -18,7 +18,7 @@ Not "accounting software." Not "tax calculator." Not "bookkeeping tool."
 ClearCompliance competes in the **compliance automation** layer that sits between accounting software (Xero, MYOB) and the ATO. It does not replace accountants. It makes their compliance work faster, provable, and auditable.
 
 The closest analogues are:
-- **LodgeiT** (AU) — BAS and tax return lodgement
+- **LodgeiT** (AU) — BAS and tax return lodgment
 - **FutureTax** (AU) — compliance workflow for agents
 - **Tax Tally** (AU, acquired) — automated GST/BAS for SMEs
 
@@ -266,7 +266,7 @@ Even $200k across 50 users is a compelling data point. It means each user avoide
 
 **Comparable transactions:**
 - Rounded (AU, tax automation): valued at ~$3M at seed stage with ~200 users
-- LodgeiT (AU, tax lodgement): raised at ~$4M pre-money with revenue
+- LodgeiT (AU, tax lodgment): raised at ~$4M pre-money with revenue
 - Arctic Intelligence (AU, RegTech): seed round at ~$2.5M pre-money
 
 **Do not exceed $4M pre-money.** A solo founder with pre-revenue product at $4M+ valuation will not fill on Birchal. Retail investors are value-conscious.
@@ -614,7 +614,7 @@ The codebase is impressive. It has 158 endpoints, 2,119+ tests, hash-chained aud
 
 **2. Support will consume the founder's life during BAS season.**
 
-BAS lodgement deadlines are: 28 October, 28 February, 28 April, 28 July. In the 2-3 weeks before each deadline, every user will be preparing their BAS simultaneously. They will have questions. "My numbers don't match my Xero report." "I have a credit on my GST account, is that right?" "My employee started mid-quarter, how does PAYGW work?" Each question requires 15-30 minutes of domain-specific attention. At 50 users, this is 12-25 hours of support in a single week — while also trying to keep the system running, fix any bugs that appear under load, and develop new features. This is not sustainable for one person.
+BAS lodgment deadlines are: 28 October, 28 February, 28 April, 28 July. In the 2-3 weeks before each deadline, every user will be preparing their BAS simultaneously. They will have questions. "My numbers don't match my Xero report." "I have a credit on my GST account, is that right?" "My employee started mid-quarter, how does PAYGW work?" Each question requires 15-30 minutes of domain-specific attention. At 50 users, this is 12-25 hours of support in a single week — while also trying to keep the system running, fix any bugs that appear under load, and develop new features. This is not sustainable for one person.
 
 **3. The Xero integration is not optional — it is table stakes.**
 

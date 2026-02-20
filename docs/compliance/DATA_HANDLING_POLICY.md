@@ -181,7 +181,7 @@ Tax calculation sources:
 Business Activity Statements are prepared automatically from ledger entries, with support for:
 - 14-field manual overrides (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B/6A/6B, 7C)
 - Adjustment capability on DRAFT BAS returns
-- Lodgement to the ATO only with explicit customer authorisation
+- Lodgment to the ATO only with explicit customer authorisation
 
 ### 5.3 AI Features
 
@@ -273,7 +273,7 @@ ClearCompliance does **not** sell, share, rent, trade, or transfer customer data
 
 | Recipient | Circumstance | Data Shared | Safeguards |
 |-----------|-------------|-------------|------------|
-| **Australian Taxation Office (ATO)** | BAS lodgement, STP reporting — on customer's behalf with explicit authorisation | Tax return data, obligation amounts | Customer authorisation required; all lodgements audit-logged |
+| **Australian Taxation Office (ATO)** | BAS lodgment, STP reporting — on customer's behalf with explicit authorisation | Tax return data, obligation amounts | Customer authorisation required; all lodgments audit-logged |
 | **Anthropic (Claude API)** | AI features when explicitly enabled by organisation administrator | Aggregated tax amounts only; no PII, no TFNs, no ABNs, no names | TLS 1.3 in transit; no data stored by Anthropic per API terms; opt-in only |
 | **AWS (infrastructure provider)** | Cloud hosting — data at rest on encrypted volumes | Encrypted data at rest; AWS has no access to decryption keys | AWS shared responsibility model; encryption keys managed by ClearCompliance |
 
@@ -325,7 +325,7 @@ ClearCompliance enforces granular RBAC with 6 roles and 48 distinct permissions:
 | **OWNER** | Organisation owner (locked — set at signup only) | Full read/write access to all organisation data; manages users, settings, billing, regulator tokens. Cannot be invited or assigned through the platform. |
 | **ADMIN** | Organisation administrator | Operational read/write; can manage team (hierarchy-restricted). Cannot reopen/delete periods, manage settings/billing, or issue regulator tokens. |
 | **MEMBER** | Standard team member | Read access to most data; can create ledger entries and run calculations |
-| **AGENT** | Tax/BAS agent | Cross-client read access with scoped write capabilities (BAS preparation, lodgement) |
+| **AGENT** | Tax/BAS agent | Cross-client read access with scoped write capabilities (BAS preparation, lodgment) |
 | **REGULATOR_READONLY** | ATO/regulator representative | Read-only access to evidence packs, audit logs, periods, and BAS data via time-limited tokens |
 | **SYSTEM** | Internal system operations | All capabilities (not exposed to external authentication) |
 

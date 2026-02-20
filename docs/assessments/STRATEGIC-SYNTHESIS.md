@@ -83,7 +83,7 @@ Even the hostile panel's skeptical accountant implicitly validates this — thei
 
 ### Truth 6: The regulatory pathway is real, achievable, and non-optional.
 
-DSP registration, SBR conformance, TPB assessment, privacy compliance, and insurance are not "nice to haves." They are hard gates for credibility with the professional channel (BAS agents) and for product completeness (electronic lodgement). The regulatory panel estimates 12 months and $135-275k. This is a concrete, plannable workstream, not an abstract risk. It must be budgeted and scheduled.
+DSP registration, SBR conformance, TPB assessment, privacy compliance, and insurance are not "nice to haves." They are hard gates for credibility with the professional channel (BAS agents) and for product completeness (electronic lodgment). The regulatory panel estimates 12 months and $135-275k. This is a concrete, plannable workstream, not an abstract risk. It must be budgeted and scheduled.
 
 ---
 

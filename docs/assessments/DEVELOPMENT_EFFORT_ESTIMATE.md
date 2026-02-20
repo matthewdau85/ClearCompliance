@@ -59,7 +59,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 
 | Feature | Description |
 |---|---|
-| BAS preparation & lodgement workflow | 14-field manual adjustments, draft/review/lodge states, guided step-by-step |
+| BAS preparation & lodgment workflow | 14-field manual adjustments, draft/review/lodge states, guided step-by-step |
 | Outbound payment automation | Event-driven (BAS_LODGED), trust holds, ATO routing (PayTo/BPAY/NPP/EFT), retry with backoff |
 | Trust account sub-ledger | Funding, holds, releases, balance tracking, reconciliation |
 | PayTo agreement management | CRUD lifecycle (PENDING/ACTIVE/SUSPENDED/REVOKED), payments, mock connector |
@@ -172,7 +172,7 @@ Rates assume senior-level Australian engineers (8+ years experience) with releva
 
 | Skill | Why | Rarity |
 |---|---|---|
-| Australian tax law (PAYGW, GST, FBT) | NAT 1004 coefficient tables, BAS lodgement rules, super guarantee rates | Rare in software engineers |
+| Australian tax law (PAYGW, GST, FBT) | NAT 1004 coefficient tables, BAS lodgment rules, super guarantee rates | Rare in software engineers |
 | Cryptographic engineering | SHA-256 hash chains, Ed25519 signing, deterministic proof generation | Moderate |
 | Electron / embedded databases | Embedded PostgreSQL in Electron with ASAR patching, process management | Uncommon |
 | Real-time payment systems | PayTo (NPP), BPAY, trust account management, hold/release patterns | Uncommon in SME space |

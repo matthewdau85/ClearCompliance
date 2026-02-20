@@ -285,7 +285,7 @@ Fake transactions shown in the integrations preview (`IntegrationsPage.tsx:690-7
 |---|---|---|
 | Invoice download | BillingPage.tsx:618 | Button disabled, title="Download invoice (coming soon)" |
 | Transaction history | AccountDetailModal.tsx:182 | Comment: `{/* Transaction History Placeholder */}` — no content rendered |
-| SBR/STP lodgement | Not built | Referenced in disclaimers and competitive docs as "Planned" |
+| SBR/STP lodgment | Not built | Referenced in disclaimers and competitive docs as "Planned" |
 
 ---
 

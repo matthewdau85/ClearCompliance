@@ -81,7 +81,7 @@ At production (estimated 4-6 months after first hire):
 | **BAS preparation** | Correct calculations from demo data | Correct calculations from real Xero/MYOB data, lodged electronically via ATO |
 | **Data ingestion** | 17 connectors architected, mock data | Live Xero + bank feed integration |
 | **User experience** | Technical interface (BAS agent-oriented) | Dual mode: GUIDED (plain English for SMEs) + PROFESSIONAL (full detail for agents) |
-| **ATO lodgement** | Prepares BAS but cannot submit electronically | Electronic lodgement via SBR2 as registered DSP |
+| **ATO lodgment** | Prepares BAS but cannot submit electronically | Electronic lodgment via SBR2 as registered DSP |
 | **Evidence packs** | Fully working — crypto-signed, hash-chained | Same — already production-grade |
 | **Authentication** | JWT auth system ready | Same + MFA for production |
 | **Distribution** | Demo mode (web, desktop, mobile) | Production SaaS + desktop installer for offline use |

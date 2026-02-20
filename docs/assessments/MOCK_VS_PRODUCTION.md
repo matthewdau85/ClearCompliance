@@ -22,7 +22,7 @@ In production the same frontend talks to the Fastify API gateway + PostgreSQL, a
 | **Chart of Accounts** | In-memory `DEMO_ACCOUNTS` | Full CRUD with soft delete, designated tax accounts | None |
 | **Allocations** | Returns pre-calculated `DEMO_ALLOCATION_RESULTS` | Real allocation engine runs tax plugin calculations | None |
 | **Reconciliation** | Returns pre-calculated `DEMO_RECONCILIATION_RESULT` | Real reconciliation with configurable threshold % | None |
-| **BAS preparation/lodgement** | In-memory state transitions + canned fields | Full calculation engine, 14-field manual overrides, ATO lodgement stub | ATO lodgement stub (real ATO SBR integration needed) |
+| **BAS preparation/lodgment** | In-memory state transitions + canned fields | Full calculation engine, 14-field manual overrides, ATO lodgment stub | ATO lodgment stub (real ATO SBR integration needed) |
 | **Evidence packs** | Returns canned pack structure | Generates real evidence manifests with SHA-256 hashes | None |
 | **Tax plugins (PAYGW, GST, etc.)** | Returns canned calculations | 9 tax types across 5 year plugins, NAT 1004 coefficients | None |
 | **Alerts / Obligations / Incidents** | In-memory arrays with mutations | Full Prisma CRUD with soft delete | None |
@@ -66,7 +66,7 @@ These are the areas where the mock provides a complete UX but production needs t
 |-----|-----------|--------|
 | OAuth2 connector flows | Xero, MYOB, QuickBooks client IDs | Low — route infrastructure exists |
 | Non-Xero data sync | MYOB, Reckon, QuickBooks, bank feed APIs | Medium — connector interface defined |
-| ATO SBR lodgement | ATO Standard Business Reporting credentials | High — government API onboarding |
+| ATO SBR lodgment | ATO Standard Business Reporting credentials | High — government API onboarding |
 | PayTo real-time payments | Monoova or Zepto merchant account | Medium — connector interface defined |
 | Stripe billing | Stripe API key + webhook endpoint | Medium — billing routes exist |
 | MFA TOTP | No external dep (crypto library only) | Low — routes exist |

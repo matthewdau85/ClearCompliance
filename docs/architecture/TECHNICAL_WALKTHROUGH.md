@@ -333,7 +333,7 @@ export class FooService {
 
 | Service | Responsibility |
 |---------|---------------|
-| `BasService` | BAS preparation, lodgement, payment entries, ATO confirmation |
+| `BasService` | BAS preparation, lodgment, payment entries, ATO confirmation |
 | `OutboundPaymentService` | Payment orchestration: hold → route → submit → settle |
 | `TrustSubLedgerService` | Trust balance, hold/release, fund verification |
 | `ATOPaymentRoutingService` | ATO payment rail resolution (PayTo/BPAY/NPP/EFT) |

@@ -13,6 +13,6 @@
     "abn": "12345678901",
     "gstRegistered": true,
     "paygwRegistered": true,
-    "basLodgementFrequency": "QUARTERLY"
+    "basLodgmentFrequency": "QUARTERLY"
   }
 }

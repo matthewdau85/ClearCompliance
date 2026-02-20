@@ -2111,7 +2111,7 @@ export interface BillingSubscription {
     users: number;
     clients: number;
     periodsThisMonth: number;
-    basLodgementsThisMonth: number;
+    basLodgmentsThisMonth: number;
     evidencePacksGenerated: number;
     storageEstimateBytes: number;
   };

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-ClearCompliance needs a temporal model for grouping financial transactions and obligations. Australian BAS lodgement follows quarterly cycles for most businesses, but some elect monthly reporting. Evidence packs and reconciliation must be tied to a specific closed period.
+ClearCompliance needs a temporal model for grouping financial transactions and obligations. Australian BAS lodgment follows quarterly cycles for most businesses, but some elect monthly reporting. Evidence packs and reconciliation must be tied to a specific closed period.
 
 ## Decision
 

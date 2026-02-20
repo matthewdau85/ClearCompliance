@@ -737,7 +737,7 @@ export function BasPage() {
               <div>
                 <p className="font-medium text-amber-800 dark:text-amber-300">
                   {draftBas.length} draft BAS return{draftBas.length > 1 ? 's' : ''} pending
-                  lodgement
+                  lodgment
                 </p>
                 <p className="text-sm text-amber-700 dark:text-amber-400">
                   Failure to lodge BAS on time incurs a penalty of ${ftlUnit} for each 28-day period

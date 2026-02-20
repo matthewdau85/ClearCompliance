@@ -61,7 +61,7 @@ function getConnectorHelpText(connector: ConnectorInfo): string {
     case 'ato-stp':
       return 'Requires an ATO-issued machine credential (M2M certificate) from the ATO Software Developer Centre. Upload the X.509 certificate and private key issued for your registered DSP.';
     case 'ato-bas':
-      return 'Requires an ATO-issued machine credential for BAS lodgement. Contact the ATO Developer Portal (softwaredevelopers.ato.gov.au) for certificate provisioning.';
+      return 'Requires an ATO-issued machine credential for BAS lodgment. Contact the ATO Developer Portal (softwaredevelopers.ato.gov.au) for certificate provisioning.';
 
     // Payments — API Key
     case 'PAYTO':

@@ -135,7 +135,7 @@ If any quarter has a discrepancy:
 | **Immutable ledger** | Prevents retroactive changes | Cannot edit or delete ledger entries after creation; corrections via new entries |
 | **Hash-chained audit trail** | Proves what happened when | Every action recorded with hash chain — tamper-evident record |
 | **Evidence pack signing** | Proves data integrity | Ed25519 digital signatures on period snapshots |
-| **Two-step BAS lodgement** | Prevents accidental filing | "Record BAS" → separate "Confirm ATO Lodgment" with manual reference entry |
+| **Two-step BAS lodgment** | Prevents accidental filing | "Record BAS" → separate "Confirm ATO Lodgment" with manual reference entry |
 | **Role-based access** | Prevents unauthorized actions | 6 roles, 48 permissions, privilege-sensitive action logging |
 | **Tenant isolation** | Prevents data leakage | 3-layer isolation with default-deny semantics |
 

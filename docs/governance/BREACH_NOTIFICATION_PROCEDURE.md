@@ -30,7 +30,7 @@ This procedure applies to all personnel, contractors, and third-party service pr
 This procedure covers all security incidents that affect, or have the potential to affect, customer data received from or processed on behalf of integrated platforms and their end users. Specifically, this includes:
 
 - Personal information (names, email addresses, phone numbers, tax file numbers, bank account details) ingested via platform APIs.
-- Financial data (transactions, invoices, payroll records, BAS lodgement data, superannuation records) synchronised from accounting, payroll, and banking integrations.
+- Financial data (transactions, invoices, payroll records, BAS lodgment data, superannuation records) synchronised from accounting, payroll, and banking integrations.
 - Authentication credentials (OAuth tokens, API keys, refresh tokens) stored for platform connectivity.
 - Metadata and audit trails that could identify individuals or reveal the nature of their financial affairs.
 - Any data subject to the Consumer Data Right (CDR) regime received through accredited intermediaries.

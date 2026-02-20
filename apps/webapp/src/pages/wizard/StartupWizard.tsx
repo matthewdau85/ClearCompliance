@@ -702,7 +702,7 @@ export function StartupWizard() {
                           value={paymentTimingStrategy}
                           onChange={(e) => setPaymentTimingStrategy(e.target.value)}
                         >
-                          <option value="IMMEDIATE">Immediate (on BAS lodgement)</option>
+                          <option value="IMMEDIATE">Immediate (on BAS lodgment)</option>
                           <option value="DUE_DATE">On due date</option>
                           <option value="MANUAL">Manual approval</option>
                         </select>
@@ -770,7 +770,7 @@ export function StartupWizard() {
                       By using ClearCompliance, you agree to comply with all applicable Australian
                       tax laws and regulations. The platform provides tools to assist with tax
                       compliance but does not constitute tax advice. You are responsible for the
-                      accuracy of data entered and the timely lodgement of BAS returns.
+                      accuracy of data entered and the timely lodgment of BAS returns.
                       ClearCompliance acts as a facilitator for tax obligation management and
                       payment processing.
                     </p>
@@ -796,7 +796,7 @@ export function StartupWizard() {
                       ClearCompliance collects and processes business financial data including
                       transaction records, tax obligations, and payment information. Data is
                       encrypted at rest and in transit. We do not share your data with third parties
-                      except as required for payment processing (PayTo providers) and ATO lodgement.
+                      except as required for payment processing (PayTo providers) and ATO lodgment.
                       You may request data export or deletion at any time.
                     </p>
                   </div>

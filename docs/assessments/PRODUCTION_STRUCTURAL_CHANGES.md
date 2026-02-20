@@ -130,7 +130,7 @@ model Invoice {
 | Welcome | User signup | DONE (mock) |
 | Invite | Team invite sent | DONE (mock) |
 | Password reset | Forgot password | DONE (mock) |
-| BAS lodged | BAS lodgement confirmation | DONE (mock) |
+| BAS lodged | BAS lodgment confirmation | DONE (mock) |
 | Compliance alert | New alert created | DONE (mock) |
 | Evidence ready | Evidence pack generated | Not yet |
 | Weekly summary | Scheduled (Monday AM) | Not yet |

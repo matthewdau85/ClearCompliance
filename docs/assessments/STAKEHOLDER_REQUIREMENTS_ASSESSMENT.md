@@ -70,7 +70,7 @@
 | 4 | FBT at 47% with Type 1 (2.0802) and Type 2 (1.8868) gross-up factors | MET | Correct rates verified |
 | 5 | Medicare Levy 2% with shade-in and surcharge tiers | MET | Standalone calculator with 27 unit tests |
 | 6 | PAYG Instalments calculator (rate and amount methods, 4% GDP uplift) | MET | Implemented in paygiCalculator.ts |
-| 7 | BAS lodgement dates (Q1-Q4) per ATO calendar | MET | All 4 quarter deadlines correct |
+| 7 | BAS lodgment dates (Q1-Q4) per ATO calendar | MET | All 4 quarter deadlines correct |
 | 8 | 5-year data retention for tax records (TAA 1953 s262A) | MET | Soft deletes only, no hard deletes on compliance data |
 | 9 | Immutable audit trail (append-only ledger, hash-chained audit logs) | MET | Enforced at Prisma middleware and PostgreSQL trigger layer |
 | 10 | DSP D1 Governance | MET | ISP, RMF, change management documented |
@@ -90,7 +90,7 @@
 | 24 | Legislative monitoring/deployment process documented | PARTIAL | Architecture supports it; no documented monitoring cadence |
 | 25 | Mechanism for retrospective legislative amendments | PARTIAL | Plugin architecture allows it; no documented process |
 | 26 | ATO conformance testing against official test packs | NOT MET | Internal golden fixtures only; ATO-published packs not run |
-| 27 | SBR XML generation for electronic BAS lodgement | NOT MET | BAS preparation only; no SBR XML; cannot lodge electronically |
+| 27 | SBR XML generation for electronic BAS lodgment | NOT MET | BAS preparation only; no SBR XML; cannot lodge electronically |
 | 28 | Single Touch Payroll (STP) Phase 2 integration | NOT MET | Noted explicitly as unimplemented |
 | 29 | Timestamp Authority (TSA/RFC 3161) for evidence packs | NOT MET | Server-generated timestamps only; no independent certification |
 
@@ -149,7 +149,7 @@
 | 9 | No misleading/deceptive conduct in marketing (ACL s18) | PARTIAL | "Regulator-grade" claims need review |
 | 10 | Full data erasure workflow (right to deletion) | PARTIAL | Soft delete only; no full erasure |
 | 11 | ClearLearn "educational only, not tax advice" disclaimer | NOT MET | No disclaimer in education module |
-| 12 | BAS lodgement TASA boundary analysis (legal opinion) | NOT MET | No legal analysis documented |
+| 12 | BAS lodgment TASA boundary analysis (legal opinion) | NOT MET | No legal analysis documented |
 | 13 | Terms of Use placeholders completed | NOT MET | 3 [INSERT] placeholders remain |
 | 14 | Privacy Policy ABN completed | NOT MET | ABN placeholder remains |
 | 15 | TFN handling policy documented | NOT MET | Gap identified; no procedure |
@@ -361,7 +361,7 @@ Zero users, zero revenue, zero partnerships, zero marketplace listings.
 
 ### Tier 3: ATO-conformant DSP (6-12 months, $100-200k)
 - Everything in Tier 2
-- SBR XML generation for electronic BAS lodgement
+- SBR XML generation for electronic BAS lodgment
 - ATO conformance testing against official test packs
 - STP Phase 2 integration
 - Machine credential provisioning

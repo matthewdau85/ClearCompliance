@@ -94,7 +94,7 @@ Ledger entries automatically map to BAS fields:
 - 1A (GST on sales) from GST_COLLECTED entries
 - 1B (GST on purchases) from GST_PAID entries
 
-14-field manual override capability for accountant adjustments (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B/6A/6B, 7C). Two-step BAS lodgement with separate ATO confirmation to prevent accidental filing.
+14-field manual override capability for accountant adjustments (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B/6A/6B, 7C). Two-step BAS lodgment with separate ATO confirmation to prevent accidental filing.
 
 One click to prepare. One click to finalise. Zero manual data entry.
 
@@ -117,7 +117,7 @@ All AI features gracefully degrade to rule-based methods when API connectivity i
 ### Automated ATO Payments
 
 Event-driven outbound payment automation:
-- BAS lodgement triggers automatic ATO payment initiation
+- BAS lodgment triggers automatic ATO payment initiation
 - Trust account holds with 72-hour confirmation window
 - ATO routing priority: PayTo (NPP) → BPAY → NPP → EFT
 - Exponential backoff retry (5min/20min/80min, max 3 attempts)

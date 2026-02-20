@@ -51,7 +51,7 @@ Existing players optimise for **workflow convenience**. ClearCompliance optimise
 
 **What they don't do in Australia:**
 - Limited Australian tax type support (basic PAYGW and GST, no FBT, no payroll tax)
-- No BAS lodgement capability
+- No BAS lodgment capability
 - No evidence packs
 - No ATO-specific features
 - Minimal Australian market investment
@@ -74,7 +74,7 @@ Existing players optimise for **workflow convenience**. ClearCompliance optimise
 
 ### BAS-Specific Tools (GovReports, LodgeiT, etc.)
 
-**What they do:** BAS preparation and lodgement forms. Connect to ATO via SBR (Standard Business Reporting).
+**What they do:** BAS preparation and lodgment forms. Connect to ATO via SBR (Standard Business Reporting).
 
 **What they don't do:**
 - No ledger management — they are form-filling tools, not accounting systems
@@ -131,7 +131,7 @@ ClearCompliance treats the ATO payment as part of the compliance lifecycle, not 
 
 ### 5. The ATO Has Not Mandated Provable Compliance — Yet
 
-The most important reason: there is no current regulatory requirement for cryptographically signed evidence packs. The ATO accepts BAS lodgement via SBR (structured data submission). They do not currently require proof that the underlying calculations were correct, reconciled, and managed through a governed process.
+The most important reason: there is no current regulatory requirement for cryptographically signed evidence packs. The ATO accepts BAS lodgment via SBR (structured data submission). They do not currently require proof that the underlying calculations were correct, reconciled, and managed through a governed process.
 
 But the direction is clear:
 - **STP Phase 2** (2022): Real-time payroll reporting to the ATO
