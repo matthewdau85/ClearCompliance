@@ -8,7 +8,7 @@
 
 ## What Exists Today
 
-- 270+ source files, 2,248 passing tests, 158 API endpoints, 0 known failures
+- 290+ source files, 2,202 passing tests, 158 API endpoints, 0 known failures
 - 10 Australian tax types across 5 financial year plugins (au-2021 through au-2025)
 - Complete BAS preparation, lodgment, and payment pipeline
 - Cryptographically signed evidence packs (Ed25519 + SHA-256 hash chains)
@@ -37,7 +37,7 @@ However, prototype value is almost entirely about the team and market opportunit
 
 **Assessment: Exceptionally strong for a single-developer prototype**
 
-2,248 tests with 0 failures across 127 test files is unusual for any startup, let alone a pre-revenue one. The architecture decisions are sound — integer cents arithmetic, optimistic concurrency with version checks, deterministic canonical JSON for hash reproducibility.
+2,202 tests with 0 failures across 127 test files is unusual for any startup, let alone a pre-revenue one. The architecture decisions are sound — integer cents arithmetic, optimistic concurrency with version checks, deterministic canonical JSON for hash reproducibility.
 
 The audit findings (backend: 3 high, 4 medium; frontend: 4 critical, 5 high) are normal for a pre-production system and none are show-stoppers. All high-priority items are TOCTOU race conditions or missing cache invalidations — standard pre-launch hardening work.
 
@@ -69,7 +69,7 @@ At MVP with 5-10 paying users, the value is primarily the validated product-mark
 
 **Assessment: Strong positioning, narrow initial wedge needed**
 
-Do not try to sell all 10 tax types and 158 endpoints to a BAS agent. Sell one thing: "We prove your PAYGW calculations are correct with a signed evidence pack the ATO can independently verify." That is the wedge.
+Do not try to sell all 10 tax types and 169 endpoints to a BAS agent. Sell one thing: "We prove your PAYGW calculations are correct with a signed evidence pack the ATO can independently verify." That is the wedge.
 
 The Business tier at $29/org (min 5 at $145/month) is reasonable for the BAS agent segment. A self-serve onboarding path that gets them to value in under 30 minutes is essential — which the Startup Wizard is designed for. The demo mode is smart for try-before-you-buy.
 
@@ -162,7 +162,7 @@ The plugin architecture is particularly valuable — APAC expansion (NZ, Singapo
 
 At 2,000+ orgs, the data network effect kicks in. Aggregate compliance data across hundreds of BAS agents provides market-level insights that no individual firm has. Benchmarking services ("your client's effective PAYGW rate is in the 85th percentile for their industry") become a premium feature.
 
-The API (158 endpoints, OpenAPI 3.1) enables a partner ecosystem: payroll vendors embed ClearCompliance for compliance calculations, banking platforms use it for automated tax payments, practice management tools integrate for workflow orchestration.
+The API (169 endpoints, OpenAPI 3.1) enables a partner ecosystem: payroll vendors embed ClearCompliance for compliance calculations, banking platforms use it for automated tax payments, practice management tools integrate for workflow orchestration.
 
 ---
 

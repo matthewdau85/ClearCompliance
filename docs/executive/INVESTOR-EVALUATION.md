@@ -64,7 +64,7 @@ We do not recommend funding this company today. We do not recommend passing. We 
 
 **Reasoning:**
 
-The product demonstrates exceptional engineering depth for a solo founder — 158 API endpoints, 2,119+ automated tests, deterministic tax calculation engines, cryptographic evidence packs, immutable audit trails, a fully functional desktop distribution, and a mobile app. The architecture is genuinely compliance-grade in design, if not yet in certification.
+The product demonstrates exceptional engineering depth for a solo founder — 158 API endpoints, 2,202+ automated tests, deterministic tax calculation engines, cryptographic evidence packs, immutable audit trails, a fully functional desktop distribution, and a mobile app. The architecture is genuinely compliance-grade in design, if not yet in certification.
 
 However, this is a product with zero users, zero revenue, zero regulatory engagement, and zero validated distribution. We have seen hundreds of technically impressive products that failed commercially because the founder optimised for engineering elegance over market validation. The technical risk is low. The commercial risk is extreme.
 

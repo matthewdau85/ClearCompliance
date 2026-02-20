@@ -11,21 +11,21 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,157 |
+| Total tests | 2,202 |
 | Total test files | 126 |
 | Webapp tests | 163 / 21 files |
 | API Gateway tests | 778 / 60 files |
 | Shared tests | 372 / 21 files |
 | Plugin tests | 444 / 6 files |
 | Connector tests | 56 / 3 files |
-| HTTP endpoints | 158 (156 business + 2 health) |
+| HTTP endpoints | 158 (166 business + 2 health) |
 | Route files | 28 |
 | Tenant-scoped models | 49 |
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
-| Version | v1.33.0 (display: 1.0) |
-| Source files | 270+ |
+| Version | v1.34.0 (display: 1.0) |
+| Source files | 290+ |
 | Pages | 25+ |
 
 ---
@@ -38,7 +38,7 @@
 |------|-------------|---------------|----------|
 | 215 | 16 tenant-scoped models | 49 | **Compulsory** |
 | 271 | 5 roles, 43+ actions | 6 roles, 48 actions | **Compulsory** |
-| 331 | 200 source files | 270+ | Nice to have |
+| 331 | 200 source files | 290+ | Nice to have |
 | 332 | 22 route files | 28 | Nice to have |
 | 333 | 101 endpoints (99+2) | 158 (156+2) | **Compulsory** |
 | 341-345 | Per-package test breakdown (921/517/125/112) | 778/372/163/56 | **Compulsory** |
@@ -51,8 +51,8 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 4 | v1.30.0 | v1.33.0 | **Compulsory** |
-| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,157 tests / 126 files | **Compulsory** |
+| 4 | v1.30.0 | v1.34.0 | **Compulsory** |
+| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,202 tests / 126 files | **Compulsory** |
 | 110, 179 | 24 tenant-scoped models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — investor-adjacent, traces requirements against implementation.
@@ -63,10 +63,10 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 88 | 31 route files, 169 endpoints | 28 route files, 158 endpoints | **Compulsory** |
+| 88 | 31 route files, 169 endpoints | 30 route files, 169 endpoints | **Compulsory** |
 | 122, 224 | 30 tenant models | 49 | **Compulsory** |
 | 369 | 169 endpoints | 158 | **Compulsory** |
-| 402 | 124 test files | 126 | Nice to have |
+| 402 | 127 test files | 126 | Nice to have |
 | 403 | 169 endpoints | 158 | **Compulsory** |
 | 407 | 30+ tenant-isolated | 49 | **Compulsory** |
 
@@ -115,7 +115,7 @@
 | 531 | Prisma on 16 models | 49 models | **Compulsory** |
 | 537, 546 | 169 / 72 endpoints | 158 | **Compulsory** |
 | 538, 552 | 10 pages, 12+ components | 25+ pages | **Compulsory** |
-| 548-550 | 5 roles, 5 tax types, 16 models | 6 roles, 9 tax types, 49 models | **Compulsory** |
+| 548-550 | 5 roles, 5 tax types, 16 models | 6 roles, 8 tax types, 49 models | **Compulsory** |
 
 **Verdict:** Compulsory — the QA test plan is a compliance artifact.
 
@@ -177,7 +177,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 49 | README.md versions v1.13.0 / v1.17.0 | v1.33.0 | Nice to have |
+| 49 | README.md versions v1.13.0 / v1.17.0 | v1.34.0 | Nice to have |
 
 **Verdict:** Nice to have — point-in-time audit.
 
@@ -259,7 +259,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 83 | 24 tenant-scoped models | 49 | **Compulsory** |
-| 152 | 169 endpoints / 31 route files | 158 endpoints / 28 route files | **Compulsory** |
+| 152 | 169 endpoints / 31 route files | 169 endpoints / 30 route files | **Compulsory** |
 
 **Verdict:** Compulsory — the first file anyone reads.
 
@@ -327,7 +327,7 @@
 | 43/41/40+ RBAC actions | 48 | 8+ | 6 files |
 | 5 roles | 6 roles | 4+ | 3 files |
 | Per-package test breakdowns | Updated values | 6+ | 4 files |
-| 2,044 tests / 117 files | 2,157 / 126 | 4 | 1 file |
+| 2,044 tests / 117 files | 2,202 / 126 | 4 | 1 file |
 
 ### Missing Feature Mentions (Across All Stale Files)
 

@@ -63,16 +63,16 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.33.0 — All gaps closed (100% spec alignment)
+**Current:** v1.34.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,157 tests passing across 126 files
+**Test Coverage:** 2,202 tests passing across 127 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 921 | 68 |
-| shared | 517 | 25 |
-| plugins | 444 | 6 |
-| webapp | 163 | 21 |
+| api-gateway | 931 | 68 |
+| shared | 476 | 24 |
+| plugins | 439 | 6 |
+| webapp | 244 | 23 |
 | connectors | 112 | 6 |
 
 ### Core Platform
@@ -152,7 +152,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-158 HTTP endpoints across 28 route files, all under the `/v1/` prefix.
+169 HTTP endpoints across 30 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Team, Billing, Exports, Demo
 

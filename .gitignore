@@ -61,6 +61,7 @@ mobile-app/www/
 mobile-app/android/
 mobile-app/ios/
 mobile-app/node_modules/
+mobile-app/package-lock.json
 
 
 # Learning study notes (local reference material)

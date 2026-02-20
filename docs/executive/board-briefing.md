@@ -29,7 +29,7 @@ Since the original briefing on 13 February, the following material changes have 
 
 ## 1. Platform Status
 
-ClearCompliance is a functional prototype with production-grade architecture. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,119+ automated tests across 5 test suites with zero failures.
+ClearCompliance is a functional prototype with production-grade architecture. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,202+ automated tests across 5 test suites with zero failures.
 
 ## 2. What the Platform Does
 
@@ -82,7 +82,7 @@ The platform's calculation methodologies align with:
 
 ## 6. Test Assurance
 
-The platform maintains 2,119+ automated tests across 5 test suites (921 api-gateway, 517 shared, 444 plugins, 125 webapp, 112 connectors). The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
+The platform maintains 2,202+ automated tests across 5 test suites (931 api-gateway, 476 shared, 439 plugins, 244 webapp, 112 connectors). The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
 
 - Unit tests for all tax calculators, services, and middleware
 - Integration tests for API endpoint behaviour
