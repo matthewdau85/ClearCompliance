@@ -366,7 +366,7 @@ describe('BasWorkflowPage', () => {
 
     expect(container.textContent).toContain('You have overdue obligations');
     expect(container.textContent).toContain(
-      'Complete the workflow promptly to avoid ATO penalties.',
+      'Complete the workflow promptly to avoid ATO penalties and interest charges.',
     );
   });
 
@@ -459,7 +459,7 @@ describe('BasWorkflowPage', () => {
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('Next deadline');
+    expect(container.textContent).toContain('Next Deadline');
   });
 
   it('does not show overdue warning when no overdue obligations', () => {
@@ -478,23 +478,33 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).not.toContain('You have overdue obligations');
   });
 
-  it('shows "All steps complete!" when BAS is lodged', () => {
-    const periodId = 'p-open-1';
+  it('filters lodged BAS periods from the workflow dropdown', () => {
+    // Lodged BAS periods should be excluded from the workflow selector
+    // since there is nothing left to do for them
+    const lodgedPeriodId = 'p-lodged-1';
+    const openPeriodId = 'p-open-1';
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
       periods: [
         {
-          id: periodId,
+          id: lodgedPeriodId,
           periodType: 'QUARTERLY',
           status: 'OPEN',
           startDate: '2026-01-01',
           endDate: '2026-03-31',
         },
+        {
+          id: openPeriodId,
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-04-01',
+          endDate: '2026-06-30',
+        },
       ],
       basReturns: [
         {
           id: 'bas-1',
-          periodId,
+          periodId: lodgedPeriodId,
           periodStart: '2026-01-01',
           periodEnd: '2026-03-31',
           status: 'LODGED',
@@ -505,9 +515,15 @@ describe('BasWorkflowPage', () => {
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('All steps complete!');
-    expect(container.textContent).toContain('5 of 5 steps completed');
-    expect(container.textContent).toContain('ATO Ref: ATO-REF-123');
+    const select = container.querySelector(
+      '[aria-label="Select period for workflow tracking"]',
+    ) as HTMLSelectElement;
+    expect(select).toBeTruthy();
+    // Only the non-lodged period should appear in the dropdown
+    expect(select.options.length).toBe(1);
+    expect(select.options[0].value).toBe(openPeriodId);
+    // The lodged period's ATO ref should NOT be in the workflow
+    expect(container.textContent).not.toContain('ATO Ref: ATO-REF-123');
   });
 
   it('does not show all steps complete when no BAS exists for locked period', () => {

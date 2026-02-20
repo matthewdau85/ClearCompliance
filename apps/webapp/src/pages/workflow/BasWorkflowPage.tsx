@@ -185,6 +185,7 @@ export function BasWorkflowPage() {
   const obligations: ObligationItem[] = obligationsData?.obligations || [];
 
   // All OPEN + LOCKED periods with their BAS status for the selector
+  // Exclude periods whose BAS has already been lodged or paid
   const actionablePeriods = useMemo(() => {
     const relevant = periods.filter((p: Period) => p.status === 'OPEN' || p.status === 'LOCKED');
     return relevant
@@ -199,6 +200,10 @@ export function BasWorkflowPage() {
           bas,
           label: formatPeriodLabel(p, bas),
         };
+      })
+      .filter((ap) => {
+        const status = ap.bas?.status;
+        return status !== 'LODGED' && status !== 'PAID';
       });
   }, [periods, basReturns]);
 
@@ -239,10 +244,29 @@ export function BasWorkflowPage() {
   const pendingObligations = obligations.filter(
     (o: ObligationItem) => o.status === 'PENDING' || o.status === 'OVERDUE',
   );
-  const nextDueObligation = pendingObligations.sort(
-    (a: ObligationItem, b: ObligationItem) =>
-      new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
-  )[0];
+
+  // BAS lodgment obligation for the selected period (or fallback to next global one)
+  const basObligationForPeriod = obligations.find(
+    (o: ObligationItem) =>
+      o.periodId === selectedPeriodId &&
+      o.obligationType === 'BAS_LODGMENT' &&
+      (o.status === 'PENDING' || o.status === 'OVERDUE'),
+  );
+  const nextDueObligation =
+    basObligationForPeriod ??
+    pendingObligations.sort(
+      (a: ObligationItem, b: ObligationItem) =>
+        new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
+    )[0];
+
+  // Calculate days until/past deadline
+  const deadlineDaysAway = nextDueObligation
+    ? Math.ceil(
+        (new Date(nextDueObligation.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+      )
+    : null;
+  const isOverdue =
+    nextDueObligation?.status === 'OVERDUE' || (deadlineDaysAway !== null && deadlineDaysAway < 0);
 
   // Derive step statuses via pure function
   const [step1Status, step2Status, step3Status, step4Status, step5Status] = deriveStepStatuses({
@@ -381,7 +405,7 @@ export function BasWorkflowPage() {
                 id="bas-workflow-selector"
                 value={selectedPeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
-                className="mt-1 w-full max-w-xl rounded-md border px-3 py-2 text-sm bg-background"
+                className="mt-3 w-full max-w-xl rounded-md border px-3 py-2 text-sm bg-background"
                 aria-label="Select period for workflow tracking"
               >
                 {actionablePeriods.map((ap) => (
@@ -407,11 +431,22 @@ export function BasWorkflowPage() {
             </div>
             {nextDueObligation && (
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">Next deadline</p>
+                <p className="text-xs text-muted-foreground">
+                  {basObligationForPeriod ? 'BAS Deadline' : 'Next Deadline'}
+                </p>
                 <p
-                  className={`text-sm font-medium ${nextDueObligation.status === 'OVERDUE' ? 'text-red-600' : ''}`}
+                  className={`text-sm font-medium ${isOverdue ? 'text-red-600' : deadlineDaysAway !== null && deadlineDaysAway <= 14 ? 'text-amber-600' : ''}`}
                 >
                   {formatDate(nextDueObligation.dueDate)}
+                </p>
+                <p className={`text-xs ${isOverdue ? 'text-red-500' : 'text-muted-foreground'}`}>
+                  {isOverdue
+                    ? `${Math.abs(deadlineDaysAway!)} day${Math.abs(deadlineDaysAway!) !== 1 ? 's' : ''} overdue — GIC interest accruing`
+                    : deadlineDaysAway !== null && deadlineDaysAway <= 14
+                      ? `${deadlineDaysAway} day${deadlineDaysAway !== 1 ? 's' : ''} remaining`
+                      : deadlineDaysAway !== null
+                        ? `${deadlineDaysAway} days remaining`
+                        : ''}
                 </p>
               </div>
             )}
@@ -451,19 +486,19 @@ export function BasWorkflowPage() {
         </Card>
       )}
 
-      {/* Overdue Warning */}
-      {pendingObligations.some((o: ObligationItem) => o.status === 'OVERDUE') && (
+      {/* Overdue Warning — BAS-specific if selected period is overdue, else generic */}
+      {isOverdue && basObligationForPeriod && (
         <div
           role="alert"
           className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800"
         >
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
           <div className="flex-1">
-            <p className="text-red-700 dark:text-red-400 font-medium">
-              You have overdue obligations
-            </p>
+            <p className="text-red-700 dark:text-red-400 font-medium">BAS lodgment is overdue</p>
             <p className="text-sm text-red-600/80 dark:text-red-400/60">
-              Complete the workflow promptly to avoid ATO penalties.
+              The ATO charges General Interest Charge (GIC) on overdue amounts from the due date. A
+              Failure to Lodge (FTL) penalty of $313 per 28-day period may also apply. Lodge and pay
+              promptly to minimise charges.
             </p>
           </div>
           <Link to="/obligations">
@@ -473,6 +508,28 @@ export function BasWorkflowPage() {
           </Link>
         </div>
       )}
+      {pendingObligations.some((o: ObligationItem) => o.status === 'OVERDUE') &&
+        !(isOverdue && basObligationForPeriod) && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800"
+          >
+            <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
+            <div className="flex-1">
+              <p className="text-red-700 dark:text-red-400 font-medium">
+                You have overdue obligations
+              </p>
+              <p className="text-sm text-red-600/80 dark:text-red-400/60">
+                Complete the workflow promptly to avoid ATO penalties and interest charges.
+              </p>
+            </div>
+            <Link to="/obligations">
+              <Button size="sm" variant="outline" className="text-red-600 border-red-300">
+                View Overdue
+              </Button>
+            </Link>
+          </div>
+        )}
 
       {/* Loading State */}
       {isLoading && (
