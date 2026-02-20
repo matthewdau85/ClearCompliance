@@ -15,6 +15,9 @@ import { BasWorkflowPage, deriveStepStatuses, type StepInputs } from './BasWorkf
 
 // Mock hooks
 const mockTriggerIngest = vi.fn().mockResolvedValue({ triggered: true });
+const mockPrepareBas = vi
+  .fn()
+  .mockResolvedValue({ basReturn: { id: 'bas-new', totalPayableCents: 500000 } });
 
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
@@ -26,6 +29,10 @@ vi.mock('@/api/hooks', () => ({
   useApiClient: vi.fn(() => ({})),
   useTriggerIngestSweep: () => ({
     mutateAsync: mockTriggerIngest,
+    isPending: false,
+  }),
+  usePrepareBas: () => ({
+    mutateAsync: mockPrepareBas,
     isPending: false,
   }),
 }));

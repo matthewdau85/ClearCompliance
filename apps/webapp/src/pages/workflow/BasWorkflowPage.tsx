@@ -34,6 +34,7 @@ import {
   useReconciliation,
   useApiClient,
   useTriggerIngestSweep,
+  usePrepareBas,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
 import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
@@ -175,7 +176,9 @@ export function BasWorkflowPage() {
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
   const { data: obligationsData } = useObligations(client);
   const triggerIngest = useTriggerIngestSweep(client);
+  const prepareBas = usePrepareBas(client);
   const [pullResult, setPullResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [prepareResult, setPrepareResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   const isLoading = periodsLoading || integrationsLoading || basLoading;
 
@@ -347,7 +350,7 @@ export function BasWorkflowPage() {
       detail: hasBasPrepared
         ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
         : 'BAS not yet prepared',
-      actionLabel: hasBasPrepared ? 'Review BAS' : 'Prepare BAS',
+      actionLabel: hasBasPrepared ? 'Review BAS' : 'View BAS Page',
       actionHref: hasBasPrepared
         ? `/bas?basId=${basForActivePeriod?.id ?? ''}&from=workflow`
         : activePeriod
@@ -620,10 +623,60 @@ export function BasWorkflowPage() {
                             {pullResult.message}
                           </p>
                         )}
+                        {step.number === 4 && prepareBas.isPending && (
+                          <p className="text-xs text-primary mt-1 flex items-center gap-1">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Preparing BAS from ledger data...
+                          </p>
+                        )}
+                        {step.number === 4 && prepareResult && !prepareBas.isPending && (
+                          <p
+                            className={`text-xs mt-1 ${prepareResult.ok ? 'text-green-600' : 'text-red-600'}`}
+                          >
+                            {prepareResult.message}
+                          </p>
+                        )}
                       </div>
 
                       {/* Action buttons */}
                       <div className="flex-shrink-0 flex flex-col gap-2">
+                        {step.number === 4 && !hasBasPrepared && activePeriod && (
+                          <Button
+                            size="sm"
+                            variant={step.status === 'current' ? 'default' : 'outline'}
+                            disabled={prepareBas.isPending || step.status === 'pending'}
+                            onClick={async () => {
+                              setPrepareResult(null);
+                              try {
+                                const { basReturn } = await prepareBas.mutateAsync({
+                                  periodId: activePeriod.id,
+                                });
+                                setPrepareResult({
+                                  ok: true,
+                                  message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
+                                });
+                              } catch (err) {
+                                setPrepareResult({
+                                  ok: false,
+                                  message:
+                                    err instanceof Error ? err.message : 'BAS preparation failed',
+                                });
+                              }
+                            }}
+                          >
+                            {prepareBas.isPending ? (
+                              <>
+                                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                                Preparing...
+                              </>
+                            ) : (
+                              <>
+                                <Receipt className="mr-1.5 h-3 w-3" />
+                                Prepare BAS
+                              </>
+                            )}
+                          </Button>
+                        )}
                         {step.number === 1 && hasIntegrations && (
                           <Button
                             size="sm"
