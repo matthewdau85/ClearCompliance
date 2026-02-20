@@ -21,6 +21,12 @@ All notable changes to ClearCompliance APGMS.
 - *(webapp)* Fix 6 remaining demo mutations (accounts CRUD, integrations CRUD) to persist to source arrays
 - *(webapp)* Fix createIncident, createPayToAgreement, updatePayToAgreement demo persistence
 - *(webapp)* Add 44-test comprehensive DemoApiClient functional test suite
+- *(webapp)* resetDemoData now restores all mutated DEMO_* arrays and instance state to pristine values
+- *(webapp)* BAS workflow no longer shows all-complete on fresh demo (LODGED returns excluded from outstanding filter)
+- *(webapp)* Auto-select most recent period on Allocations, Reconciliation, and BAS pages
+- *(webapp)* executeAllocations persists gap reduction to DEMO_ALLOCATION_RESULTS
+- *(webapp)* reconcilePeriod tracks per-period state; returns BALANCED + canLock=true after running
+- *(webapp)* Add 10 reset tests verifying read-after-write-after-reset consistency
 
 ## [1.17.0] — 2026-02-15
 
