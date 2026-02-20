@@ -14,6 +14,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BasWorkflowPage, deriveStepStatuses, type StepInputs } from './BasWorkflowPage';
 
 // Mock hooks
+const mockTriggerIngest = vi.fn().mockResolvedValue({ triggered: true });
+
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
   useIntegrations: vi.fn(),
@@ -22,6 +24,10 @@ vi.mock('@/api/hooks', () => ({
   useCalculateAllocations: vi.fn(),
   useReconciliation: vi.fn(),
   useApiClient: vi.fn(() => ({})),
+  useTriggerIngestSweep: () => ({
+    mutateAsync: mockTriggerIngest,
+    isPending: false,
+  }),
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -437,7 +443,7 @@ describe('BasWorkflowPage', () => {
       (span) => span.textContent?.trim() === 'In Progress',
     );
     expect(inProgressBadges.length).toBeGreaterThanOrEqual(1);
-    expect(container.textContent).toContain('sync pending');
+    expect(container.textContent).toContain('click Pull Data to sync');
   });
 
   it('shows next deadline when pending obligations exist', () => {
@@ -559,5 +565,52 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('Connect Now');
     // Step 2 should show "Create Period" since no current period
     expect(container.textContent).toContain('Create Period');
+  });
+
+  it('shows Pull Data button when integrations are connected', () => {
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: null }],
+    });
+    const { container } = renderPage();
+
+    const pullBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Pull Data'),
+    );
+    expect(pullBtn).toBeTruthy();
+  });
+
+  it('does not show Pull Data button when no integrations', () => {
+    setupHooks();
+    const { container } = renderPage();
+
+    const pullBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Pull Data'),
+    );
+    expect(pullBtn).toBeFalsy();
+  });
+
+  it('shows spaced period label with quarter and FY in dropdown', () => {
+    setupHooks({
+      periods: [
+        {
+          id: 'p-open-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2025-07-01',
+          endDate: '2025-09-30',
+        },
+      ],
+    });
+    const { container } = renderPage();
+
+    const select = container.querySelector(
+      '[aria-label="Select period for workflow tracking"]',
+    ) as HTMLSelectElement;
+    expect(select).toBeTruthy();
+    const optionText = select?.options?.[0]?.textContent || '';
+    // Should contain Q1 FY2026 and pipe separators
+    expect(optionText).toContain('Q1 FY2026');
+    expect(optionText).toContain('|');
+    expect(optionText).toContain('No BAS');
   });
 });
