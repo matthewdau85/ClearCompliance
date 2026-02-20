@@ -24,7 +24,7 @@
 
 ## 1. Executive Summary
 
-APGMS (Australian Payment Governance and Management System) is a monorepo SaaS platform that automates Australian tax compliance — specifically BAS preparation, lodgement, trust account management, and ATO payment orchestration. It targets accounting firms managing multiple clients' PAYGW, GST, superannuation, and FBT obligations.
+APGMS (Australian Payment Governance and Management System) is a monorepo SaaS platform that automates Australian tax compliance — specifically BAS preparation, lodgment, trust account management, and ATO payment orchestration. It targets accounting firms managing multiple clients' PAYGW, GST, superannuation, and FBT obligations.
 
 | Metric | Value |
 |--------|-------|
@@ -58,12 +58,12 @@ The core compliance pipeline — ingest financial data, calculate tax obligation
 - **Year-specific plugin architecture** means FY2021 and FY2025 can have different thresholds, rates, and bracket structures without conditionals polluting the core engine. This is how the ATO actually works — rates change annually.
 - **NAT 1004 Schedule 1 PAYGW coefficients** implemented as published by the ATO. This is the correct source document. Many payroll systems use simplified approximations.
 - **BAS preparation with 14-field manual overrides** (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B, 6A/6B, 7C). These correspond to the actual BAS form fields that commonly need adjustment.
-- **Evidence packs** for audit trail — regulators can verify the calculation chain from source data through to lodgement.
+- **Evidence packs** for audit trail — regulators can verify the calculation chain from source data through to lodgment.
 - **Period lifecycle** (OPEN → LOCKED → ARCHIVED) enforces the correct compliance workflow: you can't modify a locked period's ledger entries.
 
 **Weaknesses:**
 
-- **No SBR (Standard Business Reporting) integration** yet. Real ATO lodgement requires SBR2/SBDM protocol. Currently the platform models lodgement but doesn't execute it against ATO production endpoints.
+- **No SBR (Standard Business Reporting) integration** yet. Real ATO lodgment requires SBR2/SBDM protocol. Currently the platform models lodgment but doesn't execute it against ATO production endpoints.
 - **No STP (Single Touch Payroll) support**. STP Phase 2 is mandatory for all employers and is closely related to PAYGW compliance.
 - **FBT coverage is formula-only** (Type 1/2 gross-up at 47%). Real FBT compliance requires fringe benefit categorisation, exemption tracking, and FBT return preparation — not just rate calculation.
 
@@ -101,7 +101,7 @@ The trust account + outbound payment pipeline is the platform's most differentia
 
 ### 3.2 Design Rating: 9/10
 
-The payment orchestration is the best-designed subsystem in the platform. The event-driven architecture (BAS_LODGED → OutboundPaymentService) correctly decouples lodgement from payment. The hexagonal gateway port means the business logic is testable without banking infrastructure. The hold/release pattern with expiry is production-grade.
+The payment orchestration is the best-designed subsystem in the platform. The event-driven architecture (BAS_LODGED → OutboundPaymentService) correctly decouples lodgment from payment. The hexagonal gateway port means the business logic is testable without banking infrastructure. The hold/release pattern with expiry is production-grade.
 
 The domain event system (TypedEventEmitter) is lightweight and appropriate for the current scale. The typed payload map ensures compile-time safety. The async error handling (catch + log, never crash) is the correct pattern for event subscribers.
 
@@ -202,7 +202,7 @@ The trust sub-ledger service correctly calculates available balance as `SUM(ledg
 ### 7.1 Usefulness Rating: 8/10
 
 **Market context:**
-Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xero, MYOB, or QuickBooks for bookkeeping, and the ATO Business Portal or SBR-enabled software for lodgement. The gap APGMS addresses is the middle ground: automated BAS preparation from accounting data, trust account management for client funds, and payment orchestration to the ATO.
+Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xero, MYOB, or QuickBooks for bookkeeping, and the ATO Business Portal or SBR-enabled software for lodgment. The gap APGMS addresses is the middle ground: automated BAS preparation from accounting data, trust account management for client funds, and payment orchestration to the ATO.
 
 **Competitive landscape:**
 
@@ -224,7 +224,7 @@ Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xer
 **Risks:**
 
 - **Xero/MYOB could add these features.** They have the distribution and the accounting data already. APGMS's moat is integration depth and regulatory specialisation, not data access.
-- **SBR integration is table stakes.** Without real ATO lodgement, the platform can't fully close the loop. This is the critical missing piece for commercial viability.
+- **SBR integration is table stakes.** Without real ATO lodgment, the platform can't fully close the loop. This is the critical missing piece for commercial viability.
 - **Single-market concentration.** Australian tax compliance only. The architecture could theoretically support other jurisdictions (the plugin system is jurisdiction-aware) but this is not yet proven.
 
 ### 7.2 Market Timing Rating: 7/10
@@ -251,7 +251,7 @@ The ATO is actively modernising its digital services (SBR2, PayTo, real-time rep
 - **No user testing data.** The platform has 0 real users. Feature priorities are assumption-driven.
 - **Complex pages may overwhelm BAS agents.** The ledger, reconciliation, and allocation pages assume accounting knowledge that not all BAS agents have.
 - **No notification system.** When a BAS is due, a payment fails, or a hold expires, there's no push notification, email, or in-app alert to the user. The scheduler runs background tasks but doesn't surface results to users.
-- **No bulk operations UI.** Agents managing 50+ clients need batch BAS preparation, bulk lodgement, and portfolio-level dashboards. The current UI is single-organisation focused.
+- **No bulk operations UI.** Agents managing 50+ clients need batch BAS preparation, bulk lodgment, and portfolio-level dashboards. The current UI is single-organisation focused.
 
 ### 8.2 Design Rating: 7/10
 
@@ -316,7 +316,7 @@ The test suite is comprehensive in breadth but shallow in depth — most tests v
 
 | Category | Items | Priority |
 |----------|-------|----------|
-| Missing SBR integration | No real ATO lodgement | Critical for go-to-market |
+| Missing SBR integration | No real ATO lodgment | Critical for go-to-market |
 | No rate limiting | Auth endpoints unprotected | Critical for production |
 | No observability | No metrics, tracing, or alerting | High |
 | No DB-level concurrency control | Payment operations | High for real money |
@@ -349,7 +349,7 @@ The test suite is comprehensive in breadth but shallow in depth — most tests v
 The platform is strongest in domain-specific areas (tax compliance, payment orchestration, data integrity) and weakest in platform-level concerns (observability, deployment, load testing). This is the expected pattern for a solo-developer MVP — domain logic first, operational maturity later.
 
 **Critical path to commercial viability:**
-1. SBR2 integration for real ATO lodgement
+1. SBR2 integration for real ATO lodgment
 2. Rate limiting and production security hardening
 3. Real banking integration (at least one of BPAY/NPP)
 4. Staging environment with observability

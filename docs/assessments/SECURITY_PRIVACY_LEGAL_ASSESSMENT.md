@@ -200,7 +200,7 @@ Incident response plan documented with OAIC notification procedures, P1-P4 sever
 | **TAA 1953 s.262A** | 5-year record retention | **Exceeded** — 7-year retention; immutable records |
 | **TAA 1953 s.353** | ATO access to records | **Met** — export + evidence pack functionality |
 | **TFN Guidelines 2011** | TFN not stored unless prescribed | **Met** — TFN not stored; boolean flag only |
-| **TASA 2009** | Tax agent obligations | **Met** — AGENT role, BAS lodgement controls |
+| **TASA 2009** | Tax agent obligations | **Met** — AGENT role, BAS lodgment controls |
 | **Corporations Act 2001** | Financial record keeping | **Met** — immutable ledger, hash-chained audit |
 | **ATO DSP conditions** | SBR compliance | **Pending** — DSP registration not yet submitted |
 | **CDR Rules (Competition & Consumer Act)** | Consumer data consent | **Met via Basiq** — CDR-accredited aggregator handles consent |

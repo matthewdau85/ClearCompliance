@@ -63,7 +63,7 @@ These link to the ATO Business Portal where users lodge BAS.
 
 | URL | Context | Used In |
 |-----|---------|---------|
-| `https://onlineservices.ato.gov.au/business/Businesslogin.html` | ATO portal — BAS lodgement | BasPage.tsx (3 locations) |
+| `https://onlineservices.ato.gov.au/business/Businesslogin.html` | ATO portal — BAS lodgment | BasPage.tsx (3 locations) |
 | `https://onlineservices.ato.gov.au/business/Businesslogin.html/default.aspx#SuperStream/Messages` | SuperStream messages | BasPage.tsx |
 | `https://my.gov.au` | myGov portal reference | BasPage.tsx |
 

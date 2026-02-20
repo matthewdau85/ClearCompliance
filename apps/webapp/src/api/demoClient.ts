@@ -1545,13 +1545,13 @@ export class DemoApiClient extends ApiClient {
       (q.includes('due') || q.includes('when') || q.includes('date') || q.includes('deadline'))
     ) {
       content =
-        'BAS lodgement due dates for quarterly lodgers:\n\n| Quarter | Period | Due Date |\n|---------|--------|----------|\n| Q1 | Jul - Sep | 28 October |\n| Q2 | Oct - Dec | 28 February |\n| Q3 | Jan - Mar | 28 April |\n| Q4 | Apr - Jun | 28 August |\n\nIf you lodge through a registered tax agent, you may get an extended due date. Monthly lodgers must lodge by the 21st of the following month.\n\nCheck the **Obligations** page for your personalised due dates and reminders.';
+        'BAS lodgment due dates for quarterly lodgers:\n\n| Quarter | Period | Due Date |\n|---------|--------|----------|\n| Q1 | Jul - Sep | 28 October |\n| Q2 | Oct - Dec | 28 February |\n| Q3 | Jan - Mar | 28 April |\n| Q4 | Apr - Jun | 28 August |\n\nIf you lodge through a registered tax agent, you may get an extended due date. Monthly lodgers must lodge by the 21st of the following month.\n\nCheck the **Obligations** page for your personalised due dates and reminders.';
     } else if (q.includes('bas')) {
       content =
         'The Business Activity Statement (BAS) is how your organisation reports and pays GST, PAYGW, and other tax obligations to the ATO.\n\nYour demo BAS includes:\n- **1A (G1)**: GST on sales — $4,545\n- **1B (G11)**: GST on purchases — $1,818\n- **W1**: Total gross wages — $125,000\n- **W2**: PAYGW withheld — $38,750\n\nUse the **BAS** page to prepare, review adjustments, lodge, and record payment. ClearCompliance supports 14 manual override fields (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B, 6A/6B, 7C).';
     } else if (q.includes('fbt') || q.includes('fringe benefit')) {
       content =
-        "Fringe Benefits Tax (FBT) applies to non-cash benefits provided to employees (e.g., company cars, gym memberships, entertainment).\n\n**Current FBT rate**: 47%\n**FBT year**: 1 April to 31 March\n**Lodgement due**: 21 May (or 25 June via tax agent)\n\n**Gross-up rates**:\n- Type 1 (GST credits available): 2.0802\n- Type 2 (no GST credits): 1.8868\n\nClearCompliance's tax calculator on the **Tax** page can compute FBT liability for both Type 1 and Type 2 benefits.";
+        "Fringe Benefits Tax (FBT) applies to non-cash benefits provided to employees (e.g., company cars, gym memberships, entertainment).\n\n**Current FBT rate**: 47%\n**FBT year**: 1 April to 31 March\n**Lodgment due**: 21 May (or 25 June via tax agent)\n\n**Gross-up rates**:\n- Type 1 (GST credits available): 2.0802\n- Type 2 (no GST credits): 1.8868\n\nClearCompliance's tax calculator on the **Tax** page can compute FBT liability for both Type 1 and Type 2 benefits.";
     } else if (q.includes('anomal') || q.includes('unusual') || q.includes('outlier')) {
       content =
         'ClearCompliance uses **Z-score statistical analysis** to detect anomalies in your PAYGW rates and GST amounts across periods.\n\n**How it works**:\n1. Calculate the mean and standard deviation across your locked periods\n2. Compute a Z-score for each period (how many std deviations from the mean)\n3. Flag periods with |Z| > 2.0 as anomalies\n\nYou need at least 3 locked periods for meaningful analysis (6+ recommended). Run a scan from the **Anomaly Detection** tab to check your data.\n\nCurrent demo data shows 1 anomaly: an unusually high PAYGW rate in Q2 (Z-score: 2.41).';
@@ -2167,7 +2167,7 @@ export class DemoApiClient extends ApiClient {
           users: 4,
           clients: 1,
           periodsThisMonth: 3,
-          basLodgementsThisMonth: 1,
+          basLodgmentsThisMonth: 1,
           evidencePacksGenerated: 5,
           storageEstimateBytes: 512000,
         },

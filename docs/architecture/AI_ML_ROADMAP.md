@@ -154,7 +154,7 @@ When reconciliation shows a variance, instead of just "UNDER by $3,200", the sys
 **Signals available today:**
 - Alert frequency and severity
 - Reconciliation variance history
-- BAS lodgement timing (early/late patterns)
+- BAS lodgment timing (early/late patterns)
 - Payment success/failure rate
 - Anomaly detection hit rate
 - Wizard completion and feature adoption

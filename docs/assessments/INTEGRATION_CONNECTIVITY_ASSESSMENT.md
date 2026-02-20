@@ -148,7 +148,7 @@ User clicks "Connect ANZ" → Basiq server token obtained
 - Machine credential certificate signing
 - HTTPS POST to `https://sbr.ato.gov.au/sbr`
 - ATO receipt/acknowledgement parsing
-- Real lodgement status polling
+- Real lodgment status polling
 
 ### 2.6 Payment Gateway (MOCK)
 
@@ -210,7 +210,7 @@ BAS Workflow Complete
 | DSP approval | Months 1-6 | Receive Software ID |
 | SBR implementation | Months 2-3 | XML formatting + signing |
 | Conformance testing | Month 4 | Pass ATO test environment |
-| Production go-live | Month 5-6 | First real BAS lodgement |
+| Production go-live | Month 5-6 | First real BAS lodgment |
 
 ---
 
@@ -284,7 +284,7 @@ BAS Workflow Complete
 
 | Risk | Severity | Mitigation |
 |------|----------|------------|
-| ATO DSP registration takes 6+ months | High | Apply early. BAS preparation (calculation + review) works without ATO submission. Manual lodgement via myGov as interim. |
+| ATO DSP registration takes 6+ months | High | Apply early. BAS preparation (calculation + review) works without ATO submission. Manual lodgment via myGov as interim. |
 | Xero App Store listing requires 10 connections | Medium | Start beta testing with 10 willing users immediately after registration. |
 | Basiq CDR consent changes | Medium | Basiq handles consent compliance. ClearCompliance is downstream consumer, not ADR. |
 | PayTo aggregator pricing unknown | Medium | Get quotes from Zepto, Monoova, Assembly early. BPAY is fallback for ATO payments. |

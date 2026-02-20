@@ -130,7 +130,7 @@ export function PeriodsPage() {
                 and not yet locked
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-400">
-                Delays in locking periods lead to delays in BAS preparation and lodgement, which may
+                Delays in locking periods lead to delays in BAS preparation and lodgment, which may
                 trigger failure-to-lodge penalties.{' '}
                 <a
                   href={penaltiesLink}

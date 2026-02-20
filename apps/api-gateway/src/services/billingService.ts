@@ -278,7 +278,7 @@ export class BillingService {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const [userCount, clientCount, periodsThisMonth, basLodgements, evidencePackCount] =
+    const [userCount, clientCount, periodsThisMonth, basLodgments, evidencePackCount] =
       await Promise.all([
         this.prisma.user.count({
           where: { organisationId: orgId },
@@ -317,7 +317,7 @@ export class BillingService {
       users: userCount,
       clients: clientCount,
       periodsThisMonth,
-      basLodgementsThisMonth: basLodgements,
+      basLodgmentsThisMonth: basLodgments,
       evidencePacksGenerated: evidencePackCount,
       storageEstimateBytes,
     };

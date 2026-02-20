@@ -513,8 +513,8 @@ export function BillingPage() {
               <span className="font-medium">{subscription.usage.periodsThisMonth}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span>BAS Lodgements</span>
-              <span className="font-medium">{subscription.usage.basLodgementsThisMonth}</span>
+              <span>BAS Lodgments</span>
+              <span className="font-medium">{subscription.usage.basLodgmentsThisMonth}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span>Evidence Packs Generated</span>

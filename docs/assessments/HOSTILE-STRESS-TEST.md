@@ -228,7 +228,7 @@ Feature-complete for what? Let me list what I need to do my job that this produc
 5. **Adjustments and credits** — What about BAS adjustments for prior period errors? Fuel tax credits? Wine equalisation tax? PAYG instalments?
 6. **Multi-entity support** — Many of my clients have a trust, a company, and a sole trader. Can I manage all three in one login?
 7. **Client dashboard** — Can I see all 30 of my clients' BAS status in one view?
-8. **Lodgement integration** — Can I actually lodge the BAS? No? Then it's not a BAS tool. It's a BAS calculator.
+8. **Lodgment integration** — Can I actually lodge the BAS? No? Then it's not a BAS tool. It's a BAS calculator.
 
 "Feature-complete" from an engineering perspective is not "feature-complete" from an accounting practice perspective. The gap between what an engineer thinks a BAS agent needs and what a BAS agent actually needs is enormous. The only way to close it is to sit next to a BAS agent for a week.
 

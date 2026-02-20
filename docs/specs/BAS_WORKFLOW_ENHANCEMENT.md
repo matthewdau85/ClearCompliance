@@ -389,7 +389,7 @@ const actionablePeriods = useMemo(() => {
 │  Was due: 28 Feb 2026                  │
 │  Status: Draft — NOT LODGED            │
 │  🔴 8 days overdue                      │
-│  Est. late lodgement penalty: $330      │
+│  Est. late lodgment penalty: $330      │
 └────────────────────────────────────────┘
 ```
 
@@ -416,7 +416,7 @@ function getNextBasDeadline(
     // Find the period this deadline corresponds to
     const matchingPeriod = periods.find((p) => {
       const periodEnd = new Date(p.endDate);
-      // Deadline is after period end (lodgement window)
+      // Deadline is after period end (lodgment window)
       return periodEnd < deadlineDate &&
              deadlineDate.getTime() - periodEnd.getTime() < 90 * 86400000;
     });
@@ -541,7 +541,7 @@ function calculatePenaltyEstimate(
 |-------|-----------|-------|------|-------------|
 | `green` | On time, >14 days remaining | Green border | CheckCircle | "On track. Your BAS is due in X days." |
 | `amber` | Due within 14 days, or 1-14 days overdue | Amber border | AlertTriangle | "Your BAS for [period] is due soon. Lodge by [date] to avoid penalties." |
-| `red` | 15+ days overdue | Red border | XCircle | "Your [period] BAS is overdue. The ATO may apply a late lodgement penalty of $X per 28-day period plus interest of X% p.a. on unpaid amounts." |
+| `red` | 15+ days overdue | Red border | XCircle | "Your [period] BAS is overdue. The ATO may apply a late lodgment penalty of $X per 28-day period plus interest of X% p.a. on unpaid amounts." |
 
 **When panel appears:**
 - Always visible on BAS Workflow page when a deadline exists
@@ -554,13 +554,13 @@ Green:
 > Your Q2 FY2025 BAS is on track. Due 28 Feb 2026 — 42 days remaining.
 
 Amber:
-> Your Q2 FY2025 BAS is due in 8 days (28 Feb 2026). Lodge on time to avoid penalties. The ATO charges $330 per 28-day period for late lodgement.
+> Your Q2 FY2025 BAS is due in 8 days (28 Feb 2026). Lodge on time to avoid penalties. The ATO charges $330 per 28-day period for late lodgment.
 
 Red:
 > Your Q2 FY2025 BAS is 15 days overdue.
 >
 > **Estimated penalties if not resolved:**
-> - Late lodgement penalty: $330 (1 × 28-day period)
+> - Late lodgment penalty: $330 (1 × 28-day period)
 > - Interest on $12,340 unpaid tax: $5.72 (15 days at 11.22% p.a.)
 > - **Total estimated cost of delay: $335.72**
 >
@@ -819,7 +819,7 @@ BAS fields auto-populate from the quarterly totals above. User sees the numbers 
 
 ## Validation Logic
 
-### BAS Field Validation (before lodgement)
+### BAS Field Validation (before lodgment)
 
 ```typescript
 interface BasValidationResult {
@@ -828,7 +828,7 @@ interface BasValidationResult {
   warnings: BasValidationWarning[];
 }
 
-function validateBasForLodgement(bas: BasReturn): BasValidationResult {
+function validateBasForLodgment(bas: BasReturn): BasValidationResult {
   const errors: BasValidationError[] = [];
   const warnings: BasValidationWarning[] = [];
 
@@ -916,7 +916,7 @@ function assertNoDuplicateBas(
 |---|----------|---------|
 | 1 | Two tabs open BAS Workflow simultaneously for same period | `Serializable` transaction isolation on auto-generate; second tab gets existing BAS |
 | 2 | Period locked while BAS is in GENERATED state | Allow — GENERATED is valid for both OPEN and LOCKED periods |
-| 3 | User tries to lodge BAS for OPEN (unlocked) period | Block — guard condition: period must be LOCKED before lodgement |
+| 3 | User tries to lodge BAS for OPEN (unlocked) period | Block — guard condition: period must be LOCKED before lodgment |
 | 4 | BAS auto-generated but connector sync hasn't run yet | BAS created with zero values; banner says "Pull data to populate your BAS" |
 | 5 | Multiple tax frequencies (monthly GST + quarterly PAYGW) | System creates monthly periods for GST and quarterly for PAYGW; BAS preparation aggregates monthly into quarterly if needed |
 | 6 | ATO rejects a PAID BAS | Status → REJECTED; user can create new BAS (old one stays as reference); payment flagged for refund tracking |
@@ -1124,7 +1124,7 @@ The ATO DSP framework has three tiers:
 | Tier | Requirement | When Ready |
 |------|-------------|-----------|
 | **Operational Framework (OF)** | Basic compliance — privacy, security, data handling | Now — this is documentation-only |
-| **SBR-enabled software** | Standard Business Reporting — electronic lodgement | After: working Xero integration + 30 real BAS prepared |
+| **SBR-enabled software** | Standard Business Reporting — electronic lodgment | After: working Xero integration + 30 real BAS prepared |
 | **Whitelisted DSP** | Full trust — direct ATO integration | After: 12+ months of SBR operation, security audit |
 
 **Recommended approach timeline:**

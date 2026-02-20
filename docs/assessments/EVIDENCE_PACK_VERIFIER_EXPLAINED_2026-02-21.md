@@ -156,8 +156,8 @@ Both use the same `verifyEvidencePack()` function from `packages/shared/src/evid
 The Tax Administration Act 1953 requires records to be retained for 5 years. An evidence pack is a self-contained proof that can be verified years later without access to the original system.
 
 ### For BAS Agents
-When the ATO questions a BAS lodgement, the agent can provide a signed evidence pack proving:
-- The ledger data was complete and balanced at the time of lodgement
+When the ATO questions a BAS lodgment, the agent can provide a signed evidence pack proving:
+- The ledger data was complete and balanced at the time of lodgment
 - The audit trail of who-did-what is unbroken
 - The period was properly locked before the BAS was prepared
 - The pack was signed by the generating system's private key

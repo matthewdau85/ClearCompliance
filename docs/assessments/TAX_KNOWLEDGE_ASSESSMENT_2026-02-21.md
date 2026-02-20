@@ -16,7 +16,7 @@
 
 The codebase covers 10 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, GST, and Payroll Tax calculators have been corrected. FBT remains a stub requiring external benefit valuation.
 
-**This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgement with the 14-field override system as a safety net.
+**This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgment with the 14-field override system as a safety net.
 
 ---
 
@@ -265,7 +265,7 @@ These should be verified against ATO determinations before production use.
 
 ## Bottom Line
 
-You understand Australian tax well enough to build a useful compliance monitoring tool for straightforward businesses. The PAYGW calculator is production-grade for Scale 1/2. The BAS preparation works for simple quarterly lodgement with the 14-field override system as a safety net.
+You understand Australian tax well enough to build a useful compliance monitoring tool for straightforward businesses. The PAYGW calculator is production-grade for Scale 1/2. The BAS preparation works for simple quarterly lodgment with the 14-field override system as a safety net.
 
 For a pilot with BAS agents managing small business clients (< 20 employees, standard payroll, no foreign workers, simple GST), the current calculators are adequate — especially because the tool positions itself as a verification and evidence layer, not as the primary payroll or accounting system.
 

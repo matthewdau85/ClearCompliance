@@ -250,10 +250,10 @@ Full narration: "Tax Account Balances shows the current balance in each designat
 |---|---|
 | **Screenshot** | `12b-bas-workflow.png` — 5-step BAS workflow with progress indicators |
 | **On Screen** | "BAS Workflow" page. Five vertical steps: Review Periods, Check Ledger, Prepare BAS, Lodge with ATO, Confirm Payment. Each step has status indicator and subtitle. |
-| **Narration** | "The BAS Workflow page guides users through the complete BAS lodgement process in five clear steps." |
+| **Narration** | "The BAS Workflow page guides users through the complete BAS lodgment process in five clear steps." |
 | **Action** | Click through each step to show expanded guidance. Navigate to Periods via sidebar. |
 
-Full narration: "The BAS Workflow page provides a guided, step-by-step process for BAS lodgement. Five steps lead you from reviewing periods through to confirming payment. Each step shows its status — completed steps get a green checkmark, the current step is highlighted in blue, and future steps remain grey. The welcome banner introduces the workflow to first-time users. Step subtitles explain what each phase involves. This page is the recommended starting point for new users and is linked from the dashboard's 'Get started' prompt."
+Full narration: "The BAS Workflow page provides a guided, step-by-step process for BAS lodgment. Five steps lead you from reviewing periods through to confirming payment. Each step shows its status — completed steps get a green checkmark, the current step is highlighted in blue, and future steps remain grey. The welcome banner introduces the workflow to first-time users. Step subtitles explain what each phase involves. This page is the recommended starting point for new users and is linked from the dashboard's 'Get started' prompt."
 
 ---
 
@@ -448,10 +448,10 @@ Full narration: "Evidence packs are cryptographically signed compliance packages
 |---|---|
 | **Screenshot** | `26-obligations.png` — Obligations with summary stats, chart, and table |
 | **On Screen** | "Obligations" page. Four stat cards, pie chart, obligations table. |
-| **Narration** | "The Obligations page tracks every tax obligation against ATO lodgement deadlines." |
+| **Narration** | "The Obligations page tracks every tax obligation against ATO lodgment deadlines." |
 | **Action** | Navigate to Alerts via sidebar. |
 
-Full narration: "The Obligations page tracks every tax obligation against ATO lodgement deadlines. Overdue obligations are highlighted in red. You can satisfy obligations when payment is confirmed, or waive them with a documented reason — both actions are recorded in the immutable audit trail. Obligations also use optimistic concurrency control to prevent conflicting updates."
+Full narration: "The Obligations page tracks every tax obligation against ATO lodgment deadlines. Overdue obligations are highlighted in red. You can satisfy obligations when payment is confirmed, or waive them with a documented reason — both actions are recorded in the immutable audit trail. Obligations also use optimistic concurrency control to prevent conflicting updates."
 
 ---
 
@@ -680,7 +680,7 @@ Full narration: "Multi-factor authentication supports two methods: TOTP with any
 | **Narration** | "For tax agents, the Client Management page shows all client organisations with access levels." |
 | **Action** | Show the organisation switcher. |
 
-Full narration: "For tax agents managing multiple clients, the Agent Client Management page shows all client organisations with their access levels. Three levels are supported: Full access for complete BAS preparation and lodgement, Read-Only for audit reviews, and Limited for restricted operations. Access can be time-limited — notice Summit Engineering's access has expired. You can grant, modify, or revoke access at any time, with every change recorded in the audit trail."
+Full narration: "For tax agents managing multiple clients, the Agent Client Management page shows all client organisations with their access levels. Three levels are supported: Full access for complete BAS preparation and lodgment, Read-Only for audit reviews, and Limited for restricted operations. Access can be time-limited — notice Summit Engineering's access has expired. You can grant, modify, or revoke access at any time, with every change recorded in the audit trail."
 
 ---
 

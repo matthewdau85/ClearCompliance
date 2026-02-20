@@ -1,7 +1,7 @@
 /**
  * Outbound Payment Orchestrator Service
  *
- * Coordinates the full outbound payment lifecycle from BAS lodgement
+ * Coordinates the full outbound payment lifecycle from BAS lodgment
  * confirmation through to ATO payment settlement. Subscribes to the
  * BAS_LODGED domain event and orchestrates:
  *

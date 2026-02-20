@@ -32,7 +32,7 @@ These are the architectural decisions and algorithms that a competitor would nee
 
 | Secret | What It Covers | Why It Matters |
 |--------|---------------|----------------|
-| **Debt lifecycle orchestration** | The complete flow: obligation creation → allocation → reconciliation gate → period lock → BAS preparation → lodgement → trust hold → ATO payment routing → settlement → evidence pack | No competitor has this end-to-end. It is the product. |
+| **Debt lifecycle orchestration** | The complete flow: obligation creation → allocation → reconciliation gate → period lock → BAS preparation → lodgment → trust hold → ATO payment routing → settlement → evidence pack | No competitor has this end-to-end. It is the product. |
 | **Reconciliation tolerance algorithm** | Dual-threshold system (absolute $5 + relative 1%), over-allocation allowance, `canLock` advisory gate with `?force=true` bypass governance | The specific thresholds and bypass logic are tuned to real-world BAS agent behaviour |
 | **ATO payment routing priority** | PayTo → BPAY → NPP → EFT cascade with per-org configuration, velocity checks, 72-hour trust holds, exponential retry schedule | Domain-specific composition that no fintech payment API provides out of the box |
 | **Middleware stack ordering** | Immutability → Soft Delete → Tenant Isolation, and why that order matters (immutability must block before soft-delete converts, tenant isolation must be outermost) | Subtle architectural decision that took multiple iterations to get right |

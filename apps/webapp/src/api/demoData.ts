@@ -2882,7 +2882,7 @@ export const DEMO_AGENT_CLIENTS: AgentClientAccess[] = [
     revokedAt: null,
     revokedByUserId: null,
     expiresAt: '2026-08-31T23:59:59.999Z',
-    notes: 'Annual engagement — BAS preparation and lodgement',
+    notes: 'Annual engagement — BAS preparation and lodgment',
     createdAt: '2024-09-01T00:00:00.000Z',
     updatedAt: '2024-09-01T00:00:00.000Z',
     clientOrganisation: {

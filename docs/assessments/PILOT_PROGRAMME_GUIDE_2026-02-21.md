@@ -14,7 +14,7 @@
 | Tax engine (10 types, 5 FY plugins) | Complete |
 | Immutable ledger + hash chains | Complete |
 | Evidence packs (Ed25519 signed) | Complete |
-| BAS preparation + lodgement + payment | Complete |
+| BAS preparation + lodgment + payment | Complete |
 | Multi-tenant isolation (3-layer) | Complete |
 | Auth (JWT + MFA + refresh tokens) | Complete |
 | RBAC (6 roles, 48 actions) | Complete |
@@ -138,7 +138,7 @@ Total: 4 weeks to pilot-ready
 | Week 3 | Run allocations for open periods. Review reconciliation results. |
 | Week 4 | Lock first period. Generate first evidence pack. Review with participant. |
 | Week 5-6 | Prepare BAS for locked periods. Use 14-field overrides if needed. |
-| Week 7 | Lodge BAS (if ATO DSP registered) or prepare BAS data for manual ATO lodgement. |
+| Week 7 | Lodge BAS (if ATO DSP registered) or prepare BAS data for manual ATO lodgment. |
 | Week 8 | Mid-pilot review call (45 min). Gather detailed feedback on each workflow step. |
 
 **Success metrics:**
@@ -264,7 +264,7 @@ Document every response. This is the most valuable data from the entire pilot.
 | **Connector failures** | Mock fallback exists. Xero connector handles pagination, rate limits, and token refresh. Error monitoring catches failures within minutes. |
 | **Participant dropout** | Over-recruit by 2 (target 7-10 for 5-8 completing). Weekly check-ins maintain engagement. Address friction within 24 hours. |
 | **Legal liability** | Terms of service explicitly state "prototype, not financial advice, verify independently." Professional indemnity insurance recommended before pilot. |
-| **ATO DSP not registered in time** | Pilot can proceed without lodgement capability — participants use ClearCompliance for preparation and evidence packs, then lodge via existing ATO portal manually. Value proposition still works. |
+| **ATO DSP not registered in time** | Pilot can proceed without lodgment capability — participants use ClearCompliance for preparation and evidence packs, then lodge via existing ATO portal manually. Value proposition still works. |
 | **Single developer availability** | Automate deployment (CI/CD exists). Pre-build common fixes. Set expectations: "response within 24 hours, fix within 48 hours for blockers." |
 
 ---

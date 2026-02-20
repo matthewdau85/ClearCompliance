@@ -320,7 +320,7 @@ The APGMS platform is **approved for a controlled production pilot** (e.g., 3-5 
 - Tax calculation engine is genuinely deterministic with comprehensive golden-value tests
 - Immutable ledger and audit log enforcement is correct and well-tested
 - Three-layer tenant isolation is defense-in-depth with default-deny semantics
-- BAS lodgement uses `$transaction` with proper idempotency keys
+- BAS lodgment uses `$transaction` with proper idempotency keys
 - Authentication is production-grade with JWT enforcement in production mode
 - Hash-chained audit trail provides tamper-evident records
 - Evidence pack cryptographic signing (Ed25519) is correctly implemented

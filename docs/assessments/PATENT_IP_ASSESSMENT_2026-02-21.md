@@ -57,7 +57,7 @@ The strongest IP asset is not any single feature — it's the **integrated syste
 - `apps/api-gateway/src/services/trustSubLedgerService.ts`
 - `apps/api-gateway/src/services/atoPaymentRoutingService.ts`
 
-**What it does:** BAS lodgement triggers a 9-step payment pipeline:
+**What it does:** BAS lodgment triggers a 9-step payment pipeline:
 
 1. Double-payment prevention via `(organisationId, basReturnId)` check
 2. Idempotency key: `sha256("outbound_payment_${organisationId}_${basReturnId}")`
@@ -71,9 +71,9 @@ The strongest IP asset is not any single feature — it's the **integrated syste
 
 Retry: exponential backoff `[5min, 20min, 80min]`, max 3 retries. All state transitions recorded as `PaymentEvent` records.
 
-**Why it matters:** The domain-specific composition (BAS lodgement as trigger, trust sub-ledger holds, ATO-specific multi-method routing) is novel in the Australian tax payment space. However, fintech payment orchestration patents are extremely dense — Visa, Mastercard, Stripe, and others hold thousands of patents on payment state machines, idempotency, and retry logic.
+**Why it matters:** The domain-specific composition (BAS lodgment as trigger, trust sub-ledger holds, ATO-specific multi-method routing) is novel in the Australian tax payment space. However, fintech payment orchestration patents are extremely dense — Visa, Mastercard, Stripe, and others hold thousands of patents on payment state machines, idempotency, and retry logic.
 
-**Recommendation:** **Do not file a standalone patent.** The freedom-to-operate risk is high given fintech patent density. Protect as part of the broader system architecture or as a trade secret. Narrowest defensible claim: "System for automated tax authority payment triggered by compliance lodgement events with trust account hold semantics."
+**Recommendation:** **Do not file a standalone patent.** The freedom-to-operate risk is high given fintech patent density. Protect as part of the broader system architecture or as a trade secret. Narrowest defensible claim: "System for automated tax authority payment triggered by compliance lodgment events with trust account hold semantics."
 
 ---
 

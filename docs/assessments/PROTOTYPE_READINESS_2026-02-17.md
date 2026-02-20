@@ -32,7 +32,7 @@
 - Profile page
 - Periods management (list, detail, lock/unlock)
 - Ledger page with entry viewing
-- BAS preparation & lodgement with manual adjustments
+- BAS preparation & lodgment with manual adjustments
 - Tax calculator (PAYGW, GST, FBT)
 - Evidence pack generation with download (JSON/ZIP)
 - Integrations page with connector management

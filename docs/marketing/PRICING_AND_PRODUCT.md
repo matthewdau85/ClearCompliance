@@ -160,7 +160,7 @@ Everything in Business, plus:
 | Reconciliation-gated locking | — | Yes | Yes | Yes |
 | BAS preparation | — | Yes | Yes | Yes |
 | BAS field mapping + 14-field overrides | — | Yes | Yes | Yes |
-| Two-step BAS lodgement | — | Yes | Yes | Yes |
+| Two-step BAS lodgment | — | Yes | Yes | Yes |
 | Compliance alerts | — | Yes | Yes | Yes |
 | Obligation tracking | — | Yes | Yes | Yes |
 | PayTo real-time payments | — | — | Yes | Yes |

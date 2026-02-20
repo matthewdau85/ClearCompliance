@@ -161,7 +161,7 @@ Tier-1 compliance systems are certified, audited, and regulated. This system is 
 
 **Overconfidence level: Extreme**
 
-Addressed in detail above. This comparison will actively harm the founder in investor conversations. It signals poor calibration. Better comparisons: LodgeiT (AU BAS lodgement — acquired), Rounded (AU freelancer tax — small but relevant), FutureTax (AU compliance workflow). These are realistic peer companies, not billion-dollar infrastructure plays.
+Addressed in detail above. This comparison will actively harm the founder in investor conversations. It signals poor calibration. Better comparisons: LodgeiT (AU BAS lodgment — acquired), Rounded (AU freelancer tax — small but relevant), FutureTax (AU compliance workflow). These are realistic peer companies, not billion-dollar infrastructure plays.
 
 ### Statement: "Your remaining work is translation, simplification, and behavioural design. That is far easier than building the system you already built."
 

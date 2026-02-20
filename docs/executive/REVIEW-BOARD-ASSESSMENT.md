@@ -272,7 +272,7 @@ Ranked by weight in DSP evaluation:
 
 **Minimum: 3.5 FTE**
 
-**Critical risk:** A single miscalculation bug that affects 100 clients' BAS lodgements. Who detects it? Who communicates it? Who fixes it?
+**Critical risk:** A single miscalculation bug that affects 100 clients' BAS lodgments. Who detects it? Who communicates it? Who fixes it?
 
 ---
 

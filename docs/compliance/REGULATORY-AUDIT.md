@@ -26,7 +26,7 @@ Regulator-grade status requires external validation, not self-assessment. Specif
 
 1. **No independent security audit** has been performed. The system has never been penetration-tested by an accredited third party. Self-assessed security scores (8.8/10, 9.2/10) are meaningless without independent verification. We do not accept vendor self-assessment.
 
-2. **No SBR conformance** — The system cannot generate Standard Business Reporting XML. Without SBR, the system cannot electronically lodge BAS with the ATO. The "BAS preparation" feature is a calculation engine, not a lodgement system. This is a fundamental distinction that the product's marketing does not make clear.
+2. **No SBR conformance** — The system cannot generate Standard Business Reporting XML. Without SBR, the system cannot electronically lodge BAS with the ATO. The "BAS preparation" feature is a calculation engine, not a lodgment system. This is a fundamental distinction that the product's marketing does not make clear.
 
 3. **No DSP registration** — The operator has not applied for or received Digital Service Provider registration with the ATO. Operating as a tax compliance platform without DSP registration is technically permissible (the system is providing calculations, not lodging on behalf of clients), but it severely limits the product's utility and credibility.
 
@@ -123,12 +123,12 @@ The remaining risk is insider threat — a database administrator with direct Po
 
 **Risk level: Medium**
 
-Tax obligations are time-sensitive. BAS lodgement deadlines, PAYGW remittance dates, and Super guarantee payment dates are all calendar-specific. Concerns:
+Tax obligations are time-sensitive. BAS lodgment deadlines, PAYGW remittance dates, and Super guarantee payment dates are all calendar-specific. Concerns:
 
 - Server clock accuracy is assumed but not verified. No NTP synchronisation documentation.
 - Time zone handling for Australian jurisdictions has not been independently verified (Australia has multiple time zones, some with daylight saving, some without).
 - Period boundaries (financial year, quarters) must align with ATO definitions precisely. One day of drift on a quarter boundary could move an obligation from one BAS to another.
-- The system does not appear to account for ATO-granted extensions or varied lodgement dates for different entity types.
+- The system does not appear to account for ATO-granted extensions or varied lodgment dates for different entity types.
 
 ### Legislative Updates
 
@@ -226,7 +226,7 @@ Tax legislation changes annually. The PAYGW coefficient tables are updated each 
 
 **Regulatory basis for each control:**
 
-1. **Calculation verification** — ATO DSP Operational Framework requires conformance testing for any system that produces tax calculations or lodgements. Without this, calculation correctness is self-asserted.
+1. **Calculation verification** — ATO DSP Operational Framework requires conformance testing for any system that produces tax calculations or lodgments. Without this, calculation correctness is self-asserted.
 2. **Independent penetration test** — ISO 27001 A.18.2.3, SOC 2 CC7.1, OWASP ASVS requirement. Self-assessed security is not accepted by any certification body.
 3. **Privacy Impact Assessment** — Office of the Australian Information Commissioner guidance recommends PIAs for any new system handling personal information. Handling TFNs makes this mandatory in practice.
 4. **Data breach notification procedure** — Notifiable Data Breaches scheme under Part IIIC of the Privacy Act 1988 requires documented procedures for identifying, assessing, and reporting eligible data breaches within 30 days.
@@ -259,7 +259,7 @@ An employee has a HELP debt, SFSS obligation, and claims the tax-free threshold 
 
 #### Scenario 3: GST Categorisation Error
 
-The system ingests transactions from Xero and categorises some as GST-free when they should be GST-inclusive (or vice versa). The user's BAS shows incorrect G1/G11 figures. The ATO's data matching (comparing BAS reports with supplier/customer lodgements) flags the discrepancy. The user receives an ATO review notice and must provide documentation. The evidence pack — cryptographically signed — contains the incorrect categorisation, creating a provable record of the error.
+The system ingests transactions from Xero and categorises some as GST-free when they should be GST-inclusive (or vice versa). The user's BAS shows incorrect G1/G11 figures. The ATO's data matching (comparing BAS reports with supplier/customer lodgments) flags the discrepancy. The user receives an ATO review notice and must provide documentation. The evidence pack — cryptographically signed — contains the incorrect categorisation, creating a provable record of the error.
 
 **Root cause:** Transaction categorisation depends on accurate mapping from the source system. If Xero's account codes don't map correctly to GST categories in ClearCompliance, the downstream calculations are wrong.
 
@@ -271,7 +271,7 @@ The PAYGW coefficient tables for FY 2027 are published by the ATO on 15 June 202
 
 #### Scenario 5: Evidence Pack Used Against User in ATO Audit
 
-A user is audited by the ATO. They present their ClearCompliance evidence pack, believing it proves their compliance. The ATO examiner reviews the evidence pack and discovers that the input data (transactions used for calculation) differs from what the ATO's own records show (from STP reports, bank data matching, and supplier lodgements). The evidence pack now proves that the user relied on incorrect data, undermining their defence. The user is worse off than if they had no evidence pack at all.
+A user is audited by the ATO. They present their ClearCompliance evidence pack, believing it proves their compliance. The ATO examiner reviews the evidence pack and discovers that the input data (transactions used for calculation) differs from what the ATO's own records show (from STP reports, bank data matching, and supplier lodgments). The evidence pack now proves that the user relied on incorrect data, undermining their defence. The user is worse off than if they had no evidence pack at all.
 
 **Root cause:** Evidence packs prove what was calculated, not that what was calculated was correct. The evidentiary value depends entirely on the accuracy of input data.
 
@@ -303,7 +303,7 @@ The auto-sweep feature calculates a tax obligation of $5,000 and automatically t
 **Details:**
 
 1. **Not a registered tax agent** — If the platform prepares BAS returns or provides guidance on tax obligations, the ATO and TPB may characterise this as providing "BAS services" or "tax agent services" without registration. The operator's characterisation of the product as a "calculator" may not withstand regulatory scrutiny if the product's marketing says "prepares your BAS" and "tells you what you owe."
-2. **No SBR conformance** — The ATO's digital lodgement infrastructure relies on SBR-formatted XML. Without SBR conformance, the platform cannot lodge BAS electronically on behalf of clients. The "BAS preparation" feature therefore stops short of the last mile — actual lodgement — making the product incomplete from the ATO's perspective.
+2. **No SBR conformance** — The ATO's digital lodgment infrastructure relies on SBR-formatted XML. Without SBR conformance, the platform cannot lodge BAS electronically on behalf of clients. The "BAS preparation" feature therefore stops short of the last mile — actual lodgment — making the product incomplete from the ATO's perspective.
 3. **Unverified calculation accuracy** — The ATO publishes conformance test packs for exactly this purpose — to verify that third-party software produces correct tax calculations. No evidence that these test packs have been used. Self-assertion of correctness is insufficient.
 4. **Single point of failure operator** — The ATO has previously raised concerns with DSP applicants who lack organisational depth. A single-operator platform creates systemic risk for all clients if that operator becomes unavailable. The ATO would likely require evidence of business continuity before granting DSP status.
 5. **Data handling without PIA** — Tax data is classified as sensitive personal information. The Privacy Commissioner would expect a PIA to be completed before collecting, storing, or processing tax data at scale.
@@ -322,7 +322,7 @@ The auto-sweep feature calculates a tax obligation of $5,000 and automatically t
 | # | Requirement | Standard | Evidence Required |
 |---|-------------|----------|-------------------|
 | 1 | **Pass ATO conformance test packs for PAYGW, GST, Super** | ATO DSP Operational Framework | Test results showing 100% pass rate against official test scenarios |
-| 2 | **SBR XML generation validated against ATO schema** | SBR SDK conformance | Sample BAS lodgement XML validated by ATO sandbox |
+| 2 | **SBR XML generation validated against ATO schema** | SBR SDK conformance | Sample BAS lodgment XML validated by ATO sandbox |
 | 3 | **Independent penetration test — no critical or high findings unresolved** | ISO 27001 A.18.2.3 | Penetration test report from CREST-accredited assessor |
 | 4 | **Encryption at rest and in transit documented and verified** | Privacy Act 1988, ATO DSP | Encryption specification document + independent verification |
 | 5 | **Multi-tenancy isolation independently verified** | ATO DSP, SOC 2 CC6.1 | Test results showing cross-tenant data access is impossible |
@@ -375,7 +375,7 @@ The auto-sweep feature calculates a tax obligation of $5,000 and automatically t
 #### Phase 3: ATO Engagement (Months 6-12)
 
 8. **Apply for ATO DSP registration** — Submit application through the ATO's DSP operational framework. Expect 3-6 months for assessment.
-9. **Implement SBR XML generation** — Develop and test SBR-formatted BAS lodgement against ATO sandbox. This is the largest technical undertaking (estimated 3-6 months development).
+9. **Implement SBR XML generation** — Develop and test SBR-formatted BAS lodgment against ATO sandbox. This is the largest technical undertaking (estimated 3-6 months development).
 10. **Complete ATO conformance testing for SBR** — ATO reviews and validates SBR submissions against their conformance requirements.
 11. **Obtain DSP certification** — Formal recognition as an ATO-approved Digital Service Provider.
 
@@ -400,7 +400,7 @@ The auto-sweep feature calculates a tax obligation of $5,000 and automatically t
 
 ### Critical Path
 
-SBR conformance is the longest-lead item and is on the critical path for full regulatory approval. Without SBR, the platform cannot lodge BAS electronically, which limits it to a "preparation-only" tool. This is commercially viable but significantly less compelling than end-to-end lodgement.
+SBR conformance is the longest-lead item and is on the critical path for full regulatory approval. Without SBR, the platform cannot lodge BAS electronically, which limits it to a "preparation-only" tool. This is commercially viable but significantly less compelling than end-to-end lodgment.
 
 The recommended approach is to operate as a BAS preparation tool (no SBR required) while developing SBR capability in parallel. This allows the platform to generate revenue and establish credibility while the longer-term certification pathway progresses.
 

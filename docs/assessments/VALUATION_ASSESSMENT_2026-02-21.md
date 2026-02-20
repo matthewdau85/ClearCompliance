@@ -10,7 +10,7 @@
 
 - 270+ source files, 2,248 passing tests, 158 API endpoints, 0 known failures
 - 10 Australian tax types across 5 financial year plugins (au-2021 through au-2025)
-- Complete BAS preparation, lodgement, and payment pipeline
+- Complete BAS preparation, lodgment, and payment pipeline
 - Cryptographically signed evidence packs (Ed25519 + SHA-256 hash chains)
 - 3-layer tenant isolation, immutable ledger, reconciliation-gated locking
 - AI features (anomaly detection, forecasting, chatbot, NL search, smart categorisation)
@@ -61,7 +61,7 @@ The evidence pack system (hash-chain + Ed25519 + canonical JSON + 7-point verifi
 
 The Australian compliance software market is dominated by Xero, MYOB, and a handful of niche BAS tools. None of them offer cryptographically signed evidence packs or hash-chained immutable ledgers. That is genuinely novel positioning.
 
-The target market (12,000 accounting firms, 17,000 BAS agents) is well-defined but conservative — they do not switch tools easily. The key unlock is ATO DSP registration. Without it, this is a sophisticated calculator with no lodgement capability. With it, it can position as the only compliance tool that proves correctness rather than just claims it.
+The target market (12,000 accounting firms, 17,000 BAS agents) is well-defined but conservative — they do not switch tools easily. The key unlock is ATO DSP registration. Without it, this is a sophisticated calculator with no lodgment capability. With it, it can position as the only compliance tool that proves correctness rather than just claims it.
 
 At MVP with 5-10 paying users, the value is primarily the validated product-market fit signal plus the IP.
 
@@ -203,7 +203,7 @@ Single developer, pre-revenue, no users. Everything above assumes successful exe
 | Priority | Action | Impact | Cost |
 |----------|--------|--------|------|
 | 1 | **File provisional patent** on evidence pack system | Protects most novel IP before any disclosure | AU$3-5K |
-| 2 | **Apply for ATO DSP registration** | Unlocks lodgement capability; required for credibility | AU$0 (application) |
+| 2 | **Apply for ATO DSP registration** | Unlocks lodgment capability; required for credibility | AU$0 (application) |
 | 3 | **Deploy to AWS** (Terraform IaC exists) | Enables beta access for accounting firms | ~$200/month |
 | 4 | **Recruit 5 beta BAS agents** | Validates product-market fit; generates testimonials | Time |
 | 5 | **SOC 2 Type I preparation** | 36 controls already documented; formalise for Enterprise sales | AU$15-30K |

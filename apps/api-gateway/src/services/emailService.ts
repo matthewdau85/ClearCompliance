@@ -130,7 +130,7 @@ export class EmailService {
   }
 
   /**
-   * Send a BAS lodgement notification email.
+   * Send a BAS lodgment notification email.
    */
   async sendBasLodged(
     email: string,

@@ -767,7 +767,7 @@ model BasReturn {
   // Auto-pay option
   autoPayOnLodge   Boolean  @default(true)
 
-  // Lodgement tracking
+  // Lodgment tracking
   lodgedAt           DateTime? @db.Timestamptz
   lodgedByUserId     String?
   atoReferenceNumber String?
