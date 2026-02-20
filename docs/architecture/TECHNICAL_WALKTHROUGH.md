@@ -1,7 +1,8 @@
 # APGMS Technical Walkthrough
 
-**Version:** v1.33.0 | **Date:** 2026-02-17
+**Version:** v1.33.0 | **Date:** 2026-02-20
 **A comprehensive guide to how every part of the codebase works**
+**Status:** Functional prototype — architecture and business logic implemented, running in demo mode
 
 ---
 
@@ -45,7 +46,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 31 route modules (169 endpoints)
+│   │   │   ├── routes/       # 28 route modules (158 endpoints)
 │   │   │   ├── services/     # 34 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -354,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-31 route modules register 169 HTTP endpoints under `/v1/`:
+28 route modules register 158 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -1001,15 +1002,15 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,157 automated tests** across 126 test files:
+**2,119+ automated tests** across 124 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
 | api-gateway | 921 | 68 |
 | shared | 517 | 25 |
 | plugins | 444 | 6 |
+| webapp | 125 | 19 |
 | connectors | 112 | 6 |
-| webapp | 163 | 21 |
 
 ### 21.2 Test Patterns
 
@@ -1222,4 +1223,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.33.0*
-*Source: 362 files, 37 models, 169 endpoints, 2,157 tests*
+*Source: 270+ files, 37 models, 158 endpoints, 2,119+ tests*

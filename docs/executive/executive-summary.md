@@ -4,8 +4,9 @@
 
 **Version:** 1.33.0
 **Classification:** Commercial-in-Confidence
-**Date:** 2026-02-13
+**Date:** 2026-02-20
 **Author:** ClearCompliance Engineering
+**Status:** Functional prototype — all features working in demo mode. Production deployment, real data integrations, and ATO DSP registration pending.
 
 ---
 
@@ -66,10 +67,10 @@ ClearCompliance is a TypeScript monorepo comprising:
 |-------|-------|--------|
 | API Gateway | 921 | All Pass |
 | Shared | 517 | All Pass |
-| Webapp | 163 | All Pass |
-| Connectors | 112 | All Pass |
 | Plugins | 444 | All Pass |
-| **Total** | **2,157** | **0 Failures** |
+| Webapp | 125 | All Pass |
+| Connectors | 112 | All Pass |
+| **Total** | **2,119+** | **0 Failures** |
 
 ## 7. Deployment
 

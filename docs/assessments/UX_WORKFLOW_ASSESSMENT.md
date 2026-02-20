@@ -124,8 +124,8 @@
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,157 (+38 new in `dfc7108`) |
-| Total test files | 126 (125 passing, 1 OOM worker — pre-existing) |
+| Total tests | 2,119+ (+38 new in `dfc7108`) |
+| Total test files | 124 (123 passing, 1 OOM worker — pre-existing) |
 | Failures | 0 |
 | Pre-existing failures fixed | 20 |
 | New test files | `useFilteredNavGroups.test.ts` (14 tests), `BasWorkflowPage.test.tsx` (24 tests) |
@@ -310,7 +310,7 @@
 | Concern | Assessment |
 |---------|------------|
 | Code quality | 0 TypeScript errors. No `@ts-ignore`. Consistent use of project conventions (hook-based data fetching, Tailwind utility classes, Lucide icons, component library). Typed interfaces for `StepStatus`, `WorkflowStep`, `NavItem`, `NavGroup`. |
-| Test coverage | 2,157 tests pass, 0 failures. 20 pre-existing failures fixed. 38 new tests added (`dfc7108`): 24 for `BasWorkflowPage` (including `deriveStepStatuses` pure function), 14 for `useFilteredNavGroups` hook. |
+| Test coverage | 2,119+ tests pass, 0 failures. 20 pre-existing failures fixed. 38 new tests added (`dfc7108`): 24 for `BasWorkflowPage` (including `deriveStepStatuses` pure function), 14 for `useFilteredNavGroups` hook. |
 | Component patterns | `BasWorkflowPage` follows the same pattern as `PeriodsPage`, `BASPage`, and `ReconciliationPage`: hooks at the top, derived state in the middle, JSX at the bottom. Helper components (`StepIcon`, `StepConnector`) extracted for reuse within the file. |
 | No new tech debt | No TODO comments, no hardcoded values (all status strings match API contract), no inline styles except the progress bar width (which must be dynamic). The `advanced` flag is documented with JSDoc comments on the interface. |
 | Remaining concern | ~~Both refactors completed in `dfc7108`.~~ The `MobileTabBar` uses separate but equivalent filtering logic due to its different tab grouping model. |
@@ -376,7 +376,7 @@
 | `@clearcompliance/connectors` | 3 | 56 | 0 |
 | **Total** | **107+** | **1,758+** | **0** |
 
-*Note: The 2,157 total reported in the commit message includes E2E tests and integration tests run in separate passes. The table above reflects unit/component test suite counts.*
+*Note: The 2,119+ total reported in the commit message includes E2E tests and integration tests run in separate passes. The table above reflects unit/component test suite counts.*
 
 ### 3.2 Build Verification
 
@@ -386,7 +386,7 @@
 | Vite production build (`pnpm build`) | Success |
 | Bundle size (JS) | 1,330 kB |
 | Bundle size (CSS) | 63 kB |
-| OOM worker (pre-existing) | 1 of 126 files — not a regression |
+| OOM worker (pre-existing) | 1 of 124 files — not a regression |
 
 ### 3.3 Pre-existing Failures Fixed
 

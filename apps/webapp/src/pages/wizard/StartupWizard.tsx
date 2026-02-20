@@ -668,7 +668,7 @@ export function StartupWizard() {
                         />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">BSB</label>
                           <input
@@ -968,7 +968,7 @@ export function StartupWizard() {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                   <Button
                     variant="outline"
                     size="sm"

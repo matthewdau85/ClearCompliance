@@ -17,7 +17,7 @@
 | Documentation coverage | 9/10 | 108 active docs across 17 categories |
 | Documentation hygiene | 7/10 | 58+ broken cross-refs found and fixed this audit |
 | Root-level configs | 10/10 | No duplication, all necessary configs present |
-| Version consistency | 8/10 | Root and desktop synced (1.17.0); workspace packages at 0.1.0 (intentional) |
+| Version consistency | 8/10 | Root and desktop synced (1.33.0); workspace packages at 0.1.0 (intentional) |
 
 ---
 
@@ -46,8 +46,8 @@ All references to moved or deleted files have been updated:
 
 | File | Was | Now |
 |------|-----|-----|
-| `README.md` (root) | v1.13.0 | v1.17.0 |
-| `DISTRIBUTION.md` preload script | 1.13.0 | 1.17.0 |
+| `README.md` (root) | v1.13.0 | v1.33.0 |
+| `DISTRIBUTION.md` preload script | 1.13.0 | 1.33.0 |
 | `README.md` doc links | Old paths | Current paths |
 
 ### 3. Structural Consolidation
@@ -90,12 +90,12 @@ These documents contain stale or incomplete content that should be updated in a 
 
 ### No Issues Found
 
-- **API Gateway:** 132 TypeScript files, all 31 route modules registered in server.ts
+- **API Gateway:** 132 TypeScript files, all 28 route modules registered in server.ts
 - **Webapp:** 120 TypeScript/TSX files, tests colocated
 - **Packages:** 102 files across shared (68), connectors (20), plugins (14)
 - **Desktop App:** Well-structured Electron app with embedded PG, ASAR patching
 - **Infrastructure:** 7 Terraform modules, K8s manifests (Kustomize), 7 CI/CD workflows
-- **Tests:** 2,157 tests across all packages, 0 failures
+- **Tests:** 2,119+ tests across all packages, 0 failures
 
 ### Configuration Audit
 

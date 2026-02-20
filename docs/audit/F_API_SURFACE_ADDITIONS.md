@@ -6,7 +6,7 @@
 
 ## Hard Constraints
 
-1. **All new endpoints under `/v1/` prefix** — consistent with existing 16 route modules
+1. **All new endpoints under `/v1/` prefix** — consistent with existing 28 route modules
 2. **RBAC enforced** — `authorizeOrThrow()` on all mutating endpoints
 3. **Tenant isolation** — `organisationId` injected by middleware; never from client
 4. **Idempotency** — POST endpoints that create resources support `Idempotency-Key` header
@@ -15,7 +15,7 @@
 
 ---
 
-## Existing Route Modules (16)
+## Existing Route Modules (28)
 
 ```
 /v1/periods, /v1/accounts, /v1/ledgers, /v1/connectors,
@@ -416,7 +416,7 @@ z.object({
 ### Updated `server.ts` (after all phases)
 
 ```typescript
-// Existing (16 modules)
+// Existing (28 modules)
 await v1.register(periodsRoutes);
 await v1.register(accountsRoutes);
 await v1.register(ledgersRoutes);
@@ -442,7 +442,7 @@ await v1.register(learningRoutes);        // Phase 9 (includes feature-flag sub-
 await v1.register(featureFlagRoutes);     // Phase 9
 ```
 
-**Total route modules:** 16 existing + 5 new = **21**
+**Total route modules:** 28
 
 ---
 

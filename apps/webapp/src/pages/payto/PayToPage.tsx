@@ -198,15 +198,15 @@ export function PayToPage() {
                         {formatLabel(agreement.status)}
                       </Badge>
                     </div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-muted-foreground flex flex-wrap gap-x-1 gap-y-0.5">
                       <span>Provider: {formatLabel(agreement.provider)}</span>
-                      <span className="mx-2">|</span>
+                      <span className="hidden sm:inline">|</span>
                       <span>
                         BSB: {agreement.debtorBSB} / Acct: {agreement.debtorAccountNumber}
                       </span>
-                      <span className="mx-2">|</span>
+                      <span className="hidden sm:inline">|</span>
                       <span>Max: {formatCurrency(agreement.maxAmountCents)}</span>
-                      <span className="mx-2">|</span>
+                      <span className="hidden sm:inline">|</span>
                       <span>Freq: {formatLabel(agreement.frequency)}</span>
                     </div>
                   </div>

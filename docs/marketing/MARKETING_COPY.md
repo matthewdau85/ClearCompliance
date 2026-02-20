@@ -1,5 +1,7 @@
 # ClearCompliance — Marketing Material
 
+> **Note:** ClearCompliance is currently a functional prototype. Marketing copy below describes the product vision and current capabilities. Features marked with an asterisk (*) are designed but not yet implemented or require ATO DSP registration for full functionality.
+
 ---
 
 ## Tagline Options
@@ -178,10 +180,10 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 
 ### By the Numbers
 
-- **2,157 automated tests** across 126 test files
+- **2,119+ automated tests** across 124 test files
 - **36 documented controls** (SOC-style control catalogue)
 - **5 RBAC roles** with 43 granular action permissions
-- **31 API route modules** with full OpenAPI documentation
+- **28 API route modules** with full OpenAPI documentation
 - **3-layer tenant isolation** (middleware + RLS + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
 - **Ed25519 signatures** on every evidence pack
@@ -220,7 +222,7 @@ Integrate via the REST API. Every endpoint is documented with OpenAPI 3.1. Idemp
 | Reconciliation-gated period locking | Yes | Manual close |
 | Automated BAS field mapping | Yes | Manual data entry |
 | Multi-tenant with RLS | Yes | Shared database |
-| 2,157 automated tests | Yes | Unknown |
+| 2,119+ automated tests | Yes | Unknown |
 | Open API (REST + OpenAPI 3.1) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 

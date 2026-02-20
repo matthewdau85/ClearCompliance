@@ -125,7 +125,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.8.26 | Application security requirements | Implemented | Zod validation; RBAC; rate limiting; input sanitisation | Route implementations |
 | A.8.27 | Secure architecture | Implemented | Defence-in-depth; least privilege | SA-001 |
 | A.8.28 | Secure coding | Implemented | Parameterised queries; integer arithmetic | SDLC-001, code review |
-| A.8.29 | Security testing | Implemented | 2,157 tests; 6-scanner CI; RBAC tests | Test suite |
+| A.8.29 | Security testing | Implemented | 2,119+ tests; 6-scanner CI; RBAC tests | Test suite |
 | A.8.30 | Outsourced development | Not Applicable | All development in-house | — |
 | A.8.31 | Environment separation | Implemented | dev/main branches; Docker env configs | GIT_WORKFLOW.md, docker-compose |
 | A.8.32 | Change management | Implemented | Conventional commits; commitlint; CI gates | GIT_WORKFLOW.md, commitlint |
