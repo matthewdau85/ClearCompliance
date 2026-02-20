@@ -902,17 +902,7 @@ export class ApiClient {
    * Calculate tax
    */
   async calculateTax(data: {
-    taxType:
-      | 'PAYGW'
-      | 'GST'
-      | 'SUPER'
-      | 'FBT'
-      | 'MEDICARE'
-      | 'PAYGI'
-      | 'FTC'
-      | 'WET'
-      | 'LCT'
-      | 'PAYROLL_TAX';
+    taxType: 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'MEDICARE' | 'PAYGI' | 'FTC' | 'WET' | 'LCT';
     amountCents: number;
     effectiveDate: string;
     options?: {

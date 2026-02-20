@@ -26,8 +26,7 @@ export type TaxType =
   | 'MEDICARE'
   | 'FTC'
   | 'WET'
-  | 'LCT'
-  | 'PAYROLL_TAX';
+  | 'LCT';
 
 /**
  * Pay period for tax table lookups
@@ -64,7 +63,6 @@ export interface PluginManifest {
     ftcConfig?: string;
     wetConfig?: string;
     lctConfig?: string;
-    payrollTaxConfig?: string;
   };
 }
 
@@ -283,37 +281,6 @@ export interface LctConfig {
 }
 
 /**
- * Payroll Tax jurisdiction configuration
- */
-export interface PayrollTaxJurisdictionConfig {
-  /** State/territory code */
-  jurisdiction: string;
-  /** Base payroll tax rate as decimal */
-  rate: number;
-  /** Annual tax-free threshold in cents */
-  thresholdCents: number;
-  /** Upper payroll limit where threshold deduction tapers to zero (e.g. WA $7.5M) */
-  diminishingCeilingCents?: number;
-  /** Mental health surcharge brackets (VIC only) */
-  mentalHealthSurcharge?: Array<{
-    /** Minimum annual payroll in cents for this tier */
-    minPayrollCents: number;
-    /** Surcharge rate as decimal */
-    rate: number;
-  }>;
-  /** ISO date when this rate became effective */
-  effectiveFrom: string;
-}
-
-/**
- * Payroll Tax configuration (all jurisdictions)
- */
-export interface PayrollTaxConfig {
-  /** Configurations per state/territory */
-  jurisdictions: PayrollTaxJurisdictionConfig[];
-}
-
-/**
  * Penalty and interest charge configuration
  *
  * Rates for General Interest Charge (GIC), Failure to Lodge (FTL) penalties,
@@ -383,8 +350,6 @@ export interface Plugin {
   wetConfig?: WetConfig;
   /** Luxury Car Tax configuration (optional) */
   lctConfig?: LctConfig;
-  /** Payroll Tax configuration (optional — all state jurisdictions) */
-  payrollTaxConfig?: PayrollTaxConfig;
   /** Penalty and interest charge configuration (optional) */
   penaltyConfig?: PenaltyConfig;
 }

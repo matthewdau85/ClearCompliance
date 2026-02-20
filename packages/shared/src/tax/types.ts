@@ -19,8 +19,7 @@ export type TaxType =
   | 'MEDICARE'
   | 'FTC'
   | 'WET'
-  | 'LCT'
-  | 'PAYROLL_TAX';
+  | 'LCT';
 
 /**
  * Pay period for tax calculations and table lookups

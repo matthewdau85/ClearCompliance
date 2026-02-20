@@ -50,7 +50,6 @@ enum LedgerEntryType {
   WET_PAYABLE
   LCT_PAYABLE
   LCT_REFUNDABLE
-  PAYROLL_TAX_PAID
 }
 
 enum AccountType {

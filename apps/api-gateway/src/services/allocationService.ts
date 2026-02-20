@@ -22,17 +22,7 @@ import { AuditLogService } from './auditLogService.js';
  */
 export interface AllocationRecommendation {
   /** Tax type */
-  taxType:
-    | 'PAYGW'
-    | 'GST'
-    | 'SUPER'
-    | 'FBT'
-    | 'PAYGI'
-    | 'MEDICARE'
-    | 'FTC'
-    | 'WET'
-    | 'LCT'
-    | 'PAYROLL_TAX';
+  taxType: 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'PAYGI' | 'MEDICARE' | 'FTC' | 'WET' | 'LCT';
   /** Source entry IDs that generated this obligation */
   sourceEntryIds: string[];
   /** Expected tax amount in cents */
@@ -402,25 +392,6 @@ export class AllocationService {
       });
     }
 
-    // Calculate Payroll Tax allocations from PAYROLL_TAX_PAID entries
-    const payrollTaxEntries = entries.filter((e) => e.entryType === 'PAYROLL_TAX_PAID');
-    const payrollTaxAllocated = entries
-      .filter((e) => e.entryType === 'PAYROLL_TAX_PAID' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
-    const payrollTaxExpected = payrollTaxEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const payrollTaxAccount = findTaxAccount(taxAccounts, 'PAYROLL', 'PAYROLL TAX');
-    if (payrollTaxExpected > 0 && payrollTaxAccount) {
-      recommendations.push({
-        taxType: 'PAYROLL_TAX',
-        sourceEntryIds: payrollTaxEntries.map((e) => e.id),
-        expectedAmountCents: payrollTaxExpected,
-        currentAllocatedCents: payrollTaxAllocated,
-        recommendedAllocationCents: Math.max(0, payrollTaxExpected - payrollTaxAllocated),
-        targetAccountId: payrollTaxAccount.id,
-        targetAccountCode: payrollTaxAccount.code,
-      });
-    }
-
     const totalExpected = recommendations.reduce((sum, r) => sum + r.expectedAmountCents, 0);
     const totalAllocated = recommendations.reduce((sum, r) => sum + r.currentAllocatedCents, 0);
 
@@ -513,9 +484,6 @@ export class AllocationService {
             break;
           case 'LCT':
             entryType = 'LCT_PAYABLE';
-            break;
-          case 'PAYROLL_TAX':
-            entryType = 'PAYROLL_TAX_PAID';
             break;
           default:
             throw new Error(`Unknown tax type: ${allocation.taxType}`);

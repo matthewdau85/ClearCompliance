@@ -19,7 +19,6 @@ import {
   ftcConfig,
   wetConfig,
   lctConfig,
-  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
@@ -50,11 +49,10 @@ describe('AU 2023-24 Plugin', () => {
       expect(au2023Plugin.manifest.taxTypes).toContain('FTC');
       expect(au2023Plugin.manifest.taxTypes).toContain('WET');
       expect(au2023Plugin.manifest.taxTypes).toContain('LCT');
-      expect(au2023Plugin.manifest.taxTypes).toContain('PAYROLL_TAX');
     });
 
-    it('should have exactly 9 tax types', () => {
-      expect(au2023Plugin.manifest.taxTypes).toHaveLength(9);
+    it('should have exactly 8 tax types', () => {
+      expect(au2023Plugin.manifest.taxTypes).toHaveLength(8);
     });
 
     it('should have valid checksums', () => {
@@ -396,18 +394,6 @@ describe('AU 2023-24 Plugin', () => {
     });
   });
 
-  describe('Payroll Tax config', () => {
-    it('should have 8 jurisdictions', () => {
-      expect(payrollTaxConfig.jurisdictions).toHaveLength(8);
-    });
-
-    it('should include VIC mental health surcharge', () => {
-      const vic = payrollTaxConfig.jurisdictions.find((j) => j.jurisdiction === 'VIC');
-      expect(vic?.mentalHealthSurcharge).toBeDefined();
-      expect(vic?.mentalHealthSurcharge).toHaveLength(2);
-    });
-  });
-
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2023Plugin.manifest).toBeDefined();
@@ -424,7 +410,6 @@ describe('AU 2023-24 Plugin', () => {
       expect(au2023Plugin.ftcConfig).toBeDefined();
       expect(au2023Plugin.wetConfig).toBeDefined();
       expect(au2023Plugin.lctConfig).toBeDefined();
-      expect(au2023Plugin.payrollTaxConfig).toBeDefined();
     });
 
     it('should have checksums matching actual data — PAYGW', () => {
@@ -476,7 +461,6 @@ describe('AU 2023-24 Plugin', () => {
         ftcConfig: sha256(canonicalJson(ftcConfig)),
         wetConfig: sha256(canonicalJson(wetConfig)),
         lctConfig: sha256(canonicalJson(lctConfig)),
-        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       const run2 = {
@@ -489,7 +473,6 @@ describe('AU 2023-24 Plugin', () => {
         ftcConfig: sha256(canonicalJson(ftcConfig)),
         wetConfig: sha256(canonicalJson(wetConfig)),
         lctConfig: sha256(canonicalJson(lctConfig)),
-        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       expect(run1).toEqual(run2);

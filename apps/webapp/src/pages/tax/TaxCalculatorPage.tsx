@@ -15,17 +15,7 @@ import { useApiClient } from '@/api/hooks';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
 
-type TaxType =
-  | 'PAYGW'
-  | 'GST'
-  | 'SUPER'
-  | 'FBT'
-  | 'MEDICARE'
-  | 'PAYGI'
-  | 'FTC'
-  | 'WET'
-  | 'LCT'
-  | 'PAYROLL_TAX';
+type TaxType = 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'MEDICARE' | 'PAYGI' | 'FTC' | 'WET' | 'LCT';
 
 const TAX_TYPE_LABELS: Record<TaxType, string> = {
   PAYGW: 'PAYGW',
@@ -37,7 +27,6 @@ const TAX_TYPE_LABELS: Record<TaxType, string> = {
   FTC: 'FTC',
   WET: 'WET',
   LCT: 'LCT',
-  PAYROLL_TAX: 'Payroll',
 };
 
 interface CalcResult {
@@ -78,7 +67,6 @@ export function TaxCalculatorPage() {
   const [ftcUseType, setFtcUseType] = useState<'on-road' | 'off-road'>('off-road');
   const [claimProducerRebate, setClaimProducerRebate] = useState(false);
   const [isFuelEfficient, setIsFuelEfficient] = useState(false);
-  const [jurisdiction, setJurisdiction] = useState<string>('NSW');
 
   const handleCalculate = async () => {
     if (!amountDollars || isNaN(parseFloat(amountDollars))) {
@@ -125,8 +113,6 @@ export function TaxCalculatorPage() {
         options.claimProducerRebate = claimProducerRebate;
       } else if (taxType === 'LCT') {
         options.isFuelEfficient = isFuelEfficient;
-      } else if (taxType === 'PAYROLL_TAX') {
-        options.jurisdiction = jurisdiction;
       }
 
       const response = await client.calculateTax({
@@ -150,8 +136,8 @@ export function TaxCalculatorPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Tax Calculator</h1>
           <p className="text-muted-foreground">
-            Calculate all 10 Australian tax types: PAYGW, GST, Super, FBT, Medicare, PAYGI, FTC,
-            WET, LCT, and Payroll Tax.
+            Calculate 9 Australian federal tax types: PAYGW, GST, Super, FBT, Medicare, PAYGI, FTC,
+            WET, and LCT.
           </p>
         </div>
         <HelpPanel pageId="tax" />
@@ -211,9 +197,7 @@ export function TaxCalculatorPage() {
                               ? 'Assessable Dealings ($)'
                               : taxType === 'LCT'
                                 ? 'Car Value ($)'
-                                : taxType === 'PAYROLL_TAX'
-                                  ? 'Annual Payroll ($)'
-                                  : 'Base Salary ($)'}
+                                : 'Amount ($)'}
               </label>
               <input
                 id="calc-amount"
@@ -516,30 +500,6 @@ export function TaxCalculatorPage() {
               </label>
             )}
 
-            {/* Payroll Tax Options */}
-            {taxType === 'PAYROLL_TAX' && (
-              <div>
-                <label htmlFor="jurisdiction" className="block text-sm font-medium mb-1">
-                  State / Territory
-                </label>
-                <select
-                  id="jurisdiction"
-                  value={jurisdiction}
-                  onChange={(e) => setJurisdiction(e.target.value)}
-                  className="w-full rounded-md border px-3 py-2 text-sm bg-background"
-                >
-                  <option value="NSW">New South Wales</option>
-                  <option value="VIC">Victoria</option>
-                  <option value="QLD">Queensland</option>
-                  <option value="WA">Western Australia</option>
-                  <option value="SA">South Australia</option>
-                  <option value="TAS">Tasmania</option>
-                  <option value="ACT">ACT</option>
-                  <option value="NT">Northern Territory</option>
-                </select>
-              </div>
-            )}
-
             {error && (
               <p className="text-sm text-destructive" role="alert">
                 {error}
@@ -638,9 +598,9 @@ export function TaxCalculatorPage() {
       >
         <p className="text-sm text-blue-800 dark:text-blue-300">
           Calculations use ATO-published rates (NAT 1004 for PAYGW, {gstRate}% GST, {superRate}%
-          Super, {fbtRate}% FBT, {medicareRate}% Medicare, 29% WET, 33% LCT). Fuel Tax Credits and
-          Payroll Tax use current financial year rates. Results are for estimation only — consult
-          your tax agent for compliance purposes.
+          Super, {fbtRate}% FBT, {medicareRate}% Medicare, 29% WET, 33% LCT). Fuel Tax Credits use
+          current financial year rates. Results are for estimation only — consult your tax agent for
+          compliance purposes.
         </p>
       </div>
 

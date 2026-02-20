@@ -22,7 +22,6 @@ import {
   ftcConfig,
   wetConfig,
   lctConfig,
-  payrollTaxConfig,
   statutoryDates,
   checksums,
   helpRepaymentBrackets,
@@ -52,8 +51,8 @@ describe('AU 2025-26 Plugin', () => {
       expect(au2025Plugin.manifest.taxTypes).toContain('PAYGI');
     });
 
-    it('should have exactly 9 tax types', () => {
-      expect(au2025Plugin.manifest.taxTypes).toHaveLength(9);
+    it('should have exactly 8 tax types', () => {
+      expect(au2025Plugin.manifest.taxTypes).toHaveLength(8);
     });
 
     it('should have valid checksums', () => {
@@ -662,7 +661,6 @@ describe('AU 2025-26 Plugin', () => {
         ftcConfig: sha256(canonicalJson(ftcConfig)),
         wetConfig: sha256(canonicalJson(wetConfig)),
         lctConfig: sha256(canonicalJson(lctConfig)),
-        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       const run2 = {
@@ -678,7 +676,6 @@ describe('AU 2025-26 Plugin', () => {
         ftcConfig: sha256(canonicalJson(ftcConfig)),
         wetConfig: sha256(canonicalJson(wetConfig)),
         lctConfig: sha256(canonicalJson(lctConfig)),
-        payrollTaxConfig: sha256(canonicalJson(payrollTaxConfig)),
       };
 
       expect(run1).toEqual(run2);

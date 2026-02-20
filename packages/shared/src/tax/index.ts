@@ -100,15 +100,5 @@ export {
   type LctConfig,
 } from './lctCalculator.js';
 
-export {
-  PayrollTaxCalculator,
-  PayrollTaxCalculationError,
-  type PayrollTaxInput,
-  type PayrollTaxResult,
-  type PayrollTaxConfig,
-  type PayrollTaxJurisdiction,
-  type PayrollTaxJurisdictionConfig,
-} from './payrollTaxCalculator.js';
-
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';
