@@ -1349,24 +1349,109 @@ export class DemoApiClient extends ApiClient {
     periodId: string;
     autoPayOnLodge?: boolean;
   }): Promise<{ basReturn: BasReturn }> {
-    // Mirror server-side guard: period must be LOCKED
     const period = this.periods.find((p) => p.id === data.periodId);
-    if (period && period.status !== 'LOCKED') {
-      throw new ApiError('Period must be LOCKED before preparing BAS', 400);
+    if (period && period.status === 'ARCHIVED') {
+      throw new ApiError('Cannot prepare BAS for an ARCHIVED period', 400);
     }
 
     const existingIdx = DEMO_BAS_RETURNS.findIndex((b) => b.periodId === data.periodId);
     if (existingIdx !== -1) {
       return { basReturn: DEMO_BAS_RETURNS[existingIdx] };
     }
-    const template = DEMO_BAS_RETURNS[0];
+
+    // Compute BAS values from actual ledger entries for this period
+    const entries = this.ledgerEntries.filter((e) => e.periodId === data.periodId);
+    const sumByType = (type: string) =>
+      entries.filter((e) => e.entryType === type).reduce((s, e) => s + e.amountCents, 0);
+
+    const paygwWithheld = sumByType('PAYGW_WITHHELD');
+    const gstCollected = sumByType('GST_COLLECTED');
+    const gstPaid = sumByType('GST_PAID');
+    const payrollGross = sumByType('PAYROLL_GROSS') + sumByType('BANK_TRANSACTION');
+    const netGst = gstCollected - gstPaid;
+    const totalPayable = paygwWithheld + netGst;
+
+    const now = new Date().toISOString();
+    const pStart = period ? period.startDate.slice(0, 10) : '';
+    const pEnd = period ? period.endDate.slice(0, 10) : '';
+
+    // Gross-up GST to derive total sales/purchases (GST = 1/11 of GST-inclusive amount)
+    const totalSales = gstCollected * 11;
+    const totalPurchases = gstPaid * 11;
+
     const newBas: BasReturn = {
-      ...template,
       id: `bas-${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
       periodId: data.periodId,
       status: 'DRAFT',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      periodType: period?.periodType ?? 'QUARTERLY',
+      periodStart: pStart,
+      periodEnd: pEnd,
+      // PAYGW
+      w1TotalSalaryWagesCents: payrollGross,
+      w2AmountWithheldCents: paygwWithheld,
+      w3AbnWithholdingCents: 0,
+      w4TotalPAYGWCents: paygwWithheld,
+      w5VoluntaryAgreementCents: 0,
+      // GST on Sales
+      g1TotalSalesCents: totalSales,
+      g2ExportSalesCents: 0,
+      g3OtherGSTFreeCents: 0,
+      g4InputTaxedSalesCents: 0,
+      g5GSTFreeSubtotalCents: 0,
+      g6TotalSalesSubjectCents: totalSales,
+      g7AdjustmentsCents: 0,
+      g8TotalSalesAfterAdjCents: totalSales,
+      g9ExportWithGSTCents: 0,
+      label1AGSTOnSalesCents: gstCollected,
+      // GST on Purchases
+      g10CapitalPurchasesCents: 0,
+      g11NonCapitalPurchasesCents: totalPurchases,
+      g12TotalPurchasesCents: totalPurchases,
+      g13InputTaxedPurchasesCents: 0,
+      g14SubtotalPurchasesCents: 0,
+      g15PrivateUsePurchasesCents: 0,
+      g16SubtotalPurchases2Cents: 0,
+      g17TotalPurchasesSubjectCents: totalPurchases,
+      g18AdjustmentsPurchCents: 0,
+      g19TotalPurchasesAfterAdjCents: totalPurchases,
+      g20PurchasesGSTCents: 0,
+      label1BGSTPurchasesCents: gstPaid,
+      // PAYG Instalment
+      t1InstalmentIncomeCents: 0,
+      t2InstalmentRateBasisPts: 0,
+      t4EstimatedTaxCents: 0,
+      t7VariedAmountCents: 0,
+      t8ReasonCode: null,
+      t9InstalmentAmountCents: 0,
+      // FBT Instalment
+      f1AtoInstalmentCents: 0,
+      f2EstimatedTotalFBTCents: 0,
+      f3VariedAmountCents: 0,
+      f4ReasonCode: null,
+      // Credits
+      label5AInstalmentCreditCents: 0,
+      label5BVariationCreditCents: 0,
+      label6ADeferredInstalmentCents: 0,
+      label6BDeferredCreditCents: 0,
+      // Other taxes
+      label1CNetWETPayableCents: 0,
+      label7CEligibleLitres: 0,
+      label7DFuelTaxCreditCents: 0,
+      label7ALCTPayableCents: 0,
+      label7BLCTRefundableCents: 0,
+      // Totals
+      gstPayableCents: netGst,
+      totalPayableCents: totalPayable,
+      fieldMapping: null,
+      lodgedAt: null,
+      lodgedByUserId: null,
+      atoReferenceNumber: null,
+      paymentDueDate: null,
+      paidAt: null,
+      paymentEntryIds: [],
+      createdAt: now,
+      updatedAt: now,
     };
     DEMO_BAS_RETURNS.push(newBas);
     return { basReturn: newBas };
