@@ -11,10 +11,10 @@
 > **Updated 2026-02-21:** Following the initial assessment, material fixes were applied:
 > LCT formula corrected (added /1.1 GST removal), super max contribution base
 > now pro-rated by pay period, GST-free vs input-taxed categories properly
-> separated, WA diminishing payroll tax threshold implemented, and au-2025
+> separated, and au-2025
 > LCT thresholds corrected to ATO-published values.
 
-The codebase covers 10 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, GST, and Payroll Tax calculators have been corrected. FBT remains a stub requiring external benefit valuation.
+The codebase covers 8 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, and GST calculators have been corrected. FBT remains a stub requiring external benefit valuation.
 
 **This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgment with the 14-field override system as a safety net.
 
@@ -33,7 +33,6 @@ The codebase covers 10 tax types — impressive scope. PAYGW and Medicare Levy h
 | **Fuel Tax Credits** | Basic | Adequate | Minimal | **C** |
 | **Wine Equalisation Tax** | Basic | Adequate | Minimal | **C** |
 | **Luxury Car Tax** | Basic | **Correct formula** | None | **B-** |
-| **Payroll Tax** | Basic | WA diminishing, others flat | WA | **C+** |
 
 ---
 
@@ -179,21 +178,6 @@ The codebase covers 10 tax types — impressive scope. PAYGW and Medicare Levy h
 **What's missing:**
 - Different LCT value bases for manufacturers, dealers, and importers
 
-### 10. Payroll Tax — Grade: D+
-
-**What's correct:**
-- All 8 jurisdictions with rates and thresholds
-- Victoria mental health and wellbeing surcharge (two tiers)
-
-**What's wrong:**
-- **Uses flat threshold instead of diminishing/sliding threshold.** Most jurisdictions (NSW, VIC, QLD, etc.) reduce the threshold as payroll increases. The calculator applies a flat exemption threshold, which underestimates tax for medium-to-large employers. This is materially wrong.
-
-**What's missing:**
-- No grouping provisions (related entities must aggregate)
-- No interstate payroll allocation
-- Queensland and WA have tiered rate schedules — only base rates used
-- No contractor/deemed employee provisions
-
 ---
 
 ## BAS Service Assessment
@@ -256,8 +240,7 @@ These should be verified against ATO determinations before production use.
 
 1. **PAYGW Scales 3-6** — foreign residents and Medicare Levy variations are common in real payrolls
 2. **GST supply classification** — the GST-free vs input-taxed distinction is fundamental and currently conflated
-3. **Payroll tax diminishing thresholds** — the flat-threshold model is wrong for most employers
-4. **LCT formula** — needs the /1.1 GST removal step
+3. **LCT formula** — needs the /1.1 GST removal step
 5. **FBT benefit valuation** — the 16 benefit categories are where the real complexity lives
 6. **Super OTE definition** — determining what counts as OTE is the hard part, not the rate multiplication
 

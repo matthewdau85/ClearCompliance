@@ -47,7 +47,6 @@
 | Fuel Tax Credits | PASS | `ftcCalculator.ts` — Per-litre rate calculation. |
 | Wine Equalisation Tax | PASS | `wetCalculator.ts` — 29% rate with rebate cap. |
 | Luxury Car Tax | PASS | `lctCalculator.ts` — 33% above threshold. |
-| Payroll Tax (8 jurisdictions) | PASS | `payrollTaxCalculator.ts` — State/territory-specific rates and thresholds. |
 | Integer cents arithmetic | PASS | All calculators accept and return integer cents. Intermediate floats resolved via `Math.round()`. |
 | Determinism (same inputs = same outputs) | PASS | Explicit 100-iteration consistency test in `paygwCalculator.test.ts`. All calculators return `deterministic: true`. |
 | Plugin checksumming | PASS (with notes) | SHA-256 checksums verified on plugin load. **Note:** checksums are self-referential (computed from same source data at module load). No external golden-reference file. |

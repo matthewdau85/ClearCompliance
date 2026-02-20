@@ -51,7 +51,7 @@ Every calculation uses ATO-published NAT 1004 coefficients. Every transaction is
 
 ## Key Features
 
-### Deterministic Tax Engine — 10 Tax Types
+### Deterministic Tax Engine — 9 Tax Types
 
 ATO NAT 1004 coefficient calculations — not approximations, not lookups, not guesses. The exact formula the ATO publishes, implemented in code, validated against ATO-published tables via automated fixture tests, and pinned with golden fixture tests.
 
@@ -65,7 +65,6 @@ ATO NAT 1004 coefficient calculations — not approximations, not lookups, not g
 - Fuel Tax Credits (per-litre rate calculation)
 - Wine Equalisation Tax (29% rate with rebate cap)
 - Luxury Car Tax (33% above threshold)
-- Payroll Tax (8 state/territory jurisdictions with unique rates and thresholds)
 
 All calculators operate in **integer cents** to prevent floating-point rounding errors. Every calculation is deterministic — same inputs produce the same outputs, every time.
 
@@ -182,7 +181,7 @@ Australia's New Payments Platform (NPP) integration:
 Tax rules change every financial year. ClearCompliance uses a plugin system where each jurisdiction + year is a self-contained, checksummed data package.
 
 - `au-2021` through `au-2025` — five complete financial year plugins
-- Each plugin contains all 10 tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Payroll Tax + Medicare Levy config)
+- Each plugin contains all 8 federal tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT + Medicare Levy config)
 - Plugin data is SHA-256 checksummed at load time
 - Effective-date routing ensures the right rates apply automatically
 - New financial years = new plugin, zero code changes
@@ -257,7 +256,7 @@ Integrate via the REST API. 158 endpoints documented with OpenAPI 3.1. Idempoten
 - **158 API endpoints** across 28 route modules
 - **36 documented controls** (SOC-style control catalogue)
 - **6 RBAC roles** with 48 granular action permissions
-- **10 tax types** across 5 financial year plugins
+- **8 federal tax types** across 5 financial year plugins (+ Medicare Levy config)
 - **30 tenant-isolated models** with default-deny semantics
 - **3-layer tenant isolation** (middleware + Prisma + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
@@ -292,7 +291,7 @@ Integrate via the REST API. 158 endpoints documented with OpenAPI 3.1. Idempoten
 | Capability | ClearCompliance | Typical Accounting Software |
 |------------|:--------------:|:-------------------------:|
 | ATO-published NAT 1004 coefficient formula | Yes | Lookup tables or approximations |
-| 10 tax types with 5 financial year plugins | Yes | Limited tax types, hard-coded rates |
+| 8 federal tax types with 5 financial year plugins | Yes | Limited tax types, hard-coded rates |
 | Immutable hash-chained ledger | Yes | Editable transactions |
 | Cryptographically signed evidence packs | Yes | PDF exports |
 | Reconciliation-gated period locking | Yes | Manual close |

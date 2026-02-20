@@ -49,8 +49,8 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 | Feature | Subsystems | Complexity |
 |---|---|---|
 | Cryptographic compliance engine | SHA-256 hash-chained audit logs, Ed25519 signed evidence packs, deterministic proofs, CLI verifier | Very High |
-| ATO tax calculation engine | NAT 1004 Schedule 1 PAYGW coefficients, GST, Super, FBT, PAYGI, FTC, WET, LCT, Payroll Tax | Very High |
-| Multi-year tax plugin architecture | 5 financial years, 9 tax types each, checksummed rate tables, hot-swappable | High |
+| ATO tax calculation engine | NAT 1004 Schedule 1 PAYGW coefficients, GST, Super, FBT, PAYGI, FTC, WET, LCT | Very High |
+| Multi-year tax plugin architecture | 5 financial years, 8 tax types each, checksummed rate tables, hot-swappable | High |
 | Immutable double-entry ledger | Append-only with Prisma middleware enforcement, 8 entry types, reconciliation gating | High |
 | Authentication & RBAC | JWT + refresh tokens, bcrypt, 6 roles, MFA (TOTP + WebAuthn), tenant-scoped permissions | High |
 | Multi-tenant isolation | AsyncLocalStorage context, Prisma middleware auto-injection, 30 tenant-scoped models | High |
@@ -193,4 +193,4 @@ The intersection of **Australian tax domain expertise** + **cryptographic engine
 
 4. **Correctness is non-negotiable** — A bug in PAYGW withholding means employers submit incorrect amounts to the ATO. The platform must be right, and must prove it is right (hence cryptographic proofs).
 
-5. **Regulatory surface area** — 9 tax types across 5 financial years means 45 distinct rule sets that must be independently correct, with rates that change annually.
+5. **Regulatory surface area** — 8 tax types across 5 financial years means 40 distinct rule sets that must be independently correct, with rates that change annually.

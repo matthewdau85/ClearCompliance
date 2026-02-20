@@ -14,7 +14,7 @@
 | Gap | Status | Implementation |
 |-----|--------|---------------|
 | **A1. ABN Verification** | **DONE** | Wizard Step 2 (Business Identity) collects ABN with ATO-standard 11-digit checksum validation + ACN. ABN format: `XX XXX XXX XXX`. Invalid checksums blocked. |
-| **A3. BAS Reporting Config** | **PARTIALLY DONE** | `enabledTaxTypes` (10 types) collected in wizard Step 4. Frequency per tax type designed in `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md` (Phase 4). |
+| **A3. BAS Reporting Config** | **PARTIALLY DONE** | `enabledTaxTypes` (8 types) collected in wizard Step 4. Frequency per tax type designed in `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md` (Phase 4). |
 | **A4. ATO Lodgment Due Dates** | **DONE** | Statutory dates defined in all 5 tax year plugins (au-2021 through au-2025) with quarterly BAS, super, PAYGI, and PAYGW deadlines. |
 | **A7. Chart of Accounts** | **DONE** | 5 demo accounts auto-seeded; designated tax accounts for PAYGW and GST with BAS label mapping. |
 | **A8. Tax Agent Setup** | **DONE** | `organisationType` (CUSTOMER/AGENT) supported. Agent multi-org switching with tenant isolation. RBAC roles include AGENT and REGULATOR. |
@@ -58,7 +58,7 @@ The wizard is now 8 steps: Welcome â†’ Business Identity (ABN/ACN validation) â†
 | GST registration status | ABR response | Determines whether GST section of BAS applies |
 | GST registration date | ABR response | Needed to calculate first BAS period |
 | Active/Cancelled status | ABR response | Reject cancelled ABNs |
-| State/Territory | ABR response or user input | Some state-based obligations (payroll tax thresholds) |
+| State/Territory | ABR response or user input | Business address context |
 | Business address | User input | Required for STP employee address validation |
 
 **Implementation**: Register for ABR web services GUID. Call `SearchByABN` on user input. Auto-populate entity details. Store verified ABN with last-verified timestamp.

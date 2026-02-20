@@ -7,7 +7,7 @@
 
 ## 1. Federal Tax Coverage
 
-ClearCompliance supports **10 tax types** across 5 financial year plugins (`au-2021` through `au-2025`). Each plugin is a self-contained, SHA-256 checksummed data package with effective date routing.
+ClearCompliance supports **8 federal tax types** across 5 financial year plugins (`au-2021` through `au-2025`). Each plugin is a self-contained, SHA-256 checksummed data package with effective date routing.
 
 ### Tax Type Summary
 
@@ -22,7 +22,6 @@ ClearCompliance supports **10 tax types** across 5 financial year plugins (`au-2
 | **Fuel Tax Credits** | Per-litre rate | Road/off-road distinction, plugin-defined rates |
 | **Wine Equalisation Tax** | 29% rate | Producer rebate cap |
 | **Luxury Car Tax** | 33% above threshold | Fuel-efficient threshold variant |
-| **Payroll Tax** | 8 state/territory jurisdictions | NSW, VIC, QLD, SA, WA, TAS, NT, ACT — each with unique rates and thresholds |
 
 ### Calculation Principles
 
@@ -52,7 +51,6 @@ PluginManifest {
     ftcConfig: sha256,
     wetConfig: sha256,
     lctConfig: sha256,
-    payrollTaxConfig: sha256,
     penaltyConfig: sha256
   }
 }
@@ -75,21 +73,6 @@ Ledger entries map to BAS fields:
 | 7C (Fuel tax credits) | FTC amounts | Via allocation |
 
 14-field manual override capability for accountant adjustments: G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B/6A/6B, 7C.
-
-### Payroll Tax Jurisdictions
-
-| Jurisdiction | Rate | Tax-Free Threshold |
-|-------------|------|-------------------|
-| NSW | 5.45% | $1,200,000 |
-| VIC | 4.85% | $700,000 |
-| QLD | 4.75% | $1,300,000 |
-| SA | 4.95% | $1,500,000 |
-| WA | 5.50% | $1,000,000 |
-| TAS | 4.00% | $1,250,000 |
-| NT | 5.50% | $1,500,000 |
-| ACT | 6.85% | $2,000,000 |
-
-Rates and thresholds are plugin-versioned per financial year.
 
 ---
 
