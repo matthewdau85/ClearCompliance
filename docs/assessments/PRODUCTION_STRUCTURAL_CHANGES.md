@@ -58,7 +58,7 @@
 
 - Complete implementation against ATO-published NAT 1004
 - 5 tax year plugins (au-2021 through au-2025)
-- 9 tax types per plugin
+- 8 tax types per plugin
 - **Action:** No changes needed
 
 ---

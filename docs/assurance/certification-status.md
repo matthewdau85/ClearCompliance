@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document tracks the certification readiness of ClearCompliance v1.33.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
+This document tracks the certification readiness of ClearCompliance v1.34.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
 
 **Overall Readiness: 85%** -- All technical controls implemented. Documentation complete. External assessments pending.
 
@@ -50,7 +50,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 |-----------|-------------------|--------|----------|
 | CC3.1 | Risk identification: Comprehensive risk register maintained | Documented | `docs/assurance/risk-assessment.md` (QA-RA-001) |
 | CC3.2 | Fraud risk assessment: Privilege escalation and cross-tenant access controls | Implemented | RBAC matrix, tenant isolation, security tests |
-| CC3.3 | Change risk assessment: CI/CD pipeline with automated testing gates | Implemented | GitHub Actions workflows, 2,119+ automated tests |
+| CC3.3 | Change risk assessment: CI/CD pipeline with automated testing gates | Implemented | GitHub Actions workflows, 2,202+ automated tests |
 | CC3.4 | Risk of significant change: Architecture decision records maintained | Documented | `docs/governance/DECISIONS.md` |
 
 #### CC4: Monitoring Activities
@@ -64,7 +64,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 2,119+ tests |
+| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 2,202+ tests |
 | CC5.2 | Auth: JWT (15min) + bcrypt (12) + refresh (7d) | Implemented | `authService.ts`, auth middleware |
 | CC5.3 | Tenant isolation: AsyncLocalStorage + Prisma on 23 models | Implemented | `tenantIsolation.ts` |
 | CC5.4 | Access removal: token revocation, agent expiry | Implemented | Logout flow, AgentClientAccess |
@@ -135,12 +135,12 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 94 actions |
 | A.7 | Human Resource Security | Partial | ClearLearn training, certification | Screening not documented |
 | A.8 | Asset Management | Implemented | Data classification, Prisma model inventory, asset register | [`asset-register.md`](../governance/asset-register.md) — 20 assets, 4 classification levels |
-| A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 2,119+ tests |
+| A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 2,202+ tests |
 | A.10 | Cryptography | Implemented | AES-256-GCM, Ed25519, SHA-256, bcrypt | AWS Secrets Manager |
 | A.11 | Physical Security | N/A | Cloud-hosted (AWS responsibility) | AWS SOC 2 report |
 | A.12 | Operations Security | Implemented | Pino logging, Sentry, CI/CD, Dependabot | Runbooks documented |
 | A.13 | Communications Security | Implemented | TLS 1.2+, CORS, Helmet headers, rate limiting | VPC segmentation |
-| A.14 | System Development | Implemented | Secure SDLC, CI/CD, TypeScript strict, ESLint | 2,119+ tests |
+| A.14 | System Development | Implemented | Secure SDLC, CI/CD, TypeScript strict, ESLint | 2,202+ tests |
 | A.15 | Supplier Relationships | Partial | Dependabot, npm audit in CI | No formal assessment |
 | A.16 | Incident Management | Documented | IR plan (P0-P3), escalation procedures | No tabletop exercises |
 | A.17 | Business Continuity | Designed | Multi-AZ RDS, ECS auto-restart, backups | DR testing not done |
@@ -253,7 +253,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Evidence ID | Artefact | Location | Supports |
 |-------------|----------|----------|----------|
-| EV-001 | Automated test results (2,119+ tests) | CI pipeline output | CC4.2, CC5.1, A.14 |
+| EV-001 | Automated test results (2,202+ tests) | CI pipeline output | CC4.2, CC5.1, A.14 |
 | EV-002 | RBAC capability matrix | `packages/shared/src/rbac/capabilities.ts` | CC5.1, CC5.5, A.9 |
 | EV-003 | Authentication service | `apps/api-gateway/src/services/authService.ts` | CC5.2, A.9, A.10 |
 | EV-004 | Tenant isolation middleware | `apps/api-gateway/src/middleware/tenantIsolation.ts` | CC5.3, A.9 |
@@ -289,7 +289,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial certification status report for v1.33.0 |
+| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial certification status report for v1.34.0 |
 
 ## 10. References
 

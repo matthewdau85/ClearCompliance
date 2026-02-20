@@ -2,10 +2,15 @@
 
 All notable changes to ClearCompliance APGMS.
 
-## [unreleased]
+## [1.34.0] — 2026-02-21
+
+### Breaking Changes
+
+- **Payroll tax removed** — platform is now federal tax only (8 tax types). Removed calculator, configs, routes, UI options, plugin data, and Prisma enum across all packages.
 
 ### Added
 
+- *(webapp)* BAS Workflow: spaced-out period dropdown labels, inline Pull Data button
 - *(webapp)* Global period/BAS selector on BAS Workflow page — shows all OPEN + LOCKED periods with BAS status
 - *(webapp)* Auto-return to workflow after completing a step (reconciliation, allocations, BAS prepare/lodge)
 - *(webapp)* Reconciliation status now tracked independently in workflow step derivation
@@ -36,6 +41,19 @@ All notable changes to ClearCompliance APGMS.
 - *(webapp)* executeAllocations persists gap reduction to DEMO_ALLOCATION_RESULTS
 - *(webapp)* reconcilePeriod tracks per-period state; returns BALANCED + canLock=true after running
 - *(webapp)* Add 10 reset tests verifying read-after-write-after-reset consistency
+- *(shared,plugins)* Correct tax calculators per ATO-published values (LCT, Super, GST)
+- *(docs)* Normalise "lodgement" → "lodgment" (ATO standard Australian English) across 61 files
+- *(docs)* Update stale test counts, endpoint counts, source file counts, and version references across 90+ docs
+
+### Repo Hygiene
+
+- Remove `docs/archive/design-extract/` (101-file abandoned prototype, 1 MB)
+- Remove duplicate connector placeholder SVGs (`public/images/connectors/`)
+- Remove duplicate desktop icon (`icon-512.png`)
+- Remove stale session log from `docs/archive/`
+- Remove `mobile-app/package-lock.json` (inconsistent with pnpm workspace)
+- Optimize connector SVGs with svgo
+- Add Prisma migration to remove `PAYROLL_TAX_PAID` from `LedgerEntryType` enum
 
 ## [1.17.0] — 2026-02-15
 

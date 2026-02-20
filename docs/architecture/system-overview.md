@@ -47,7 +47,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (158 endpoints, 28 route files, 36 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (169 endpoints, 30 route files, 36 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (37 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
@@ -94,7 +94,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.4 Route Organisation
 
-28 route files registered under `/v1/` prefix:
+30 route files registered under `/v1/` prefix:
 
 | Category | Routes | Endpoints |
 |----------|--------|-----------|

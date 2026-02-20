@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (28 route files, 158 endpoints)
+### API Routes (30 route files, 169 endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (29 pages, 158 endpoints)
+- Comprehensive feature set (29 pages, 169 endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -394,11 +394,11 @@ pnpm demo:seed && pnpm dev
 
 ---
 
-## 9. Platform Statistics (v1.33.0)
+## 9. Platform Statistics (v1.34.0)
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,119+ (0 failures) |
+| Total tests | 2,202+ (0 failures) |
 | Test files | 124 |
 | API endpoints | 158 |
 | Route files | 28 |

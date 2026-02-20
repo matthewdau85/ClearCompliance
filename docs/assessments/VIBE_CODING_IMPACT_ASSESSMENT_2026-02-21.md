@@ -7,7 +7,7 @@
 
 ## The Uncomfortable Truth
 
-A competent developer with Claude, Cursor, or Copilot could scaffold a basic tax compliance app in **1-2 weeks**. Ledger CRUD, basic PAYGW calculations, a React dashboard, Prisma schema, JWT auth — all of this is within reach of a single prompt session. The raw code volume (270+ files, 2,248 tests) is no longer impressive by itself. AI generates code at industrial scale.
+A competent developer with Claude, Cursor, or Copilot could scaffold a basic tax compliance app in **1-2 weeks**. Ledger CRUD, basic PAYGW calculations, a React dashboard, Prisma schema, JWT auth — all of this is within reach of a single prompt session. The raw code volume (290+ files, 2,202 tests) is no longer impressive by itself. AI generates code at industrial scale.
 
 **What took you ~60-90 hours of active work could now take someone ~20-30 hours to approximate.**
 
@@ -71,7 +71,7 @@ A vibed tax calculator will produce numbers. Those numbers will often be wrong i
 - Calculating Super on total earnings instead of OTE (ordinary time earnings)
 - Applying FY2024 rates to a FY2025 period because effective-date routing was not implemented
 
-ClearCompliance has **444 plugin tests** that validate every coefficient table against ATO-published fixture values. A vibe coder would need to independently source and validate these fixtures. The AI cannot generate correct ATO coefficient tables from first principles — it would need to be given the actual NAT 1004 data, which requires reading the ATO's published schedules and encoding them correctly.
+ClearCompliance has **439 plugin tests** that validate every coefficient table against ATO-published fixture values. A vibe coder would need to independently source and validate these fixtures. The AI cannot generate correct ATO coefficient tables from first principles — it would need to be given the actual NAT 1004 data, which requires reading the ATO's published schedules and encoding them correctly.
 
 **Correctness is not a feature. It is the product.** In tax compliance, "almost right" is legally wrong.
 
@@ -131,8 +131,8 @@ Code is the smallest part of a compliance SaaS business. The regulatory wrapper,
 
 | Asset | Before Vibe Coding | After Vibe Coding | Impact |
 |-------|-------------------|------------------|--------|
-| Raw code volume (270+ files) | Moderate signal of effort | Weak signal — AI generates volume easily | -40% weight |
-| Test count (2,248 tests) | Strong signal of quality | Moderate signal — AI generates tests, but correctness of test assertions still matters | -20% weight |
+| Raw code volume (290+ files) | Moderate signal of effort | Weak signal — AI generates volume easily | -40% weight |
+| Test count (2,202 tests) | Strong signal of quality | Moderate signal — AI generates tests, but correctness of test assertions still matters | -20% weight |
 | API endpoint count (158) | Signal of completeness | Weak signal — CRUD endpoints are trivially generated | -30% weight |
 | UI components and pages | Moderate signal | Weak signal — React + Tailwind UI is commoditized | -50% weight |
 | Desktop/mobile wrappers | Moderate signal | Trivial — Electron and Capacitor are well-known to AI | -60% weight |
@@ -221,7 +221,7 @@ Connectors that work in mock mode are easy. Connectors that handle:
 
 ### What This Means for Your Approach
 
-1. **Stop thinking of code as the asset. Start thinking of domain knowledge as the asset.** The 270+ files are a vehicle for delivering your understanding of Australian tax compliance. The understanding is the value, not the files.
+1. **Stop thinking of code as the asset. Start thinking of domain knowledge as the asset.** The 290+ files are a vehicle for delivering your understanding of Australian tax compliance. The understanding is the value, not the files.
 
 2. **Accelerate to paying customers.** In a world where anyone can build a prototype, the first company with revenue and retention wins. Every month spent polishing code instead of acquiring customers is a month a vibe coder is catching up on the build side.
 
