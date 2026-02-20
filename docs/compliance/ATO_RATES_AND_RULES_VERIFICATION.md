@@ -287,29 +287,7 @@ Effective from: 1 July 2025
 
 ---
 
-## 12. Payroll Tax — All States and Territories (2025-26 only)
-
-| Jurisdiction | Rate | Annual Threshold | Notes |
-|-------------|------|-----------------|-------|
-| **NSW** | 5.45% | $1,200,000 | |
-| **VIC** | 4.85% | $900,000 | Mental health surcharge applies |
-| **QLD** | 4.75% | $1,300,000 | |
-| **WA** | 5.5% | $1,000,000 | |
-| **SA** | 4.95% | $1,500,000 | |
-| **TAS** | 4.0% | $1,250,000 | |
-| **ACT** | 6.85% | $2,000,000 | |
-| **NT** | 5.5% | $1,500,000 | |
-
-### Victoria Mental Health and Wellbeing Surcharge
-
-| Annual Payroll (>= $) | Surcharge Rate |
-|------------------------|----------------|
-| $10,000,000 | 0.5% |
-| $100,000,000 | 1.0% |
-
----
-
-## 13. Penalties and Interest Charges
+## 12. Penalties and Interest Charges
 
 ### 2024-25
 
@@ -337,7 +315,7 @@ Effective from: 1 July 2025
 
 ---
 
-## 14. Statutory Due Dates
+## 13. Statutory Due Dates
 
 ### 2024-25 Tax Year
 
@@ -373,7 +351,7 @@ Effective from: 1 July 2025
 
 ---
 
-## 15. Tax Year Coverage Summary
+## 14. Tax Year Coverage Summary
 
 | Tax Type | 2024-25 | 2025-26 | Key Change |
 |----------|---------|---------|------------|
@@ -388,7 +366,6 @@ Effective from: 1 July 2025
 | Fuel Tax Credits | Not implemented | Per-litre rates | New in 2025-26 |
 | WET | Not implemented | 29% | New in 2025-26 |
 | LCT | Not implemented | 33% | New in 2025-26 |
-| Payroll Tax | Not implemented | All 8 jurisdictions | New in 2025-26 |
 | Penalties/GIC | 11.36% | 11.22% | Rate decreased |
 
 ---

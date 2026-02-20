@@ -34,18 +34,7 @@ const ExecuteAllocationsRequestSchema = z.object({
 
 // Response schema for allocation recommendations
 const AllocationRecommendationSchema = z.object({
-  taxType: z.enum([
-    'PAYGW',
-    'GST',
-    'SUPER',
-    'FBT',
-    'PAYGI',
-    'MEDICARE',
-    'FTC',
-    'WET',
-    'LCT',
-    'PAYROLL_TAX',
-  ]),
+  taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT']),
   sourceEntryIds: z.array(z.string()),
   expectedAmountCents: z.number(),
   currentAllocatedCents: z.number(),

@@ -200,9 +200,7 @@ This creates a financial incentive for adoption that goes beyond productivity ga
 
 ### 5.5 Government Procurement as Revenue Anchor
 
-State revenue offices (Victorian SRO, NSW Revenue, Queensland Treasury) all administer payroll tax. A compliance tool that tracks payroll tax obligations alongside federal taxes could serve state government revenue functions.
-
-Government procurement contracts are long sales cycles (12-18 months) but provide stable, non-churnable revenue and extreme credibility. A single state revenue office pilot program would validate the product for every BAS agent in that state.
+Government procurement contracts are long sales cycles (12-18 months) but provide stable, non-churnable revenue and extreme credibility.
 
 ---
 

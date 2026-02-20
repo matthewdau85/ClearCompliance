@@ -77,7 +77,7 @@ Everything in Professional, plus:
 - Unlimited integrations (bank feeds, accounting software, payroll)
 - Account mapping for connected integrations
 - Auto-ingest sweep (scheduled + on-demand)
-- Full tax engine: all 10 tax types including FTC, WET, LCT, Payroll Tax
+- Full tax engine: all 8 federal tax types including FTC, WET, LCT
 - Automated alert generation with severity escalation
 - AI compliance chatbot + natural language search + smart categorisation
 - PayTo real-time payments (NPP)
@@ -151,7 +151,6 @@ Everything in Business, plus:
 | Fuel Tax Credits | — | — | Yes | Yes |
 | Wine Equalisation Tax | — | — | Yes | Yes |
 | Luxury Car Tax | — | — | Yes | Yes |
-| Payroll Tax (8 jurisdictions) | — | — | Yes | Yes |
 | | | | | |
 | **Compliance Features** | | | | |
 | Immutable ledger | — | Yes | Yes | Yes |

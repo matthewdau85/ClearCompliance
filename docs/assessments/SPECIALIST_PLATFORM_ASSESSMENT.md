@@ -34,7 +34,7 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 | Services | 34 |
 | RBAC actions | 48 |
 | Tax year plugins | 5 (FY2021-2025) |
-| Tax types per plugin | 9 + Medicare Levy |
+| Tax types per plugin | 8 + Medicare Levy |
 | Webapp pages | 33 |
 | Automated tests | 2,119+ |
 | Source files | 270+ |
@@ -54,7 +54,7 @@ The core compliance pipeline — ingest financial data, calculate tax obligation
 
 **Strengths:**
 
-- **9 tax types per financial year** (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Payroll Tax) with Medicare Levy configuration. This is comprehensive — most competitors cover only PAYGW + GST.
+- **8 federal tax types per financial year** (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT) with Medicare Levy configuration. This is comprehensive — most competitors cover only PAYGW + GST.
 - **Year-specific plugin architecture** means FY2021 and FY2025 can have different thresholds, rates, and bracket structures without conditionals polluting the core engine. This is how the ATO actually works — rates change annually.
 - **NAT 1004 Schedule 1 PAYGW coefficients** implemented as published by the ATO. This is the correct source document. Many payroll systems use simplified approximations.
 - **BAS preparation with 14-field manual overrides** (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B, 6A/6B, 7C). These correspond to the actual BAS form fields that commonly need adjustment.
@@ -212,12 +212,12 @@ Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xer
 | MYOB | Partial | No / No | GST + PAYGW | No |
 | BGL360 | SMSF only | No / No | SMSF specific | No |
 | Tax agent portals | Manual | Manual / Manual | All | Manual |
-| **APGMS** | **Automated** | **Automated / Automated** | **9 types** | **Automated** |
+| **APGMS** | **Automated** | **Automated / Automated** | **8 types** | **Automated** |
 
 **Differentiation:**
 
 1. **Trust account management + payment orchestration** — No competing BAS software manages client trust funds and automates ATO payments. This is currently a manual process for every tax agent.
-2. **9 tax types with year-specific plugins** — Most competitors handle 2-3 tax types. APGMS covers the full BAS obligation set including FBT, WET, LCT, and payroll tax.
+2. **8 federal tax types with year-specific plugins** — Most competitors handle 2-3 tax types. APGMS covers the full federal BAS obligation set including FBT, WET, and LCT.
 3. **Multi-tenant with agent access** — The agent-client model (AgentClientAccess) allows accounting firms to manage multiple client organisations. This is the natural buying pattern for the target market.
 4. **Evidence packs for audit defence** — Automated evidence generation for ATO audits is a genuine differentiator. Tax agents currently assemble this manually.
 

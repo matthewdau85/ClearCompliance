@@ -634,7 +634,7 @@ Weekly withholding = (a × weekly earnings) - b
 
 Where `a` (coefficient) and `b` (amount) vary by income bracket and residency status. The plugin stores the complete coefficient table for each tax year.
 
-### 12.4 Tax Types (9 per year)
+### 12.4 Tax Types (8 per year)
 
 | Tax Type | Calculation Method |
 |----------|-------------------|
@@ -646,7 +646,6 @@ Where `a` (coefficient) and `b` (amount) vary by income bracket and residency st
 | FTC | Fuel tax credits schedule |
 | WET | 29% of wholesale wine value |
 | LCT | 33% of value above threshold |
-| PAYROLL_TAX | State-based rates and thresholds |
 
 ---
 

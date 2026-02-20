@@ -50,7 +50,7 @@ Existing players optimise for **workflow convenience**. ClearCompliance optimise
 **What they do well:** Global scale, AI assistant (Intuit Assist), cash flow forecasting, payroll (US-focused).
 
 **What they don't do in Australia:**
-- Limited Australian tax type support (basic PAYGW and GST, no FBT, no payroll tax)
+- Limited Australian tax type support (basic PAYGW and GST, no FBT)
 - No BAS lodgment capability
 - No evidence packs
 - No ATO-specific features
@@ -169,7 +169,7 @@ Even if an incumbent decides to build evidence packs:
 | Evidence pack with 7-point verification | Deployed, provisional patent filed | 12+ months, plus freedom-to-operate analysis on patent |
 | Reconciliation-gated locking | Tested and tuned | 3-6 months, but tuning thresholds requires real-world data |
 | Trust hold payment automation | Complete pipeline | 6-12 months (payment infrastructure is slow to build) |
-| 10 tax types with plugin architecture | 5 financial years loaded | 3-6 months per jurisdiction/year (plus validation) |
+| 8 tax types with plugin architecture | 5 financial years loaded | 3-6 months per jurisdiction/year (plus validation) |
 | 2,248 tests with fixture validation | Validated against ATO tables | 2-3 months to reach equivalent coverage |
 
 **Total catch-up for an incumbent:** 18-24 months, assuming they start today and dedicate a team. They will not start today.
