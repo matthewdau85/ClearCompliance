@@ -8,7 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -522,7 +522,10 @@ export function BasPage() {
 
   const queryClient = useQueryClient();
   const periods = periodsData?.periods || [];
-  const lockedPeriods = periods.filter((p) => p.status === 'LOCKED');
+  const fromWorkflow = searchParams.get('from') === 'workflow';
+  const preparablePeriods = fromWorkflow
+    ? periods.filter((p) => p.status === 'LOCKED' || p.status === 'OPEN')
+    : periods.filter((p) => p.status === 'LOCKED');
   const basReturns = basData?.basReturns || [];
   const selectedBas = useMemo(
     () => basReturns.find((b) => b.id === selectedBasId) ?? null,
@@ -536,19 +539,19 @@ export function BasPage() {
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
     if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
-      if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
+      if (preparablePeriods.some((p) => p.id === periodIdFromQuery)) {
         setSelectedPeriodId(periodIdFromQuery);
         return;
       }
     }
-    // Auto-select most recent locked period if none selected
-    if (!selectedPeriodId && lockedPeriods.length > 0) {
-      const sorted = [...lockedPeriods].sort(
+    // Auto-select most recent preparable period if none selected
+    if (!selectedPeriodId && preparablePeriods.length > 0) {
+      const sorted = [...preparablePeriods].sort(
         (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
       );
       setSelectedPeriodId(sorted[0].id);
     }
-  }, [lockedPeriods, searchParams, selectedPeriodId]);
+  }, [preparablePeriods, searchParams, selectedPeriodId]);
 
   useEffect(() => {
     const basIdFromQuery = searchParams.get('basId');
@@ -558,6 +561,23 @@ export function BasPage() {
       setSelectedBasId(basIdFromQuery);
     }
   }, [basReturns, searchParams, selectedBasId]);
+
+  // Auto-prepare BAS when arriving from workflow with a period that has no BAS
+  const autoPrepareFired = useRef(false);
+  useEffect(() => {
+    if (!fromWorkflow || !selectedPeriodId || prepareBas.isPending || autoPrepareFired.current)
+      return;
+    if (periodsLoading || basLoading) return;
+    // If BAS already exists for this period, auto-select it
+    const existingBas = basReturns.find((b) => b.periodId === selectedPeriodId);
+    if (existingBas) {
+      if (!selectedBasId) setSelectedBasId(existingBas.id);
+      return;
+    }
+    // No BAS exists — auto-prepare from ledger data (don't auto-redirect back)
+    autoPrepareFired.current = true;
+    handlePrepare(false);
+  }, [fromWorkflow, selectedPeriodId, basReturns, periodsLoading, basLoading]);
 
   const basChartData = useMemo(() => {
     return basReturns
@@ -572,13 +592,13 @@ export function BasPage() {
       }));
   }, [basReturns]);
 
-  const handlePrepare = async () => {
+  const handlePrepare = async (autoRedirect = true) => {
     if (!selectedPeriodId) return;
     try {
       const result = await prepareBas.mutateAsync({ periodId: selectedPeriodId });
-      showSuccess('BAS Prepared', 'BAS statement prepared from locked period data.');
+      showSuccess('BAS Prepared', 'BAS statement prepared from period ledger data.');
       setSelectedBasId(result.basReturn.id);
-      if (searchParams.get('from') === 'workflow') {
+      if (autoRedirect && searchParams.get('from') === 'workflow') {
         setTimeout(() => navigate('/workflow'), 750);
       }
     } catch (err) {
@@ -764,15 +784,19 @@ export function BasPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Select a locked period to prepare a BAS return from its ledger entries.
+            {fromWorkflow
+              ? 'Select a period to prepare a BAS return from its ledger entries.'
+              : 'Select a locked period to prepare a BAS return from its ledger entries.'}
           </p>
           {periodsLoading ? (
             <p className="text-muted-foreground" role="status" aria-busy="true">
               Loading periods...
             </p>
-          ) : lockedPeriods.length === 0 ? (
+          ) : preparablePeriods.length === 0 ? (
             <p className="text-muted-foreground">
-              No locked periods available. Lock a period first.
+              {fromWorkflow
+                ? 'No periods with data available.'
+                : 'No locked periods available. Lock a period first.'}
             </p>
           ) : (
             <div className="flex flex-wrap gap-2 items-end">
@@ -781,10 +805,10 @@ export function BasPage() {
                   value={selectedPeriodId}
                   onChange={(e) => setSelectedPeriodId(e.target.value)}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
-                  aria-label="Select locked period for BAS preparation"
+                  aria-label="Select period for BAS preparation"
                 >
                   <option value="">Select period...</option>
-                  {lockedPeriods.map((p) => (
+                  {preparablePeriods.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.periodType} — {formatDate(p.startDate)} to {formatDate(p.endDate)}
                     </option>
@@ -792,7 +816,7 @@ export function BasPage() {
                 </select>
               </div>
               <Button
-                onClick={handlePrepare}
+                onClick={() => handlePrepare()}
                 disabled={!selectedPeriodId || isReadOnly || prepareBas.isPending}
                 loading={prepareBas.isPending}
               >
