@@ -119,7 +119,12 @@ describe('Auth Routes', () => {
       const body = JSON.parse(res.body);
       expect(body.user.email).toBe('test@example.com');
       expect(body.tokens.accessToken).toBe('jwt-access');
-      expect(mockSignup).toHaveBeenCalledWith('My Company', 'me@company.com', 'securepass');
+      expect(mockSignup).toHaveBeenCalledWith(
+        'My Company',
+        'me@company.com',
+        'securepass',
+        expect.any(Object),
+      );
     });
 
     it('should return 409 on duplicate email', async () => {

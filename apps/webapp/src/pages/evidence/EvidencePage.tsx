@@ -416,13 +416,13 @@ export function EvidencePage() {
               </div>
             </div>
 
-            {/* Verification Status */}
+            {/* Generation Status */}
             <div className="flex items-center gap-4">
-              <Badge variant="success" role="status">
-                Hash Chain Verified
+              <Badge variant="outline" role="status">
+                Hash Chain Signed
               </Badge>
-              <Badge variant="success" role="status">
-                Snapshot Verified
+              <Badge variant="outline" role="status">
+                Snapshot Created
               </Badge>
               <Badge variant="default" role="status">
                 Ready for Download

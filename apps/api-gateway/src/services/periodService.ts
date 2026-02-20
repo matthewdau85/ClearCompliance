@@ -121,20 +121,39 @@ export class PeriodService {
       throw new VersionConflictError('Period', expectedVersion, period.version);
     }
 
-    // No $transaction: tests mock prisma without it.
-    const snapshot = await this.createPeriodSnapshot(periodId, userId, organisationId);
+    // Atomic: snapshot + status update in a single transaction
+    const result = await (this.prisma as any).$transaction(async (tx: any) => {
+      const svc = new PeriodService(tx);
+      const snapshot = await svc.createPeriodSnapshot(periodId, userId, organisationId);
 
-    const locked = await this.prisma.period.update({
-      where: { id: periodId, organisationId },
-      data: {
-        status: 'LOCKED',
-        lockedAt: new Date(),
-        lockedByUserId: userId,
-        version: period.version + 1,
-      },
+      // Use updateMany with version+status in WHERE for true optimistic locking
+      const updated = await tx.period.updateMany({
+        where: {
+          id: periodId,
+          organisationId,
+          version: period.version,
+          status: 'OPEN',
+        },
+        data: {
+          status: 'LOCKED',
+          lockedAt: new Date(),
+          lockedByUserId: userId,
+          version: period.version + 1,
+        },
+      });
+
+      if (updated.count === 0) {
+        throw new VersionConflictError('Period', period.version, -1);
+      }
+
+      const locked = await tx.period.findFirst({
+        where: { id: periodId, organisationId },
+      });
+
+      return { period: locked, snapshot };
     });
 
-    return { period: locked, snapshot };
+    return result;
   }
 
   async reopenPeriod(

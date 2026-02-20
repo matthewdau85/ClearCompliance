@@ -22,10 +22,11 @@ describe('hasCapability', () => {
     expect(hasCapability(Role.ADMIN, Action.PERIOD_LOCK)).toBe(true);
     expect(hasCapability(Role.ADMIN, Action.ALLOCATION_EXECUTE)).toBe(true);
     expect(hasCapability(Role.ADMIN, Action.TAX_CALCULATE)).toBe(true);
-    // ADMIN cannot reopen periods, delete periods, manage org, or issue/revoke regulator tokens
+    // ADMIN cannot reopen periods, delete periods, or issue/revoke regulator tokens
     expect(hasCapability(Role.ADMIN, Action.PERIOD_REOPEN)).toBe(false);
     expect(hasCapability(Role.ADMIN, Action.PERIOD_DELETE)).toBe(false);
-    expect(hasCapability(Role.ADMIN, Action.ORG_USERS_MANAGE)).toBe(false);
+    // ADMIN CAN manage users (hierarchy-restricted in route handler)
+    expect(hasCapability(Role.ADMIN, Action.ORG_USERS_MANAGE)).toBe(true);
     expect(hasCapability(Role.ADMIN, Action.REGULATOR_TOKEN_ISSUE)).toBe(false);
     expect(hasCapability(Role.ADMIN, Action.REGULATOR_TOKEN_REVOKE)).toBe(false);
   });

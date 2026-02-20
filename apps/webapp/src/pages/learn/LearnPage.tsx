@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -48,12 +48,8 @@ export function LearnPage() {
   const lessonProgress = progressData?.progress?.lessonProgress || [];
   const certificates = certsData?.certificates || [];
 
-  useEffect(() => {
-    // Auto-select first course if none selected
-    if (!selectedCourse && courses.length > 0) {
-      setSelectedCourse(courses[0].slug);
-    }
-  }, [courses, selectedCourse]);
+  // No auto-select: the course grid is the landing state.
+  // Users pick a course via the card → detail panel → "Open Course" button.
 
   const handleSeed = async () => {
     try {
