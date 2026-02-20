@@ -14,10 +14,10 @@ function getPasswordStrength(password: string): {
   level: number;
   label: string;
   color: string;
-  width: string;
+  widthPct: string;
 } {
   if (password.length < 8) {
-    return { level: 0, label: 'Too short', color: 'bg-red-500', width: 'w-1/5' };
+    return { level: 0, label: 'Too short', color: 'bg-red-500', widthPct: '20%' };
   }
 
   const hasLower = /[a-z]/.test(password);
@@ -28,16 +28,16 @@ function getPasswordStrength(password: string): {
   const mixedCase = hasLower && hasUpper;
 
   if (mixedCase && hasNumbers && hasSpecial) {
-    return { level: 4, label: 'Strong', color: 'bg-green-500', width: 'w-full' };
+    return { level: 4, label: 'Strong', color: 'bg-green-500', widthPct: '100%' };
   }
   if (mixedCase && hasNumbers) {
-    return { level: 3, label: 'Good', color: 'bg-lime-500', width: 'w-4/5' };
+    return { level: 3, label: 'Good', color: 'bg-lime-500', widthPct: '80%' };
   }
   if (mixedCase) {
-    return { level: 2, label: 'Fair', color: 'bg-yellow-500', width: 'w-3/5' };
+    return { level: 2, label: 'Fair', color: 'bg-yellow-500', widthPct: '60%' };
   }
 
-  return { level: 1, label: 'Weak', color: 'bg-orange-500', width: 'w-2/5' };
+  return { level: 1, label: 'Weak', color: 'bg-orange-500', widthPct: '40%' };
 }
 
 export function SignupPage() {
@@ -113,7 +113,7 @@ export function SignupPage() {
         <img
           src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
           alt="ClearCompliance"
-          className="h-48 w-auto mx-auto"
+          className="h-28 sm:h-48 w-auto mx-auto"
         />
         <p className="text-center text-muted-foreground text-sm mt-2">
           Tax obligations. Clearly handled.
@@ -196,7 +196,8 @@ export function SignupPage() {
                 <div className="mt-1.5 space-y-1">
                   <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all ${getPasswordStrength(password).color} ${getPasswordStrength(password).width}`}
+                      className={`h-full rounded-full transition-all ${getPasswordStrength(password).color}`}
+                      style={{ width: getPasswordStrength(password).widthPct }}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">

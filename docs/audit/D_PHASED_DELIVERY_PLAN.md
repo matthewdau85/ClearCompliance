@@ -6,7 +6,7 @@
 
 ## Hard Constraints (all phases)
 
-1. **2,157 existing tests pass without modification** after every phase commit
+1. **2,119+ existing tests pass without modification** after every phase commit
 2. **No existing API contracts change** — all changes are additive (new fields, new endpoints)
 3. **Schema changes are additive only** — new tables, nullable columns, new enum values
 4. **Backward compatibility is sacred** — existing calculator outputs unchanged; new withholding components are additive fields
@@ -53,7 +53,7 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 - [ ] `tfnStatus='EXEMPT'` produces zero withholding
 - [ ] `paymentType='ETP'` produces `wholeOfIncomeCap` flat rate
 - [ ] `scheduleUsed` field present in all results
-- [ ] 2,157 + 22 = 2,141 tests passing
+- [ ] 2,119+ + 22 tests passing
 
 ---
 

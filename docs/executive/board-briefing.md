@@ -4,14 +4,32 @@
 
 **Prepared for:** Board of Directors
 **Version:** 1.33.0
-**Date:** 2026-02-13
+**Date:** 2026-02-20 (updated from 2026-02-13)
 **Classification:** Commercial-in-Confidence
+
+---
+
+## Update Notes (20 February 2026)
+
+Since the original briefing on 13 February, the following material changes have been made:
+
+| Change | Impact |
+|--------|--------|
+| **Startup Wizard**: Expanded from 5 steps to 8 steps. Now collects ABN (with ATO checksum validation), ACN, Terms & Privacy consent (with version tracking), PayTo debit authorisation, and tax type selection. | Addresses VC concern about onboarding data collection. Moves toward ATO DSP readiness. |
+| **Auth System**: Full JWT authentication (signup/login/refresh/logout) with bcrypt password hashing and refresh token rotation. Login, Signup, and Protected Route pages. | Production auth ready. Demo mode fallback preserved. |
+| **BAS Workflow**: Period dropdown reformatted with quarter labels (Q1-Q4 FY20XX), readable date ranges, and status. Inline "Pull Data" button triggers connector sync without leaving the workflow. | Addresses UX friction in BAS preparation flow. |
+| **Mobile App**: Capacitor-wrapped React app for iOS/Android. Bottom tab bar, compact nav, safe-area support, desktop-only banners on complex pages. Android platform added. | New distribution channel. |
+| **Desktop App**: Electron-packaged Windows installer (144 MB) with embedded PostgreSQL, auto-port allocation, and splash screen. | Offline-capable distribution for accounting firms. |
+| **UX Mode Spec**: GUIDED (SME) vs PROFESSIONAL (BAS agent) experience mode designed. Plain-English labels, collapsed sidebar (8 items vs 20+), hidden field codes. | Directly addresses VC concern about UX complexity driving churn. |
+| **Compliance Warning Panel**: Penalty/GIC estimation spec using ATO-published rates from tax plugins. Severity states (green/amber/red) with plain-English messaging in GUIDED mode. | New revenue-protection feature for users. |
+| **Multi-Agent Testing**: 6 mock business profiles designed for simulated BAS processing. Script-based approach to generate real database records for demo credibility. | Addresses "zero users" concern for investor demos. |
+| **Mobile Responsiveness**: P1/P2 fixes applied — password strength bar, wizard grid layouts, trust page header, PayTo metadata overflow. | Prevents mobile breakage. |
 
 ---
 
 ## 1. Platform Status
 
-ClearCompliance is production-ready. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,157 automated tests with zero failures.
+ClearCompliance is a functional prototype with production-grade architecture. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,119+ automated tests across 5 test suites with zero failures.
 
 ## 2. What the Platform Does
 
@@ -55,14 +73,16 @@ The platform's calculation methodologies align with:
 | API | Fastify (Node.js) | High-performance, schema-validated HTTP framework |
 | Database | PostgreSQL | ACID-compliant relational database with strong data integrity |
 | ORM | Prisma | Type-safe database access with migration management |
-| Frontend | React | Industry-standard component framework |
+| Frontend | React + Vite | Industry-standard component framework with fast HMR |
+| Mobile | Capacitor (iOS/Android) | Native wrapper for React webapp with platform APIs |
+| Desktop | Electron | Offline-capable with embedded PostgreSQL |
 | Language | TypeScript | Static type checking across entire codebase |
 | Infrastructure | AWS ECS Fargate | Serverless container orchestration, no server management |
 | IaC | Terraform | Declarative, version-controlled infrastructure |
 
 ## 6. Test Assurance
 
-The platform maintains 2,157 automated tests across 5 test suites. The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
+The platform maintains 2,119+ automated tests across 5 test suites (921 api-gateway, 517 shared, 444 plugins, 125 webapp, 112 connectors). The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
 
 - Unit tests for all tax calculators, services, and middleware
 - Integration tests for API endpoint behaviour

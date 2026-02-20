@@ -56,7 +56,7 @@ The SOC 2 boundary includes:
 
 | Criterion | Description | Control | Evidence |
 |-----------|-------------|---------|----------|
-| CC4.1 | Ongoing and separate evaluations | 6-scanner CI; 2,157 tests; quarterly risk review | security.yml, test suite, RMF-001 |
+| CC4.1 | Ongoing and separate evaluations | 6-scanner CI; 2,119+ tests; quarterly risk review | security.yml, test suite, RMF-001 |
 | CC4.2 | Timely communication of deficiencies | Vuln SLAs (Critical 24h, High 7d); escalation path | SDLC-001, IR runbook |
 
 ### CC5: Control Activities

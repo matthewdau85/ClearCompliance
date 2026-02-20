@@ -3,16 +3,47 @@
 > ATO DSP alignment gaps, wizard enhancements, and production readiness checklist.
 >
 > Assessed: 15 February 2026
+> Updated: 20 February 2026
+
+---
+
+## Status Update (20 February 2026)
+
+### Items addressed since original assessment:
+
+| Gap | Status | Implementation |
+|-----|--------|---------------|
+| **A1. ABN Verification** | **DONE** | Wizard Step 2 (Business Identity) collects ABN with ATO-standard 11-digit checksum validation + ACN. ABN format: `XX XXX XXX XXX`. Invalid checksums blocked. |
+| **A3. BAS Reporting Config** | **PARTIALLY DONE** | `enabledTaxTypes` (10 types) collected in wizard Step 4. Frequency per tax type designed in `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md` (Phase 4). |
+| **A4. ATO Lodgment Due Dates** | **DONE** | Statutory dates defined in all 5 tax year plugins (au-2021 through au-2025) with quarterly BAS, super, PAYGI, and PAYGW deadlines. |
+| **A7. Chart of Accounts** | **DONE** | 5 demo accounts auto-seeded; designated tax accounts for PAYGW and GST with BAS label mapping. |
+| **A8. Tax Agent Setup** | **DONE** | `organisationType` (CUSTOMER/AGENT) supported. Agent multi-org switching with tenant isolation. RBAC roles include AGENT and REGULATOR. |
+| **Wizard expansion** | **DONE** | Now 8 steps: Welcome → Business Identity (ABN/ACN) → Connect Software → Auto-Ingest (tax types, sweep frequency) → PayTo Setup → Terms & Privacy → Education → Ready. |
+| **Terms & Consent** | **DONE** | Step 6 requires both ToS acceptance and Privacy Policy acceptance. Stored with `termsAcceptedAt`, `termsVersion`, `payToConsentAt`. |
+| **UX Simplification** | **DESIGNED** | GUIDED (SME) vs PROFESSIONAL (BAS agent) mode specified in `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md`. Implementation pending. |
+
+### Items still open:
+
+| Gap | Priority | Notes |
+|-----|----------|-------|
+| **A2. Tax Registration Profile** | P1 | GST/PAYGW/FBT/PAYGI registration booleans not yet collected. Designed as part of "Tax Reporting Schedule" wizard step. |
+| **A5. Superannuation Setup** | P2 | Default super fund ABN/USI not collected. SuperStream integration not started. |
+| **A6. STP Configuration** | P2 | Branch number, BMS ID not collected. STP Phase 2 not implemented. |
+| **A9. Entity Details from ABR** | P1 | ABR Lookup API not yet integrated — ABN is validated by checksum only, not against ABR live data. |
+| **B1-B4. ATO DSP** | P1 | Not started. Approach timeline documented in BAS workflow spec. |
+| **B5. BAS Full Labels** | P1 | Partial — G1-G20, W1-W5, T1-T9, F1-F4 fields exist in schema. Dynamic form based on registrations not yet implemented. |
+| **B6. STP Phase 2** | P3 | Not started. |
+| **B9. Operational Readiness** | P1 | Infrastructure defined (Terraform/ECS). Formal IR playbook, pentest, and security policy documentation pending. |
 
 ---
 
 ## Part A — Wizard Gaps (Customer Account Setup)
 
-The current wizard is 5 steps: Welcome (info) → Connect Software (discovery) → PayTo Setup → Education Toggle → Ready. It collects almost no ATO-relevant business data. Below is everything the wizard should collect, mapped to how the ATO actually works.
+The wizard is now 8 steps: Welcome → Business Identity (ABN/ACN validation) → Connect Software → Auto-Ingest (tax types, sweep frequency) → PayTo Setup → Terms & Privacy → Education → Ready. It collects ABN, ACN, enabled tax types, sweep frequency, PayTo consent, and terms acceptance. Below is everything the wizard should additionally collect, mapped to how the ATO actually works.
 
 ### A1. ABN Verification & Entity Details
 
-**Current state**: `abn` field exists on Organisation model but is never collected in the wizard. Demo seeds a placeholder `12345678901`.
+**Current state**: ABN is collected in wizard Step 2 with ATO-standard checksum validation (weights: 10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19; subtract 1 from first digit). ACN also collected. ABR live lookup not yet integrated.
 
 **What ATO requires**: All DSP interactions key off the ABN. The ABR Lookup web service (free, GUID-authenticated) returns entity name, type, GST status, and active/cancelled status in real time.
 

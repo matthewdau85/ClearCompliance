@@ -25,4 +25,4 @@ A compliance system needs high test coverage to prevent regressions in financial
 - Vitest provides fast feedback loops with TypeScript support
 - Playwright covers critical user journeys end-to-end
 - Test floor prevents shipping with broken core invariants
-- Current test suite: 2,157 tests across 5 packages
+- Current test suite: 2,119+ tests across 5 packages

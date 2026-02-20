@@ -131,6 +131,10 @@
 
 [0042] **Figure 8** is a diagram showing the trust account sub-ledger structure, illustrating the relationship between the main ledger, trust account balances, trust holds, and outbound payments.
 
+[0042a] **Figure 9** is a state machine diagram showing the regulatory form lifecycle, illustrating the eight states (GENERATED, DRAFT, NEEDS_REVIEW, LODGED, PAID, FINALISED, CANCELLED, SUPERSEDED), permissible transitions, guard conditions, and side effects including domain event emission and terminal state exclusion from active selection interfaces.
+
+[0042b] **Figure 10** is a diagram showing the adaptive user experience module, illustrating how the guided mode and professional mode transform the same underlying compliance data into different presentation-layer renderings based on the organisation's user experience mode setting.
+
 ---
 
 ## DESCRIPTION OF EMBODIMENTS
@@ -139,7 +143,7 @@
 
 [0043] Referring to Figure 1, the tax compliance management system 100 comprises a server system including one or more processors, memory, and persistent storage, configured to execute the following modules:
 
-[0044] A data ingestion module 110, an immutable ledger subsystem 120, a compliance computation engine 130, a hash-chained audit subsystem 140, an anomaly detection module 150, a regulatory form generation module 160, an evidence pack generation module 170, a tenant isolation subsystem 180, a reconciliation module 190, a trust account sub-ledger module 300, an automated payment pipeline subsystem 400, and an AI-assisted compliance module 500.
+[0044] A data ingestion module 110, an immutable ledger subsystem 120, a compliance computation engine 130, a hash-chained audit subsystem 140, an anomaly detection module 150, a regulatory form generation module 160 with penalty estimation function 161, an evidence pack generation module 170, a tenant isolation subsystem 180, a reconciliation module 190, a trust account sub-ledger module 300, an automated payment pipeline subsystem 400, an AI-assisted compliance module 500, and an adaptive user experience module 600.
 
 [0045] The system 100 communicates with a plurality of external source systems 200 via connector interfaces 210. Each connector interface 210 is specific to a particular type of external source system, including but not limited to: bank feed systems 201 (via Open Banking APIs), accounting software systems 202 (via OAuth 2.0-authenticated REST APIs), payroll systems 203 (via API key-authenticated REST APIs), regulatory authority portals 204 (via machine credential-authenticated SBR endpoints), and payment gateway systems 205 (via authenticated payment APIs).
 
@@ -237,9 +241,11 @@
 
 [0086] (e) The module supports manual adjustment overrides on 14 BAS fields (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B/6A/6B, 7C), enabling accountant corrections while preserving the audit trail of both original computed values and applied adjustments.
 
-[0087] (f) The generated form transitions through a defined state machine: DRAFT (generated but not yet lodged), LODGED (submitted to the regulatory authority), and PAID (payment confirmed). Each state transition is recorded in the audit subsystem 140.
+[0087] (f) The generated form transitions through a defined state machine comprising eight states: GENERATED (auto-created with preloaded data when a user selects a period with no existing form), DRAFT (user has reviewed or edited fields), NEEDS_REVIEW (calculations complete, awaiting sign-off), LODGED (submitted to the regulatory authority), PAID (payment confirmed), FINALISED (regulatory authority confirmation received), CANCELLED (voided pre-lodgment), and SUPERSEDED (replaced by an amended form). Each state transition is recorded in the audit subsystem 140 and is subject to guard conditions enforced by a state machine validator. The auto-generation from GENERATED state uses serialisable transaction isolation to prevent race conditions when multiple concurrent sessions select the same period.
 
-[0088] (g) Upon transition to the LODGED state, the module emits a BAS_LODGED domain event that is consumed by the automated payment pipeline subsystem 400 to initiate payment.
+[0087a] (f.1) The regulatory form generation module further comprises a penalty estimation function 161 that computes estimated late lodgment penalties and interest charges based on jurisdiction-specific penalty configuration data loaded from the active tax calculation plugin. The penalty estimation function calculates: (i) failure-to-lodge penalties as a function of 28-day overdue periods up to a jurisdictional maximum; (ii) general interest charges as daily-compounded interest on the unpaid tax amount using the jurisdictional GIC rate; and (iii) a severity classification (within-deadline, approaching-deadline, or overdue) based on the number of days remaining until or past the lodgment deadline. The penalty estimates are presented alongside the regulatory form to communicate the financial consequences of delayed lodgment.
+
+[0088] (g) Upon transition to the LODGED state, the module emits a BAS_LODGED domain event that is consumed by the automated payment pipeline subsystem 400 to initiate payment. Terminal states (PAID, FINALISED, CANCELLED, SUPERSEDED) cause the form to be excluded from active selection interfaces, ensuring users are presented only with actionable forms.
 
 ### Evidence Pack Generation Module
 
@@ -337,9 +343,27 @@
 
 [0130] The system includes a reconciliation module 190 that verifies data integrity by comparing expected tax amounts (computed from source data through the compliance computation engine 130) against actual ledger balances. A variance metric is computed for each tax account, and a configurable threshold (default: 1% relative tolerance, $5 absolute tolerance) determines whether the period is eligible for locking. Periods with unresolved variances above the threshold cannot be locked, preventing the generation of potentially incorrect regulatory forms.
 
+### Adaptive User Experience Module
+
+[0131a] The adaptive user experience module 600 adjusts the presentation layer of the system based on a user experience mode associated with each organisation. The module supports at least two modes: a guided mode 610 designed for non-specialist users (e.g., small business owners) and a professional mode 620 designed for specialist users (e.g., tax agents, BAS agents, accountants).
+
+[0131b] In guided mode 610, the module: (a) replaces technical terminology with plain-language equivalents (e.g., rendering "PAYGW" as "tax from wages", rendering "GST" as "Goods & Services Tax", rendering "LODGED" as "sent to ATO"); (b) collapses the navigation interface from the full set of application sections to a reduced set of essential sections; (c) hides regulatory form field codes (e.g., W1, G1) by default while providing a toggle to reveal them; and (d) presents compliance warnings using consequence-focused language rather than regulatory terminology.
+
+[0131c] In professional mode 620, the module presents the full technical interface including all regulatory field codes, the complete navigation structure, and industry-standard terminology familiar to tax professionals.
+
+[0131d] The user experience mode is selected during an onboarding workflow and stored as an organisation-level setting, allowing the presentation to be changed at any time without affecting the underlying data or computation logic. The adaptive module operates exclusively at the presentation layer — all data storage, computation, and audit trail mechanisms are identical regardless of mode.
+
+### Penalty Estimation Function
+
+[0131e] The penalty estimation function 161 of the regulatory form generation module 160 computes estimated financial consequences of late or non-lodgment of regulatory forms. The function receives as input: (i) the number of days overdue (positive) or days remaining (negative) until the lodgment deadline; (ii) the total tax payable amount from the regulatory form; and (iii) the penalty configuration from the active jurisdiction-specific tax calculation plugin.
+
+[0131f] The function computes: (a) a failure-to-lodge penalty as the product of the penalty unit value and the number of 28-day periods (or parts thereof) elapsed since the deadline, capped at a jurisdictional maximum (currently 5 periods in the Australian embodiment); (b) a general interest charge as the compound interest on the unpaid tax amount, computed daily using the formula: GIC = principal × ((1 + dailyRate)^days − 1), where the daily rate is the annual GIC rate divided by 365; and (c) the total estimated penalty as the sum of the failure-to-lodge penalty and the general interest charge.
+
+[0131g] The function classifies the result into severity states: a within-deadline state when the deadline has not passed, an approaching-deadline state when fewer than 14 days remain, and an overdue state when the deadline has passed. The severity state controls the visual presentation of the penalty information in the user interface, ranging from informational (within-deadline) to warning (approaching) to critical (overdue).
+
 ### Industrial Applicability
 
-[0131] The system of the present invention is applicable to any business or organisation subject to multiple concurrent tax obligations, and to any tax agent, BAS agent, or accounting firm managing compliance for multiple clients. The multi-tenant architecture enables deployment as a software-as-a-service (SaaS) platform, as a single-tenant desktop application with an embedded database, or as a mobile application.
+[0132] The system of the present invention is applicable to any business or organisation subject to multiple concurrent tax obligations, and to any tax agent, BAS agent, or accounting firm managing compliance for multiple clients. The multi-tenant architecture enables deployment as a software-as-a-service (SaaS) platform, as a single-tenant desktop application with an embedded database, or as a mobile application.
 
 ### Reference Signs List
 
@@ -392,6 +416,10 @@
 | 510 | Natural language search function |
 | 520 | Smart categorisation function |
 | 530 | Compliance chatbot |
+| 600 | Adaptive user experience module |
+| 610 | Guided mode |
+| 620 | Professional mode |
+| 161 | Penalty estimation function |
 
 ---
 
@@ -437,7 +465,7 @@ intercepting database queries via a database middleware layer to automatically i
 
 **11.** The system of claim 1, wherein the regulatory form generation module is configured to generate Australian Business Activity Statements comprising fields derived from ledger entry types including payroll gross amounts, PAYGW withheld amounts, GST collected amounts, and GST paid amounts, with each field value accompanied by an array of contributing ledger entry identifiers.
 
-**12.** The system of claim 1, wherein the regulatory form generation module enforces a state machine comprising DRAFT, LODGED, and PAID states, wherein each state transition is recorded as an audit event in the hash-chained audit subsystem, and wherein transition to the LODGED state emits a domain event consumable by other subsystems.
+**12.** The system of claim 1, wherein the regulatory form generation module enforces a state machine comprising at least the states GENERATED, DRAFT, NEEDS_REVIEW, LODGED, PAID, FINALISED, CANCELLED, and SUPERSEDED, wherein each state transition is subject to guard conditions and is recorded as an audit event in the hash-chained audit subsystem, wherein transition to the LODGED state emits a domain event consumable by other subsystems, and wherein terminal states cause the form to be excluded from active selection interfaces.
 
 **13.** The system of claim 5, wherein the evidence pack generation module computes a root hash of the locked temporal period by hashing the concatenation of all ledger entries and computed balances, and includes the root hash in the signed manifest.
 
@@ -507,11 +535,27 @@ automatically injecting the tenant identifier into all database queries via data
 
 **25.** A non-transitory computer-readable storage medium storing instructions that, when executed by one or more processors, cause the processors to implement the system of claim 1.
 
+**26.** The system of claim 12, wherein the regulatory form generation module is further configured to automatically generate a regulatory form in the GENERATED state when a user selects a temporal period for which no non-terminal regulatory form exists, using serialisable transaction isolation to prevent duplicate form creation in concurrent access scenarios, and wherein the auto-generated form is pre-populated with data from existing ledger entries for the period.
+
+**27.** The system of claim 1, further comprising a penalty estimation function configured to compute estimated late lodgment penalties and interest charges based on penalty configuration data from the active tax calculation plugin, the function computing: a failure-to-lodge penalty as a function of 28-day overdue periods up to a jurisdictional maximum; and a general interest charge as daily-compounded interest on the unpaid tax amount using the jurisdictional general interest charge rate.
+
+**28.** The system of claim 27, wherein the penalty estimation function further classifies the estimate into a severity state selected from within-deadline, approaching-deadline, and overdue, based on the number of days remaining until or past the lodgment deadline, the severity state controlling visual presentation of penalty information.
+
+**29.** The system of claim 1, further comprising an adaptive user experience module configured to adjust presentation-layer terminology, navigation structure, and information density based on a user experience mode associated with the organisation, comprising at least a guided mode that replaces technical regulatory terminology with plain-language equivalents and a professional mode that presents the full technical interface, wherein the adaptive module operates exclusively at the presentation layer without affecting data storage, computation, or audit trail mechanisms.
+
+**30.** The method of claim 20, further comprising:
+
+automatically generating a regulatory form when a user selects a temporal period for which no active form exists, using serialisable transaction isolation to prevent concurrent duplicate creation;
+
+computing estimated late lodgment penalties and general interest charges using jurisdiction-specific penalty rates from the active tax calculation plugin; and
+
+adaptively adjusting presentation-layer terminology based on an organisation-level user experience mode setting.
+
 ---
 
 ## ABSTRACT
 
-A computer-implemented tax compliance management system ingests financial data from multiple heterogeneous source systems via normalising connector interfaces with idempotency-keyed deduplication. Normalised transactions are stored as append-only ledger entries enforced by database middleware. A plugin-based compliance computation engine computes regulatory obligation states using jurisdiction-specific and year-specific tax rules across nine tax types. A hash-chained audit subsystem records every data mutation with SHA-256 cryptographic integrity, forming a tamper-evident chain verifiable by a traversal function. A regulatory form generation module produces jurisdiction-specific forms with full source-entry traceability. An evidence pack module generates Ed25519-signed period archives for regulatory audit, independently verifiable without platform access. A trust account sub-ledger maintains segregated tax payment funds. An automated payment pipeline, triggered by form lodgment events, routes payments to the tax authority via PayTo, BPAY, NPP, or EFT with trust holds, retry, and reconciliation. A tenant isolation subsystem enforces database-level data isolation via asynchronous execution context propagation across 30 tenant-scoped tables.
+A computer-implemented tax compliance management system ingests financial data from multiple heterogeneous source systems via normalising connector interfaces with idempotency-keyed deduplication. Normalised transactions are stored as append-only ledger entries enforced by database middleware. A plugin-based compliance computation engine computes regulatory obligation states using jurisdiction-specific and year-specific tax rules across nine tax types. A hash-chained audit subsystem records every data mutation with SHA-256 cryptographic integrity, forming a tamper-evident chain verifiable by a traversal function. A regulatory form generation module produces jurisdiction-specific forms with full source-entry traceability, enforcing an eight-state lifecycle with automatic form generation and penalty estimation. An evidence pack module generates Ed25519-signed period archives independently verifiable without platform access. A trust account sub-ledger maintains segregated tax payment funds. An automated payment pipeline routes payments via PayTo, BPAY, NPP, or EFT with trust holds, retry, and reconciliation. A tenant isolation subsystem enforces database-level data isolation via asynchronous execution context propagation. An adaptive user experience module adjusts presentation-layer terminology and navigation based on user expertise level.
 
 ---
 

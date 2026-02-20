@@ -1,7 +1,7 @@
 # Institutional Investment Committee Evaluation
 
 **Subject:** ClearCompliance / APGMS
-**Date:** 15 February 2026
+**Date:** 15 February 2026 (updated 20 February 2026)
 **Classification:** Investment decision memorandum — internal use only
 
 **Panel:**
@@ -9,6 +9,50 @@
 - RegTech Specialist Investor
 - SaaS Growth Analyst
 - Risk Officer
+
+---
+
+## Status Update (20 February 2026)
+
+### Progress Against Funding Conditions
+
+| # | Condition | Status (15 Feb) | Status (20 Feb) |
+|---|-----------|-----------------|-----------------|
+| 1 | Working Xero integration with real API | Not started | Not started |
+| 2 | BAS prepared from real data matches manual calc | Not verified | Not verified |
+| 3 | "Simple mode" dashboard without jargon | Not started | **DESIGNED** — GUIDED vs PROFESSIONAL mode spec complete. Plain-English label mapping for all UI elements. Collapsed 8-item sidebar for SME users. Implementation pending. |
+| 4 | Production deployment on AWS Sydney | Architecture defined | Architecture defined (Terraform + ECS Fargate) |
+| 12 | Independent security assessment | Not started | Not started |
+| 14 | Documented incident response plan | Not started | Not started |
+| 15 | PI insurance ($2M+) | Not obtained | Not obtained |
+| 18 | ATO DSP framework reviewed with timeline | Not started | **DONE** — DSP approach timeline documented with 5 phases over 12 months. See `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md` appendix. |
+
+### New Capabilities Since Assessment
+
+| Capability | Investor Relevance |
+|------------|-------------------|
+| **8-step onboarding wizard** with ABN checksum validation, terms consent, PayTo setup, tax type selection | Reduces "onboarding complexity" friction score from 7/10 to ~5/10 |
+| **JWT auth system** (signup/login/refresh/logout, bcrypt, 15min access tokens) | Production-grade auth ready |
+| **BAS Workflow overhaul** — reformatted dropdown, inline data pull, compliance warning panel spec | Addresses "BAS preparation" as end-to-end guided flow |
+| **Penalty/GIC estimation** using ATO-published rates from tax plugins | New value proposition: "See what delay costs you" |
+| **Mobile app** (Capacitor iOS/Android) + **Desktop app** (Electron Windows installer) | Multi-platform distribution reduces enterprise friction |
+| **Multi-agent testing strategy** — 6 mock business profiles for simulated BAS processing | Path to generating "30+ active users" with realistic data |
+| **Demo vs Production audit** — 139 mocked methods mapped to production counterparts, ~90% gap-free | Transparency document for due diligence |
+
+### Assessment Revision
+
+**Decision remains: Monitor.** The UX simplification design is promising but unimplemented. The multi-agent testing strategy could generate demo credibility but not real traction. Zero users and zero revenue remain the blocking factors. The re-engagement trigger is unchanged: 30+ active users with at least one real BAS prepared.
+
+**Adjusted failure probabilities:**
+
+| Failure Mode | Original | Revised | Reason |
+|-------------|----------|---------|--------|
+| UX complexity drives churn | 55% | **45%** | GUIDED mode design addresses the core concern. If implemented, drops to 35%. |
+| Distribution failure | 60% | 60% | Unchanged — no distribution activity yet |
+| Trust barrier | 50% | 50% | Unchanged — no external validation yet |
+| Regulatory friction | 35% | **30%** | DSP timeline documented; penalty estimation adds compliance value |
+
+**Composite failure probability: ~60%** (was ~65%)
 
 ---
 
@@ -20,7 +64,7 @@ We do not recommend funding this company today. We do not recommend passing. We 
 
 **Reasoning:**
 
-The product demonstrates exceptional engineering depth for a solo founder — 158 API endpoints, 2,157 automated tests, deterministic tax calculation engines, cryptographic evidence packs, immutable audit trails, and a fully functional desktop distribution. The architecture is genuinely compliance-grade in design, if not yet in certification.
+The product demonstrates exceptional engineering depth for a solo founder — 158 API endpoints, 2,119+ automated tests, deterministic tax calculation engines, cryptographic evidence packs, immutable audit trails, a fully functional desktop distribution, and a mobile app. The architecture is genuinely compliance-grade in design, if not yet in certification.
 
 However, this is a product with zero users, zero revenue, zero regulatory engagement, and zero validated distribution. We have seen hundreds of technically impressive products that failed commercially because the founder optimised for engineering elegance over market validation. The technical risk is low. The commercial risk is extreme.
 
