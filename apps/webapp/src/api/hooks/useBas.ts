@@ -46,6 +46,8 @@ export function useLodgeBas(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
       queryClient.invalidateQueries({ queryKey: ['nextActions'] });
       queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['paytoAgreements'] });
+      queryClient.invalidateQueries({ queryKey: ['paytoPayments'] });
     },
   });
 }

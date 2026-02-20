@@ -10,7 +10,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -497,6 +497,7 @@ function IntegrationOptionsCard() {
 export function BasPage() {
   const client = useApiClient();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { organisation } = useAuth();
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
@@ -577,6 +578,9 @@ export function BasPage() {
       const result = await prepareBas.mutateAsync({ periodId: selectedPeriodId });
       showSuccess('BAS Prepared', 'BAS statement prepared from locked period data.');
       setSelectedBasId(result.basReturn.id);
+      if (searchParams.get('from') === 'workflow') {
+        setTimeout(() => navigate('/workflow'), 750);
+      }
     } catch (err) {
       showError('Prepare Failed', err instanceof Error ? err.message : 'Failed to prepare BAS');
     }
@@ -591,6 +595,9 @@ export function BasPage() {
       showSuccess('BAS Recorded', msg);
       setSelectedBasId(result.basReturn.id);
       setShowLodgeConfirm(false);
+      if (searchParams.get('from') === 'workflow') {
+        setTimeout(() => navigate('/workflow'), 750);
+      }
     } catch (err) {
       showError('Record Failed', err instanceof Error ? err.message : 'Failed to record BAS');
     }

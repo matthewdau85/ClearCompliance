@@ -30,6 +30,7 @@ export function useReconcilePeriod(client: ApiClient) {
       queryClient.setQueryData(['reconciliation', periodId], data);
       queryClient.invalidateQueries({ queryKey: ['reconciliation', periodId] });
       queryClient.invalidateQueries({ queryKey: ['canLock', periodId] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
     },
   });
 }

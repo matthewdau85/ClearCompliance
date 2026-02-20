@@ -109,6 +109,13 @@ const PRISTINE_PAYTO_AGREEMENTS = JSON.parse(JSON.stringify(DEMO_PAYTO_AGREEMENT
 const PRISTINE_PERIODS = JSON.parse(JSON.stringify(DEMO_PERIODS));
 const PRISTINE_LEDGER_ENTRIES = JSON.parse(JSON.stringify(DEMO_LEDGER_ENTRIES));
 const PRISTINE_ALLOCATION_RESULTS = JSON.parse(JSON.stringify(DEMO_ALLOCATION_RESULTS));
+const PRISTINE_USERS = JSON.parse(JSON.stringify(DEMO_USERS));
+const PRISTINE_REGULATOR_TOKENS = JSON.parse(JSON.stringify(DEMO_REGULATOR_TOKENS));
+const PRISTINE_AGENT_CLIENTS = JSON.parse(JSON.stringify(DEMO_AGENT_CLIENTS));
+const PRISTINE_COURSE_PROGRESS = JSON.parse(JSON.stringify(DEMO_COURSE_PROGRESS_SUMMARIES));
+
+// Mutable store for account mappings (keyed by integrationId)
+const DEMO_ACCOUNT_MAPPINGS: Map<string, AccountMapping[]> = new Map();
 
 /**
  * Demo API Client
@@ -1300,8 +1307,8 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async getAccountMappings(_integrationId: string): Promise<{ mappings: AccountMapping[] }> {
-    return { mappings: [] };
+  async getAccountMappings(integrationId: string): Promise<{ mappings: AccountMapping[] }> {
+    return { mappings: [...(DEMO_ACCOUNT_MAPPINGS.get(integrationId) || [])] };
   }
 
   async addAccountMapping(
@@ -1312,23 +1319,29 @@ export class DemoApiClient extends ApiClient {
       externalAccountName?: string;
     },
   ): Promise<{ mapping: AccountMapping }> {
-    return {
-      mapping: {
-        id: `demo_mapping_${Date.now()}`,
-        integrationId,
-        organisationId: 'demo_org_clearcompliance_v1',
-        internalAccountId: data.internalAccountId,
-        externalAccountId: data.externalAccountId,
-        externalAccountName: data.externalAccountName,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
+    const mapping: AccountMapping = {
+      id: `demo_mapping_${Date.now()}`,
+      integrationId,
+      organisationId: 'demo_org_clearcompliance_v1',
+      internalAccountId: data.internalAccountId,
+      externalAccountId: data.externalAccountId,
+      externalAccountName: data.externalAccountName,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
+    const existing = DEMO_ACCOUNT_MAPPINGS.get(integrationId) || [];
+    existing.push(mapping);
+    DEMO_ACCOUNT_MAPPINGS.set(integrationId, existing);
+    return { mapping };
   }
 
-  async deleteAccountMapping(_integrationId: string, _mappingId: string): Promise<void> {
-    // No-op in demo mode
+  async deleteAccountMapping(integrationId: string, mappingId: string): Promise<void> {
+    const mappings = DEMO_ACCOUNT_MAPPINGS.get(integrationId);
+    if (mappings) {
+      const idx = mappings.findIndex((m) => m.id === mappingId);
+      if (idx >= 0) mappings.splice(idx, 1);
+    }
   }
 
   async getImportStats(_integrationId: string): Promise<{ stats: ImportStats }> {
@@ -1698,20 +1711,36 @@ export class DemoApiClient extends ApiClient {
     quizScore?: number;
     timeSpentMinutes?: number;
   }): Promise<{ progress: LearnProgress; certificate: LearnCertificate | null }> {
-    return {
-      progress: {
-        id: `demo_prog_${Date.now()}`,
-        userId: 'demo_user_admin',
-        organisationId: 'demo_org_clearcompliance_v1',
-        courseId: data.courseId,
-        lessonId: data.lessonId,
-        status: data.status,
-        quizScore: data.quizScore || null,
-        completedAt: data.status === 'COMPLETED' ? new Date().toISOString() : null,
-        timeSpentMinutes: data.timeSpentMinutes || 0,
-      },
-      certificate: null,
+    const progress: LearnProgress = {
+      id: `demo_prog_${Date.now()}`,
+      userId: 'demo_user_admin',
+      organisationId: 'demo_org_clearcompliance_v1',
+      courseId: data.courseId,
+      lessonId: data.lessonId,
+      status: data.status,
+      quizScore: data.quizScore || null,
+      completedAt: data.status === 'COMPLETED' ? new Date().toISOString() : null,
+      timeSpentMinutes: data.timeSpentMinutes || 0,
     };
+
+    // Update course progress summary
+    if (data.status === 'COMPLETED') {
+      const summary = DEMO_COURSE_PROGRESS_SUMMARIES.find((p) => p.courseId === data.courseId);
+      if (summary) {
+        const alreadyCompleted = summary.lessonProgress.some(
+          (lp) => lp.lessonId === data.lessonId && lp.status === 'COMPLETED',
+        );
+        if (!alreadyCompleted) {
+          summary.completedLessons = Math.min(summary.completedLessons + 1, summary.totalLessons);
+          summary.percentComplete = Math.round(
+            (summary.completedLessons / summary.totalLessons) * 100,
+          );
+        }
+        summary.lessonProgress.push(progress);
+      }
+    }
+
+    return { progress, certificate: null };
   }
 
   async listCertificates(): Promise<{ certificates: LearnCertificate[] }> {
@@ -1744,6 +1773,11 @@ export class DemoApiClient extends ApiClient {
     restore(DEMO_INCIDENTS, PRISTINE_INCIDENTS);
     restore(DEMO_AI_ANOMALIES, PRISTINE_AI_ANOMALIES);
     restore(DEMO_PAYTO_AGREEMENTS, PRISTINE_PAYTO_AGREEMENTS);
+    restore(DEMO_USERS, PRISTINE_USERS);
+    restore(DEMO_REGULATOR_TOKENS, PRISTINE_REGULATOR_TOKENS);
+    restore(DEMO_AGENT_CLIENTS, PRISTINE_AGENT_CLIENTS);
+    restore(DEMO_COURSE_PROGRESS_SUMMARIES, PRISTINE_COURSE_PROGRESS);
+    DEMO_ACCOUNT_MAPPINGS.clear();
 
     // Restore allocation results (Record, not array)
     for (const key of Object.keys(DEMO_ALLOCATION_RESULTS)) {
@@ -1811,8 +1845,12 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async revokeRegulatorToken(_tokenId: string): Promise<void> {
-    // No-op in demo mode
+  async revokeRegulatorToken(tokenId: string): Promise<void> {
+    const token = DEMO_REGULATOR_TOKENS.find((t) => t.id === tokenId);
+    if (token) {
+      token.isValid = false;
+      token.revokedAt = new Date().toISOString();
+    }
   }
 
   // ============================================================================
@@ -1961,37 +1999,37 @@ export class DemoApiClient extends ApiClient {
     return { access: client };
   }
 
-  async grantAgentAccess(_data: {
+  async grantAgentAccess(data: {
     clientOrganisationId: string;
     accessLevel?: 'FULL' | 'READ_ONLY' | 'LIMITED';
     expiresAt?: string;
     notes?: string;
   }): Promise<{ access: AgentClientAccess }> {
     const now = new Date().toISOString();
-    return {
-      access: {
-        id: `demo_access_${Date.now()}`,
-        agentOrganisationId: 'demo_org_clearcompliance_v1',
-        clientOrganisationId: _data.clientOrganisationId,
-        accessLevel: _data.accessLevel || 'READ_ONLY',
-        grantedAt: now,
-        grantedByUserId: 'demo_user_admin',
-        revokedAt: null,
-        revokedByUserId: null,
-        expiresAt: _data.expiresAt || null,
-        notes: _data.notes || null,
-        createdAt: now,
-        updatedAt: now,
-        clientOrganisation: {
-          id: _data.clientOrganisationId,
-          name: 'New Client (Demo)',
-          organisationType: 'CUSTOMER',
-          abn: null,
-          acn: null,
-        },
-        isExpired: false,
+    const access: AgentClientAccess = {
+      id: `demo_access_${Date.now()}`,
+      agentOrganisationId: 'demo_org_clearcompliance_v1',
+      clientOrganisationId: data.clientOrganisationId,
+      accessLevel: data.accessLevel || 'READ_ONLY',
+      grantedAt: now,
+      grantedByUserId: 'demo_user_admin',
+      revokedAt: null,
+      revokedByUserId: null,
+      expiresAt: data.expiresAt || null,
+      notes: data.notes || null,
+      createdAt: now,
+      updatedAt: now,
+      clientOrganisation: {
+        id: data.clientOrganisationId,
+        name: 'New Client (Demo)',
+        organisationType: 'CUSTOMER',
+        abn: null,
+        acn: null,
       },
+      isExpired: false,
     };
+    DEMO_AGENT_CLIENTS.push(access);
+    return { access };
   }
 
   async updateAgentAccess(
@@ -2016,7 +2054,12 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async revokeAgentAccess(_clientOrgId: string, _reason?: string): Promise<{ message: string }> {
+  async revokeAgentAccess(clientOrgId: string, _reason?: string): Promise<{ message: string }> {
+    const client = DEMO_AGENT_CLIENTS.find((c) => c.clientOrganisationId === clientOrgId);
+    if (client) {
+      client.revokedAt = new Date().toISOString();
+      client.revokedByUserId = 'demo_user_admin';
+    }
     return { message: 'Agent access revoked (demo)' };
   }
 
@@ -2307,19 +2350,29 @@ export class DemoApiClient extends ApiClient {
     role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AGENT' | 'REGULATOR_READONLY';
   }): Promise<{ member: TeamMember }> {
     const now = new Date().toISOString();
-    return {
-      member: {
-        id: `demo_user_${Date.now()}`,
-        email: data.email,
-        name: data.name,
-        role: data.role,
-        isActive: true,
-        mfaEnabled: false,
-        mfaRequired: false,
-        createdAt: now,
-        updatedAt: now,
-      },
+    const id = `demo_user_${Date.now()}`;
+    const member: TeamMember = {
+      id,
+      email: data.email,
+      name: data.name,
+      role: data.role,
+      isActive: true,
+      mfaEnabled: false,
+      mfaRequired: false,
+      createdAt: now,
+      updatedAt: now,
     };
+    DEMO_USERS.push({
+      id,
+      email: data.email,
+      name: data.name,
+      role: data.role,
+      mfaEnabled: false,
+      mfaMethod: null,
+      organisationId: 'demo_org_clearcompliance_v1',
+      createdAt: now,
+    });
+    return { member };
   }
 
   async updateTeamMemberRole(
@@ -2338,16 +2391,19 @@ export class DemoApiClient extends ApiClient {
       mfaRequired?: boolean;
     },
   ): Promise<{ member: TeamMember }> {
-    const existing = DEMO_USERS.find((u) => u.id === userId);
-    if (!existing) {
+    const idx = DEMO_USERS.findIndex((u) => u.id === userId);
+    if (idx < 0) {
       throw new ApiError('User not found', 404);
     }
+    const existing = DEMO_USERS[idx];
+    if (data.name !== undefined) existing.name = data.name;
+    if (data.role !== undefined) existing.role = data.role;
     return {
       member: {
         id: existing.id,
         email: existing.email,
-        name: data.name ?? existing.name,
-        role: data.role ?? existing.role,
+        name: existing.name,
+        role: existing.role,
         isActive: data.isActive ?? true,
         mfaEnabled: false,
         mfaRequired: data.mfaRequired ?? false,
@@ -2357,7 +2413,9 @@ export class DemoApiClient extends ApiClient {
     };
   }
 
-  async removeTeamMember(_userId: string): Promise<{ success: boolean; message: string }> {
+  async removeTeamMember(userId: string): Promise<{ success: boolean; message: string }> {
+    const idx = DEMO_USERS.findIndex((u) => u.id === userId);
+    if (idx >= 0) DEMO_USERS.splice(idx, 1);
     return { success: true, message: 'Member removed from organisation (demo)' };
   }
 

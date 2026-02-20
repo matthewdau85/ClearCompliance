@@ -31,6 +31,7 @@ import {
   useBasReturns,
   useObligations,
   useCalculateAllocations,
+  useReconciliation,
   useApiClient,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
@@ -43,6 +44,7 @@ export interface StepInputs {
   hasSynced: boolean;
   hasCurrentPeriod: boolean;
   hasReviewAllocateComplete?: boolean;
+  hasReconciled: boolean;
   hasBasPrepared: boolean;
   hasBasLodged: boolean;
 }
@@ -60,6 +62,7 @@ export function deriveStepStatuses(
     hasSynced,
     hasCurrentPeriod,
     hasReviewAllocateComplete,
+    hasReconciled,
     hasBasPrepared,
     hasBasLodged,
   } = inputs;
@@ -78,8 +81,9 @@ export function deriveStepStatuses(
           ? 'current'
           : 'pending';
 
-  // Step 3: Reconcile — complete if BAS prepared (implies reconciliation done)
-  const s3: StepStatus = s2 !== 'complete' ? 'pending' : hasBasPrepared ? 'complete' : 'current';
+  // Step 3: Reconcile — complete if reconciliation ran (BALANCED) or BAS already prepared
+  const s3: StepStatus =
+    s2 !== 'complete' ? 'pending' : hasReconciled || hasBasPrepared ? 'complete' : 'current';
 
   // Step 4: Prepare BAS — complete if BAS lodged, current if BAS prepared
   const s4: StepStatus =
@@ -129,7 +133,7 @@ function StepConnector({ status }: { status: StepStatus }) {
 
 export function BasWorkflowPage() {
   const client = useApiClient();
-  const [selectedBasId, setSelectedBasId] = useState<string>('');
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>('');
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: integrationsData, isLoading: integrationsLoading } = useIntegrations(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -142,63 +146,55 @@ export function BasWorkflowPage() {
   const basReturns: BasReturn[] = basData?.basReturns || [];
   const obligations: ObligationItem[] = obligationsData?.obligations || [];
 
-  // Find the current working period (most recent OPEN period)
-  const openPeriods = periods.filter((p: Period) => p.status === 'OPEN');
-  const currentPeriod = openPeriods.sort(
-    (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-  )[0];
-
-  // BAS returns that still require workflow actions (DRAFT only — LODGED is complete)
-  const outstandingBasReturns = useMemo(
-    () =>
-      basReturns
-        .filter((b: BasReturn) => b.status === 'DRAFT')
-        .sort((a: BasReturn, b: BasReturn) => {
-          const aDue = new Date(a.paymentDueDate ?? a.periodEnd).getTime();
-          const bDue = new Date(b.paymentDueDate ?? b.periodEnd).getTime();
-          return aDue - bDue;
-        }),
-    [basReturns],
-  );
+  // All OPEN + LOCKED periods with their BAS status for the selector
+  const actionablePeriods = useMemo(() => {
+    const relevant = periods.filter((p: Period) => p.status === 'OPEN' || p.status === 'LOCKED');
+    return relevant
+      .sort(
+        (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      )
+      .map((p: Period) => {
+        const bas = basReturns.find((b: BasReturn) => b.periodId === p.id);
+        const dateRange = `${formatDate(p.startDate)} - ${formatDate(p.endDate)}`;
+        const basStatusLabel = bas
+          ? `${formatLabel(bas.status)} - ${formatCurrency(bas.totalPayableCents)}`
+          : 'No BAS';
+        return {
+          periodId: p.id,
+          period: p,
+          bas,
+          label: `${p.periodType} ${dateRange} (${basStatusLabel})`,
+        };
+      });
+  }, [periods, basReturns]);
 
   useEffect(() => {
-    if (!outstandingBasReturns.length) {
-      if (selectedBasId) setSelectedBasId('');
+    if (!actionablePeriods.length) {
+      if (selectedPeriodId) setSelectedPeriodId('');
       return;
     }
-    if (!selectedBasId || !outstandingBasReturns.some((b) => b.id === selectedBasId)) {
-      setSelectedBasId(outstandingBasReturns[0].id);
+    if (!selectedPeriodId || !actionablePeriods.some((ap) => ap.periodId === selectedPeriodId)) {
+      // Prefer first period that still needs work (no BAS or DRAFT)
+      const needsWork = actionablePeriods.find((ap) => !ap.bas || ap.bas.status === 'DRAFT');
+      setSelectedPeriodId((needsWork ?? actionablePeriods[0]).periodId);
     }
-  }, [outstandingBasReturns, selectedBasId]);
+  }, [actionablePeriods, selectedPeriodId]);
 
-  const activeBas =
-    (selectedBasId ? outstandingBasReturns.find((b) => b.id === selectedBasId) : undefined) ??
-    outstandingBasReturns[0] ??
-    null;
-
-  // Check locked periods for completed workflows and BAS preparation gaps
+  const activePeriod = periods.find((p: Period) => p.id === selectedPeriodId) ?? null;
+  const activeBas = basReturns.find((b: BasReturn) => b.periodId === selectedPeriodId) ?? null;
   const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
-  const lockedPeriodsWithoutBas = lockedPeriods
-    .filter((p: Period) => !basReturns.some((b: BasReturn) => b.periodId === p.id))
-    .sort(
-      (a: Period, b: Period) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-    );
-
-  const activePeriod = activeBas
-    ? periods.find((p: Period) => p.id === activeBas.periodId)
-    : (lockedPeriodsWithoutBas[0] ?? currentPeriod);
   const { data: allocationData } = useCalculateAllocations(client, activePeriod?.id || '');
   const allocation = allocationData?.allocation;
+  const { data: reconData } = useReconciliation(client, activePeriod?.id || '');
+  const hasReconciled = reconData?.reconciliation?.status === 'BALANCED';
 
   // Connected integrations
   const connectedIntegrations = integrations.filter((i: Integration) => i.status === 'CONNECTED');
   const hasIntegrations = connectedIntegrations.length > 0;
   const hasSynced = connectedIntegrations.some((i: Integration) => i.lastSyncAt);
 
-  // BAS for the active workflow period — check activeBas (DRAFT from selector)
-  // or fall back to any BAS for the active period (includes LODGED)
-  const basForActivePeriod =
-    activeBas ?? basReturns.find((b: BasReturn) => b.periodId === activePeriod?.id) ?? null;
+  // BAS for the selected workflow period
+  const basForActivePeriod = activeBas;
   const hasBasPrepared = !!basForActivePeriod;
   const hasBasLodged =
     basForActivePeriod?.status === 'LODGED' || basForActivePeriod?.status === 'PAID';
@@ -220,6 +216,7 @@ export function BasWorkflowPage() {
     hasSynced,
     hasCurrentPeriod: !!activePeriod,
     hasReviewAllocateComplete,
+    hasReconciled,
     hasBasPrepared,
     hasBasLodged,
   });
@@ -253,9 +250,11 @@ export function BasWorkflowPage() {
         ? `Working period: ${formatDate(activePeriod.startDate)} — ${formatDate(activePeriod.endDate)}`
         : 'Create a period to begin',
       actionLabel: activePeriod ? 'View Ledger' : 'Create Period',
-      actionHref: activePeriod ? `/ledger?periodId=${activePeriod.id}` : '/periods',
+      actionHref: activePeriod ? `/ledger?periodId=${activePeriod.id}&from=workflow` : '/periods',
       secondaryActionLabel: activePeriod ? 'Allocate Taxes' : undefined,
-      secondaryActionHref: activePeriod ? `/allocations?periodId=${activePeriod.id}` : undefined,
+      secondaryActionHref: activePeriod
+        ? `/allocations?periodId=${activePeriod.id}&from=workflow`
+        : undefined,
       icon: BookOpen,
     },
     {
@@ -267,12 +266,16 @@ export function BasWorkflowPage() {
       status: step3Status,
       detail:
         step3Status === 'complete'
-          ? 'Reconciliation complete'
+          ? hasReconciled
+            ? 'Reconciliation balanced'
+            : 'Reconciliation complete (BAS prepared)'
           : activePeriod
             ? 'Reconciliation pending'
             : 'Waiting for period data',
       actionLabel: 'Reconcile Now',
-      actionHref: activePeriod ? `/reconciliation?periodId=${activePeriod.id}` : '/reconciliation',
+      actionHref: activePeriod
+        ? `/reconciliation?periodId=${activePeriod.id}&from=workflow`
+        : '/reconciliation',
       icon: Scale,
     },
     {
@@ -287,9 +290,9 @@ export function BasWorkflowPage() {
         : 'BAS not yet prepared',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'Prepare BAS',
       actionHref: hasBasPrepared
-        ? `/bas?basId=${basForActivePeriod?.id ?? ''}`
+        ? `/bas?basId=${basForActivePeriod?.id ?? ''}&from=workflow`
         : activePeriod
-          ? `/bas?periodId=${activePeriod.id}`
+          ? `/bas?periodId=${activePeriod.id}&from=workflow`
           : '/bas',
       icon: Receipt,
     },
@@ -307,7 +310,7 @@ export function BasWorkflowPage() {
       actionHref: hasBasLodged
         ? '/evidence'
         : basForActivePeriod
-          ? `/bas?basId=${basForActivePeriod.id}`
+          ? `/bas?basId=${basForActivePeriod.id}&from=workflow`
           : '/bas',
       icon: Send,
     },
@@ -331,25 +334,24 @@ export function BasWorkflowPage() {
       {/* Progress Summary */}
       <Card className="border-primary/20">
         <CardContent className="pt-6">
-          {outstandingBasReturns.length > 0 && (
+          {actionablePeriods.length > 0 && (
             <div className="mb-4">
               <label
                 htmlFor="bas-workflow-selector"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Active BAS Workflow Target
+                Workflow Target Period
               </label>
               <select
                 id="bas-workflow-selector"
-                value={activeBas?.id ?? ''}
-                onChange={(e) => setSelectedBasId(e.target.value)}
+                value={selectedPeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
                 className="mt-1 w-full max-w-xl rounded-md border px-3 py-2 text-sm bg-background"
-                aria-label="Select BAS for workflow tracking"
+                aria-label="Select period for workflow tracking"
               >
-                {outstandingBasReturns.map((bas) => (
-                  <option key={bas.id} value={bas.id}>
-                    {formatDate(bas.periodStart)} - {formatDate(bas.periodEnd)} (
-                    {formatLabel(bas.status)})
+                {actionablePeriods.map((ap) => (
+                  <option key={ap.periodId} value={ap.periodId}>
+                    {ap.label}
                   </option>
                 ))}
               </select>
@@ -396,19 +398,18 @@ export function BasWorkflowPage() {
         </CardContent>
       </Card>
 
-      {!isLoading && !activeBas && lockedPeriodsWithoutBas.length > 0 && (
+      {!isLoading && activePeriod && !activeBas && activePeriod.status === 'LOCKED' && (
         <Card className="border-amber-200 bg-amber-50/60 dark:border-amber-800 dark:bg-amber-950/20">
           <CardContent className="pt-6 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                BAS not yet prepared for latest locked period
+                BAS not yet prepared for this locked period
               </p>
               <p className="text-xs text-amber-700/90 dark:text-amber-400/90">
-                {formatDate(lockedPeriodsWithoutBas[0].startDate)} -{' '}
-                {formatDate(lockedPeriodsWithoutBas[0].endDate)}
+                {formatDate(activePeriod.startDate)} - {formatDate(activePeriod.endDate)}
               </p>
             </div>
-            <Link to="/bas">
+            <Link to={`/bas?periodId=${activePeriod.id}&from=workflow`}>
               <Button size="sm">Prepare BAS</Button>
             </Link>
           </CardContent>
@@ -550,36 +551,45 @@ export function BasWorkflowPage() {
         </div>
       )}
 
-      {/* Completed Periods Summary */}
+      {/* Locked Periods Summary */}
       {lockedPeriods.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Previously Completed</CardTitle>
+            <CardTitle className="text-lg">Locked Periods</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               {lockedPeriods.slice(0, 3).map((p: Period) => {
                 const bas = basReturns.find((b: BasReturn) => b.periodId === p.id);
+                const isFullyComplete = bas && (bas.status === 'LODGED' || bas.status === 'PAID');
                 return (
                   <div
                     key={p.id}
                     className="flex items-center justify-between py-2 border-b last:border-0"
                   >
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      {isFullyComplete ? (
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-amber-500" />
+                      )}
                       <span className="text-sm font-medium">
                         {p.periodType} — {formatDate(p.startDate)} to {formatDate(p.endDate)}
                       </span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {bas ? formatCurrency(bas.totalPayableCents) : 'Locked'}
+                      {isFullyComplete
+                        ? formatCurrency(bas!.totalPayableCents)
+                        : bas
+                          ? `${formatLabel(bas.status)} — ${formatCurrency(bas.totalPayableCents)}`
+                          : 'Locked — BAS pending'}
                     </div>
                   </div>
                 );
               })}
               {lockedPeriods.length > 3 && (
                 <Link to="/periods?status=LOCKED" className="text-sm text-primary hover:underline">
-                  View all {lockedPeriods.length} completed periods
+                  View all {lockedPeriods.length} locked periods
                 </Link>
               )}
             </div>

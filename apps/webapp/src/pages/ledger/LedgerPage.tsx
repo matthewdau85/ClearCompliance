@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
@@ -232,7 +232,7 @@ export function LedgerPage() {
   const isReadOnly = useIsReadOnly();
   const { success: showSuccess, error: showError } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedPeriodId = searchParams.get('periodId') || '';
+  const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [filterType, setFilterType] = useState<string>('');
   const [sortColumn, setSortColumn] = useState<SortColumn>('date');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -271,8 +271,26 @@ export function LedgerPage() {
   } | null>(null);
 
   const periods = periodsData?.periods || [];
+  const openPeriods = periods.filter((p) => p.status === 'OPEN');
   const entries = ledgerData?.entries || [];
   const accounts = accountsData?.accounts || [];
+
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
+      if (openPeriods.some((p) => p.id === periodIdFromQuery)) {
+        setSelectedPeriodId(periodIdFromQuery);
+        return;
+      }
+    }
+    // Auto-select most recent open period if none selected
+    if (!selectedPeriodId && openPeriods.length > 0) {
+      const sorted = [...openPeriods].sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      setSelectedPeriodId(sorted[0].id);
+    }
+  }, [openPeriods, searchParams, selectedPeriodId]);
 
   const filteredEntries = useMemo(() => {
     let result = filterType ? entries.filter((e) => e.entryType === filterType) : [...entries];
@@ -364,6 +382,7 @@ export function LedgerPage() {
   }, [totals]);
 
   const handlePeriodChange = (periodId: string) => {
+    setSelectedPeriodId(periodId);
     setSearchParams({ periodId });
     setFilterType('');
     setSortColumn('date');

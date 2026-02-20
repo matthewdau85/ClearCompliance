@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -80,6 +80,7 @@ function ChartTooltip({
 export function AllocationsPage() {
   const client = useApiClient();
   const isReadOnly = useIsReadOnly();
+  const navigate = useNavigate();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [searchParams] = useSearchParams();
@@ -138,6 +139,9 @@ export function AllocationsPage() {
       );
       markStepComplete('calculated_allocations');
       setShowConfirm(false);
+      if (searchParams.get('from') === 'workflow') {
+        setTimeout(() => navigate('/workflow'), 750);
+      }
     } catch (err) {
       showError('Execution Failed', err instanceof Error ? err.message : 'Failed to execute');
     }

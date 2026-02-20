@@ -69,7 +69,7 @@ The webapp's `DemoApiClient` provides comprehensive mock data for all 25+ pages:
 - AI anomaly alerts, BAS forecasts, compliance chat
 - 5 ClearLearn courses with lessons, progress, and certificates
 - Recharts visualizations on Dashboard, Alerts, Allocations, BAS, Ledger, Obligations, Reconciliation
-- BAS Workflow guided 5-step lodgement process
+- BAS Workflow guided 5-step lodgement process with global period/BAS selector and auto-return navigation
 - Team management with RBAC roles
 - Billing & subscription management
 - Outbound payment automation (PayTo, BPAY, NPP, EFT routing)

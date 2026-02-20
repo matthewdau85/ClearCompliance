@@ -39,12 +39,12 @@
 | Criterion | Evidence | Verdict |
 |-----------|----------|---------|
 | Task-oriented grouping | Sidebar restructured from 5 generic groups (Core/Finance/Compliance/Intelligence/Admin) to 4 action-oriented groups (Do Now/Manage/Review/Setup). Group labels answer "what am I trying to do?" rather than "what category is this feature in?" | PASS |
-| Step derivation from live data | `BasWorkflowPage.tsx` derives all 5 step statuses from existing hooks (`usePeriods`, `useIntegrations`, `useBasReturns`, `useObligations`). No new API endpoint, no hardcoded state. Step status reflects real system state. | PASS |
+| Step derivation from live data | `BasWorkflowPage.tsx` derives all 5 step statuses from existing hooks (`usePeriods`, `useIntegrations`, `useBasReturns`, `useObligations`, `useReconciliation`). No new API endpoint, no hardcoded state. Step 3 (Reconcile) now correctly derives from actual reconciliation status via `useReconciliation`, not BAS preparation. | PASS |
 | CTA clarity | Each workflow step has a contextual action label: "Connect Now" vs "Manage Integrations", "Create Period" vs "View Ledger", "Prepare BAS" vs "Review BAS". Label changes based on completion state. | PASS |
 | Overdue visibility | Overdue obligations surface in three locations: workflow page (red banner with "View Overdue" CTA), dashboard "What Needs Doing" card (priority-sorted, overdue first with pulsing red indicator), and progress summary (next deadline with red text for overdue). | PASS |
 | Progressive disclosure | Before wizard completion: 2 groups (Do Now + Setup), 8 items. After wizard completion: all 4 groups, 24+ items. Reduces initial cognitive load by 67%. Applied to both desktop `Sidebar` and `MobileSidebar`. | PASS |
 | Cognitive load reduction | Dashboard "Quick Actions" (generic 6-button grid) replaced with "What Needs Doing" (priority-sorted timeline: overdue items, alerts, open periods, upcoming obligations) and "What's Due Next" (deadline-focused with workflow CTA). User no longer needs to decide where to start. | PASS |
-| Workflow completeness | 5-step workflow (Connect & Ingest, Review & Allocate, Reconcile, Prepare BAS, Lodge & Pay) maps directly to the real-world BAS preparation lifecycle. Completed period history shown below the stepper (capped at 3, with "View all" link). | PASS |
+| Workflow completeness | 5-step workflow (Connect & Ingest, Review & Allocate, Reconcile, Prepare BAS, Lodge & Pay) maps directly to the real-world BAS preparation lifecycle. Global period/BAS selector allows switching workflow target. Auto-return from step pages after completion. Locked Periods section shows correct status icons. | PASS |
 | Label clarity | "Workflow" (not "Steps"), "Alerts" (not "Notifications"), "Tax Calc" (not "Calculator"), "AI Insights" (not "AI"). Labels describe actions or outcomes, not abstract categories. | PASS |
 
 **Deductions:**
@@ -144,7 +144,7 @@
 
 | New/Changed Component | Direct Unit Test? | Integration Test? | Notes |
 |----------------------|:-:|:-:|-------|
-| `BasWorkflowPage` | **Yes** — 24 tests | Covered by E2E | `BasWorkflowPage.test.tsx`: 9 tests for `deriveStepStatuses` pure function (all state combinations including cascading + impossible states), 15 component rendering tests (loading, empty, step badges, overdue, progress, history). |
+| `BasWorkflowPage` | **Yes** — 27 tests | Covered by E2E | `BasWorkflowPage.test.tsx`: 10 tests for `deriveStepStatuses` pure function (all state combinations including cascading, impossible states, and reconciliation-based step 3), 17 component rendering tests (loading, empty, step badges, overdue, progress, selector, locked periods). |
 | `useFilteredNavGroups` hook | **Yes** — 14 tests | N/A | `useFilteredNavGroups.test.ts`: pre/post-wizard group counts, learn module toggle, AGENT role injection, `isActive` path matching, specific group/item composition. |
 | Sidebar restructuring | Covered by hook tests | Existing sidebar tests | Hook tests verify all filtering paths; Sidebar itself is now a thin consumer. |
 | Dashboard "What Needs Doing" | No new tests | Existing Dashboard tests | Dashboard tests verify stat cards and period rendering. |

@@ -20,6 +20,7 @@ vi.mock('@/api/hooks', () => ({
   useBasReturns: vi.fn(),
   useObligations: vi.fn(),
   useCalculateAllocations: vi.fn(),
+  useReconciliation: vi.fn(),
   useApiClient: vi.fn(() => ({})),
 }));
 
@@ -38,6 +39,7 @@ import {
   useBasReturns,
   useObligations,
   useCalculateAllocations,
+  useReconciliation,
 } from '@/api/hooks';
 
 // ---------------------------------------------------------------------------
@@ -95,6 +97,12 @@ function setupHooks(overrides?: {
     isLoading: false,
     error: null,
   } as any);
+
+  vi.mocked(useReconciliation).mockReturnValue({
+    data: { reconciliation: null },
+    isLoading: false,
+    error: null,
+  } as any);
 }
 
 // ===========================================================================
@@ -106,6 +114,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: false,
       hasSynced: false,
       hasCurrentPeriod: false,
+      hasReconciled: false,
       hasBasPrepared: false,
       hasBasLodged: false,
     };
@@ -123,6 +132,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: false,
       hasCurrentPeriod: false,
+      hasReconciled: false,
       hasBasPrepared: false,
       hasBasLodged: false,
     };
@@ -139,6 +149,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: false,
+      hasReconciled: false,
       hasBasPrepared: false,
       hasBasLodged: false,
     };
@@ -155,6 +166,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReconciled: false,
       hasBasPrepared: false,
       hasBasLodged: false,
     };
@@ -172,6 +184,7 @@ describe('deriveStepStatuses', () => {
       hasSynced: true,
       hasCurrentPeriod: true,
       hasReviewAllocateComplete: true,
+      hasReconciled: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -189,6 +202,7 @@ describe('deriveStepStatuses', () => {
       hasSynced: true,
       hasCurrentPeriod: true,
       hasReviewAllocateComplete: true,
+      hasReconciled: true,
       hasBasPrepared: true,
       hasBasLodged: true,
     };
@@ -207,6 +221,7 @@ describe('deriveStepStatuses', () => {
       hasSynced: true,
       hasCurrentPeriod: true,
       hasReviewAllocateComplete: true,
+      hasReconciled: true,
       hasBasPrepared: true,
       hasBasLodged: false,
     };
@@ -224,6 +239,7 @@ describe('deriveStepStatuses', () => {
       hasIntegrations: false,
       hasSynced: false,
       hasCurrentPeriod: true,
+      hasReconciled: true,
       hasBasPrepared: true,
       hasBasLodged: true,
     };
@@ -236,11 +252,30 @@ describe('deriveStepStatuses', () => {
     expect(result[4]).toBe('pending');
   });
 
+  it('marks step 3 as current when not reconciled even if period + allocations ready', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
+      hasReconciled: false,
+      hasBasPrepared: false,
+      hasBasLodged: false,
+    };
+    const result = deriveStepStatuses(inputs);
+    expect(result[0]).toBe('complete');
+    expect(result[1]).toBe('complete');
+    expect(result[2]).toBe('current');
+    expect(result[3]).toBe('pending');
+    expect(result[4]).toBe('pending');
+  });
+
   it('impossible state: hasBasLodged=true but hasBasPrepared=false', () => {
     const inputs: StepInputs = {
       hasIntegrations: true,
       hasSynced: true,
       hasCurrentPeriod: true,
+      hasReconciled: false,
       hasBasPrepared: false,
       hasBasLodged: true,
     };
@@ -342,7 +377,7 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('1 of 5 steps completed');
   });
 
-  it('shows Previously Completed section when locked periods exist', () => {
+  it('shows Locked Periods section when locked periods exist', () => {
     setupHooks({
       periods: [
         {
@@ -356,7 +391,7 @@ describe('BasWorkflowPage', () => {
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('Previously Completed');
+    expect(container.textContent).toContain('Locked Periods');
     expect(container.textContent).toContain('QUARTERLY');
   });
 
@@ -486,11 +521,11 @@ describe('BasWorkflowPage', () => {
     const { container } = renderPage();
 
     expect(container.textContent).not.toContain('All steps complete!');
-    expect(container.textContent).toContain('BAS not yet prepared for latest locked period');
+    expect(container.textContent).toContain('BAS not yet prepared for this locked period');
     expect(container.textContent).toContain('Prepare BAS');
   });
 
-  it('shows active BAS workflow selector when outstanding BAS entries exist', () => {
+  it('shows period workflow selector when periods exist', () => {
     setupHooks({
       periods: [
         {
@@ -501,29 +536,19 @@ describe('BasWorkflowPage', () => {
           endDate: '2026-03-31',
         },
       ],
-      basReturns: [
-        {
-          id: 'bas-1',
-          periodId: 'p-open-1',
-          periodStart: '2026-01-01',
-          periodEnd: '2026-03-31',
-          status: 'DRAFT',
-          totalPayableCents: 100000,
-        },
-      ],
     });
     const { container } = renderPage();
 
     expect(
-      container.querySelector('[aria-label="Select BAS for workflow tracking"]'),
+      container.querySelector('[aria-label="Select period for workflow tracking"]'),
     ).toBeInTheDocument();
   });
 
-  it('does not show Previously Completed section when no locked periods', () => {
+  it('does not show Locked Periods section when no locked periods', () => {
     setupHooks();
     const { container } = renderPage();
 
-    expect(container.textContent).not.toContain('Previously Completed');
+    expect(container.textContent).not.toContain('Locked Periods');
   });
 
   it('shows correct action labels for empty state', () => {
