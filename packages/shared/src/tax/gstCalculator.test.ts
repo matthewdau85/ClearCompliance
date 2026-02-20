@@ -18,12 +18,11 @@ const mockGstConfig: GstConfig = {
     'HEALTH_SERVICES',
     'EDUCATION',
     'CHILDCARE',
-    'FINANCIAL_SERVICES',
-    'RESIDENTIAL_RENT',
     'FRESH_FOOD',
     'WATER_SEWERAGE',
     'EXPORTS',
   ],
+  inputTaxedCategories: ['FINANCIAL_SERVICES', 'RESIDENTIAL_RENT'],
 };
 
 describe('GstCalculator', () => {
@@ -98,8 +97,8 @@ describe('GstCalculator', () => {
     });
   });
 
-  describe('exemptions', () => {
-    it('should exempt health services', () => {
+  describe('GST-free exemptions', () => {
+    it('should exempt health services as GST_FREE', () => {
       const result = calculator.calculate({
         amountCents: 10000,
         isGstInclusive: false,
@@ -110,10 +109,11 @@ describe('GstCalculator', () => {
       expect(result.gstExclusiveAmountCents).toBe(10000);
       expect(result.gstInclusiveAmountCents).toBe(10000);
       expect(result.isExempt).toBe(true);
+      expect(result.exemptionType).toBe('GST_FREE');
       expect(result.rate).toBe(0);
     });
 
-    it('should exempt fresh food', () => {
+    it('should exempt fresh food as GST_FREE', () => {
       const result = calculator.calculate({
         amountCents: 5000,
         isGstInclusive: false,
@@ -122,19 +122,49 @@ describe('GstCalculator', () => {
 
       expect(result.gstAmountCents).toBe(0);
       expect(result.isExempt).toBe(true);
+      expect(result.exemptionType).toBe('GST_FREE');
     });
 
-    it('should exempt education', () => {
+    it('should exempt exports as GST_FREE', () => {
       const result = calculator.calculate({
         amountCents: 100000,
         isGstInclusive: false,
-        category: 'EDUCATION',
+        category: 'EXPORTS',
       });
 
       expect(result.gstAmountCents).toBe(0);
       expect(result.isExempt).toBe(true);
+      expect(result.exemptionType).toBe('GST_FREE');
+    });
+  });
+
+  describe('input-taxed categories', () => {
+    it('should exempt financial services as INPUT_TAXED', () => {
+      const result = calculator.calculate({
+        amountCents: 10000,
+        isGstInclusive: false,
+        category: 'FINANCIAL_SERVICES',
+      });
+
+      expect(result.gstAmountCents).toBe(0);
+      expect(result.isExempt).toBe(true);
+      expect(result.exemptionType).toBe('INPUT_TAXED');
     });
 
+    it('should exempt residential rent as INPUT_TAXED', () => {
+      const result = calculator.calculate({
+        amountCents: 200000,
+        isGstInclusive: false,
+        category: 'RESIDENTIAL_RENT',
+      });
+
+      expect(result.gstAmountCents).toBe(0);
+      expect(result.isExempt).toBe(true);
+      expect(result.exemptionType).toBe('INPUT_TAXED');
+    });
+  });
+
+  describe('taxable supplies', () => {
     it('should not exempt unknown categories', () => {
       const result = calculator.calculate({
         amountCents: 10000,
@@ -144,6 +174,7 @@ describe('GstCalculator', () => {
 
       expect(result.gstAmountCents).toBe(1000);
       expect(result.isExempt).toBe(false);
+      expect(result.exemptionType).toBeNull();
     });
 
     it('should apply GST when no category specified', () => {
@@ -154,6 +185,7 @@ describe('GstCalculator', () => {
 
       expect(result.gstAmountCents).toBe(1000);
       expect(result.isExempt).toBe(false);
+      expect(result.exemptionType).toBeNull();
     });
   });
 

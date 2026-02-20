@@ -195,16 +195,17 @@ const helpRepaymentBrackets: DebtRepaymentBracket[] = [
 const gstConfig: GstConfig = {
   standardRate: 0.1, // 10%
   reducedRates: [], // Australia has no reduced rates
+  // GST-free: no GST charged, but supplier CAN claim ITCs on related inputs
   exemptions: [
     'HEALTH_SERVICES',
     'EDUCATION',
     'CHILDCARE',
-    'FINANCIAL_SERVICES',
-    'RESIDENTIAL_RENT',
     'FRESH_FOOD',
     'WATER_SEWERAGE',
     'EXPORTS',
   ],
+  // Input-taxed: no GST charged, and supplier CANNOT claim ITCs on related inputs
+  inputTaxedCategories: ['FINANCIAL_SERVICES', 'RESIDENTIAL_RENT'],
   registrationThresholdCents: 7500000, // $75,000
 };
 
@@ -401,7 +402,13 @@ const payrollTaxConfig: PayrollTaxConfig = {
       effectiveFrom: '2024-07-01',
     },
     { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130000000, effectiveFrom: '2024-07-01' },
-    { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100000000, effectiveFrom: '2024-07-01' },
+    {
+      jurisdiction: 'WA',
+      rate: 0.055,
+      thresholdCents: 100000000,
+      diminishingCeilingCents: 750000000,
+      effectiveFrom: '2024-07-01',
+    },
     { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150000000, effectiveFrom: '2024-07-01' },
     { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125000000, effectiveFrom: '2024-07-01' },
     { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200000000, effectiveFrom: '2024-07-01' },

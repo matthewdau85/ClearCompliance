@@ -237,16 +237,17 @@ const helpRepaymentBrackets: DebtRepaymentBracket[] = [
 const gstConfig: GstConfig = {
   standardRate: 0.1,
   reducedRates: [],
+  // GST-free: no GST charged, but supplier CAN claim ITCs on related inputs
   exemptions: [
     'HEALTH_SERVICES',
     'EDUCATION',
     'CHILDCARE',
-    'FINANCIAL_SERVICES',
-    'RESIDENTIAL_RENT',
     'FRESH_FOOD',
     'WATER_SEWERAGE',
     'EXPORTS',
   ],
+  // Input-taxed: no GST charged, and supplier CANNOT claim ITCs on related inputs
+  inputTaxedCategories: ['FINANCIAL_SERVICES', 'RESIDENTIAL_RENT'],
   registrationThresholdCents: 7500000,
 };
 
@@ -459,8 +460,8 @@ const wetConfig: WetConfig = {
 
 const lctConfig: LctConfig = {
   rate: 0.33,
-  standardThresholdCents: 7136200, // $71,362 for 2025-26
-  fuelEfficientThresholdCents: 8939900, // $89,399 for 2025-26
+  standardThresholdCents: 8056700, // $80,567 for 2025-26 (unchanged from 2024-25, indexation factor <1)
+  fuelEfficientThresholdCents: 9138700, // $91,387 for 2025-26 (unchanged from 2024-25)
   effectiveFrom: '2025-07-01',
 };
 
@@ -482,7 +483,13 @@ const payrollTaxConfig: PayrollTaxConfig = {
       effectiveFrom: '2025-07-01',
     },
     { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130000000, effectiveFrom: '2025-07-01' },
-    { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100000000, effectiveFrom: '2025-07-01' },
+    {
+      jurisdiction: 'WA',
+      rate: 0.055,
+      thresholdCents: 100000000,
+      diminishingCeilingCents: 750000000,
+      effectiveFrom: '2025-07-01',
+    },
     { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150000000, effectiveFrom: '2025-07-01' },
     { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125000000, effectiveFrom: '2025-07-01' },
     { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200000000, effectiveFrom: '2025-07-01' },
@@ -528,7 +535,7 @@ const checksums = computeChecksums();
  * PAYG Instalments: 4% GDP uplift factor
  * FTC: Fuel Tax Credits — per-litre rates by fuel type and use
  * WET: Wine Equalisation Tax — 29% with $350K producer rebate cap
- * LCT: Luxury Car Tax — 33% above thresholds ($71,362 / $89,399)
+ * LCT: Luxury Car Tax — 33% above thresholds ($80,567 / $91,387)
  * Payroll Tax: All 8 state/territory jurisdictions with surcharges
  */
 export const au2025Plugin: Plugin = {

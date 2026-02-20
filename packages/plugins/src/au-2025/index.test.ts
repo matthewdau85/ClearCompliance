@@ -365,8 +365,19 @@ describe('AU 2025-26 Plugin', () => {
       expect(gstConfig.exemptions).toContain('FRESH_FOOD');
     });
 
-    it('should have 8 exemption categories', () => {
-      expect(gstConfig.exemptions).toHaveLength(8);
+    it('should have 6 GST-free exemption categories', () => {
+      expect(gstConfig.exemptions).toHaveLength(6);
+    });
+
+    it('should have 2 input-taxed categories', () => {
+      expect(gstConfig.inputTaxedCategories).toHaveLength(2);
+      expect(gstConfig.inputTaxedCategories).toContain('FINANCIAL_SERVICES');
+      expect(gstConfig.inputTaxedCategories).toContain('RESIDENTIAL_RENT');
+    });
+
+    it('should not have input-taxed categories in GST-free list', () => {
+      expect(gstConfig.exemptions).not.toContain('FINANCIAL_SERVICES');
+      expect(gstConfig.exemptions).not.toContain('RESIDENTIAL_RENT');
     });
 
     it('should have $75,000 registration threshold', () => {

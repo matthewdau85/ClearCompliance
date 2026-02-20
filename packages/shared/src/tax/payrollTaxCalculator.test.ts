@@ -8,7 +8,7 @@ import {
 
 const testConfig: PayrollTaxConfig = {
   jurisdictions: [
-    { jurisdiction: 'NSW', rate: 0.0545, thresholdCents: 120_000_000, effectiveFrom: '2025-07-01' },
+    { jurisdiction: 'NSW', rate: 0.0545, thresholdCents: 120_000_000, effectiveFrom: '2025-07-01' }, // flat threshold
     {
       jurisdiction: 'VIC',
       rate: 0.0485,
@@ -20,7 +20,13 @@ const testConfig: PayrollTaxConfig = {
       effectiveFrom: '2025-07-01',
     },
     { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130_000_000, effectiveFrom: '2025-07-01' },
-    { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100_000_000, effectiveFrom: '2025-07-01' },
+    {
+      jurisdiction: 'WA',
+      rate: 0.055,
+      thresholdCents: 100_000_000,
+      diminishingCeilingCents: 750_000_000,
+      effectiveFrom: '2025-07-01',
+    },
     { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150_000_000, effectiveFrom: '2025-07-01' },
     { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125_000_000, effectiveFrom: '2025-07-01' },
     { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200_000_000, effectiveFrom: '2025-07-01' },
@@ -242,8 +248,9 @@ describe('PayrollTaxCalculator', () => {
   // ---------------------------------------------------------------------------
   // All 8 jurisdictions produce correct results
   // ---------------------------------------------------------------------------
-  describe('all 8 jurisdictions', () => {
-    const cases: Array<{
+  describe('all 8 jurisdictions (flat threshold)', () => {
+    // Flat-threshold jurisdictions: deduction = full threshold
+    const flatCases: Array<{
       jurisdiction: PayrollTaxJurisdiction;
       rate: number;
       thresholdCents: number;
@@ -251,7 +258,6 @@ describe('PayrollTaxCalculator', () => {
       { jurisdiction: 'NSW', rate: 0.0545, thresholdCents: 120_000_000 },
       { jurisdiction: 'VIC', rate: 0.0485, thresholdCents: 90_000_000 },
       { jurisdiction: 'QLD', rate: 0.0475, thresholdCents: 130_000_000 },
-      { jurisdiction: 'WA', rate: 0.055, thresholdCents: 100_000_000 },
       { jurisdiction: 'SA', rate: 0.0495, thresholdCents: 150_000_000 },
       { jurisdiction: 'TAS', rate: 0.04, thresholdCents: 125_000_000 },
       { jurisdiction: 'ACT', rate: 0.0685, thresholdCents: 200_000_000 },
@@ -261,7 +267,7 @@ describe('PayrollTaxCalculator', () => {
     // Use a payroll of $3M (300_000_000 cents), above all thresholds
     const payrollCents = 300_000_000;
 
-    it.each(cases)(
+    it.each(flatCases)(
       'calculates correct base payroll tax for $jurisdiction',
       ({ jurisdiction, rate, thresholdCents }) => {
         const result = calc.calculate({
@@ -279,6 +285,29 @@ describe('PayrollTaxCalculator', () => {
         expect(result.rate).toBe(rate);
       },
     );
+
+    it('calculates correct diminishing-threshold tax for WA at $3M', () => {
+      const result = calc.calculate({
+        annualPayrollCents: payrollCents,
+        jurisdiction: 'WA',
+      });
+
+      // WA: threshold $1M, ceiling $7.5M, payroll $3M
+      // range = 750M - 100M = 650M
+      // excess = 300M - 100M = 200M
+      // deduction = round(100M * (1 - 200M/650M))
+      const range = 750_000_000 - 100_000_000;
+      const excess = 300_000_000 - 100_000_000;
+      const deduction = Math.round(100_000_000 * (1 - excess / range));
+      const expectedTaxable = 300_000_000 - deduction;
+      const expectedTax = Math.round(expectedTaxable * 0.055);
+
+      expect(result.jurisdiction).toBe('WA');
+      expect(result.thresholdCents).toBe(100_000_000);
+      expect(result.taxablePayrollCents).toBe(expectedTaxable);
+      expect(result.payrollTaxCents).toBe(expectedTax);
+      expect(result.rate).toBe(0.055);
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -441,6 +470,77 @@ describe('PayrollTaxCalculator', () => {
       // round(1 * 0.0545) = round(0.0545) = 0
       expect(result.payrollTaxCents).toBe(Math.round(1 * 0.0545));
       expect(result.totalPayrollTaxCents).toBe(result.payrollTaxCents);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // WA diminishing threshold
+  // ---------------------------------------------------------------------------
+  describe('WA diminishing threshold', () => {
+    it('applies full threshold deduction when payroll equals threshold', () => {
+      const result = calc.calculate({
+        annualPayrollCents: 100_000_000, // $1M = threshold
+        jurisdiction: 'WA',
+      });
+      expect(result.taxablePayrollCents).toBe(0);
+      expect(result.payrollTaxCents).toBe(0);
+    });
+
+    it('applies diminished deduction for payroll between threshold and ceiling', () => {
+      // $4M payroll: between $1M threshold and $7.5M ceiling
+      // range = 750M - 100M = 650M cents
+      // excess = 400M - 100M = 300M cents
+      // deduction = 100M * (1 - 300M/650M) = 100M * 0.538... = round(53846154)
+      // taxable = 400M - 53846154 = 346_153_846
+      // tax = round(346_153_846 * 0.055) = round(19038462) = 19038462
+      const result = calc.calculate({
+        annualPayrollCents: 400_000_000,
+        jurisdiction: 'WA',
+      });
+
+      const range = 750_000_000 - 100_000_000;
+      const excess = 400_000_000 - 100_000_000;
+      const deduction = Math.round(100_000_000 * (1 - excess / range));
+      const expectedTaxable = 400_000_000 - deduction;
+      const expectedTax = Math.round(expectedTaxable * 0.055);
+
+      expect(result.taxablePayrollCents).toBe(expectedTaxable);
+      expect(result.payrollTaxCents).toBe(expectedTax);
+    });
+
+    it('applies zero deduction when payroll reaches ceiling', () => {
+      // $7.5M = ceiling: no deduction, full payroll taxed
+      const result = calc.calculate({
+        annualPayrollCents: 750_000_000,
+        jurisdiction: 'WA',
+      });
+
+      expect(result.taxablePayrollCents).toBe(750_000_000);
+      expect(result.payrollTaxCents).toBe(Math.round(750_000_000 * 0.055));
+    });
+
+    it('applies zero deduction when payroll exceeds ceiling', () => {
+      // $10M > $7.5M ceiling
+      const result = calc.calculate({
+        annualPayrollCents: 1_000_000_000,
+        jurisdiction: 'WA',
+      });
+
+      expect(result.taxablePayrollCents).toBe(1_000_000_000);
+      expect(result.payrollTaxCents).toBe(Math.round(1_000_000_000 * 0.055));
+    });
+
+    it('produces higher tax than flat-threshold model for mid-range payrolls', () => {
+      // With diminishing threshold, a $3M payroll should pay more tax
+      // than it would with a flat $1M deduction
+      const result = calc.calculate({
+        annualPayrollCents: 300_000_000,
+        jurisdiction: 'WA',
+      });
+
+      // Flat model: taxable = 300M - 100M = 200M, tax = round(200M * 0.055) = 11,000,000
+      const flatTax = Math.round(200_000_000 * 0.055);
+      expect(result.payrollTaxCents).toBeGreaterThan(flatTax);
     });
   });
 

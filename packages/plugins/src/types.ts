@@ -131,8 +131,10 @@ export interface GstConfig {
   standardRate: number;
   /** Any reduced rates (empty for Australia) */
   reducedRates: GstReducedRate[];
-  /** Categories exempt from GST */
+  /** GST-free categories (no GST charged, ITCs claimable on related inputs) */
   exemptions: string[];
+  /** Input-taxed categories (no GST charged, NO ITCs claimable on related inputs) */
+  inputTaxedCategories?: string[];
   /** GST registration threshold in cents */
   registrationThresholdCents: number;
 }
@@ -290,8 +292,8 @@ export interface PayrollTaxJurisdictionConfig {
   rate: number;
   /** Annual tax-free threshold in cents */
   thresholdCents: number;
-  /** Maximum payroll for marginal rate calculation (null = flat rate above threshold) */
-  marginalCapCents?: number;
+  /** Upper payroll limit where threshold deduction tapers to zero (e.g. WA $7.5M) */
+  diminishingCeilingCents?: number;
   /** Mental health surcharge brackets (VIC only) */
   mentalHealthSurcharge?: Array<{
     /** Minimum annual payroll in cents for this tier */
