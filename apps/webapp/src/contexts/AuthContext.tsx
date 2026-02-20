@@ -104,7 +104,13 @@ interface AuthContextValue {
   mfaPending: MfaPendingState | null;
   canPerform: (action: ActionType) => boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (orgName: string, email: string, password: string) => Promise<void>;
+  signup: (
+    orgName: string,
+    email: string,
+    password: string,
+    name?: string,
+    acceptTerms?: boolean,
+  ) => Promise<void>;
   logout: () => void;
   completeMfaLogin: (authResult: AuthResponse) => void;
   clearMfaPending: () => void;
@@ -310,9 +316,15 @@ export function AuthProvider({
   }, []);
 
   const signup = useCallback(
-    async (orgName: string, email: string, password: string) => {
+    async (
+      orgName: string,
+      email: string,
+      password: string,
+      name?: string,
+      acceptTerms?: boolean,
+    ) => {
       const client = new ApiClient();
-      const result = await client.signup(orgName, email, password);
+      const result = await client.signup(orgName, email, password, name, acceptTerms);
       handleAuthResult(result, true);
     },
     [handleAuthResult],

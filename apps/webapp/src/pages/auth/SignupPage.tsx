@@ -44,9 +44,11 @@ export function SignupPage() {
   const navigate = useNavigate();
   const { signup, isAuthenticated, isDemoMode, startXeroAuth } = useAuth();
   const [orgName, setOrgName] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -60,6 +62,11 @@ export function SignupPage() {
 
     if (!orgName.trim()) {
       setError('Please enter your organisation name.');
+      return;
+    }
+
+    if (!name.trim()) {
+      setError('Please enter your full name.');
       return;
     }
 
@@ -83,10 +90,15 @@ export function SignupPage() {
       return;
     }
 
+    if (!acceptTerms) {
+      setError('You must accept the Terms of Service to create an account.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await signup(orgName, email, password);
+      await signup(orgName, email, password, name, acceptTerms);
       navigate('/wizard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create account');
@@ -132,6 +144,21 @@ export function SignupPage() {
                 placeholder="Your Company Pty Ltd"
                 required
                 autoFocus
+                className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium mb-1">
+                Your Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Jane Smith"
+                required
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
             </div>
@@ -192,6 +219,19 @@ export function SignupPage() {
                 required
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+            </div>
+
+            <div className="flex items-start gap-2">
+              <input
+                id="acceptTerms"
+                type="checkbox"
+                checked={acceptTerms}
+                onChange={(e) => setAcceptTerms(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border"
+              />
+              <label htmlFor="acceptTerms" className="text-sm text-muted-foreground">
+                I agree to the Terms of Service and Privacy Policy
+              </label>
             </div>
 
             <Button type="submit" className="w-full" disabled={loading} loading={loading}>

@@ -18,6 +18,7 @@ import {
   useApiClient,
 } from '@/api/hooks';
 import { useToast } from '@/components/shared';
+import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
 import { Vault, Shield, Receipt, Users } from 'lucide-react';
@@ -69,6 +70,7 @@ function StatCard({ icon: Icon, label, value, description, color }: StatCardProp
 
 export function TrustAccountsPage() {
   const client = useApiClient();
+  const isReadOnly = useIsReadOnly();
   const { success, error: showError } = useToast();
   const { penaltyConfig } = useTaxSpec();
 
@@ -88,6 +90,13 @@ export function TrustAccountsPage() {
   const [fundAccountId, setFundAccountId] = useState('');
   const [fundAmount, setFundAmount] = useState('');
   const [fundPeriodId, setFundPeriodId] = useState('');
+
+  // Create trust account state
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [createName, setCreateName] = useState('');
+  const [createTaxType, setCreateTaxType] = useState('PAYGW');
+  const [createBSB, setCreateBSB] = useState('');
+  const [createAccountNumber, setCreateAccountNumber] = useState('');
 
   // Compute per-designation balances from summary accounts
   const paygwBalance = useMemo(
@@ -139,6 +148,46 @@ export function TrustAccountsPage() {
     }
   };
 
+  const taxTypeToCode = (type: string): string => {
+    switch (type) {
+      case 'PAYGW':
+        return '2310';
+      case 'GST':
+        return '2320';
+      case 'SUPER':
+        return '2330';
+      default:
+        return '2310';
+    }
+  };
+
+  const handleCreate = async () => {
+    if (!createName.trim()) {
+      showError('Validation Error', 'Account name is required');
+      return;
+    }
+    if (createBSB && !/^\d{6}$/.test(createBSB)) {
+      showError('Validation Error', 'BSB must be exactly 6 digits');
+      return;
+    }
+    try {
+      await client.createAccount({
+        name: createName,
+        code: taxTypeToCode(createTaxType),
+        accountType: 'TAX_OBLIGATION',
+        isDesignatedTaxAccount: true,
+      });
+      success('Account Created', `Trust account "${createName}" has been created`);
+      setShowCreateForm(false);
+      setCreateName('');
+      setCreateTaxType('PAYGW');
+      setCreateBSB('');
+      setCreateAccountNumber('');
+    } catch (err) {
+      showError('Creation Failed', err instanceof Error ? err.message : 'Unknown error');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -149,9 +198,27 @@ export function TrustAccountsPage() {
             Designated tax trust accounts holding funds for ATO obligations.
           </p>
         </div>
-        <Button onClick={() => setShowFundForm(!showFundForm)}>
-          {showFundForm ? 'Cancel' : 'Fund Account'}
-        </Button>
+        {!isReadOnly && (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowCreateForm(!showCreateForm);
+                setShowFundForm(false);
+              }}
+            >
+              {showCreateForm ? 'Cancel' : 'Create Account'}
+            </Button>
+            <Button
+              onClick={() => {
+                setShowFundForm(!showFundForm);
+                setShowCreateForm(false);
+              }}
+            >
+              {showFundForm ? 'Cancel' : 'Fund Account'}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Underfunding Warning — shown when trust balance is low */}
@@ -215,8 +282,68 @@ export function TrustAccountsPage() {
         />
       </div>
 
+      {/* Create Trust Account Form */}
+      {showCreateForm && !isReadOnly && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Create Trust Account</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Name</label>
+                <input
+                  type="text"
+                  value={createName}
+                  onChange={(e) => setCreateName(e.target.value)}
+                  placeholder="e.g. PAYGW Trust Account"
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Tax Type</label>
+                <select
+                  value={createTaxType}
+                  onChange={(e) => setCreateTaxType(e.target.value)}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                >
+                  <option value="PAYGW">PAYGW (2310)</option>
+                  <option value="GST">GST (2320)</option>
+                  <option value="SUPER">Super (2330)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">BSB (optional)</label>
+                <input
+                  type="text"
+                  value={createBSB}
+                  onChange={(e) => setCreateBSB(e.target.value.replace(/\D/g, ''))}
+                  placeholder="063021"
+                  maxLength={6}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Account Number (optional)</label>
+                <input
+                  type="text"
+                  value={createAccountNumber}
+                  onChange={(e) => setCreateAccountNumber(e.target.value)}
+                  placeholder="12345678"
+                  maxLength={12}
+                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                />
+              </div>
+            </div>
+            <div className="mt-4">
+              <Button onClick={handleCreate}>Create Account</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Fund Form */}
-      {showFundForm && (
+      {showFundForm && !isReadOnly && (
         <Card>
           <CardHeader>
             <CardTitle>Fund Trust Account</CardTitle>

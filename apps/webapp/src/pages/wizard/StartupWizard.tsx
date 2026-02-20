@@ -1,7 +1,8 @@
 /**
  * Startup Wizard
  *
- * First-run onboarding: welcome, connect software, auto-ingest, PayTo setup, education, go!
+ * 8-step onboarding: Welcome, Business Identity, Connect, Auto-Ingest,
+ * PayTo Setup, Terms & Consent, Education, Ready.
  */
 
 import { useState, useCallback } from 'react';
@@ -11,12 +12,28 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useApiClient } from '@/api/context';
-import { useConnectors } from '@/api/hooks/useIntegrations';
+import {
+  useConnectors,
+  useIntegrations,
+  useCreateIntegration,
+  useAuthorizeIntegration,
+} from '@/api/hooks/useIntegrations';
 import { useUpdateOrgSettings } from '@/api/hooks/useOrgSettings';
-import { RefreshCw, Database } from 'lucide-react';
+import { RefreshCw, Database, CheckCircle2 } from 'lucide-react';
 import type { ConnectorInfo } from '@/api/client';
+import { ConnectorConnectModal } from '../integrations/ConnectorConnectModal';
+import { validateAbn, validateAcn } from '@/lib/abnValidation';
 
-const STEPS = ['Welcome', 'Connect', 'Auto-Ingest', 'PayTo Setup', 'Education', 'Ready'];
+const STEPS = [
+  'Welcome',
+  'Business Identity',
+  'Connect',
+  'Auto-Ingest',
+  'PayTo Setup',
+  'Terms & Consent',
+  'Education',
+  'Ready',
+];
 
 export function StartupWizard() {
   const navigate = useNavigate();
@@ -24,64 +41,154 @@ export function StartupWizard() {
   const client = useApiClient();
   const updateSettings = useUpdateOrgSettings(client);
   const { data: connectorsData } = useConnectors(client);
+  const { data: integrationsData, refetch: refetchIntegrations } = useIntegrations(client);
+  const createIntegration = useCreateIntegration(client);
+  const authorizeIntegration = useAuthorizeIntegration(client);
+
+  // Step navigation
   const [step, setStep] = useState(0);
-  const [learnEnabled, setLearnEnabled] = useState(true);
+  const [transitioning, setTransitioning] = useState(false);
+
+  // Step 1: Business Identity
+  const [abn, setAbn] = useState('');
+  const [acn, setAcn] = useState('');
+  const [abnError, setAbnError] = useState('');
+  const [acnError, setAcnError] = useState('');
+
+  // Step 2: Connect
+  const [connectingConnector, setConnectingConnector] = useState<ConnectorInfo | null>(null);
+
+  // Step 3: Auto-Ingest
+  const [autoIngestEnabled, setAutoIngestEnabled] = useState(false);
+  const [sweepFrequency, setSweepFrequency] = useState('MONTHLY');
+  const [enabledTaxTypes, setEnabledTaxTypes] = useState<string[]>([]);
+
+  // Step 4: PayTo
   const [payToEnabled, setPayToEnabled] = useState(false);
   const [payToProvider, setPayToProvider] = useState('MONOOVA');
   const [payToBSB, setPayToBSB] = useState('');
   const [payToAccount, setPayToAccount] = useState('');
-  const [autoIngestEnabled, setAutoIngestEnabled] = useState(false);
-  const [sweepFrequency, setSweepFrequency] = useState('MONTHLY');
-  const [enabledTaxTypes, setEnabledTaxTypes] = useState<string[]>([]);
+  const [trustAccountName, setTrustAccountName] = useState('');
+  const [paymentTimingStrategy, setPaymentTimingStrategy] = useState('IMMEDIATE');
+  const [payToConsent, setPayToConsent] = useState(false);
+
+  // Step 5: Terms & Consent
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+
+  // Step 6: Education
+  const [learnEnabled, setLearnEnabled] = useState(true);
+
+  // Welcome: Sample data
   const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [sampleDataLoaded, setSampleDataLoaded] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
+
+  // MFA prompt (after completion)
+  const [showMfaPrompt, setShowMfaPrompt] = useState(false);
+
+  // Skip warning
+  const [skipWarning, setSkipWarning] = useState('');
 
   const connectors = connectorsData?.connectors || [];
+  const integrations = integrationsData?.integrations || [];
+
+  const abnCompleted = abn.replace(/\s/g, '').length === 11 && validateAbn(abn).valid;
+  const termsCompleted = termsAccepted && privacyAccepted;
 
   const handleComplete = async () => {
     await updateSettings.mutateAsync({
+      ...(abn ? { abn: abn.replace(/\s/g, '') } : {}),
+      ...(acn ? { acn: acn.replace(/\s/g, '') } : {}),
       learnModuleEnabled: learnEnabled,
       payToEnabled,
       ...(payToEnabled && payToBSB ? { trustAccountBSB: payToBSB } : {}),
       ...(payToEnabled && payToAccount ? { trustAccountNumber: payToAccount } : {}),
+      ...(payToEnabled && trustAccountName ? { trustAccountName } : {}),
+      ...(payToEnabled ? { paymentTimingStrategy } : {}),
+      ...(payToConsent ? { payToConsentAt: new Date().toISOString() } : {}),
       autoIngestEnabled,
       sweepFrequency,
       enabledTaxTypes,
       autoSweepEnabled: autoIngestEnabled,
+      termsAcceptedAt: new Date().toISOString(),
+      termsVersion: '1.0.0',
       wizardCompletedAt: new Date().toISOString(),
     });
-    navigate('/');
+    setShowMfaPrompt(true);
   };
 
   const handleSkip = async () => {
+    if (!abnCompleted || !termsCompleted) {
+      setSkipWarning('Please complete Business Identity and Terms acceptance before skipping.');
+      return;
+    }
     await updateSettings.mutateAsync({
+      ...(abn ? { abn: abn.replace(/\s/g, '') } : {}),
+      termsAcceptedAt: new Date().toISOString(),
+      termsVersion: '1.0.0',
       wizardCompletedAt: new Date().toISOString(),
     });
     navigate('/');
   };
 
-  /** Transition to a new step with a subtle fade animation */
   const goToStep = useCallback((nextStep: number) => {
     setTransitioning(true);
+    setSkipWarning('');
     setTimeout(() => {
       setStep(nextStep);
       setTransitioning(false);
     }, 150);
   }, []);
 
-  /** Load sample data via the demo reset endpoint */
   const handleLoadSampleData = async () => {
     setIsLoadingSample(true);
     try {
       await (client as any).resetDemoData?.('full-compliance');
       setSampleDataLoaded(true);
     } catch {
-      // Silently handle — the endpoint may not be available in production
       setSampleDataLoaded(true);
     } finally {
       setIsLoadingSample(false);
     }
+  };
+
+  const handleAbnBlur = () => {
+    if (abn.replace(/\s/g, '').length > 0) {
+      const result = validateAbn(abn);
+      setAbnError(result.error || '');
+    }
+  };
+
+  const handleAcnBlur = () => {
+    if (acn.replace(/\s/g, '').length > 0) {
+      const result = validateAcn(acn);
+      setAcnError(result.error || '');
+    }
+  };
+
+  // Connector connect handler (mirrors IntegrationsPage)
+  const handleConnect = async (connector: ConnectorInfo, credentials?: Record<string, string>) => {
+    try {
+      const result = await createIntegration.mutateAsync({
+        connectorType: connector.type,
+        displayName: connector.name,
+        ...(credentials ? { credentials } : {}),
+      });
+      if (connector.authMethod === 'OAUTH2' && result?.integration?.id) {
+        await authorizeIntegration.mutateAsync({
+          integrationId: result.integration.id,
+          redirectUri: window.location.origin + '/integrations/callback',
+        });
+      }
+      setConnectingConnector(null);
+      refetchIntegrations();
+    } catch {
+      // Error handled by mutation
+    }
+  };
+
+  const isConnected = (connectorType: string): boolean => {
+    return integrations.some((i) => i.connectorType === connectorType && i.status === 'CONNECTED');
   };
 
   // Group connectors by category
@@ -102,6 +209,39 @@ export function StartupWizard() {
     PAYMENT_GATEWAY: 'Payment Gateways',
   };
 
+  // MFA prompt modal
+  if (showMfaPrompt) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <Card className="max-w-md w-full shadow-lg">
+          <CardHeader>
+            <CardTitle>Secure Your Account</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground text-sm">
+              We recommend setting up multi-factor authentication to protect your financial data.
+            </p>
+            <div className="flex flex-col gap-2">
+              <Button onClick={() => navigate('/settings#mfa')} className="w-full">
+                Set Up MFA Now
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  localStorage.setItem('mfaPromptDismissedAt', new Date().toISOString());
+                  navigate('/');
+                }}
+                className="w-full"
+              >
+                Remind Me Later
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <img
@@ -111,12 +251,12 @@ export function StartupWizard() {
       />
 
       {/* Step progress indicator with labels */}
-      <div className="flex items-start gap-2 mb-6">
+      <div className="flex items-start gap-1 mb-6 overflow-x-auto max-w-full px-2">
         {STEPS.map((s, i) => (
-          <div key={s} className="flex items-center gap-2">
+          <div key={s} className="flex items-center gap-1">
             <div className="flex flex-col items-center">
               <div
-                className={`h-8 w-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors duration-200 ${
+                className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium transition-colors duration-200 ${
                   i < step
                     ? 'bg-primary text-primary-foreground'
                     : i === step
@@ -127,7 +267,7 @@ export function StartupWizard() {
                 {i < step ? '\u2713' : i + 1}
               </div>
               <span
-                className={`text-[10px] mt-1 whitespace-nowrap ${
+                className={`text-[9px] mt-1 whitespace-nowrap ${
                   i <= step ? 'text-foreground font-medium' : 'text-muted-foreground'
                 }`}
               >
@@ -136,7 +276,7 @@ export function StartupWizard() {
             </div>
             {i < STEPS.length - 1 && (
               <div
-                className={`w-6 h-0.5 mt-4 -translate-y-3 transition-colors duration-200 ${
+                className={`w-4 h-0.5 mt-3.5 -translate-y-3 transition-colors duration-200 ${
                   i < step ? 'bg-primary' : 'bg-muted'
                 }`}
               />
@@ -164,7 +304,7 @@ export function StartupWizard() {
         }`}
       >
         <Card className="max-w-2xl w-full shadow-lg">
-          {/* Step 1: Welcome */}
+          {/* Step 0: Welcome */}
           {step === 0 && (
             <>
               <CardHeader>
@@ -176,12 +316,11 @@ export function StartupWizard() {
                   <span className="font-semibold text-foreground">{organisation.name}</span>.
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  This wizard will guide you through connecting your accounting software, setting up
-                  automatic tax payments, enabling training modules, and getting your compliance
-                  dashboard ready.
+                  This wizard will guide you through verifying your business identity, connecting
+                  your accounting software, setting up automatic tax payments, and getting your
+                  compliance dashboard ready.
                 </p>
 
-                {/* Load Sample Data */}
                 <div className="rounded-lg border border-dashed p-4 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Database className="h-4 w-4" />
@@ -211,20 +350,92 @@ export function StartupWizard() {
                     Get Started
                   </Button>
                 </div>
-                <div className="text-center">
-                  <button
-                    onClick={() => goToStep(1)}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
+              </CardContent>
+            </>
+          )}
+
+          {/* Step 1: Business Identity */}
+          {step === 1 && (
+            <>
+              <CardHeader>
+                <CardTitle>Business Identity</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground text-sm">
+                  Your ABN is required for all ATO interactions and tax reporting. ACN is optional.
+                </p>
+
+                <div>
+                  <label htmlFor="abn" className="block text-sm font-medium mb-1">
+                    ABN (Australian Business Number) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="abn"
+                    type="text"
+                    value={abn}
+                    onChange={(e) => {
+                      setAbn(e.target.value);
+                      setAbnError('');
+                    }}
+                    onBlur={handleAbnBlur}
+                    placeholder="51 824 753 556"
+                    maxLength={14}
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  />
+                  {abnError && <p className="text-xs text-red-500 mt-1">{abnError}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="acn" className="block text-sm font-medium mb-1">
+                    ACN (Australian Company Number)
+                  </label>
+                  <input
+                    id="acn"
+                    type="text"
+                    value={acn}
+                    onChange={(e) => {
+                      setAcn(e.target.value);
+                      setAcnError('');
+                    }}
+                    onBlur={handleAcnBlur}
+                    placeholder="Optional — 9 digits"
+                    maxLength={11}
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                  />
+                  {acnError && <p className="text-xs text-red-500 mt-1">{acnError}</p>}
+                </div>
+
+                <div className="flex justify-between pt-4">
+                  <Button variant="outline" onClick={() => goToStep(0)} className="min-w-[100px]">
+                    Back
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      const abnResult = validateAbn(abn);
+                      if (!abnResult.valid) {
+                        setAbnError(abnResult.error || 'ABN is required');
+                        return;
+                      }
+                      if (acn) {
+                        const acnResult = validateAcn(acn);
+                        if (!acnResult.valid) {
+                          setAcnError(acnResult.error || '');
+                          return;
+                        }
+                      }
+                      goToStep(2);
+                    }}
+                    className="min-w-[120px]"
                   >
-                    Skip this step
-                  </button>
+                    Continue
+                  </Button>
                 </div>
               </CardContent>
             </>
           )}
 
           {/* Step 2: Connect Software */}
-          {step === 1 && (
+          {step === 2 && (
             <>
               <CardHeader>
                 <CardTitle>Connect Your Software</CardTitle>
@@ -239,24 +450,42 @@ export function StartupWizard() {
                   <div key={category} className="space-y-2">
                     <h3 className="text-sm font-medium">{categoryLabels[category] || category}</h3>
                     <div className="grid gap-2 md:grid-cols-2">
-                      {items.map((connector) => (
-                        <div
-                          key={connector.type}
-                          className="rounded-lg border p-3 flex items-center justify-between"
-                        >
-                          <div>
-                            <p className="text-sm font-medium">{connector.name}</p>
-                            <p className="text-xs text-muted-foreground">{connector.description}</p>
+                      {items.map((connector) => {
+                        const connected = isConnected(connector.type);
+                        return (
+                          <div
+                            key={connector.type}
+                            className="rounded-lg border p-3 flex items-center justify-between"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <p className="text-sm font-medium">{connector.name}</p>
+                                {connected && (
+                                  <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
+                                )}
+                              </div>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {connector.description}
+                              </p>
+                            </div>
+                            {connected ? (
+                              <Badge variant="success" className="text-xs shrink-0 ml-2">
+                                Connected
+                              </Badge>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="shrink-0 ml-2"
+                                onClick={() => setConnectingConnector(connector)}
+                                disabled={createIntegration.isPending}
+                              >
+                                Connect
+                              </Button>
+                            )}
                           </div>
-                          <Badge variant="outline" className="text-xs shrink-0 ml-2">
-                            {connector.authMethod === 'OAUTH2'
-                              ? 'OAuth'
-                              : connector.authMethod === 'API_KEY'
-                                ? 'API Key'
-                                : 'Credential'}
-                          </Badge>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -266,27 +495,19 @@ export function StartupWizard() {
                 </p>
 
                 <div className="flex justify-between pt-4">
-                  <Button variant="outline" onClick={() => goToStep(0)} className="min-w-[100px]">
+                  <Button variant="outline" onClick={() => goToStep(1)} className="min-w-[100px]">
                     Back
                   </Button>
-                  <Button onClick={() => goToStep(2)} className="min-w-[120px]">
+                  <Button onClick={() => goToStep(3)} className="min-w-[120px]">
                     Continue
                   </Button>
-                </div>
-                <div className="text-center">
-                  <button
-                    onClick={() => goToStep(2)}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                  >
-                    Skip this step
-                  </button>
                 </div>
               </CardContent>
             </>
           )}
 
           {/* Step 3: Auto-Ingest */}
-          {step === 2 && (
+          {step === 3 && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -338,7 +559,7 @@ export function StartupWizard() {
                         <label className="text-xs font-medium text-muted-foreground">
                           Tax Types to Auto-Sweep
                         </label>
-                        <div className="flex gap-4 mt-2">
+                        <div className="flex flex-wrap gap-4 mt-2">
                           {[
                             { value: 'PAYGW', label: 'PAYG Withholding' },
                             { value: 'GST', label: 'GST' },
@@ -377,27 +598,19 @@ export function StartupWizard() {
                 </div>
 
                 <div className="flex justify-between pt-4">
-                  <Button variant="outline" onClick={() => goToStep(1)} className="min-w-[100px]">
+                  <Button variant="outline" onClick={() => goToStep(2)} className="min-w-[100px]">
                     Back
                   </Button>
-                  <Button onClick={() => goToStep(3)} className="min-w-[120px]">
+                  <Button onClick={() => goToStep(4)} className="min-w-[120px]">
                     Continue
                   </Button>
-                </div>
-                <div className="text-center">
-                  <button
-                    onClick={() => goToStep(3)}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                  >
-                    Skip this step
-                  </button>
                 </div>
               </CardContent>
             </Card>
           )}
 
           {/* Step 4: PayTo Setup */}
-          {step === 3 && (
+          {step === 4 && (
             <>
               <CardHeader>
                 <CardTitle>PayTo Automatic Payments</CardTitle>
@@ -405,8 +618,7 @@ export function StartupWizard() {
               <CardContent className="space-y-4">
                 <p className="text-muted-foreground text-sm">
                   PayTo uses the NPP (New Payments Platform) to automatically pay your BAS
-                  obligations when they&apos;re due. Authorize a variable-amount mandate so
-                  ClearCompliance can debit the exact tax amount each period.
+                  obligations when they&apos;re due.
                 </p>
 
                 <div className="rounded-lg border p-4 space-y-3">
@@ -442,6 +654,20 @@ export function StartupWizard() {
                           <option value="MOCK">Mock (Demo)</option>
                         </select>
                       </div>
+
+                      <div>
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Trust Account Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          placeholder="Your Company Tax Trust Account"
+                          value={trustAccountName}
+                          onChange={(e) => setTrustAccountName(e.target.value)}
+                        />
+                      </div>
+
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">BSB</label>
@@ -467,9 +693,42 @@ export function StartupWizard() {
                           />
                         </div>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        You can create the PayTo mandate later from the PayTo page.
-                      </p>
+
+                      <div>
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Payment Timing
+                        </label>
+                        <select
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          value={paymentTimingStrategy}
+                          onChange={(e) => setPaymentTimingStrategy(e.target.value)}
+                        >
+                          <option value="IMMEDIATE">Immediate (on BAS lodgement)</option>
+                          <option value="DUE_DATE">On due date</option>
+                          <option value="MANUAL">Manual approval</option>
+                        </select>
+                      </div>
+
+                      <div className="rounded-lg bg-muted/50 p-3 space-y-2">
+                        <div className="flex items-start gap-2">
+                          <input
+                            id="payToConsent"
+                            type="checkbox"
+                            checked={payToConsent}
+                            onChange={(e) => setPayToConsent(e.target.checked)}
+                            className="mt-1 h-4 w-4 rounded border"
+                          />
+                          <label htmlFor="payToConsent" className="text-sm">
+                            I authorise ClearCompliance to debit my nominated account for tax
+                            payments as they become due.
+                          </label>
+                        </div>
+                        {payToEnabled && !payToConsent && (
+                          <p className="text-xs text-amber-600">
+                            Consent is required to enable PayTo automatic payments.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -479,27 +738,101 @@ export function StartupWizard() {
                 </p>
 
                 <div className="flex justify-between pt-4">
-                  <Button variant="outline" onClick={() => goToStep(2)} className="min-w-[100px]">
+                  <Button variant="outline" onClick={() => goToStep(3)} className="min-w-[100px]">
                     Back
                   </Button>
-                  <Button onClick={() => goToStep(4)} className="min-w-[120px]">
+                  <Button
+                    onClick={() => goToStep(5)}
+                    disabled={payToEnabled && !payToConsent}
+                    className="min-w-[120px]"
+                  >
                     Continue
                   </Button>
-                </div>
-                <div className="text-center">
-                  <button
-                    onClick={() => goToStep(4)}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                  >
-                    Skip this step
-                  </button>
                 </div>
               </CardContent>
             </>
           )}
 
-          {/* Step 5: Education Module */}
-          {step === 4 && (
+          {/* Step 5: Terms & Legal Consent */}
+          {step === 5 && (
+            <>
+              <CardHeader>
+                <CardTitle>Terms & Legal Consent</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground text-sm">
+                  Please review and accept the following to continue.
+                </p>
+
+                <div className="rounded-lg border p-4 space-y-3">
+                  <h4 className="font-medium text-sm">Terms of Service</h4>
+                  <div className="max-h-32 overflow-y-auto rounded bg-muted/50 p-3 text-xs text-muted-foreground">
+                    <p>
+                      By using ClearCompliance, you agree to comply with all applicable Australian
+                      tax laws and regulations. The platform provides tools to assist with tax
+                      compliance but does not constitute tax advice. You are responsible for the
+                      accuracy of data entered and the timely lodgement of BAS returns.
+                      ClearCompliance acts as a facilitator for tax obligation management and
+                      payment processing.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <input
+                      id="termsAccepted"
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(e) => setTermsAccepted(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border"
+                    />
+                    <label htmlFor="termsAccepted" className="text-sm">
+                      I agree to the Terms of Service
+                    </label>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border p-4 space-y-3">
+                  <h4 className="font-medium text-sm">Privacy Policy</h4>
+                  <div className="max-h-32 overflow-y-auto rounded bg-muted/50 p-3 text-xs text-muted-foreground">
+                    <p>
+                      ClearCompliance collects and processes business financial data including
+                      transaction records, tax obligations, and payment information. Data is
+                      encrypted at rest and in transit. We do not share your data with third parties
+                      except as required for payment processing (PayTo providers) and ATO lodgement.
+                      You may request data export or deletion at any time.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <input
+                      id="privacyAccepted"
+                      type="checkbox"
+                      checked={privacyAccepted}
+                      onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border"
+                    />
+                    <label htmlFor="privacyAccepted" className="text-sm">
+                      I agree to the Privacy Policy
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex justify-between pt-4">
+                  <Button variant="outline" onClick={() => goToStep(4)} className="min-w-[100px]">
+                    Back
+                  </Button>
+                  <Button
+                    onClick={() => goToStep(6)}
+                    disabled={!termsAccepted || !privacyAccepted}
+                    className="min-w-[120px]"
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </CardContent>
+            </>
+          )}
+
+          {/* Step 6: Education Module */}
+          {step === 6 && (
             <>
               <CardHeader>
                 <CardTitle>ClearLearn Education Module</CardTitle>
@@ -546,27 +879,19 @@ export function StartupWizard() {
                 </p>
 
                 <div className="flex justify-between pt-4">
-                  <Button variant="outline" onClick={() => goToStep(3)} className="min-w-[100px]">
+                  <Button variant="outline" onClick={() => goToStep(5)} className="min-w-[100px]">
                     Back
                   </Button>
-                  <Button onClick={() => goToStep(5)} className="min-w-[120px]">
+                  <Button onClick={() => goToStep(7)} className="min-w-[120px]">
                     Continue
                   </Button>
-                </div>
-                <div className="text-center">
-                  <button
-                    onClick={() => goToStep(5)}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                  >
-                    Skip this step
-                  </button>
                 </div>
               </CardContent>
             </>
           )}
 
-          {/* Step 6: Ready */}
-          {step === 5 && (
+          {/* Step 7: Ready */}
+          {step === 7 && (
             <>
               <CardHeader>
                 <CardTitle>You&apos;re All Set!</CardTitle>
@@ -581,6 +906,12 @@ export function StartupWizard() {
                     <span className="text-muted-foreground">Organisation</span>
                     <span className="font-medium">{organisation.name}</span>
                   </div>
+                  {abn && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">ABN</span>
+                      <span className="font-mono text-xs">{abn}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">PayTo Payments</span>
                     <Badge variant={payToEnabled ? 'success' : 'secondary'}>
@@ -612,10 +943,8 @@ export function StartupWizard() {
                     </div>
                   )}
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Connectors</span>
-                    <span className="text-xs text-muted-foreground">
-                      Configure from Integrations page
-                    </span>
+                    <span className="text-muted-foreground">Terms Accepted</span>
+                    <Badge variant="success">Yes</Badge>
                   </div>
                   {sampleDataLoaded && (
                     <div className="flex justify-between text-sm">
@@ -626,7 +955,7 @@ export function StartupWizard() {
                 </div>
 
                 <div className="flex justify-between pt-4">
-                  <Button variant="outline" onClick={() => goToStep(4)} className="min-w-[100px]">
+                  <Button variant="outline" onClick={() => goToStep(6)} className="min-w-[100px]">
                     Back
                   </Button>
                   <Button
@@ -638,15 +967,54 @@ export function StartupWizard() {
                     Go to Dashboard
                   </Button>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      handleComplete().then(() => navigate('/integrations'));
+                    }}
+                  >
+                    Connect First Integration
+                  </Button>
+                  {payToEnabled && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        handleComplete().then(() => navigate('/payto'));
+                      }}
+                    >
+                      Complete PayTo Setup
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </>
           )}
         </Card>
       </div>
 
-      <Button variant="ghost" onClick={handleSkip} className="mt-4 text-muted-foreground">
-        Skip Setup
-      </Button>
+      {/* Skip Setup button */}
+      <div className="mt-4 flex flex-col items-center gap-1">
+        <Button variant="ghost" onClick={handleSkip} className="text-muted-foreground">
+          Skip Setup
+        </Button>
+        {skipWarning && (
+          <p className="text-xs text-amber-600 max-w-md text-center">{skipWarning}</p>
+        )}
+      </div>
+
+      {/* Connector Connect Modal */}
+      {connectingConnector && (
+        <ConnectorConnectModal
+          connector={connectingConnector}
+          onConnect={handleConnect}
+          onClose={() => setConnectingConnector(null)}
+          isPending={createIntegration.isPending}
+        />
+      )}
     </div>
   );
 }

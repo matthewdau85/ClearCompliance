@@ -73,7 +73,12 @@ export class AuthService {
     private jwtSecretPrevious?: string,
   ) {}
 
-  async signup(orgName: string, email: string, password: string): Promise<AuthResult> {
+  async signup(
+    orgName: string,
+    email: string,
+    password: string,
+    options?: { name?: string; acceptTerms?: boolean },
+  ): Promise<AuthResult> {
     // Check if email already exists (use raw query to bypass tenant isolation)
     const existing = await this.prisma.$queryRaw<{ count: bigint }[]>`
       SELECT COUNT(*) as count FROM users WHERE email = ${email}
@@ -84,10 +89,16 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
-    // Create org and user in a transaction
+    // Create org, user, and trust accounts in a transaction
     const { user, organisation } = await this.prisma.$transaction(async (tx) => {
+      const orgData: Record<string, unknown> = { name: orgName };
+      if (options?.acceptTerms) {
+        orgData.termsAcceptedAt = new Date();
+        orgData.termsVersion = '1.0.0';
+      }
+
       const org = await tx.organisation.create({
-        data: { name: orgName },
+        data: orgData as any,
         select: {
           id: true,
           name: true,
@@ -100,10 +111,29 @@ export class AuthService {
         data: {
           email,
           passwordHash,
+          name: options?.name || null,
           role: 'OWNER',
           organisationId: org.id,
         },
       });
+
+      // Auto-seed trust accounts for tax obligations
+      const trustAccounts = [
+        { code: '2310', name: 'PAYGW Trust Account' },
+        { code: '2320', name: 'GST Trust Account' },
+        { code: '2330', name: 'Super Trust Account' },
+      ];
+      for (const acct of trustAccounts) {
+        await tx.account.create({
+          data: {
+            code: acct.code,
+            name: acct.name,
+            accountType: 'TAX_OBLIGATION',
+            isDesignatedTaxAccount: true,
+            organisationId: org.id,
+          },
+        });
+      }
 
       return { user: newUser, organisation: org };
     });

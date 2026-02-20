@@ -199,8 +199,10 @@ const config = loadConfigOrExit();
 
 const SignupSchema = z.object({
   orgName: z.string().min(2).max(100),
+  name: z.string().min(1).max(100).optional(),
   email: z.string().email(),
   password: z.string().min(8).max(128),
+  acceptTerms: z.boolean().optional(),
 });
 
 const LoginSchema = z.object({
@@ -242,8 +244,10 @@ export async function authRoutes(fastify: FastifyInstance) {
           type: 'object',
           properties: {
             orgName: { type: 'string' },
+            name: { type: 'string' },
             email: { type: 'string', format: 'email' },
             password: { type: 'string', minLength: 8 },
+            acceptTerms: { type: 'boolean' },
           },
           required: ['orgName', 'email', 'password'],
         },
@@ -254,7 +258,10 @@ export async function authRoutes(fastify: FastifyInstance) {
       const service = getAuthService(fastify.prisma);
 
       try {
-        const result = await service.signup(body.orgName, body.email, body.password);
+        const result = await service.signup(body.orgName, body.email, body.password, {
+          name: body.name,
+          acceptTerms: body.acceptTerms,
+        });
         return reply.status(201).send(result);
       } catch (err) {
         if (err instanceof ConflictError) {

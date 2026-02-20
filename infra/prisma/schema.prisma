@@ -190,6 +190,13 @@ model Organisation {
   trustAccountNumber String?
   trustAccountName   String?
 
+  /// Terms of service acceptance
+  termsAcceptedAt    DateTime? @db.Timestamptz
+  termsVersion       String?
+
+  /// PayTo debit authorisation consent
+  payToConsentAt     DateTime? @db.Timestamptz
+
   /// Outbound payment configuration
   paymentTimingStrategy String  @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
   atoBpayBillerCode     String? // ATO BPAY biller code
