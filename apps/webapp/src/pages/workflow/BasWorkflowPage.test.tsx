@@ -26,6 +26,7 @@ vi.mock('@/api/hooks', () => ({
   useObligations: vi.fn(),
   useCalculateAllocations: vi.fn(),
   useReconciliation: vi.fn(),
+  useLedgerEntries: vi.fn(),
   useApiClient: vi.fn(() => ({})),
   useTriggerIngestSweep: () => ({
     mutateAsync: mockTriggerIngest,
@@ -53,6 +54,7 @@ import {
   useObligations,
   useCalculateAllocations,
   useReconciliation,
+  useLedgerEntries,
 } from '@/api/hooks';
 
 // ---------------------------------------------------------------------------
@@ -77,6 +79,7 @@ function setupHooks(overrides?: {
   integrations?: any[];
   basReturns?: any[];
   obligations?: any[];
+  ledgerEntries?: any[];
   periodsLoading?: boolean;
   integrationsLoading?: boolean;
   basLoading?: boolean;
@@ -113,6 +116,12 @@ function setupHooks(overrides?: {
 
   vi.mocked(useReconciliation).mockReturnValue({
     data: { reconciliation: null },
+    isLoading: false,
+    error: null,
+  } as any);
+
+  vi.mocked(useLedgerEntries).mockReturnValue({
+    data: { entries: overrides?.ledgerEntries ?? [] },
     isLoading: false,
     error: null,
   } as any);
@@ -345,9 +354,21 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('0 of 5 steps completed');
   });
 
-  it('shows step 1 Done badge when integrations are connected and synced', () => {
+  it('shows step 1 Done badge when integrations connected and period has entries', () => {
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: 'p-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      ledgerEntries: [
+        { id: 'le-1', periodId: 'p-1', entryType: 'PAYGW_WITHHELD', amountCents: 100000 },
+      ],
     });
     const { container } = renderPage();
 
@@ -356,6 +377,27 @@ describe('BasWorkflowPage', () => {
     );
     expect(doneBadges.length).toBeGreaterThanOrEqual(1);
     expect(container.textContent).toContain('1 integration connected and synced');
+  });
+
+  it('shows step 1 as current (not Done) when integrations connected but period has no entries', () => {
+    setupHooks({
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: 'p-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      ledgerEntries: [],
+    });
+    const { container } = renderPage();
+
+    // Step 1 should NOT be done — no ledger entries for this period
+    expect(container.textContent).toContain('click Pull Data to sync');
+    expect(container.textContent).not.toContain('1 integration connected and synced');
   });
 
   it('shows overdue warning when obligations have OVERDUE status', () => {
@@ -381,6 +423,18 @@ describe('BasWorkflowPage', () => {
     // 1 step complete out of 5 = 20%
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
+      periods: [
+        {
+          id: 'p-1',
+          periodType: 'QUARTERLY',
+          status: 'OPEN',
+          startDate: '2026-01-01',
+          endDate: '2026-03-31',
+        },
+      ],
+      ledgerEntries: [
+        { id: 'le-1', periodId: 'p-1', entryType: 'PAYGW_WITHHELD', amountCents: 100000 },
+      ],
     });
     const { container } = renderPage();
 
