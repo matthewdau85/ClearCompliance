@@ -35,6 +35,7 @@ import {
   useApiClient,
   useTriggerIngestSweep,
   usePrepareBas,
+  useLedgerEntries,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
 import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
@@ -229,11 +230,14 @@ export function BasWorkflowPage() {
   const allocation = allocationData?.allocation;
   const { data: reconData } = useReconciliation(client, activePeriod?.id || '');
   const hasReconciled = reconData?.reconciliation?.status === 'BALANCED';
+  const { data: ledgerData } = useLedgerEntries(client, activePeriod?.id || '');
+  const periodEntryCount = ledgerData?.entries?.length ?? 0;
 
   // Connected integrations
   const connectedIntegrations = integrations.filter((i: Integration) => i.status === 'CONNECTED');
   const hasIntegrations = connectedIntegrations.length > 0;
-  const hasSynced = connectedIntegrations.some((i: Integration) => i.lastSyncAt);
+  // Step 1 is only "synced" if the selected period actually has ledger entries
+  const hasSynced = hasIntegrations && periodEntryCount > 0;
 
   // BAS for the selected workflow period
   const basForActivePeriod = activeBas;
@@ -644,7 +648,7 @@ export function BasWorkflowPage() {
                           <Button
                             size="sm"
                             variant={step.status === 'current' ? 'default' : 'outline'}
-                            disabled={prepareBas.isPending || step.status === 'pending'}
+                            disabled={prepareBas.isPending}
                             onClick={async () => {
                               setPrepareResult(null);
                               try {
