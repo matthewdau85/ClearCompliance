@@ -4,8 +4,17 @@ All notable changes to ClearCompliance APGMS.
 
 ## [unreleased]
 
+### Added
+
+- *(webapp)* Global period/BAS selector on BAS Workflow page — shows all OPEN + LOCKED periods with BAS status
+- *(webapp)* Auto-return to workflow after completing a step (reconciliation, allocations, BAS prepare/lodge)
+- *(webapp)* Reconciliation status now tracked independently in workflow step derivation
+
 ### Bug Fixes
 
+- *(webapp)* Step 3 (Reconcile) now derives from actual reconciliation status, not BAS preparation
+- *(webapp)* Locked Periods section shows correct status icons (green for LODGED/PAID, amber for DRAFT/pending)
+- *(webapp)* Reconciliation mutation now invalidates BAS queries for cross-page workflow consistency
 - *(webapp)* Derive BAS detail state from query cache — eliminates stale local copies after mutations
 - *(webapp)* BAS adjustments and delete now invalidate query cache for cross-page consistency
 - *(webapp)* Restore live workflow/status updates and settings refresh after mutations

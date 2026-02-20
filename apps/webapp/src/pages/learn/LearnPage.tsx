@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -47,6 +47,13 @@ export function LearnPage() {
   const course = courseData?.course;
   const lessonProgress = progressData?.progress?.lessonProgress || [];
   const certificates = certsData?.certificates || [];
+
+  useEffect(() => {
+    // Auto-select first course if none selected
+    if (!selectedCourse && courses.length > 0) {
+      setSelectedCourse(courses[0].slug);
+    }
+  }, [courses, selectedCourse]);
 
   const handleSeed = async () => {
     try {

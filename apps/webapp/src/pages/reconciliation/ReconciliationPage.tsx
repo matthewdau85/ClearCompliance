@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -86,6 +86,7 @@ function ChartTooltip({
 export function ReconciliationPage() {
   const client = useApiClient();
   const isReadOnly = useIsReadOnly();
+  const navigate = useNavigate();
   const { success: showSuccess, error: showError } = useToast();
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [searchParams] = useSearchParams();
@@ -125,6 +126,9 @@ export function ReconciliationPage() {
         'Period has been reconciled and recorded in audit log. → Next: Submit your BAS',
       );
       markStepComplete('reconciled_period');
+      if (searchParams.get('from') === 'workflow') {
+        setTimeout(() => navigate('/workflow'), 750);
+      }
     } catch (err) {
       showError(
         'Reconciliation Failed',

@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Download,
@@ -60,7 +60,7 @@ interface EvidencePack {
 export function EvidencePage() {
   const client = useApiClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedPeriodId = searchParams.get('periodId') || '';
+  const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [generatedPack, setGeneratedPack] = useState<EvidencePack | null>(null);
   const [selectedPack, setSelectedPack] = useState<EvidencePack | null>(null);
   const toast = useToast();
@@ -78,11 +78,29 @@ export function EvidencePage() {
     return periodsData.periods.filter((p) => p.status === 'LOCKED');
   }, [periodsData]);
 
+  useEffect(() => {
+    const periodIdFromQuery = searchParams.get('periodId');
+    if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
+      if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
+        setSelectedPeriodId(periodIdFromQuery);
+        return;
+      }
+    }
+    // Auto-select most recent locked period if none selected
+    if (!selectedPeriodId && lockedPeriods.length > 0) {
+      const sorted = [...lockedPeriods].sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      setSelectedPeriodId(sorted[0].id);
+    }
+  }, [lockedPeriods, searchParams, selectedPeriodId]);
+
   const selectedPeriod = useMemo(() => {
     return lockedPeriods.find((p) => p.id === selectedPeriodId);
   }, [lockedPeriods, selectedPeriodId]);
 
   const handlePeriodSelect = (periodId: string) => {
+    setSelectedPeriodId(periodId);
     setSearchParams({ periodId });
     setGeneratedPack(null);
   };
