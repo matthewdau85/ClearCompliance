@@ -139,19 +139,26 @@ if (fs.existsSync(apiDistDir)) {
 fs.mkdirSync(apiDistDir, { recursive: true });
 
 // Copy compiled API gateway output (server.js + routes/ + services/ + etc.)
+// Only copy .js and .mjs files — skip .d.ts, .d.ts.map, .js.map to prevent
+// source maps from leaking into distributed builds (trade secret protection).
 const apiCompiledDir = path.join(ROOT, 'apps', 'api-gateway', 'dist');
-const apiEntries = fs.readdirSync(apiCompiledDir, { withFileTypes: true });
-for (const entry of apiEntries) {
-  const src = path.join(apiCompiledDir, entry.name);
-  const dest = path.join(apiDistDir, entry.name);
-  if (entry.isDirectory()) {
-    fs.cpSync(src, dest, { recursive: true });
-  } else if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
-    // Copy only JS files (skip .d.ts, .d.ts.map, .js.map for smaller package)
-    fs.cpSync(src, dest);
+let apiJsCount = 0;
+function copyApiDir(srcDir, destDir) {
+  if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      copyApiDir(src, dest);
+    } else if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
+      fs.cpSync(src, dest);
+      apiJsCount++;
+    }
+    // Skip .d.ts, .d.ts.map, .js.map — no source maps in distributed builds
   }
 }
-console.log(`  Copied compiled API server (${apiEntries.filter(e => e.name.endsWith('.js')).length} top-level JS files)`);
+copyApiDir(apiCompiledDir, apiDistDir);
+console.log(`  Copied compiled API server (${apiJsCount} JS files, source maps excluded)`);
 
 // ---------------------------------------------------------------------------
 // 7. Install production dependencies
