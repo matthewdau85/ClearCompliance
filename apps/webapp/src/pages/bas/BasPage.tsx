@@ -504,7 +504,7 @@ export function BasPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBasId, setSelectedBasId] = useState<string | null>(null);
   const [selectedHistoryBasId, setSelectedHistoryBasId] = useState<string | null>(null);
-  const [autoPayOnLodge, setAutoPayOnLodge] = useState(true);
+  const [autoPayOnLodge, setAutoPayOnLodge] = useState(searchParams.get('from') !== 'workflow');
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
   const [showAdjustments, setShowAdjustments] = useState(false);

@@ -8,7 +8,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Download,
@@ -189,7 +189,6 @@ export function BasWorkflowPage() {
   const obligations: ObligationItem[] = obligationsData?.obligations || [];
 
   // All OPEN + LOCKED periods with their BAS status for the selector
-  // Exclude periods whose BAS has already been lodged or paid
   const actionablePeriods = useMemo(() => {
     const relevant = periods.filter((p: Period) => p.status === 'OPEN' || p.status === 'LOCKED');
     return relevant
@@ -204,10 +203,6 @@ export function BasWorkflowPage() {
           bas,
           label: formatPeriodLabel(p, bas),
         };
-      })
-      .filter((ap) => {
-        const status = ap.bas?.status;
-        return status !== 'LODGED' && status !== 'PAID';
       });
   }, [periods, basReturns]);
 
@@ -274,6 +269,35 @@ export function BasWorkflowPage() {
     : null;
   const isOverdue =
     nextDueObligation?.status === 'OVERDUE' || (deadlineDaysAway !== null && deadlineDaysAway < 0);
+
+  // Auto-prepare BAS when ledger data exists but no BAS yet — keeps flow moving
+  const autoPreparePeriodRef = useRef<string>('');
+  useEffect(() => {
+    let cancelled = false;
+    if (!activePeriod || hasBasPrepared || prepareBas.isPending) return;
+    if (periodEntryCount === 0) return;
+    if (autoPreparePeriodRef.current === activePeriod.id) return;
+    autoPreparePeriodRef.current = activePeriod.id;
+    prepareBas
+      .mutateAsync({ periodId: activePeriod.id })
+      .then(({ basReturn }) => {
+        if (cancelled) return;
+        setPrepareResult({
+          ok: true,
+          message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPrepareResult({
+          ok: false,
+          message: err instanceof Error ? err.message : 'BAS preparation failed',
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activePeriod?.id, hasBasPrepared, periodEntryCount, prepareBas.isPending]);
 
   // Derive step statuses via pure function
   const [step1Status, step2Status, step3Status, step4Status, step5Status] = deriveStepStatuses({
@@ -348,12 +372,17 @@ export function BasWorkflowPage() {
       number: 4,
       title: 'Prepare BAS',
       subtitle: 'Build your quarterly tax report',
-      description:
-        'Auto-fill your Business Activity Statement from reconciled data. Review all fields before lodging.',
+      description: hasBasPrepared
+        ? 'BAS has been prepared from your ledger data. Review all fields before lodging.'
+        : periodEntryCount > 0
+          ? 'BAS will be auto-prepared from your ledger data.'
+          : 'Auto-fill your Business Activity Statement from ingested data. Review all fields before lodging.',
       status: step4Status,
       detail: hasBasPrepared
         ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
-        : 'BAS not yet prepared',
+        : prepareBas.isPending
+          ? 'Preparing BAS from ledger data...'
+          : 'Waiting for ledger data',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'View BAS Page',
       actionHref: hasBasPrepared
         ? `/bas?basId=${basForActivePeriod?.id ?? ''}&from=workflow`
@@ -644,43 +673,46 @@ export function BasWorkflowPage() {
 
                       {/* Action buttons */}
                       <div className="flex-shrink-0 flex flex-col gap-2">
-                        {step.number === 4 && !hasBasPrepared && activePeriod && (
-                          <Button
-                            size="sm"
-                            variant={step.status === 'current' ? 'default' : 'outline'}
-                            disabled={prepareBas.isPending}
-                            onClick={async () => {
-                              setPrepareResult(null);
-                              try {
-                                const { basReturn } = await prepareBas.mutateAsync({
-                                  periodId: activePeriod.id,
-                                });
-                                setPrepareResult({
-                                  ok: true,
-                                  message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
-                                });
-                              } catch (err) {
-                                setPrepareResult({
-                                  ok: false,
-                                  message:
-                                    err instanceof Error ? err.message : 'BAS preparation failed',
-                                });
-                              }
-                            }}
-                          >
-                            {prepareBas.isPending ? (
-                              <>
-                                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-                                Preparing...
-                              </>
-                            ) : (
-                              <>
-                                <Receipt className="mr-1.5 h-3 w-3" />
-                                Prepare BAS
-                              </>
-                            )}
-                          </Button>
-                        )}
+                        {step.number === 4 &&
+                          !hasBasPrepared &&
+                          activePeriod &&
+                          periodEntryCount === 0 && (
+                            <Button
+                              size="sm"
+                              variant={step.status === 'current' ? 'default' : 'outline'}
+                              disabled={prepareBas.isPending}
+                              onClick={async () => {
+                                setPrepareResult(null);
+                                try {
+                                  const { basReturn } = await prepareBas.mutateAsync({
+                                    periodId: activePeriod.id,
+                                  });
+                                  setPrepareResult({
+                                    ok: true,
+                                    message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
+                                  });
+                                } catch (err) {
+                                  setPrepareResult({
+                                    ok: false,
+                                    message:
+                                      err instanceof Error ? err.message : 'BAS preparation failed',
+                                  });
+                                }
+                              }}
+                            >
+                              {prepareBas.isPending ? (
+                                <>
+                                  <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                                  Preparing...
+                                </>
+                              ) : (
+                                <>
+                                  <Receipt className="mr-1.5 h-3 w-3" />
+                                  Prepare BAS
+                                </>
+                              )}
+                            </Button>
+                          )}
                         {step.number === 1 && hasIntegrations && (
                           <Button
                             size="sm"

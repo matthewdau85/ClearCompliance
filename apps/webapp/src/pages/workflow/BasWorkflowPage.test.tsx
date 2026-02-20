@@ -15,9 +15,7 @@ import { BasWorkflowPage, deriveStepStatuses, type StepInputs } from './BasWorkf
 
 // Mock hooks
 const mockTriggerIngest = vi.fn().mockResolvedValue({ triggered: true });
-const mockPrepareBas = vi
-  .fn()
-  .mockResolvedValue({ basReturn: { id: 'bas-new', totalPayableCents: 500000 } });
+const mockPrepareBas = vi.fn().mockReturnValue(new Promise(() => {}));
 
 vi.mock('@/api/hooks', () => ({
   usePeriods: vi.fn(),
@@ -539,9 +537,7 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).not.toContain('You have overdue obligations');
   });
 
-  it('filters lodged BAS periods from the workflow dropdown', () => {
-    // Lodged BAS periods should be excluded from the workflow selector
-    // since there is nothing left to do for them
+  it('shows all periods including lodged BAS in the workflow dropdown', () => {
     const lodgedPeriodId = 'p-lodged-1';
     const openPeriodId = 'p-open-1';
     setupHooks({
@@ -580,11 +576,10 @@ describe('BasWorkflowPage', () => {
       '[aria-label="Select period for workflow tracking"]',
     ) as HTMLSelectElement;
     expect(select).toBeTruthy();
-    // Only the non-lodged period should appear in the dropdown
-    expect(select.options.length).toBe(1);
-    expect(select.options[0].value).toBe(openPeriodId);
-    // The lodged period's ATO ref should NOT be in the workflow
-    expect(container.textContent).not.toContain('ATO Ref: ATO-REF-123');
+    // Both periods should appear — lodged BAS periods are visible for reference
+    expect(select.options.length).toBe(2);
+    // Auto-selects the period that still needs work (no BAS)
+    expect(select.value).toBe(openPeriodId);
   });
 
   it('does not show all steps complete when no BAS exists for locked period', () => {
