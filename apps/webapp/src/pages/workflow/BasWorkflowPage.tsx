@@ -33,6 +33,7 @@ import {
   useCalculateAllocations,
   useReconciliation,
   useApiClient,
+  useTriggerIngestSweep,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
 import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
@@ -115,6 +116,41 @@ interface WorkflowStep {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+/**
+ * Format a period + optional BAS return into a spaced, readable dropdown label.
+ * e.g. "Q3 FY2025  |  01 Jul 2024 – 30 Sep 2024  |  Lodged — $65,050.00"
+ */
+function formatPeriodLabel(period: Period, bas?: BasReturn | null): string {
+  const start = new Date(period.startDate);
+  const end = new Date(period.endDate);
+
+  // Period name: Q1-Q4 FY20XX for quarterly, "Oct 2024" for monthly
+  let periodName: string;
+  if (period.periodType === 'QUARTERLY') {
+    const startMonth = start.getMonth(); // 0-indexed
+    // Australian FY quarters: Jul(6)=Q1, Oct(9)=Q2, Jan(0)=Q3, Apr(3)=Q4
+    const quarterMap: Record<number, number> = { 6: 1, 9: 2, 0: 3, 3: 4 };
+    const q = quarterMap[startMonth] ?? Math.floor(startMonth / 3) + 1;
+    // FY year: Jul 2024 = FY2025
+    const fyYear = startMonth >= 6 ? start.getFullYear() + 1 : start.getFullYear();
+    periodName = `Q${q} FY${fyYear}`;
+  } else {
+    periodName = start.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
+  }
+
+  // Date range
+  const fmt = (d: Date) =>
+    d.toLocaleDateString('en-AU', { day: '2-digit', month: 'short', year: 'numeric' });
+  const dateRange = `${fmt(start)} – ${fmt(end)}`;
+
+  // BAS status
+  const basStatus = bas
+    ? `${formatLabel(bas.status)} — ${formatCurrency(bas.totalPayableCents)}`
+    : 'No BAS';
+
+  return `${periodName}  |  ${dateRange}  |  ${basStatus}`;
+}
+
 function StepIcon({ status }: { status: StepStatus }) {
   if (status === 'complete') return <CheckCircle className="h-6 w-6 text-green-500" />;
   if (status === 'current') return <Loader2 className="h-6 w-6 text-primary animate-spin" />;
@@ -138,6 +174,8 @@ export function BasWorkflowPage() {
   const { data: integrationsData, isLoading: integrationsLoading } = useIntegrations(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
   const { data: obligationsData } = useObligations(client);
+  const triggerIngest = useTriggerIngestSweep(client);
+  const [pullResult, setPullResult] = useState<{ ok: boolean; message: string } | null>(null);
 
   const isLoading = periodsLoading || integrationsLoading || basLoading;
 
@@ -155,15 +193,11 @@ export function BasWorkflowPage() {
       )
       .map((p: Period) => {
         const bas = basReturns.find((b: BasReturn) => b.periodId === p.id);
-        const dateRange = `${formatDate(p.startDate)} - ${formatDate(p.endDate)}`;
-        const basStatusLabel = bas
-          ? `${formatLabel(bas.status)} - ${formatCurrency(bas.totalPayableCents)}`
-          : 'No BAS';
         return {
           periodId: p.id,
           period: p,
           bas,
-          label: `${p.periodType} ${dateRange} (${basStatusLabel})`,
+          label: formatPeriodLabel(p, bas),
         };
       });
   }, [periods, basReturns]);
@@ -229,11 +263,12 @@ export function BasWorkflowPage() {
       description:
         'Connect your accounting software, bank feeds, and payroll system. Sync transactions into APGMS.',
       status: step1Status,
-      detail:
-        step1Status === 'complete'
+      detail: pullResult?.ok
+        ? `${connectedIntegrations.length} integration${connectedIntegrations.length > 1 ? 's' : ''} synced — data imported successfully`
+        : step1Status === 'complete'
           ? `${connectedIntegrations.length} integration${connectedIntegrations.length > 1 ? 's' : ''} connected and synced`
           : hasIntegrations
-            ? `${connectedIntegrations.length} connected — sync pending`
+            ? `${connectedIntegrations.length} connected — click Pull Data to sync`
             : 'No integrations connected yet',
       actionLabel: hasIntegrations ? 'Manage Integrations' : 'Connect Now',
       actionHref: '/integrations',
@@ -515,14 +550,64 @@ export function BasWorkflowPage() {
                         <p className="text-sm text-muted-foreground/70 mb-1">{step.subtitle}</p>
                         <p className="text-sm text-muted-foreground mb-2">{step.description}</p>
                         <p className="text-xs text-muted-foreground/80">{step.detail}</p>
+                        {step.number === 1 && triggerIngest.isPending && (
+                          <p className="text-xs text-primary mt-1 flex items-center gap-1">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Pulling data from integrations...
+                          </p>
+                        )}
+                        {step.number === 1 && pullResult && !triggerIngest.isPending && (
+                          <p
+                            className={`text-xs mt-1 ${pullResult.ok ? 'text-green-600' : 'text-red-600'}`}
+                          >
+                            {pullResult.message}
+                          </p>
+                        )}
                       </div>
 
                       {/* Action buttons */}
                       <div className="flex-shrink-0 flex flex-col gap-2">
-                        <Link to={step.actionHref}>
+                        {step.number === 1 && hasIntegrations && (
                           <Button
                             size="sm"
                             variant={step.status === 'current' ? 'default' : 'outline'}
+                            disabled={triggerIngest.isPending || !hasIntegrations}
+                            onClick={async () => {
+                              setPullResult(null);
+                              try {
+                                await triggerIngest.mutateAsync();
+                                setPullResult({ ok: true, message: 'Data synced successfully' });
+                              } catch (err) {
+                                setPullResult({
+                                  ok: false,
+                                  message: err instanceof Error ? err.message : 'Sync failed',
+                                });
+                              }
+                            }}
+                          >
+                            {triggerIngest.isPending ? (
+                              <>
+                                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                                Pulling...
+                              </>
+                            ) : (
+                              <>
+                                <Download className="mr-1.5 h-3 w-3" />
+                                Pull Data
+                              </>
+                            )}
+                          </Button>
+                        )}
+                        <Link to={step.actionHref}>
+                          <Button
+                            size="sm"
+                            variant={
+                              step.number === 1 && hasIntegrations
+                                ? 'outline'
+                                : step.status === 'current'
+                                  ? 'default'
+                                  : 'outline'
+                            }
                             disabled={step.status === 'pending'}
                           >
                             {step.actionLabel}
