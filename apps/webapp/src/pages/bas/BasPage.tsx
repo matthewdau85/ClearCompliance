@@ -534,10 +534,18 @@ export function BasPage() {
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
-    if (!periodIdFromQuery) return;
-    if (selectedPeriodId === periodIdFromQuery) return;
-    if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
-      setSelectedPeriodId(periodIdFromQuery);
+    if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
+      if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
+        setSelectedPeriodId(periodIdFromQuery);
+        return;
+      }
+    }
+    // Auto-select most recent locked period if none selected
+    if (!selectedPeriodId && lockedPeriods.length > 0) {
+      const sorted = [...lockedPeriods].sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      setSelectedPeriodId(sorted[0].id);
     }
   }, [lockedPeriods, searchParams, selectedPeriodId]);
 

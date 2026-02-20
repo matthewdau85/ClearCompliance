@@ -101,10 +101,18 @@ export function ReconciliationPage() {
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
-    if (!periodIdFromQuery) return;
-    if (selectedPeriodId === periodIdFromQuery) return;
-    if (periods.some((p) => p.id === periodIdFromQuery)) {
-      setSelectedPeriodId(periodIdFromQuery);
+    if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
+      if (periods.some((p) => p.id === periodIdFromQuery)) {
+        setSelectedPeriodId(periodIdFromQuery);
+        return;
+      }
+    }
+    // Auto-select most recent period if none selected
+    if (!selectedPeriodId && periods.length > 0) {
+      const sorted = [...periods].sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      setSelectedPeriodId(sorted[0].id);
     }
   }, [periods, searchParams, selectedPeriodId]);
 
