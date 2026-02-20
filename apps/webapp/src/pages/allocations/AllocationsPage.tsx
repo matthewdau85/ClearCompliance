@@ -100,10 +100,18 @@ export function AllocationsPage() {
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
-    if (!periodIdFromQuery) return;
-    if (selectedPeriodId === periodIdFromQuery) return;
-    if (openPeriods.some((p) => p.id === periodIdFromQuery)) {
-      setSelectedPeriodId(periodIdFromQuery);
+    if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
+      if (openPeriods.some((p) => p.id === periodIdFromQuery)) {
+        setSelectedPeriodId(periodIdFromQuery);
+        return;
+      }
+    }
+    // Auto-select most recent open period if none selected
+    if (!selectedPeriodId && openPeriods.length > 0) {
+      const sorted = [...openPeriods].sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      setSelectedPeriodId(sorted[0].id);
     }
   }, [openPeriods, searchParams, selectedPeriodId]);
 
