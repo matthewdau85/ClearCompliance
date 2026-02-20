@@ -47,6 +47,9 @@ function createMockPrisma(overrides?: {
               passwordHash: '$2a$12$hashed',
             }),
           },
+          account: {
+            create: vi.fn().mockResolvedValue({ id: 'acct-new' }),
+          },
         };
         return fn(txPrisma);
       }),

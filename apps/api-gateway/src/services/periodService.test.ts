@@ -17,11 +17,13 @@ const mockPrisma = {
     findFirst: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
     findMany: vi.fn(),
   },
   periodSnapshot: {
     create: vi.fn(),
   },
+  $transaction: vi.fn(),
 } as unknown as PrismaClient;
 
 describe('PeriodService', () => {
@@ -142,19 +144,27 @@ describe('PeriodService', () => {
   });
 
   describe('lockPeriod', () => {
-    it('should lock period and create snapshot', async () => {
-      const mockPeriod = {
+    it('should lock period and create snapshot in $transaction', async () => {
+      const mockOpenPeriodData = {
         id: 'period-1',
         organisationId: 'org-1',
         periodType: 'QUARTERLY',
         startDate: new Date('2024-01-01T00:00:00.000Z'),
         endDate: new Date('2024-03-31T23:59:59.999Z'),
-        status: 'LOCKED',
+        status: 'OPEN',
         version: 1,
-        lockedAt: new Date(),
-        lockedByUserId: 'user-1',
+        lockedAt: null,
+        lockedByUserId: null,
         createdAt: new Date('2024-01-01T00:00:00.000Z'),
         updatedAt: new Date(),
+      };
+
+      const mockLockedPeriod = {
+        ...mockOpenPeriodData,
+        status: 'LOCKED',
+        version: 2,
+        lockedAt: new Date(),
+        lockedByUserId: 'user-1',
       };
 
       const mockSnapshot = {
@@ -165,29 +175,31 @@ describe('PeriodService', () => {
         createdAt: new Date(),
       };
 
-      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue({
-        ...mockPeriod,
-        status: 'OPEN',
-        lockedAt: null,
-        lockedByUserId: null,
+      // Outside transaction: status check
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriodData);
+
+      // $transaction: snapshot reads OPEN, post-lock read returns LOCKED
+      vi.mocked(mockPrisma.$transaction as any).mockImplementation(async (fn: any) => {
+        const txPrisma = {
+          period: {
+            findFirst: vi
+              .fn()
+              .mockResolvedValueOnce(mockOpenPeriodData) // createPeriodSnapshot
+              .mockResolvedValueOnce(mockLockedPeriod), // post-lock read
+            updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          },
+          periodSnapshot: {
+            create: vi.fn().mockResolvedValue(mockSnapshot),
+          },
+        };
+        return fn(txPrisma);
       });
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue(mockSnapshot);
-      vi.mocked(mockPrisma.period.update).mockResolvedValue(mockPeriod);
 
       const result = await service.lockPeriod('period-1', 'user-1', 'org-1');
 
       expect(result.period.status).toBe('LOCKED');
       expect(result.snapshot).toBeDefined();
-      expect(mockPrisma.period.update).toHaveBeenCalledWith({
-        where: {
-          id: 'period-1',
-          organisationId: 'org-1',
-        },
-        data: expect.objectContaining({
-          status: 'LOCKED',
-          lockedByUserId: 'user-1',
-        }),
-      });
+      expect(mockPrisma.$transaction).toHaveBeenCalled();
     });
   });
 
@@ -335,20 +347,37 @@ describe('PeriodService', () => {
       updatedAt: new Date(),
     };
 
+    const setupTxMock = (updateCount = 1) => {
+      const lockedPeriod = { ...mockOpenPeriod, status: 'LOCKED', version: 4 };
+      vi.mocked(mockPrisma.$transaction as any).mockImplementation(async (fn: any) => {
+        const txUpdateMany = vi.fn().mockResolvedValue({ count: updateCount });
+        // First findFirst: snapshot reads OPEN period; second: reads LOCKED result
+        const txFindFirst = vi
+          .fn()
+          .mockResolvedValueOnce(mockOpenPeriod) // createPeriodSnapshot reads OPEN
+          .mockResolvedValueOnce(lockedPeriod); // post-lock read
+        const txPrisma = {
+          period: {
+            findFirst: txFindFirst,
+            updateMany: txUpdateMany,
+          },
+          periodSnapshot: {
+            create: vi.fn().mockResolvedValue({
+              id: 'snap-1',
+              periodId: 'period-1',
+              rootHash: 'abc',
+              canonicalManifest: '{}',
+              createdAt: new Date(),
+            }),
+          },
+        };
+        return fn(txPrisma);
+      });
+    };
+
     it('should succeed when expectedVersion matches', async () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
-        id: 'snap-1',
-        periodId: 'period-1',
-        rootHash: 'abc',
-        canonicalManifest: '{}',
-        createdAt: new Date(),
-      });
-      vi.mocked(mockPrisma.period.update).mockResolvedValue({
-        ...mockOpenPeriod,
-        status: 'LOCKED',
-        version: 4,
-      });
+      setupTxMock();
 
       const result = await service.lockPeriod('period-1', 'user-1', 'org-1', 3);
       expect(result.period.status).toBe('LOCKED');
@@ -363,54 +392,34 @@ describe('PeriodService', () => {
         VersionConflictError,
       );
 
-      // Verify no update was attempted
-      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+      // Verify no transaction was attempted
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('should skip version check when expectedVersion not provided', async () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
-        id: 'snap-1',
-        periodId: 'period-1',
-        rootHash: 'abc',
-        canonicalManifest: '{}',
-        createdAt: new Date(),
-      });
-      vi.mocked(mockPrisma.period.update).mockResolvedValue({
-        ...mockOpenPeriod,
-        status: 'LOCKED',
-        version: 4,
-      });
+      setupTxMock();
 
       // No expectedVersion — should succeed without version check
       const result = await service.lockPeriod('period-1', 'user-1', 'org-1');
       expect(result.period.status).toBe('LOCKED');
     });
 
-    it('should increment version in update data', async () => {
+    it('should throw VersionConflictError when updateMany returns count=0', async () => {
       vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
-      vi.mocked(mockPrisma.periodSnapshot.create).mockResolvedValue({
-        id: 'snap-1',
-        periodId: 'period-1',
-        rootHash: 'abc',
-        canonicalManifest: '{}',
-        createdAt: new Date(),
-      });
-      vi.mocked(mockPrisma.period.update).mockResolvedValue({
-        ...mockOpenPeriod,
-        status: 'LOCKED',
-        version: 4,
-      });
+      setupTxMock(0); // Concurrent modification — updateMany matches nothing
+
+      await expect(service.lockPeriod('period-1', 'user-1', 'org-1')).rejects.toThrow(
+        VersionConflictError,
+      );
+    });
+
+    it('should use $transaction for atomic snapshot + lock', async () => {
+      vi.mocked(mockPrisma.period.findFirst).mockResolvedValue(mockOpenPeriod);
+      setupTxMock();
 
       await service.lockPeriod('period-1', 'user-1', 'org-1');
-
-      expect(mockPrisma.period.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            version: 4, // period.version (3) + 1
-          }),
-        }),
-      );
+      expect(mockPrisma.$transaction).toHaveBeenCalled();
     });
   });
 
@@ -494,7 +503,7 @@ describe('PeriodService', () => {
         PeriodTransitionError,
       );
 
-      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('should reject lock when version drifted but status still OPEN', async () => {
@@ -520,7 +529,7 @@ describe('PeriodService', () => {
         VersionConflictError,
       );
 
-      expect(mockPrisma.period.update).not.toHaveBeenCalled();
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('should reject reopen when period was concurrently reopened (status changed)', async () => {

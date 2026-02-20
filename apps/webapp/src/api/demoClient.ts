@@ -1393,6 +1393,12 @@ export class DemoApiClient extends ApiClient {
     periodId: string;
     autoPayOnLodge?: boolean;
   }): Promise<{ basReturn: BasReturn }> {
+    // Mirror server-side guard: period must be LOCKED
+    const period = this.periods.find((p) => p.id === data.periodId);
+    if (period && period.status !== 'LOCKED') {
+      throw new ApiError('Period must be LOCKED before preparing BAS', 400);
+    }
+
     const existingIdx = DEMO_BAS_RETURNS.findIndex((b) => b.periodId === data.periodId);
     if (existingIdx !== -1) {
       return { basReturn: DEMO_BAS_RETURNS[existingIdx] };
@@ -1414,6 +1420,12 @@ export class DemoApiClient extends ApiClient {
     basId: string,
     _data?: { autoPayOnLodge?: boolean },
   ): Promise<{ basReturn: BasReturn }> {
+    // Mirror server-side guard: BAS must be DRAFT to lodge
+    const existing = DEMO_BAS_RETURNS.find((b) => b.id === basId);
+    if (existing && existing.status !== 'DRAFT') {
+      throw new ApiError(`Cannot lodge BAS with status ${existing.status} (must be DRAFT)`, 400);
+    }
+
     const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
     if (idx !== -1) {
       DEMO_BAS_RETURNS[idx] = {
