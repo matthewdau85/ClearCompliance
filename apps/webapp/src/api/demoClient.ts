@@ -108,6 +108,7 @@ const PRISTINE_AI_ANOMALIES = JSON.parse(JSON.stringify(DEMO_AI_ANOMALIES));
 const PRISTINE_PAYTO_AGREEMENTS = JSON.parse(JSON.stringify(DEMO_PAYTO_AGREEMENTS));
 const PRISTINE_PERIODS = JSON.parse(JSON.stringify(DEMO_PERIODS));
 const PRISTINE_LEDGER_ENTRIES = JSON.parse(JSON.stringify(DEMO_LEDGER_ENTRIES));
+const PRISTINE_ALLOCATION_RESULTS = JSON.parse(JSON.stringify(DEMO_ALLOCATION_RESULTS));
 
 /**
  * Demo API Client
@@ -604,7 +605,7 @@ export class DemoApiClient extends ApiClient {
     return { allocation: result };
   }
 
-  async executeAllocations(_data: {
+  async executeAllocations(data: {
     periodId: string;
     allocations: Array<{
       taxType: string;
@@ -612,10 +613,34 @@ export class DemoApiClient extends ApiClient {
       targetAccountId: string;
     }>;
   }): Promise<{ success: boolean; entriesCreated: number; entryIds: string[] }> {
+    // Persist allocation changes so recalculation reflects executed amounts
+    const alloc = DEMO_ALLOCATION_RESULTS[data.periodId];
+    if (alloc) {
+      for (const exec of data.allocations) {
+        const rec = alloc.recommendations.find(
+          (r) => r.taxType === exec.taxType && r.targetAccountId === exec.targetAccountId,
+        );
+        if (rec) {
+          rec.currentAllocatedCents += exec.amountCents;
+          rec.recommendedAllocationCents = Math.max(
+            0,
+            rec.recommendedAllocationCents - exec.amountCents,
+          );
+        }
+      }
+      alloc.totalAllocatedCents = alloc.recommendations.reduce(
+        (s, r) => s + r.currentAllocatedCents,
+        0,
+      );
+      alloc.totalGapCents = alloc.recommendations.reduce(
+        (s, r) => s + r.recommendedAllocationCents,
+        0,
+      );
+    }
     return {
       success: true,
-      entriesCreated: _data.allocations.length,
-      entryIds: _data.allocations.map((_, i) => `demo_alloc_entry_${Date.now()}_${i}`),
+      entriesCreated: data.allocations.length,
+      entryIds: data.allocations.map((_, i) => `demo_alloc_entry_${Date.now()}_${i}`),
     };
   }
 
@@ -627,19 +652,48 @@ export class DemoApiClient extends ApiClient {
   // Reconciliation
   // ============================================================================
 
-  async reconcilePeriod(_periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
-    return { reconciliation: DEMO_RECONCILIATION_RESULT };
+  // Per-period reconciliation state — reconcilePeriod sets status to BALANCED
+  private reconciledPeriods = new Set<string>();
+
+  async reconcilePeriod(periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
+    this.reconciledPeriods.add(periodId);
+    const result = this.getReconResult(periodId);
+    return { reconciliation: result };
   }
 
-  async getReconciliation(_periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
-    return { reconciliation: DEMO_RECONCILIATION_RESULT };
+  async getReconciliation(periodId: string): Promise<{ reconciliation: ReconciliationResult }> {
+    return { reconciliation: this.getReconResult(periodId) };
   }
 
-  async canLockPeriod(_periodId: string): Promise<{ canLock: boolean; reason?: string }> {
+  async canLockPeriod(periodId: string): Promise<{ canLock: boolean; reason?: string }> {
+    const reconciled = this.reconciledPeriods.has(periodId);
     return {
-      canLock: DEMO_RECONCILIATION_RESULT.canLock,
-      reason: DEMO_RECONCILIATION_RESULT.lockBlockReason,
+      canLock: reconciled,
+      reason: reconciled ? undefined : DEMO_RECONCILIATION_RESULT.lockBlockReason,
     };
+  }
+
+  private getReconResult(periodId: string): ReconciliationResult {
+    if (this.reconciledPeriods.has(periodId)) {
+      // After reconciliation: BALANCED with zero variances
+      return {
+        ...DEMO_RECONCILIATION_RESULT,
+        periodId,
+        status: 'BALANCED',
+        canLock: true,
+        lockBlockReason: undefined as any,
+        reconciledAt: new Date().toISOString(),
+        totalVarianceCents: 0,
+        variances: DEMO_RECONCILIATION_RESULT.variances.map((v) => ({
+          ...v,
+          actualCents: v.expectedCents,
+          varianceCents: 0,
+          variancePercent: 0,
+          status: 'MATCHED',
+        })),
+      };
+    }
+    return { ...DEMO_RECONCILIATION_RESULT, periodId };
   }
 
   // ============================================================================
@@ -1691,10 +1745,17 @@ export class DemoApiClient extends ApiClient {
     restore(DEMO_AI_ANOMALIES, PRISTINE_AI_ANOMALIES);
     restore(DEMO_PAYTO_AGREEMENTS, PRISTINE_PAYTO_AGREEMENTS);
 
+    // Restore allocation results (Record, not array)
+    for (const key of Object.keys(DEMO_ALLOCATION_RESULTS)) {
+      delete DEMO_ALLOCATION_RESULTS[key];
+    }
+    Object.assign(DEMO_ALLOCATION_RESULTS, JSON.parse(JSON.stringify(PRISTINE_ALLOCATION_RESULTS)));
+
     // Reset instance-level state
     this.periods = JSON.parse(JSON.stringify(PRISTINE_PERIODS));
     this.ledgerEntries = JSON.parse(JSON.stringify(PRISTINE_LEDGER_ENTRIES));
     this.orgSettings = { ...DemoApiClient.DEFAULT_SETTINGS };
+    this.reconciledPeriods.clear();
     localStorage.removeItem(DemoApiClient.SETTINGS_KEY);
 
     // Vary seeded counts per dataset to match server behavior
