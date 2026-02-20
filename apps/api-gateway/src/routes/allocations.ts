@@ -23,18 +23,7 @@ const ExecuteAllocationsRequestSchema = z.object({
   allocations: z
     .array(
       z.object({
-        taxType: z.enum([
-          'PAYGW',
-          'GST',
-          'SUPER',
-          'FBT',
-          'PAYGI',
-          'MEDICARE',
-          'FTC',
-          'WET',
-          'LCT',
-          'PAYROLL_TAX',
-        ]),
+        taxType: z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT']),
         amountCents: z.number().int().positive(),
         targetAccountId: z.string().min(1),
       }),
@@ -162,7 +151,6 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
                       'FTC',
                       'WET',
                       'LCT',
-                      'PAYROLL_TAX',
                     ],
                   },
                   amountCents: { type: 'integer' },

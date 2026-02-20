@@ -35,13 +35,6 @@ import { WetCalculator } from './wetCalculator.js';
 import type { WetConfig, WetInput, WetResult } from './wetCalculator.js';
 import { LctCalculator } from './lctCalculator.js';
 import type { LctConfig, LctInput, LctResult } from './lctCalculator.js';
-import { PayrollTaxCalculator } from './payrollTaxCalculator.js';
-import type {
-  PayrollTaxConfig,
-  PayrollTaxInput,
-  PayrollTaxResult,
-} from './payrollTaxCalculator.js';
-
 export interface TaxCalculationSuite {
   paygw: PaygwCalculator;
   gst: GstCalculator;
@@ -52,7 +45,6 @@ export interface TaxCalculationSuite {
   ftc?: FtcCalculator;
   wet?: WetCalculator;
   lct?: LctCalculator;
-  payrollTax?: PayrollTaxCalculator;
 }
 
 export interface TaxFacadeConfig {
@@ -65,7 +57,6 @@ export interface TaxFacadeConfig {
   ftcConfig?: FtcConfig;
   wetConfig?: WetConfig;
   lctConfig?: LctConfig;
-  payrollTaxConfig?: PayrollTaxConfig;
 }
 
 /**
@@ -93,9 +84,6 @@ export class TaxFacade {
       ...(config.ftcConfig && { ftc: new FtcCalculator(config.ftcConfig) }),
       ...(config.wetConfig && { wet: new WetCalculator(config.wetConfig) }),
       ...(config.lctConfig && { lct: new LctCalculator(config.lctConfig) }),
-      ...(config.payrollTaxConfig && {
-        payrollTax: new PayrollTaxCalculator(config.payrollTaxConfig),
-      }),
     };
   }
 
@@ -160,14 +148,6 @@ export class TaxFacade {
       throw new Error('Luxury Car Tax calculator not configured');
     }
     return this.calculators.lct.calculate(input);
-  }
-
-  /** Calculate Payroll Tax */
-  calculatePayrollTax(input: PayrollTaxInput): PayrollTaxResult {
-    if (!this.calculators.payrollTax) {
-      throw new Error('Payroll Tax calculator not configured');
-    }
-    return this.calculators.payrollTax.calculate(input);
   }
 
   /** Get individual calculator instances for advanced usage */

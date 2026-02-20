@@ -26,20 +26,7 @@ const UpdateSettingsSchema = z.object({
   autoSweepEnabled: z.boolean().optional(),
   sweepFrequency: z.enum(['WEEKLY', 'FORTNIGHTLY', 'MONTHLY']).optional(),
   enabledTaxTypes: z
-    .array(
-      z.enum([
-        'PAYGW',
-        'GST',
-        'SUPER',
-        'FBT',
-        'MEDICARE',
-        'PAYGI',
-        'FTC',
-        'WET',
-        'LCT',
-        'PAYROLL_TAX',
-      ]),
-    )
+    .array(z.enum(['PAYGW', 'GST', 'SUPER', 'FBT', 'MEDICARE', 'PAYGI', 'FTC', 'WET', 'LCT']))
     .optional(),
   autoIngestEnabled: z.boolean().optional(),
   paymentTimingStrategy: z.enum(['IMMEDIATE', 'DUE_DATE', 'CUSTOM']).optional(),

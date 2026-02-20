@@ -26,7 +26,6 @@ import {
   FtcCalculator,
   WetCalculator,
   LctCalculator,
-  PayrollTaxCalculator,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -100,8 +99,6 @@ export interface CalculateTaxInput {
     rebateAlreadyClaimedCents?: number;
     /** LCT: Whether car is fuel-efficient */
     isFuelEfficient?: boolean;
-    /** Payroll Tax: State jurisdiction */
-    jurisdiction?: string;
     /** Employee has not provided a TFN (47% withholding for residents) */
     noTfnProvided?: boolean;
   };
@@ -178,9 +175,6 @@ export class TaxCalculationService {
 
       case 'LCT':
         return this.calculateLct(plugin, input, calculatedAt);
-
-      case 'PAYROLL_TAX':
-        return this.calculatePayrollTax(plugin, input, calculatedAt);
 
       default:
         throw new Error(`Unsupported tax type: ${input.taxType}`);
@@ -508,41 +502,6 @@ export class TaxCalculationService {
         thresholdCents: result.thresholdCents,
         taxableAmountCents: result.taxableAmountCents,
         isFuelEfficient: result.isFuelEfficient,
-      },
-    };
-  }
-
-  private calculatePayrollTax(
-    plugin: Plugin,
-    input: CalculateTaxInput,
-    calculatedAt: string,
-  ): CalculateTaxResult {
-    if (!plugin.payrollTaxConfig) {
-      throw new Error(`Plugin ${plugin.manifest.id} does not support Payroll Tax`);
-    }
-    const calculator = new PayrollTaxCalculator(plugin.payrollTaxConfig);
-    const jurisdiction = (input.options?.jurisdiction ??
-      'NSW') as import('@clearcompliance/shared').PayrollTaxJurisdiction;
-    const result = calculator.calculate({
-      annualPayrollCents: input.amountCents,
-      jurisdiction,
-    });
-
-    return {
-      taxType: 'PAYROLL_TAX',
-      inputAmountCents: input.amountCents,
-      taxAmountCents: result.totalPayrollTaxCents,
-      resultAmountCents: result.totalPayrollTaxCents,
-      effectiveRate:
-        result.annualPayrollCents > 0 ? result.totalPayrollTaxCents / result.annualPayrollCents : 0,
-      pluginId: plugin.manifest.id,
-      calculatedAt,
-      details: {
-        jurisdiction: result.jurisdiction,
-        thresholdCents: result.thresholdCents,
-        taxablePayrollCents: result.taxablePayrollCents,
-        payrollTaxCents: result.payrollTaxCents,
-        mentalHealthSurchargeCents: result.mentalHealthSurchargeCents,
       },
     };
   }

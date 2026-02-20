@@ -141,18 +141,7 @@ export class DemoApiClient extends ApiClient {
     activeTaxSpecIds: [],
     autoSweepEnabled: true,
     sweepFrequency: 'MONTHLY',
-    enabledTaxTypes: [
-      'PAYGW',
-      'GST',
-      'SUPER',
-      'FBT',
-      'MEDICARE',
-      'PAYGI',
-      'FTC',
-      'WET',
-      'LCT',
-      'PAYROLL_TAX',
-    ],
+    enabledTaxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'MEDICARE', 'PAYGI', 'FTC', 'WET', 'LCT'],
     autoIngestEnabled: true,
     lastIngestAt: '2026-02-01T09:15:03.400Z',
     termsAcceptedAt: '2024-06-15T00:00:00.000Z',
@@ -790,18 +779,7 @@ export class DemoApiClient extends ApiClient {
           jurisdiction: 'AU',
           effectiveFrom: '2025-07-01',
           effectiveTo: null,
-          taxTypes: [
-            'PAYGW',
-            'GST',
-            'SUPER',
-            'FBT',
-            'PAYGI',
-            'MEDICARE',
-            'FTC',
-            'WET',
-            'LCT',
-            'PAYROLL_TAX',
-          ],
+          taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'],
         },
         {
           id: 'au-2024',
@@ -844,17 +822,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async calculateTax(data: {
-    taxType:
-      | 'PAYGW'
-      | 'GST'
-      | 'SUPER'
-      | 'FBT'
-      | 'MEDICARE'
-      | 'PAYGI'
-      | 'FTC'
-      | 'WET'
-      | 'LCT'
-      | 'PAYROLL_TAX';
+    taxType: 'PAYGW' | 'GST' | 'SUPER' | 'FBT' | 'MEDICARE' | 'PAYGI' | 'FTC' | 'WET' | 'LCT';
     amountCents: number;
     effectiveDate: string;
     options?: {
@@ -887,7 +855,6 @@ export class DemoApiClient extends ApiClient {
       FTC: 0.496,
       WET: 0.29,
       LCT: 0.33,
-      PAYROLL_TAX: 0.0545,
     };
     const rate = rates[data.taxType] || 0.1;
     return {
@@ -909,18 +876,7 @@ export class DemoApiClient extends ApiClient {
       jurisdiction: 'AU',
       effectiveFrom: '2025-07-01',
       effectiveTo: null,
-      taxTypes: [
-        'PAYGW',
-        'GST',
-        'SUPER',
-        'FBT',
-        'PAYGI',
-        'MEDICARE',
-        'FTC',
-        'WET',
-        'LCT',
-        'PAYROLL_TAX',
-      ],
+      taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'],
       rates: { gst: 0.1, super: 0.12, fbt: 0.47, medicareLevy: 0.02 },
       penaltyConfig: {
         gicAnnualRate: 0.1122,
@@ -2304,18 +2260,7 @@ export class DemoApiClient extends ApiClient {
       enabledTaxTypes:
         this.orgSettings.enabledTaxTypes.length > 0
           ? this.orgSettings.enabledTaxTypes
-          : [
-              'PAYGW',
-              'GST',
-              'SUPER',
-              'FBT',
-              'MEDICARE',
-              'PAYGI',
-              'FTC',
-              'WET',
-              'LCT',
-              'PAYROLL_TAX',
-            ],
+          : ['PAYGW', 'GST', 'SUPER', 'FBT', 'MEDICARE', 'PAYGI', 'FTC', 'WET', 'LCT'],
       lastIngestAt: this.orgSettings.lastIngestAt || '2026-02-01T09:15:03.400Z',
       isDue: true,
       nextRunAt: '2026-03-01T02:00:00.000Z',

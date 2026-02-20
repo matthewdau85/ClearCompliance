@@ -570,7 +570,6 @@ export function StartupWizard() {
                             { value: 'FTC', label: 'Fuel Tax Credits' },
                             { value: 'WET', label: 'Wine Equalisation Tax' },
                             { value: 'LCT', label: 'Luxury Car Tax' },
-                            { value: 'PAYROLL_TAX', label: 'Payroll Tax' },
                           ].map(({ value, label }) => (
                             <label key={value} className="flex items-center gap-2 text-sm">
                               <input
