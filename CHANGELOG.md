@@ -2,6 +2,23 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.36.0] — 2026-02-21
+
+### Added
+
+- *(webapp)* Improved data seed selection UX — numbered step indicator, "Selected" badge, amber confirm state, dashed placeholder
+- *(docs)* 22 multi-disciplinary platform assessment personas (CISO, tax law, ATO auditor, VC, BAS agent, pentest, accessibility, AI ethics, DR specialist, and 13 more)
+
+### Bug Fixes
+
+- *(webapp)* Cross-page data unification — every mutation now invalidates all related query keys across pages
+- *(webapp)* Fix demo data: per-period reconciliation results, missing Q4 BAS payment ledger entries, Q3 ATO reference number
+- *(webapp)* BAS lodgment now only satisfies BAS_LODGMENT obligations (not SUPER/PAYGW), handles OVERDUE status
+- *(webapp)* BasWorkflowPage overdue banner filtered to BAS_LODGMENT obligations only
+- *(webapp)* Reset Workflow button now re-shows the DemoGuide on the dashboard (was clearing localStorage without updating React state)
+- *(webapp)* Fix ingest-sweep hook using wrong query key (`basReturns` → `bas`)
+- *(webapp)* Add missing cross-invalidation to useLedger (bas), usePayTo (bas, obligations), useIngestSweep (reconciliation, obligations, nextActions)
+
 ## [1.35.3] — 2026-02-21
 
 ### Bug Fixes

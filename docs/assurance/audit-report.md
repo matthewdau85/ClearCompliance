@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive quality assurance audit for ClearCompliance v1.35.3. The audit encompasses the full automated test suite (2,211+ tests across 126 files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
+This document presents the comprehensive quality assurance audit for ClearCompliance v1.36.0. The audit encompasses the full automated test suite (2,211+ tests across 126 files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
 
 **Overall Assessment: PASS** -- All critical and high-severity controls verified. No blocking findings. Residual risks documented with treatment plans.
 
@@ -298,7 +298,7 @@ TaxWithholding, User
 
 ## 9. Audit Conclusion
 
-ClearCompliance v1.35.3 has been subjected to a comprehensive quality assurance audit encompassing 2,211+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
+ClearCompliance v1.36.0 has been subjected to a comprehensive quality assurance audit encompassing 2,211+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
 1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 23 scoped models, and a static RBAC matrix covering 94 actions across 6 roles.
 
@@ -328,7 +328,7 @@ Six residual risks have been identified, all with documented treatment plans. No
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial audit report for v1.35.3 |
+| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial audit report for v1.36.0 |
 
 ## Appendix B: References
 

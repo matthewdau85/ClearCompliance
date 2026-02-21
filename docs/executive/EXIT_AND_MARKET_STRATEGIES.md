@@ -2,7 +2,7 @@
 
 **Date:** 20 February 2026
 **Classification:** Founder-only strategic document
-**Status:** Pre-revenue analysis based on current prototype (v1.35.3)
+**Status:** Pre-revenue analysis based on current prototype (v1.36.0)
 
 ---
 
@@ -328,4 +328,4 @@ Month 12-18: Decision Point
 
 ---
 
-*Document prepared: 20 February 2026 | ClearCompliance v1.35.3 | Pre-revenue*
+*Document prepared: 20 February 2026 | ClearCompliance v1.36.0 | Pre-revenue*

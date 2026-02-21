@@ -579,5 +579,5 @@ Low Prob    | R-004      | R-008         | R-003, R-009 | R-001, R-005
 
 ---
 
-*AWS Deployment Architecture v1.35.3 — ClearCompliance APGMS*
+*AWS Deployment Architecture v1.36.0 — ClearCompliance APGMS*
 *Date: 2026-02-18*

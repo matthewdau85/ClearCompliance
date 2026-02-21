@@ -116,7 +116,7 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 | Connector integrations | 17 (accounting, banking, payroll, ATO, payments) |
 | Webapp pages | 33 |
 | Documentation files | 165+ |
-| Platform version | v1.35.3 |
+| Platform version | v1.36.0 |
 | Time to build | ~12 months (solo) |
 | Estimated replication cost | $500k-$1M (team of 5, 12-18 months) |
 
@@ -133,4 +133,4 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 
 ---
 
-*Package prepared: 20 February 2026 | ClearCompliance v1.35.3 | Prototype status*
+*Package prepared: 20 February 2026 | ClearCompliance v1.36.0 | Prototype status*

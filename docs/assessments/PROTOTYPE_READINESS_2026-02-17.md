@@ -394,7 +394,7 @@ pnpm demo:seed && pnpm dev
 
 ---
 
-## 9. Platform Statistics (v1.35.3)
+## 9. Platform Statistics (v1.36.0)
 
 | Metric | Value |
 |--------|-------|

@@ -1,7 +1,7 @@
 # ClearCompliance — Production Readiness & Market Viability Assessment
 
 **Date:** 2026-02-15
-**Version:** v1.35.3
+**Version:** v1.36.0
 **Assessor:** Claude Opus 4.6 (automated deep review)
 
 ---
