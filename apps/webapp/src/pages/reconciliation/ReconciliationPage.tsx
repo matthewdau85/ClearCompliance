@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -127,7 +128,8 @@ export function ReconciliationPage() {
       );
       markStepComplete('reconciled_period');
       if (searchParams.get('from') === 'workflow') {
-        setTimeout(() => navigate('/workflow'), 750);
+        const pid = searchParams.get('periodId');
+        setTimeout(() => navigate(`/workflow${pid ? `?periodId=${pid}` : ''}`), 750);
       }
     } catch (err) {
       showError(
@@ -155,6 +157,14 @@ export function ReconciliationPage() {
   return (
     <div className="space-y-8">
       <DesktopOnlyBanner feature="Reconciliation" />
+      {searchParams.get('from') === 'workflow' && (
+        <Link
+          to={`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to BAS Workflow
+        </Link>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Reconciliation</h1>

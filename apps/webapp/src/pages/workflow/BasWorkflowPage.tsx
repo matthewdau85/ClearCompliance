@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Download,
   BookOpen,
@@ -49,6 +49,7 @@ export interface StepInputs {
   hasReviewAllocateComplete?: boolean;
   hasReconciled: boolean;
   hasBasPrepared: boolean;
+  hasBasAccepted: boolean;
   hasBasLodged: boolean;
 }
 
@@ -67,6 +68,7 @@ export function deriveStepStatuses(
     hasReviewAllocateComplete,
     hasReconciled,
     hasBasPrepared,
+    hasBasAccepted,
     hasBasLodged,
   } = inputs;
 
@@ -88,11 +90,11 @@ export function deriveStepStatuses(
   const s3: StepStatus =
     s2 !== 'complete' ? 'pending' : hasReconciled || hasBasPrepared ? 'complete' : 'current';
 
-  // Step 4: Prepare BAS — complete if BAS lodged, current if BAS prepared
+  // Step 4: Prepare BAS — complete if accepted or lodged, current if prepared
   const s4: StepStatus =
     s3 !== 'complete'
       ? 'pending'
-      : hasBasLodged
+      : hasBasAccepted || hasBasLodged
         ? 'complete'
         : hasBasPrepared
           ? 'current'
@@ -171,7 +173,10 @@ function StepConnector({ status }: { status: StepStatus }) {
 
 export function BasWorkflowPage() {
   const client = useApiClient();
-  const [selectedPeriodId, setSelectedPeriodId] = useState<string>('');
+  const [searchParams] = useSearchParams();
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string>(
+    () => searchParams.get('periodId') || '',
+  );
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: integrationsData, isLoading: integrationsLoading } = useIntegrations(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -180,6 +185,7 @@ export function BasWorkflowPage() {
   const prepareBas = usePrepareBas(client);
   const [pullResult, setPullResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [prepareResult, setPrepareResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [basAccepted, setBasAccepted] = useState(false);
 
   const isLoading = periodsLoading || integrationsLoading || basLoading;
 
@@ -217,6 +223,12 @@ export function BasWorkflowPage() {
       setSelectedPeriodId((needsWork ?? actionablePeriods[0]).periodId);
     }
   }, [actionablePeriods, selectedPeriodId]);
+
+  // Reset accept state when period changes
+  useEffect(() => {
+    setBasAccepted(false);
+    setPrepareResult(null);
+  }, [selectedPeriodId]);
 
   const activePeriod = periods.find((p: Period) => p.id === selectedPeriodId) ?? null;
   const activeBas = basReturns.find((b: BasReturn) => b.periodId === selectedPeriodId) ?? null;
@@ -307,6 +319,7 @@ export function BasWorkflowPage() {
     hasReviewAllocateComplete,
     hasReconciled,
     hasBasPrepared,
+    hasBasAccepted: basAccepted || hasBasLodged,
     hasBasLodged,
   });
 
@@ -326,7 +339,7 @@ export function BasWorkflowPage() {
             ? `${connectedIntegrations.length} connected — click Pull Data to sync`
             : 'No integrations connected yet',
       actionLabel: hasIntegrations ? 'Manage Integrations' : 'Connect Now',
-      actionHref: '/integrations',
+      actionHref: '/integrations?from=workflow',
       icon: step1Status === 'complete' ? Download : Plug,
     },
     {
@@ -340,7 +353,9 @@ export function BasWorkflowPage() {
         ? `Working period: ${formatDate(activePeriod.startDate)} — ${formatDate(activePeriod.endDate)}`
         : 'Create a period to begin',
       actionLabel: activePeriod ? 'View Ledger' : 'Create Period',
-      actionHref: activePeriod ? `/ledger?periodId=${activePeriod.id}&from=workflow` : '/periods',
+      actionHref: activePeriod
+        ? `/ledger?periodId=${activePeriod.id}&from=workflow`
+        : '/periods?from=workflow',
       secondaryActionLabel: activePeriod ? 'Allocate Taxes' : undefined,
       secondaryActionHref: activePeriod
         ? `/allocations?periodId=${activePeriod.id}&from=workflow`
@@ -372,17 +387,23 @@ export function BasWorkflowPage() {
       number: 4,
       title: 'Prepare BAS',
       subtitle: 'Build your quarterly tax report',
-      description: hasBasPrepared
-        ? 'BAS has been prepared from your ledger data. Review all fields before lodging.'
-        : periodEntryCount > 0
-          ? 'BAS will be auto-prepared from your ledger data.'
-          : 'Auto-fill your Business Activity Statement from ingested data. Review all fields before lodging.',
+      description:
+        basAccepted || hasBasLodged
+          ? 'BAS accepted — ready to lodge.'
+          : hasBasPrepared
+            ? 'Review the BAS values below, then accept to proceed to lodgment.'
+            : periodEntryCount > 0
+              ? 'BAS will be auto-prepared from your ledger data.'
+              : 'Auto-fill your Business Activity Statement from ingested data. Review all fields before lodging.',
       status: step4Status,
-      detail: hasBasPrepared
-        ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
-        : prepareBas.isPending
-          ? 'Preparing BAS from ledger data...'
-          : 'Waiting for ledger data',
+      detail:
+        basAccepted || hasBasLodged
+          ? `BAS accepted — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
+          : hasBasPrepared
+            ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
+            : prepareBas.isPending
+              ? 'Preparing BAS from ledger data...'
+              : 'Waiting for ledger data',
       actionLabel: hasBasPrepared ? 'Review BAS' : 'View BAS Page',
       actionHref: hasBasPrepared
         ? `/bas?basId=${basForActivePeriod?.id ?? ''}&from=workflow`
@@ -403,7 +424,7 @@ export function BasWorkflowPage() {
         : 'Ready to lodge after BAS review',
       actionLabel: hasBasLodged ? 'View Evidence' : 'Lodge BAS',
       actionHref: hasBasLodged
-        ? '/evidence'
+        ? `/evidence?periodId=${activePeriod?.id}&from=workflow`
         : basForActivePeriod
           ? `/bas?basId=${basForActivePeriod.id}&from=workflow`
           : '/bas',
@@ -713,6 +734,12 @@ export function BasWorkflowPage() {
                               )}
                             </Button>
                           )}
+                        {step.number === 4 && hasBasPrepared && !basAccepted && !hasBasLodged && (
+                          <Button size="sm" variant="default" onClick={() => setBasAccepted(true)}>
+                            <CheckCircle className="mr-1.5 h-3 w-3" />
+                            Accept BAS
+                          </Button>
+                        )}
                         {step.number === 1 && hasIntegrations && (
                           <Button
                             size="sm"
