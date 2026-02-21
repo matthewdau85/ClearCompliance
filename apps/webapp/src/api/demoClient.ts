@@ -417,7 +417,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listPeriods(): Promise<{ periods: Period[] }> {
-    return { periods: this.periods };
+    return { periods: [...this.periods] };
   }
 
   async getPeriod(periodId: string): Promise<{ period: Period }> {
@@ -589,7 +589,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listAccounts(): Promise<{ accounts: Account[] }> {
-    return { accounts: DEMO_ACCOUNTS };
+    return { accounts: [...DEMO_ACCOUNTS] };
   }
 
   async createAccount(data: {
@@ -710,7 +710,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async getTaxAccountBalances(): Promise<{ balances: TaxAccountBalance[] }> {
-    return { balances: DEMO_TAX_ACCOUNT_BALANCES };
+    return { balances: [...DEMO_TAX_ACCOUNT_BALANCES] };
   }
 
   // ============================================================================
@@ -988,7 +988,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async getNextActions(): Promise<{ actions: NextAction[] }> {
-    return { actions: DEMO_NEXT_ACTIONS };
+    return { actions: [...DEMO_NEXT_ACTIONS] };
   }
 
   // ============================================================================
@@ -1211,11 +1211,11 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listConnectors(): Promise<{ connectors: ConnectorInfo[] }> {
-    return { connectors: DEMO_CONNECTORS };
+    return { connectors: [...DEMO_CONNECTORS] };
   }
 
   async listIntegrations(): Promise<{ integrations: Integration[] }> {
-    return { integrations: DEMO_INTEGRATIONS };
+    return { integrations: [...DEMO_INTEGRATIONS] };
   }
 
   async getIntegration(integrationId: string): Promise<{ integration: Integration }> {
@@ -1291,7 +1291,7 @@ export class DemoApiClient extends ApiClient {
 
   async getSyncHistory(_integrationId: string): Promise<{ history: SyncLog[] }> {
     const logs = DEMO_SYNC_LOGS.filter((l) => l.integrationId === _integrationId);
-    return { history: logs.length > 0 ? logs : DEMO_SYNC_LOGS };
+    return { history: logs.length > 0 ? logs : [...DEMO_SYNC_LOGS] };
   }
 
   async disconnectIntegration(integrationId: string): Promise<void> {
@@ -1571,7 +1571,7 @@ export class DemoApiClient extends ApiClient {
       const filtered = DEMO_BAS_RETURNS.filter((b) => b.periodId === _periodId);
       return { basReturns: filtered };
     }
-    return { basReturns: DEMO_BAS_RETURNS };
+    return { basReturns: [...DEMO_BAS_RETURNS] };
   }
 
   async getBasReturn(basId: string): Promise<{ basReturn: BasReturn }> {
@@ -1752,7 +1752,7 @@ export class DemoApiClient extends ApiClient {
   async aiChatHistory(
     sessionId: string,
   ): Promise<{ messages: AiChatMessage[]; sessionId: string }> {
-    return { messages: DEMO_AI_CHAT_HISTORY, sessionId };
+    return { messages: [...DEMO_AI_CHAT_HISTORY], sessionId };
   }
 
   async aiSearch(query: string): Promise<AiSearchResponse> {
@@ -1794,7 +1794,7 @@ export class DemoApiClient extends ApiClient {
   async aiScanAnomalies(): Promise<AiAnomalyScanResult> {
     return {
       periodsAnalyzed: DEMO_PERIODS.length,
-      anomalies: DEMO_AI_ANOMALIES,
+      anomalies: [...DEMO_AI_ANOMALIES],
       message: `Scanned ${DEMO_PERIODS.length} periods. Found ${DEMO_AI_ANOMALIES.length} anomalies.`,
     };
   }
@@ -1880,20 +1880,25 @@ export class DemoApiClient extends ApiClient {
       timeSpentMinutes: data.timeSpentMinutes || 0,
     };
 
-    // Update course progress summary
+    // Update course progress summary (replace element, don't mutate)
     if (data.status === 'COMPLETED') {
-      const summary = DEMO_COURSE_PROGRESS_SUMMARIES.find((p) => p.courseId === data.courseId);
-      if (summary) {
+      const sumIdx = DEMO_COURSE_PROGRESS_SUMMARIES.findIndex(
+        (p) => p.courseId === data.courseId,
+      );
+      if (sumIdx !== -1) {
+        const summary = DEMO_COURSE_PROGRESS_SUMMARIES[sumIdx];
         const alreadyCompleted = summary.lessonProgress.some(
           (lp) => lp.lessonId === data.lessonId && lp.status === 'COMPLETED',
         );
-        if (!alreadyCompleted) {
-          summary.completedLessons = Math.min(summary.completedLessons + 1, summary.totalLessons);
-          summary.percentComplete = Math.round(
-            (summary.completedLessons / summary.totalLessons) * 100,
-          );
-        }
-        summary.lessonProgress.push(progress);
+        const newCompleted = alreadyCompleted
+          ? summary.completedLessons
+          : Math.min(summary.completedLessons + 1, summary.totalLessons);
+        DEMO_COURSE_PROGRESS_SUMMARIES[sumIdx] = {
+          ...summary,
+          completedLessons: newCompleted,
+          percentComplete: Math.round((newCompleted / summary.totalLessons) * 100),
+          lessonProgress: [...summary.lessonProgress, progress],
+        };
       }
     }
 
@@ -1901,7 +1906,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async listCertificates(): Promise<{ certificates: LearnCertificate[] }> {
-    return { certificates: DEMO_LEARN_CERTIFICATES };
+    return { certificates: [...DEMO_LEARN_CERTIFICATES] };
   }
 
   async seedCourses(): Promise<{ seeded: number }> {
@@ -1913,7 +1918,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listDemoDatasets(): Promise<{ datasets: DemoDataset[] }> {
-    return { datasets: DEMO_DATASETS };
+    return { datasets: [...DEMO_DATASETS] };
   }
 
   async resetDemoData(dataset: string): Promise<DemoResetResult> {
@@ -2019,7 +2024,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listRegulatorTokens(): Promise<{ tokens: RegulatorToken[] }> {
-    return { tokens: DEMO_REGULATOR_TOKENS };
+    return { tokens: [...DEMO_REGULATOR_TOKENS] };
   }
 
   async issueRegulatorToken(data: {
@@ -2048,10 +2053,13 @@ export class DemoApiClient extends ApiClient {
   }
 
   async revokeRegulatorToken(tokenId: string): Promise<void> {
-    const token = DEMO_REGULATOR_TOKENS.find((t) => t.id === tokenId);
-    if (token) {
-      token.isValid = false;
-      token.revokedAt = new Date().toISOString();
+    const idx = DEMO_REGULATOR_TOKENS.findIndex((t) => t.id === tokenId);
+    if (idx !== -1) {
+      DEMO_REGULATOR_TOKENS[idx] = {
+        ...DEMO_REGULATOR_TOKENS[idx],
+        isValid: false,
+        revokedAt: new Date().toISOString(),
+      };
     }
   }
 
@@ -2060,7 +2068,7 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listPayToAgreements(): Promise<{ agreements: PayToAgreement[] }> {
-    return { agreements: DEMO_PAYTO_AGREEMENTS };
+    return { agreements: [...DEMO_PAYTO_AGREEMENTS] };
   }
 
   async createPayToAgreement(data: {
@@ -2130,7 +2138,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async listPayToPayments(): Promise<{ payments: PayToPayment[] }> {
-    return { payments: DEMO_PAYTO_PAYMENTS };
+    return { payments: [...DEMO_PAYTO_PAYMENTS] };
   }
 
   // ============================================================================
@@ -2138,11 +2146,11 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async getTrustAccounts(): Promise<{ accounts: TrustAccount[] }> {
-    return { accounts: DEMO_TRUST_ACCOUNTS };
+    return { accounts: [...DEMO_TRUST_ACCOUNTS] };
   }
 
   async getTrustAccountSummary(): Promise<{ summary: TrustAccountSummary }> {
-    return { summary: DEMO_TRUST_SUMMARY };
+    return { summary: { ...DEMO_TRUST_SUMMARY } };
   }
 
   async fundTrustAccount(data: {
@@ -2151,12 +2159,18 @@ export class DemoApiClient extends ApiClient {
     description?: string;
     periodId: string;
   }): Promise<{ entry: unknown }> {
-    // Update trust summary balances
-    DEMO_TRUST_SUMMARY.totalBalanceCents += data.amountCents;
-    // Update individual trust account balance if found
-    const account = DEMO_TRUST_ACCOUNTS.find((a) => a.accountId === data.accountId);
-    if (account) {
-      account.balanceCents = (account.balanceCents || 0) + data.amountCents;
+    // Update trust summary balances (create new object to break reference)
+    Object.assign(DEMO_TRUST_SUMMARY, {
+      ...DEMO_TRUST_SUMMARY,
+      totalBalanceCents: DEMO_TRUST_SUMMARY.totalBalanceCents + data.amountCents,
+    });
+    // Update individual trust account balance if found (replace element, don't mutate)
+    const accIdx = DEMO_TRUST_ACCOUNTS.findIndex((a) => a.accountId === data.accountId);
+    if (accIdx !== -1) {
+      DEMO_TRUST_ACCOUNTS[accIdx] = {
+        ...DEMO_TRUST_ACCOUNTS[accIdx],
+        balanceCents: (DEMO_TRUST_ACCOUNTS[accIdx].balanceCents || 0) + data.amountCents,
+      };
     }
     return {
       entry: {
@@ -2269,10 +2283,13 @@ export class DemoApiClient extends ApiClient {
   }
 
   async revokeAgentAccess(clientOrgId: string, _reason?: string): Promise<{ message: string }> {
-    const client = DEMO_AGENT_CLIENTS.find((c) => c.clientOrganisationId === clientOrgId);
-    if (client) {
-      client.revokedAt = new Date().toISOString();
-      client.revokedByUserId = 'demo_user_admin';
+    const idx = DEMO_AGENT_CLIENTS.findIndex((c) => c.clientOrganisationId === clientOrgId);
+    if (idx !== -1) {
+      DEMO_AGENT_CLIENTS[idx] = {
+        ...DEMO_AGENT_CLIENTS[idx],
+        revokedAt: new Date().toISOString(),
+        revokedByUserId: 'demo_user_admin',
+      };
     }
     return { message: 'Agent access revoked (demo)' };
   }
