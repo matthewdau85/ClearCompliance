@@ -31,6 +31,10 @@ export function useReconcilePeriod(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['reconciliation', periodId] });
       queryClient.invalidateQueries({ queryKey: ['canLock', periodId] });
       queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['periods'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['allocations', periodId] });
     },
   });
 }

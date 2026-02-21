@@ -41,11 +41,16 @@ export function useLodgeBas(client: ApiClient) {
     mutationFn: ({ basId, autoPayOnLodge }: { basId: string; autoPayOnLodge?: boolean }) =>
       client.lodgeBas(basId, { autoPayOnLodge }),
     onSuccess: () => {
+      // Broad invalidation — lodging BAS touches nearly every domain
       queryClient.invalidateQueries({ queryKey: ['bas'] });
       queryClient.invalidateQueries({ queryKey: ['ledger'] });
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
       queryClient.invalidateQueries({ queryKey: ['nextActions'] });
       queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['periods'] });
+      queryClient.invalidateQueries({ queryKey: ['reconciliation'] });
+      queryClient.invalidateQueries({ queryKey: ['evidence'] });
+      queryClient.invalidateQueries({ queryKey: ['audit'] });
       queryClient.invalidateQueries({ queryKey: ['paytoAgreements'] });
       queryClient.invalidateQueries({ queryKey: ['paytoPayments'] });
     },

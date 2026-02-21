@@ -71,6 +71,7 @@ import {
   DEMO_CONNECTORS,
   DEMO_INTEGRATIONS,
   DEMO_RECONCILIATION_RESULT,
+  DEMO_RECONCILIATION_RESULTS,
   DEMO_ALLOCATION_RESULTS,
   DEMO_TAX_ACCOUNT_BALANCES,
   DEMO_NEXT_ACTIONS,
@@ -733,24 +734,30 @@ export class DemoApiClient extends ApiClient {
 
   async canLockPeriod(periodId: string): Promise<{ canLock: boolean; reason?: string }> {
     const reconciled = this.reconciledPeriods.has(periodId);
+    const periodData = DEMO_RECONCILIATION_RESULTS[periodId];
+    // Locked/archived periods already passed reconciliation
+    if (periodData && periodData.status === 'BALANCED') {
+      return { canLock: true };
+    }
     return {
       canLock: reconciled,
-      reason: reconciled ? undefined : DEMO_RECONCILIATION_RESULT.lockBlockReason,
+      reason: reconciled ? undefined : (periodData?.lockBlockReason ?? 'Reconciliation required'),
     };
   }
 
   private getReconResult(periodId: string): ReconciliationResult {
+    // If the user has reconciled this period during the session, return balanced
     if (this.reconciledPeriods.has(periodId)) {
-      // After reconciliation: BALANCED with zero variances
+      const base = DEMO_RECONCILIATION_RESULTS[periodId] ?? DEMO_RECONCILIATION_RESULT;
       return {
-        ...DEMO_RECONCILIATION_RESULT,
+        ...base,
         periodId,
         status: 'BALANCED',
         canLock: true,
         lockBlockReason: undefined as any,
         reconciledAt: new Date().toISOString(),
         totalVarianceCents: 0,
-        variances: DEMO_RECONCILIATION_RESULT.variances.map((v) => ({
+        variances: (base.variances || []).map((v) => ({
           ...v,
           actualCents: v.expectedCents,
           varianceCents: 0,
@@ -759,6 +766,12 @@ export class DemoApiClient extends ApiClient {
         })),
       };
     }
+    // Return the per-period seed data (locked periods are already BALANCED)
+    const periodData = DEMO_RECONCILIATION_RESULTS[periodId];
+    if (periodData) {
+      return { ...periodData };
+    }
+    // Fallback for unknown periods
     return { ...DEMO_RECONCILIATION_RESULT, periodId };
   }
 
@@ -1540,23 +1553,29 @@ export class DemoApiClient extends ApiClient {
 
     const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
     if (idx !== -1) {
+      const atoRef = `BAS-${DEMO_BAS_RETURNS[idx].periodEnd.slice(0, 4)}Q${Math.ceil(new Date(DEMO_BAS_RETURNS[idx].periodEnd).getMonth() / 3)}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
       DEMO_BAS_RETURNS[idx] = {
         ...DEMO_BAS_RETURNS[idx],
         status: 'LODGED',
         lodgedAt: new Date().toISOString(),
         lodgedByUserId: 'demo_user_admin',
-        atoReferenceNumber: null,
+        atoReferenceNumber: atoRef,
         updatedAt: new Date().toISOString(),
       };
-      // Satisfy linked obligations for this BAS period
+      // Satisfy only BAS_LODGMENT obligations for this period (not SUPER, PAYGW, etc.)
       const periodId = DEMO_BAS_RETURNS[idx].periodId;
       DEMO_OBLIGATIONS.forEach((obl, i) => {
-        if (obl.periodId === periodId && obl.status === 'PENDING') {
+        if (
+          obl.periodId === periodId &&
+          obl.obligationType === 'BAS_LODGMENT' &&
+          (obl.status === 'PENDING' || obl.status === 'OVERDUE')
+        ) {
           DEMO_OBLIGATIONS[i] = {
             ...obl,
             status: 'SATISFIED',
             satisfiedAt: new Date().toISOString(),
             satisfiedByUserId: 'demo_user_admin',
+            notes: `BAS lodged — ATO Ref: ${atoRef}`,
             version: obl.version + 1,
           };
         }

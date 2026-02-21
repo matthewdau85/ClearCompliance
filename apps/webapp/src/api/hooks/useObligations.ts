@@ -56,6 +56,8 @@ export function useSatisfyObligation(client: ApiClient) {
       updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
       queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['periods'] });
     },
   });
 }
@@ -69,6 +71,8 @@ export function useWaiveObligation(client: ApiClient) {
       updateObligationQueries(queryClient, obligation);
       queryClient.invalidateQueries({ queryKey: ['obligations'] });
       queryClient.invalidateQueries({ queryKey: ['nextActions'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['periods'] });
     },
   });
 }

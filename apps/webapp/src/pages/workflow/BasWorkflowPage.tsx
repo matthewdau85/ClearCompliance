@@ -254,12 +254,14 @@ export function BasWorkflowPage() {
   const hasReviewAllocateComplete =
     hasBasPrepared || (!!activePeriod && !!allocation && allocation.totalGapCents === 0);
 
-  // Upcoming obligations
-  const pendingObligations = obligations.filter(
-    (o: ObligationItem) => o.status === 'PENDING' || o.status === 'OVERDUE',
+  // Only BAS-relevant obligations (BAS_LODGMENT) — don't show SUPER or PAYGW in BAS workflow
+  const pendingBasObligations = obligations.filter(
+    (o: ObligationItem) =>
+      o.obligationType === 'BAS_LODGMENT' &&
+      (o.status === 'PENDING' || o.status === 'OVERDUE'),
   );
 
-  // BAS lodgment obligation for the selected period (or fallback to next global one)
+  // BAS lodgment obligation for the selected period (or fallback to next global BAS one)
   const basObligationForPeriod = obligations.find(
     (o: ObligationItem) =>
       o.periodId === selectedPeriodId &&
@@ -268,7 +270,7 @@ export function BasWorkflowPage() {
   );
   const nextDueObligation =
     basObligationForPeriod ??
-    pendingObligations.sort(
+    pendingBasObligations.sort(
       (a: ObligationItem, b: ObligationItem) =>
         new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
     )[0];
@@ -565,7 +567,7 @@ export function BasWorkflowPage() {
           </Link>
         </div>
       )}
-      {pendingObligations.some((o: ObligationItem) => o.status === 'OVERDUE') &&
+      {pendingBasObligations.some((o: ObligationItem) => o.status === 'OVERDUE') &&
         !(isOverdue && basObligationForPeriod) && (
           <div
             role="alert"

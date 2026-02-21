@@ -57,6 +57,8 @@ export function useSubmitPayToPayment(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['paytoAgreements'] });
       queryClient.invalidateQueries({ queryKey: ['ledger'] });
       queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
     },
   });
 }
