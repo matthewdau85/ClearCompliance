@@ -150,9 +150,6 @@ export class DemoApiClient extends ApiClient {
     paymentTimingStrategy: 'IMMEDIATE',
   };
 
-  // Mutable state for demo data that can be modified
-  private periods: Period[] = [...DEMO_PERIODS];
-  private ledgerEntries: LedgerEntry[] = [...DEMO_LEDGER_ENTRIES];
   private orgSettings: OrgSettings;
 
   constructor() {
@@ -417,15 +414,15 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listPeriods(): Promise<{ periods: Period[] }> {
-    return { periods: [...this.periods] };
+    return { periods: [...DEMO_PERIODS] };
   }
 
   async getPeriod(periodId: string): Promise<{ period: Period }> {
-    const period = this.periods.find((p) => p.id === periodId);
+    const period = DEMO_PERIODS.find((p) => p.id === periodId);
     if (!period) {
       throw new ApiError('Period not found', 404);
     }
-    return { period };
+    return { period: { ...period } };
   }
 
   async createPeriod(data: {
@@ -447,7 +444,7 @@ export class DemoApiClient extends ApiClient {
       updatedAt: new Date().toISOString(),
     };
     // Add to the mutable periods array so it appears in listPeriods()
-    this.periods.push(newPeriod);
+    DEMO_PERIODS.push(newPeriod);
     return { period: newPeriod };
   }
 
@@ -473,9 +470,9 @@ export class DemoApiClient extends ApiClient {
       version: period.version + 1,
     };
     // Update in the periods array
-    const index = this.periods.findIndex((p) => p.id === periodId);
+    const index = DEMO_PERIODS.findIndex((p) => p.id === periodId);
     if (index !== -1) {
-      this.periods[index] = updatedPeriod;
+      DEMO_PERIODS[index] = updatedPeriod;
     }
     return {
       period: updatedPeriod,
@@ -504,9 +501,9 @@ export class DemoApiClient extends ApiClient {
       version: period.version + 1,
     };
     // Update in the periods array
-    const index = this.periods.findIndex((p) => p.id === periodId);
+    const index = DEMO_PERIODS.findIndex((p) => p.id === periodId);
     if (index !== -1) {
-      this.periods[index] = updatedPeriod;
+      DEMO_PERIODS[index] = updatedPeriod;
     }
     return {
       period: updatedPeriod,
@@ -519,12 +516,12 @@ export class DemoApiClient extends ApiClient {
   // ============================================================================
 
   async listEntries(periodId: string): Promise<{ entries: LedgerEntry[] }> {
-    const entries = this.ledgerEntries.filter((e) => e.periodId === periodId);
+    const entries = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === periodId);
     return { entries };
   }
 
   async downloadLedgerCsv(periodId: string): Promise<void> {
-    const entries = this.ledgerEntries.filter((e) => e.periodId === periodId);
+    const entries = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === periodId);
     const escapeCsv = (val: string): string => {
       if (val.includes(',') || val.includes('"') || val.includes('\n')) {
         return `"${val.replace(/"/g, '""')}"`;
@@ -580,7 +577,7 @@ export class DemoApiClient extends ApiClient {
       createdAt: new Date().toISOString(),
     };
     // Add to the mutable ledgerEntries array so it appears in listEntries()
-    this.ledgerEntries.push(newEntry);
+    DEMO_LEDGER_ENTRIES.push(newEntry);
     return { entry: newEntry };
   }
 
@@ -616,9 +613,11 @@ export class DemoApiClient extends ApiClient {
   ) {
     const idx = DEMO_ACCOUNTS.findIndex((a) => a.id === id);
     if (idx >= 0) {
-      if (data.name !== undefined) DEMO_ACCOUNTS[idx].name = data.name;
-      if (data.isDesignatedTaxAccount !== undefined)
-        DEMO_ACCOUNTS[idx].isDesignatedTaxAccount = data.isDesignatedTaxAccount;
+      DEMO_ACCOUNTS[idx] = {
+        ...DEMO_ACCOUNTS[idx],
+        ...(data.name !== undefined && { name: data.name }),
+        ...(data.isDesignatedTaxAccount !== undefined && { isDesignatedTaxAccount: data.isDesignatedTaxAccount }),
+      };
       return { account: { ...DEMO_ACCOUNTS[idx] } };
     }
     return {
@@ -638,7 +637,9 @@ export class DemoApiClient extends ApiClient {
     const idx = DEMO_ACCOUNTS.findIndex((a) => a.id === id);
     if (idx >= 0) DEMO_ACCOUNTS.splice(idx, 1);
     // Cascade: remove dangling ledger entries for this account
-    this.ledgerEntries = this.ledgerEntries.filter((e) => e.accountId !== id);
+    for (let i = DEMO_LEDGER_ENTRIES.length - 1; i >= 0; i--) {
+      if (DEMO_LEDGER_ENTRIES[i].accountId === id) DEMO_LEDGER_ENTRIES.splice(i, 1);
+    }
     return { success: true };
   }
 
@@ -699,7 +700,7 @@ export class DemoApiClient extends ApiClient {
         postedAt: now,
         createdAt: now,
       };
-      this.ledgerEntries.push(entry);
+      DEMO_LEDGER_ENTRIES.push(entry);
       return id;
     });
     return {
@@ -781,7 +782,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async listEvidencePacks(periodId?: string): Promise<{ packs: EvidencePackSummary[] }> {
-    const lockedPeriods = this.periods.filter((p) => p.status === 'LOCKED');
+    const lockedPeriods = DEMO_PERIODS.filter((p) => p.status === 'LOCKED');
     let packs: EvidencePackSummary[] = lockedPeriods.map((p, i) => {
       const startDate = new Date(p.startDate);
       const quarter = Math.ceil((startDate.getMonth() + 1) / 3);
@@ -1018,7 +1019,7 @@ export class DemoApiClient extends ApiClient {
     if (!alert) {
       throw new ApiError('Alert not found', 404);
     }
-    return { alert };
+    return { alert: { ...alert } };
   }
 
   async acknowledgeAlert(id: string, reason: string): Promise<{ alert: AlertItem }> {
@@ -1031,7 +1032,7 @@ export class DemoApiClient extends ApiClient {
       acknowledgedByUserId: 'demo_user_admin',
       acknowledgementReason: reason,
     };
-    return { alert: DEMO_ALERTS[idx] };
+    return { alert: { ...DEMO_ALERTS[idx] } };
   }
 
   // ============================================================================
@@ -1057,7 +1058,7 @@ export class DemoApiClient extends ApiClient {
     if (!obligation) {
       throw new ApiError('Obligation not found', 404);
     }
-    return { obligation };
+    return { obligation: { ...obligation } };
   }
 
   async satisfyObligation(
@@ -1073,7 +1074,7 @@ export class DemoApiClient extends ApiClient {
       satisfiedByUserId: 'demo_user_admin',
       version: DEMO_OBLIGATIONS[idx].version + 1,
     };
-    return { obligation: DEMO_OBLIGATIONS[idx] };
+    return { obligation: { ...DEMO_OBLIGATIONS[idx] } };
   }
 
   async waiveObligation(
@@ -1088,7 +1089,7 @@ export class DemoApiClient extends ApiClient {
       notes: data.reason,
       version: DEMO_OBLIGATIONS[idx].version + 1,
     };
-    return { obligation: DEMO_OBLIGATIONS[idx] };
+    return { obligation: { ...DEMO_OBLIGATIONS[idx] } };
   }
 
   async createObligation(data: {
@@ -1133,7 +1134,7 @@ export class DemoApiClient extends ApiClient {
       version: (data.version || 1) + 1,
       updatedAt: new Date().toISOString(),
     };
-    return { obligation: DEMO_OBLIGATIONS[idx] };
+    return { obligation: { ...DEMO_OBLIGATIONS[idx] } };
   }
 
   // ============================================================================
@@ -1163,7 +1164,7 @@ export class DemoApiClient extends ApiClient {
     if (!incident) {
       throw new ApiError('Incident not found', 404);
     }
-    return { incident };
+    return { incident: { ...incident } };
   }
 
   async resolveIncident(
@@ -1179,7 +1180,7 @@ export class DemoApiClient extends ApiClient {
       resolvedAt: new Date().toISOString(),
       resolvedByUserId: 'demo_user_admin',
     };
-    return { incident: DEMO_INCIDENTS[idx] };
+    return { incident: { ...DEMO_INCIDENTS[idx] } };
   }
 
   async createIncident(data: {
@@ -1223,7 +1224,7 @@ export class DemoApiClient extends ApiClient {
     if (!integration) {
       throw new ApiError('Integration not found', 404);
     }
-    return { integration };
+    return { integration: { ...integration } };
   }
 
   async createIntegration(data: {
@@ -1255,9 +1256,12 @@ export class DemoApiClient extends ApiClient {
     if (idx < 0) {
       throw new ApiError('Integration not found', 404);
     }
-    if (data.displayName !== undefined) DEMO_INTEGRATIONS[idx].displayName = data.displayName;
-    if (data.isActive !== undefined) DEMO_INTEGRATIONS[idx].isActive = data.isActive;
-    DEMO_INTEGRATIONS[idx].updatedAt = new Date().toISOString();
+    DEMO_INTEGRATIONS[idx] = {
+      ...DEMO_INTEGRATIONS[idx],
+      ...(data.displayName !== undefined && { displayName: data.displayName }),
+      ...(data.isActive !== undefined && { isActive: data.isActive }),
+      updatedAt: new Date().toISOString(),
+    };
     return { integration: { ...DEMO_INTEGRATIONS[idx] } };
   }
 
@@ -1297,9 +1301,12 @@ export class DemoApiClient extends ApiClient {
   async disconnectIntegration(integrationId: string): Promise<void> {
     const idx = DEMO_INTEGRATIONS.findIndex((i) => i.id === integrationId);
     if (idx >= 0) {
-      DEMO_INTEGRATIONS[idx].status = 'DISCONNECTED';
-      DEMO_INTEGRATIONS[idx].isActive = false;
-      DEMO_INTEGRATIONS[idx].updatedAt = new Date().toISOString();
+      DEMO_INTEGRATIONS[idx] = {
+        ...DEMO_INTEGRATIONS[idx],
+        status: 'DISCONNECTED',
+        isActive: false,
+        updatedAt: new Date().toISOString(),
+      };
     }
   }
 
@@ -1413,18 +1420,18 @@ export class DemoApiClient extends ApiClient {
     periodId: string;
     autoPayOnLodge?: boolean;
   }): Promise<{ basReturn: BasReturn }> {
-    const period = this.periods.find((p) => p.id === data.periodId);
+    const period = DEMO_PERIODS.find((p) => p.id === data.periodId);
     if (period && period.status === 'ARCHIVED') {
       throw new ApiError('Cannot prepare BAS for an ARCHIVED period', 400);
     }
 
     const existingIdx = DEMO_BAS_RETURNS.findIndex((b) => b.periodId === data.periodId);
     if (existingIdx !== -1) {
-      return { basReturn: DEMO_BAS_RETURNS[existingIdx] };
+      return { basReturn: { ...DEMO_BAS_RETURNS[existingIdx] } };
     }
 
     // Compute BAS values from actual ledger entries for this period
-    const entries = this.ledgerEntries.filter((e) => e.periodId === data.periodId);
+    const entries = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === data.periodId);
     const sumByType = (type: string) =>
       entries.filter((e) => e.entryType === type).reduce((s, e) => s + e.amountCents, 0);
 
@@ -1554,7 +1561,7 @@ export class DemoApiClient extends ApiClient {
           };
         }
       });
-      return { basReturn: DEMO_BAS_RETURNS[idx] };
+      return { basReturn: { ...DEMO_BAS_RETURNS[idx] } };
     }
     const fallback: BasReturn = {
       ...DEMO_BAS_RETURNS[0],
@@ -1579,7 +1586,7 @@ export class DemoApiClient extends ApiClient {
     if (!basReturn) {
       throw new ApiError('BAS return not found', 404);
     }
-    return { basReturn };
+    return { basReturn: { ...basReturn } };
   }
 
   async confirmAtoLodgment(
@@ -1593,7 +1600,7 @@ export class DemoApiClient extends ApiClient {
       atoReferenceNumber: data.atoReferenceNumber,
       updatedAt: new Date().toISOString(),
     };
-    return { basReturn: DEMO_BAS_RETURNS[idx] };
+    return { basReturn: { ...DEMO_BAS_RETURNS[idx] } };
   }
 
   async updateBasAdjustments(
@@ -1607,7 +1614,7 @@ export class DemoApiClient extends ApiClient {
       ...overrides,
       updatedAt: new Date().toISOString(),
     };
-    return { basReturn: DEMO_BAS_RETURNS[idx] };
+    return { basReturn: { ...DEMO_BAS_RETURNS[idx] } };
   }
 
   async deleteBasReturn(id: string) {
@@ -1655,7 +1662,7 @@ export class DemoApiClient extends ApiClient {
   }
 
   async verifyAuditChain(): Promise<AuditChainVerification> {
-    return DEMO_AUDIT_CHAIN_VERIFICATION;
+    return { ...DEMO_AUDIT_CHAIN_VERIFICATION };
   }
 
   async downloadAuditLogCsv(filters?: { entityType?: string; entityId?: string }): Promise<void> {
@@ -1803,11 +1810,11 @@ export class DemoApiClient extends ApiClient {
     const idx = DEMO_AI_ANOMALIES.findIndex((a) => a.id === id);
     if (idx === -1) throw new ApiError('Anomaly not found', 404);
     DEMO_AI_ANOMALIES[idx] = { ...DEMO_AI_ANOMALIES[idx], acknowledged: true };
-    return { anomaly: DEMO_AI_ANOMALIES[idx] };
+    return { anomaly: { ...DEMO_AI_ANOMALIES[idx] } };
   }
 
   async aiForecast(): Promise<AiForecastResponse> {
-    return DEMO_AI_FORECAST;
+    return { ...DEMO_AI_FORECAST };
   }
 
   // ============================================================================
@@ -1827,7 +1834,7 @@ export class DemoApiClient extends ApiClient {
     if (!course) {
       throw new ApiError('Course not found', 404);
     }
-    return { course };
+    return { course: { ...course } };
   }
 
   async getLesson(
@@ -1842,7 +1849,7 @@ export class DemoApiClient extends ApiClient {
     if (!lesson) {
       throw new ApiError('Lesson not found', 404);
     }
-    return { lesson, course };
+    return { lesson: { ...lesson }, course: { ...course } };
   }
 
   async getCourseProgress(courseId: string): Promise<{ progress: CourseProgressSummary }> {
@@ -1858,7 +1865,7 @@ export class DemoApiClient extends ApiClient {
         },
       };
     }
-    return { progress };
+    return { progress: { ...progress } };
   }
 
   async updateLessonProgress(data: {
@@ -1947,9 +1954,11 @@ export class DemoApiClient extends ApiClient {
     }
     Object.assign(DEMO_ALLOCATION_RESULTS, JSON.parse(JSON.stringify(PRISTINE_ALLOCATION_RESULTS)));
 
-    // Reset instance-level state
-    this.periods = JSON.parse(JSON.stringify(PRISTINE_PERIODS));
-    this.ledgerEntries = JSON.parse(JSON.stringify(PRISTINE_LEDGER_ENTRIES));
+    // Reset periods and ledger (now module-level, use restore helper)
+    restore(DEMO_PERIODS, PRISTINE_PERIODS);
+    restore(DEMO_LEDGER_ENTRIES, PRISTINE_LEDGER_ENTRIES);
+
+    // Reset remaining instance-level state
     this.orgSettings = { ...DemoApiClient.DEFAULT_SETTINGS };
     this.reconciledPeriods.clear();
     localStorage.removeItem(DemoApiClient.SETTINGS_KEY);
@@ -1960,8 +1969,10 @@ export class DemoApiClient extends ApiClient {
 
     if (isStarter) {
       // Minimal setup: only OPEN periods, empty ledger, no BAS/obligations/alerts
-      this.periods = this.periods.filter((p) => p.status === 'OPEN');
-      this.ledgerEntries = [];
+      for (let i = DEMO_PERIODS.length - 1; i >= 0; i--) {
+        if (DEMO_PERIODS[i].status !== 'OPEN') DEMO_PERIODS.splice(i, 1);
+      }
+      DEMO_LEDGER_ENTRIES.length = 0;
       DEMO_BAS_RETURNS.length = 0;
       DEMO_OBLIGATIONS.length = 0;
       DEMO_ALERTS.length = 0;
@@ -1974,12 +1985,16 @@ export class DemoApiClient extends ApiClient {
       }
     } else if (!isFull) {
       // Active business: keep 4 most recent periods + matching data
-      this.periods.sort(
+      DEMO_PERIODS.sort(
         (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
       );
-      const keepPeriodIds = new Set(this.periods.slice(0, 4).map((p) => p.id));
-      this.periods = this.periods.filter((p) => keepPeriodIds.has(p.id));
-      this.ledgerEntries = this.ledgerEntries.filter((e) => keepPeriodIds.has(e.periodId));
+      const keepPeriodIds = new Set(DEMO_PERIODS.slice(0, 4).map((p) => p.id));
+      for (let i = DEMO_PERIODS.length - 1; i >= 0; i--) {
+        if (!keepPeriodIds.has(DEMO_PERIODS[i].id)) DEMO_PERIODS.splice(i, 1);
+      }
+      for (let i = DEMO_LEDGER_ENTRIES.length - 1; i >= 0; i--) {
+        if (!keepPeriodIds.has(DEMO_LEDGER_ENTRIES[i].periodId)) DEMO_LEDGER_ENTRIES.splice(i, 1);
+      }
       // Trim BAS to kept periods
       for (let i = DEMO_BAS_RETURNS.length - 1; i >= 0; i--) {
         if (!keepPeriodIds.has(DEMO_BAS_RETURNS[i].periodId)) {
@@ -2006,8 +2021,8 @@ export class DemoApiClient extends ApiClient {
         organisation: true,
         users: isFull ? 5 : isStarter ? 1 : 2,
         accounts: DEMO_ACCOUNTS.length,
-        periods: this.periods.length,
-        ledgerEntries: this.ledgerEntries.length,
+        periods: DEMO_PERIODS.length,
+        ledgerEntries: DEMO_LEDGER_ENTRIES.length,
         obligations: DEMO_OBLIGATIONS.length,
         alerts: DEMO_ALERTS.length,
         incidents: DEMO_INCIDENTS.length,
@@ -2109,7 +2124,7 @@ export class DemoApiClient extends ApiClient {
         ...data,
         updatedAt: new Date().toISOString(),
       };
-      return { agreement: DEMO_PAYTO_AGREEMENTS[idx] };
+      return { agreement: { ...DEMO_PAYTO_AGREEMENTS[idx] } };
     }
     return { agreement: { ...DEMO_PAYTO_AGREEMENTS[0], id, ...data } };
   }
@@ -2224,7 +2239,7 @@ export class DemoApiClient extends ApiClient {
     if (!client) {
       throw new ApiError('Agent client access not found', 404);
     }
-    return { access: client };
+    return { access: { ...client } };
   }
 
   async grantAgentAccess(data: {
@@ -2279,7 +2294,7 @@ export class DemoApiClient extends ApiClient {
       ...(_data.notes !== undefined && { notes: _data.notes }),
       updatedAt: new Date().toISOString(),
     };
-    return { access: DEMO_AGENT_CLIENTS[idx] };
+    return { access: { ...DEMO_AGENT_CLIENTS[idx] } };
   }
 
   async revokeAgentAccess(clientOrgId: string, _reason?: string): Promise<{ message: string }> {
@@ -2520,13 +2535,13 @@ export class DemoApiClient extends ApiClient {
 
   async triggerIngestSweep() {
     // Generate new ledger entries for OPEN periods that simulate data being pulled
-    const openPeriods = this.periods.filter((p) => p.status === 'OPEN');
+    const openPeriods = DEMO_PERIODS.filter((p) => p.status === 'OPEN');
     let imported = 0;
     let totalSweptCents = 0;
     const now = new Date().toISOString();
 
     for (const period of openPeriods) {
-      const existing = this.ledgerEntries.filter((e) => e.periodId === period.id);
+      const existing = DEMO_LEDGER_ENTRIES.filter((e) => e.periodId === period.id);
       // Only add entries if this period has fewer than 10 entries (avoid duplicating on repeat pulls)
       if (existing.length >= 10) continue;
 
@@ -2598,7 +2613,7 @@ export class DemoApiClient extends ApiClient {
         },
       ];
 
-      this.ledgerEntries.push(...newEntries);
+      DEMO_LEDGER_ENTRIES.push(...newEntries);
       imported += newEntries.length;
       totalSweptCents += newEntries.reduce((sum, e) => sum + e.amountCents, 0);
     }

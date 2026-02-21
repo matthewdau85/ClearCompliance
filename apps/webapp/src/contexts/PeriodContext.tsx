@@ -4,10 +4,14 @@
  * Manages the currently selected period across the application.
  * Ensures mutations are bound to the selected period context.
  *
+ * Stores only the selected period ID in local state and derives the full
+ * Period object from the React Query cache via useMemo, eliminating stale-copy
+ * risk when period data is refetched after mutations.
+ *
  * @module @clearcompliance/webapp
  */
 
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useApiClient } from '@/api/context';
 
@@ -35,7 +39,15 @@ const SELECTED_PERIOD_KEY = 'clearcompliance:selectedPeriodId';
 
 export function PeriodProvider({ children }: { children: ReactNode }) {
   const client = useApiClient();
-  const [selectedPeriod, setSelectedPeriodState] = useState<Period | null>(null);
+
+  // Store only the ID — the full object is derived from the query cache
+  const [selectedPeriodId, setSelectedPeriodId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(SELECTED_PERIOD_KEY);
+    } catch {
+      return null;
+    }
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ['periods'],
@@ -44,28 +56,23 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
 
   const periods = data?.periods ?? [];
 
+  // Derive selectedPeriod from cache — always reflects latest query data
+  const selectedPeriod = useMemo(() => {
+    if (!selectedPeriodId || periods.length === 0) return null;
+    return periods.find((p: Period) => p.id === selectedPeriodId) ?? null;
+  }, [selectedPeriodId, periods]);
+
   // Reset selected period when demo data is swapped
   useEffect(() => {
     const handleReset = () => {
-      setSelectedPeriodState(null);
+      setSelectedPeriodId(null);
     };
     window.addEventListener('demo-data-reset', handleReset);
     return () => window.removeEventListener('demo-data-reset', handleReset);
   }, []);
 
-  // Restore selected period from localStorage on mount or when periods change
-  useEffect(() => {
-    const savedPeriodId = localStorage.getItem(SELECTED_PERIOD_KEY);
-    if (savedPeriodId && periods.length > 0) {
-      const period = periods.find((p: Period) => p.id === savedPeriodId);
-      if (period) {
-        setSelectedPeriodState(period);
-      }
-    }
-  }, [periods]);
-
   const setSelectedPeriod = useCallback((period: Period | null) => {
-    setSelectedPeriodState(period);
+    setSelectedPeriodId(period?.id ?? null);
     if (period) {
       localStorage.setItem(SELECTED_PERIOD_KEY, period.id);
     } else {
@@ -73,15 +80,10 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const selectPeriodById = useCallback(
-    (periodId: string) => {
-      const period = periods.find((p: Period) => p.id === periodId);
-      if (period) {
-        setSelectedPeriod(period);
-      }
-    },
-    [periods, setSelectedPeriod],
-  );
+  const selectPeriodById = useCallback((periodId: string) => {
+    setSelectedPeriodId(periodId);
+    localStorage.setItem(SELECTED_PERIOD_KEY, periodId);
+  }, []);
 
   return (
     <PeriodContext.Provider
