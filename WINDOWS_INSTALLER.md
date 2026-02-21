@@ -102,8 +102,8 @@ After a successful build:
 
 ```
 desktop-app/dist/
-├── APGMS Setup 1.35.3.exe           # NSIS installer (~180MB)
-├── APGMS Setup 1.35.3.exe.blockmap  # Delta update metadata
+├── APGMS Setup 1.36.0.exe           # NSIS installer (~180MB)
+├── APGMS Setup 1.36.0.exe.blockmap  # Delta update metadata
 └── latest.yml                        # Auto-update manifest
 ```
 

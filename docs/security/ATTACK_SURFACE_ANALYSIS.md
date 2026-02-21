@@ -258,4 +258,4 @@ If deployed as designed on AWS, the system presents a **moderate attack surface*
 
 ---
 
-*Analysis conducted against codebase v1.35.3 and designed AWS architecture. Infrastructure has not yet been deployed.*
+*Analysis conducted against codebase v1.36.0 and designed AWS architecture. Infrastructure has not yet been deployed.*

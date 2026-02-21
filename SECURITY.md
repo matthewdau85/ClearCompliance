@@ -204,4 +204,4 @@ ClearCompliance is designed for ATO APGMS compliance:
 | 1.0 | 2026-02-05 | Initial security policy (Phase Z) |
 | 1.1 | 2026-02-07 | P0 hardening: tenant create enforcement, OCC, CORS default closed |
 | 1.2 | 2026-02-08 | JWT auth (v1.3.0): bcrypt passwords, refresh tokens, header fallback |
-| 1.3 | 2026-02-21 | v1.35.3: Add AGENT role, MFA, ATO monitor, 41 Prisma models, outbound payments |
+| 1.3 | 2026-02-21 | v1.36.0: Add AGENT role, MFA, ATO monitor, 41 Prisma models, outbound payments |

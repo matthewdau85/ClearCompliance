@@ -5,7 +5,7 @@
 **Audit Date:** 2026-02-20
 **Scope:** Full-stack (API gateway, webapp, shared packages, plugins, connectors)
 
-> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.35.3 and should be re-assessed after remediation.
+> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.36.0 and should be re-assessed after remediation.
 
 ---
 
