@@ -25,7 +25,10 @@ export function useTriggerIngestSweep(client: ApiClient) {
       queryClient.invalidateQueries({ queryKey: ['ledger'] });
       queryClient.invalidateQueries({ queryKey: ['taxBalances'] });
       queryClient.invalidateQueries({ queryKey: ['allocations'] });
-      queryClient.invalidateQueries({ queryKey: ['basReturns'] });
+      queryClient.invalidateQueries({ queryKey: ['bas'] });
+      queryClient.invalidateQueries({ queryKey: ['reconciliation'] });
+      queryClient.invalidateQueries({ queryKey: ['obligations'] });
+      queryClient.invalidateQueries({ queryKey: ['nextActions'] });
     },
   });
 }

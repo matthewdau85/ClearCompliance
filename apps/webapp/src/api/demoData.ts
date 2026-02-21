@@ -542,6 +542,32 @@ export const DEMO_LEDGER_ENTRIES: LedgerEntry[] = [
     createdAt: '2025-06-30T00:00:00.000Z',
   },
 
+  // --- Q4 FY25 BAS payment entries ---
+  {
+    id: 'demo_le_042',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_paygw',
+    periodId: 'demo_period_q4fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 4216000,
+    description: 'BAS payment - Q4 FY25 PAYGW remittance to ATO',
+    metadata: null,
+    postedAt: '2025-07-22T04:00:00.000Z',
+    createdAt: '2025-07-22T04:00:00.000Z',
+  },
+  {
+    id: 'demo_le_043',
+    organisationId: DEMO_ORG_ID,
+    accountId: 'demo_acct_gst',
+    periodId: 'demo_period_q4fy25',
+    entryType: 'BAS_PAYMENT',
+    amountCents: 2630000,
+    description: 'BAS payment - Q4 FY25 net GST remittance to ATO',
+    metadata: null,
+    postedAt: '2025-07-22T04:00:00.000Z',
+    createdAt: '2025-07-22T04:00:00.000Z',
+  },
+
   // --- Q1 FY26 (Jul-Sep 2025) - OPEN ---
   {
     id: 'demo_le_028',
@@ -1238,7 +1264,7 @@ export const DEMO_BAS_RETURNS: BasReturn[] = [
     fieldMapping: null,
     lodgedAt: '2025-04-25T01:45:00.000Z',
     lodgedByUserId: DEMO_USER_ID,
-    atoReferenceNumber: null,
+    atoReferenceNumber: 'BAS-2025Q3-67204',
     paymentDueDate: '2025-04-28T00:00:00.000Z',
     paidAt: '2025-04-26T00:00:00.000Z',
     paymentEntryIds: ['demo_le_021', 'demo_le_040'],
@@ -1669,49 +1695,89 @@ export const DEMO_INTEGRATIONS: Integration[] = [
 // Reconciliation Result
 // ============================================================================
 
-export const DEMO_RECONCILIATION_RESULT: ReconciliationResult = {
-  periodId: 'demo_period_q3fy25',
-  reconciledAt: '2025-04-20T01:45:00.000Z',
-  status: 'UNBALANCED',
-  canLock: false,
-  lockBlockReason: 'GST variance of 2.1% exceeds the 2.0% threshold',
-  variances: [
-    {
-      taxType: 'PAYGW',
-      accountId: 'demo_acct_paygw',
-      accountCode: 'PAYGW',
-      expectedCents: 8029000,
-      actualCents: 8029000,
-      varianceCents: 0,
-      variancePercent: 0,
-      status: 'MATCHED',
-    },
-    {
-      taxType: 'GST',
-      accountId: 'demo_acct_gst',
-      accountCode: 'GST',
-      expectedCents: 2419700,
-      actualCents: 2370000,
-      varianceCents: -49700,
-      variancePercent: -2.1,
-      status: 'UNDER',
-    },
-    {
-      taxType: 'SUPER',
-      accountId: 'demo_acct_super',
-      accountCode: 'SUPER',
-      expectedCents: 1464640,
-      actualCents: 1472000,
-      varianceCents: 7360,
-      variancePercent: 0.5,
-      status: 'OVER',
-    },
-  ],
-  totalExpectedCents: 11913340,
-  totalActualCents: 11871000,
-  totalVarianceCents: -42340,
-  thresholdPercent: 2.0,
+// Per-period reconciliation results keyed by periodId.
+// Locked periods are BALANCED (they passed reconciliation before locking).
+// Open periods have realistic variances (not yet reconciled).
+export const DEMO_RECONCILIATION_RESULTS: Record<string, ReconciliationResult> = {
+  demo_period_q1fy25: {
+    periodId: 'demo_period_q1fy25',
+    reconciledAt: '2024-10-14T02:00:00.000Z',
+    status: 'BALANCED',
+    canLock: true,
+    lockBlockReason: undefined as any,
+    variances: [
+      { taxType: 'PAYGW', accountId: 'demo_acct_paygw', accountCode: 'PAYGW', expectedCents: 3875000, actualCents: 3875000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'GST', accountId: 'demo_acct_gst', accountCode: 'GST', expectedCents: 2630000, actualCents: 2630000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'SUPER', accountId: 'demo_acct_super', accountCode: 'SUPER', expectedCents: 1437500, actualCents: 1437500, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+    ],
+    totalExpectedCents: 7942500, totalActualCents: 7942500, totalVarianceCents: 0, thresholdPercent: 2.0,
+  },
+  demo_period_q2fy25: {
+    periodId: 'demo_period_q2fy25',
+    reconciledAt: '2025-01-17T04:00:00.000Z',
+    status: 'BALANCED',
+    canLock: true,
+    lockBlockReason: undefined as any,
+    variances: [
+      { taxType: 'PAYGW', accountId: 'demo_acct_paygw', accountCode: 'PAYGW', expectedCents: 8587000, actualCents: 8587000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'GST', accountId: 'demo_acct_gst', accountCode: 'GST', expectedCents: 3340000, actualCents: 3340000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'SUPER', accountId: 'demo_acct_super', accountCode: 'SUPER', expectedCents: 1518000, actualCents: 1518000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+    ],
+    totalExpectedCents: 13445000, totalActualCents: 13445000, totalVarianceCents: 0, thresholdPercent: 2.0,
+  },
+  demo_period_q3fy25: {
+    periodId: 'demo_period_q3fy25',
+    reconciledAt: '2025-04-20T01:45:00.000Z',
+    status: 'BALANCED',
+    canLock: true,
+    lockBlockReason: undefined as any,
+    variances: [
+      { taxType: 'PAYGW', accountId: 'demo_acct_paygw', accountCode: 'PAYGW', expectedCents: 8029000, actualCents: 8029000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'GST', accountId: 'demo_acct_gst', accountCode: 'GST', expectedCents: 2370000, actualCents: 2370000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'SUPER', accountId: 'demo_acct_super', accountCode: 'SUPER', expectedCents: 1472000, actualCents: 1472000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+    ],
+    totalExpectedCents: 11871000, totalActualCents: 11871000, totalVarianceCents: 0, thresholdPercent: 2.0,
+  },
+  demo_period_q4fy25: {
+    periodId: 'demo_period_q4fy25',
+    reconciledAt: '2025-07-21T03:00:00.000Z',
+    status: 'BALANCED',
+    canLock: true,
+    lockBlockReason: undefined as any,
+    variances: [
+      { taxType: 'PAYGW', accountId: 'demo_acct_paygw', accountCode: 'PAYGW', expectedCents: 4216000, actualCents: 4216000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'GST', accountId: 'demo_acct_gst', accountCode: 'GST', expectedCents: 2630000, actualCents: 2630000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'SUPER', accountId: 'demo_acct_super', accountCode: 'SUPER', expectedCents: 1564000, actualCents: 1564000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+    ],
+    totalExpectedCents: 8410000, totalActualCents: 8410000, totalVarianceCents: 0, thresholdPercent: 2.0,
+  },
+  demo_period_q1fy26: {
+    periodId: 'demo_period_q1fy26',
+    reconciledAt: null as any,
+    status: 'UNBALANCED',
+    canLock: false,
+    lockBlockReason: 'GST variance of 2.7% exceeds the 2.0% threshold',
+    variances: [
+      { taxType: 'PAYGW', accountId: 'demo_acct_paygw', accountCode: 'PAYGW', expectedCents: 4402000, actualCents: 4402000, varianceCents: 0, variancePercent: 0, status: 'MATCHED' },
+      { taxType: 'GST', accountId: 'demo_acct_gst', accountCode: 'GST', expectedCents: 1870000, actualCents: 1820000, varianceCents: -50000, variancePercent: -2.7, status: 'UNDER' },
+      { taxType: 'SUPER', accountId: 'demo_acct_super', accountCode: 'SUPER', expectedCents: 1633000, actualCents: 1640000, varianceCents: 7000, variancePercent: 0.4, status: 'OVER' },
+    ],
+    totalExpectedCents: 7905000, totalActualCents: 7862000, totalVarianceCents: -43000, thresholdPercent: 2.0,
+  },
+  demo_period_q2fy26: {
+    periodId: 'demo_period_q2fy26',
+    reconciledAt: null as any,
+    status: 'UNBALANCED',
+    canLock: false,
+    lockBlockReason: 'Period has no allocation data yet',
+    variances: [],
+    totalExpectedCents: 0, totalActualCents: 0, totalVarianceCents: 0, thresholdPercent: 2.0,
+  },
 };
+
+// Backwards-compatible alias — points to the first open-period result
+export const DEMO_RECONCILIATION_RESULT: ReconciliationResult =
+  DEMO_RECONCILIATION_RESULTS.demo_period_q1fy26;
 
 // ============================================================================
 // Allocation Result
