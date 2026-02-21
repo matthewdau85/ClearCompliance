@@ -15,10 +15,21 @@
  */
 
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { BillingService } from '../services/billingService.js';
 import { AuditLogService } from '../services/auditLogService.js';
+
+const CreateSubscriptionSchema = z.object({
+  planSlug: z.string().min(1),
+  billingCycle: z.enum(['MONTHLY', 'ANNUAL']).optional(),
+});
+
+const UpdateSubscriptionSchema = z.object({
+  planSlug: z.string().min(1).optional(),
+  billingCycle: z.enum(['MONTHLY', 'ANNUAL']).optional(),
+});
 
 export async function billingRoutes(fastify: FastifyInstance) {
   const billing = new BillingService(fastify.prisma);
@@ -124,13 +135,9 @@ export async function billingRoutes(fastify: FastifyInstance) {
         description: 'Create or start a subscription for the organisation.',
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
-      const body = request.body as { planSlug: string; billingCycle?: 'MONTHLY' | 'ANNUAL' };
-
-      if (!body.planSlug) {
-        return reply.status(400).send({ error: 'planSlug is required' });
-      }
+      const body = CreateSubscriptionSchema.parse(request.body);
 
       const sub = await billing.changePlan(auth.organisationId, body.planSlug, body.billingCycle);
 
@@ -164,7 +171,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
     },
     async (request) => {
       const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
-      const body = request.body as { planSlug?: string; billingCycle?: 'MONTHLY' | 'ANNUAL' };
+      const body = UpdateSubscriptionSchema.parse(request.body);
 
       // Get current subscription first for audit diff
       const currentSub = await billing.getOrCreateSubscription(auth.organisationId);
