@@ -7,8 +7,8 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge, IntegrationStatusBadge } from '@/components/ui/Badge';
@@ -283,8 +283,19 @@ export function IntegrationsPage() {
   const isLoading = loadingConnectors || loadingIntegrations;
   const isError = connectorsError || integrationsError;
 
+  const fromWorkflow = searchParams.get('from') === 'workflow';
+
   return (
     <div className="space-y-8">
+      {fromWorkflow && (
+        <Link
+          to="/workflow"
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to BAS Workflow
+        </Link>
+      )}
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Integrations</h1>

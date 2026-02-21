@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import {
   useAiChat,
+  useAiChatHistory,
   useAiAnomalies,
   useAiScanAnomalies,
   useAiAcknowledgeAnomaly,
@@ -149,9 +150,29 @@ function ChatbotSection({
 }) {
   const [messages, setMessages] = useState<AiChatMessage[]>([]);
   const [input, setInput] = useState('');
-  const [sessionId, setSessionId] = useState('');
+  const [sessionId, setSessionId] = useState(() => {
+    // Restore session ID from sessionStorage so history survives page reloads
+    return sessionStorage.getItem('cc_ai_chat_session') || '';
+  });
   const chat = useAiChat(client);
+  const { data: historyData } = useAiChatHistory(client, sessionId);
+  const historyLoaded = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Load chat history when session is restored
+  useEffect(() => {
+    if (historyData?.messages && historyData.messages.length > 0 && !historyLoaded.current) {
+      historyLoaded.current = true;
+      setMessages(historyData.messages);
+    }
+  }, [historyData]);
+
+  // Persist session ID across reloads
+  useEffect(() => {
+    if (sessionId) {
+      sessionStorage.setItem('cc_ai_chat_session', sessionId);
+    }
+  }, [sessionId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

@@ -136,6 +136,7 @@ describe('deriveStepStatuses', () => {
       hasCurrentPeriod: false,
       hasReconciled: false,
       hasBasPrepared: false,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     expect(deriveStepStatuses(inputs)).toEqual([
@@ -154,6 +155,7 @@ describe('deriveStepStatuses', () => {
       hasCurrentPeriod: false,
       hasReconciled: false,
       hasBasPrepared: false,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     const result = deriveStepStatuses(inputs);
@@ -171,6 +173,7 @@ describe('deriveStepStatuses', () => {
       hasCurrentPeriod: false,
       hasReconciled: false,
       hasBasPrepared: false,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     const result = deriveStepStatuses(inputs);
@@ -188,6 +191,7 @@ describe('deriveStepStatuses', () => {
       hasCurrentPeriod: true,
       hasReconciled: false,
       hasBasPrepared: false,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     const result = deriveStepStatuses(inputs);
@@ -206,6 +210,7 @@ describe('deriveStepStatuses', () => {
       hasReviewAllocateComplete: true,
       hasReconciled: true,
       hasBasPrepared: true,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     const result = deriveStepStatuses(inputs);
@@ -224,6 +229,7 @@ describe('deriveStepStatuses', () => {
       hasReviewAllocateComplete: true,
       hasReconciled: true,
       hasBasPrepared: true,
+      hasBasAccepted: true,
       hasBasLodged: true,
     };
     expect(deriveStepStatuses(inputs)).toEqual([
@@ -243,6 +249,7 @@ describe('deriveStepStatuses', () => {
       hasReviewAllocateComplete: true,
       hasReconciled: true,
       hasBasPrepared: true,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     expect(deriveStepStatuses(inputs)).toEqual([
@@ -254,6 +261,26 @@ describe('deriveStepStatuses', () => {
     ]);
   });
 
+  it('marks step 4 complete and step 5 current when BAS accepted but not lodged', () => {
+    const inputs: StepInputs = {
+      hasIntegrations: true,
+      hasSynced: true,
+      hasCurrentPeriod: true,
+      hasReviewAllocateComplete: true,
+      hasReconciled: true,
+      hasBasPrepared: true,
+      hasBasAccepted: true,
+      hasBasLodged: false,
+    };
+    expect(deriveStepStatuses(inputs)).toEqual([
+      'complete',
+      'complete',
+      'complete',
+      'complete',
+      'current',
+    ]);
+  });
+
   it('cascading: step 1 incomplete blocks all subsequent steps', () => {
     const inputs: StepInputs = {
       hasIntegrations: false,
@@ -261,6 +288,7 @@ describe('deriveStepStatuses', () => {
       hasCurrentPeriod: true,
       hasReconciled: true,
       hasBasPrepared: true,
+      hasBasAccepted: true,
       hasBasLodged: true,
     };
     // Step 1 is pending so step 2 must be pending, cascading down
@@ -280,6 +308,7 @@ describe('deriveStepStatuses', () => {
       hasReviewAllocateComplete: true,
       hasReconciled: false,
       hasBasPrepared: false,
+      hasBasAccepted: false,
       hasBasLodged: false,
     };
     const result = deriveStepStatuses(inputs);

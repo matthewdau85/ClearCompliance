@@ -10,7 +10,7 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -20,6 +20,7 @@ import {
   usePrepareBas,
   useLodgeBas,
   useConfirmAtoLodgment,
+  useUpdateBasAdjustments,
   useApiClient,
   useAiForecast,
 } from '@/api/hooks';
@@ -36,7 +37,7 @@ import {
   DetailRow,
   DesktopOnlyBanner,
 } from '@/components/shared';
-import { TrendingUp, Trash2, Printer } from 'lucide-react';
+import { TrendingUp, Trash2, Printer, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { openBasPrintView } from './BasPrintExport';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
@@ -519,6 +520,7 @@ export function BasPage() {
   const prepareBas = usePrepareBas(client);
   const lodgeBas = useLodgeBas(client);
   const confirmAto = useConfirmAtoLodgment(client);
+  const updateAdjustments = useUpdateBasAdjustments(client);
 
   const queryClient = useQueryClient();
   const periods = periodsData?.periods || [];
@@ -599,7 +601,10 @@ export function BasPage() {
       showSuccess('BAS Prepared', 'BAS statement prepared from period ledger data.');
       setSelectedBasId(result.basReturn.id);
       if (autoRedirect && searchParams.get('from') === 'workflow') {
-        setTimeout(() => navigate('/workflow'), 750);
+        setTimeout(
+          () => navigate(`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`),
+          750,
+        );
       }
     } catch (err) {
       showError('Prepare Failed', err instanceof Error ? err.message : 'Failed to prepare BAS');
@@ -616,7 +621,10 @@ export function BasPage() {
       setSelectedBasId(result.basReturn.id);
       setShowLodgeConfirm(false);
       if (searchParams.get('from') === 'workflow') {
-        setTimeout(() => navigate('/workflow'), 750);
+        setTimeout(
+          () => navigate(`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`),
+          750,
+        );
       }
     } catch (err) {
       showError('Record Failed', err instanceof Error ? err.message : 'Failed to record BAS');
@@ -666,6 +674,14 @@ export function BasPage() {
   return (
     <div className="space-y-8">
       <DesktopOnlyBanner feature="BAS management" />
+      {fromWorkflow && (
+        <Link
+          to={`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to BAS Workflow
+        </Link>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Business Activity Statements</h1>
@@ -1258,8 +1274,10 @@ export function BasPage() {
                       }
                       setAdjustmentsSaving(true);
                       try {
-                        await client.updateBasAdjustments(selectedBas.id, overrides);
-                        await queryClient.invalidateQueries({ queryKey: ['bas'] });
+                        await updateAdjustments.mutateAsync({
+                          basId: selectedBas.id,
+                          overrides,
+                        });
                         showSuccess('Adjustments saved and totals recalculated');
                       } catch {
                         showError('Failed to save adjustments');

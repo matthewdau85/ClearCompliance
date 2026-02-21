@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Download,
   FileCheck,
@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   XCircle,
   PackageOpen,
+  ArrowLeft,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -71,33 +72,36 @@ export function EvidencePage() {
   const { data: evidencePacksData, isLoading: packsLoading } = useEvidencePacks(client);
 
   const evidencePacks = evidencePacksData?.packs || [];
+  const fromWorkflow = searchParams.get('from') === 'workflow';
 
-  // Only show locked periods
-  const lockedPeriods = useMemo(() => {
+  // Show locked periods (+ archived when from workflow)
+  const evidencePeriods = useMemo(() => {
     if (!periodsData?.periods) return [];
-    return periodsData.periods.filter((p) => p.status === 'LOCKED');
-  }, [periodsData]);
+    return fromWorkflow
+      ? periodsData.periods.filter((p) => ['LOCKED', 'ARCHIVED'].includes(p.status))
+      : periodsData.periods.filter((p) => p.status === 'LOCKED');
+  }, [periodsData, fromWorkflow]);
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
     if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
-      if (lockedPeriods.some((p) => p.id === periodIdFromQuery)) {
+      if (evidencePeriods.some((p) => p.id === periodIdFromQuery)) {
         setSelectedPeriodId(periodIdFromQuery);
         return;
       }
     }
-    // Auto-select most recent locked period if none selected
-    if (!selectedPeriodId && lockedPeriods.length > 0) {
-      const sorted = [...lockedPeriods].sort(
+    // Auto-select most recent period if none selected
+    if (!selectedPeriodId && evidencePeriods.length > 0) {
+      const sorted = [...evidencePeriods].sort(
         (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
       );
       setSelectedPeriodId(sorted[0].id);
     }
-  }, [lockedPeriods, searchParams, selectedPeriodId]);
+  }, [evidencePeriods, searchParams, selectedPeriodId]);
 
   const selectedPeriod = useMemo(() => {
-    return lockedPeriods.find((p) => p.id === selectedPeriodId);
-  }, [lockedPeriods, selectedPeriodId]);
+    return evidencePeriods.find((p) => p.id === selectedPeriodId);
+  }, [evidencePeriods, selectedPeriodId]);
 
   const handlePeriodSelect = (periodId: string) => {
     setSelectedPeriodId(periodId);
@@ -184,6 +188,14 @@ export function EvidencePage() {
 
   return (
     <div className="space-y-8" data-tour="evidence-content">
+      {fromWorkflow && (
+        <Link
+          to={`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to BAS Workflow
+        </Link>
+      )}
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
@@ -299,7 +311,7 @@ export function EvidencePage() {
             <p className="text-muted-foreground" role="status" aria-busy="true">
               Loading periods...
             </p>
-          ) : lockedPeriods.length === 0 ? (
+          ) : evidencePeriods.length === 0 ? (
             <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
               <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" aria-hidden="true" />
               <div>
@@ -311,7 +323,7 @@ export function EvidencePage() {
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {lockedPeriods.map((period) => (
+              {evidencePeriods.map((period) => (
                 <Button
                   key={period.id}
                   variant={selectedPeriodId === period.id ? 'default' : 'outline'}

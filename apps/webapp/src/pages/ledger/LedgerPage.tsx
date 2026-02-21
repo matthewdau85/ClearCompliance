@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
   ArrowDown,
@@ -21,6 +21,7 @@ import {
   X,
   AlertCircle,
   CheckCircle,
+  ArrowLeft,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -271,26 +272,28 @@ export function LedgerPage() {
   } | null>(null);
 
   const periods = periodsData?.periods || [];
-  const openPeriods = periods.filter((p) => p.status === 'OPEN');
+  const fromWorkflow = searchParams.get('from') === 'workflow';
+  // Show all periods so users can audit historical ledger entries
+  const selectablePeriods = periods;
   const entries = ledgerData?.entries || [];
   const accounts = accountsData?.accounts || [];
 
   useEffect(() => {
     const periodIdFromQuery = searchParams.get('periodId');
     if (periodIdFromQuery && selectedPeriodId !== periodIdFromQuery) {
-      if (openPeriods.some((p) => p.id === periodIdFromQuery)) {
+      if (selectablePeriods.some((p) => p.id === periodIdFromQuery)) {
         setSelectedPeriodId(periodIdFromQuery);
         return;
       }
     }
-    // Auto-select most recent open period if none selected
-    if (!selectedPeriodId && openPeriods.length > 0) {
-      const sorted = [...openPeriods].sort(
+    // Auto-select most recent selectable period if none selected
+    if (!selectedPeriodId && selectablePeriods.length > 0) {
+      const sorted = [...selectablePeriods].sort(
         (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
       );
       setSelectedPeriodId(sorted[0].id);
     }
-  }, [openPeriods, searchParams, selectedPeriodId]);
+  }, [selectablePeriods, searchParams, selectedPeriodId]);
 
   const filteredEntries = useMemo(() => {
     let result = filterType ? entries.filter((e) => e.entryType === filterType) : [...entries];
@@ -541,6 +544,14 @@ export function LedgerPage() {
   return (
     <div className="space-y-8" data-tour="ledger-content">
       <DesktopOnlyBanner feature="The ledger" />
+      {fromWorkflow && (
+        <Link
+          to={`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to BAS Workflow
+        </Link>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>

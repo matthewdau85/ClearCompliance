@@ -261,8 +261,8 @@ export function PeriodsPage() {
                           <PeriodStatusBadge status={period.status} />
                           {anomalyCountByPeriod.has(period.id) && (
                             <Badge className="bg-orange-100 text-orange-800">
-                              {anomalyCountByPeriod.get(period.id)} anomal
-                              {anomalyCountByPeriod.get(period.id)! > 1 ? 'ies' : 'y'}
+                              {anomalyCountByPeriod.get(period.id)}{' '}
+                              {anomalyCountByPeriod.get(period.id)! > 1 ? 'anomalies' : 'anomaly'}
                             </Badge>
                           )}
                         </div>
