@@ -642,10 +642,23 @@ export function SettingsPage() {
             </Button>
           </div>
 
-          <p className="text-sm text-muted-foreground">
-            Reset the demo environment with a pre-built dataset. This will replace all current demo
-            data with the selected dataset.
-          </p>
+          <div className="space-y-1">
+            <p className="text-sm text-muted-foreground">
+              Reset the demo environment with a pre-built dataset. This will replace all current demo
+              data with the selected dataset.
+            </p>
+            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <span className={`inline-flex items-center gap-1.5 ${selectedDataset ? 'text-green-600 dark:text-green-400' : 'font-semibold text-foreground'}`}>
+                <span className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${selectedDataset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : 'bg-primary text-primary-foreground'}`}>1</span>
+                Select a dataset
+              </span>
+              <span className="text-muted-foreground/40">&rarr;</span>
+              <span className={`inline-flex items-center gap-1.5 ${selectedDataset && !confirmReset ? 'font-semibold text-foreground' : ''}`}>
+                <span className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${confirmReset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : selectedDataset ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>2</span>
+                Apply &amp; confirm
+              </span>
+            </div>
+          </div>
 
           {/* Dataset Selection */}
           <div className="grid gap-4 md:grid-cols-3">
@@ -658,13 +671,18 @@ export function SettingsPage() {
                 }}
                 className={`text-left rounded-lg border-2 p-4 transition-all ${
                   selectedDataset === ds.id
-                    ? 'border-primary bg-primary/5 shadow-sm'
+                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20'
                     : 'border-transparent bg-muted/30 hover:bg-muted/60'
                 }`}
                 aria-label={`Select dataset: ${ds.name}`}
                 aria-pressed={selectedDataset === ds.id}
               >
-                <h4 className="font-semibold text-sm">{ds.name}</h4>
+                <div className="flex items-center justify-between mb-1">
+                  <h4 className="font-semibold text-sm">{ds.name}</h4>
+                  {selectedDataset === ds.id && (
+                    <Badge variant="default" className="text-[10px]">Selected</Badge>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground mt-1 mb-3">{ds.description}</p>
                 <div className="flex flex-wrap gap-1">
                   {ds.features.slice(0, 4).map((f) => (
@@ -682,28 +700,33 @@ export function SettingsPage() {
             ))}
           </div>
 
-          {/* Selected Dataset Details */}
-          {selected && (
-            <div className="rounded-lg bg-muted/50 p-4 space-y-3">
+          {/* Selected Dataset — Apply & Confirm */}
+          {selected ? (
+            <div className={`rounded-lg p-4 space-y-3 ${confirmReset ? 'bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800' : 'bg-muted/50'}`}>
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold">{selected.name}</h4>
+                <div>
+                  <h4 className="font-semibold">{selected.name}</h4>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {selected.features.length} modules &middot; All existing demo data will be replaced
+                  </p>
+                </div>
                 {!confirmReset ? (
                   <Button
-                    variant="outline"
                     onClick={() => setConfirmReset(true)}
                     disabled={isReadOnly}
                   >
-                    Reset to this dataset
+                    Apply Dataset
                   </Button>
                 ) : (
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-amber-600 dark:text-amber-400 font-medium">
-                      This will replace all demo data.
+                      Replace all data?
                     </span>
                     <Button variant="outline" size="sm" onClick={() => setConfirmReset(false)}>
                       Cancel
                     </Button>
                     <Button
+                      variant="default"
                       onClick={handleReset}
                       disabled={resetDemo.isPending}
                       loading={resetDemo.isPending}
@@ -720,6 +743,12 @@ export function SettingsPage() {
                   </Badge>
                 ))}
               </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border-2 border-dashed border-muted-foreground/20 p-4 text-center">
+              <p className="text-sm text-muted-foreground">
+                Select a dataset above to see its contents and apply it.
+              </p>
             </div>
           )}
         </CardContent>
