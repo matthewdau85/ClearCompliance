@@ -227,6 +227,34 @@ export class DemoApiClient extends ApiClient {
     return { success: true };
   }
 
+  async startXeroAuth(
+    _mode: 'login' | 'signup',
+    _redirectUri: string,
+  ): Promise<{ authorizationUrl: string; state: string }> {
+    return { authorizationUrl: '#', state: 'demo' };
+  }
+
+  async completeXeroAuth(_code: string, _state: string, _orgName?: string): Promise<AuthResponse> {
+    return {
+      user: {
+        id: 'demo_user_owner',
+        email: 'owner@demo.cc',
+        role: 'OWNER',
+        organisationId: 'demo_org_clearcompliance_v1',
+      },
+      organisation: {
+        id: 'demo_org_clearcompliance_v1',
+        name: 'Greenfield Consulting Pty Ltd',
+        learnModuleEnabled: true,
+        wizardCompletedAt: '2024-06-15T00:00:00.000Z',
+      },
+      tokens: {
+        accessToken: 'demo_access_token',
+        refreshToken: 'demo_refresh_token',
+      },
+    };
+  }
+
   async getMe(): Promise<{
     user: AuthResponse['user'] & { mfaEnabled?: boolean; mfaMethod?: string | null };
     organisation: AuthResponse['organisation'];
@@ -351,6 +379,8 @@ export class DemoApiClient extends ApiClient {
       Pick<
         OrgSettings,
         | 'name'
+        | 'abn'
+        | 'acn'
         | 'learnModuleEnabled'
         | 'wizardCompletedAt'
         | 'payToEnabled'
@@ -362,6 +392,10 @@ export class DemoApiClient extends ApiClient {
         | 'enabledTaxTypes'
         | 'autoIngestEnabled'
         | 'activeTaxSpecIds'
+        | 'paymentTimingStrategy'
+        | 'termsAcceptedAt'
+        | 'termsVersion'
+        | 'payToConsentAt'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {
@@ -590,9 +624,11 @@ export class DemoApiClient extends ApiClient {
     return {
       account: {
         id,
+        organisationId: 'demo_org_clearcompliance_v1',
         ...data,
         code: '0000',
         accountType: 'EXPENSE',
+        isDesignatedTaxAccount: data.isDesignatedTaxAccount ?? false,
         version: (data.version || 1) + 1,
       },
     };
@@ -601,6 +637,8 @@ export class DemoApiClient extends ApiClient {
   async deleteAccount(id: string) {
     const idx = DEMO_ACCOUNTS.findIndex((a) => a.id === id);
     if (idx >= 0) DEMO_ACCOUNTS.splice(idx, 1);
+    // Cascade: remove dangling ledger entries for this account
+    this.ledgerEntries = this.ledgerEntries.filter((e) => e.accountId !== id);
     return { success: true };
   }
 
@@ -645,10 +683,29 @@ export class DemoApiClient extends ApiClient {
         0,
       );
     }
+    // Create actual ledger entries for each allocation
+    const now = new Date().toISOString();
+    const entryIds = data.allocations.map((exec, i) => {
+      const id = `demo_alloc_entry_${Date.now()}_${i}`;
+      const entry: LedgerEntry = {
+        id,
+        organisationId: 'demo_org_clearcompliance_v1',
+        periodId: data.periodId,
+        accountId: exec.targetAccountId,
+        entryType: 'FUNDING_ALLOCATED',
+        amountCents: exec.amountCents,
+        description: `Tax allocation — ${exec.taxType}`,
+        metadata: null,
+        postedAt: now,
+        createdAt: now,
+      };
+      this.ledgerEntries.push(entry);
+      return id;
+    });
     return {
       success: true,
       entriesCreated: data.allocations.length,
-      entryIds: data.allocations.map((_, i) => `demo_alloc_entry_${Date.now()}_${i}`),
+      entryIds,
     };
   }
 
@@ -1041,8 +1098,10 @@ export class DemoApiClient extends ApiClient {
     amountCents: number;
     notes?: string;
   }) {
+    const now = new Date().toISOString();
     const newObl: ObligationItem = {
       id: `obl-${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
       periodId: data.periodId,
       obligationType: data.obligationType,
       dueDate: data.dueDate,
@@ -1053,8 +1112,8 @@ export class DemoApiClient extends ApiClient {
       satisfiedAt: null,
       satisfiedByUserId: null,
       period: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     } as ObligationItem;
     DEMO_OBLIGATIONS.push(newObl);
     return { obligation: newObl };
@@ -1129,16 +1188,21 @@ export class DemoApiClient extends ApiClient {
     title: string;
     description: string;
   }) {
-    const incident = {
+    const now = new Date().toISOString();
+    const incident: IncidentItem = {
       id: `inc-${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
       ...data,
+      severity: data.severity as IncidentItem['severity'],
+      affectedEntities: null,
       resolution: null,
       rootCause: null,
       resolvedAt: null,
       resolvedByUserId: null,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     };
-    DEMO_INCIDENTS.push(incident as any);
+    DEMO_INCIDENTS.push(incident);
     return { incident };
   }
 
@@ -1477,6 +1541,19 @@ export class DemoApiClient extends ApiClient {
         atoReferenceNumber: null,
         updatedAt: new Date().toISOString(),
       };
+      // Satisfy linked obligations for this BAS period
+      const periodId = DEMO_BAS_RETURNS[idx].periodId;
+      DEMO_OBLIGATIONS.forEach((obl, i) => {
+        if (obl.periodId === periodId && obl.status === 'PENDING') {
+          DEMO_OBLIGATIONS[i] = {
+            ...obl,
+            status: 'SATISFIED',
+            satisfiedAt: new Date().toISOString(),
+            satisfiedByUserId: 'demo_user_admin',
+            version: obl.version + 1,
+          };
+        }
+      });
       return { basReturn: DEMO_BAS_RETURNS[idx] };
     }
     const fallback: BasReturn = {
@@ -1535,7 +1612,22 @@ export class DemoApiClient extends ApiClient {
 
   async deleteBasReturn(id: string) {
     const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === id);
-    if (idx !== -1) DEMO_BAS_RETURNS.splice(idx, 1);
+    if (idx !== -1) {
+      const periodId = DEMO_BAS_RETURNS[idx].periodId;
+      DEMO_BAS_RETURNS.splice(idx, 1);
+      // Revert any obligations that were satisfied via this BAS back to PENDING
+      DEMO_OBLIGATIONS.forEach((obl, i) => {
+        if (obl.periodId === periodId && obl.status === 'SATISFIED') {
+          DEMO_OBLIGATIONS[i] = {
+            ...obl,
+            status: 'PENDING',
+            satisfiedAt: null,
+            satisfiedByUserId: null,
+            version: obl.version + 1,
+          };
+        }
+      });
+    }
     return { success: true };
   }
 
@@ -1857,9 +1949,51 @@ export class DemoApiClient extends ApiClient {
     this.reconciledPeriods.clear();
     localStorage.removeItem(DemoApiClient.SETTINGS_KEY);
 
-    // Vary seeded counts per dataset to match server behavior
+    // Trim data based on selected dataset
     const isStarter = dataset === 'starter';
     const isFull = dataset === 'full-compliance';
+
+    if (isStarter) {
+      // Minimal setup: only OPEN periods, empty ledger, no BAS/obligations/alerts
+      this.periods = this.periods.filter((p) => p.status === 'OPEN');
+      this.ledgerEntries = [];
+      DEMO_BAS_RETURNS.length = 0;
+      DEMO_OBLIGATIONS.length = 0;
+      DEMO_ALERTS.length = 0;
+      DEMO_INCIDENTS.length = 0;
+      DEMO_INTEGRATIONS.length = 0;
+      DEMO_AI_ANOMALIES.length = 0;
+      DEMO_COURSE_PROGRESS_SUMMARIES.length = 0;
+      for (const key of Object.keys(DEMO_ALLOCATION_RESULTS)) {
+        delete DEMO_ALLOCATION_RESULTS[key];
+      }
+    } else if (!isFull) {
+      // Active business: keep 4 most recent periods + matching data
+      this.periods.sort(
+        (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+      );
+      const keepPeriodIds = new Set(this.periods.slice(0, 4).map((p) => p.id));
+      this.periods = this.periods.filter((p) => keepPeriodIds.has(p.id));
+      this.ledgerEntries = this.ledgerEntries.filter((e) => keepPeriodIds.has(e.periodId));
+      // Trim BAS to kept periods
+      for (let i = DEMO_BAS_RETURNS.length - 1; i >= 0; i--) {
+        if (!keepPeriodIds.has(DEMO_BAS_RETURNS[i].periodId)) {
+          DEMO_BAS_RETURNS.splice(i, 1);
+        }
+      }
+      // Trim allocation results to kept periods
+      for (const key of Object.keys(DEMO_ALLOCATION_RESULTS)) {
+        if (!keepPeriodIds.has(key)) delete DEMO_ALLOCATION_RESULTS[key];
+      }
+      DEMO_OBLIGATIONS.splice(4);
+      DEMO_ALERTS.splice(3);
+      DEMO_INCIDENTS.length = 0;
+      DEMO_AI_ANOMALIES.length = 0;
+      DEMO_INTEGRATIONS.splice(2);
+      DEMO_COURSE_PROGRESS_SUMMARIES.length = 0;
+    }
+    // full-compliance: keep all pristine data as-is
+
     return {
       dataset,
       cleaned: true,
@@ -1867,14 +2001,14 @@ export class DemoApiClient extends ApiClient {
         organisation: true,
         users: isFull ? 5 : isStarter ? 1 : 2,
         accounts: DEMO_ACCOUNTS.length,
-        periods: isFull ? 4 : 2,
-        ledgerEntries: isStarter ? 0 : isFull ? 20 : DEMO_LEDGER_ENTRIES.length,
-        obligations: isStarter ? 0 : isFull ? 6 : 4,
-        alerts: isStarter ? 0 : isFull ? 5 : 3,
-        incidents: isFull ? 3 : 0,
-        basReturns: isStarter ? 0 : isFull ? 2 : 1,
-        connectorIntegrations: isStarter ? 0 : isFull ? 4 : 2,
-        aiAnomalies: isFull ? 3 : 0,
+        periods: this.periods.length,
+        ledgerEntries: this.ledgerEntries.length,
+        obligations: DEMO_OBLIGATIONS.length,
+        alerts: DEMO_ALERTS.length,
+        incidents: DEMO_INCIDENTS.length,
+        basReturns: DEMO_BAS_RETURNS.length,
+        connectorIntegrations: DEMO_INTEGRATIONS.length,
+        aiAnomalies: DEMO_AI_ANOMALIES.length,
         courses: isFull ? DEMO_LEARN_COURSES.length : 0,
       },
     };
@@ -1893,19 +2027,22 @@ export class DemoApiClient extends ApiClient {
     expiryDays?: number;
   }): Promise<{ token: RegulatorToken & { plaintext: string }; warning: string }> {
     const expiryDays = data.expiryDays || 90;
+    const now = new Date().toISOString();
+    const newToken: RegulatorToken & { plaintext: string } = {
+      id: `demo_regtoken_${Date.now()}`,
+      name: data.name,
+      issuedByUserId: 'demo_user_admin',
+      issuedAt: now,
+      expiresAt: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toISOString(),
+      revokedAt: null,
+      lastUsedAt: null,
+      useCount: 0,
+      isValid: true,
+      plaintext: 'demo_regulator_token_plaintext_value',
+    };
+    DEMO_REGULATOR_TOKENS.push(newToken);
     return {
-      token: {
-        id: `demo_regtoken_${Date.now()}`,
-        name: data.name,
-        issuedByUserId: 'demo_user_admin',
-        issuedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toISOString(),
-        revokedAt: null,
-        lastUsedAt: null,
-        useCount: 0,
-        isValid: true,
-        plaintext: 'demo_regulator_token_plaintext_value',
-      },
+      token: newToken,
       warning: 'Store this token securely. It will not be shown again.',
     };
   }
@@ -1934,16 +2071,20 @@ export class DemoApiClient extends ApiClient {
     maxAmountCents: number;
     frequency?: string;
   }): Promise<{ agreement: PayToAgreement }> {
+    const now = new Date().toISOString();
     const agreement: PayToAgreement = {
-      ...(DEMO_PAYTO_AGREEMENTS[0] || {}),
-      ...data,
       id: `demo_payto_${Date.now()}`,
       organisationId: 'demo_org_clearcompliance_v1',
+      provider: data.provider,
+      debtorName: data.debtorName,
+      debtorBSB: data.debtorBSB,
+      debtorAccountNumber: data.debtorAccountNumber,
+      maxAmountCents: data.maxAmountCents,
       mandateId: `PAYTO-MOCK-${Date.now()}`,
       status: 'ACTIVE',
       frequency: data.frequency || 'QUARTERLY',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: now,
+      updatedAt: now,
     } as PayToAgreement;
     DEMO_PAYTO_AGREEMENTS.push(agreement);
     return { agreement };
@@ -1969,22 +2110,23 @@ export class DemoApiClient extends ApiClient {
     agreementId: string,
     data: { basReturnId: string; amountCents: number },
   ): Promise<{ payment: PayToPayment }> {
-    return {
-      payment: {
-        id: 'demo_new_payment',
-        organisationId: 'demo_org_clearcompliance_v1',
-        agreementId,
-        basReturnId: data.basReturnId,
-        amountCents: data.amountCents,
-        status: 'SETTLED',
-        paymentRef: 'PAY-DEMO-NEW',
-        submittedAt: new Date().toISOString(),
-        settledAt: new Date().toISOString(),
-        failedReason: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
+    const now = new Date().toISOString();
+    const payment: PayToPayment = {
+      id: `demo_payto_payment_${Date.now()}`,
+      organisationId: 'demo_org_clearcompliance_v1',
+      agreementId,
+      basReturnId: data.basReturnId,
+      amountCents: data.amountCents,
+      status: 'SETTLED',
+      paymentRef: `PAY-DEMO-${Date.now()}`,
+      submittedAt: now,
+      settledAt: now,
+      failedReason: null,
+      createdAt: now,
+      updatedAt: now,
     };
+    DEMO_PAYTO_PAYMENTS.push(payment);
+    return { payment };
   }
 
   async listPayToPayments(): Promise<{ payments: PayToPayment[] }> {
@@ -2009,9 +2151,16 @@ export class DemoApiClient extends ApiClient {
     description?: string;
     periodId: string;
   }): Promise<{ entry: unknown }> {
+    // Update trust summary balances
+    DEMO_TRUST_SUMMARY.totalBalanceCents += data.amountCents;
+    // Update individual trust account balance if found
+    const account = DEMO_TRUST_ACCOUNTS.find((a) => a.accountId === data.accountId);
+    if (account) {
+      account.balanceCents = (account.balanceCents || 0) + data.amountCents;
+    }
     return {
       entry: {
-        id: 'demo_fund_entry',
+        id: `demo_fund_entry_${Date.now()}`,
         ...data,
         entryType: 'FUNDING_ALLOCATED',
         createdAt: new Date().toISOString(),
@@ -2105,18 +2254,18 @@ export class DemoApiClient extends ApiClient {
       notes?: string;
     },
   ): Promise<{ access: AgentClientAccess }> {
-    const existing = DEMO_AGENT_CLIENTS.find((c) => c.clientOrganisationId === _clientOrgId);
-    if (!existing) {
+    const idx = DEMO_AGENT_CLIENTS.findIndex((c) => c.clientOrganisationId === _clientOrgId);
+    if (idx === -1) {
       throw new ApiError('Agent client access not found', 404);
     }
-    return {
-      access: {
-        ...existing,
-        ...(_data.accessLevel && { accessLevel: _data.accessLevel }),
-        ...(_data.notes !== undefined && { notes: _data.notes }),
-        updatedAt: new Date().toISOString(),
-      },
+    DEMO_AGENT_CLIENTS[idx] = {
+      ...DEMO_AGENT_CLIENTS[idx],
+      ...(_data.accessLevel && { accessLevel: _data.accessLevel }),
+      ...(_data.expiresAt !== undefined && { expiresAt: _data.expiresAt }),
+      ...(_data.notes !== undefined && { notes: _data.notes }),
+      updatedAt: new Date().toISOString(),
     };
+    return { access: DEMO_AGENT_CLIENTS[idx] };
   }
 
   async revokeAgentAccess(clientOrgId: string, _reason?: string): Promise<{ message: string }> {

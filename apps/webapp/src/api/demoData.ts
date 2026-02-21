@@ -1770,7 +1770,7 @@ export const DEMO_ALLOCATION_RESULTS: Record<string, AllocationResult> = {
       },
       {
         taxType: 'GST',
-        sourceEntryIds: ['demo_le_042', 'demo_le_043', 'demo_le_044'],
+        sourceEntryIds: ['demo_le_042', 'demo_le_043'],
         expectedAmountCents: 2150000,
         currentAllocatedCents: 1450000,
         recommendedAllocationCents: 700000,
@@ -2797,7 +2797,7 @@ export const DEMO_PAYTO_PAYMENTS: PayToPayment[] = [
     id: 'demo_payto_payment_1',
     organisationId: DEMO_ORG_ID,
     agreementId: 'demo_payto_agreement_1',
-    basReturnId: 'demo_bas_q1',
+    basReturnId: 'demo_bas_q1fy25',
     amountCents: 4523400,
     status: 'SETTLED',
     paymentRef: 'PAY-PAYTO-MONO-001',
@@ -2811,7 +2811,7 @@ export const DEMO_PAYTO_PAYMENTS: PayToPayment[] = [
     id: 'demo_payto_payment_2',
     organisationId: DEMO_ORG_ID,
     agreementId: 'demo_payto_agreement_1',
-    basReturnId: 'demo_bas_q2',
+    basReturnId: 'demo_bas_q2fy25',
     amountCents: 3891200,
     status: 'SETTLED',
     paymentRef: 'PAY-PAYTO-MONO-002',
@@ -2825,7 +2825,7 @@ export const DEMO_PAYTO_PAYMENTS: PayToPayment[] = [
     id: 'demo_payto_payment_3',
     organisationId: DEMO_ORG_ID,
     agreementId: 'demo_payto_agreement_1',
-    basReturnId: 'demo_bas_q3',
+    basReturnId: 'demo_bas_q3fy25',
     amountCents: 5102800,
     status: 'PENDING',
     paymentRef: null,
@@ -3067,7 +3067,7 @@ export const DEMO_INGEST_SWEEP_LOGS: IngestSweepLog[] = [
 export const DEMO_SYNC_LOGS: SyncLog[] = [
   {
     id: 'demo_sync_log_1',
-    integrationId: 'demo_integration_xero',
+    integrationId: 'demo_integ_xero',
     syncType: 'FULL',
     status: 'SUCCESS',
     fetchedCount: 47,
@@ -3080,7 +3080,7 @@ export const DEMO_SYNC_LOGS: SyncLog[] = [
   },
   {
     id: 'demo_sync_log_2',
-    integrationId: 'demo_integration_anz',
+    integrationId: 'demo_integ_anz',
     syncType: 'INCREMENTAL',
     status: 'SUCCESS',
     fetchedCount: 23,
@@ -3093,7 +3093,7 @@ export const DEMO_SYNC_LOGS: SyncLog[] = [
   },
   {
     id: 'demo_sync_log_3',
-    integrationId: 'demo_integration_anz',
+    integrationId: 'demo_integ_anz',
     syncType: 'INCREMENTAL',
     status: 'FAILED',
     fetchedCount: 0,
@@ -3107,7 +3107,7 @@ export const DEMO_SYNC_LOGS: SyncLog[] = [
   },
   {
     id: 'demo_sync_log_4',
-    integrationId: 'demo_integration_xero',
+    integrationId: 'demo_integ_xero',
     syncType: 'INCREMENTAL',
     status: 'SUCCESS',
     fetchedCount: 61,
@@ -3120,7 +3120,7 @@ export const DEMO_SYNC_LOGS: SyncLog[] = [
   },
   {
     id: 'demo_sync_log_5',
-    integrationId: 'demo_integration_xero',
+    integrationId: 'demo_integ_xero',
     syncType: 'FULL',
     status: 'FAILED',
     fetchedCount: 0,
