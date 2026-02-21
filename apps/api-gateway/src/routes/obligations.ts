@@ -227,6 +227,17 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         include: { period: true, evidencePack: true },
       });
 
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Obligation',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { subAction: 'SATISFY', evidencePackId: body.evidencePackId, notes: body.notes },
+      });
+
       return { obligation: updated };
     },
   );
@@ -307,6 +318,17 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
       const updated = await fastify.prisma.obligation.findFirst({
         where: { id, organisationId: auth.organisationId },
         include: { period: true },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Obligation',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { subAction: 'WAIVE', reason: body.reason },
       });
 
       return { obligation: updated };

@@ -205,6 +205,17 @@ export const incidentsRoutes: FastifyPluginAsync = async (fastify) => {
         },
       });
 
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Incident',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { subAction: 'RESOLVE', resolution: body.resolution, rootCause: body.rootCause },
+      });
+
       return { incident: updated };
     },
   );

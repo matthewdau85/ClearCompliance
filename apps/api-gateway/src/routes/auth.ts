@@ -23,6 +23,7 @@ import {
   TooManyRequestsError,
 } from '../services/authService.js';
 import { requireAuth } from '../middleware/auth.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 // ============================================================================
 // Xero JWKS cache for ID token verification
@@ -442,6 +443,17 @@ export async function authRoutes(fastify: FastifyInstance) {
       // Revoke all refresh tokens to force re-login on all devices
       const service = getAuthService(fastify.prisma);
       await service.revokeAllUserTokens(auth.userId);
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'User',
+        entityId: auth.userId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { subAction: 'PASSWORD_CHANGE' },
+      });
 
       return { success: true };
     },

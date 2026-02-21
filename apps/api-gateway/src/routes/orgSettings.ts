@@ -9,6 +9,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { Action } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { AuditLogService } from '../services/auditLogService.js';
 
 const UpdateSettingsSchema = z.object({
   abn: z.string().max(20).optional().nullable(),
@@ -204,6 +205,17 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           termsVersion: true,
           payToConsentAt: true,
         },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { updatedFields: Object.keys(body) },
       });
 
       return { settings: org };

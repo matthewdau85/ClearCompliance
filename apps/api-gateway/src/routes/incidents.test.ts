@@ -3,6 +3,12 @@ import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { incidentsRoutes } from './incidents.js';
 
+vi.mock('../services/auditLogService.js', () => ({
+  AuditLogService: vi.fn().mockImplementation(() => ({
+    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+  })),
+}));
+
 // Extend FastifyRequest for auth
 declare module 'fastify' {
   interface FastifyRequest {
