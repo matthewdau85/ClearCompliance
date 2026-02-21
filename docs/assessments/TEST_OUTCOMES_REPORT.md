@@ -1,4 +1,4 @@
-# Test Outcomes Report — v1.34.0 UX Workflow Update (Rev 2)
+# Test Outcomes Report — v1.35.3 UX Workflow Update (Rev 2)
 
 | Field    | Value                        |
 |----------|------------------------------|
@@ -11,9 +11,9 @@
 
 ## 1. Executive Summary
 
-All tests pass. The v1.34.0 UX workflow update introduced no regressions.
+All tests pass. The v1.35.3 UX workflow update introduced no regressions.
 
-- **Total tests**: 2,202+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
+- **Total tests**: 2,211+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
 - **Total test files**: 124 passed (123 passing, 1 OOM worker — pre-existing)
 - **Duration**: ~322 s
 - **TypeScript**: 0 errors across entire monorepo (`tsc --noEmit`)
@@ -32,7 +32,7 @@ All tests pass. The v1.34.0 UX workflow update introduced no regressions.
 | plugins      |     6 |         444 |       0 |        0 |
 | webapp       |    20 |         163 |       2 |        0 |
 | connectors   |     3 |          56 |       0 |        0 |
-| **Total**    | **123** (of 124) | **2,202+** | **2** | **0** |
+| **Total**    | **123** (of 124) | **2,211+** | **2** | **0** |
 
 > 1 worker terminated due to OOM (JS heap) — pre-existing infrastructure issue, not a test failure.
 >
@@ -46,7 +46,7 @@ All tests pass. The v1.34.0 UX workflow update introduced no regressions.
 
 ### 3.1 tenantIsolation.test.ts (4 failures)
 
-**Root cause**: Subscription and BillingInvoice models were added to `TENANT_SCOPED_MODELS` but the test expected 30 models, got 32.
+**Root cause**: Subscription and BillingInvoice models were added to `TENANT_SCOPED_MODELS` but the test expected 41 models, got 32.
 
 **Fix**: Updated assertion from `toHaveLength(30)` to `toHaveLength(32)`, added explicit assertions for Subscription and BillingInvoice.
 

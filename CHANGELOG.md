@@ -2,6 +2,44 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.35.3] — 2026-02-21
+
+### Bug Fixes
+
+- *(webapp)* Unify DemoApiClient storage with defensive copies and harden PeriodContext
+- *(webapp)* Return shallow copies from DemoApiClient to unblock React Query rerenders
+- *(webapp)* Restore live mutation UX state updates across all pages
+
+### Documentation
+
+- *(docs)* Add Windows installer guide (WINDOWS_INSTALLER.md) and mobile apps guide (MOBILE_APPS.md) to repo root
+- *(docs)* Update all root-level docs to reflect v1.35.3 codebase (test counts, endpoint counts, model counts, connector counts)
+
+## [1.35.2] — 2026-02-21
+
+### Bug Fixes
+
+- *(webapp)* BAS page auto-prepares when navigated from workflow
+- *(webapp)* Step 1 requires period entries, prepare BAS always enabled
+
+## [1.35.0] — 2026-02-21
+
+### Added
+
+- *(webapp)* Inline BAS preparation from workflow step 4
+- *(webapp)* BAS workflow dropdown, pull data, and deadline improvements
+- *(ci)* User journey simulation script and stress test report
+
+### Bug Fixes
+
+- *(api)* BAS duplicate handling, billing Zod validation, trust-headers mode
+- *(webapp)* Improve demo client fidelity and data consistency
+- *(webapp)* BAS workflow accept step, back-nav links, chat history
+
+### Repo Hygiene
+
+- *(docs,config)* Update stale counts across 90+ docs, repo cleanup, changelog sync
+
 ## [1.34.0] — 2026-02-21
 
 ### Breaking Changes

@@ -7,7 +7,7 @@
 
 ## The Uncomfortable Truth
 
-A competent developer with Claude, Cursor, or Copilot could scaffold a basic tax compliance app in **1-2 weeks**. Ledger CRUD, basic PAYGW calculations, a React dashboard, Prisma schema, JWT auth — all of this is within reach of a single prompt session. The raw code volume (290+ files, 2,202 tests) is no longer impressive by itself. AI generates code at industrial scale.
+A competent developer with Claude, Cursor, or Copilot could scaffold a basic tax compliance app in **1-2 weeks**. Ledger CRUD, basic PAYGW calculations, a React dashboard, Prisma schema, JWT auth — all of this is within reach of a single prompt session. The raw code volume (290+ files, 2,211 tests) is no longer impressive by itself. AI generates code at industrial scale.
 
 **What took you ~60-90 hours of active work could now take someone ~20-30 hours to approximate.**
 
@@ -132,7 +132,7 @@ Code is the smallest part of a compliance SaaS business. The regulatory wrapper,
 | Asset | Before Vibe Coding | After Vibe Coding | Impact |
 |-------|-------------------|------------------|--------|
 | Raw code volume (290+ files) | Moderate signal of effort | Weak signal — AI generates volume easily | -40% weight |
-| Test count (2,202 tests) | Strong signal of quality | Moderate signal — AI generates tests, but correctness of test assertions still matters | -20% weight |
+| Test count (2,211 tests) | Strong signal of quality | Moderate signal — AI generates tests, but correctness of test assertions still matters | -20% weight |
 | API endpoint count (158) | Signal of completeness | Weak signal — CRUD endpoints are trivially generated | -30% weight |
 | UI components and pages | Moderate signal | Weak signal — React + Tailwind UI is commoditized | -50% weight |
 | Desktop/mobile wrappers | Moderate signal | Trivial — Electron and Capacitor are well-known to AI | -60% weight |

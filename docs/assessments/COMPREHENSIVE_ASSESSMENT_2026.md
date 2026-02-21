@@ -41,7 +41,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | BAS Preparation | Done | Auto-populate W1/W2/W4/1A/1B, lodge, auto-pay |
 | Obligations | Done | Track due dates, compliance status |
 | Alerts & Incidents | Done | Compliance alerts, security incidents |
-| Connectors | Done | 17 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
+| Connectors | Done | 14 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
 | ClearLearn | Done | 5 courses, progress tracking, certificates |
 | AI Features | Done | Anomaly detection, BAS forecasting, NL search, chatbot |
 | Audit Logs | Done | Hash-chained, immutable, filterable |
@@ -212,7 +212,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 
 | Requirement | Status | Details |
 |---|---|---|
-| Tenant data isolation | Done | Prisma middleware on 30 models, AsyncLocalStorage |
+| Tenant data isolation | Done | Prisma middleware on 41 models, AsyncLocalStorage |
 | Encryption at rest | Done | AES-256-GCM for credentials, DB encryption |
 | Encryption in transit | Done | TLS 1.3 required |
 | Data retention | Done | Soft deletes preserve history, no hard deletes |
@@ -343,7 +343,7 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Plugins | 444 | 6 |
 | Webapp | 125 | 19 |
 | Connectors | 112 | 6 |
-| **Total** | **2,202+** | **124** |
+| **Total** | **2,211+** | **124** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -384,7 +384,7 @@ Plus E2E tests (Playwright):
 | Deterministic tax calculations | Strong — same inputs always produce same outputs |
 | Cryptographic evidence packs | Strong — tamper-evident, offline-verifiable |
 | Regulator portal | Strong — read-only access for ATO auditors |
-| Multi-connector ecosystem | Strong — 17 connectors across 6 categories with logos |
+| Multi-connector ecosystem | Strong — 14 connectors across 6 categories with logos |
 | ClearLearn education | Good — built-in compliance training |
 | AI compliance features | Good — anomaly detection, forecasting, chatbot |
 
@@ -402,7 +402,7 @@ Plus E2E tests (Playwright):
 
 ### 6.3 Integration Readiness (85/100)
 
-17 connectors visible in UI with SVG logos, grouped by 6 categories:
+14 connectors visible in UI with SVG logos, grouped by 6 categories:
 
 | Category | Connectors | Status |
 |---|---|---|
@@ -537,7 +537,7 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | No STP integration |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
-| 5 | Technical Quality | **92/100** | 2,202+ tests, 0 failures, strict TypeScript | No distributed tracing |
+| 5 | Technical Quality | **92/100** | 2,211+ tests, 0 failures, strict TypeScript | No distributed tracing |
 | 6 | Stakeholder / Business | **82/100** | Unique crypto evidence + AI | Reporting limitations |
 | 7 | Operational Readiness | **79/100** | Terraform IaC complete | No distributed tracing |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 362 source files, 2,202+ tests, 169 HTTP endpoints, 120+ documentation files*
+*Total codebase: 362 source files, 2,211+ tests, ~190 HTTP endpoints, 120+ documentation files*

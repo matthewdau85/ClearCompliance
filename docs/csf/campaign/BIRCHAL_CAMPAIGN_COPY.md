@@ -26,7 +26,7 @@ The platform enforces period locking — once a period is reconciled and locked,
 - Immutable ledger with SHA-256 hash chains
 - ED25519 signed evidence packs
 - Multi-tenant architecture with database-level isolation
-- 2,202+ automated tests, 100% specification alignment
+- 2,211+ automated tests, 100% specification alignment
 - AWS production infrastructure designed and coded
 
 **What's next:**
@@ -49,14 +49,14 @@ The platform enforces period locking — once a period is reconciled and locked,
 
 ### Summary Paragraph
 
-ClearCompliance is raising up to [NEED: maximum raise amount] to bring its Automated PAYGW and GST Management System to market. The platform is built, tested (2,202+ automated tests), and production-ready pending connector integrations. Funds will be used for ATO DSP registration, go-to-market activities, and payroll/accounting system integrations.
+ClearCompliance is raising up to [NEED: maximum raise amount] to bring its Automated PAYGW and GST Management System to market. The platform is built, tested (2,211+ automated tests), and production-ready pending connector integrations. Funds will be used for ATO DSP registration, go-to-market activities, and payroll/accounting system integrations.
 
 ### Key Metrics Bar
 
 | Metric | Value |
 |--------|-------|
 | Stage | Pre-revenue, product complete |
-| Tests | 2,202+ passing |
+| Tests | 2,211+ passing |
 | Spec alignment | 100% |
 | Tax engines | PAYGW, GST, Super, HELP, SFSS |
 | Security | AES-256-GCM, ED25519, RBAC, tenant isolation |
@@ -73,7 +73,7 @@ ClearCompliance automates Australian tax compliance — specifically PAYGW (Pay 
 
 ### What stage is the product at?
 
-The core platform is built and tested with 2,202+ automated tests and 100% specification alignment. JWT authentication was completed in v1.3.0. Production deployment requires at least one payroll/accounting connector integration.
+The core platform is built and tested with 2,211+ automated tests and 100% specification alignment. JWT authentication was completed in v1.3.0. Production deployment requires at least one payroll/accounting connector integration.
 
 ### What is an evidence pack?
 

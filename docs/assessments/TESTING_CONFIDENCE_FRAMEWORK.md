@@ -33,7 +33,7 @@
 
 ## Level 1: What AI Agents Have Validated (Current State)
 
-### What 2,202 automated tests prove
+### What 2,211 automated tests prove
 
 - **Tax calculations are deterministic** — same inputs always produce same outputs (100-iteration tests)
 - **Golden values match ATO examples** — PAYGW coefficient calculations verified against ATO-published worked examples
@@ -165,7 +165,7 @@ If any quarter has a discrepancy:
 
 ### What you CAN be confident about today
 
-The tax calculation engine is mathematically correct. 2,202 tests with zero failures, determinism verified, golden values matching ATO publications. The architectural decisions (immutable ledger, hash chains, tenant isolation) are sound and correctly implemented.
+The tax calculation engine is mathematically correct. 2,211 tests with zero failures, determinism verified, golden values matching ATO publications. The architectural decisions (immutable ledger, hash chains, tenant isolation) are sound and correctly implemented.
 
 ### What you CANNOT be confident about without real clients
 
@@ -185,4 +185,4 @@ The tax calculation engine is mathematically correct. 2,202 tests with zero fail
 
 ---
 
-*Document prepared for ClearCompliance v1.34.0 — pre-revenue prototype phase.*
+*Document prepared for ClearCompliance v1.35.3 — pre-revenue prototype phase.*

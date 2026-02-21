@@ -20,7 +20,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 |---|---|
 | Total source files (non-test) | ~600 |
 | Total test files | ~139 |
-| Total tests | 2,202 (0 failures) |
+| Total tests | 2,211 (0 failures) |
 | HTTP endpoints | 158 |
 | Prisma schema models | 30+ tenant-isolated |
 | Database migrations | 27 |
@@ -30,7 +30,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 
 | Component | LOC | Description |
 |---|---|---|
-| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 30 route files, services, middleware |
+| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 32 route files, services, middleware |
 | Webapp (`apps/webapp/src/`) | ~38,100 | React + Vite SPA, 40+ pages, progressive disclosure |
 | Shared Library (`packages/shared/src/`) | ~5,500 | Contracts, validators, shared types, utilities |
 | Tax Plugins (`packages/plugins/src/`) | ~3,400 | 5 financial year rule sets (au-2021 through au-2025) |
@@ -132,7 +132,7 @@ A single highly skilled senior engineer with full-stack, desktop, mobile, DevOps
 | **AI/ML & Intelligence** | 4-5 weeks | 22 weeks | Anomaly detection, forecasting, NL search, categorisation, chatbot |
 | **Payments & Trust** | 3-4 weeks | 26 weeks | PayTo, trust sub-ledger, outbound automation, ATO routing |
 | **Desktop & Mobile** | 3-4 weeks | 30 weeks | Electron (embedded PG, process manager, tray), Capacitor mobile |
-| **Hardening & Polish** | 3-4 weeks | 34 weeks | 2,202 tests, security audit, docs, performance, accessibility |
+| **Hardening & Polish** | 3-4 weeks | 34 weeks | 2,211 tests, security audit, docs, performance, accessibility |
 
 **Total: ~34 weeks (8 months)**
 
@@ -152,7 +152,7 @@ A single highly skilled senior engineer with full-stack, desktop, mobile, DevOps
 | **Duration** | ~8 months |
 | **Total person-hours** | ~7,000 |
 | **Lines of code** | ~91,100 |
-| **Tests written** | 2,202 |
+| **Tests written** | 2,211 |
 | **Compressed (3 people)** | ~10-12 months / ~5,500 person-hours |
 | **Solo developer** | ~14-18 months / ~2,500-3,000 person-hours |
 

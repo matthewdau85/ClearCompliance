@@ -443,7 +443,7 @@ These areas are production-ready as-is:
 | Tax calculation engine | NAT 1004 coefficients verified, 381 tests passing, multi-year plugin system |
 | Hash-chained audit log | SHA-256 chain with tamper-detection endpoint, Prisma immutability middleware |
 | Evidence pack generation | Crypto-signed period snapshots with manifest verification |
-| Tenant isolation | AsyncLocalStorage + Prisma middleware on 30 models |
+| Tenant isolation | AsyncLocalStorage + Prisma middleware on 41 models |
 | Credential encryption | AES-256-GCM with key versioning |
 | RBAC | 48 protected actions, 6 roles, OWNER-only org settings |
 | Connector architecture | 17 production-ready connectors, extensible registry |

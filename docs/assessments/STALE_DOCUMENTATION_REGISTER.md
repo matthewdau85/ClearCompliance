@@ -11,7 +11,7 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,202 |
+| Total tests | 2,211 |
 | Total test files | 126 |
 | Webapp tests | 163 / 21 files |
 | API Gateway tests | 778 / 60 files |
@@ -24,7 +24,7 @@
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
-| Version | v1.34.0 (display: 1.0) |
+| Version | v1.35.3 (display: 1.0) |
 | Source files | 290+ |
 | Pages | 25+ |
 
@@ -51,8 +51,8 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 4 | v1.30.0 | v1.34.0 | **Compulsory** |
-| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,202 tests / 126 files | **Compulsory** |
+| 4 | v1.30.0 | v1.35.3 | **Compulsory** |
+| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,211 tests / 126 files | **Compulsory** |
 | 110, 179 | 24 tenant-scoped models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — investor-adjacent, traces requirements against implementation.
@@ -63,11 +63,11 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 88 | 31 route files, 169 endpoints | 30 route files, 169 endpoints | **Compulsory** |
+| 88 | 31 route files, ~190 endpoints | 32 route files, ~190 endpoints | **Compulsory** |
 | 122, 224 | 30 tenant models | 49 | **Compulsory** |
-| 369 | 169 endpoints | 158 | **Compulsory** |
+| 369 | ~190 endpoints | 158 | **Compulsory** |
 | 402 | 127 test files | 126 | Nice to have |
-| 403 | 169 endpoints | 158 | **Compulsory** |
+| 403 | ~190 endpoints | 158 | **Compulsory** |
 | 407 | 30+ tenant-isolated | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — this is the primary fundraising readiness document.
@@ -79,7 +79,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 41, 148 | 30 tenant-scoped models | 49 | **Compulsory** |
-| 358 | 169 endpoints | 158 | **Compulsory** |
+| 358 | ~190 endpoints | 158 | **Compulsory** |
 
 **Verdict:** Compulsory — multi-discipline assessment referenced in strategic synthesis.
 
@@ -89,7 +89,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 17, 274 | 30 models with auto-injected organisationId | 49 | Nice to have |
+| 17, 274 | 41 models with auto-injected organisationId | 49 | Nice to have |
 
 **Verdict:** Nice to have — internal structural change log, not investor-facing.
 
@@ -112,10 +112,10 @@
 |------|-------------|---------------|----------|
 | 35-39 | Per-package breakdown (447/265/79/63/15) | 778/372/444/163/56 | **Compulsory** |
 | 530 | 5 roles, 43 actions | 6 roles, 48 actions | **Compulsory** |
-| 531 | Prisma on 16 models | 49 models | **Compulsory** |
+| 531 | Prisma on 41 models | 49 models | **Compulsory** |
 | 537, 546 | 169 / 72 endpoints | 158 | **Compulsory** |
 | 538, 552 | 10 pages, 12+ components | 25+ pages | **Compulsory** |
-| 548-550 | 5 roles, 5 tax types, 16 models | 6 roles, 8 tax types, 49 models | **Compulsory** |
+| 548-550 | 5 roles, 5 tax types, 41 models | 6 roles, 8 tax types, 49 models | **Compulsory** |
 
 **Verdict:** Compulsory — the QA test plan is a compliance artifact.
 
@@ -125,7 +125,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 11 | 169 endpoints | 158 | **Compulsory** |
+| 11 | ~190 endpoints | 158 | **Compulsory** |
 
 **Verdict:** Compulsory — investor-facing production readiness assessment.
 
@@ -135,7 +135,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 32, 51 | 169 endpoints | 158 | Nice to have |
+| 32, 51 | ~190 endpoints | 158 | Nice to have |
 
 **Verdict:** Nice to have — cross-panel synthesis, narrative document.
 
@@ -177,7 +177,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 49 | README.md versions v1.13.0 / v1.17.0 | v1.34.0 | Nice to have |
+| 49 | README.md versions v1.13.0 / v1.17.0 | v1.35.3 | Nice to have |
 
 **Verdict:** Nice to have — point-in-time audit.
 
@@ -189,7 +189,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 23 | 169 API endpoints | 158 | **Compulsory** |
+| 23 | ~190 API endpoints | 158 | **Compulsory** |
 | 85, 140 | "20+ sidebar items" | Progressive disclosure (8 default, expands after wizard) | Nice to have |
 
 **Verdict:** Compulsory — this IS the investor document.
@@ -210,7 +210,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 35 | 169 HTTP endpoints | 158 | **Compulsory** |
+| 35 | ~190 HTTP endpoints | 158 | **Compulsory** |
 | 46 | 40+ capabilities | 48 actions | Nice to have |
 | 47 | Prisma on 24 models | 49 models | **Compulsory** |
 
@@ -222,7 +222,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 443, 614 | 169 endpoints | 158 | **Compulsory** |
+| 443, 614 | ~190 endpoints | 158 | **Compulsory** |
 
 **Verdict:** Compulsory — startup execution plan with investor positioning.
 
@@ -259,7 +259,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 83 | 24 tenant-scoped models | 49 | **Compulsory** |
-| 152 | 169 endpoints / 31 route files | 169 endpoints / 30 route files | **Compulsory** |
+| 152 | ~190 endpoints / 31 route files | ~190 endpoints / 32 route files | **Compulsory** |
 
 **Verdict:** Compulsory — the first file anyone reads.
 
@@ -269,7 +269,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 50 | 169 endpoints | 158 | **Compulsory** |
+| 50 | ~190 endpoints | 158 | **Compulsory** |
 | 84 | 23 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — core architecture document.
@@ -280,7 +280,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 48, 357, 1225 | 169 endpoints | 158 | **Compulsory** |
+| 48, 357, 1225 | ~190 endpoints | 158 | **Compulsory** |
 | 164, 244, 1166 | 30 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — detailed technical walkthrough for due diligence.
@@ -291,7 +291,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 25 | 169 endpoints | 158 | Nice to have |
+| 25 | ~190 endpoints | 158 | Nice to have |
 | 66 | 94 actions | 48 actions | **Compulsory** |
 
 **Verdict:** Compulsory — documentation index, first point of navigation.
@@ -322,12 +322,12 @@
 
 | Stale Value | Correct Value | Occurrences | Files |
 |-------------|---------------|-------------|-------|
-| 169 endpoints | 158 | 15+ | 12 files |
+| ~190 endpoints | 158 | 15+ | 12 files |
 | 16/23/24/30/32 tenant models | 49 | 20+ | 14 files |
 | 43/41/40+ RBAC actions | 48 | 8+ | 6 files |
 | 5 roles | 6 roles | 4+ | 3 files |
 | Per-package test breakdowns | Updated values | 6+ | 4 files |
-| 2,044 tests / 117 files | 2,202 / 126 | 4 | 1 file |
+| 2,044 tests / 117 files | 2,211 / 126 | 4 | 1 file |
 
 ### Missing Feature Mentions (Across All Stale Files)
 

@@ -6,7 +6,7 @@
 
 ## Overview
 
-ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (30 models with auto-injected `organisationId`).
+ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (41 models with auto-injected `organisationId`).
 
 ---
 
@@ -35,7 +35,7 @@ ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** requi
 ## How It Works Per Customer
 
 1. **Customer signs up** — creates an Organisation record (tenant)
-2. **All data is isolated** by `organisationId` (tenant middleware handles this automatically across 30 models)
+2. **All data is isolated** by `organisationId` (tenant middleware handles this automatically across 41 models)
 3. **No "customer file" to load** — it's a multi-tenant SaaS, all orgs share the same database with row-level isolation
 4. **React webapp** is served as static files from S3/CloudFront — zero server load per user for the UI
 5. **API calls** hit Fargate containers behind a load balancer
@@ -248,7 +248,7 @@ A headless browser approach (loading a customer's file in a browser on the serve
 
 1. **Simpler operations** — one database to backup, migrate, monitor
 2. **Lower cost** — no per-customer database overhead
-3. **Tenant isolation is already enforced** — middleware auto-injects `organisationId` on 30 models
+3. **Tenant isolation is already enforced** — middleware auto-injects `organisationId` on 41 models
 4. **Easy to shard later** — if needed at massive scale, can partition by organisation
 
 ### Why ECS Fargate (Not Lambda)?

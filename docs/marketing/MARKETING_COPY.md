@@ -147,7 +147,7 @@ Progress tracking, quiz scoring, and completion certificates — embedded direct
 ### Multi-Tenant Architecture
 
 Three-layer tenant isolation:
-1. **Application middleware** — auto-injects organisation context on every query (30 models)
+1. **Application middleware** — auto-injects organisation context on every query (41 models)
 2. **Prisma middleware** — default-deny semantics with cross-tenant detection and rejection
 3. **AsyncLocalStorage** — request-scoped, concurrent-safe context isolation
 
@@ -244,7 +244,7 @@ Replace your spreadsheet-based PAYGW tracking with a system that's provably corr
 
 ### RegTech / Compliance Teams
 
-Integrate via the REST API. 169 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
+Integrate via the REST API. ~190 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
 
 ---
 
@@ -252,8 +252,8 @@ Integrate via the REST API. 169 endpoints documented with OpenAPI 3.1. Idempoten
 
 ### By the Numbers
 
-- **2,202+ automated tests** across 127 test files (0 failures)
-- **158 API endpoints** across 30 route modules
+- **2,211+ automated tests** across 127 test files (0 failures)
+- **158 API endpoints** across 32 route modules
 - **36 documented controls** (SOC-style control catalogue)
 - **6 RBAC roles** with 48 granular action permissions
 - **8 federal tax types** across 5 financial year plugins (+ Medicare Levy config)
@@ -302,15 +302,15 @@ Integrate via the REST API. 169 endpoints documented with OpenAPI 3.1. Idempoten
 | Desktop app with offline operation | Yes | Cloud-only |
 | Mobile app (iOS/Android) | Yes | Limited or none |
 | Multi-tenant with 3-layer isolation | Yes | Shared database |
-| 2,202+ automated tests | Yes | Unknown |
-| Open API (REST + OpenAPI 3.1, 169 endpoints) | Yes | Proprietary or limited |
+| 2,211+ automated tests | Yes | Unknown |
+| Open API (REST + OpenAPI 3.1, ~190 endpoints) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 
 ---
 
 ## Integration Ecosystem
 
-ClearCompliance connects to the systems you already use — 17 connectors across 5 categories, each with its own SVG logo and provider-specific setup guidance:
+ClearCompliance connects to the systems you already use — 14 connectors across 5 categories, each with its own SVG logo and provider-specific setup guidance:
 
 - **Accounting Software** — Xero, MYOB, QuickBooks, Reckon
 - **Bank Feeds** — ANZ, CBA, Westpac, NAB, Basiq

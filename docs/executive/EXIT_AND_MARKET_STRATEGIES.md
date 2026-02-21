@@ -2,7 +2,7 @@
 
 **Date:** 20 February 2026
 **Classification:** Founder-only strategic document
-**Status:** Pre-revenue analysis based on current prototype (v1.34.0)
+**Status:** Pre-revenue analysis based on current prototype (v1.35.3)
 
 ---
 
@@ -163,7 +163,7 @@ This document maps every realistic path to monetise, grow, or sell ClearComplian
 
 **What makes this attractive to buyers:**
 - Pre-built compliance engine saves them 12-18 months of development
-- Tax calculation accuracy already verified (2,202+ tests)
+- Tax calculation accuracy already verified (2,211+ tests)
 - Multi-year plugin architecture handles the annual tax rule changes they hate
 - Evidence pack system is genuinely novel
 
@@ -328,4 +328,4 @@ Month 12-18: Decision Point
 
 ---
 
-*Document prepared: 20 February 2026 | ClearCompliance v1.34.0 | Pre-revenue*
+*Document prepared: 20 February 2026 | ClearCompliance v1.35.3 | Pre-revenue*

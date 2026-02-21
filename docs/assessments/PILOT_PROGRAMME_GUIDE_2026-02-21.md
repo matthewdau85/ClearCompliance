@@ -18,10 +18,10 @@
 | Multi-tenant isolation (3-layer) | Complete |
 | Auth (JWT + MFA + refresh tokens) | Complete |
 | RBAC (6 roles, 48 actions) | Complete |
-| 17 connector integrations | Complete (mock mode) |
+| 14 connector integrations | Complete (mock mode) |
 | AI features (anomaly, forecast, chatbot) | Complete |
 | Desktop + mobile apps | Complete |
-| 2,202 tests, 0 failures | Complete |
+| 2,211 tests, 0 failures | Complete |
 | Demo mode with full walkthrough | Complete |
 
 ### What Needs to Happen Before Pilot

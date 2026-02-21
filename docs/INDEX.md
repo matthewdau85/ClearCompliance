@@ -1,7 +1,7 @@
 # Documentation Index
 
-**Last updated:** 2026-02-20
-**Active documents:** 182 | **Archived:** 9 (+design-extract) | **Total lines:** ~55,000
+**Last updated:** 2026-02-21
+**Version:** 1.35.3 | **Active documents:** 190+ | **Archived:** 9 (+design-extract) | **Total lines:** ~58,000
 
 ---
 
@@ -24,7 +24,7 @@ System design, API surface, and technical specifications.
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 262 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All 169 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All ~190 HTTP endpoints |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [trust-boundaries.md](architecture/trust-boundaries.md) | 447 | Trust boundary analysis (network → auth → RBAC → data) |
@@ -388,4 +388,8 @@ These live at the repository root, not in `docs/`:
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution guidelines |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Code of conduct |
 | [DISTRIBUTION.md](../DISTRIBUTION.md) | Desktop app distribution guide |
+| [WINDOWS_INSTALLER.md](../WINDOWS_INSTALLER.md) | Windows NSIS installer build guide |
+| [MOBILE_APPS.md](../MOBILE_APPS.md) | iOS/Android Capacitor mobile app guide |
+| [STRESS_TEST_REPORT.md](../STRESS_TEST_REPORT.md) | Full-stack stress test report |
+| [CONFIDENTIALITY.md](../CONFIDENTIALITY.md) | Confidentiality notice and classification |
 | [LICENSE](../LICENSE) | Proprietary license |
