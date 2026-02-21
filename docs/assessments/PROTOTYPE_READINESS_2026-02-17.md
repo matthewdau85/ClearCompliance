@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (30 route files, 169 endpoints)
+### API Routes (32 route files, ~190 endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -98,7 +98,7 @@
 | Reconciliation (expected vs actual) | Complete |
 | BAS (prepare, lodge, adjust, confirm) | Complete |
 | Evidence (generate, download, verify) | Complete |
-| Connectors (17 connectors: Xero, MYOB, Reckon, KeyPay, banks) | Complete |
+| Connectors (14 connectors: Xero, MYOB, Reckon, KeyPay, banks) | Complete |
 | PayTo agreements & outbound payments | Complete |
 | Trust accounts & sub-ledger | Complete |
 | Regulator tokens (scoped read-only access) | Complete |
@@ -119,7 +119,7 @@
 - Input validation via Zod (23 validator files in packages/shared)
 - Error handling middleware with sanitised error codes
 - Idempotency middleware with SHA-256 fingerprinting
-- Tenant isolation middleware (30 models)
+- Tenant isolation middleware (41 models)
 - RBAC enforcement (6 roles, 48 actions)
 - Request logging with metrics endpoint
 
@@ -221,7 +221,7 @@ pnpm demo:seed && pnpm dev
 ### Multi-Tenancy — COMPLETE
 
 - Organisation model with isolation
-- Tenant context middleware (30 models isolated)
+- Tenant context middleware (41 models isolated)
 - Agent client switching (tax practice use case)
 - Soft delete on 4 models (Account, Obligation, Alert, Incident)
 - Audit trail on all mutations
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (29 pages, 169 endpoints)
+- Comprehensive feature set (31 pages, ~190 endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -394,11 +394,11 @@ pnpm demo:seed && pnpm dev
 
 ---
 
-## 9. Platform Statistics (v1.34.0)
+## 9. Platform Statistics (v1.35.3)
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,202+ (0 failures) |
+| Total tests | 2,211+ (0 failures) |
 | Test files | 124 |
 | API endpoints | 158 |
 | Route files | 28 |

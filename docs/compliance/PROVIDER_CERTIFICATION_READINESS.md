@@ -578,7 +578,7 @@ The following documents support all provider certification applications:
 
 ## Attestation
 
-This readiness assessment has been prepared based on review of the ClearCompliance codebase (17 connector implementations across `packages/connectors/src/`, visible on the IntegrationsPage with SVG logos grouped by 6 categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL, PAYMENT_GATEWAY, and Custom), supporting documentation, and publicly available partner program requirements.
+This readiness assessment has been prepared based on review of the ClearCompliance codebase (14 connector implementations across `packages/connectors/src/`, visible on the IntegrationsPage with SVG logos grouped by 6 categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL, PAYMENT_GATEWAY, and Custom), supporting documentation, and publicly available partner program requirements.
 
 | Action | Name | Role | Date |
 |--------|------|------|------|

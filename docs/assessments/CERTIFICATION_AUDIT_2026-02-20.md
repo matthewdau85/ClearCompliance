@@ -5,13 +5,13 @@
 **Audit Date:** 2026-02-20
 **Scope:** Full-stack (API gateway, webapp, shared packages, plugins, connectors)
 
-> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.34.0 and should be re-assessed after remediation.
+> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.35.3 and should be re-assessed after remediation.
 
 ---
 
 ## 1. Executive System Verdict
 
-The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,202+ automated tests and zero failures.
+The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,211+ automated tests and zero failures.
 
 However, **five material gaps** prevent unconditional production certification:
 
@@ -260,7 +260,7 @@ Step 5: Lodge & Submit (basReturn.status === LODGED || PAID)
 | **UI State Consistency** | **5/10** | Hardcoded evidence badges. Workflow retroactively marks steps complete. Reconciliation staleness unwarned. Optimistic allocation risk. |
 | **Workflow Completeness** | **6/10** | Well-structured cascade. But: reconciliation not enforced server-side for lock, step-skip via URL, OPEN periods in workflow selector. |
 | **Error Handling** | **8/10** | P2002 translated. Version conflicts return 409. BAS race handled. JWT retry on 401. Gap: no stale-data UX banners. |
-| **Test Coverage** | **8/10** | 2,202+ tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
+| **Test Coverage** | **8/10** | 2,211+ tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
 | **Observability** | **7/10** | Audit log with hash chains. Privilege logging. Request IDs. Gap: no OpenTelemetry, no hash chain health check. |
 | **Demo Fidelity** | **4/10** | Covers all endpoints but skips business rules. Pristine copy reset works. Divergent correctness model. |
 

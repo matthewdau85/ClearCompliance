@@ -47,10 +47,10 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (169 endpoints, 30 route files, 36 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (~190 endpoints, 32 route files, 36 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (37 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
-| `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
+| `connectors` | `packages/connectors` | Integration adapters — 14 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
 | `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2024) | Shared |
 
 ## 4. API Gateway Architecture
@@ -81,7 +81,7 @@ Database operations are intercepted in fixed order:
 |-------|-----------|--------|--------|
 | 1 | Immutability | LedgerEntry, AuditLog | Block update/delete/upsert |
 | 2 | Soft Delete | Account, Obligation, Alert, Incident | Convert delete to `deletedAt` update |
-| 3 | Tenant Isolation | 30 models | Auto-inject organisationId, reject cross-tenant access |
+| 3 | Tenant Isolation | 41 models | Auto-inject organisationId, reject cross-tenant access |
 
 ### 4.3 Service Layer
 
@@ -94,7 +94,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.4 Route Organisation
 
-30 route files registered under `/v1/` prefix:
+32 route files registered under `/v1/` prefix:
 
 | Category | Routes | Endpoints |
 |----------|--------|-----------|
@@ -159,7 +159,7 @@ Graceful degradation to in-memory stores when Redis unavailable.
 
 ## 7. External Integrations
 
-17 connectors across 6 categories, with SVG logos rendered on connector cards in the Integrations page UI:
+14 connectors across 6 categories, with SVG logos rendered on connector cards in the Integrations page UI:
 
 | Category | Connectors | Auth Method |
 |----------|-----------|-------------|

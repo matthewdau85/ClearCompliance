@@ -28,7 +28,7 @@ curl http://localhost:3000/health   # → {"ok":true}
 ### 1.2 Automated Test Suite
 
 ```bash
-# Run all 2,202+ tests across 124 files
+# Run all 2,211+ tests across 124 files
 pnpm test
 
 # By package
@@ -220,7 +220,7 @@ pnpm typecheck
 
 | # | Element | Action | Expected Result | Pass? |
 |---|---------|--------|-----------------|-------|
-| 1 | Available Connectors | View | Shows 17 connectors with SVG logos grouped by 6 categories | |
+| 1 | Available Connectors | View | Shows 14 connectors with SVG logos grouped by 6 categories | |
 | 2 | Category groups | View | Accounting Software, Bank Feeds, Payroll Systems, POS, ATO Services, Payment Gateways | |
 | 3 | Connector logos | View | SVG logos rendered on connector cards and connected integration cards | |
 | 4 | Capability badges | View | Shows canFetchTransactions, canFetchAccounts, etc. | |
@@ -528,13 +528,13 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **Evidence Packs** | Production-ready | Cryptographically signed (Ed25519) bundles with SHA-256 checksums per file, manifest verification, and standalone verifier. |
 | **Reconciliation Engine** | Production-ready | Expected vs actual tax allocation comparison with configurable thresholds. Period locking blocked when variances exceed threshold. |
 | **RBAC** | Production-ready | 6 roles (Owner, Admin, Member, Regulator, Auditor, System), 48 granular actions, capability-based authorization. |
-| **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (16 models) + AsyncLocalStorage request-scoped context. |
+| **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (41 models) + AsyncLocalStorage request-scoped context. |
 | **Audit Trail** | Production-ready | Hash-chained audit logs for every API action. Chain integrity verification endpoint. |
 | **Period Lifecycle** | Production-ready | OPEN -> LOCKED -> ARCHIVED with reconciliation gating, force-lock override, and reopen with reason. |
 | **BAS Mapping** | Production-ready | Automatic mapping: W1 (salary), W2 (withholding), 1A (GST sales), 1B (GST purchases). |
 | **Compliance Alerts** | Production-ready | Auto-generated for reconciliation variances, overdue obligations, missing evidence. Severity escalation (INFO -> WARNING -> ERROR -> CRITICAL). |
-| **Integration Framework** | Production-ready | Connector framework with 17 connectors across 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway), 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), account mapping, sync history, encrypted credentials (AES-256-GCM), SVG logos. |
-| **REST API** | Production-ready | 169 endpoints, OpenAPI 3.1 documentation, idempotency keys, rate limiting. |
+| **Integration Framework** | Production-ready | Connector framework with 14 connectors across 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway), 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), account mapping, sync history, encrypted credentials (AES-256-GCM), SVG logos. |
+| **REST API** | Production-ready | ~190 endpoints, OpenAPI 3.1 documentation, idempotency keys, rate limiting. |
 | **Webapp** | Production-ready | 10 pages, 12+ components, React + Vite + TailwindCSS, responsive design. |
 | **Plugin System** | Production-ready | Versioned tax data per jurisdiction/year (au-2024), SHA-256 checksummed, effective-date routing. |
 
@@ -542,13 +542,13 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 
 | Metric | Value |
 |--------|-------|
-| Total automated tests | 2,202+ across 124 files |
+| Total automated tests | 2,211+ across 124 files |
 | API endpoints | 72 under /v1/ prefix |
 | RBAC actions | 43 granular permissions |
 | RBAC roles | 5 (Owner, Admin, Member, Regulator, System) |
 | Prisma models | 16+ (auto-isolated by tenant) |
 | Tax types supported | 5 (PAYGW, GST, SUPER, FBT, PAYG Instalments) |
-| Connector types | 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway) — 17 connectors total |
+| Connector types | 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway) — 14 connectors total |
 | UI pages | 10 |
 | UI components | 12+ shared components |
 | Hash algorithm | SHA-256 (chains) + Ed25519 (signatures) |
@@ -733,7 +733,7 @@ This is ClearCompliance's uncontested niche.
 
 | Question | Answer |
 |----------|--------|
-| **How to test systematically?** | 2,202+ automated tests + the 150+ item manual test matrix above covering all 158 API endpoints and every UI interaction |
+| **How to test systematically?** | 2,211+ automated tests + the 150+ item manual test matrix above covering all 158 API endpoints and every UI interaction |
 | **How powerful in production?** | Full-stack compliance platform with 14 production-ready systems, 72 API endpoints, 5 tax types, cryptographic proof chain |
 | **Patentable?** | Potentially yes for the combination of reconciliation-gated locking + immutable ledger + evidence packs. Low risk from existing patents (all blockchain-focused or architecturally distinct). File a provisional patent. |
 | **Anything like it?** | No. Searched 157 AU RegTech companies, all major accounting platforms, Big Four solutions, and international tax engines. No product combines deterministic ATO calculations + immutable hash-chained ledger + Ed25519 evidence packs + reconciliation-gated locking. Yellow Canary (closest) is retrospective audit only. Xero attempted blockchain in 2018 but never shipped it. AWS QLDB was discontinued. |

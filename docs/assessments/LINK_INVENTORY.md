@@ -2,7 +2,7 @@
 
 **System:** ClearCompliance APGMS
 **Date:** 18 February 2026
-**Version:** v1.34.0
+**Version:** v1.35.3
 
 ---
 

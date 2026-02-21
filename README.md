@@ -1,12 +1,12 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-2157%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2211%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
 
-Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs. Available as a web application or standalone desktop app.
+Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs. Available as a web application, standalone desktop app, or mobile app (iOS/Android).
 
 ## Quick Start
 
@@ -42,8 +42,9 @@ ClearCompliance/
 ├── packages/
 │   ├── shared/          # Shared types, contracts, tax calculators
 │   ├── plugins/         # Tax jurisdiction plugins (au-2021 through au-2025)
-│   └── connectors/      # External system connectors (17 connectors)
+│   └── connectors/      # External system connectors (14 connectors)
 ├── desktop-app/         # Electron desktop app (embedded PG + API + webapp)
+├── mobile-app/          # Capacitor mobile app (iOS + Android)
 ├── infra/
 │   └── prisma/          # Database schema and migrations
 ├── fixtures/            # Demo data fixtures
@@ -58,29 +59,31 @@ ClearCompliance/
 - **Architecture:** [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 - **API reference:** [docs/architecture/API_REFERENCE.md](docs/architecture/API_REFERENCE.md)
 - **Desktop distribution:** [DISTRIBUTION.md](DISTRIBUTION.md)
+- **Windows installer:** [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md)
+- **Mobile apps:** [MOBILE_APPS.md](MOBILE_APPS.md)
 - **Demo guide:** [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md)
 - **Full index:** [docs/INDEX.md](docs/INDEX.md)
 
 ## Status
 
-**Current:** v1.34.0 — All gaps closed (100% spec alignment)
+**Current:** v1.35.3 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,202 tests passing across 127 files
+**Test Coverage:** 2,211 tests passing across 127 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 931 | 68 |
+| api-gateway | 937 | 68 |
 | shared | 476 | 24 |
 | plugins | 439 | 6 |
-| webapp | 244 | 23 |
-| connectors | 112 | 6 |
+| webapp | 246 | 23 |
+| connectors | 113 | 6 |
 
 ### Core Platform
 - Period management with locking, archival, and audit trail
 - Double-entry ledger with hash-chained entries and Prisma-enforced immutability
 - Deterministic balance recompute with golden fixtures
 - Global idempotency with SHA-256 fingerprinting
-- DB-level tenant isolation (30 models) and soft delete (4 models)
+- DB-level tenant isolation (41 models) and soft delete (4 models)
 - OpenAPI 3.1 spec generation via @fastify/swagger
 - Multi-organisation support with agent client switching
 
@@ -121,7 +124,7 @@ ClearCompliance/
 
 ### Webapp
 - React 18 + Vite 5 + TailwindCSS + Recharts visualizations
-- 29 pages with collapsible sidebar navigation
+- 31 pages with collapsible sidebar navigation
 - JWT auth (login/signup) with 5-step startup wizard (progress indicator, skip links, sample data)
 - Client-side demo mode (DemoApiClient with 25+ data categories, no backend required)
 - Interactive guided tour with spotlight overlay
@@ -148,13 +151,19 @@ ClearCompliance/
 - System tray with context menu, close-to-tray, launch at startup
 - Windows toast notifications for alerts, deadlines, and payment events
 - Desktop settings (tray, auto-start, notifications, quiet hours) in Settings page
-- See [DISTRIBUTION.md](DISTRIBUTION.md)
+- See [DISTRIBUTION.md](DISTRIBUTION.md) and [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md)
+
+### Mobile App
+- Capacitor 6 native shell for iOS and Android
+- Same React webapp, pointing to production API
+- Push notifications, splash screen, secure preferences
+- See [MOBILE_APPS.md](MOBILE_APPS.md)
 
 ## API Endpoints
 
-169 HTTP endpoints across 30 route files, all under the `/v1/` prefix.
+~190 HTTP endpoints across 32 route files, all under the `/v1/` prefix.
 
-**Route modules:** Auth, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Team, Billing, Exports, Demo
+**Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo
 
 See `/docs` on a running server for the full OpenAPI spec.
 
@@ -228,5 +237,8 @@ ANTHROPIC_API_KEY="sk-ant-..."
 
 ## Packaging
 
-- Windows EXE installer: cd desktop-app && pnpm package:win
-- Mobile build + native sync: cd mobile-app && pnpm build && pnpm sync
+- Windows EXE installer: `cd desktop-app && ./scripts/clean-build.sh win`
+- macOS DMG: `cd desktop-app && ./scripts/clean-build.sh mac`
+- Linux AppImage: `cd desktop-app && ./scripts/clean-build.sh linux`
+- Mobile build + native sync: `cd mobile-app && npm run build`
+- See [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md) and [MOBILE_APPS.md](MOBILE_APPS.md)

@@ -6,7 +6,7 @@
 
 ## Hard Constraints
 
-1. **All new endpoints under `/v1/` prefix** — consistent with existing 30 route modules
+1. **All new endpoints under `/v1/` prefix** — consistent with existing 32 route modules
 2. **RBAC enforced** — `authorizeOrThrow()` on all mutating endpoints
 3. **Tenant isolation** — `organisationId` injected by middleware; never from client
 4. **Idempotency** — POST endpoints that create resources support `Idempotency-Key` header

@@ -227,7 +227,7 @@ HSTS is enabled in production with a one-year max-age, `includeSubDomains`, and 
 
 ### 5.1 Schema Validation
 
-All 169 API endpoints use Zod schemas for request validation. Fastify's native schema compilation validates request bodies, query parameters, and path parameters before handler code executes. Malformed requests receive a `400 Bad Request` response with structured error details.
+All ~190 API endpoints use Zod schemas for request validation. Fastify's native schema compilation validates request bodies, query parameters, and path parameters before handler code executes. Malformed requests receive a `400 Bad Request` response with structured error details.
 
 ### 5.2 SQL Injection Prevention
 

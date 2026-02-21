@@ -30,7 +30,7 @@
 
 | # | Risk | Rating | Description & Mitigation | Status |
 |---|------|--------|--------------------------|--------|
-| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. *Mitigation:* Built (2,202+ tests). Funding for GTM. | Open |
+| B1 | **Pre-revenue** | HIGH | No revenue or customers yet. *Mitigation:* Built (2,211+ tests). Funding for GTM. | Open |
 | B2 | **Market adoption** | HIGH | Xero/MYOB exist. Switching inertia. *Mitigation:* Crypto evidence + compliance-first. | Open |
 | B3 | **Competition** | MED | Xero/MYOB/QBO offer tax in suites. *Mitigation:* Immutable audit trail differentiator. | Monitoring |
 | B4 | **Key person** | HIGH | [NEED: Dependencies] *Mitigation:* [NEED: Insurance, docs, succession] | [NEED] |
@@ -42,7 +42,7 @@
 |---|------|--------|--------------------------|--------|
 | R1 | **DSP registration** | HIGH | ATO DSP required. May be delayed. *Mitigation:* 30 docs. 7/12 domains Compliant. | In progress |
 | R2 | **Regulatory change** | MED | ATO changes may need updates. *Mitigation:* Pluggable tax rules engine. | Monitoring |
-| R3 | **Data breach** | MED | Sensitive data. Breach = action. *Mitigation:* AES-256-GCM, RBAC, isolation (16 models). | Controls |
+| R3 | **Data breach** | MED | Sensitive data. Breach = action. *Mitigation:* AES-256-GCM, RBAC, isolation (41 models). | Controls |
 | R4 | **Privacy Act** | LOW | Must comply with APPs. *Mitigation:* PP-001 + DRP-001: 7-year retention. | Controls |
 
 ## Investment-Specific Risks

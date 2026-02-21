@@ -23,8 +23,8 @@ No external database or server setup is required. All menus are removed for a cl
 
 | Tool   | Version  | Notes                              |
 | ------ | -------- | ---------------------------------- |
-| Node   | >= 18    | LTS recommended                    |
-| pnpm   | >= 8     | Workspace package manager          |
+| Node   | >= 20    | LTS recommended                    |
+| pnpm   | >= 9     | Workspace package manager          |
 | npm    | >= 9     | Used for desktop-app dependencies  |
 
 ## Project Structure

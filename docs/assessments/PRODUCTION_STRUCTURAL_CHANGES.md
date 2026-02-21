@@ -14,7 +14,7 @@
 
 ### Tenant Isolation
 
-- 30 models with auto-injected `organisationId` via Prisma middleware
+- 41 models with auto-injected `organisationId` via Prisma middleware
 - AsyncLocalStorage for request-scoped tenant context
 - Cross-tenant data leak fixes already applied
 - **Action:** Penetration test to verify, but no code changes needed
@@ -271,7 +271,7 @@ SENTRY_DSN=<Sentry DSN>
 | Tailwind CSS | Consistent styling throughout |
 | Zod validation | All 23 validators working |
 | JWT auth flow | Well-tested, refresh token rotation working |
-| Tenant isolation middleware | 30 models covered, battle-tested |
+| Tenant isolation middleware | 41 models covered, battle-tested |
 | RBAC permission system | 94 actions, comprehensive coverage |
 | Evidence pack signing | Ed25519, chain hashing, tamper detection |
 | Tax calculation plugins | 5 years, 9 types, ATO-certified methodology |

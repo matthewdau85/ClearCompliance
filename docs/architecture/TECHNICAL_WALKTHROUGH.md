@@ -1,6 +1,6 @@
 # APGMS Technical Walkthrough
 
-**Version:** v1.34.0 | **Date:** 2026-02-20
+**Version:** v1.35.3 | **Date:** 2026-02-20
 **A comprehensive guide to how every part of the codebase works**
 **Status:** Functional prototype — architecture and business logic implemented, running in demo mode
 
@@ -46,7 +46,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 30 route modules (169 endpoints)
+│   │   │   ├── routes/       # 32 route modules (~190 endpoints)
 │   │   │   ├── services/     # 34 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -355,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-30 route modules register 169 HTTP endpoints under `/v1/`:
+32 route modules register ~190 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -1001,7 +1001,7 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,202+ automated tests** across 127 test files:
+**2,211+ automated tests** across 127 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -1009,7 +1009,7 @@ cd mobile-app && npx cap sync
 | shared | 517 | 25 |
 | plugins | 444 | 6 |
 | webapp | 125 | 19 |
-| connectors | 112 | 6 |
+| connectors | 113 | 6 |
 
 ### 21.2 Test Patterns
 
@@ -1163,7 +1163,7 @@ model OutboundPayment {
 Layer 1: Network        → HTTPS, CORS whitelist
 Layer 2: Authentication → JWT with rotation, MFA (TOTP/WebAuthn/Recovery)
 Layer 3: Authorisation  → 48 RBAC actions across 6 roles
-Layer 4: Tenant Isolation → Prisma middleware on 30 models + AsyncLocalStorage
+Layer 4: Tenant Isolation → Prisma middleware on 41 models + AsyncLocalStorage
 Layer 5: Data Integrity → Immutable ledger + audit log at ORM level
 Layer 6: Audit Trail    → AuditLog (business) + SecurityAuditLog (auth events)
 ```
@@ -1221,5 +1221,5 @@ app.setErrorHandler((error, request, reply) => {
 
 ---
 
-*Technical walkthrough generated: 2026-02-17 | Platform version: v1.34.0*
-*Source: 290+ files, 37 models, 169 endpoints, 2,202+ tests*
+*Technical walkthrough generated: 2026-02-17 | Platform version: v1.35.3*
+*Source: 290+ files, 37 models, ~190 endpoints, 2,211+ tests*

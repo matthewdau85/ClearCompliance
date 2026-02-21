@@ -28,7 +28,7 @@
 | Plugins | 444 | 444 | 0 | PASS |
 | Webapp | 250 | 244 | 0 (6 skipped) | PASS |
 | Connectors | 112 | 112 | 0 | PASS |
-| **Total** | **2,202** | **2,247** | **0** | **PASS** |
+| **Total** | **2,211** | **2,247** | **0** | **PASS** |
 
 ---
 
@@ -184,7 +184,7 @@
 
 | Criterion | Result | Evidence |
 |-----------|--------|----------|
-| 17 connector definitions | PASS | 5 categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL, PAYMENT_GATEWAY. |
+| 14 connector definitions | PASS | 5 categories: BANK_FEED, ACCOUNTING_SOFTWARE, PAYROLL_SYSTEM, ATO_PORTAL, PAYMENT_GATEWAY. |
 | 3 auth methods (OAuth2, API Key, Machine Credential) | PASS | Per-connector auth method configuration. |
 | Encrypted credential storage (AES-256-GCM) | PASS | ConnectorCredential model with encrypted fields. |
 | Integration CRUD | PASS | Create, update, disconnect, authorize, sync, tenant selection. |
@@ -304,4 +304,4 @@
 
 ---
 
-*Assessment conducted against 2,202 automated tests (0 failures) across 5 test suites, plus source code review of 290+ files. Updated 2026-02-21 with fixes applied.*
+*Assessment conducted against 2,211 automated tests (0 failures) across 5 test suites, plus source code review of 290+ files. Updated 2026-02-21 with fixes applied.*

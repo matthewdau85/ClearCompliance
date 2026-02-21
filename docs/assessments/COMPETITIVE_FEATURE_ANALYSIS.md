@@ -100,10 +100,10 @@ Large-firm tax management platforms. Full GST/BAS/income tax capability but ente
 | Self-serve SaaS | Yes | Yes | Yes | Yes | No |
 | Desktop app (offline) | **Electron** | No | No | No | Desktop |
 | Mobile app | **Capacitor** | Yes | Yes | No | No |
-| Multi-tenant isolation | **30 models** | Yes | Yes | Yes | Yes |
+| Multi-tenant isolation | **41 models** | Yes | Yes | Yes | Yes |
 | RBAC (6 roles) | **Yes** | Yes | Yes | No | Yes |
 | MFA (TOTP + WebAuthn) | **Yes** | Yes | TOTP | No | Yes |
-| API-first | **169 endpoints** | Yes | Yes | Limited | Yes |
+| API-first | **~190 endpoints** | Yes | Yes | Limited | Yes |
 | Connector ecosystem | **15 connectors** | Native | Native | API | Enterprise |
 | Open audit trail | **Yes** | Locked | Locked | N/A | Locked |
 

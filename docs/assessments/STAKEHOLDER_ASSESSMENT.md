@@ -1,4 +1,4 @@
-# Multi-Stakeholder Assessment --- UX Workflow Update v1.34.0 (Rev 2)
+# Multi-Stakeholder Assessment --- UX Workflow Update v1.35.3 (Rev 2)
 
 **System:** ClearCompliance APGMS
 **Date:** 18 February 2026
@@ -186,7 +186,7 @@ The Panel Review recommendation #9 said: "Remove or Hide 50% of Sidebar Items fo
 
 ## Stakeholder 6: Regulator (ATO Perspective)
 
-**Before:** All regulatory surfaces accessible. Tenant isolation on 30 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
+**Before:** All regulatory surfaces accessible. Tenant isolation on 41 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
 
 **After:** Same regulatory surfaces. Tenant isolation updated to 32 models (Subscription, BillingInvoice added --- billing models, not tax models). No calculation logic changed. No BAS field mappings changed. No evidence pack generation changed.
 

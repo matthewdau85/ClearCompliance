@@ -1,6 +1,6 @@
 # Startup Wizard Assessment
 
-## Current State (v1.34.0)
+## Current State (v1.35.3)
 
 The Startup Wizard has 6 steps with the following field inventory:
 

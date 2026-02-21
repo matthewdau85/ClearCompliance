@@ -1,14 +1,14 @@
 # Stakeholder Requirements Assessment
 
 **Date:** 2026-02-17
-**Version:** v1.34.0
+**Version:** v1.35.3
 **Assessor:** Automated analysis against documented requirements
 
 ---
 
 ## Executive Summary
 
-181 stakeholder requirements identified across 10 stakeholder groups. 84 (46%) are fully met, 37 (20%) are partially met, and 60 (33%) are not met. Engineering foundations are strong with 2,202+ automated tests across 124 files and full MFA implementation (TOTP + WebAuthn). Gaps cluster in regulatory, legal, commercial, and external validation domains.
+181 stakeholder requirements identified across 10 stakeholder groups. 84 (46%) are fully met, 37 (20%) are partially met, and 60 (33%) are not met. Engineering foundations are strong with 2,211+ automated tests across 124 files and full MFA implementation (TOTP + WebAuthn). Gaps cluster in regulatory, legal, commercial, and external validation domains.
 
 ---
 
@@ -51,7 +51,7 @@
 | 11 | NPS > 40 from first 30 users | NOT MET | No users |
 | 12 | Activation rate > 60% (onboard + prepare first BAS) | NOT MET | No users |
 | 13 | Bus factor > 1 | NOT MET | Solo founder only |
-| 14 | Working Xero integration (real API, not mock) | NOT MET | All 17 connectors are mock implementations |
+| 14 | Working Xero integration (real API, not mock) | NOT MET | All 14 connectors are mock implementations |
 | 15 | Independent security assessment (automated pen test minimum) | NOT MET | No external assessment conducted |
 
 ---
@@ -77,7 +77,7 @@
 | 11 | DSP D3 Information Security | MET | Encryption, key management, threat model comprehensive |
 | 12 | DSP D5 Communications Security | MET | TLS, CORS, rate limiting, input validation |
 | 13 | DSP D6 Access Control | MET | RBAC, tenant isolation, regulator tokens |
-| 14 | DSP D7 System Development | MET | 6-scanner CI, 2,202+ tests, secure SDLC |
+| 14 | DSP D7 System Development | MET | 6-scanner CI, 2,211+ tests, secure SDLC |
 | 15 | DSP D9 Incident Management | MET | Full IR plan with compliance procedures |
 | 16 | DSP D12 Privacy | MET | Privacy Policy, PIA, retention policy |
 | 17 | Annual legislative update process | MET | Pluggable jurisdiction plugin architecture exists |
@@ -186,7 +186,7 @@
 | 16 | JWT-based signup/login with wizard | MET | 6-step onboarding |
 | 17 | PayTo mandate management | MET | Create, activate, suspend, revoke |
 | 18 | Trust account management | MET | BSB/Account/Name with summary |
-| 19 | 17 connectors across 6 categories | PARTIAL | All mock implementations; no live API integrations |
+| 19 | 14 connectors across 6 categories | PARTIAL | All mock implementations; no live API integrations |
 | 20 | Multi-organisation agent access | PARTIAL | Model exists; limited UI for agent switching |
 | 21 | Regulator portal with read-only token | PARTIAL | Backend complete; no dedicated regulator UI |
 | 22 | User consent management (granular) | PARTIAL | Signup flow only; no granular consent |
@@ -207,7 +207,7 @@
 
 | # | Requirement | Status | Detail |
 |---|-------------|--------|--------|
-| 1 | 2,202+ automated tests (0 failures) | MET | 127 test files, 100% pass rate |
+| 1 | 2,211+ automated tests (0 failures) | MET | 127 test files, 100% pass rate |
 | 2 | RBAC: 94 actions across 6 roles verified | MET | Unit tested |
 | 3 | Determinism verification (100-run consistency) | MET | All calculators verified |
 | 4 | BAS field mapping traceable to source entries | MET | Full traceability |
@@ -324,7 +324,7 @@
 ## Critical Gap Themes
 
 ### Theme 1: Nothing is live yet
-All 17 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely. Xero PKCE + webhook support and SSO have been added at the connector route level, but no live API calls are made.
+All 14 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely. Xero PKCE + webhook support and SSO have been added at the connector route level, but no live API calls are made.
 
 ### Theme 2: Legal entity doesn't exist
 No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document has 73 placeholders making it legally unusable.
@@ -377,7 +377,7 @@ Zero users, zero revenue, zero partnerships, zero marketplace listings.
 | v1.25.0 | Structured logging migration to Pino with request correlation IDs complete |
 | v1.26.0 | POS connector categorization fix (displayCategory for Square/Lightspeed) |
 | v1.27.0-v1.29.0 | MFA fully implemented (TOTP, WebAuthn, recovery codes), 88 MFA tests, formal asset register (20 assets), 12 ADRs formalized, production load test (1000 VU) |
-| v1.30.0-v1.34.0 | Assessment updated; test count 2,202+ across 124 files |
+| v1.30.0-v1.35.3 | Assessment updated; test count 2,211+ across 124 files |
 
 ---
 

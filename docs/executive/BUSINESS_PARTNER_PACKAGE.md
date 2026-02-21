@@ -9,7 +9,7 @@
 
 ## Important Context
 
-**ClearCompliance is a working prototype, not a production service.** The platform is fully functional in demo mode with realistic simulated data, comprehensive automated testing (2,202+ tests, 0 failures), and production-grade architecture. However:
+**ClearCompliance is a working prototype, not a production service.** The platform is fully functional in demo mode with realistic simulated data, comprehensive automated testing (2,211+ tests, 0 failures), and production-grade architecture. However:
 
 - **Zero users** — No real customers have used the platform
 - **Zero revenue** — No pricing has been validated with real buyers
@@ -79,7 +79,7 @@ At production (estimated 4-6 months after first hire):
 |------------|----------------|---------------------|
 | **Tax calculations** | Fully working — PAYGW, GST, Super, FBT, Medicare Levy | Same — already production-grade |
 | **BAS preparation** | Correct calculations from demo data | Correct calculations from real Xero/MYOB data, lodged electronically via ATO |
-| **Data ingestion** | 17 connectors architected, mock data | Live Xero + bank feed integration |
+| **Data ingestion** | 14 connectors architected, mock data | Live Xero + bank feed integration |
 | **User experience** | Technical interface (BAS agent-oriented) | Dual mode: GUIDED (plain English for SMEs) + PROFESSIONAL (full detail for agents) |
 | **ATO lodgment** | Prepares BAS but cannot submit electronically | Electronic lodgment via SBR2 as registered DSP |
 | **Evidence packs** | Fully working — crypto-signed, hash-chained | Same — already production-grade |
@@ -111,12 +111,12 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 |--------|-------|
 | Lines of code | 50,000+ |
 | API endpoints | 158 |
-| Automated tests | 2,202+ (0 failures) |
+| Automated tests | 2,211+ (0 failures) |
 | Tax year plugins | 5 (FY2021-2025) |
 | Connector integrations | 17 (accounting, banking, payroll, ATO, payments) |
 | Webapp pages | 33 |
 | Documentation files | 165+ |
-| Platform version | v1.34.0 |
+| Platform version | v1.35.3 |
 | Time to build | ~12 months (solo) |
 | Estimated replication cost | $500k-$1M (team of 5, 12-18 months) |
 
@@ -124,7 +124,7 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 
 ## Questions This Package Answers
 
-- **"Is the product real?"** — Yes. 2,202+ automated tests, 158 API endpoints, fully functional demo. Not vapourware.
+- **"Is the product real?"** — Yes. 2,211+ automated tests, 158 API endpoints, fully functional demo. Not vapourware.
 - **"Why hasn't it launched?"** — The founder optimised for engineering correctness over commercial speed. That's both the strength (the product works) and the gap (nobody's selling it).
 - **"What's the market?"** — $150-170M realistic TAM in Australian tax compliance. 800k+ quarterly BAS filers. 43k registered BAS/tax agents.
 - **"What would I actually do?"** — Sales, customer relationships, domain validation, support. The Review Board Assessment (doc #6) lays this out in detail.
@@ -133,4 +133,4 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 
 ---
 
-*Package prepared: 20 February 2026 | ClearCompliance v1.34.0 | Prototype status*
+*Package prepared: 20 February 2026 | ClearCompliance v1.35.3 | Prototype status*
