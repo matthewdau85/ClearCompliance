@@ -10,6 +10,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
+import { AuditLogService } from '../services/auditLogService.js';
 
 const ListAlertsQuerySchema = z.object({
   severity: z.enum(['INFO', 'WARNING', 'ERROR', 'CRITICAL']).optional(),
@@ -177,6 +178,17 @@ export const alertsRoutes: FastifyPluginAsync = async (fastify) => {
         include: {
           period: true,
         },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Alert',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { subAction: 'ACKNOWLEDGE', reason: body.reason },
       });
 
       return { alert: updated };

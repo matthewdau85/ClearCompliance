@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 
+vi.mock('../services/auditLogService.js', () => ({
+  AuditLogService: vi.fn().mockImplementation(() => ({
+    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+  })),
+}));
+
 // Mock shared modules
 vi.mock('@clearcompliance/shared', async (importOriginal) => {
   const original = (await importOriginal()) as Record<string, unknown>;
