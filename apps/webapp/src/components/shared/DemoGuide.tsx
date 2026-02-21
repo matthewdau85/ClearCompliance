@@ -137,14 +137,19 @@ export function DemoGuide() {
     }
   }, [location.pathname]);
 
-  // Listen for progress updates
+  // Listen for progress updates (including workflow reset from Settings)
   useEffect(() => {
     const handleProgressUpdate = () => {
       setProgress(getProgress());
+      // Re-check dismissed state — Reset Workflow clears the localStorage key
+      const stillDismissed = localStorage.getItem(STORAGE_KEY) === 'true';
+      if (!stillDismissed && dismissed) {
+        setDismissed(false);
+      }
     };
     window.addEventListener('demo-progress-updated', handleProgressUpdate);
     return () => window.removeEventListener('demo-progress-updated', handleProgressUpdate);
-  }, []);
+  }, [dismissed]);
 
   if (!DEMO_MODE || dismissed) {
     return null;
