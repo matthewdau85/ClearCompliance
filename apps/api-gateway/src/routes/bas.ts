@@ -54,16 +54,32 @@ export async function basRoutes(fastify: FastifyInstance) {
       const overrides = rawBody.overrides ? BasOverridesSchema.parse(rawBody.overrides) : undefined;
 
       const service = new BasService(fastify.prisma);
-      const basReturn = await service.prepareBas(
-        auth.organisationId,
-        body.periodId,
-        auth.userId,
-        body.autoPayOnLodge,
-        request.id,
-        overrides,
-      );
+      try {
+        const basReturn = await service.prepareBas(
+          auth.organisationId,
+          body.periodId,
+          auth.userId,
+          body.autoPayOnLodge,
+          request.id,
+          overrides,
+        );
 
-      return reply.status(201).send({ basReturn });
+        return reply.status(201).send({ basReturn });
+      } catch (err: unknown) {
+        // Handle duplicate BAS for same period (unique constraint violation)
+        if (
+          err &&
+          typeof err === 'object' &&
+          'code' in err &&
+          (err as { code: string }).code === 'P2002'
+        ) {
+          return reply.status(409).send({
+            error: 'Conflict',
+            message: 'BAS already prepared for this period',
+          });
+        }
+        throw err;
+      }
     },
   );
 

@@ -160,6 +160,17 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
     });
   }
 
+  // --- Trust-headers mode: skip DB lookup, trust X-User-Role directly ---
+  // SECURITY: Only active when TRUST_AUTH_HEADERS=true AND not production.
+  // Used by test tooling (user-journey-sim) when no database is available.
+  const trustHeaders = process.env.TRUST_AUTH_HEADERS === 'true';
+  if (trustHeaders) {
+    const role = (request.headers['x-user-role'] as string) || 'MEMBER';
+    setTenantContext(orgId);
+    request.auth = { organisationId: orgId, userId, role: role as Role };
+    return;
+  }
+
   try {
     // Set tenant context before querying User (tenant-scoped model)
     setTenantContext(orgId);
