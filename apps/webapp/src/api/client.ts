@@ -1328,6 +1328,10 @@ export class ApiClient {
   // AI
   // ============================================================================
 
+  async aiConsent(): Promise<{ consented: boolean; notice: string; message: string }> {
+    return this.request('POST', '/ai/consent');
+  }
+
   async aiChat(data: { message: string; sessionId?: string }): Promise<AiChatResponse> {
     return this.request('POST', '/ai/chat', data);
   }

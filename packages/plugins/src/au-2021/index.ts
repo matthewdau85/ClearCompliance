@@ -3,7 +3,7 @@
  *
  * Effective: 1 July 2021 - 30 June 2022
  *
- * ATO-certified data sourced from:
+ * ATO-published data sourced from:
  * - PAYGW coefficients: NAT 1004 Schedule 1 (Statement of Formulas) — Pre-Stage 3 brackets
  * - STSL component rates: Schedule 8 (2021-22)
  * - HELP repayment thresholds: ATO Study and Training Support Loans

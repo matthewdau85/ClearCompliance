@@ -400,7 +400,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   tax: {
     title: 'Tax Calculator',
     purpose:
-      'Calculate PAYGW withholding using ATO-certified NAT 1004 Schedule 1 coefficients, FBT gross-up amounts (Type 1 and Type 2 at 47% rate), and Medicare levy adjustments. Use this tool to verify payroll withholding amounts before posting ledger entries.',
+      'Calculate PAYGW withholding using ATO-published NAT 1004 Schedule 1 coefficients, FBT gross-up amounts (Type 1 and Type 2 at 47% rate), and Medicare levy adjustments. Use this tool to verify payroll withholding amounts before posting ledger entries.',
     requiredInputs: [
       { field: 'Gross Earnings', description: 'Weekly gross pay amount for the employee' },
       {

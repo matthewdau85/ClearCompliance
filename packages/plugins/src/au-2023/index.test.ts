@@ -2,7 +2,7 @@
  * Australia 2023-24 Plugin Tests
  *
  * Tests for the AU 2023-24 tax year plugin data.
- * Validates ATO-certified coefficient tables, STSL rates, and integrity checksums.
+ * Validates ATO-published coefficient tables, STSL rates, and integrity checksums.
  */
 
 import { describe, it, expect } from 'vitest';

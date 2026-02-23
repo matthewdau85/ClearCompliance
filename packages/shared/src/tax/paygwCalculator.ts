@@ -68,7 +68,7 @@ export interface DebtRepaymentBracket {
 
 /**
  * Plugin interface for PAYGW calculator.
- * Provides ATO-certified coefficient tables and STSL rates.
+ * Provides ATO-published coefficient tables and STSL rates.
  */
 export interface PaygwPlugin {
   /** Coefficient tables for tax withholding (weekly earnings only) */

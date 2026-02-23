@@ -231,8 +231,8 @@ test.describe('Tax Calculator Page', () => {
     await expect(input).toHaveValue('5000');
   });
 
-  test('shows ATO-certified rates disclaimer', async ({ page }) => {
-    await expect(page.getByText(/ATO-certified rates/i)).toBeVisible();
+  test('shows ATO-published rates disclaimer', async ({ page }) => {
+    await expect(page.getByText(/ATO-published rates/i)).toBeVisible();
   });
 });
 

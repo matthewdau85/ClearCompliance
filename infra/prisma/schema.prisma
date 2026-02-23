@@ -196,6 +196,9 @@ model Organisation {
   /// PayTo debit authorisation consent
   payToConsentAt     DateTime? @db.Timestamptz
 
+  /// AI features cross-border data disclosure consent (Privacy Act APP 8)
+  aiDataConsentAt    DateTime? @db.Timestamptz
+
   /// Outbound payment configuration
   paymentTimingStrategy String  @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
   atoBpayBillerCode     String? // ATO BPAY biller code
@@ -556,6 +559,8 @@ enum ObligationType {
   SUPER_QUARTERLY
   FBT_ANNUAL
   PAYGI_QUARTERLY
+  WET_PERIODIC
+  LCT_EVENT
 }
 
 enum ObligationStatus {
@@ -672,6 +677,16 @@ model Incident {
   deletedAt        DateTime?        @db.Timestamptz
   createdAt        DateTime         @default(now()) @db.Timestamptz
   updatedAt        DateTime         @updatedAt @db.Timestamptz
+
+  /// Data breach response fields (DBRP-001; Privacy Act Part IIIC; Cyber Security Act 2024)
+  breachSeverity            String?   // LOW, MEDIUM, HIGH, CRITICAL
+  oaicNotifiedAt            DateTime? @db.Timestamptz
+  oaicReferenceNumber       String?
+  asdReportedAt             DateTime? @db.Timestamptz
+  asdReferenceNumber        String?
+  individualsNotifiedAt     DateTime? @db.Timestamptz
+  affectedOrganisationCount Int?
+  affectedUserCount         Int?
 
   organisation Organisation @relation(fields: [organisationId], references: [id])
 

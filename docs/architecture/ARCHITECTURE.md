@@ -1,6 +1,6 @@
 # Architecture
 
-ClearCompliance is an Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs.
+ClearCompliance is an Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and compliance-focused evidence packs.
 
 ## System Overview
 

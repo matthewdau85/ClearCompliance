@@ -21,7 +21,7 @@ This CSF offer document has been prepared in accordance with the crowd-sourced f
 
 ClearCompliance is an Australian compliance technology company building an Automated PAYGW and GST Management System (APGMS). The platform automates the calculation, allocation, reconciliation, and evidence generation for Pay As You Go Withholding (PAYGW), Goods and Services Tax (GST), and Superannuation Guarantee obligations for Australian businesses.
 
-The software produces cryptographically signed, regulator-grade evidence packs that provide an immutable audit trail suitable for Australian Taxation Office (ATO) review.
+The software produces cryptographically signed, compliance-focused evidence packs that provide an immutable audit trail suitable for Australian Taxation Office (ATO) review.
 
 ### 1.2 The Problem
 
@@ -30,7 +30,7 @@ Australian businesses face complex, recurring tax compliance obligations. Errors
 - Deterministic, auditable tax calculation engines
 - Cryptographic evidence of compliance actions taken
 - Period-locked immutable ledgers that prevent retrospective alteration
-- Built-in regulator-grade reporting
+- Built-in compliance-focused reporting
 
 ### 1.3 The Solution
 

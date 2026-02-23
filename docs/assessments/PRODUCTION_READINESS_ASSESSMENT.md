@@ -81,7 +81,7 @@ You have ~75 documents across `docs/`, `governance/`, `compliance/`. The structu
 - CSF Offer Document: 27 `[NEED]` placeholders — no founder names, no ACN/ABN, no financials, no valuation
 - Privacy Policy: ABN not inserted
 - Birchal Campaign: says "805+ tests" (actual: 2,211+), says "12% SG rate" (actual: 11.5%)
-- Marketing copy uses "ATO-certified" and "regulator-grade" — **legally risky under Australian Consumer Law** without formal ATO endorsement
+- ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ — **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.37.0)
 - No financial projections exist anywhere — no P&L, no burn rate, no runway, no break-even
 
 **The legal requirements guide is actually the most honest document in the repo** — it accurately catalogues all the gaps. But it also reveals that the compliance framework is largely self-assessed, with zero sign-offs completed.
@@ -141,7 +141,7 @@ The question isn't whether the market exists — it's whether **you can reach th
 
 2. **Fix BAS credit inputs** — Add UI fields for 5A/5B/6A/6B credits. These can be manual inputs for now. ~1 day.
 
-3. **Remove "ATO-certified" claims** — Replace with factual language: "Uses ATO-published NAT 1004 coefficients." Avoids ACL liability. ~1 hour.
+3. ~~**Remove "ATO-certified" claims**~~ — **DONE** (v1.37.0): All instances replaced with "ATO-published" and "compliance-focused".
 
 4. **Apply for ATO DSP registration** — This is a credibility gate. Without it, no accounting firm will touch you. The application process takes months, so start now.
 

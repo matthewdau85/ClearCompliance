@@ -37,6 +37,7 @@ const UpdateSettingsSchema = z.object({
   termsAcceptedAt: z.string().datetime().optional(),
   termsVersion: z.string().max(20).optional(),
   payToConsentAt: z.string().datetime().optional(),
+  aiDataConsentAt: z.string().datetime().optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -77,6 +78,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           termsAcceptedAt: true,
           termsVersion: true,
           payToConsentAt: true,
+          aiDataConsentAt: true,
         },
       });
       if (!org) {
@@ -175,6 +177,9 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.payToConsentAt !== undefined) {
         data.payToConsentAt = new Date(body.payToConsentAt);
       }
+      if (body.aiDataConsentAt !== undefined) {
+        data.aiDataConsentAt = new Date(body.aiDataConsentAt);
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -204,6 +209,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           termsAcceptedAt: true,
           termsVersion: true,
           payToConsentAt: true,
+          aiDataConsentAt: true,
         },
       });
 

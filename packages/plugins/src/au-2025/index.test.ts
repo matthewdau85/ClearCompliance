@@ -2,7 +2,7 @@
  * Australia 2025-26 Plugin Tests
  *
  * Tests for the AU 2025-26 tax year plugin data.
- * Validates ATO-certified coefficient tables, STSL rates (legacy + marginal),
+ * Validates ATO-published coefficient tables, STSL rates (legacy + marginal),
  * Medicare Levy, PAYG Instalments, and integrity checksums.
  */
 
@@ -51,8 +51,9 @@ describe('AU 2025-26 Plugin', () => {
       expect(au2025Plugin.manifest.taxTypes).toContain('PAYGI');
     });
 
-    it('should have exactly 8 tax types', () => {
-      expect(au2025Plugin.manifest.taxTypes).toHaveLength(8);
+    it('should have exactly 9 tax types (including MEDICARE)', () => {
+      expect(au2025Plugin.manifest.taxTypes).toHaveLength(9);
+      expect(au2025Plugin.manifest.taxTypes).toContain('MEDICARE');
     });
 
     it('should have valid checksums', () => {

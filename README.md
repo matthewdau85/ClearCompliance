@@ -6,7 +6,7 @@
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
 
-Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and regulator-grade evidence packs. Available as a web application, standalone desktop app, or mobile app (iOS/Android).
+Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and compliance-focused evidence packs. Available as a web application, standalone desktop app, or mobile app (iOS/Android).
 
 ## Quick Start
 

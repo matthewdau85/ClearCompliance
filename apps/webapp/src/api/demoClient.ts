@@ -617,7 +617,9 @@ export class DemoApiClient extends ApiClient {
       DEMO_ACCOUNTS[idx] = {
         ...DEMO_ACCOUNTS[idx],
         ...(data.name !== undefined && { name: data.name }),
-        ...(data.isDesignatedTaxAccount !== undefined && { isDesignatedTaxAccount: data.isDesignatedTaxAccount }),
+        ...(data.isDesignatedTaxAccount !== undefined && {
+          isDesignatedTaxAccount: data.isDesignatedTaxAccount,
+        }),
       };
       return { account: { ...DEMO_ACCOUNTS[idx] } };
     }
@@ -1727,6 +1729,17 @@ export class DemoApiClient extends ApiClient {
   // AI
   // ============================================================================
 
+  async aiConsent(): Promise<{ consented: boolean; notice: string; message: string }> {
+    return {
+      consented: true,
+      notice:
+        'This feature processes data using an AI service hosted outside Australia (Anthropic, USA). ' +
+        'By using AI features, you consent to cross-border disclosure of de-identified financial data ' +
+        'in accordance with Australian Privacy Principle 8.',
+      message: 'Cross-border AI data disclosure consent recorded.',
+    };
+  }
+
   async aiChat(_data: { message: string; sessionId?: string }): Promise<AiChatResponse> {
     const q = _data.message.toLowerCase();
     let content: string;
@@ -1908,9 +1921,7 @@ export class DemoApiClient extends ApiClient {
 
     // Update course progress summary (replace element, don't mutate)
     if (data.status === 'COMPLETED') {
-      const sumIdx = DEMO_COURSE_PROGRESS_SUMMARIES.findIndex(
-        (p) => p.courseId === data.courseId,
-      );
+      const sumIdx = DEMO_COURSE_PROGRESS_SUMMARIES.findIndex((p) => p.courseId === data.courseId);
       if (sumIdx !== -1) {
         const summary = DEMO_COURSE_PROGRESS_SUMMARIES[sumIdx];
         const alreadyCompleted = summary.lessonProgress.some(

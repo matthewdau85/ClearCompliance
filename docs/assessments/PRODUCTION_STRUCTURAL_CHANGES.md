@@ -274,7 +274,7 @@ SENTRY_DSN=<Sentry DSN>
 | Tenant isolation middleware | 41 models covered, battle-tested |
 | RBAC permission system | 94 actions, comprehensive coverage |
 | Evidence pack signing | Ed25519, chain hashing, tamper detection |
-| Tax calculation plugins | 5 years, 9 types, ATO-certified methodology |
+| Tax calculation plugins | 5 years, 9 types, methodology based on ATO-published rates |
 
 ---
 

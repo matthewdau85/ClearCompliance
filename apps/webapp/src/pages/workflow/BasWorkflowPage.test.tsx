@@ -435,6 +435,7 @@ describe('BasWorkflowPage', () => {
           status: 'OVERDUE',
           dueDate: '2026-01-15T00:00:00Z',
           taxType: 'PAYGW',
+          obligationType: 'BAS_LODGMENT',
         },
       ],
     });
@@ -542,6 +543,7 @@ describe('BasWorkflowPage', () => {
           status: 'PENDING',
           dueDate: '2026-03-31T00:00:00Z',
           taxType: 'GST',
+          obligationType: 'BAS_LODGMENT',
         },
       ],
     });

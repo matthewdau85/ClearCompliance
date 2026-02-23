@@ -3,7 +3,7 @@
  *
  * Effective: 1 July 2025 - 30 June 2026
  *
- * ATO-certified data sourced from:
+ * ATO-published data sourced from:
  * - PAYGW coefficients: NAT 1004 Schedule 1 (Statement of Formulas) — UNCHANGED from 2024-25
  * - STSL component rates: Schedule 8 (2025-26) — NEW marginal y=ax-b formula
  * - HELP repayment thresholds: ATO Study and Training Support Loans 2025-26
@@ -511,7 +511,7 @@ export const au2025Plugin: Plugin = {
     jurisdiction: 'AU',
     effectiveFrom: '2025-07-01',
     effectiveTo: '2026-06-30',
-    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'FTC', 'WET', 'LCT'],
+    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'],
     checksums,
   },
   coefficientTables,

@@ -2,7 +2,7 @@
  * Australia 2022-23 Plugin Tests
  *
  * Tests for the AU 2022-23 tax year plugin data.
- * Validates ATO-certified coefficient tables, STSL rates, and integrity checksums.
+ * Validates ATO-published coefficient tables, STSL rates, and integrity checksums.
  * Same PAYGW coefficients as 2023-24 (pre-Stage 3 tax cuts).
  */
 
