@@ -103,24 +103,24 @@ This plan consolidates **all** documented gaps across 10 primary source document
 
 ---
 
-## Phase 2: Legal & Regulatory Assessments (Days 1-14)
+## Phase 2: Legal & Regulatory Assessments (Days 1-14) — COMPLETED 2026-02-24
 
 **Goal:** Produce 5 missing legal/regulatory documents. Runs in parallel with Phase 1. These are documentation deliverables — no code changes.
 
-| # | Document | Gaps Addressed | Effort |
-|---|----------|---------------|--------|
-| 2.1 | TASA 2009 Applicability Assessment | ACR #3, #26, LC TASA | 1 day |
-| 2.2 | AFSL Applicability Opinion | ACR #4, #25, LC AFSL | 1 day |
-| 2.3 | AML/CTF Risk Assessment | ACR #5, #24, LC AML/CTF | 1 day |
-| 2.4 | Data Sovereignty Assessment | ACR #30, LC APP 8 | 0.5 day |
-| 2.5 | Privacy Impact Assessment sign-off | LC PIA | 0.5 day |
-| 2.6 | Data Processing Agreement (DPA) template | DGA-4 | 0.5 day |
-| 2.7 | Sub-processor list | DGA-5 | 0.5 day |
-| 2.8 | SLA / Service Level Agreement template | DGA-7 | 0.5 day |
+| # | Document | Gaps Addressed | Status | Resolution |
+|---|----------|---------------|--------|------------|
+| 2.1 | TASA 2009 Applicability Assessment | ACR #3, #26, LC TASA | **DONE** | Created `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` (TASA-001). Conclusion: CC is a software tool, not a tax agent. No registration required. Pending formal legal opinion. |
+| 2.2 | AFSL Applicability Opinion | ACR #4, #25, LC AFSL | **DONE** | Created `docs/legal/AFSL_APPLICABILITY_OPINION.md` (AFSL-001). Conclusion: CC does not provide financial product advice. No AFSL required. AI chatbot is highest-risk feature. Pending formal legal opinion. |
+| 2.3 | AML/CTF Risk Assessment | ACR #5, #24, LC AML/CTF | **DONE** | Created `docs/legal/AML_CTF_RISK_ASSESSMENT.md` (AML-001). Conclusion: CC is not a reporting entity — does not hold, transmit, or control customer funds. Pending formal legal opinion. |
+| 2.4 | Data Sovereignty Assessment | ACR #30, LC APP 8 | **DONE** | Created `docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md` (DSA-001). All primary data in AWS Sydney. Claude API cross-border disclosure identified — requires Privacy Policy update and consent notice. |
+| 2.5 | Privacy Impact Assessment sign-off | LC PIA | **DONE** | Updated `docs/compliance/pia-signoff-checklist.md` — 12/13 APPs verified compliant, APP 8 partial (Claude API cross-border). Technical review complete; human sign-off still required (DPO, CTO, Legal Counsel). |
+| 2.6 | Data Processing Agreement (DPA) template | DGA-4 | **DONE** | Already existed: `docs/legal/DATA_PROCESSING_AGREEMENT.md` (DPA-001). Complete. |
+| 2.7 | Sub-processor list | DGA-5 | **DONE** | Already existed: `docs/compliance/sub-processor-list.md` (SPL-001). Complete. |
+| 2.8 | SLA / Service Level Agreement template | DGA-7 | **DONE** | Already existed: `docs/legal/SLA_TEMPLATE.md` (SLA-001). Complete. |
 
-**Key outcome:** Items 2.1-2.3 determine whether product positioning needs restructuring (see Risk Register). If TASA/AFSL/AML-CTF assessments conclude registration is required, Phase 5 connector work may need to be descoped to remove payment features.
+**Key outcome:** All three regulatory assessments (TASA, AFSL, AML/CTF) conclude that ClearCompliance does **not** require registration. Product positioning is safe. Payment features do not trigger AML/CTF reporting. However, all three assessments require formal legal opinions from specialist Australian lawyers to confirm.
 
-**Phase 2 total:** 8 items, ~6 days documentation effort.
+**Phase 2 summary:** 5 new/updated documents, 3 already existed, 0 code changes. All 8 items complete.
 
 ---
 
