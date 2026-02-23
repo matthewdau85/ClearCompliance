@@ -7,7 +7,7 @@
 
 ## 1. Federal Tax Coverage
 
-ClearCompliance supports **8 federal tax types** across 5 financial year plugins (`au-2021` through `au-2025`). Each plugin is a self-contained, SHA-256 checksummed data package with effective date routing.
+ClearCompliance supports **9 federal tax types** across 5 financial year plugins (`au-2021` through `au-2025`). Each plugin is a self-contained, SHA-256 checksummed data package with effective date routing.
 
 ### Tax Type Summary
 

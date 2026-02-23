@@ -1,6 +1,6 @@
 # ClearCompliance Prototype Readiness & Fundraising Assessment
 
-> Version 1.33.0 | Assessment Date: 2026-02-17
+> Version 1.36.0 | Assessment Date: 2026-02-17
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 1. Frontend Completeness — STRONG (95%)
 
-### Pages Implemented (29 total)
+### Pages Implemented (50 total)
 
 **Complete & Production-Ready:**
 
@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (32 route files, ~190 endpoints)
+### API Routes (55 route files, 167 HTTP endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -119,7 +119,7 @@
 - Input validation via Zod (23 validator files in packages/shared)
 - Error handling middleware with sanitised error codes
 - Idempotency middleware with SHA-256 fingerprinting
-- Tenant isolation middleware (41 models)
+- Tenant isolation middleware (32 tenant-scoped models)
 - RBAC enforcement (6 roles, 48 actions)
 - Request logging with metrics endpoint
 
@@ -221,7 +221,7 @@ pnpm demo:seed && pnpm dev
 ### Multi-Tenancy — COMPLETE
 
 - Organisation model with isolation
-- Tenant context middleware (41 models isolated)
+- Tenant context middleware (32 models isolated)
 - Agent client switching (tax practice use case)
 - Soft delete on 4 models (Account, Obligation, Alert, Incident)
 - Audit trail on all mutations
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (31 pages, ~190 endpoints)
+- Comprehensive feature set (50 pages, 167 HTTP endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -398,13 +398,13 @@ pnpm demo:seed && pnpm dev
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 2,211+ (0 failures) |
-| Test files | 124 |
-| API endpoints | 158 |
-| Route files | 28 |
-| Source files | 362 |
-| Webapp pages | 29 |
-| Prisma models | 30+ tenant-isolated |
+| Total tests | 2,213+ (0 failures) |
+| Test files | 99 |
+| API endpoints | 167 |
+| Route files | 55 |
+| Source files | 416 |
+| Webapp pages | 50 |
+| Prisma models | 32 tenant-isolated |
 | RBAC actions | 94 |
 | User roles | 6 |
 | Connectors | 15 (all with SVG logos) |

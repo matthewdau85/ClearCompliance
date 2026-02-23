@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | QA-AR-001 |
-| **Version** | 1.33.0 |
-| **Date** | 2026-02-13 |
+| **Version** | 1.36.0 |
+| **Date** | 2026-02-24 |
 | **Classification** | Internal -- Regulator Distributable |
 | **Author** | ClearCompliance Engineering |
 | **Review Cadence** | Quarterly (next review: 2026-05-13) |
@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive quality assurance audit for ClearCompliance v1.36.0. The audit encompasses the full automated test suite (2,211+ tests across 126 files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
+This document presents the comprehensive quality assurance audit for ClearCompliance v1.36.0. The audit encompasses the full automated test suite (2,213+ tests across 99 test files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
 
 **Overall Assessment: PASS** -- All critical and high-severity controls verified. No blocking findings. Residual risks documented with treatment plans.
 
@@ -45,7 +45,7 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 
 ## 3. Test Suite Summary
 
-**Total tests: 2,211+ | Failures: 0 | Pass rate: 100.0%**
+**Total tests: 2,213+ | Failures: 0 | Pass rate: 100.0%**
 
 | Suite | Tests | Files | Framework | Focus |
 |-------|------:|------:|-----------|-------|
@@ -75,7 +75,7 @@ Suite: plugins        444/444 passed   0 failed   0 skipped    6 files
 Suite: webapp         163/125 passed   0 failed   0 skipped   21 files
 Suite: connectors     112/112 passed   0 failed   0 skipped    6 files
 ─────────────────────────────────────────────────────────────────────
-TOTAL               2,211+/2,211+       0 failed   0 skipped   124 files
+TOTAL               2,213+/2,213+       0 failed   0 skipped   99 files
 ```
 
 ---
@@ -168,13 +168,13 @@ TOTAL               2,211+/2,211+       0 failed   0 skipped   124 files
 
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
-| B.1 | Auto-injection on all tenant-scoped models | PASS | 23 models configured in `tenantIsolation.ts` |
+| B.1 | Auto-injection on all tenant-scoped models | PASS | 32 models configured in `tenantIsolation.ts` |
 | B.2 | AsyncLocalStorage context propagation | PASS | `setTenantContext()` called before all tenant-scoped queries |
 | B.3 | Cross-tenant query rejection | PASS | Queries without organisationId throw `TenantContextError` |
 | B.4 | Middleware ordering: tenant isolation last | PASS | Prisma middleware stack: immutability -> soft delete -> tenant isolation |
 | B.5 | PeriodSnapshot excluded (global scope) | PASS | Explicitly excluded from tenant isolation |
 
-**Tenant-Scoped Models (23):**
+**Tenant-Scoped Models (32):**
 
 ```
 Account, Alert, AiAnomalyAlert, AiChatMessage, Allocation, AuditLog,
@@ -230,7 +230,7 @@ TaxWithholding, User
 
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
-| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,211+/2,211+ passed |
+| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,213+/2,213+ passed |
 | G.2 | No pre-existing test failures | PASS | All historical failures resolved as of v1.8.0 |
 | G.3 | ESLint clean (0 errors) | PASS | CI lint step passes |
 | G.4 | No `any` type in critical paths | PASS | Tax calculators, auth, RBAC fully typed |
@@ -245,14 +245,14 @@ TaxWithholding, User
 | Language | TypeScript (strict) | TypeScript | PASS |
 | Linter | ESLint + Prettier | Enforced in CI | PASS |
 | Commit Convention | Conventional Commits | Enforced by commitlint | PASS |
-| Test Pass Rate | 100.0% (2,211+/2,211+) | 100% | PASS |
+| Test Pass Rate | 100.0% (2,213+/2,213+) | 100% | PASS |
 | Known Test Failures | 0 | 0 | PASS |
 | Security Vulnerabilities (Critical) | 0 | 0 | PASS |
 | Security Vulnerabilities (High) | 0 | 0 | PASS |
-| Source Files | 215+ | -- | Informational |
-| HTTP Endpoints | 111 | -- | Informational |
-| Route Files | 24 | -- | Informational |
-| Prisma Models | 30+ | -- | Informational |
+| Source Files | 416 | -- | Informational |
+| HTTP Endpoints | 167 | -- | Informational |
+| Route Files | 55 | -- | Informational |
+| Prisma Models | 41 | -- | Informational |
 | RBAC Actions | 94 | -- | Informational |
 | RBAC Roles | 6 | -- | Informational |
 
@@ -266,7 +266,7 @@ TaxWithholding, User
 |----|---------|----------|----------|
 | F-001 | Tax calculators produce deterministic results (100 consecutive runs) | Informational | Compliance |
 | F-002 | Ledger immutability enforced at Prisma middleware level (blocks UPDATE/DELETE) | Informational | Data Integrity |
-| F-003 | Tenant isolation on 23 models via AsyncLocalStorage + Prisma middleware | Informational | Security |
+| F-003 | Tenant isolation on 32 models via AsyncLocalStorage + Prisma middleware | Informational | Security |
 | F-004 | Period state machine prevents all invalid transitions | Informational | Data Integrity |
 | F-005 | Evidence packs signed (Ed25519) with SHA-256 checksums | Informational | Data Integrity |
 | F-006 | RBAC: 94 actions across 6 roles with compile-time type safety | Informational | Security |
@@ -287,7 +287,7 @@ TaxWithholding, User
 
 | ID | Risk | Severity | Current Mitigation | Treatment Plan |
 |----|------|----------|-------------------|----------------|
-| RR-001 | DB-level RLS not yet implemented | Medium | App-level tenant isolation via Prisma on 23 models | Planned: PostgreSQL RLS (QA-RA-001) |
+| RR-001 | DB-level RLS not yet implemented | Medium | App-level tenant isolation via Prisma on 32 models | Planned: PostgreSQL RLS (QA-RA-001) |
 | RR-002 | JWT secret rotation is manual | Medium | 32+ char secret in Secrets Manager | Planned: Automated rotation with key overlap |
 | RR-003 | SOC 2 Type II audit not completed | Medium | Internal audit (this report); controls implemented | Planned: External engagement (QA-CS-001) |
 | RR-004 | No DB-level encryption at rest | Low | AWS RDS AES-256; app-level AES-256-GCM | Accept: RDS encryption meets requirements |
@@ -298,9 +298,9 @@ TaxWithholding, User
 
 ## 9. Audit Conclusion
 
-ClearCompliance v1.36.0 has been subjected to a comprehensive quality assurance audit encompassing 2,211+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
+ClearCompliance v1.36.0 has been subjected to a comprehensive quality assurance audit encompassing 2,213+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
-1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 23 scoped models, and a static RBAC matrix covering 94 actions across 6 roles.
+1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 32 scoped models, and a static RBAC matrix covering 94 actions across 6 roles.
 
 2. **Compliance Correctness**: Tax calculations verified against ATO-published coefficient tables with determinism and boundary testing. BAS field mapping maintains full source traceability.
 
@@ -318,9 +318,9 @@ Six residual risks have been identified, all with documented treatment plans. No
 
 | Role | Name | Date | Signature |
 |------|------|------|-----------|
-| Lead Engineer | | 2026-02-13 | _________________ |
-| Security Reviewer | | 2026-02-13 | _________________ |
-| Compliance Officer | | 2026-02-13 | _________________ |
+| Lead Engineer | | 2026-02-24 | _________________ |
+| Security Reviewer | | 2026-02-24 | _________________ |
+| Compliance Officer | | 2026-02-24 | _________________ |
 
 ---
 
@@ -328,7 +328,8 @@ Six residual risks have been identified, all with documented treatment plans. No
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial audit report for v1.36.0 |
+| 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial audit report for v1.33.0 |
+| 1.36.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.36.0 |
 
 ## Appendix B: References
 

@@ -169,8 +169,8 @@ Even if an incumbent decides to build evidence packs:
 | Evidence pack with 7-point verification | Deployed, provisional patent filed | 12+ months, plus freedom-to-operate analysis on patent |
 | Reconciliation-gated locking | Tested and tuned | 3-6 months, but tuning thresholds requires real-world data |
 | Trust hold payment automation | Complete pipeline | 6-12 months (payment infrastructure is slow to build) |
-| 8 tax types with plugin architecture | 5 financial years loaded | 3-6 months per jurisdiction/year (plus validation) |
-| 2,211 tests with fixture validation | Validated against ATO tables | 2-3 months to reach equivalent coverage |
+| 9 tax types with plugin architecture | 5 financial years loaded | 3-6 months per jurisdiction/year (plus validation) |
+| 2,213+ tests with fixture validation | Validated against ATO tables | 2-3 months to reach equivalent coverage |
 
 **Total catch-up for an incumbent:** 18-24 months, assuming they start today and dedicate a team. They will not start today.
 

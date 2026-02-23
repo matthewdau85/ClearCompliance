@@ -20,7 +20,7 @@ Since original assessment, the following changes affect claim verdicts:
 | Claim | Original Verdict | Change |
 |-------|-----------------|--------|
 | Claim 5 (ATO evaluation criteria) | Partially Correct — missing SBR, privacy, BCP | **No change.** SBR, privacy compliance, and BCP remain unimplemented. The founder has documented an ATO DSP approach timeline (see `docs/specs/BAS_WORKFLOW_ENHANCEMENT.md` appendix) but has not yet engaged with the ATO Developer Portal. |
-| Claim 6 (Solo founder vs team for regulator trust) | Incorrect | **No change.** Bus factor remains 1. However, the founder has produced extensive operational documentation (32 route files, ~190 endpoints, 290+ source files, 2,211 tests) which partially mitigates handoff risk. Still insufficient for regulator confidence. |
+| Claim 6 (Solo founder vs team for regulator trust) | Incorrect | **No change.** Bus factor remains 1. However, the founder has produced extensive operational documentation (55 route files, ~167 endpoints, 416 source files, 2,213 tests) which partially mitigates handoff risk. Still insufficient for regulator confidence. |
 | Claim 8 (Architecture substitutes for team size) | Correct | **Strengthened.** Additional evidence: 8-step onboarding wizard with ABN validation, mobile app distribution, desktop app with embedded PostgreSQL, JWT auth system, and GUIDED/PROFESSIONAL UX mode design demonstrate architectural maturity that reduces operational overhead. Verdict confidence increased from 75% to 80%. |
 | Section 4 — Hidden Requirements | 11 items missing | **3 partially addressed.** Terms of Service page now exists (wizard step 6 with consent tracking). Privacy Policy referenced in terms step. Data Sovereignty addressed in AWS architecture (ap-southeast-2). Remaining 8 items still unaddressed: PI insurance, cyber liability, TPB registration, pentest, WCAG, SLAs, DR/RTO/RPO, escrow. |
 | Section 5 — Staffing: Scenario A (100 customers) | 3.5 FTE minimum | **No change.** Valid assessment. |
@@ -121,7 +121,7 @@ Since original assessment, the following changes affect claim verdicts:
 
 **Why:** A well-architected system with immutable audit trails, deterministic calculations, automated testing, and comprehensive documentation genuinely reduces the operational team needed. If the system is provably correct (reproducible outputs, hash-chained audit logs, signed evidence packs), you need fewer humans watching it. This is the core value proposition of engineering-first approaches. The keyword is "partially" — it buys time, not permanent exemption.
 
-**Evidence:** The codebase demonstrates this: 2,211+ automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance.
+**Evidence:** The codebase demonstrates this: 2,213+ automated tests, Prisma middleware-enforced immutability, database triggers, tenant isolation via AsyncLocalStorage. These architectural decisions genuinely reduce operational risk compared to a system that depends on human vigilance.
 
 **Confidence:** 75%
 
@@ -324,7 +324,7 @@ Ranked by weight in DSP evaluation:
 
 ### Where a Technical Founder Will Overestimate Readiness
 
-1. **"The system works" does not equal "The system is ready"** — 2,211+ passing tests is impressive engineering. Market readiness requires: pricing page, terms of service, privacy policy, customer onboarding, documentation for non-developers, support channel, and accountant-friendly exports.
+1. **"The system works" does not equal "The system is ready"** — 2,213+ passing tests is impressive engineering. Market readiness requires: pricing page, terms of service, privacy policy, customer onboarding, documentation for non-developers, support channel, and accountant-friendly exports.
 
 2. **Demo mode confidence** — A demo with mock data always works. The first real customer with messy data (partial periods, mixed GST supplies, mid-year employee starts) will expose assumptions baked into the demo data.
 

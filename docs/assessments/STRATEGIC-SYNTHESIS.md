@@ -29,7 +29,7 @@
 | Evidence packs impressive but unproven | **Majority** | No market demand demonstrated. Product assessment disagrees. |
 | "Prevents tax debt" is a marketing claim | **Majority** | Aspirational, not proven. Legal exposure risk. |
 | Comparison to Plaid/Stripe/Avalara harmful | **Universal** | "Dangerously aspirational." Credibility-destroying. |
-| Too many features for zero users | **Majority** | ~190 endpoints, zero users. Overinvestment in building. |
+| Too many features for zero users | **Majority** | 167 endpoints, zero users. Overinvestment in building. |
 | Desktop app is a distraction | **Split** | Freeze recommended. Air-gapped niche real but tiny. |
 | AI features are risk amplifiers | **Split** | Regulatory liability vs useful at scale. |
 | $34B tax debt TAM is inflated | **Majority** | Realistic TAM ~$150-170M. $34B useful only for narrative. |
@@ -48,7 +48,7 @@
 - **Evidence packs:** Investor panel (no market demand demonstrated), hostile panel (accountants don't want them), regulatory panel (ATO hasn't recognised them). Product assessment partially disagrees -- sees them as an underrated strength.
 - **"Prevents tax debt":** Hostile panel (forcefully argues this), investor panel (pricing/trust sections), regulatory panel (legal exposure). Product assessment frames it as a genuine value proposition.
 - **Plaid/Stripe/Avalara:** Product assessment explicitly calls it "dangerously aspirational." Investor panel flags it as poor calibration. Hostile panel treats it as credibility-destroying.
-- **Too many features:** Product assessment (#3 positioning adjustment), investor panel (overinvestment in building), hostile panel (~190 endpoints, zero users).
+- **Too many features:** Product assessment (#3 positioning adjustment), investor panel (overinvestment in building), hostile panel (167 endpoints, zero users).
 - **Desktop app:** Execution plan explicitly states it should be frozen. Hostile panel calls it a liability. Product assessment identifies an underrated niche (air-gapped environments).
 - **AI features:** Hostile panel strongly opposes (regulatory liability). Product assessment acknowledges degradation without API key. Regulatory panel raises chatbot tax advice concern. Split between "useful at scale" and "dangerous before validation."
 - **TAM:** Investor panel (realistic TAM ~$150-170M), hostile panel (addressable = fraction of headline), execution plan uses $150M SAM. Product assessment uses $34B as a narrative anchor, not a TAM.
@@ -63,7 +63,7 @@ These conclusions remain valid even if one panel is entirely wrong:
 
 ### Truth 1: The product is technically sound and the founder is a capable engineer.
 
-This is uncontested by any panel. Even the hostile panel, whose job is to challenge everything, acknowledges the architecture is "genuinely good" and the tax calculations are "probably correct." The 2,211 tests, the multi-layer immutability enforcement, the Ed25519 evidence packs — these are not trivial implementations. The founder's engineering capability is not in question. What is in question is whether engineering capability translates to commercial capability. Historical base rates suggest it does not, without deliberate effort.
+This is uncontested by any panel. Even the hostile panel, whose job is to challenge everything, acknowledges the architecture is "genuinely good" and the tax calculations are "probably correct." The 2,213+ tests, the multi-layer immutability enforcement, the Ed25519 evidence packs — these are not trivial implementations. The founder's engineering capability is not in question. What is in question is whether engineering capability translates to commercial capability. Historical base rates suggest it does not, without deliberate effort.
 
 ### Truth 2: The product has zero real-world validation.
 

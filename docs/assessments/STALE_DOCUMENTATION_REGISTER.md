@@ -11,22 +11,22 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,211 |
-| Total test files | 126 |
+| Total tests | 2,213+ |
+| Total test files | 99 |
 | Webapp tests | 163 / 21 files |
 | API Gateway tests | 778 / 60 files |
 | Shared tests | 372 / 21 files |
 | Plugin tests | 444 / 6 files |
 | Connector tests | 56 / 3 files |
-| HTTP endpoints | 158 (166 business + 2 health) |
-| Route files | 28 |
-| Tenant-scoped models | 49 |
+| HTTP endpoints | 167 |
+| Route files | 55 |
+| Tenant-scoped models | 32 |
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
 | Version | v1.36.0 (display: 1.0) |
-| Source files | 290+ |
-| Pages | 25+ |
+| Source files | 416 |
+| Pages | 50 |
 
 ---
 

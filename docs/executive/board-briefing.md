@@ -3,7 +3,7 @@
 ## ClearCompliance Platform — Technical and Compliance Status
 
 **Prepared for:** Board of Directors
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Date:** 2026-02-20 (updated from 2026-02-13)
 **Classification:** Commercial-in-Confidence
 
@@ -29,7 +29,7 @@ Since the original briefing on 13 February, the following material changes have 
 
 ## 1. Platform Status
 
-ClearCompliance is a functional prototype with production-grade architecture. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,211+ automated tests across 5 test suites with zero failures.
+ClearCompliance is a functional prototype with production-grade architecture. The platform has undergone a comprehensive production-hardening audit covering authentication, tenant isolation, privilege governance, concurrency safety, compliance correctness, and structural improvements. All identified risks have been remediated and verified through 2,213+ automated tests across 5 test suites with zero failures.
 
 ## 2. What the Platform Does
 
@@ -41,7 +41,7 @@ The platform supports a multi-organisation agent model where accounting firms ca
 
 ### 3.1 Data Isolation
 
-Every organisation's data is isolated at the application layer through mandatory tenant context enforcement. All 30 tenant-scoped database models are protected by middleware that automatically injects the correct organisation identifier into every query. Cross-tenant access attempts are detected and rejected. This prevents any data leakage between organisations.
+Every organisation's data is isolated at the application layer through mandatory tenant context enforcement. All 32 tenant-scoped database models are protected by middleware that automatically injects the correct organisation identifier into every query. Cross-tenant access attempts are detected and rejected. This prevents any data leakage between organisations.
 
 ### 3.2 Authentication and Authorisation
 
@@ -82,7 +82,7 @@ The platform's calculation methodologies align with:
 
 ## 6. Test Assurance
 
-The platform maintains 2,211+ automated tests across 5 test suites (931 api-gateway, 476 shared, 439 plugins, 244 webapp, 112 connectors). The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
+The platform maintains 2,213+ automated tests across 5 test suites (931 api-gateway, 476 shared, 439 plugins, 244 webapp, 112 connectors). The CI/CD pipeline runs all tests on every commit. No code can be deployed without passing the full test suite. Test coverage includes:
 
 - Unit tests for all tax calculators, services, and middleware
 - Integration tests for API endpoint behaviour

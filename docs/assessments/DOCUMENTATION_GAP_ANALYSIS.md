@@ -25,7 +25,7 @@ The ClearCompliance platform has 40+ policy, governance, and compliance document
 | 6 | **Cookie / Tracking Policy** | The webapp currently uses no tracking cookies, but a formal statement is needed for Privacy Act compliance and to satisfy enterprise security questionnaires. | Low | Website compliance |
 | 7 | **Accessibility Statement (WCAG)** | The codebase has good ARIA attributes, semantic HTML, and keyboard navigation. A formal WCAG 2.1 AA conformance statement would strengthen the compliance position. | Low | Government contracts |
 | 8 | **SLA / Service Level Agreement** | Uptime commitment (e.g., 99.9%), response time targets, support tiers, and escalation paths for cloud-hosted customers. | Medium | Pre-launch, pricing |
-| 9 | **API Documentation (OpenAPI / Swagger)** | ~190 HTTP endpoints with no machine-readable API specification. Needed for developer integrations, partner onboarding, and ATO DSP certification. | **High** | DSP application, integrations |
+| 9 | **API Documentation (OpenAPI / Swagger)** | 167 HTTP endpoints with no machine-readable API specification. Needed for developer integrations, partner onboarding, and ATO DSP certification. | **High** | DSP application, integrations |
 
 ### Priority Summary
 

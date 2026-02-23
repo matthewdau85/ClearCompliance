@@ -3,7 +3,7 @@
 ## ClearCompliance Role-Based Access Control Policy
 
 **Document ID:** GOV-AP-001
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Effective Date:** 2026-02-13
 **Review Cycle:** Quarterly
 
@@ -227,7 +227,7 @@ The following endpoints do not require authentication:
 |-------|-----------|-------|
 | HTTP | Auth middleware (`authMiddleware`) | All non-public endpoints |
 | Application | `requireRole(request, action)` | Per-route capability check |
-| Database | Prisma tenant isolation middleware | All tenant-scoped models (24) |
+| Database | Prisma tenant isolation middleware | All tenant-scoped models (32) |
 | Database | Prisma immutability middleware | LedgerEntry, AuditLog |
 | Database | Prisma access level middleware | Agent READ_ONLY/LIMITED enforcement |
 

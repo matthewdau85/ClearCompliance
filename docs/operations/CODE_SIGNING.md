@@ -1,6 +1,6 @@
 # Code Signing Guide
 
-> Version 1.33.0 | 2026-02-19
+> Version 1.36.0 | 2026-02-19
 
 ---
 
@@ -161,7 +161,7 @@ export APPLE_TEAM_ID=XXXXXXXXXX
 
 ## Current State
 
-- **Windows exe**: Built and packaged, unsigned (`APGMS Setup 1.33.0.exe`, 144 MB)
+- **Windows exe**: Built and packaged, unsigned (`APGMS Setup 1.36.0.exe`, 144 MB)
 - **macOS**: Not yet built (requires macOS host for Electron packaging)
 - **Mobile (Android APK)**: Signed with debug key; production requires Google Play signing key
 - **electron-builder config**: Already wired for signing — just needs certificate environment variables

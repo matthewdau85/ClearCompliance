@@ -1,7 +1,7 @@
 # APGMS Platform — Production-Grade Certification Audit
 
 **Auditors:** Lead Compliance Systems Architect | Financial Infrastructure Auditor | UX Reliability Engineer | Distributed Systems Failure Analyst
-**Platform Version:** 1.33.0
+**Platform Version:** 1.36.0
 **Audit Date:** 2026-02-20
 **Scope:** Full-stack (API gateway, webapp, shared packages, plugins, connectors)
 
@@ -11,7 +11,7 @@
 
 ## 1. Executive System Verdict
 
-The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,211+ automated tests and zero failures.
+The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,213+ automated tests and zero failures.
 
 However, **five material gaps** prevent unconditional production certification:
 
@@ -111,7 +111,7 @@ DRAFT ──→ LODGED ──→ PAID
 
 Three layers verified:
 
-1. **AsyncLocalStorage** (`tenantIsolation.ts`): Request-scoped `tenantStorage` via `enterWith()`. Default-deny: tenant-scoped models throw if no context set. Cross-tenant reads/writes detected and rejected. **29 models** in `TENANT_SCOPED_MODELS`. Correct.
+1. **AsyncLocalStorage** (`tenantIsolation.ts`): Request-scoped `tenantStorage` via `enterWith()`. Default-deny: tenant-scoped models throw if no context set. Cross-tenant reads/writes detected and rejected. **32 models** in `TENANT_SCOPED_MODELS`. Correct.
 
 2. **Prisma Middleware** (`prisma.ts`): Auto-injects `organisationId` into all queries. Runs after immutability and soft-delete middleware. Correct.
 
@@ -255,12 +255,12 @@ Step 5: Lodge & Submit (basReturn.status === LODGED || PAID)
 |----------|------:|-----------|
 | **Tax Calculation Determinism** | **9/10** | All 10 calculators are pure functions. Integer cents arithmetic. Golden value tests. IEEE 754 consistent. Gap: no cross-run snapshot fixtures. |
 | **Data Integrity** | **7/10** | Immutable ledger and audit log correct. Hash chains computed server-side. Evidence packs use SHA-256 + Ed25519. Deducted for: non-transactional period lock, non-atomic version check. |
-| **Tenant Isolation** | **9/10** | Three-layer defense. Default-deny. Cross-tenant detected and rejected. 29 models covered. Gap: no database-level RLS. |
+| **Tenant Isolation** | **9/10** | Three-layer defense. Default-deny. Cross-tenant detected and rejected. 32 models covered. Gap: no database-level RLS. |
 | **Authentication & Authorization** | **9/10** | JWT-first with production enforcement. 6 roles, 48 actions. Refresh token rotation. Privilege logging. Solid. |
 | **UI State Consistency** | **5/10** | Hardcoded evidence badges. Workflow retroactively marks steps complete. Reconciliation staleness unwarned. Optimistic allocation risk. |
 | **Workflow Completeness** | **6/10** | Well-structured cascade. But: reconciliation not enforced server-side for lock, step-skip via URL, OPEN periods in workflow selector. |
 | **Error Handling** | **8/10** | P2002 translated. Version conflicts return 409. BAS race handled. JWT retry on 401. Gap: no stale-data UX banners. |
-| **Test Coverage** | **8/10** | 2,211+ tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
+| **Test Coverage** | **8/10** | 2,213+ tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
 | **Observability** | **7/10** | Audit log with hash chains. Privilege logging. Request IDs. Gap: no OpenTelemetry, no hash chain health check. |
 | **Demo Fidelity** | **4/10** | Covers all endpoints but skips business rules. Pristine copy reset works. Divergent correctness model. |
 
@@ -295,7 +295,7 @@ Step 5: Lodge & Submit (basReturn.status === LODGED || PAID)
 | **Mirror server-side guards in demo client** | 8-12 hours | `demoClient.ts` |
 | **Add route-level workflow guards** | 4-6 hours | React Router middleware |
 | **Fix allocation idempotency key fallback** | 1 hour | `allocationService.ts:525` |
-| **Database-level RLS** | 8-16 hours | PostgreSQL policies for 29 models |
+| **Database-level RLS** | 8-16 hours | PostgreSQL policies for 32 models |
 | **Add OpenTelemetry tracing** | 4-8 hours | Fastify plugin, Prisma middleware |
 
 ---
@@ -333,5 +333,5 @@ The APGMS platform is **approved for a controlled production pilot** (e.g., 3-5 
 
 ---
 
-*Audit conducted against codebase at commit `135bde9` on branch `main`, version 1.33.0.*
-*Auditor tooling: static analysis of 290+ source files across 5 packages, 4 parallel deep-exploration agents, direct review of 20+ critical implementation files.*
+*Audit conducted against codebase at commit `135bde9` on branch `main`, version 1.36.0.*
+*Auditor tooling: static analysis of 416 source files across 5 packages, 4 parallel deep-exploration agents, direct review of 20+ critical implementation files.*

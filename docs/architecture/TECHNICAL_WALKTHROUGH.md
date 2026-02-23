@@ -46,7 +46,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 32 route modules (~190 endpoints)
+│   │   │   ├── routes/       # 55 route modules (~167 endpoints)
 │   │   │   ├── services/     # 34 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -162,7 +162,7 @@ if (['LedgerEntry', 'AuditLog'].includes(params.model)) {
 ### Layer 3: Tenant Isolation
 
 ```typescript
-// For: 30 tenant-scoped models
+// For: 32 tenant-scoped models
 // On find: injects where.organisationId = getTenantContext()
 // On create: injects data.organisationId = getTenantContext()
 // On update/delete: injects where.organisationId = getTenantContext()
@@ -1001,7 +1001,7 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,211+ automated tests** across 127 test files:
+**2,213+ automated tests** across 99 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.36.0*
-*Source: 290+ files, 37 models, ~190 endpoints, 2,211+ tests*
+*Source: 416 files, 41 models, ~167 endpoints, 2,213+ tests*

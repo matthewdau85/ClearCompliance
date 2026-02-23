@@ -24,7 +24,7 @@
 
 **Key Questions:** Monolith vs microservices rationale, horizontal scaling strategy, caching strategy, connector failure handling, Prisma migration strategy, mobile offline scenarios, observability stack, API versioning.
 
-**Main Concerns:** 190+ endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
+**Main Concerns:** ~167 endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
 
 **Initial Verdict:** *Positive.* Well-structured monolith with coherent technology choices. Appropriate for current scale.
 
@@ -54,9 +54,9 @@
 
 **Key Questions:** BAS agent task flow steps/clicks, system status communication during long operations, user research informing design, error state handling, design system documentation, mobile vs desktop, first-time onboarding.
 
-**Main Concerns:** 31 pages risks feature sprawl. Dashboard → Obligations → BAS → Evidence → Audit is a 5-page journey for a unified workflow. Demo data may not reflect real-world complexity. Capacitor WebView touch targets untested.
+**Main Concerns:** 50 pages risks feature sprawl. Dashboard → Obligations → BAS → Evidence → Audit is a 5-page journey for a unified workflow. Demo data may not reflect real-world complexity. Capacitor WebView touch targets untested.
 
-**Initial Verdict:** *Positive with caveats.* Wizard-driven BAS workflow is strong. Tailwind UI is clean. Gap between 31-page IA and focused BAS agent needs.
+**Initial Verdict:** *Positive with caveats.* Wizard-driven BAS workflow is strong. Tailwind UI is clean. Gap between 50-page IA and focused BAS agent needs.
 
 ---
 
@@ -64,7 +64,7 @@
 
 **Key Questions:** CI/CD pipeline and rollback strategy, SLO definitions (p50/p95/p99), PostgreSQL backup and recovery time, monitoring/alerting stack, zero-downtime migrations, horizontal scaling, Electron backup/recovery, IaC presence.
 
-**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. 190+ endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
+**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. ~167 endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
 
 **Initial Verdict:** *Cautious.* Good development practices but production operational maturity needs validation. SLOs, runbooks, and IaC are table stakes.
 
@@ -94,7 +94,7 @@
 
 **Key Questions:** Time savings per BAS return, multi-client dashboard sorted by due date, handling GST discrepancies with Xero, cash vs accrual handling, ATO lodgment capability, evidence pack usability, pricing per client per quarter, delegation with approval authority.
 
-**Main Concerns:** Trusting AI-categorised transactions with real ATO lodgments. Migration effort for 65 clients. Reconciliation variance attribution. Only needs 5 of 31 pages. Pricing must be A$20-50/client/quarter.
+**Main Concerns:** Trusting AI-categorised transactions with real ATO lodgments. Migration effort for 65 clients. Reconciliation variance attribution. Only needs 5 of 50 pages. Pricing must be A$20-50/client/quarter.
 
 **Initial Verdict:** *Interested.* End-to-end workflow from data pull to evidence pack is needed. Will adopt if first 3 clients go smoothly, price is right, and reconciliation is trustworthy.
 
@@ -122,7 +122,7 @@
 
 ### 1.12 Dr. Tom Brennan — Accessibility Specialist 【L367-L394】
 
-**Key Questions:** WCAG 2.2 AA compliance across all 31 pages, keyboard-only BAS workflow, ARIA labelling, colour contrast for critical information, data table screen reader presentation, programmatic error-field association, screen reader testing (NVDA/JAWS/VoiceOver).
+**Key Questions:** WCAG 2.2 AA compliance across all 50 pages, keyboard-only BAS workflow, ARIA labelling, colour contrast for critical information, data table screen reader presentation, programmatic error-field association, screen reader testing (NVDA/JAWS/VoiceOver).
 
 **Main Concerns:** Financial dashboards notoriously inaccessible. Red/green colour coding fails for colour-blind users. Wizard workflows often trap keyboard focus. PDF evidence packs need tagging. Capacitor WebView may miss native accessibility features.
 
@@ -184,7 +184,7 @@
 
 **Key Questions:** Onboarding flow (signup to first BAS), drop-off rate per stage, in-app guidance (tooltips, tours), demo-to-live transition, support channels, churn risk metrics, re-engagement between quarters, BAS readiness indicator.
 
-**Main Concerns:** Quarterly usage creates 3-month re-onboarding friction. 31 pages with complex terminology overwhelms new users. Demo-to-live transition is critical conversion point. 14 connectors have varying setup complexity. No visible in-app help or support chat.
+**Main Concerns:** Quarterly usage creates 3-month re-onboarding friction. 50 pages with complex terminology overwhelms new users. Demo-to-live transition is critical conversion point. 14 connectors have varying setup complexity. No visible in-app help or support chat.
 
 **Initial Verdict:** *Needs work.* Strong functionality but thin onboarding/education layer. BAS agents may tolerate initially, but SME self-serve needs significant guided experience investment.
 
@@ -194,9 +194,9 @@
 
 **Key Questions:** Tenant isolation at every endpoint (IDOR), privilege escalation (MEMBER→ADMIN), input validation (ledger descriptions, BAS adjustments), BAS lodgment replay/tampering, OAuth token exfiltration, audit log tamper-proofing, auth rate limiting, AI chatbot prompt injection.
 
-**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in 190+ endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 41 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
+**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in ~167 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 32 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
 
-**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with 190+ endpoints, AI, and 14 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
+**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with ~167 endpoints, AI, and 14 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
 
 ---
 
@@ -239,9 +239,9 @@
 | **Full-stack BAS workflow** (ingestion → calculation → lodgment → payment → evidence) | Tax Law, ATO Auditor, BAS Agent, SME Owner, VC Partner, Insurance | Differentiated end-to-end automation 【L740】 |
 | **Hash-chained audit trail + immutability** | CISO, ATO Auditor, Pen Tester, Insurance, DR Specialist | SHA-256 hash chains, Prisma middleware immutability 【L741】 |
 | **Coherent technology stack** (Node/Fastify, Prisma, React, TypeScript) | Enterprise Architect, DevOps, Open Source, Performance | Mainstream, maintainable, well-structured 【L742】 |
-| **Multi-tenant architecture with RBAC** | CISO, Enterprise Architect, Privacy Officer, Pen Tester, IT Director | 6 roles, 30-model tenant isolation, default-deny 【L743】 |
+| **Multi-tenant architecture with RBAC** | CISO, Enterprise Architect, Privacy Officer, Pen Tester, IT Director | 6 roles, 32-model tenant isolation, default-deny 【L743】 |
 | **AI graceful degradation** (rule-based fallback) | Tax Law, AI Ethics, Enterprise Architect, BAS Agent | All features degrade without ANTHROPIC_API_KEY 【L744】 |
-| **Deterministic tax calculators with 2,211 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 8 tax types, 439 plugin tests |
+| **Deterministic tax calculators with 2,213 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 439 plugin tests |
 | **Ed25519-signed evidence packs** | Tax Law, ATO Auditor, CISO, Insurance | Cryptographic integrity proof for audit defense |
 
 ### 2.2 Gaps (cited by 5+ personas)
@@ -313,7 +313,7 @@ These items address **security hardening**, **operational maturity**, and **ente
 | B11 | **Define and publish SLOs** (p50/p95/p99 latency, availability %) | DevOps (6), IT Director (11), Performance (13) | Operational maturity | 1 wk |
 | B12 | **Implement backup immutability** (S3 Object Lock) | DR Specialist (22), ATO Auditor (4) | Phase 3 #25 — R-18 | 1 wk |
 | B13 | **Complete supplier security assessments** (8 suppliers) | CISO (1), IT Director (11) | Phase 3 #23 — R-14 | 4 wks |
-| B14 | **Extend ObligationType** to all 8 tax types | ATO Auditor (4), Tax Law (3), BAS Agent (9) | Phase 3 #21 — R-15 | 3 days |
+| B14 | **Extend ObligationType** to all 9 tax types | ATO Auditor (4), Tax Law (3), BAS Agent (9) | Phase 3 #21 — R-15 | 3 days |
 | B15 | **Verify calculations against ATO conformance test packs** | Tax Law (3), ATO Auditor (4), Insurance (15) | Phase 3 #22 — R-10 | 2 wks |
 | B16 | **Implement data export endpoint** (APP 12 compliance) | Privacy Officer (7), Competition (20) | Phase 3 #24 | 1 wk |
 | B17 | **Create in-app guided onboarding** (tooltips, tours, contextual help) | Customer Success (18), UX Lead (5), BAS Agent (9), SME Owner (10) | Product gap — onboarding | 3 wks |
@@ -450,7 +450,7 @@ After applying the phased improvement plan, each persona's original questions ar
 |---|---|---|
 | SBR support | **SBR2 XML export implementation** | C4 |
 | Manual adjustment controls | Already immutable audit trail; **DB triggers** add DB-level enforcement | B3 |
-| Source transaction traceability | **Obligation types extended** to all 8 tax types | B14 |
+| Source transaction traceability | **Obligation types extended** to all 9 tax types | B14 |
 
 **Updated Verdict:** *Cautious-positive* → **Positive** (after Phase C with SBR2, DSP registration, full obligation tracking)
 

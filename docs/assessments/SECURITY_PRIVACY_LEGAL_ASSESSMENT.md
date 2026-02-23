@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-ClearCompliance implements defence-in-depth security with AES-256-GCM credential encryption, SHA-256 hash-chained audit logs, immutable ledger entries, AsyncLocalStorage tenant isolation across 49 models, JWT + MFA authentication, and 5-tier RBAC. The system meets 12 of 13 Australian Privacy Principles, has comprehensive compliance documentation (40+ policy/governance docs), and is architected for AWS deployment with VPC isolation, Secrets Manager, and WAF. The Electron desktop app applies JavaScript obfuscation + ASAR packaging to protect business logic.
+ClearCompliance implements defence-in-depth security with AES-256-GCM credential encryption, SHA-256 hash-chained audit logs, immutable ledger entries, AsyncLocalStorage tenant isolation across 32 tenant-scoped models, JWT + MFA authentication, and 5-tier RBAC. The system meets 12 of 13 Australian Privacy Principles, has comprehensive compliance documentation (40+ policy/governance docs), and is architected for AWS deployment with VPC isolation, Secrets Manager, and WAF. The Electron desktop app applies JavaScript obfuscation + ASAR packaging to protect business logic.
 
 **Key finding:** The platform is well-protected. Sensitive data (passwords, tokens, TFNs) is either irreversibly hashed, encrypted with unique IVs, or not stored at all. Even the system owner cannot recover plaintext passwords or view decrypted credentials through the API.
 
@@ -58,7 +58,7 @@ A database breach alone does not expose credentials — the attacker also needs 
 
 ### Coverage
 
-**49 tenant-scoped models** including: Period, Account, LedgerEntry, ConnectorCredential, ConnectorIntegration, BasReturn, AuditLog, EvidencePack, User, PayToAgreement, OutboundPayment, Subscription, BillingInvoice, and all others.
+**32 tenant-scoped models** including: Period, Account, LedgerEntry, ConnectorCredential, ConnectorIntegration, BasReturn, AuditLog, EvidencePack, User, PayToAgreement, OutboundPayment, Subscription, BillingInvoice, and all others.
 
 ### Cross-Tenant Response
 

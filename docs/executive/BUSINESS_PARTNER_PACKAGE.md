@@ -2,14 +2,14 @@
 
 **Prepared for:** Prospective Business Partner
 **Date:** 20 February 2026
-**Version:** 1.33.0 (internal) / 1.0 (display)
+**Version:** 1.36.0 (internal) / 1.0 (display)
 **Classification:** Commercial-in-Confidence
 
 ---
 
 ## Important Context
 
-**ClearCompliance is a working prototype, not a production service.** The platform is fully functional in demo mode with realistic simulated data, comprehensive automated testing (2,211+ tests, 0 failures), and production-grade architecture. However:
+**ClearCompliance is a working prototype, not a production service.** The platform is fully functional in demo mode with realistic simulated data, comprehensive automated testing (2,213+ tests, 0 failures), and production-grade architecture. However:
 
 - **Zero users** — No real customers have used the platform
 - **Zero revenue** — No pricing has been validated with real buyers
@@ -111,10 +111,10 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 |--------|-------|
 | Lines of code | 50,000+ |
 | API endpoints | 158 |
-| Automated tests | 2,211+ (0 failures) |
+| Automated tests | 2,213+ (0 failures) |
 | Tax year plugins | 5 (FY2021-2025) |
 | Connector integrations | 17 (accounting, banking, payroll, ATO, payments) |
-| Webapp pages | 33 |
+| Webapp pages | 50 |
 | Documentation files | 165+ |
 | Platform version | v1.36.0 |
 | Time to build | ~12 months (solo) |
@@ -124,7 +124,7 @@ Based on the assessments, the primary gaps are all commercial, not technical:
 
 ## Questions This Package Answers
 
-- **"Is the product real?"** — Yes. 2,211+ automated tests, 158 API endpoints, fully functional demo. Not vapourware.
+- **"Is the product real?"** — Yes. 2,213+ automated tests, ~167 API endpoints, fully functional demo. Not vapourware.
 - **"Why hasn't it launched?"** — The founder optimised for engineering correctness over commercial speed. That's both the strength (the product works) and the gap (nobody's selling it).
 - **"What's the market?"** — $150-170M realistic TAM in Australian tax compliance. 800k+ quarterly BAS filers. 43k registered BAS/tax agents.
 - **"What would I actually do?"** — Sales, customer relationships, domain validation, support. The Review Board Assessment (doc #6) lays this out in detail.

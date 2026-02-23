@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | OPS-DEP-001 |
-| **Version** | 1.33.0 |
+| **Version** | 1.36.0 |
 | **Date** | 2026-02-18 |
 | **Classification** | Internal -- Operations |
 | **Owner** | Platform Engineering |

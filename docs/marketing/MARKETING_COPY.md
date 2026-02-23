@@ -147,7 +147,7 @@ Progress tracking, quiz scoring, and completion certificates — embedded direct
 ### Multi-Tenant Architecture
 
 Three-layer tenant isolation:
-1. **Application middleware** — auto-injects organisation context on every query (41 models)
+1. **Application middleware** — auto-injects organisation context on every query (32 models)
 2. **Prisma middleware** — default-deny semantics with cross-tenant detection and rejection
 3. **AsyncLocalStorage** — request-scoped, concurrent-safe context isolation
 
@@ -181,7 +181,7 @@ Australia's New Payments Platform (NPP) integration:
 Tax rules change every financial year. ClearCompliance uses a plugin system where each jurisdiction + year is a self-contained, checksummed data package.
 
 - `au-2021` through `au-2025` — five complete financial year plugins
-- Each plugin contains all 8 federal tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT + Medicare Levy config)
+- Each plugin contains all 9 federal tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT + Medicare Levy config)
 - Plugin data is SHA-256 checksummed at load time
 - Effective-date routing ensures the right rates apply automatically
 - New financial years = new plugin, zero code changes
@@ -244,7 +244,7 @@ Replace your spreadsheet-based PAYGW tracking with a system that's provably corr
 
 ### RegTech / Compliance Teams
 
-Integrate via the REST API. ~190 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
+Integrate via the REST API. ~167 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
 
 ---
 
@@ -252,12 +252,12 @@ Integrate via the REST API. ~190 endpoints documented with OpenAPI 3.1. Idempote
 
 ### By the Numbers
 
-- **2,211+ automated tests** across 127 test files (0 failures)
-- **158 API endpoints** across 32 route modules
+- **2,213+ automated tests** across 99 test files (0 failures)
+- **~167 API endpoints** across 55 route modules
 - **36 documented controls** (SOC-style control catalogue)
 - **6 RBAC roles** with 48 granular action permissions
-- **8 federal tax types** across 5 financial year plugins (+ Medicare Levy config)
-- **30 tenant-isolated models** with default-deny semantics
+- **9 federal tax types** across 5 financial year plugins (+ Medicare Levy config)
+- **32 tenant-isolated models** with default-deny semantics
 - **3-layer tenant isolation** (middleware + Prisma + request context)
 - **SHA-256 hash chains** on every ledger entry and audit log
 - **Ed25519 signatures** on every evidence pack
@@ -291,7 +291,7 @@ Integrate via the REST API. ~190 endpoints documented with OpenAPI 3.1. Idempote
 | Capability | ClearCompliance | Typical Accounting Software |
 |------------|:--------------:|:-------------------------:|
 | ATO-published NAT 1004 coefficient formula | Yes | Lookup tables or approximations |
-| 8 federal tax types with 5 financial year plugins | Yes | Limited tax types, hard-coded rates |
+| 9 federal tax types with 5 financial year plugins | Yes | Limited tax types, hard-coded rates |
 | Immutable hash-chained ledger | Yes | Editable transactions |
 | Cryptographically signed evidence packs | Yes | PDF exports |
 | Reconciliation-gated period locking | Yes | Manual close |
@@ -302,8 +302,8 @@ Integrate via the REST API. ~190 endpoints documented with OpenAPI 3.1. Idempote
 | Desktop app with offline operation | Yes | Cloud-only |
 | Mobile app (iOS/Android) | Yes | Limited or none |
 | Multi-tenant with 3-layer isolation | Yes | Shared database |
-| 2,211+ automated tests | Yes | Unknown |
-| Open API (REST + OpenAPI 3.1, ~190 endpoints) | Yes | Proprietary or limited |
+| 2,213+ automated tests | Yes | Unknown |
+| Open API (REST + OpenAPI 3.1, ~167 endpoints) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 
 ---

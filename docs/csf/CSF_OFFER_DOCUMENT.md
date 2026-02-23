@@ -280,7 +280,7 @@ The company is governed by its constitution and applicable laws. Key governance 
 
 ### 8.1 Development Status
 
-The platform is at version 1.0.0-rc1 with 2,211+ automated tests passing and 100% specification alignment. The core tax engine, ledger, evidence pack system, RBAC, and multi-tenant architecture are implemented and tested. The following items are required before production deployment:
+The platform is at version 1.0.0-rc1 with 2,213+ automated tests passing and 100% specification alignment. The core tax engine, ledger, evidence pack system, RBAC, and multi-tenant architecture are implemented and tested. The following items are required before production deployment:
 
 1. ~~JWT authentication implementation~~ (completed in v1.3.0)
 2. Connector integrations for at least one payroll/accounting platform

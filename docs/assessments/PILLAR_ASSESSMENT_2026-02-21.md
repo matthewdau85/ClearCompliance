@@ -1,7 +1,7 @@
 # APGMS Prototype — Pillar Assessment
 
 **Date:** 2026-02-21
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Method:** Automated test suite execution + source code review + AI-assisted static analysis
 
 > **Note:** ClearCompliance is currently a functional prototype. This assessment evaluates each pillar against prototype-readiness criteria.
@@ -28,7 +28,7 @@
 | Plugins | 444 | 444 | 0 | PASS |
 | Webapp | 250 | 244 | 0 (6 skipped) | PASS |
 | Connectors | 112 | 112 | 0 | PASS |
-| **Total** | **2,211** | **2,247** | **0** | **PASS** |
+| **Total** | **2,213+** | **2,213+** | **0** | **PASS** |
 
 ---
 
@@ -136,7 +136,7 @@
 | Criterion | Result | Evidence |
 |-----------|--------|----------|
 | AsyncLocalStorage request scoping | PASS | `tenantIsolation.ts` uses `AsyncLocalStorage` for request-scoped org context. `runWithTenantContext()` for batch processing. |
-| Prisma middleware auto-injection | PASS | 29 tenant-scoped models. Auto-injects `organisationId` into all queries. |
+| Prisma middleware auto-injection | PASS | 32 tenant-scoped models. Auto-injects `organisationId` into all queries. |
 | Default-deny (no context = reject) | PASS | Throws `Tenant context required` when no org context set for tenant-scoped models. |
 | Cross-tenant read/write detection | PASS | Explicit checks: if `where.organisationId !== orgId`, throws violation error. Same for `data.organisationId` on create. |
 | Agent access levels | PASS | `READ_ONLY` blocks writes. `LIMITED` blocks writes + sensitive model access. |
@@ -304,4 +304,4 @@
 
 ---
 
-*Assessment conducted against 2,211 automated tests (0 failures) across 5 test suites, plus source code review of 290+ files. Updated 2026-02-21 with fixes applied.*
+*Assessment conducted against 2,213+ automated tests (0 failures) across 5 test suites, plus source code review of 416 files. Updated 2026-02-24 with fixes applied.*

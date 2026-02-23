@@ -186,9 +186,9 @@ The Panel Review recommendation #9 said: "Remove or Hide 50% of Sidebar Items fo
 
 ## Stakeholder 6: Regulator (ATO Perspective)
 
-**Before:** All regulatory surfaces accessible. Tenant isolation on 41 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
+**Before:** All regulatory surfaces accessible. Tenant isolation on 32 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
 
-**After:** Same regulatory surfaces. Tenant isolation updated to 32 models (Subscription, BillingInvoice added --- billing models, not tax models). No calculation logic changed. No BAS field mappings changed. No evidence pack generation changed.
+**After:** Same regulatory surfaces. Tenant isolation at 32 models (Subscription, BillingInvoice added --- billing models, not tax models). No calculation logic changed. No BAS field mappings changed. No evidence pack generation changed.
 
 **Verdict:** No regulatory concern. This is a UI restructuring that does not touch any of the following:
 

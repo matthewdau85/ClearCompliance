@@ -91,7 +91,7 @@ flowchart LR
     subgraph PrismaStack["Prisma Middleware Stack"]
         PM1["1. Immutability Guard<br/>(LedgerEntry, AuditLog)"]
         PM1 --> PM2["2. Soft Delete<br/>(Account, Obligation,<br/>Alert, Incident)"]
-        PM2 --> PM3["3. Tenant Isolation<br/>(41 models auto-inject<br/>organisationId)"]
+        PM2 --> PM3["3. Tenant Isolation<br/>(32 models auto-inject<br/>organisationId)"]
         PM3 --> DB[(PostgreSQL<br/>+ RLS Policies)]
     end
 ```
@@ -368,7 +368,7 @@ flowchart TD
     end
 
     subgraph Layer2["Layer 2: Prisma Middleware"]
-        QUERY["Any Prisma Query"] --> CHECK{"Model in 27-model list?"}
+        QUERY["Any Prisma Query"] --> CHECK{"Model in 32-model list?"}
         CHECK -->|"Yes"| INJECT["Auto-inject<br/>WHERE organisationId = ctx.orgId<br/>ON CREATE set organisationId"]
         CHECK -->|"No"| PASS["Pass through"]
     end

@@ -163,7 +163,7 @@ This document maps every realistic path to monetise, grow, or sell ClearComplian
 
 **What makes this attractive to buyers:**
 - Pre-built compliance engine saves them 12-18 months of development
-- Tax calculation accuracy already verified (2,211+ tests)
+- Tax calculation accuracy already verified (2,213+ tests)
 - Multi-year plugin architecture handles the annual tax rule changes they hate
 - Evidence pack system is genuinely novel
 

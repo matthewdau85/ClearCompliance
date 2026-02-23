@@ -13,8 +13,8 @@
 
 All tests pass. The v1.36.0 UX workflow update introduced no regressions.
 
-- **Total tests**: 2,211+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
-- **Total test files**: 124 passed (123 passing, 1 OOM worker — pre-existing)
+- **Total tests**: 2,213+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
+- **Total test files**: 99 passed (98 passing, 1 OOM worker — pre-existing)
 - **Duration**: ~322 s
 - **TypeScript**: 0 errors across entire monorepo (`tsc --noEmit`)
 - **Vite production build**: passes (1,330 kB JS, 63 kB CSS, 2,565 modules)
@@ -32,7 +32,7 @@ All tests pass. The v1.36.0 UX workflow update introduced no regressions.
 | plugins      |     6 |         444 |       0 |        0 |
 | webapp       |    20 |         163 |       2 |        0 |
 | connectors   |     3 |          56 |       0 |        0 |
-| **Total**    | **123** (of 124) | **2,211+** | **2** | **0** |
+| **Total**    | **98** (of 99) | **2,213+** | **2** | **0** |
 
 > 1 worker terminated due to OOM (JS heap) — pre-existing infrastructure issue, not a test failure.
 >

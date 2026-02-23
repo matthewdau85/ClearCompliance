@@ -2,7 +2,7 @@
 
 ## ClearCompliance Platform
 
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Classification:** Commercial-in-Confidence
 **Date:** 2026-02-20
 **Author:** ClearCompliance Engineering
@@ -33,7 +33,7 @@ ClearCompliance is an Australian tax compliance management platform designed for
 
 ClearCompliance is a TypeScript monorepo comprising:
 
-- **API Gateway** (`apps/api-gateway`): Fastify-based REST API with ~190 HTTP endpoints, Prisma ORM, PostgreSQL
+- **API Gateway** (`apps/api-gateway`): Fastify-based REST API with ~167 HTTP endpoints, Prisma ORM, PostgreSQL
 - **Web Application** (`apps/webapp`): React + Vite SPA with role-based UI rendering
 - **Shared Package** (`packages/shared`): RBAC, tax calculators, contracts, configuration, cryptographic utilities
 - **Connectors** (`packages/connectors`): 17 integration adapters across 6 categories — Accounting Software (Xero, MYOB, QuickBooks, Reckon), Bank Feeds (ANZ, CBA, Westpac, NAB, Basiq), Payroll (KeyPay, Employment Hero), POS (Square, Lightspeed), ATO (STP, BAS), Payment Gateway (PayTo)
@@ -44,8 +44,8 @@ ClearCompliance is a TypeScript monorepo comprising:
 | Control | Implementation |
 |---------|---------------|
 | Authentication | JWT Bearer tokens (15-minute access, 7-day refresh with SHA-256 hash storage) |
-| Authorisation | Role-Based Access Control with 6 roles and 40+ capabilities |
-| Tenant Isolation | AsyncLocalStorage + Prisma middleware on 41 models; cross-tenant requests rejected |
+| Authorisation | Role-Based Access Control with 6 roles and 48 capabilities |
+| Tenant Isolation | AsyncLocalStorage + Prisma middleware on 32 models; cross-tenant requests rejected |
 | Data Integrity | Immutable ledger entries, immutable audit log, cryptographic period snapshots |
 | Production Hardening | Header auth disabled in prod, JWT_SECRET assertion, privilege audit logging |
 | Concurrency | Optimistic locking on all period state mutations with version-based conflict detection |
@@ -70,7 +70,7 @@ ClearCompliance is a TypeScript monorepo comprising:
 | Plugins | 444 | All Pass |
 | Webapp | 125 | All Pass |
 | Connectors | 112 | All Pass |
-| **Total** | **2,211+** | **0 Failures** |
+| **Total** | **2,213+** | **0 Failures** |
 
 ## 7. Deployment
 

@@ -60,7 +60,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Assessment Focus:** System decomposition, scalability patterns, integration architecture, data flow, technology stack coherence, technical debt.
 
 **Key Questions:**
-1. What is the rationale for a monolithic Express API rather than microservices, given 190+ endpoints and 41 data models?
+1. What is the rationale for a monolithic Express API rather than microservices, given 167 endpoints and 41 data models?
 2. How does the system handle horizontal scaling — is the API stateless, and how is session/context state managed?
 3. What is the caching strategy (Redis, in-memory, CDN) and how are cache invalidation races handled?
 4. How do the 14 connectors handle rate limiting, backpressure, and partial failure from upstream providers?
@@ -70,7 +70,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. Is there an API versioning strategy for breaking changes?
 
 **Likely Concerns:**
-- Monolith at 190+ endpoints may hit developer velocity and deployment coupling issues at scale.
+- Monolith at 167 endpoints may hit developer velocity and deployment coupling issues at scale.
 - AsyncLocalStorage for tenant context is elegant but invisible in stack traces — debugging cross-tenant issues requires disciplined logging.
 - React Query invalidation across 30+ query keys in mutation hooks is a maintenance burden that grows combinatorially.
 - No documented API versioning strategy — breaking changes could disrupt mobile apps still running older versions.
@@ -162,7 +162,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 7. What onboarding flow exists for first-time users connecting their accounting software?
 
 **Likely Concerns:**
-- 31 pages is significant complexity for a compliance tool — risk of feature sprawl overwhelming the core BAS workflow.
+- 50 pages is significant complexity for a compliance tool — risk of feature sprawl overwhelming the core BAS workflow.
 - The BAS workflow page showing obligations from unrelated types (now fixed to BAS_LODGMENT only) suggests information architecture issues in other areas too.
 - Dashboard → Obligations → BAS → Evidence → Audit is a 5-page journey for what should be a unified workflow.
 - Demo mode uses synthetic data that may not reflect real-world complexity (e.g., thousands of ledger entries per period).
@@ -196,7 +196,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Likely Concerns:**
 - No evidence of infrastructure-as-code (Terraform, Pulumi) in the repository.
 - Electron app with embedded PostgreSQL creates a data loss risk if users don't backup.
-- 190+ endpoints on a single Express process — need to verify graceful shutdown, health checks, and readiness probes.
+- 167 endpoints on a single Express process — need to verify graceful shutdown, health checks, and readiness probes.
 - Database migration strategy with Prisma across 41 models in production needs careful blue-green deployment.
 - No documented SLOs or error budgets.
 
@@ -293,7 +293,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - Trusting AI-categorised transactions with real ATO lodgments — one wrong GST classification is a penalty.
 - Migration effort — getting 65 clients set up and connected will take significant time.
 - If the reconciliation shows variances, is it the platform's fault or the source data?
-- The system has 31 pages — she needs about 5 (Dashboard, BAS Prep, Review, Lodge, Evidence).
+- The system has 50 pages — she needs about 5 (Dashboard, BAS Prep, Review, Lodge, Evidence).
 - Pricing needs to make sense at A$20–50 per client per quarter to be competitive with manual effort.
 
 **Verdict Framework:** Time-to-complete first BAS, accuracy vs manual method, support quality, cost per client.
@@ -356,7 +356,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - 6 RBAC roles may not map to complex firm hierarchies (partner groups, specialist teams, offshore staff).
 - No documented SLA or support tier structure.
 - Electron desktop app for 200 staff is an IT management nightmare — prefer SaaS-only.
-- Need bulk API access for practice management integration — 190+ endpoints are useless without a clear API contract (OpenAPI spec).
+- Need bulk API access for practice management integration — 167 endpoints are useless without a clear API contract (OpenAPI spec).
 
 **Verdict Framework:** Enterprise readiness scorecard — SSO, SLA, SOC 2, bulk operations, API documentation, data portability.
 
@@ -374,7 +374,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Assessment Focus:** WCAG 2.2 AA compliance, screen reader compatibility, keyboard navigation, colour contrast, ARIA implementation, cognitive accessibility.
 
 **Key Questions:**
-1. Does the platform meet WCAG 2.2 Level AA across all 31 pages?
+1. Does the platform meet WCAG 2.2 Level AA across all 50 pages?
 2. Can the complete BAS workflow be executed using keyboard-only navigation?
 3. Are all interactive elements (buttons, forms, tables) properly labelled with ARIA attributes?
 4. What is the colour contrast ratio for critical information (variances, overdue alerts, status badges)?
@@ -571,7 +571,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Likely Concerns:**
 - BAS compliance is inherently quarterly — 3-month gaps between usage create re-onboarding friction every quarter.
-- 31 pages with complex financial terminology is overwhelming for new users — needs progressive disclosure.
+- 50 pages with complex financial terminology is overwhelming for new users — needs progressive disclosure.
 - Demo mode to live mode transition is a critical conversion point — if it's not seamless, users will abandon.
 - The 14 connectors each have different setup complexity — Xero is OAuth click-through, but bank feeds may require manual configuration.
 - No visible in-app help, knowledge base, or support chat integration.
@@ -602,7 +602,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. Can the AI chatbot be prompt-injected to disclose system information or other tenants' data?
 
 **Likely Concerns:**
-- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 190+ endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests.
+- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 167 endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests.
 - IDOR (Insecure Direct Object Reference) across 41 models — every endpoint that takes an ID parameter needs tenant-scoped validation.
 - AI chatbot prompt injection — if the chatbot includes organisation context in its prompt, a crafted message could extract that context or manipulate responses.
 - Manual BAS adjustments via API could allow financial manipulation if authorisation checks are insufficient.
@@ -610,7 +610,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Verdict Framework:** OWASP Top 10 coverage, CVSS-scored findings, critical/high/medium/low classification.
 
-**Preliminary Assessment:** **High-priority test target.** Multi-tenant financial platform with 190+ endpoints, AI integration, and 14 third-party connectors represents a significant attack surface. The tenant isolation model (application-layer filtering) is the primary concern. Recommend a comprehensive pentest before production launch.
+**Preliminary Assessment:** **High-priority test target.** Multi-tenant financial platform with 167 endpoints, AI integration, and 14 third-party connectors represents a significant attack surface. The tenant isolation model (application-layer filtering) is the primary concern. Recommend a comprehensive pentest before production launch.
 
 ---
 

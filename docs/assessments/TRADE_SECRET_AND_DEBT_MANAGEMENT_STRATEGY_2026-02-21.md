@@ -139,7 +139,7 @@ You need three documents. Use an Australian commercial lawyer (budget AU$1,500-3
 | **Branch protection** | Require PR reviews when team grows beyond 1. No force-push to main. |
 | **Access audit** | Review GitHub collaborators quarterly. Remove inactive accounts immediately. |
 | **No source in client apps** | Desktop app uses ASAR packaging (source not directly readable). Mobile app wraps compiled webapp. Verify no source maps shipped in production builds. |
-| **API documentation** | Publish OpenAPI spec for the ~190 endpoints (this is the public interface). Do NOT publish internal service architecture, middleware stack, or database schema. |
+| **API documentation** | Publish OpenAPI spec for the 167 HTTP endpoints (this is the public interface). Do NOT publish internal service architecture, middleware stack, or database schema. |
 | **Environment separation** | Production secrets (JWT secret, signing keys, DB credentials) never in source control. Use AWS Secrets Manager or similar. |
 | **Obfuscation (optional)** | Consider minification + tree-shaking for the webapp bundle. Not necessary for the API (server-side, not distributed). |
 

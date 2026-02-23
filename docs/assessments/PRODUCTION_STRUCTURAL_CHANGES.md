@@ -1,6 +1,6 @@
 # ClearCompliance Production Structural Changes Assessment
 
-> Version 1.33.0 | 2026-02-17
+> Version 1.36.0 | 2026-02-17
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Tenant Isolation
 
-- 41 models with auto-injected `organisationId` via Prisma middleware
+- 32 models with auto-injected `organisationId` via Prisma middleware
 - AsyncLocalStorage for request-scoped tenant context
 - Cross-tenant data leak fixes already applied
 - **Action:** Penetration test to verify, but no code changes needed
@@ -58,7 +58,7 @@
 
 - Complete implementation against ATO-published NAT 1004
 - 5 tax year plugins (au-2021 through au-2025)
-- 8 tax types per plugin
+- 9 tax types per plugin
 - **Action:** No changes needed
 
 ---
@@ -271,7 +271,7 @@ SENTRY_DSN=<Sentry DSN>
 | Tailwind CSS | Consistent styling throughout |
 | Zod validation | All 23 validators working |
 | JWT auth flow | Well-tested, refresh token rotation working |
-| Tenant isolation middleware | 41 models covered, battle-tested |
+| Tenant isolation middleware | 32 models covered, battle-tested |
 | RBAC permission system | 94 actions, comprehensive coverage |
 | Evidence pack signing | Ed25519, chain hashing, tamper detection |
 | Tax calculation plugins | 5 years, 9 types, methodology based on ATO-published rates |

@@ -1,12 +1,12 @@
 # ClearCompliance AWS Production Architecture
 
-> Version 1.33.0 | 2026-02-17
+> Version 1.36.0 | 2026-02-17
 
 ---
 
 ## Overview
 
-ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (41 models with auto-injected `organisationId`).
+ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (32 models with auto-injected `organisationId`).
 
 ---
 

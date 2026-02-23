@@ -3,7 +3,7 @@
 ## ClearCompliance Platform Architecture
 
 **Document ID:** ARCH-SO-001
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Date:** 2026-02-13
 
 ---
@@ -47,8 +47,8 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (~190 endpoints, 32 route files, 36 services) | Node.js |
-| `webapp` | `apps/webapp` | React SPA (37 pages, 40+ components) | Browser |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (~167 HTTP endpoints, 55 route files, 36 services) | Node.js |
+| `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 14 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
 | `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2024) | Shared |
@@ -94,7 +94,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.4 Route Organisation
 
-32 route files registered under `/v1/` prefix:
+55 route files registered under `/v1/` prefix:
 
 | Category | Routes | Endpoints |
 |----------|--------|-----------|

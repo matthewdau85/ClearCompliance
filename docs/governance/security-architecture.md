@@ -82,7 +82,7 @@ This document supports:
                     │  │      (Account, Obligation,        │   │
                     │  │       Alert, Incident)            │   │
                     │  │   3. Tenant Isolation Filter      │   │
-                    │  │      (41 models auto-scoped)      │   │
+                    │  │      (32 models auto-scoped)      │   │
                     │  └──────────────────────────────────┘   │
                     │                                          │
                     │  ┌──────────────────────────────────┐   │
@@ -297,7 +297,7 @@ Developer ──▶ git push ──▶ GitHub Actions Pipeline
                    │                │                 │
             ┌──────▼──────┐ ┌──────▼──────┐ ┌───────▼──────┐
             │  Test Suite │ │  Security   │ │   Build      │
-            │  (2,211+ tests)│ │  Scanners   │ │   (Docker)   │
+            │  (2,213+ tests)│ │  Scanners   │ │   (Docker)   │
             │             │ │  • CodeQL   │ │              │
             │  • Unit     │ │  • Snyk     │ │  • Trivy     │
             │  • Integ    │ │  • Gitleaks │ │  • Grype     │

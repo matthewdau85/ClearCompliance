@@ -1,6 +1,6 @@
 # AWS Deployment Architecture — ClearCompliance APGMS
 
-**Version:** 1.33.0
+**Version:** 1.36.0
 **Date:** 2026-02-18
 **Branch:** `dev`
 **Approach:** Option B — Prototype that Scales Cleanly
@@ -38,14 +38,14 @@
 
 ### 1.2 Data Model Summary
 
-- **40+ Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
-- **20+ enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
+- **41 Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
+- **17 enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
 - **60+ composite indexes** on `organisationId` + key fields (tenant isolation)
 - **20+ migrations** tracked in `infra/prisma/migrations/`
 
 ### 1.3 API Surface
 
-32 route files registering ~190 HTTP endpoints (166 business + 2 health) under `/v1/` prefix:
+55 route files registering ~167 HTTP endpoints (165 business + 2 health) under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|
@@ -111,7 +111,7 @@ Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 |---------|---------|----------|
 | `pnpm install --frozen-lockfile` | Install dependencies | ~30s |
 | `pnpm -r build` | Build all packages | ~45s |
-| `pnpm -r test` | Run all 2,211+ tests | ~60s |
+| `pnpm -r test` | Run all 2,213+ tests | ~60s |
 | `pnpm exec prisma generate` | Generate Prisma client | ~10s |
 | `pnpm exec prisma migrate deploy` | Run migrations | ~5s |
 

@@ -1,6 +1,6 @@
 # Development Effort Estimate
 
-> Version 1.33.0 | 2026-02-19
+> Version 1.36.0 | 2026-02-19
 
 ---
 
@@ -20,9 +20,9 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 |---|---|
 | Total source files (non-test) | ~600 |
 | Total test files | ~139 |
-| Total tests | 2,211 (0 failures) |
-| HTTP endpoints | 158 |
-| Prisma schema models | 30+ tenant-isolated |
+| Total tests | 2,213+ (0 failures) |
+| HTTP endpoints | 167 |
+| Prisma schema models | 32 tenant-isolated |
 | Database migrations | 27 |
 | Prisma schema | 1,294 lines |
 
@@ -30,7 +30,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 
 | Component | LOC | Description |
 |---|---|---|
-| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 32 route files, services, middleware |
+| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 55 route files, services, middleware |
 | Webapp (`apps/webapp/src/`) | ~38,100 | React + Vite SPA, 40+ pages, progressive disclosure |
 | Shared Library (`packages/shared/src/`) | ~5,500 | Contracts, validators, shared types, utilities |
 | Tax Plugins (`packages/plugins/src/`) | ~3,400 | 5 financial year rule sets (au-2021 through au-2025) |
@@ -50,10 +50,10 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 |---|---|---|
 | Cryptographic compliance engine | SHA-256 hash-chained audit logs, Ed25519 signed evidence packs, deterministic proofs, CLI verifier | Very High |
 | ATO tax calculation engine | NAT 1004 Schedule 1 PAYGW coefficients, GST, Super, FBT, PAYGI, FTC, WET, LCT | Very High |
-| Multi-year tax plugin architecture | 5 financial years, 8 tax types each, checksummed rate tables, hot-swappable | High |
+| Multi-year tax plugin architecture | 5 financial years, 9 tax types each, checksummed rate tables, hot-swappable | High |
 | Immutable double-entry ledger | Append-only with Prisma middleware enforcement, 8 entry types, reconciliation gating | High |
 | Authentication & RBAC | JWT + refresh tokens, bcrypt, 6 roles, MFA (TOTP + WebAuthn), tenant-scoped permissions | High |
-| Multi-tenant isolation | AsyncLocalStorage context, Prisma middleware auto-injection, 30 tenant-scoped models | High |
+| Multi-tenant isolation | AsyncLocalStorage context, Prisma middleware auto-injection, 32 tenant-scoped models | High |
 
 ### Business Logic (Medium-High Complexity)
 
@@ -127,12 +127,12 @@ A single highly skilled senior engineer with full-stack, desktop, mobile, DevOps
 | Phase | Duration | Cumulative | Key Deliverables |
 |---|---|---|---|
 | **Architecture & Foundation** | 3-4 weeks | 4 weeks | Monorepo setup, Prisma schema, auth system, RBAC, tenant isolation, CI/CD |
-| **Core Ledger & Tax Engine** | 6-8 weeks | 12 weeks | Immutable ledger, hash chains, 5 tax year plugins, 8 tax types, PAYGW coefficients |
+| **Core Ledger & Tax Engine** | 6-8 weeks | 12 weeks | Immutable ledger, hash chains, 5 tax year plugins, 9 tax types, PAYGW coefficients |
 | **BAS & Compliance** | 4-5 weeks | 17 weeks | BAS preparation, evidence packs (Ed25519), reconciliation, allocations, alerts |
 | **AI/ML & Intelligence** | 4-5 weeks | 22 weeks | Anomaly detection, forecasting, NL search, categorisation, chatbot |
 | **Payments & Trust** | 3-4 weeks | 26 weeks | PayTo, trust sub-ledger, outbound automation, ATO routing |
 | **Desktop & Mobile** | 3-4 weeks | 30 weeks | Electron (embedded PG, process manager, tray), Capacitor mobile |
-| **Hardening & Polish** | 3-4 weeks | 34 weeks | 2,211 tests, security audit, docs, performance, accessibility |
+| **Hardening & Polish** | 3-4 weeks | 34 weeks | 2,213+ tests, security audit, docs, performance, accessibility |
 
 **Total: ~34 weeks (8 months)**
 
@@ -152,7 +152,7 @@ A single highly skilled senior engineer with full-stack, desktop, mobile, DevOps
 | **Duration** | ~8 months |
 | **Total person-hours** | ~7,000 |
 | **Lines of code** | ~91,100 |
-| **Tests written** | 2,211 |
+| **Tests written** | 2,213+ |
 | **Compressed (3 people)** | ~10-12 months / ~5,500 person-hours |
 | **Solo developer** | ~14-18 months / ~2,500-3,000 person-hours |
 
@@ -193,4 +193,4 @@ The intersection of **Australian tax domain expertise** + **cryptographic engine
 
 4. **Correctness is non-negotiable** — A bug in PAYGW withholding means employers submit incorrect amounts to the ATO. The platform must be right, and must prove it is right (hence cryptographic proofs).
 
-5. **Regulatory surface area** — 8 tax types across 5 financial years means 40 distinct rule sets that must be independently correct, with rates that change annually.
+5. **Regulatory surface area** — 9 tax types across 5 financial years means 45 distinct rule sets that must be independently correct, with rates that change annually.

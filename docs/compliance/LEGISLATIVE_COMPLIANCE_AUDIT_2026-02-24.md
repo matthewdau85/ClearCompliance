@@ -138,7 +138,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | SBR2 XML export for ATO lodgment | **NON-COMPLIANT** | No SBR2 XML generation exists | **Critical** | P1 |
 | STP Phase 2 submission | **NON-COMPLIANT** | Type declarations only (packages/connectors/src/ato/index.ts); no routes or services | **High** | P2 |
 | ATO conformance test pack verification | **UNVERIFIED** | Calculations tested internally but NOT verified against official ATO test packs | **High** | P1 |
-| Obligation tracking for all 8 tax types | **PARTIAL** | Only PAYGW_MONTHLY/QUARTERLY, GST_MONTHLY/QUARTERLY, BAS_ANNUAL in enum; missing FBT, PAYGI, SUPER, WET, LCT | **Medium** | P2 |
+| Obligation tracking for all 9 tax types | **PARTIAL** | Only PAYGW_MONTHLY/QUARTERLY, GST_MONTHLY/QUARTERLY, BAS_ANNUAL in enum; missing FBT, PAYGI, SUPER, WET, LCT | **Medium** | P2 |
 | Medicare Levy in plugin manifest | **PARTIAL** | Calculator exists but 'MEDICARE' not in taxTypes array of au-2025 plugin manifest | **Low** | P3 |
 | Tax rate change monitoring | **COMPLIANT** | atoMonitorService.ts monitors ATO URLs for changes | Low | — |
 | Record retention (s262A — 5 years) | **COMPLIANT** | 7-year retention exceeds 5-year statutory minimum | Low | — |
@@ -154,7 +154,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | Use/disclosure (APP 6) | **COMPLIANT** | No marketing/profiling use | Low | — |
 | Cross-border disclosure (APP 8) | **PARTIAL** | AI features send data to Anthropic (US) without explicit user consent or anonymization | **High** | P1 |
 | Government identifiers — TFN (APP 9) | **PARTIAL** | TFN used in calculation but no documented TFN handling policy per Privacy (TFN) Rule 2015 | **High** | P1 |
-| Security of personal information (APP 11) | **COMPLIANT** | AES-256-GCM encryption, RBAC, tenant isolation on 30 models, hash-chained audit | Low | — |
+| Security of personal information (APP 11) | **COMPLIANT** | AES-256-GCM encryption, RBAC, tenant isolation on 32 models, hash-chained audit | Low | — |
 | Access to personal information (APP 12) | **PARTIAL** | Users can view data via API but no formal "data export" endpoint for access requests | **Medium** | P2 |
 | Correction (APP 13) | **COMPLIANT** | Corrections via reversal entries maintain immutability | Low | — |
 | Notifiable Data Breaches (Part IIIC) | **PARTIAL** | Incident model exists; no formal breach assessment procedure documented with OAIC notification workflow | **High** | P1 |
@@ -443,7 +443,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 
 ### 3.13 MEDIUM — Obligation Type Extension (P2)
 
-**What:** Extend ObligationType enum to cover all 8 tax types.
+**What:** Extend ObligationType enum to cover all 9 tax types.
 
 **Implementation:**
 - **Schema change:** In `obligations.ts` route validation:
@@ -493,7 +493,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | D4 Physical Security | 5/10 | Cloud-only; shared responsibility model not formalized |
 | D5 Communications Security | 9/10 | TLS 1.2+, HSTS, comprehensive security headers |
 | D6 Access Control | 8/10 | RBAC with 6 roles, 19+ capabilities; needs review cadence |
-| D7 Development & Maintenance | 7/10 | CI/CD pipeline, 2,211 tests; no peer review requirement |
+| D7 Development & Maintenance | 7/10 | CI/CD pipeline, 2,213 tests; no peer review requirement |
 | D8 Supplier Management | 4/10 | Framework exists; 0/8 suppliers assessed |
 | D9 Incident Management | 6/10 | SecurityAuditLog model; no formal IR procedure |
 | D10 Business Continuity | 2/10 | No BCP, no RTO/RPO, no failover; single operator |
@@ -534,7 +534,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | Aspect | Score | Justification |
 |---|---|---|
 | Terms of Use completeness | 7/15 | Exists with proper disclaimers but has placeholder fields |
-| Calculation accuracy evidence | 12/15 | 2,211 tests; deterministic; ATO coefficients verified internally |
+| Calculation accuracy evidence | 12/15 | 2,213 tests; deterministic; ATO coefficients verified internally |
 | Audit trail integrity | 10/15 | Hash-chained, immutable at app layer; no DB-level enforcement |
 | Evidence pack admissibility | 8/15 | Ed25519 signed but no RFC 3161 timestamp; no independent verifier |
 | Regulatory positioning | 8/15 | Positioned as tool; no formal legal opinion confirming status |
@@ -579,7 +579,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | R-12 | **Service unavailability** — Single operator, no BCP, no failover | DSP OSF D10 | Medium | High (client compliance deadlines missed) | **HIGH** | Implement BCP with RTO < 4h, RPO < 1h |
 | R-13 | **Audit trail tampering** — No DB-level immutability | Evidence Act 1995 | Low | High (evidence inadmissible) | **MEDIUM** | Implement PostgreSQL triggers + RLS |
 | R-14 | **Supplier compromise** — 0/8 critical suppliers security-assessed | ISO 27001 A.15 | Medium | Medium (supply chain attack) | **MEDIUM** | Complete supplier security assessments |
-| R-15 | **Incomplete obligation tracking** — Only PAYGW/GST tracked; FBT/Super/PAYGI missed | TAA s262A, SGA 1992 | Medium | Medium (missed client deadlines) | **MEDIUM** | Extend ObligationType enum to all 8 tax types |
+| R-15 | **Incomplete obligation tracking** — Only PAYGW/GST tracked; FBT/Super/PAYGI missed | TAA s262A, SGA 1992 | Medium | Medium (missed client deadlines) | **MEDIUM** | Extend ObligationType enum to all 9 tax types |
 | R-16 | **SBR2 non-compliance** — Cannot electronically lodge BAS | ATO DSP requirements | High | Medium (limited platform utility) | **MEDIUM** | Implement SBR2 XML export |
 | R-17 | **Cyber incident non-reporting** — New Cyber Security Act 2024 obligations unmapped | Cyber Security Act 2024 | Medium | Medium (civil penalties) | **MEDIUM** | Map Act obligations to IR procedures |
 | R-18 | **Backup compromise** — Audit logs can be rolled back via DB restore | TAA s262A record integrity | Low | Medium (record integrity loss) | **LOW** | Enable S3 Object Lock for backups; separate audit store |
@@ -629,7 +629,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | # | Fix | Reason | Effort | Legal Urgency | Blocking? |
 |---|---|---|---|---|---|
 | 20 | Complete DSP OSF remediation (all 12 domains) | ATO registration requirement | 4 weeks | HIGH | Blocks DSP registration |
-| 21 | Extend ObligationType to all 8 tax types | Incomplete compliance tracking | 3 days | MEDIUM | No |
+| 21 | Extend ObligationType to all 9 tax types | Incomplete compliance tracking | 3 days | MEDIUM | No |
 | 22 | Verify calculations against ATO conformance test packs | Tax calculation accuracy assurance | 2 weeks | MEDIUM | No |
 | 23 | Complete supplier security assessments (8 suppliers) | ISO 27001 A.15 | 4 weeks | MEDIUM | No |
 | 24 | Implement data export endpoint (APP 12) | Privacy Act access requests | 1 week | MEDIUM | No |
@@ -720,7 +720,7 @@ After Phase 4 completion (~12 months), the platform achieves **full compliance**
 
 ### Board-Level Summary
 
-> ClearCompliance APGMS v1.36.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,211 passing tests and 8 federal tax types implemented, the engineering quality is high.
+> ClearCompliance APGMS v1.36.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,213 passing tests and 9 federal tax types implemented, the engineering quality is high.
 >
 > However, the platform has **zero external validations** — no independent security audit, no ATO DSP registration, no ISO/SOC certification, and critically, no legal opinions confirming its regulatory status under AFSL, AML/CTF, Banking Act, or Tax Agent Services Act. The highest-severity risks are **criminal offences** (operating without AFSL, providing unregistered tax agent services) and **massive civil penalties** (AML/CTF: $22.2M per contravention; Privacy Act: $50M).
 >

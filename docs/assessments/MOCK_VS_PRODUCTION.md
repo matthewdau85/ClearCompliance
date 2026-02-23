@@ -24,7 +24,7 @@ In production the same frontend talks to the Fastify API gateway + PostgreSQL, a
 | **Reconciliation** | Returns pre-calculated `DEMO_RECONCILIATION_RESULT` | Real reconciliation with configurable threshold % | None |
 | **BAS preparation/lodgment** | In-memory state transitions + canned fields | Full calculation engine, 14-field manual overrides, ATO lodgment stub | ATO lodgment stub (real ATO SBR integration needed) |
 | **Evidence packs** | Returns canned pack structure | Generates real evidence manifests with SHA-256 hashes | None |
-| **Tax plugins (PAYGW, GST, etc.)** | Returns canned calculations | 8 tax types across 5 year plugins, NAT 1004 coefficients | None |
+| **Tax plugins (PAYGW, GST, etc.)** | Returns canned calculations | 9 tax types across 5 year plugins, NAT 1004 coefficients | None |
 | **Alerts / Obligations / Incidents** | In-memory arrays with mutations | Full Prisma CRUD with soft delete | None |
 | **Connectors catalog** | Returns `DEMO_CONNECTORS` (17 entries) | Same static catalog from `packages/connectors` | None |
 | **Integrations — CRUD** | In-memory `DEMO_INTEGRATIONS` | Full lifecycle (create/connect/sync/disconnect) | None |

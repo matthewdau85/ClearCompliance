@@ -184,7 +184,7 @@ ClearCompliance implements a **defence-in-depth compliance architecture** with:
 - Immutable ledger with hash-chain integrity
 - Ed25519-signed evidence packs for regulator submission
 - Plugin-based tax engine with ATO-published coefficients
-- 2,211+ automated tests with golden fixture regression gates
+- 2,213+ automated tests with golden fixture regression gates
 - Full RBAC with 5-role, 43-action capability matrix
 
 After implementation of the 10-phase remediation plan, the system will achieve:

@@ -28,17 +28,17 @@ APGMS (Australian Payment Governance and Management System) is a monorepo SaaS p
 
 | Metric | Value |
 |--------|-------|
-| Prisma models | 37 |
-| HTTP endpoints | 158 |
-| Route modules | 28 |
+| Prisma models | 41 |
+| HTTP endpoints | 167 |
+| Route modules | 55 |
 | Services | 34 |
 | RBAC actions | 48 |
 | Tax year plugins | 5 (FY2021-2025) |
-| Tax types per plugin | 8 + Medicare Levy |
-| Webapp pages | 33 |
-| Automated tests | 2,211+ |
-| Source files | 290+ |
-| Tenant-scoped models | 30 |
+| Tax types per plugin | 9 (incl. Medicare Levy) |
+| Webapp pages | 50 |
+| Automated tests | 2,213+ |
+| Source files | 416 |
+| Tenant-scoped models | 32 |
 | Connector types | 5 (bank, accounting, payroll, ATO, payment gateway) |
 
 **Overall assessment: The platform demonstrates genuine depth in a narrow, high-value domain. Design quality is consistently above average, with several areas (ledger immutability, tenant isolation, payment orchestration) at production-grade standard.**
@@ -54,7 +54,7 @@ The core compliance pipeline — ingest financial data, calculate tax obligation
 
 **Strengths:**
 
-- **8 federal tax types per financial year** (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT) with Medicare Levy configuration. This is comprehensive — most competitors cover only PAYGW + GST.
+- **9 tax types per financial year** (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy). This is comprehensive — most competitors cover only PAYGW + GST.
 - **Year-specific plugin architecture** means FY2021 and FY2025 can have different thresholds, rates, and bracket structures without conditionals polluting the core engine. This is how the ATO actually works — rates change annually.
 - **NAT 1004 Schedule 1 PAYGW coefficients** implemented as published by the ATO. This is the correct source document. Many payroll systems use simplified approximations.
 - **BAS preparation with 14-field manual overrides** (G2-G4, G7, G9-G10, G13, G15, G18, 5A/5B, 6A/6B, 7C). These correspond to the actual BAS form fields that commonly need adjustment.
@@ -131,7 +131,7 @@ As a codebase, the architecture choices serve the problem domain well. The monor
 
 ### 4.2 Design Rating: 7/10
 
-The architecture is pragmatic and well-suited to a solo developer building an MVP. The codebase is consistent — naming conventions, file structure, and patterns are uniform across all 32 route modules. TypeScript is used throughout with strict types (no `any` in business logic, only in test mocks).
+The architecture is pragmatic and well-suited to a solo developer building an MVP. The codebase is consistent — naming conventions, file structure, and patterns are uniform across all 55 route modules. TypeScript is used throughout with strict types (no `any` in business logic, only in test mocks).
 
 The monorepo structure is clean: root `package.json` for workspace, `apps/` for deployables, `packages/` for libraries, `infra/` for schema. This is a standard and effective layout.
 
@@ -145,7 +145,7 @@ The main architectural risk is coupling to Prisma. The ORM is used directly in s
 
 **Strengths:**
 
-- **Multi-layer tenant isolation.** The Prisma middleware automatically injects `organisationId` into every query on 30 tenant-scoped models. This is enforced at the ORM layer, making it nearly impossible to accidentally query another tenant's data.
+- **Multi-layer tenant isolation.** The Prisma middleware automatically injects `organisationId` into every query on 32 tenant-scoped models. This is enforced at the ORM layer, making it nearly impossible to accidentally query another tenant's data.
 - **AsyncLocalStorage for tenant context.** The tenant context propagates through async operations (including event handlers) without being passed as parameters. This is the correct Node.js pattern for request-scoped state.
 - **48 RBAC actions across 6 roles** (OWNER, ADMIN, MEMBER, REGULATOR, AUDITOR, AGENT). Granular permissions with least-privilege defaults. OWNER-only actions (ORG_SETTINGS_MANAGE) are correctly separated from ADMIN.
 - **JWT with refresh token rotation.** Access tokens (15min) + refresh tokens (7 days, SHA-256 hashed in DB). Refresh token is rotated on use, invalidating the old one. This is the current best practice.
@@ -217,7 +217,7 @@ Australia has ~34,000 registered tax agents and ~12,000 BAS agents. Most use Xer
 **Differentiation:**
 
 1. **Trust account management + payment orchestration** — No competing BAS software manages client trust funds and automates ATO payments. This is currently a manual process for every tax agent.
-2. **8 federal tax types with year-specific plugins** — Most competitors handle 2-3 tax types. APGMS covers the full federal BAS obligation set including FBT, WET, and LCT.
+2. **9 tax types with year-specific plugins** — Most competitors handle 2-3 tax types. APGMS covers the full federal BAS obligation set including FBT, WET, LCT, and Medicare Levy.
 3. **Multi-tenant with agent access** — The agent-client model (AgentClientAccess) allows accounting firms to manage multiple client organisations. This is the natural buying pattern for the target market.
 4. **Evidence packs for audit defence** — Automated evidence generation for ATO audits is a genuine differentiator. Tax agents currently assemble this manually.
 
@@ -239,7 +239,7 @@ The ATO is actively modernising its digital services (SBR2, PayTo, real-time rep
 
 **Strengths:**
 
-- **33 webapp pages** covering the full compliance workflow: dashboard, periods, ledger, BAS preparation, evidence, obligations, alerts, incidents, trust accounts, PayTo, outbound payments, integrations, settings, and help.
+- **50 webapp pages** covering the full compliance workflow: dashboard, periods, ledger, BAS preparation, evidence, obligations, alerts, incidents, trust accounts, PayTo, outbound payments, integrations, settings, and help.
 - **Startup wizard** (6-step onboarding) reduces time-to-value for new users.
 - **ClearLearn education module** — 5 built-in compliance courses. This is a clever product decision: the target users (bookkeepers, BAS agents) often need training on the very regulations the software enforces.
 - **Demo mode** (VITE_DEMO_MODE) allows sales demos without backend infrastructure.
@@ -257,7 +257,7 @@ The ATO is actively modernising its digital services (SBR2, PayTo, real-time rep
 
 The webapp follows standard React patterns (React Router, component composition, API client abstraction). The dual API client (real + demo) is a clean pattern for sales enablement. The mobile adaptation (HashRouter, compact navbar, desktop-only banners) shows pragmatic mobile-first thinking.
 
-The page count (33) is high for an MVP. A more focused initial release with 10-15 core pages would allow deeper UX polish on the critical path (onboard → connect → prepare BAS → lodge → pay).
+The page count (50) is high for an MVP. A more focused initial release with 10-15 core pages would allow deeper UX polish on the critical path (onboard → connect → prepare BAS → lodge → pay).
 
 ---
 
@@ -267,7 +267,7 @@ The page count (33) is high for an MVP. A more focused initial release with 10-1
 
 **Strengths:**
 
-- **2,211+ automated tests** across 127 test files. This is a strong test suite for an early-stage product. Test coverage spans unit tests (services, middleware), route integration tests, and component tests.
+- **2,213+ automated tests** across 99 test files. This is a strong test suite for an early-stage product. Test coverage spans unit tests (services, middleware), route integration tests, and component tests.
 - **CI pipeline** with lint, unit, E2E (webapp + API), integration, and commitlint stages.
 - **Conventional commits** enforced by commitlint. Commit scopes are constrained to [api, webapp, shared, plugins, db, docs, ci, deps, config, release].
 - **AWS deployment architecture** defined (ECS Fargate, Terraform IaC). Not yet deployed but the infrastructure-as-code is ready.
@@ -355,8 +355,8 @@ The platform is strongest in domain-specific areas (tax compliance, payment orch
 4. Staging environment with observability
 5. First paying customer
 
-The codebase is in strong shape for its stage. The 2,211+ tests, 37 Prisma models, ~190 endpoints, and consistent patterns across 290+ source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
+The codebase is in strong shape for its stage. The 2,213+ tests, 41 Prisma models, 167 HTTP endpoints, and consistent patterns across 416 source files represent a substantial and well-organised asset. The architecture can scale to production use with targeted hardening in the areas identified above.
 
 ---
 
-*Assessment generated: 2026-02-17 (updated 2026-02-20) | Platform version: v1.36.0 | Test suite: 2,211+ passing*
+*Assessment generated: 2026-02-17 (updated 2026-02-24) | Platform version: v1.36.0 | Test suite: 2,213+ passing*

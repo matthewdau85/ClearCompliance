@@ -14,7 +14,7 @@
 > separated, and au-2025
 > LCT thresholds corrected to ATO-published values.
 
-The codebase covers 8 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, and GST calculators have been corrected. FBT remains a stub requiring external benefit valuation.
+The codebase covers 9 tax types — impressive scope. PAYGW and Medicare Levy have genuine algorithmic depth. The LCT, Super, and GST calculators have been corrected. FBT remains a stub requiring external benefit valuation.
 
 **This is a compliance monitoring and BAS preparation tool, not a payroll calculation engine.** The PAYGW calculator is genuinely useful for validating that a payroll system's withholding is correct for Scale 1/2 employees. The BAS aggregation is functional for straightforward quarterly lodgment with the 14-field override system as a safety net.
 
