@@ -4,7 +4,8 @@
 **Version:** 1.0
 **Date:** 24 February 2026
 **Source:** Assessment Currency Report 2026-02-24 (30 gaps identified)
-**Codebase:** v1.36.0 (commit 2a78bfd)
+**Codebase:** v1.36.0 (commit 2d06198)
+**Last updated:** 24 February 2026 (post Phase 0 completion)
 
 ---
 
@@ -12,41 +13,44 @@
 
 30 gaps identified across 4 severity tiers: 6 critical (commercial readiness), 8 major (audit readiness), 9 minor (documentation/polish), 7 meta-gaps (missing assessments). This plan organises remediation into 5 phases over 90 days, prioritising items that block revenue, regulatory approval, or investor due diligence.
 
+**Current status (24 Feb 2026):** Phase 0 substantially complete. Gaps #7, #16, #17, #18 (stale metrics / inconsistent counts) **CLOSED** — 96 documents updated across all directories (commit 2d06198). Gap #15 (undated docs) remains pending. **27 of 30 gaps remain open.**
+
 **Effort breakdown:**
 - Engineering work: ~40-50 days
-- Documentation work: ~10-15 days
+- Documentation work: ~7-12 days (reduced: bulk metric update complete)
 - External engagements: ~3-5 vendor/legal engagements (parallel, not sequential)
 - Total elapsed time: ~90 days (with parallelisation)
 
 ---
 
-## Phase 0: Quick Wins (Days 1-3)
+## Phase 0: Quick Wins (Days 1-3) — MOSTLY COMPLETE
 
 **Goal:** Fix all documentation inconsistencies that can be addressed mechanically. Zero engineering risk.
 
-### 0.1 Bulk Metric Update (Gaps #7, #16, #17, #18)
+### 0.1 Bulk Metric Update (Gaps #7, #16, #17, #18) — COMPLETE
 
-Update stale metrics across all documents to match v1.36.0 ground truth:
+**Status:** Completed 24 February 2026 (commit 2d06198). 96 files updated across all docs/ subdirectories.
 
-| Find | Replace With |
-|------|-------------|
-| `158 HTTP endpoints` / `169 HTTP endpoints` / `~190 endpoints` | `~167 HTTP endpoints` |
-| `30 route files` / `32 route files` | `55 route files` |
-| `290+ source files` | `416 source files` |
-| `2,211 tests` / `2,211+ tests` | `2,213+ tests` |
-| `49 tenant-scoped` / `30 tenant-scoped` / `41 tenant-scoped` | `32 tenant-scoped models` |
-| `40+ Prisma models` / `49 models` | `41 Prisma models` |
-| `20+ enums` | `17 enums` |
-| `8 tax types` / `8 federal tax types` (where referring to au-2025) | `9 tax types` |
-| `29 pages` / `38 pages` / `39 pages` | `50 webapp pages` |
-| Version `1.33.0` (in assessment docs only) | `1.36.0` |
+Metrics updated to v1.36.0 ground truth:
 
-**Method:** Targeted grep + edit across docs/assessments/, docs/audit/, docs/assurance/, docs/compliance/, docs/architecture/. Exclude CSF/ and legal/ (require manual review).
+| Find | Replace With | Files Changed |
+|------|-------------|---------------|
+| `158` / `169` / `~190` endpoints | `~167 HTTP endpoints` | ~25 |
+| `30` / `32` route files | `55 route files` | ~8 |
+| `290+ source files` | `416 source files` | ~8 |
+| `2,211` / `2,211+` tests | `2,213+ tests` | ~45 |
+| `49` / `41` / `30` tenant-scoped | `32 tenant-scoped models` | ~12 |
+| `40+` / `49` Prisma models | `41 Prisma models` | ~4 |
+| `20+ enums` | `17 enums` | ~2 |
+| `8 tax types` / `8 federal tax types` | `9 tax types` | ~8 |
+| `29` / `31` / `38` / `39` pages | `50 webapp pages` | ~10 |
+| Version `1.33.0` | `1.36.0` | ~20 |
+| `124` / `126` / `127` test files | `99 test files` | ~12 |
+| `40+ RBAC` actions | `48 RBAC actions` | ~4 |
 
-**Effort:** 2-3 hours
-**Risk:** Low (documentation only)
+**Verification:** Final grep sweep confirmed zero stale metric values remain outside reference/tracking documents (STALE_DOCUMENTATION_REGISTER, ASSESSMENT_CURRENCY_REPORT, this plan).
 
-### 0.2 Date-Stamp Undated Documents (Gap #15)
+### 0.2 Date-Stamp Undated Documents (Gap #15) — PENDING
 
 Add a standard header block to ~40 undated governance/compliance documents:
 
@@ -58,13 +62,9 @@ Add a standard header block to ~40 undated governance/compliance documents:
 
 **Effort:** 3-4 hours (batch script + manual spot-check)
 
-### 0.3 Patent Specification Metric Fix (Gap #18)
+### 0.3 Patent Specification Metric Fix (Gap #18) — COMPLETE
 
-Update `docs/legal/PATENT_SPECIFICATION.md`:
-- Para [0128]: "30 tables are tenant-scoped" → "32 tables are tenant-scoped"
-- Abstract and claims referencing model counts
-
-**Effort:** 30 minutes
+**Status:** Completed 24 February 2026. `docs/legal/PATENT_SPECIFICATION.md` Para [0128]: "30 tables" → "32 tables".
 
 ---
 
@@ -565,7 +565,7 @@ Day 0                    Day 14                  Day 30                  Day 45 
 
 | Phase | Engineering Days | External Cost | Documents Produced |
 |-------|-----------------|---------------|-------------------|
-| **0: Quick Wins** | 1 | $0 | 0 (updates only) |
+| **0: Quick Wins** | 1 | $0 | 0 (updates only) | **0.1 + 0.3 DONE; 0.2 pending** |
 | **1: Legal Assessments** | 3 | $0 (internal drafts; external counsel $5K-10K if formal opinions needed) | 4 |
 | **2: Security Engineering** | 10-14 | $0 | 0 |
 | **3: Tax Law Compliance** | 24-36 | ATO sandbox access ($0 for sandbox) | 0 |
@@ -579,9 +579,9 @@ Day 0                    Day 14                  Day 30                  Day 45 
 
 | Gap # | Gap | Phase | Priority | Blocks Revenue? | Blocks Audit? |
 |-------|-----|-------|----------|----------------|--------------|
-| 7 | Stale metrics | 0 | P0 | No | Yes |
-| 15 | Undated docs | 0 | P0 | No | Yes |
-| 16-18 | Inconsistent counts | 0 | P0 | No | Yes |
+| ~~7~~ | ~~Stale metrics~~ | 0 | P0 | No | Yes | **CLOSED** (96 files, commit 2d06198) |
+| 15 | Undated docs | 0 | P0 | No | Yes | Pending |
+| ~~16-18~~ | ~~Inconsistent counts~~ | 0 | P0 | No | Yes | **CLOSED** (included in #7 fix) |
 | 3 | TASA assessment | 1 | P1 | Possibly | Yes |
 | 4 | AFSL opinion | 1 | P1 | Possibly | Yes |
 | 5 | AML/CTF assessment | 1 | P1 | Possibly | Yes |

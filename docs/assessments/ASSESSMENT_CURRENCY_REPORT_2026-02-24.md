@@ -1,8 +1,9 @@
 # Assessment Currency Report
 
 **Date:** 24 February 2026
-**Codebase Version:** v1.36.0 (commit 2a78bfd)
+**Codebase Version:** v1.36.0 (commit 2d06198)
 **Purpose:** Determine which assessment documents are current, stale, or missing
+**Status:** Updated post-bulk-metric-remediation (96 docs updated, Gaps #7/#16/#17/#18 closed)
 
 ---
 
@@ -54,67 +55,45 @@
 | Vertical Slice Spec | docs/operations/VERTICAL_SLICE_SPEC.md |
 | Persona Cross Reference | docs/assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md |
 
-### SLIGHTLY STALE (12 documents — dated 2026-02-21, reference v1.33.0)
+### METRIC-CURRENT (96+ documents — metrics updated to v1.36.0 on 24 Feb 2026)
 
-Conclusions remain valid. Version numbers, test counts, route file counts, and source file counts are outdated.
+All 96 documents that previously contained stale version numbers, test counts, endpoint counts, model counts, tax type counts, page counts, and route file counts have been updated to v1.36.0 ground truth values (commit 2d06198). This includes the 12 "Slightly Stale" and 11 "Moderately Stale" documents previously listed here.
 
-| Document | Stale Metrics |
-|----------|---------------|
-| Backend Services Audit | Version 1.33.0 → 1.36.0 |
-| Competitive Gap Analysis | Version 1.33.0 → 1.36.0 |
-| Evidence Pack Verifier Explained | Version 1.33.0 → 1.36.0 |
-| Frontend State Audit | Version 1.33.0 → 1.36.0; pages 38 → 50 |
-| Patent IP Assessment | "290+ source files" → 416; "158 endpoints" → 167 |
-| Pillar Assessment | "2,211 tests" → 2,213+; version 1.33.0 → 1.36.0 |
-| Pilot Programme Guide | Version 1.33.0 → 1.36.0 |
-| Tax Coverage & Ingestion | "8 tax types" → 9 (MEDICARE added) |
-| Tax Knowledge Assessment | Version 1.33.0 → 1.36.0 |
-| Trade Secret & Debt Management | Version 1.33.0 → 1.36.0 |
-| Valuation Assessment | Version 1.33.0 → 1.36.0 |
-| VIBE Coding Impact Assessment | "290+ source files" → 416 |
+Remaining staleness is limited to:
+- **Structural content staleness:** Some documents predate mobile app, desktop app, or Phase A legislative compliance features and may not describe current functionality
+- **URL Replacements (2026-02-18):** Snapshot; new URLs may be broken since scan date
+- **UX Audit (2026-02-18):** Predates mobile app and several new webapp pages
 
-### MODERATELY STALE (11 documents — dated 2026-02-13 to 2026-02-20)
+### UNDATED (~40+ documents) — Gap #15 (OPEN)
 
-Predate v1.34.0+ releases. Metric references may be significantly off.
-
-| Document | Date | Key Stale Reference |
-|----------|------|---------------------|
-| Certification Audit | 2026-02-20 | v1.33.0 |
-| UX Audit | 2026-02-18 | Pre-mobile, pre-desktop |
-| URL Replacements | 2026-02-18 | Snapshot; may have new broken URLs |
-| Prototype Readiness | 2026-02-17 | v1.33.0; "29 pages" → 50 |
-| DSPANZ SSAM Self-Assessment | 2026-02-17 | Claims v1.36.0 but written at v1.33.0 |
-| Repo Health Audit | 2026-02-15 | "30 route files" → 55; "169 endpoints" → 167 |
-| Production Readiness Assessment | 2026-02-15 | "~190 endpoints" → 167; "38 pages" → 50 |
-| Comprehensive Assessment 2026 | 2026-02-13 | "158 endpoints" → 167; dev branch |
-| Assurance: Audit Report | 2026-02-13 | v1.33.0; "2,211 tests" → 2,213+ |
-| Assurance: Certification Status | 2026-02-13 | v1.33.0 |
-| Assurance: Risk Assessment | 2026-02-13 | v1.33.0 |
-
-### UNDATED / VERY STALE (~80+ documents)
-
-Documents across governance/, compliance/, operations/, architecture/, and csf/ directories with no explicit date or version reference. Created during earlier development sprints. Content may still be valid but cannot be verified without individual review.
+Documents across governance/, compliance/, operations/ directories with no explicit date or version reference header. Created during earlier development sprints. Content metrics are now current (updated in bulk sweep), but documents lack date stamps for audit traceability. See Phase 0.2 in CONSOLIDATED_GAP_IMPLEMENTATION_PLAN for remediation.
 
 ---
 
-## Common Metric Discrepancies Across Documents
+## Common Metric Discrepancies — RESOLVED
 
-| Metric | Values Found in Docs | Actual |
-|--------|---------------------|--------|
-| HTTP endpoints | 158, 169, ~190 | ~167 |
-| Route files | 30, 32 | 55 |
-| Source files | 290+ | 416 |
-| Test count | 2,211, 2,213 | 2,213+ |
-| Tenant-scoped models | 30, 32, 41, 49 | 32 |
-| Prisma models | 40+, 49 | 41 |
-| Prisma enums | 20+ | 17 |
-| Webapp pages | 29, 38, 39 | 50 |
-| Tax types | 8 | 9 (MEDICARE added in v1.36.0) |
-| Version | 1.33.0 (most common) | 1.36.0 |
+All metric discrepancies have been resolved as of commit 2d06198 (96 files updated).
+
+| Metric | Old Values (now fixed) | Current Value |
+|--------|----------------------|---------------|
+| HTTP endpoints | ~~158, 169, ~190~~ | ~167 |
+| Route files | ~~30, 32~~ | 55 |
+| Source files | ~~290+~~ | 416 |
+| Test count | ~~2,211~~ | 2,213+ |
+| Tenant-scoped models | ~~30, 41, 49~~ | 32 |
+| Prisma models | ~~40+, 49~~ | 41 |
+| Prisma enums | ~~20+~~ | 17 |
+| Webapp pages | ~~29, 31, 38, 39~~ | 50 |
+| Tax types | ~~8~~ | 9 (MEDICARE added in v1.36.0) |
+| Version | ~~1.33.0~~ | 1.36.0 |
+| Test files | ~~124, 126, 127~~ | 99 |
+| RBAC actions | ~~40+~~ | 48 |
+
+**Remaining stale references:** Only in `STALE_DOCUMENTATION_REGISTER.md` (historical tracking tables) and this report (documenting old→new mappings). These are intentionally preserved as reference.
 
 ---
 
-## Identified Gaps (30 total)
+## Identified Gaps (30 total, 3 closed, 27 open)
 
 ### Critical (6) — Affect Commercial Readiness
 
@@ -131,7 +110,7 @@ Documents across governance/, compliance/, operations/, architecture/, and csf/ 
 
 | # | Gap | Type |
 |---|-----|------|
-| 7 | Stale metric references across 100+ docs | Documentation |
+| ~~7~~ | ~~Stale metric references across 100+ docs~~ | ~~Documentation~~ | **CLOSED** (commit 2d06198) |
 | 8 | No Div 14 (non-cash benefits) / Div 16 (payer obligations) | Engineering |
 | 9 | No Div 18 (PAYG credits/refunds) | Engineering |
 | 10 | No Div 45 PAYG instalment variations | Engineering |
@@ -145,9 +124,9 @@ Documents across governance/, compliance/, operations/, architecture/, and csf/ 
 | # | Gap | Type |
 |---|-----|------|
 | 15 | ~40 undated governance/compliance docs | Documentation |
-| 16 | Inconsistent tenant-scoped model counts | Documentation |
-| 17 | Inconsistent endpoint counts | Documentation |
-| 18 | Patent spec stale references | Documentation |
+| ~~16~~ | ~~Inconsistent tenant-scoped model counts~~ | ~~Documentation~~ | **CLOSED** |
+| ~~17~~ | ~~Inconsistent endpoint counts~~ | ~~Documentation~~ | **CLOSED** |
+| ~~18~~ | ~~Patent spec stale references~~ | ~~Documentation~~ | **CLOSED** |
 | 19 | Missing AML/CTF, AFSL, TASA documents | Documentation |
 | 20 | CSF Offer Document placeholders | Documentation |
 | 21 | No DR test results | External |
