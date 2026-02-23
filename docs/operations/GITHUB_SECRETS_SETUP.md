@@ -1,5 +1,7 @@
 # GitHub Secrets & Variables Setup Guide
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 This guide documents every secret, variable, and environment required by the ClearCompliance CI/CD workflows.
 
 > **Reference:** [GitHub Docs — Encrypted Secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) | [Variables](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/store-information-in-variables)

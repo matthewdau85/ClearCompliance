@@ -1,5 +1,7 @@
 # Use of Funds Schedule — Template
 
+> **Last verified:** 24 February 2026 | **Status:** Template — not version-specific
+
 **Company:** ClearCompliance Pty Ltd
 **Raise type:** CSF (Crowd-Sourced Funding)
 

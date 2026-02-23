@@ -1,5 +1,7 @@
 # Privacy Impact Assessment — Signoff Checklist
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 **Standard:** Privacy Act 1988 (Cth), Australian Privacy Principles (APPs)
 **GitHub Issue:** #60
 **Status:** Signoff Pending

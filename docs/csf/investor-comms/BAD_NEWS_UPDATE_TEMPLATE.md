@@ -1,5 +1,7 @@
 # Bad News / Material Adverse Event — Investor Communication Template
 
+> **Last verified:** 24 February 2026 | **Status:** Template — not version-specific
+
 **Company:** ClearCompliance Pty Ltd
 
 ---

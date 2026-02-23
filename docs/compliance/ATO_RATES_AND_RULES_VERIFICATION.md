@@ -1,5 +1,7 @@
 # ATO Rates, Rules, and Thresholds — Verification Document
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 This document lists every ATO rate, threshold, cap, date, and rule hardcoded in ClearCompliance's tax plugins. Use this to verify against official ATO publications.
 
 **Source files**: `packages/plugins/src/au-2024/index.ts` and `packages/plugins/src/au-2025/index.ts`

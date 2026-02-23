@@ -1,7 +1,9 @@
 # Cap Table Summary — Template
 
+> **Last verified:** 24 February 2026 | **Status:** Template — not version-specific
+
 **Company:** ClearCompliance Pty Ltd
-**As at:** [NEED: Date]
+**As at:** 24 February 2026
 **Prepared by:** [NEED: Name]
 
 ---

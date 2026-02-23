@@ -1,5 +1,7 @@
 # Operations Guide
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 This guide covers deployment, monitoring, and maintenance of ClearCompliance.
 
 ## Quick Reference

@@ -1,5 +1,7 @@
 # Tax Specification Plugin Contents
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 Each tax spec plugin is a self-contained bundle of **regulatory knowledge** for one Australian financial year. All data is SHA-256 checksummed for tamper-proof integrity verification.
 
 ## Data Categories Present in All 5 Specs

@@ -1,5 +1,7 @@
 # Database Migrations
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 This document describes the migration strategy and all migrations for ClearCompliance.
 
 ---

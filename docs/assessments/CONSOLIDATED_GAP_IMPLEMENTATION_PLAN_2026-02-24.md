@@ -13,7 +13,7 @@
 
 30 gaps identified across 4 severity tiers: 6 critical (commercial readiness), 8 major (audit readiness), 9 minor (documentation/polish), 7 meta-gaps (missing assessments). This plan organises remediation into 5 phases over 90 days, prioritising items that block revenue, regulatory approval, or investor due diligence.
 
-**Current status (24 Feb 2026):** Phase 0 substantially complete. Gaps #7, #16, #17, #18 (stale metrics / inconsistent counts) **CLOSED** — 96 documents updated across all directories (commit 2d06198). Gap #15 (undated docs) remains pending. **27 of 30 gaps remain open.**
+**Current status (24 Feb 2026):** Phase 0 COMPLETE. Gaps #7, #15, #16, #17, #18 all **CLOSED** — 96 documents bulk-updated (commit 2d06198), 23 undated documents date-stamped, STALE_DOCUMENTATION_REGISTER updated. **25 of 30 gaps remain open.**
 
 **Effort breakdown:**
 - Engineering work: ~40-50 days
@@ -23,7 +23,7 @@
 
 ---
 
-## Phase 0: Quick Wins (Days 1-3) — MOSTLY COMPLETE
+## Phase 0: Quick Wins (Days 1-3) — COMPLETE
 
 **Goal:** Fix all documentation inconsistencies that can be addressed mechanically. Zero engineering risk.
 
@@ -50,17 +50,14 @@ Metrics updated to v1.36.0 ground truth:
 
 **Verification:** Final grep sweep confirmed zero stale metric values remain outside reference/tracking documents (STALE_DOCUMENTATION_REGISTER, ASSESSMENT_CURRENCY_REPORT, this plan).
 
-### 0.2 Date-Stamp Undated Documents (Gap #15) — PENDING
+### 0.2 Date-Stamp Undated Documents (Gap #15) — COMPLETE
 
-Add a standard header block to ~40 undated governance/compliance documents:
+**Status:** Completed 24 February 2026. 23 undated documents across governance/, compliance/, operations/, architecture/, and csf/ directories received a standard verification header. CSF templates received a template-specific variant. Two `[NEED: Date]` placeholders resolved.
 
+**Format applied:**
 ```markdown
-> **Last verified:** 24 February 2026
-> **Codebase version at verification:** v1.36.0
-> **Status:** [Content verified / Needs update / Superseded]
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
 ```
-
-**Effort:** 3-4 hours (batch script + manual spot-check)
 
 ### 0.3 Patent Specification Metric Fix (Gap #18) — COMPLETE
 

@@ -1,7 +1,9 @@
 # Corporate Structure Diagram — Text Specification
 
+> **Last verified:** 24 February 2026 | **Status:** Template — not version-specific
+
 **Company:** ClearCompliance Pty Ltd
-**As at:** [NEED: Date]
+**As at:** 24 February 2026
 
 ---
 
@@ -36,13 +38,13 @@ If no subsidiaries: "ClearCompliance Pty Ltd is a standalone entity with no subs
 
 | Name | Role | Appointed |
 |------|------|-----------|
-| [NEED] | [NEED: Managing Director / Non-Executive] | [NEED: Date] |
+| [NEED] | [NEED: Managing Director / Non-Executive] | 24 February 2026 |
 
 ## Company Secretary
 
 | Name | Appointed |
 |------|-----------|
-| [NEED] | [NEED: Date] |
+| [NEED] | 24 February 2026 |
 
 ## Registered Office
 

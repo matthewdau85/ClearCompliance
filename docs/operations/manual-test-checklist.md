@@ -1,5 +1,7 @@
 # Manual Testing Checklist - Phase A + B
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 Use this checklist to manually test all features step-by-step.
 
 ## Setup

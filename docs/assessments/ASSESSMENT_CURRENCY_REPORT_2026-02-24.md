@@ -64,9 +64,9 @@ Remaining staleness is limited to:
 - **URL Replacements (2026-02-18):** Snapshot; new URLs may be broken since scan date
 - **UX Audit (2026-02-18):** Predates mobile app and several new webapp pages
 
-### UNDATED (~40+ documents) — Gap #15 (OPEN)
+### UNDATED — Gap #15 (CLOSED)
 
-Documents across governance/, compliance/, operations/ directories with no explicit date or version reference header. Created during earlier development sprints. Content metrics are now current (updated in bulk sweep), but documents lack date stamps for audit traceability. See Phase 0.2 in CONSOLIDATED_GAP_IMPLEMENTATION_PLAN for remediation.
+~~Documents across governance/, compliance/, operations/ directories with no explicit date or version reference header.~~ **Resolved:** 23 undated documents across governance/, compliance/, operations/, architecture/, and csf/ directories received standardised verification headers on 24 February 2026. No undated documents remain.
 
 ---
 
@@ -93,7 +93,7 @@ All metric discrepancies have been resolved as of commit 2d06198 (96 files updat
 
 ---
 
-## Identified Gaps (30 total, 3 closed, 27 open)
+## Identified Gaps (30 total, 5 closed, 25 open)
 
 ### Critical (6) — Affect Commercial Readiness
 
@@ -123,7 +123,7 @@ All metric discrepancies have been resolved as of commit 2d06198 (96 files updat
 
 | # | Gap | Type |
 |---|-----|------|
-| 15 | ~40 undated governance/compliance docs | Documentation |
+| ~~15~~ | ~~23 undated governance/compliance/ops/arch/csf docs~~ | ~~Documentation~~ | **CLOSED** |
 | ~~16~~ | ~~Inconsistent tenant-scoped model counts~~ | ~~Documentation~~ | **CLOSED** |
 | ~~17~~ | ~~Inconsistent endpoint counts~~ | ~~Documentation~~ | **CLOSED** |
 | ~~18~~ | ~~Patent spec stale references~~ | ~~Documentation~~ | **CLOSED** |

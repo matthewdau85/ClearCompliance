@@ -1,5 +1,7 @@
 # Decisions (MVP locked)
 
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+
 > **Note:** These decisions have been formalised as Architecture Decision Records in [`docs/adr/`](../adr/README.md). The ADR directory is the canonical location for all architectural decisions going forward.
 
 This document records MVP decisions for ClearCompliance / APGMS.

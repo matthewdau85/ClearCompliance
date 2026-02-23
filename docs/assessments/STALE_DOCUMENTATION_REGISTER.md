@@ -1,9 +1,15 @@
 # Stale Documentation Register
 
 **System:** ClearCompliance APGMS
-**Date:** 18 February 2026
-**Branch:** `dev`
+**Date:** 24 February 2026 (originally 18 February 2026)
+**Branch:** `main`
 **Assessor:** Claude Opus 4.6
+
+---
+
+## Resolution Status
+
+> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.36.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
 
 ---
 
@@ -311,12 +317,14 @@
 
 ## Summary
 
-| Category | Total Stale | Compulsory | Nice to Have |
-|----------|-------------|------------|--------------|
-| Assessments | 13 | 6 | 7 |
-| Executive / Investor | 6 | 6 | 0 |
-| Architecture & Core | 5 | 5 | 0 |
-| **Total** | **24** | **17** | **7** |
+> **Status: ALL RESOLVED** (24 February 2026, commit `2d06198`)
+
+| Category | Total Found | Compulsory | Nice to Have | Status |
+|----------|-------------|------------|--------------|--------|
+| Assessments | 13 | 6 | 7 | RESOLVED |
+| Executive / Investor | 6 | 6 | 0 | RESOLVED |
+| Architecture & Core | 5 | 5 | 0 | RESOLVED |
+| **Total** | **24** | **17** | **7** | **ALL RESOLVED** |
 
 ### Most Common Stale Values
 

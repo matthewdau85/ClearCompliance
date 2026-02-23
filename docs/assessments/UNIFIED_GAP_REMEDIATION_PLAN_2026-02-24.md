@@ -46,17 +46,17 @@ This plan consolidates **all** documented gaps across 10 primary source document
 
 ## Phase 0: Documentation Quick Wins (Days 1-3)
 
-**Status:** Mostly complete. Gap #7/#16/#17/#18 closed (96 files, commit 2d06198).
+**Status:** COMPLETE. All 5 items done.
 
 | # | Item | Source | Status | Effort |
 |---|------|--------|--------|--------|
-| 0.1 | Bulk metric update across 153 docs | ACR #7,16,17,18 | **DONE** | — |
-| 0.2 | Patent specification metric fix | ACR #18 | **DONE** | — |
-| 0.3 | Date-stamp ~40 undated governance/compliance docs | ACR #15 | Pending | 3h |
-| 0.4 | Fix SECURITY.md placeholder contact email | Repo Health | Pending | 15m |
-| 0.5 | Update STALE_DOCUMENTATION_REGISTER with post-fix state | Internal | Pending | 1h |
+| 0.1 | Bulk metric update across 153 docs | ACR #7,16,17,18 | **DONE** (commit 2d06198) | — |
+| 0.2 | Patent specification metric fix | ACR #18 | **DONE** (commit 2d06198) | — |
+| 0.3 | Date-stamp 23 undated governance/compliance/ops/arch/csf docs | ACR #15 | **DONE** | 1h |
+| 0.4 | SECURITY.md contact email | Repo Health | **NO ACTION** (already correct) | — |
+| 0.5 | Update STALE_DOCUMENTATION_REGISTER with post-fix state | Internal | **DONE** | 30m |
 
-**Remaining effort:** ~4 hours
+**Remaining effort:** 0 — Phase 0 complete
 
 ---
 
