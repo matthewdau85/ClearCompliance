@@ -1,6 +1,6 @@
 # User Input Required — Comprehensive Register
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified (updated Phase 2/3)
 
 This register catalogues every placeholder field across the ClearCompliance documentation suite that requires business owner input. Fields are grouped by topic and prioritised by urgency. Each entry specifies the file, line, what is needed, and the standard or context that requires it.
 
@@ -9,7 +9,97 @@ This register catalogues every placeholder field across the ClearCompliance docu
 - `[NEED: description]` — CSF and investor documents (pre-existing)
 - `[TBD]` — Operational documents (pre-existing)
 
-**Total placeholders:** ~400+ individual fields across 36 files
+**Total placeholders:** ~420+ individual fields across 38 files
+
+---
+
+## Professional Advisors Required
+
+The following professional advisors are needed to review, sign off, or provide formal opinions across the document suite. Engage them in the order shown.
+
+### Advisor 1: Australian Legal Counsel (Regulatory)
+
+**Scope:** TASA, AFSL, AML/CTF applicability, EULA, DPA, Privacy Policy, governing law clauses
+
+| Document | What They Do | Deliverable |
+|----------|-------------|-------------|
+| `TASA_2009_APPLICABILITY_ASSESSMENT.md` | Review and confirm ClearCompliance is not a tax/BAS agent | Formal written opinion (TASA specialist or general regulatory) |
+| `AFSL_APPLICABILITY_OPINION.md` | Confirm no AFSL required; review "general information" vs "financial advice" boundary | Formal written opinion (AFSL specialist) |
+| `AML_CTF_RISK_ASSESSMENT.md` | Confirm non-reporting-entity status under AML/CTF Act | Formal written opinion (AML/CTF specialist) |
+| `EULA.md` | Review all terms, liability clauses, governing law | Marked-up draft or sign-off |
+| `DATA_PROCESSING_AGREEMENT.md` | Review data processing terms, liability cap, sub-processor obligations | Marked-up draft or sign-off |
+| `SLA_TEMPLATE.md` | Review SLA commitments, remedy/credit terms | Marked-up draft or sign-off |
+
+**When to engage:** Before commercial launch. Regulatory opinions (TASA, AFSL, AML/CTF) can be sought from the same firm if they cover all three specialities, or separate specialists.
+
+**Estimated cost:** $5,000-$15,000 for regulatory opinions; $3,000-$8,000 for contract review.
+
+### Advisor 2: Privacy Lawyer / Data Protection Officer (DPO)
+
+**Scope:** Privacy Act 1988, APP compliance, cross-border data flows, PIA sign-off
+
+| Document | What They Do | Deliverable |
+|----------|-------------|-------------|
+| `pia-signoff-checklist.md` | Review PIA findings, confirm APP compliance, sign off | DPO signature on checklist |
+| `DATA_SOVEREIGNTY_ASSESSMENT.md` | Review cross-border data flow assessment (Claude API → US) | Written confirmation of APP 8 compliance approach |
+| `sub-processor-list.md` | Review sub-processor list for Privacy Act compliance | Confirmation letter |
+| `dsar-procedure.md` | Review DSAR procedure for APP 12 compliance | Marked-up draft |
+
+**When to engage:** Before processing any personal information in production. Must be engaged before the PIA can be formally signed off.
+
+**Estimated cost:** $3,000-$8,000.
+
+### Advisor 3: Insurance Broker
+
+**Scope:** Obtain PI, Cyber, D&O, Public Liability, Workers Comp policies
+
+| Document | What They Do | Deliverable |
+|----------|-------------|-------------|
+| `INSURANCE_COVERAGE_SUMMARY.md` | Source and bind all 5 policy types | Policy schedules with numbers, coverage amounts, excess, dates |
+
+**When to engage:** Before commercial launch (PI and Cyber are typically required by enterprise customers and CSF intermediaries).
+
+**Estimated cost:** Broker fee included in premiums. Budget $15,000-$30,000/year total premiums for a pre-revenue SaaS startup.
+
+### Advisor 4: External Auditor / Penetration Tester
+
+**Scope:** SOC 2 readiness, ISO 27001 certification, penetration testing
+
+| Document | What They Do | Deliverable |
+|----------|-------------|-------------|
+| `pentest-results-template.md` | Conduct penetration test and complete template | Completed pentest report |
+| `SOC2_SYSTEM_DESCRIPTION.md` | Review system description for SOC 2 Type I readiness | Readiness assessment |
+| `internal-audit-programme.md` | Conduct quarterly internal audits per programme | Audit reports |
+
+**When to engage:** 3-6 months before ATO Product Register application. Pentest first, then SOC 2 readiness.
+
+**Estimated cost:** Pentest $10,000-$20,000; SOC 2 Type I $25,000-$50,000.
+
+### Advisor 5: Accountant / Tax Advisor
+
+**Scope:** Financial model validation, CSF offer pricing, tax structure
+
+| Document | What They Do | Deliverable |
+|----------|-------------|-------------|
+| `FINANCIAL_MODEL_TEMPLATE.md` | Review assumptions, validate projections | Reviewed model with commentary |
+| `CSF_OFFER_DOCUMENT.md` | Review financial disclosures for Corporations Act compliance | Sign-off on financial sections |
+
+**When to engage:** Before CSF campaign launch.
+
+### Sign-off Matrix
+
+| Document | Legal Counsel | Privacy/DPO | CEO | CTO | Compliance Lead |
+|----------|:---:|:---:|:---:|:---:|:---:|
+| TASA Assessment | Review + Opinion | — | Approve | — | Review |
+| AFSL Opinion | Review + Opinion | — | Approve | — | Review |
+| AML/CTF Assessment | Review + Opinion | — | Approve | — | Review |
+| Data Sovereignty | Review | Review + Sign | Approve | Sign | — |
+| PIA Sign-off | Review | Sign | — | Sign | — |
+| EULA | Review + Sign | — | Approve | — | — |
+| DPA | Review + Sign | Review | Approve | — | — |
+| SLA Template | Review | — | Approve | Review | — |
+| ISMS Scope | — | — | Approve | — | Review |
+| Risk Treatment Plan | — | — | Approve | — | Review |
 
 ---
 
@@ -17,8 +107,9 @@ This register catalogues every placeholder field across the ClearCompliance docu
 
 1. **Start with Priority 1** — Company identity fields are reused across 15+ documents. Filling these once lets you cascade the values everywhere.
 2. **Work through each priority level** in order. Each section tells you what to fill in, where, and to what standard.
-3. **After filling a field**, remove the `[INPUT REQUIRED]` / `[NEED]` / `[TBD]` marker and replace with the actual value.
-4. **Format standard:** All values should be plain text in Markdown. Dollar amounts use `$X,XXX` format. Dates use `DD Month YYYY`. Percentages use `X%`.
+3. **Engage advisors** per the matrix above — regulatory opinions (P2A) should be commissioned early as they have 2-4 week turnaround.
+4. **After filling a field**, remove the `[INPUT REQUIRED]` / `[NEED]` / `[TBD]` marker and replace with the actual value.
+5. **Format standard:** All values should be plain text in Markdown. Dollar amounts use `$X,XXX` format. Dates use `DD Month YYYY`. Percentages use `X%`.
 
 ---
 
@@ -200,7 +291,66 @@ These values appear repeatedly. Fill them once, then search-and-replace across a
 | SLA signatory title | `docs/legal/SLA_TEMPLATE.md` | 396 | Title |
 | SLA availability % | `docs/compliance/SOC2_SYSTEM_DESCRIPTION.md` | 66 | Target uptime (e.g., "99.9%") |
 
-### 2.2 CSF Offer Document (54 Placeholders — Required Before Fundraising)
+### 2.2 Regulatory Assessment Sign-offs (Phase 2 — Created 24 Feb 2026)
+
+These documents contain internal working assessments. Each requires a formal external legal opinion to confirm the conclusions, plus CEO approval. **Do not rely on these assessments without obtaining professional legal advice.**
+
+#### TASA 2009 Applicability Assessment (`docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md`)
+
+| # | Field | Line(s) | What to enter | Who provides it |
+|---|-------|---------|---------------|-----------------|
+| 1 | Chatbot disclaimer wording review | 110 | Confirm disclaimer is adequate for TASA compliance | TASA specialist lawyer |
+| 2 | Chatbot persona adjustment | 111 | Decision on whether to limit chatbot responses | Product owner + legal |
+| 3 | Formal TASA legal opinion | 192 | Completion date once obtained | TASA specialist lawyer |
+| 4 | Chatbot disclaimer review date | 193 | Completion date | Legal counsel |
+| 5 | Legal Counsel name | 204 | Full name + signature | External lawyer |
+| 6 | Compliance Lead name | 205 | Full name + signature | Internal (may be founder) |
+| 7 | CEO name | 206 | Full name + signature | Founder |
+
+#### AFSL Applicability Opinion (`docs/legal/AFSL_APPLICABILITY_OPINION.md`)
+
+| # | Field | Line(s) | What to enter | Who provides it |
+|---|-------|---------|---------------|-----------------|
+| 1 | Formal AFSL legal opinion date | 173 | Completion date once obtained | AFSL specialist lawyer |
+| 2 | Legal Counsel name | 185 | Full name + signature | External lawyer |
+| 3 | Compliance Lead name | 186 | Full name + signature | Internal (may be founder) |
+| 4 | CEO name | 187 | Full name + signature | Founder |
+
+#### AML/CTF Risk Assessment (`docs/legal/AML_CTF_RISK_ASSESSMENT.md`)
+
+| # | Field | Line(s) | What to enter | Who provides it |
+|---|-------|---------|---------------|-----------------|
+| 1 | Formal AML/CTF legal opinion date | 190 | Completion date once obtained | AML/CTF specialist lawyer |
+| 2 | Legal Counsel name | 201 | Full name + signature | External lawyer |
+| 3 | Compliance Lead name | 202 | Full name + signature | Internal (may be founder) |
+| 4 | CEO name | 203 | Full name + signature | Founder |
+
+#### Data Sovereignty Assessment (`docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md`)
+
+| # | Field | Line(s) | What to enter | Who provides it |
+|---|-------|---------|---------------|-----------------|
+| 1 | Review Anthropic DPA for APP 8 | 105 | Mark complete after review | Privacy lawyer / DPO |
+| 2 | Data retention/deletion policies | 106 | Mark complete after defining | Product owner |
+| 3 | Update Privacy Policy for AI cross-border | 107 | Mark complete after update | Privacy lawyer |
+| 4 | Privacy Policy update completion | 217 | Status + date | Privacy lawyer |
+| 5 | Anthropic DPA review completion | 218 | Status + date | Privacy lawyer / DPO |
+| 6 | Privacy Officer name | 230 | Full name + signature | Internal (may be founder) |
+| 7 | CTO name | 231 | Full name + signature | Internal |
+| 8 | Legal Counsel name | 232 | Full name + signature | External lawyer |
+| 9 | CEO name | 233 | Full name + signature | Founder |
+
+#### PIA Sign-off Checklist (`docs/compliance/pia-signoff-checklist.md`)
+
+| # | Field | Line(s) | What to enter | Who provides it |
+|---|-------|---------|---------------|-----------------|
+| 1 | Engage privacy lawyer for APP 8 review | 58 | Mark complete after engaging | Privacy lawyer |
+| 2 | Data Protection Officer name | 62 | Full name + date + signature | Internal DPO or external |
+| 3 | CTO name | 63 | Full name + date + signature | Internal |
+| 4 | Legal Counsel name | 64 | Full name + date + signature | External lawyer |
+
+### 2.3 CSF Offer Document (54 Placeholders — Required Before Fundraising)
+
+> **Who reviews:** Accountant (financial sections), Legal Counsel (disclosure obligations), CSF intermediary (Birchal — format requirements)
 
 The CSF Offer Document (`docs/csf/CSF_OFFER_DOCUMENT.md`) contains the highest concentration of required input. These are mandatory disclosures under Corporations Act Part 6D.3A.
 
@@ -480,10 +630,15 @@ These are templates designed to be completed when the activity occurs. They do n
 | 27 | `docs/governance/security-awareness-training.md` | INPUT REQUIRED | 2 | P1 |
 | 28 | `docs/governance/security-metrics-report.md` | INPUT REQUIRED | 2 | P1 |
 | 29 | `docs/governance/risk-treatment-plan.md` | INPUT REQUIRED | 2 | P1 |
-| 30 | `docs/csf/investor-comms/QUARTERLY_UPDATE_TEMPLATE.md` | NEED | ~36 | P6 |
-| 31 | `docs/csf/investor-comms/MONTHLY_UPDATE_TEMPLATE.md` | NEED | ~18 | P6 |
-| 32 | `docs/csf/investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md` | NEED | ~3 | P6 |
-| 33 | `docs/operations/POLICY_CHANGE_PIPELINE.md` | TBD | 6 | P4 |
+| 30 | `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` | INPUT REQUIRED | 7 | P2 |
+| 31 | `docs/legal/AFSL_APPLICABILITY_OPINION.md` | INPUT REQUIRED | 4 | P2 |
+| 32 | `docs/legal/AML_CTF_RISK_ASSESSMENT.md` | INPUT REQUIRED | 4 | P2 |
+| 33 | `docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md` | INPUT REQUIRED | 9 | P2 |
+| 34 | `docs/compliance/pia-signoff-checklist.md` | INPUT REQUIRED | 4 | P2 |
+| 35 | `docs/csf/investor-comms/QUARTERLY_UPDATE_TEMPLATE.md` | NEED | ~36 | P6 |
+| 36 | `docs/csf/investor-comms/MONTHLY_UPDATE_TEMPLATE.md` | NEED | ~18 | P6 |
+| 37 | `docs/csf/investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md` | NEED | ~3 | P6 |
+| 38 | `docs/operations/POLICY_CHANGE_PIPELINE.md` | TBD | 6 | P4 |
 
 ---
 
@@ -508,4 +663,5 @@ If you only have 30 minutes, fill these first — they cascade to the most docum
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1 | 2026-02-24 | Added Phase 2/3 regulatory docs (5 files, ~28 fields); added Professional Advisors Required section with sign-off matrix |
 | 1.0 | 2026-02-24 | Initial register — catalogued ~400+ placeholders across 36 files |
