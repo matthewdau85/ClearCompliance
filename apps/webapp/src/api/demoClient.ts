@@ -1626,7 +1626,7 @@ export class DemoApiClient extends ApiClient {
 
   async updateBasAdjustments(
     basId: string,
-    overrides: Record<string, number>,
+    overrides: Record<string, number | string>,
   ): Promise<{ basReturn: BasReturn }> {
     const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === basId);
     if (idx === -1) throw new ApiError('BAS return not found', 404);

@@ -68,6 +68,15 @@ export const BasOverridesSchema = z.object({
   label6ADeferredInstalmentCents: z.number().int().min(0).optional(),
   label6BDeferredCreditCents: z.number().int().min(0).optional(),
   label7CEligibleLitres: z.number().int().min(0).optional(),
+  // PAYG Instalment (T labels)
+  t1InstalmentIncomeCents: z.number().int().min(0).optional(),
+  t2InstalmentRateBasisPts: z.number().int().min(0).max(10000).optional(),
+  t7VariedAmountCents: z.number().int().min(0).optional(),
+  t8ReasonCode: z.string().max(50).optional(),
+  // FBT Instalment (F labels)
+  f2EstimatedTotalFBTCents: z.number().int().min(0).optional(),
+  f3VariedAmountCents: z.number().int().min(0).optional(),
+  f4ReasonCode: z.string().max(50).optional(),
 });
 export type BasOverrides = z.infer<typeof BasOverridesSchema>;
 

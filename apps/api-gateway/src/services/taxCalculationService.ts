@@ -209,7 +209,7 @@ export class TaxCalculationService {
     const result = calculator.calculate({
       grossCents: input.amountCents,
       payPeriod: input.options?.payPeriod ?? 'WEEKLY',
-      claimsTaxFreeThreshold: input.options?.claimsTaxFreeThreshold ?? true,
+      claimsTaxFreeThreshold: input.options?.claimsTaxFreeThreshold ?? false,
       hasHelpDebt: input.options?.hasHelpDebt,
       hasSfssDebt: input.options?.hasSfssDebt,
       effectiveDate: input.effectiveDate,

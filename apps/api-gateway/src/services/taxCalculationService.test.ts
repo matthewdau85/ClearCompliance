@@ -62,14 +62,26 @@ describe('TaxCalculationService', () => {
       expect(result.details.tableId).toBe('SCALE2_2024');
     });
 
-    it('should default to weekly and tax-free threshold', async () => {
+    it('should use tax-free threshold when explicitly set', async () => {
+      const result = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2024-08-15'),
+        options: { claimsTaxFreeThreshold: true },
+      });
+
+      expect(result.details.tableId).toBe('SCALE2_2024');
+    });
+
+    it('should default to no tax-free threshold (Scale 1) when not specified', async () => {
       const result = await service.calculate({
         taxType: 'PAYGW',
         amountCents: 100000,
         effectiveDate: new Date('2024-08-15'),
       });
 
-      expect(result.details.tableId).toBe('SCALE2_2024');
+      // Safe default: no threshold claimed → Scale 1 (higher withholding)
+      expect(result.details.tableId).toBe('SCALE1_2024');
     });
   });
 

@@ -189,7 +189,7 @@ export class AllocationService {
             effectiveDate,
             options: {
               payPeriod: period.periodType === 'MONTHLY' ? 'MONTHLY' : 'FORTNIGHTLY',
-              claimsTaxFreeThreshold: true,
+              claimsTaxFreeThreshold: false,
             },
           })
           .then((result) => ({ entryId: entry.id, taxAmountCents: result.taxAmountCents })),

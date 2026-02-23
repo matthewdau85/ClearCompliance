@@ -1260,7 +1260,7 @@ export class ApiClient {
 
   async updateBasAdjustments(
     basId: string,
-    overrides: Record<string, number>,
+    overrides: Record<string, number | string>,
   ): Promise<{ basReturn: BasReturn }> {
     return this.request('PATCH', `/bas/${basId}/adjustments`, overrides);
   }

@@ -401,7 +401,7 @@ describe('BasService', () => {
       // Calculated fields should have formulas
       expect(mapping.gstPayable.formula).toBe('1A - 1B');
       expect(mapping.label9.formula).toBe(
-        'gstPayable + W4 + W5 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
       );
     });
 
@@ -572,6 +572,131 @@ describe('BasService', () => {
       expect(dueDate.getUTCMonth()).toBe(1); // February (0-indexed)
       expect(dueDate.getUTCDate()).toBe(28);
       expect(dueDate.getUTCFullYear()).toBe(2026);
+    });
+
+    it('should populate T/F fields from overrides and calculate T4/T9', async () => {
+      const createMock = vi.fn().mockImplementation((args) => ({
+        id: 'bas_return_tf',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { create: createMock, findFirst: vi.fn().mockResolvedValue(null) },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(
+        mockOrganisationId,
+        mockPeriodId,
+        mockUserId,
+        true,
+        undefined,
+        {
+          t1InstalmentIncomeCents: 5000000, // $50,000 income
+          t2InstalmentRateBasisPts: 800, // 8.00%
+          f2EstimatedTotalFBTCents: 120000, // $1,200
+        },
+      );
+
+      // T4 = T1 × T2 / 10000 = 5000000 × 800 / 10000 = 400000 ($4,000)
+      expect(result.t4EstimatedTaxCents).toBe(400000);
+      // T9 = T4 (no T7 varied amount)
+      expect(result.t9InstalmentAmountCents).toBe(400000);
+      // T1/T2 stored
+      expect(result.t1InstalmentIncomeCents).toBe(5000000);
+      expect(result.t2InstalmentRateBasisPts).toBe(800);
+      // F2 stored
+      expect(result.f2EstimatedTotalFBTCents).toBe(120000);
+    });
+
+    it('should use T7 varied amount over T4 when provided', async () => {
+      const createMock = vi.fn().mockImplementation((args) => ({
+        id: 'bas_return_t7',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { create: createMock, findFirst: vi.fn().mockResolvedValue(null) },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(
+        mockOrganisationId,
+        mockPeriodId,
+        mockUserId,
+        true,
+        undefined,
+        {
+          t1InstalmentIncomeCents: 5000000,
+          t2InstalmentRateBasisPts: 800,
+          t7VariedAmountCents: 250000, // $2,500 varied — overrides T4
+          t8ReasonCode: 'Estimated income decrease',
+        },
+      );
+
+      // T4 still calculated
+      expect(result.t4EstimatedTaxCents).toBe(400000);
+      // T9 = T7 (varied amount overrides T4)
+      expect(result.t9InstalmentAmountCents).toBe(250000);
+      expect(result.t7VariedAmountCents).toBe(250000);
+      expect(result.t8ReasonCode).toBe('Estimated income decrease');
+    });
+
+    it('should use F3 varied FBT in Label 9 instead of F1', async () => {
+      const createMock = vi.fn().mockImplementation((args) => ({
+        id: 'bas_return_f3',
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      // Add an FBT ledger entry so F1 is non-zero
+      const fbtEntry = {
+        id: 'entry_fbt_001',
+        organisationId: mockOrganisationId,
+        accountId: mockGstAccount.id,
+        periodId: mockPeriodId,
+        entryType: 'FBT_INSTALMENT',
+        amountCents: 80000, // F1 = $800 from ledger
+        description: 'FBT instalment',
+        metadata: null,
+        idempotencyKey: null,
+        postedAt: new Date('2025-11-20'),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([...allMockEntries, fbtEntry]),
+        },
+        basReturn: { create: createMock, findFirst: vi.fn().mockResolvedValue(null) },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.prepareBas(
+        mockOrganisationId,
+        mockPeriodId,
+        mockUserId,
+        true,
+        undefined,
+        {
+          f3VariedAmountCents: 50000, // $500 varied — overrides F1 $800
+        },
+      );
+
+      // F1 from ledger
+      expect(result.f1AtoInstalmentCents).toBe(80000);
+      // F3 varied
+      expect(result.f3VariedAmountCents).toBe(50000);
+      // Label 9 uses F3 (50000) instead of F1 (80000)
+      // = gstPayable(39000) + W4(40500) + W5(0) + T9(0) + effectiveFBT(50000) + ...
+      // = 39000 + 40500 + 50000 = 129500
+      expect(result.totalPayableCents).toBe(129500);
     });
 
     it('should calculate derived G fields from base values', async () => {
@@ -958,6 +1083,155 @@ describe('BasService', () => {
       await expect(service.getBasReturn(mockOrganisationId, 'nonexistent')).rejects.toThrow(
         'BAS return not found',
       );
+    });
+  });
+
+  describe('confirmAtoLodgment', () => {
+    const mockLodgedBas = {
+      id: 'bas_return_lodged',
+      organisationId: mockOrganisationId,
+      periodId: mockPeriodId,
+      status: 'LODGED',
+      w2AmountWithheldCents: 40500,
+      w3AbnWithholdingCents: 0,
+      w4TotalPAYGWCents: 40500,
+      gstPayableCents: 39000,
+      t9InstalmentAmountCents: 0,
+      f1AtoInstalmentCents: 0,
+      label7DFuelTaxCreditCents: 0,
+      label1CNetWETPayableCents: 0,
+      label7ALCTPayableCents: 0,
+      label7BLCTRefundableCents: 0,
+      totalPayableCents: 79500,
+      atoReferenceNumber: null,
+      autoPayOnLodge: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    it('should atomically transition from LODGED to PAID and create payment entries', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      const ledgerCreateMock = vi.fn().mockImplementation((args) => ({
+        id: `payment_${Date.now()}`,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue(mockLodgedBas),
+          updateMany: updateManyMock,
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.confirmAtoLodgment(
+        mockOrganisationId,
+        'bas_return_lodged',
+        'ATO-REF-001',
+        mockUserId,
+      );
+
+      // CAS should target LODGED status with null atoReferenceNumber
+      expect(updateManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: 'LODGED',
+            atoReferenceNumber: null,
+          }),
+        }),
+      );
+      expect(result).toBeDefined();
+      expect(ledgerCreateMock).toHaveBeenCalled(); // Payment entries created
+    });
+
+    it('should handle already-PAID gracefully (just add ATO reference)', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 0 }); // CAS failed
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        id: args.where.id,
+        ...args.data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            status: 'PAID',
+            atoReferenceNumber: null,
+          }),
+          updateMany: updateManyMock,
+          update: updateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      const result = await service.confirmAtoLodgment(
+        mockOrganisationId,
+        'bas_return_paid',
+        'ATO-REF-002',
+        mockUserId,
+      );
+
+      expect(result).toBeDefined();
+      expect(updateMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ atoReferenceNumber: 'ATO-REF-002' }),
+        }),
+      );
+    });
+
+    it('should reject when ATO reference already recorded', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 0 });
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            status: 'PAID',
+            atoReferenceNumber: 'EXISTING-REF',
+          }),
+          updateMany: updateManyMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.confirmAtoLodgment(
+          mockOrganisationId,
+          'bas_return_paid',
+          'ATO-REF-DUP',
+          mockUserId,
+        ),
+      ).rejects.toThrow('ATO reference number has already been recorded');
+    });
+
+    it('should reject non-LODGED/PAID status', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 0 });
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue({
+            status: 'DRAFT',
+            atoReferenceNumber: null,
+          }),
+          updateMany: updateManyMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.confirmAtoLodgment(
+          mockOrganisationId,
+          'bas_return_draft',
+          'ATO-REF-003',
+          mockUserId,
+        ),
+      ).rejects.toThrow('Only LODGED or PAID BAS returns can have ATO lodgment confirmed');
     });
   });
 

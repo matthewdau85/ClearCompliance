@@ -32,8 +32,10 @@ import type { BASFieldMapping } from '@clearcompliance/shared';
  * Manual override fields for BAS labels that require user input.
  *
  * These cover GST classification fields (G2-G4, G7, G9, G13, G15, G18),
+ * PAYG instalment (T1, T2, T7, T8), FBT instalment (F2, F3, F4),
  * instalment/deferred credits (5A, 5B, 6A, 6B), and fuel tax (7C).
- * All values in cents except label7CEligibleLitres (integer litres).
+ * All values in cents except label7CEligibleLitres (integer litres),
+ * t2InstalmentRateBasisPts (basis points 0-10000), and reason codes (strings).
  */
 export interface BasOverrides {
   g2ExportSalesCents?: number;
@@ -51,6 +53,15 @@ export interface BasOverrides {
   label6ADeferredInstalmentCents?: number;
   label6BDeferredCreditCents?: number;
   label7CEligibleLitres?: number;
+  // PAYG Instalment (T labels)
+  t1InstalmentIncomeCents?: number;
+  t2InstalmentRateBasisPts?: number;
+  t7VariedAmountCents?: number;
+  t8ReasonCode?: string;
+  // FBT Instalment (F labels)
+  f2EstimatedTotalFBTCents?: number;
+  f3VariedAmountCents?: number;
+  f4ReasonCode?: string;
 }
 
 export class BasService {
@@ -164,10 +175,22 @@ export class BasService {
     const gstPayableCents = label1ACents - label1BCents;
 
     // 6. Calculate PAYG Instalment fields (T labels)
-    const t9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const t1Cents = overrides?.t1InstalmentIncomeCents ?? 0;
+    const t2BasisPts = overrides?.t2InstalmentRateBasisPts ?? 0;
+    const t4Cents = Math.round((t1Cents * t2BasisPts) / 10000);
+    const t7Cents = overrides?.t7VariedAmountCents ?? 0;
+    const t8ReasonCode = overrides?.t8ReasonCode ?? '';
+    // T9 = T7 (varied amount) if provided, else T4 (calculated), else ledger entries
+    const ledgerT9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const t9Cents = t7Cents > 0 ? t7Cents : t4Cents > 0 ? t4Cents : ledgerT9Cents;
 
     // 7. Calculate FBT fields (F labels)
     const f1Cents = fbtInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const f2Cents = overrides?.f2EstimatedTotalFBTCents ?? 0;
+    const f3Cents = overrides?.f3VariedAmountCents ?? 0;
+    const f4ReasonCode = overrides?.f4ReasonCode ?? '';
+    // Effective FBT for Label 9: F3 (varied) overrides F1 (ATO-notified)
+    const effectiveFbtCents = f3Cents > 0 ? f3Cents : f1Cents;
 
     // 8. Calculate credit fields (5A-5B, 6A-6B — from manual overrides)
     const label5ACents = overrides?.label5AInstalmentCreditCents ?? 0;
@@ -192,7 +215,7 @@ export class BasService {
       w4Cents +
       w5Cents +
       t9Cents +
-      f1Cents +
+      effectiveFbtCents +
       label1CCents +
       label7ACents -
       label5ACents -
@@ -236,8 +259,18 @@ export class BasService {
       g18: { cents: g18Cents, formula: 'purchase adjustments' },
       g19: { cents: g19Cents, formula: 'G17 + G18' },
       g20: { cents: g20Cents, formula: 'G19 / 11 (GST on purchases)' },
-      t9: { cents: t9Cents, sourceEntryIds: paygInstalmentEntries.map((e) => e.id) },
+      t1: { cents: t1Cents, formula: 'instalment income (manual override)' },
+      t2: { cents: t2BasisPts, formula: 'instalment rate basis points (manual override)' },
+      t4: { cents: t4Cents, formula: 'T1 × T2 / 10000' },
+      t7: { cents: t7Cents, formula: 'varied amount (manual override)' },
+      t9: {
+        cents: t9Cents,
+        formula: t7Cents > 0 ? 'T7 (varied)' : t4Cents > 0 ? 'T4 (calculated)' : 'ledger entries',
+        sourceEntryIds: paygInstalmentEntries.map((e) => e.id),
+      },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
+      f2: { cents: f2Cents, formula: 'estimated total FBT (manual override)' },
+      f3: { cents: f3Cents, formula: 'varied amount (manual override)' },
       label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
       label1C: { cents: label1CCents, sourceEntryIds: wetPayableEntries.map((e) => e.id) },
       label7A: { cents: label7ACents, sourceEntryIds: lctPayableEntries.map((e) => e.id) },
@@ -245,7 +278,7 @@ export class BasService {
       gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula: 'gstPayable + W4 + W5 + T9 + F1 + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        formula: 'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
       },
     };
 
@@ -258,10 +291,6 @@ export class BasService {
         'A BAS return already exists for this period. Delete the existing draft first.',
       );
     }
-
-    // 12b. PAYG instalment stub fields
-    const t1InstalmentIncome = 0; // TODO: Source from accounting integration
-    const t2InstalmentRate = 0; // TODO: Source from ATO PAYG instalment notice
 
     // 13. Create BasReturn record
     // The partial unique index bas_return_org_period_active catches race conditions
@@ -309,12 +338,18 @@ export class BasService {
           label1BGSTPurchasesCents: label1BCents,
 
           // PAYG Instalment
-          t1InstalmentIncomeCents: t1InstalmentIncome,
-          t2InstalmentRateBasisPts: t2InstalmentRate,
+          t1InstalmentIncomeCents: t1Cents,
+          t2InstalmentRateBasisPts: t2BasisPts,
+          t4EstimatedTaxCents: t4Cents,
+          t7VariedAmountCents: t7Cents,
+          t8ReasonCode: t8ReasonCode,
           t9InstalmentAmountCents: t9Cents,
 
           // FBT
           f1AtoInstalmentCents: f1Cents,
+          f2EstimatedTotalFBTCents: f2Cents,
+          f3VariedAmountCents: f3Cents,
+          f4ReasonCode: f4ReasonCode,
 
           // Credits
           label5AInstalmentCreditCents: label5ACents,
@@ -812,28 +847,23 @@ export class BasService {
     actorUserId: string,
     requestId?: string,
   ) {
-    // Wrap in a transaction to prevent double-payment race condition.
-    // Without this, concurrent calls could both see status='LODGED' and
-    // each create BAS_PAYMENT ledger entries, resulting in double-booking.
+    // Uses atomic CAS (compare-and-swap) to prevent double-payment race condition.
+    // Two concurrent calls both attempting LODGED→PAID will only have one succeed
+    // at the updateMany level; the other will see count=0 and handle accordingly.
     return this.prisma.$transaction(async (tx) => {
-      const basReturn = await tx.basReturn.findFirst({
-        where: { id: basReturnId, organisationId },
+      // Step 1: Atomic CAS — only one concurrent caller can transition LODGED→PAID
+      const cas = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'LODGED', atoReferenceNumber: null },
+        data: { status: 'PAID', paidAt: new Date(), atoReferenceNumber },
       });
 
-      if (!basReturn) {
-        throw new Error('BAS return not found');
-      }
+      if (cas.count === 1) {
+        // Won the race — now create payment entries
+        const basReturn = await tx.basReturn.findFirst({
+          where: { id: basReturnId, organisationId },
+        });
+        if (!basReturn) throw new Error('BAS return not found');
 
-      if (basReturn.status !== 'LODGED' && basReturn.status !== 'PAID') {
-        throw new Error('Only LODGED or PAID BAS returns can have ATO lodgment confirmed');
-      }
-
-      if (basReturn.atoReferenceNumber) {
-        throw new Error('ATO reference number has already been recorded');
-      }
-
-      // If status is LODGED (not yet paid), create payment entries and update to PAID
-      if (basReturn.status === 'LODGED') {
         const paymentEntryIds = await this.createPaymentEntries(
           tx,
           organisationId,
@@ -844,12 +874,7 @@ export class BasService {
 
         const updated = await tx.basReturn.update({
           where: { id: basReturnId },
-          data: {
-            status: 'PAID',
-            paidAt: new Date(),
-            paymentEntryIds,
-            atoReferenceNumber,
-          },
+          data: { paymentEntryIds },
         });
 
         // Audit payment creation
@@ -875,24 +900,42 @@ export class BasService {
         return updated;
       }
 
-      // If already PAID, just record the ATO reference number
-      const updated = await tx.basReturn.update({
-        where: { id: basReturnId },
-        data: { atoReferenceNumber },
+      // CAS failed (count=0) — determine why
+      const existing = await tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+        select: { status: true, atoReferenceNumber: true },
       });
 
-      await this.auditService.emitAuditEvent({
-        organisationId,
-        entityType: 'BasReturn',
-        entityId: basReturnId,
-        action: 'UPDATE',
-        actorUserId,
-        requestId,
-        changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
-        metadata: { action: 'CONFIRM_ATO_LODGMENT' },
-      });
+      if (!existing) {
+        throw new Error('BAS return not found');
+      }
 
-      return updated;
+      if (existing.atoReferenceNumber) {
+        throw new Error('ATO reference number has already been recorded');
+      }
+
+      // If already PAID (e.g. via auto-pay), just record the ATO reference
+      if (existing.status === 'PAID') {
+        const updated = await tx.basReturn.update({
+          where: { id: basReturnId },
+          data: { atoReferenceNumber },
+        });
+
+        await this.auditService.emitAuditEvent({
+          organisationId,
+          entityType: 'BasReturn',
+          entityId: basReturnId,
+          action: 'UPDATE',
+          actorUserId,
+          requestId,
+          changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
+          metadata: { action: 'CONFIRM_ATO_LODGMENT' },
+        });
+
+        return updated;
+      }
+
+      throw new Error('Only LODGED or PAID BAS returns can have ATO lodgment confirmed');
     });
   }
 
@@ -950,6 +993,22 @@ export class BasService {
     // Recalculate GST payable from 1A (sales GST, unchanged) minus new 1B
     const newGstPayable = basReturn.label1AGSTOnSalesCents - newLabel1B;
 
+    // PAYG Instalment recalculation
+    const t1 = overrides.t1InstalmentIncomeCents ?? basReturn.t1InstalmentIncomeCents;
+    const t2 = overrides.t2InstalmentRateBasisPts ?? basReturn.t2InstalmentRateBasisPts;
+    const t4 = Math.round((t1 * t2) / 10000);
+    const t7 = overrides.t7VariedAmountCents ?? basReturn.t7VariedAmountCents;
+    const t8 = overrides.t8ReasonCode ?? basReturn.t8ReasonCode ?? '';
+    // T9 = T7 (varied) if provided, else T4 (calculated), else existing T9
+    const t9 = t7 > 0 ? t7 : t4 > 0 ? t4 : basReturn.t9InstalmentAmountCents;
+
+    // FBT Instalment recalculation
+    const f2 = overrides.f2EstimatedTotalFBTCents ?? basReturn.f2EstimatedTotalFBTCents;
+    const f3 = overrides.f3VariedAmountCents ?? basReturn.f3VariedAmountCents;
+    const f4 = overrides.f4ReasonCode ?? basReturn.f4ReasonCode ?? '';
+    // Effective FBT: F3 (varied) overrides F1 (ATO-notified)
+    const effectiveFbt = f3 > 0 ? f3 : basReturn.f1AtoInstalmentCents;
+
     // Credit fields
     const label5A =
       overrides.label5AInstalmentCreditCents ?? basReturn.label5AInstalmentCreditCents;
@@ -959,13 +1018,13 @@ export class BasService {
     const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
     const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
 
-    // Recalculate Label 9 using the updated GST payable (not the stale DB value)
+    // Recalculate Label 9 using updated GST payable, T9, and effective FBT
     const totalPayableCents =
       newGstPayable +
       basReturn.w4TotalPAYGWCents +
       basReturn.w5VoluntaryAgreementCents +
-      basReturn.t9InstalmentAmountCents +
-      basReturn.f1AtoInstalmentCents +
+      t9 +
+      effectiveFbt +
       basReturn.label1CNetWETPayableCents +
       basReturn.label7ALCTPayableCents -
       label5A -
@@ -998,6 +1057,18 @@ export class BasService {
         g20PurchasesGSTCents: g20,
         label1BGSTPurchasesCents: newLabel1B,
         gstPayableCents: newGstPayable,
+        // PAYG Instalment
+        t1InstalmentIncomeCents: t1,
+        t2InstalmentRateBasisPts: t2,
+        t4EstimatedTaxCents: t4,
+        t7VariedAmountCents: t7,
+        t8ReasonCode: t8,
+        t9InstalmentAmountCents: t9,
+        // FBT Instalment
+        f2EstimatedTotalFBTCents: f2,
+        f3VariedAmountCents: f3,
+        f4ReasonCode: f4,
+        // Credits
         label5AInstalmentCreditCents: label5A,
         label5BVariationCreditCents: label5B,
         label6ADeferredInstalmentCents: label6A,

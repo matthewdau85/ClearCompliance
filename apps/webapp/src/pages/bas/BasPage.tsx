@@ -1252,7 +1252,7 @@ export function BasPage() {
                   </svg>
                   Manual Adjustments
                   <span className="text-xs text-muted-foreground font-normal">
-                    (GST classifications, credits, fuel tax)
+                    (GST, PAYG instalment, FBT, credits, fuel tax)
                   </span>
                 </button>
                 {showAdjustments && (
@@ -1260,12 +1260,23 @@ export function BasPage() {
                     onSubmit={async (e) => {
                       e.preventDefault();
                       const formData = new FormData(e.currentTarget);
-                      const overrides: Record<string, number> = {};
+                      const overrides: Record<string, number | string> = {};
+                      const integerFields = ['label7CEligibleLitres', 't2InstalmentRateBasisPts'];
+                      const stringFields = ['t8ReasonCode', 'f4ReasonCode'];
                       for (const [key, value] of formData.entries()) {
-                        const cents = Math.round(parseFloat(value as string) * 100);
+                        const strVal = (value as string).trim();
+                        if (stringFields.includes(key)) {
+                          if (strVal) overrides[key] = strVal;
+                          continue;
+                        }
+                        if (integerFields.includes(key)) {
+                          const intVal = parseInt(strVal, 10);
+                          if (!isNaN(intVal) && intVal !== 0) overrides[key] = intVal;
+                          continue;
+                        }
+                        const cents = Math.round(parseFloat(strVal) * 100);
                         if (!isNaN(cents) && cents !== 0) {
-                          overrides[key] =
-                            key === 'label7CEligibleLitres' ? parseInt(value as string, 10) : cents;
+                          overrides[key] = cents;
                         }
                       }
                       if (Object.keys(overrides).length === 0) {
@@ -1424,6 +1435,114 @@ export function BasPage() {
                             step="1"
                             min="0"
                             defaultValue={selectedBas.label7CEligibleLitres}
+                            className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                          />
+                        </label>
+                      </fieldset>
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          PAYG Instalment
+                        </legend>
+                        {[
+                          {
+                            name: 't1InstalmentIncomeCents',
+                            label: 'T1 Instalment income',
+                            current: selectedBas.t1InstalmentIncomeCents,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                        <label className="flex items-center gap-2 text-xs">
+                          <span className="w-40 shrink-0">T2 Instalment rate</span>
+                          <input
+                            name="t2InstalmentRateBasisPts"
+                            type="number"
+                            step="1"
+                            min="0"
+                            max="10000"
+                            defaultValue={selectedBas.t2InstalmentRateBasisPts}
+                            className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                          />
+                          <span className="text-muted-foreground">bps</span>
+                        </label>
+                        {[
+                          {
+                            name: 't7VariedAmountCents',
+                            label: 'T7 Varied amount',
+                            current: selectedBas.t7VariedAmountCents ?? 0,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                        <label className="flex items-center gap-2 text-xs">
+                          <span className="w-40 shrink-0">T8 Reason code</span>
+                          <input
+                            name="t8ReasonCode"
+                            type="text"
+                            maxLength={50}
+                            defaultValue={(selectedBas as any).t8ReasonCode ?? ''}
+                            className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                          />
+                        </label>
+                      </fieldset>
+                      <fieldset className="space-y-2">
+                        <legend className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                          FBT Instalment
+                        </legend>
+                        {[
+                          {
+                            name: 'f2EstimatedTotalFBTCents',
+                            label: 'F2 Estimated total FBT',
+                            current: selectedBas.f2EstimatedTotalFBTCents ?? 0,
+                          },
+                          {
+                            name: 'f3VariedAmountCents',
+                            label: 'F3 Varied amount',
+                            current: selectedBas.f3VariedAmountCents ?? 0,
+                          },
+                        ].map((field) => (
+                          <label key={field.name} className="flex items-center gap-2 text-xs">
+                            <span className="w-40 shrink-0">{field.label}</span>
+                            <span className="text-muted-foreground">$</span>
+                            <input
+                              name={field.name}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              defaultValue={(field.current / 100).toFixed(2)}
+                              className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                            />
+                          </label>
+                        ))}
+                        <label className="flex items-center gap-2 text-xs">
+                          <span className="w-40 shrink-0">F4 Reason code</span>
+                          <input
+                            name="f4ReasonCode"
+                            type="text"
+                            maxLength={50}
+                            defaultValue={(selectedBas as any).f4ReasonCode ?? ''}
                             className="w-28 rounded border px-2 py-1 text-xs bg-background"
                           />
                         </label>

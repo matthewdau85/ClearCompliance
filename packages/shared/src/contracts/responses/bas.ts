@@ -17,6 +17,13 @@ const BasFieldFormulaSchema = z.object({
   formula: z.string(),
 });
 
+// Hybrid schema for fields that can have both formula + sourceEntryIds (e.g. T9)
+const BasFieldHybridSchema = z.object({
+  cents: z.number().int(),
+  formula: z.string().optional(),
+  sourceEntryIds: z.array(z.string()).optional(),
+});
+
 /**
  * BAS field mapping — links each BAS field to its source ledger entry IDs
  */
@@ -50,10 +57,16 @@ export const BASFieldMappingSchema = z.object({
   g20: BasFieldFormulaSchema.optional(),
 
   // PAYG Instalment
-  t9: BasFieldEntrySchema.optional(),
+  t1: BasFieldFormulaSchema.optional(),
+  t2: BasFieldFormulaSchema.optional(),
+  t4: BasFieldFormulaSchema.optional(),
+  t7: BasFieldFormulaSchema.optional(),
+  t9: BasFieldHybridSchema.optional(),
 
   // FBT
   f1: BasFieldEntrySchema.optional(),
+  f2: BasFieldFormulaSchema.optional(),
+  f3: BasFieldFormulaSchema.optional(),
 
   // Wine Equalisation Tax
   label1C: BasFieldEntrySchema.optional(),

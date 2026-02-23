@@ -69,8 +69,16 @@ const mockDraftBasReturn = {
   g20PurchasesGSTCents: 8000,
 
   // PAYG/FBT fields
+  t1InstalmentIncomeCents: 0,
+  t2InstalmentRateBasisPts: 0,
+  t4EstimatedTaxCents: 0,
+  t7VariedAmountCents: 0,
+  t8ReasonCode: '',
   t9InstalmentAmountCents: 0,
   f1AtoInstalmentCents: 0,
+  f2EstimatedTotalFBTCents: 0,
+  f3VariedAmountCents: 0,
+  f4ReasonCode: '',
 
   // Credit fields (initially zero)
   label5AInstalmentCreditCents: 0,
@@ -374,6 +382,111 @@ describe('BasService - updateBasAdjustments', () => {
       const updateData = updateMock.mock.calls[0][0].data;
 
       expect(updateData.label7CEligibleLitres).toBe(1500);
+    });
+  });
+
+  describe('T/F Field Overrides', () => {
+    it('should recalculate T4/T9 and update Label 9 when T1/T2 provided', async () => {
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        ...mockDraftBasReturn,
+        ...args.data,
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { update: updateMock },
+      });
+      const service = new BasService(prisma);
+
+      const overrides: BasOverrides = {
+        t1InstalmentIncomeCents: 5000000, // $50,000
+        t2InstalmentRateBasisPts: 800, // 8.00%
+      };
+
+      await service.updateBasAdjustments(
+        mockOrganisationId,
+        mockBasReturnId,
+        overrides,
+        mockUserId,
+      );
+
+      const updateData = updateMock.mock.calls[0][0].data;
+
+      // T4 = T1 × T2 / 10000 = 5000000 × 800 / 10000 = 400000
+      expect(updateData.t4EstimatedTaxCents).toBe(400000);
+      // T9 = T4 (no T7 varied)
+      expect(updateData.t9InstalmentAmountCents).toBe(400000);
+      // Label 9 should include T9
+      // = gstPayable(31000) + W4(40500) + W5(0) + T9(400000) + effectiveFBT(0) + ... = 471500
+      expect(updateData.totalPayableCents).toBe(471500);
+    });
+
+    it('should use F3 variation in Label 9 when provided', async () => {
+      const basReturnWithFbt = {
+        ...mockDraftBasReturn,
+        f1AtoInstalmentCents: 80000, // $800 from ATO
+      };
+
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        ...basReturnWithFbt,
+        ...args.data,
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: vi.fn().mockResolvedValue(basReturnWithFbt),
+          update: updateMock,
+        },
+      });
+      const service = new BasService(prisma);
+
+      const overrides: BasOverrides = {
+        f3VariedAmountCents: 50000, // $500 varied, overrides F1 $800
+      };
+
+      await service.updateBasAdjustments(
+        mockOrganisationId,
+        mockBasReturnId,
+        overrides,
+        mockUserId,
+      );
+
+      const updateData = updateMock.mock.calls[0][0].data;
+
+      // effective FBT = F3 (50000) instead of F1 (80000)
+      // Label 9 = gstPayable(31000) + W4(40500) + effectiveFBT(50000) = 121500
+      expect(updateData.totalPayableCents).toBe(121500);
+    });
+
+    it('should store T8/F4 reason codes', async () => {
+      const updateMock = vi.fn().mockImplementation((args) => ({
+        ...mockDraftBasReturn,
+        ...args.data,
+      }));
+
+      const prisma = createMockPrisma({
+        basReturn: { update: updateMock },
+      });
+      const service = new BasService(prisma);
+
+      const overrides: BasOverrides = {
+        t7VariedAmountCents: 100000,
+        t8ReasonCode: 'Income decreased',
+        f3VariedAmountCents: 50000,
+        f4ReasonCode: 'FBT reduced',
+      };
+
+      await service.updateBasAdjustments(
+        mockOrganisationId,
+        mockBasReturnId,
+        overrides,
+        mockUserId,
+      );
+
+      const updateData = updateMock.mock.calls[0][0].data;
+      expect(updateData.t8ReasonCode).toBe('Income decreased');
+      expect(updateData.f4ReasonCode).toBe('FBT reduced');
+      expect(updateData.t7VariedAmountCents).toBe(100000);
+      expect(updateData.f3VariedAmountCents).toBe(50000);
     });
   });
 
