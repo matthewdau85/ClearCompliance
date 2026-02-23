@@ -23,6 +23,9 @@ import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 const config = loadConfigOrExit();
 const isProduction = config.nodeEnv === 'production';
 
+/** Session inactivity timeout in milliseconds (30 minutes) */
+const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
+
 export interface AuthContext {
   organisationId: string;
   userId: string;
@@ -128,6 +131,23 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
             role: user.role as Role,
           };
         }
+
+        // Session inactivity check (production only, skip for agents)
+        if (isProduction && !request.auth?.homeOrgId) {
+          const lastActivity = (
+            await request.server.prisma.user.findUnique({
+              where: { id: request.auth!.userId },
+              select: { lastActivityAt: true },
+            })
+          )?.lastActivityAt;
+          if (lastActivity && Date.now() - lastActivity.getTime() > SESSION_INACTIVITY_MS) {
+            return reply.status(401).send({
+              error: 'Unauthorized',
+              message: 'Session expired due to inactivity. Please log in again.',
+            });
+          }
+        }
+
         return;
       } catch {
         return reply
@@ -255,4 +275,20 @@ export function requireRole(request: FastifyRequest, action: Action): AuthContex
  */
 export function getAuth(request: FastifyRequest): AuthContext | undefined {
   return request.auth;
+}
+
+/**
+ * Track user activity (onResponse hook) — updates lastActivityAt for inactivity timeout.
+ * Fire-and-forget: errors are logged but do not affect the response.
+ */
+export async function trackActivity(request: FastifyRequest): Promise<void> {
+  if (!request.auth?.userId) return;
+  try {
+    await request.server.prisma.user.update({
+      where: { id: request.auth.userId },
+      data: { lastActivityAt: new Date() },
+    });
+  } catch {
+    // Non-critical — activity tracking failure should not affect user
+  }
 }

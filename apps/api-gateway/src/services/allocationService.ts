@@ -592,13 +592,12 @@ export class AllocationService {
    * @returns Allocation audit events
    */
   async getAllocationHistory(organisationId: string, periodId: string) {
-    // Query with limit to avoid full table scan.
-    // Since metadata is stored as Text (not JSONB), we use contains for server-side filtering.
+    // Query with JSONB path filter to find audit logs referencing this periodId.
     const auditLogs = await this.prisma.auditLog.findMany({
       where: {
         organisationId,
         entityType: 'Allocation',
-        metadata: { contains: periodId },
+        metadata: { path: ['periodId'], equals: periodId },
       },
       orderBy: { createdAt: 'desc' },
       take: 500,

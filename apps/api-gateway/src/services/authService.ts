@@ -336,7 +336,9 @@ export class AuthService {
     );
   }
 
-  async refreshAccessToken(refreshToken: string): Promise<{ accessToken: string }> {
+  async refreshAccessToken(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
     const tokenHash = this.hashToken(refreshToken);
 
     const stored = await this.prisma.refreshToken.findUnique({
@@ -356,8 +358,28 @@ export class AuthService {
       throw new UnauthorizedError('User not found');
     }
 
+    // Rotate: revoke old refresh token + issue new pair atomically
+    const newRefreshToken = crypto.randomBytes(32).toString('hex');
+    const newTokenHash = this.hashToken(newRefreshToken);
+    const expiresAt = new Date(Date.now() + this.refreshExpiresInDays * 24 * 60 * 60 * 1000);
+
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.update({
+        where: { id: stored.id },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.refreshToken.create({
+        data: {
+          tokenHash: newTokenHash,
+          userId: user.id,
+          organisationId: user.organisationId,
+          expiresAt,
+        },
+      }),
+    ]);
+
     const accessToken = this.generateAccessToken(user.id, user.organisationId, user.role as Role);
-    return { accessToken };
+    return { accessToken, refreshToken: newRefreshToken };
   }
 
   async revokeRefreshToken(refreshToken: string): Promise<void> {

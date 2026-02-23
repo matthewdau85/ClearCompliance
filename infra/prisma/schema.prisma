@@ -28,6 +28,28 @@ enum PeriodStatus {
   ARCHIVED
 }
 
+enum BasReturnStatus {
+  DRAFT
+  LODGED
+  PAID
+  REJECTED
+}
+
+enum PayToAgreementStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum PayToPaymentStatus {
+  PENDING
+  SUBMITTED
+  SETTLED
+  FAILED
+  REVERSED
+}
+
 // ============================================================================
 // PHASE B: LEDGER + ACCOUNTS
 // ============================================================================
@@ -129,6 +151,7 @@ model User {
   mfaEnabled     Boolean  @default(false)
   mfaRequired    Boolean  @default(false)
   mfaMethod      String?  // "TOTP" | "WEBAUTHN"
+  lastActivityAt DateTime? @db.Timestamptz
   organisationId String
   createdAt      DateTime @default(now()) @db.Timestamptz
   updatedAt      DateTime @updatedAt @db.Timestamptz
@@ -281,25 +304,29 @@ model Account {
 // ============================================================================
 
 model LedgerEntry {
-  id             String          @id @default(cuid())
-  organisationId String
-  accountId      String
-  periodId       String
-  entryType      LedgerEntryType
-  amountCents    Int
-  description    String?
-  metadata       String?         @db.Text
-  idempotencyKey String?
-  postedAt       DateTime        @default(now()) @db.Timestamptz
-  createdAt      DateTime        @default(now()) @db.Timestamptz
-  updatedAt      DateTime        @updatedAt @db.Timestamptz
+  id               String          @id @default(cuid())
+  organisationId   String
+  accountId        String
+  periodId         String
+  entryType        LedgerEntryType
+  amountCents      Int
+  description      String?
+  metadata         String?         @db.Text
+  idempotencyKey   String?
+  reversedEntryId  String?         // ID of the entry this reverses (null unless this is a reversal)
+  postedAt         DateTime        @default(now()) @db.Timestamptz
+  createdAt        DateTime        @default(now()) @db.Timestamptz
+  updatedAt        DateTime        @updatedAt @db.Timestamptz
 
-  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  period  Period  @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  account        Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  period         Period        @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  reversedEntry  LedgerEntry?  @relation("Reversal", fields: [reversedEntryId], references: [id])
+  reversals      LedgerEntry[] @relation("Reversal")
 
   @@index([organisationId, accountId, periodId])
   @@index([organisationId, periodId])
   @@index([idempotencyKey])
+  @@index([reversedEntryId])
   @@map("ledger_entries")
 }
 
@@ -472,7 +499,7 @@ model AuditLog {
   previousHash   String?  // For hash chaining (null for first event)
   currentHash    String   // sha256(canonical(eventFields + previousHash))
   changes        String?  @db.Text // JSON: {field: {old, new}}
-  metadata       String?  @db.Text // Additional context
+  metadata       Json?    @db.JsonB // Structured additional context
   createdAt      DateTime @default(now()) @db.Timestamptz
 
   @@index([organisationId, entityType, entityId])
@@ -700,11 +727,11 @@ model Incident {
 // ============================================================================
 
 model BasReturn {
-  id               String   @id @default(cuid())
+  id               String          @id @default(cuid())
   organisationId   String
   periodId         String
-  status           String   @default("DRAFT") // DRAFT, LODGED, PAID, REJECTED
-  periodType       String   // MONTHLY, QUARTERLY
+  status           BasReturnStatus @default(DRAFT)
+  periodType       String          // MONTHLY, QUARTERLY
   periodStart      DateTime @db.Timestamptz
   periodEnd        DateTime @db.Timestamptz
 
@@ -798,8 +825,9 @@ model BasReturn {
   createdAt        DateTime @default(now()) @db.Timestamptz
   updatedAt        DateTime @updatedAt @db.Timestamptz
 
-  period           Period       @relation(fields: [periodId], references: [id])
-  organisation     Organisation @relation(fields: [organisationId], references: [id])
+  period           Period         @relation(fields: [periodId], references: [id])
+  organisation     Organisation   @relation(fields: [organisationId], references: [id])
+  payToPayment     PayToPayment?  @relation(fields: [payToPaymentId], references: [id])
 
   @@index([organisationId])
   @@index([periodId])
@@ -860,7 +888,7 @@ model PayToAgreement {
   debtorName           String   // Account holder name
   debtorBSB            String   // BSB (6 digits)
   debtorAccountNumber  String   // Masked account number (last 4 digits shown)
-  status               String   @default("PENDING") // PENDING, ACTIVE, SUSPENDED, REVOKED
+  status               PayToAgreementStatus @default(PENDING)
   maxAmountCents       Int      // Maximum debit per transaction
   frequency            String   @default("QUARTERLY") // QUARTERLY, MONTHLY, AD_HOC
   createdAt            DateTime @default(now()) @db.Timestamptz
@@ -880,7 +908,7 @@ model PayToPayment {
   agreementId      String
   basReturnId      String?   // Link to the BAS return being paid
   amountCents      Int
-  status           String    @default("PENDING") // PENDING, SUBMITTED, SETTLED, FAILED, REVERSED
+  status           PayToPaymentStatus @default(PENDING)
   paymentRef       String?   // External payment reference
   submittedAt      DateTime? @db.Timestamptz
   settledAt        DateTime? @db.Timestamptz
@@ -888,7 +916,8 @@ model PayToPayment {
   createdAt        DateTime  @default(now()) @db.Timestamptz
   updatedAt        DateTime  @updatedAt @db.Timestamptz
 
-  agreement PayToAgreement @relation(fields: [agreementId], references: [id])
+  agreement  PayToAgreement @relation(fields: [agreementId], references: [id])
+  basReturns BasReturn[]
 
   @@index([organisationId])
   @@index([agreementId])

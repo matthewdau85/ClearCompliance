@@ -35,9 +35,23 @@ import type {
 interface XeroToken {
   access_token: string;
   refresh_token: string;
+  id_token?: string;
   expires_in: number;
   token_type: string;
   scope: string;
+}
+
+interface JwksKey {
+  kty: string;
+  kid: string;
+  use: string;
+  n: string;
+  e: string;
+  alg?: string;
+}
+
+interface JwksResponse {
+  keys: JwksKey[];
 }
 
 interface XeroTenant {
@@ -164,6 +178,8 @@ export class XeroConnector extends OAuthConnector {
 
   private readonly authUrl = 'https://login.xero.com/identity/connect/authorize';
   private readonly tokenUrl = 'https://identity.xero.com/connect/token';
+  private readonly jwksUrl = 'https://identity.xero.com/.well-known/openid-configuration/jwks';
+  private readonly issuer = 'https://identity.xero.com';
   private readonly apiUrl = 'https://api.xero.com/api.xro/2.0';
   private readonly connectionsUrl = 'https://api.xero.com/connections';
 
@@ -301,6 +317,12 @@ export class XeroConnector extends OAuthConnector {
     }
 
     const tokens = (await tokenResponse.json()) as XeroToken;
+
+    // Verify ID token signature if present (OpenID Connect security)
+    if (tokens.id_token) {
+      await this.verifyIdToken(tokens.id_token);
+    }
+
     this.accessToken = tokens.access_token;
     this.refreshToken = tokens.refresh_token;
     this.tokenExpiresAt = new Date(Date.now() + tokens.expires_in * 1000);
@@ -314,6 +336,71 @@ export class XeroConnector extends OAuthConnector {
     }
 
     this.isConnected = true;
+  }
+
+  /**
+   * Verify Xero ID token signature using JWKS.
+   * Validates: signature (RS256), issuer, audience (client_id), expiry.
+   */
+  private async verifyIdToken(idToken: string): Promise<void> {
+    try {
+      const [headerB64, payloadB64] = idToken.split('.');
+      if (!headerB64 || !payloadB64) {
+        throw new Error('Malformed ID token');
+      }
+
+      const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString());
+      const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString());
+
+      // Validate claims
+      if (payload.iss !== this.issuer) {
+        throw new Error(`Invalid issuer: expected ${this.issuer}, got ${payload.iss}`);
+      }
+      if (payload.aud !== this.clientId) {
+        throw new Error(`Invalid audience: expected ${this.clientId}, got ${payload.aud}`);
+      }
+      if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
+        throw new Error('ID token has expired');
+      }
+
+      // Fetch JWKS and verify signature
+      const jwksResponse = await fetch(this.jwksUrl);
+      if (!jwksResponse.ok) {
+        throw new Error(`Failed to fetch JWKS: ${jwksResponse.status}`);
+      }
+      const jwks = (await jwksResponse.json()) as JwksResponse;
+      const key = jwks.keys.find((k) => k.kid === header.kid && k.use === 'sig');
+      if (!key) {
+        throw new Error(`No matching JWK found for kid: ${header.kid}`);
+      }
+
+      // Build RSA public key from JWK components (n, e)
+      const { createPublicKey, createVerify } = await import('node:crypto');
+      const publicKey = createPublicKey({
+        key: {
+          kty: key.kty,
+          n: key.n,
+          e: key.e,
+        },
+        format: 'jwk',
+      });
+
+      // Verify RS256 signature
+      const signatureInput = `${headerB64}.${payloadB64}`;
+      const signature = idToken.split('.')[2]!;
+      const verifier = createVerify('RSA-SHA256');
+      verifier.update(signatureInput);
+      const isValid = verifier.verify(publicKey, signature, 'base64url');
+
+      if (!isValid) {
+        throw new Error('ID token signature verification failed');
+      }
+    } catch (err) {
+      throw this.createError(
+        `ID token verification failed: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        'AUTHENTICATION_FAILED',
+      );
+    }
   }
 
   /**

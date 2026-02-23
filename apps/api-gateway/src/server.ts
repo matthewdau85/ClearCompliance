@@ -7,7 +7,7 @@ import * as Sentry from '@sentry/node';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 
 import prismaPlugin from './plugins/prisma.js';
-import { authMiddleware } from './middleware/auth.js';
+import { authMiddleware, trackActivity } from './middleware/auth.js';
 import { idempotencyMiddleware } from './middleware/idempotency.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -169,6 +169,7 @@ async function main() {
   app.addHook('preHandler', idempotencyMiddleware);
   app.addHook('onSend', securityHeadersMiddleware);
   app.addHook('onResponse', requestLoggerMiddleware);
+  app.addHook('onResponse', trackActivity);
 
   // Start background scheduler after Prisma is ready
   let scheduler: SchedulerService | undefined;

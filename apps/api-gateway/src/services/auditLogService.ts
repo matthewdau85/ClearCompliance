@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient, Prisma } from '@prisma/client';
 import { canonicalJson, sha256 } from '@clearcompliance/shared';
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'ACCESS';
@@ -25,7 +25,7 @@ export interface AuditLogEntry {
   previousHash: string | null;
   currentHash: string;
   changes: string | null;
-  metadata: string | null;
+  metadata: Prisma.JsonValue | null;
   createdAt: Date;
 }
 
@@ -100,7 +100,7 @@ export class AuditLogService {
         previousHash,
         currentHash,
         changes: payload.changes ? JSON.stringify(payload.changes) : null,
-        metadata: payload.metadata ? JSON.stringify(payload.metadata) : null,
+        metadata: payload.metadata ?? null,
       },
     });
   }
@@ -178,7 +178,7 @@ export class AuditLogService {
         actorUserId: event.actorUserId,
         requestId: event.requestId,
         changes: event.changes ? JSON.parse(event.changes) : null,
-        metadata: event.metadata ? JSON.parse(event.metadata) : null,
+        metadata: event.metadata ?? null,
         previousHash: event.previousHash,
       };
 

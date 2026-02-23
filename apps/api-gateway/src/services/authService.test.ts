@@ -23,6 +23,7 @@ function createMockPrisma(overrides?: {
     refreshToken: {
       create: overrides?.refreshToken?.create ?? vi.fn().mockResolvedValue({}),
       findUnique: overrides?.refreshToken?.findUnique ?? vi.fn().mockResolvedValue(null),
+      update: overrides?.refreshToken?.update ?? vi.fn().mockResolvedValue({}),
       updateMany: overrides?.refreshToken?.updateMany ?? vi.fn().mockResolvedValue({ count: 1 }),
     },
     $queryRaw: overrides?.$queryRaw ?? vi.fn().mockResolvedValue([{ count: 0n }]),
@@ -223,12 +224,15 @@ describe('AuthService', () => {
       prisma = createMockPrisma({
         refreshToken: {
           findUnique: vi.fn().mockResolvedValue({
+            id: 'rt-1',
             tokenHash,
             userId: 'user-1',
             organisationId: 'org-1',
             revokedAt: null,
             expiresAt: new Date(Date.now() + 86400000), // tomorrow
           }),
+          update: vi.fn().mockResolvedValue({}),
+          create: vi.fn().mockResolvedValue({}),
         },
         user: {
           findUnique: vi.fn().mockResolvedValue({
@@ -237,11 +241,15 @@ describe('AuthService', () => {
             organisationId: 'org-1',
           }),
         },
+        $transaction: vi.fn().mockResolvedValue([{}, {}]),
       });
       service = new AuthService(prisma, JWT_SECRET);
 
       const result = await service.refreshAccessToken(rawToken);
       expect(result.accessToken).toBeTruthy();
+      expect(result.refreshToken).toBeTruthy();
+      // Verify the old token was revoked (via $transaction)
+      expect(prisma.$transaction).toHaveBeenCalled();
     });
 
     it('should throw UnauthorizedError for revoked token', async () => {

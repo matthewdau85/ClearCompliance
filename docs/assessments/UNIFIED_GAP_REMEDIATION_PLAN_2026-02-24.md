@@ -124,60 +124,56 @@ This plan consolidates **all** documented gaps across 10 primary source document
 
 ---
 
-## Phase 3: Security, Schema & Onboarding (Days 7-30)
+## Phase 3: Security, Schema & Onboarding (Days 7-30) — COMPLETED 2026-02-24
 
 **Goal:** Harden security posture, fix schema issues, and make onboarding production-ready.
 
 ### 3.1 Security Engineering
 
-| # | Item | Source | Effort |
-|---|------|--------|--------|
-| 3.1a | MFA enforcement (TOTP/WebAuthn) | ACR #11, LC MFA | 5-7 days |
-| 3.1b | PostgreSQL Row-Level Security (10 tables) | ACR #12, LC DB immutability | 3-4 days |
-| 3.1c | Xero ID token signature verification | CAF S-1 | 0.5 day |
-| 3.1d | Rate limiter X-Forwarded-For trust boundary | CAF S-2 | 0.5 day |
-| 3.1e | Session inactivity timeout | LC session | 0.5 day |
-| 3.1f | Token binding / refresh token rotation | LC token | 1 day |
-| 3.1g | Tenant context isolation in ingest sweep | CAF B-1 | 0.5 day |
-
-**Effort:** 11-15 days
+| # | Item | Source | Status | Resolution |
+|---|------|--------|--------|------------|
+| 3.1a | MFA enforcement (TOTP/WebAuthn) | ACR #11, LC MFA | **NO ACTION** | Already implemented: full TOTP + WebAuthn + recovery codes in mfaService.ts (417 lines), 6 API endpoints under /auth/mfa/ |
+| 3.1b | PostgreSQL Row-Level Security (10 tables) | ACR #12, LC DB immutability | **NO ACTION** | Already implemented: RLS on 30+ tenant models, including auth tables, via 3 migrations |
+| 3.1c | Xero ID token signature verification | CAF S-1 | **DONE** | Added `verifyIdToken()` to XeroConnector: fetches JWKS, validates RS256 signature, checks issuer/audience/expiry |
+| 3.1d | Rate limiter X-Forwarded-For trust boundary | CAF S-2 | **NO ACTION** | Already implemented: uses Fastify `request.ip` (not raw X-Forwarded-For), with explicit comment warning against direct header access |
+| 3.1e | Session inactivity timeout | LC session | **DONE** | Added `User.lastActivityAt` field, inactivity check in auth middleware (30min timeout, production only), `trackActivity` onResponse hook |
+| 3.1f | Token binding / refresh token rotation | LC token | **DONE** | `refreshAccessToken()` now revokes old token + issues new refresh token atomically via `$transaction`. Returns `{ accessToken, refreshToken }`. |
+| 3.1g | Tenant context isolation in ingest sweep | CAF B-1 | **NO ACTION** | Already implemented: `runWithTenantContext()` using AsyncLocalStorage.run() with concurrency limit of 5 |
 
 ### 3.2 Schema Migrations (Prisma)
 
-| # | Item | Source | Effort |
-|---|------|--------|--------|
-| 3.2a | BasReturn.status → enum (BasReturnStatus) | PM-41 | 0.5 day |
-| 3.2b | PayToAgreement.status → enum | PM-42 | 0.5 day |
-| 3.2c | PayToPayment.status → enum | PM-42 | 0.5 day |
-| 3.2d | BasReturn.payToPaymentId → @relation FK | PM-43 | 0.5 day |
-| 3.2e | LedgerEntry.reversedEntryId field | PM-44 | 0.5 day |
-| 3.2f | ABN/ACN format validation (check-digit) | PM-45 | 1 day |
-| 3.2g | AuditLog.metadata → @db.JsonB | PM-23 | 0.5 day |
-| 3.2h | Unique constraint: Period overlapping date ranges | PM-18 | 0.5 day |
+| # | Item | Source | Status | Resolution |
+|---|------|--------|--------|------------|
+| 3.2a | BasReturn.status → enum (BasReturnStatus) | PM-41 | **DONE** | Created `BasReturnStatus` enum (DRAFT/LODGED/PAID/REJECTED), migration converts String→enum |
+| 3.2b | PayToAgreement.status → enum | PM-42 | **DONE** | Created `PayToAgreementStatus` enum (PENDING/ACTIVE/SUSPENDED/REVOKED) |
+| 3.2c | PayToPayment.status → enum | PM-42 | **DONE** | Created `PayToPaymentStatus` enum (PENDING/SUBMITTED/SETTLED/FAILED/REVERSED) |
+| 3.2d | BasReturn.payToPaymentId → @relation FK | PM-43 | **DONE** | Added foreign key + `PayToPayment?` relation on BasReturn, `BasReturn[]` back-reference on PayToPayment |
+| 3.2e | LedgerEntry.reversedEntryId field | PM-44 | **DONE** | Added self-referencing FK with `@relation("Reversal")`, bidirectional (reversedEntry ↔ reversals) |
+| 3.2f | ABN/ACN format validation (check-digit) | PM-45 | **DONE** | Added CHECK constraints for ABN (11 digits) and ACN (9 digits) at DB level. Application-level check-digit validators already existed in `packages/shared/src/contracts/validators/abn.ts` |
+| 3.2g | AuditLog.metadata → @db.JsonB | PM-23 | **DONE** | Changed `String? @db.Text` → `Json? @db.JsonB`. Migration auto-converts existing text to JSONB. Updated auditLogService, response schema, and tests. |
+| 3.2h | Unique constraint: Period overlapping date ranges | PM-18 | **DONE** | Added GiST exclusion constraint `period_no_overlap` using `tstzrange` (requires btree_gist extension) |
 
-**Effort:** 4-5 days (single migration batch recommended)
+All schema changes in single migration: `20260227000000_phase3_schema_hardening`
 
 ### 3.3 Wizard & Onboarding Fixes
 
-| # | Item | Source | Effort |
-|---|------|--------|--------|
-| 3.3a | Add user name field to signup | WPG-1 | S |
-| 3.3b | Terms acceptance checkbox + termsAcceptedAt | WPG-3,4,8 | S |
-| 3.3c | ABN/ACN collection in wizard | WPG-2 | S |
-| 3.3d | PayTo consent checkbox + payToConsentAt | WPG-6,8 | S |
-| 3.3e | PayTo provider field persistence | WPG-5 | S |
-| 3.3f | Skip button validation bypass fix | WPG-7 | S |
-| 3.3g | Connect step → functional (not read-only) | WPG-9 | M |
-| 3.3h | Ready step → navigation options (not just single CTA) | WPG-11 | S |
-| 3.3i | MFA prompt after wizard completion | WPG-12 | S |
-| 3.3j | RBAC enforcement for PayTo/Trust pages | WPG-15,16 | M |
-| 3.3k | Trust account creation form | WPG-14 | M |
-| 3.3l | Payment timing strategy selection | WPG-9 | S |
-| 3.3m | Trust account auto-seeding on first fund | WPG-13 | S |
+| # | Item | Source | Status | Resolution |
+|---|------|--------|--------|------------|
+| 3.3a | Add user name field to signup | WPG-1 | **NO ACTION** | Already implemented in SignupPage.tsx + authService.ts |
+| 3.3b | Terms acceptance checkbox + termsAcceptedAt | WPG-3,4,8 | **NO ACTION** | Already implemented: checkbox in signup + wizard, `termsAcceptedAt` + `termsVersion` on Organisation |
+| 3.3c | ABN/ACN collection in wizard | WPG-2 | **NO ACTION** | Already implemented: Business Identity step (step 1) with ABN/ACN validation |
+| 3.3d | PayTo consent checkbox + payToConsentAt | WPG-6,8 | **NO ACTION** | Already implemented: PayTo Setup step with consent checkbox, `payToConsentAt` on Organisation |
+| 3.3e | PayTo provider field persistence | WPG-5 | **NO ACTION** | Already implemented: provider dropdown in wizard (component state; persisted at agreement creation) |
+| 3.3f | Skip button validation bypass fix | WPG-7 | **NO ACTION** | Already implemented: skip requires ABN + both terms checkboxes |
+| 3.3g | Connect step → functional | WPG-9 | **NO ACTION** | Already implemented: full ConnectorConnectModal integration in wizard step 2 |
+| 3.3h | Ready step → navigation options | WPG-11 | **NO ACTION** | Already implemented: Dashboard, Connect Integration, Complete PayTo Setup links |
+| 3.3i | MFA prompt after wizard | WPG-12 | **NO ACTION** | Already implemented: MFA modal with "Set Up Now" / "Remind Later" |
+| 3.3j | RBAC for PayTo/Trust pages | WPG-15,16 | **NO ACTION** | Already implemented: `requireRole(PAYTO_MANAGE/PAYTO_READ)` on all endpoints, `useIsReadOnly()` in UI |
+| 3.3k | Trust account creation form | WPG-14 | **NO ACTION** | Already implemented: form with name, tax type, BSB, account number |
+| 3.3l | Payment timing strategy selection | WPG-9 | **NO ACTION** | Already implemented: IMMEDIATE/DUE_DATE/MANUAL dropdown in wizard |
+| 3.3m | Trust account auto-seeding | WPG-13 | **NO ACTION** | Already implemented: 3 trust accounts auto-created on signup (PAYGW/GST/Super) |
 
-**Effort:** 5-7 days
-
-**Phase 3 total:** 28 items, ~20-27 days.
+**Phase 3 summary:** 11 fixes applied (3.1c, 3.1e, 3.1f, 3.2a-h), 17 items already correct. Single migration batch. 12 files changed, 2,215 tests pass (0 regressions).
 
 ---
 

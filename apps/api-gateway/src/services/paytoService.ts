@@ -151,7 +151,7 @@ export class PayToService {
     requestId?: string,
   ) {
     // Determine valid source statuses for the requested transition
-    let validFromStatuses: string[];
+    let validFromStatuses: ('PENDING' | 'ACTIVE' | 'SUSPENDED' | 'REVOKED')[];
     if (status === 'SUSPENDED') {
       validFromStatuses = ['ACTIVE'];
     } else if (status === 'REVOKED') {

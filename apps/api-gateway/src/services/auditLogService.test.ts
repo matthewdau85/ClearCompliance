@@ -153,7 +153,7 @@ describe('AuditLogService', () => {
         metadata,
       });
 
-      expect(capturedData.metadata).toBe(JSON.stringify(metadata));
+      expect(capturedData.metadata).toEqual(metadata);
     });
 
     it('should handle null actorUserId', async () => {

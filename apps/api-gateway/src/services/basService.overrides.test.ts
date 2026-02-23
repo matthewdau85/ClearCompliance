@@ -564,7 +564,7 @@ describe('BasService - updateBasAdjustments', () => {
       expect(auditCall.action).toBe('UPDATE');
       expect(auditCall.actorUserId).toBe(mockUserId);
 
-      const metadata = JSON.parse(auditCall.metadata);
+      const metadata = auditCall.metadata;
       expect(metadata.action).toBe('MANUAL_ADJUSTMENT');
       expect(metadata.overrides).toEqual(overrides);
       expect(metadata.newTotalPayableCents).toBeDefined();
