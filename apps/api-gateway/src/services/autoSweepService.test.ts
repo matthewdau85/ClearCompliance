@@ -25,8 +25,9 @@ function createMockPrisma(orgOverrides: Record<string, unknown> = {}) {
       }),
     },
     account: { findFirst: vi.fn() },
-    ledgerEntry: { create: vi.fn(), findFirst: vi.fn() },
+    ledgerEntry: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     period: { findFirst: vi.fn() },
+    auditLog: { findFirst: vi.fn().mockResolvedValue(null) },
   } as any;
 }
 

@@ -35,6 +35,11 @@ import { WetCalculator } from './wetCalculator.js';
 import type { WetConfig, WetInput, WetResult } from './wetCalculator.js';
 import { LctCalculator } from './lctCalculator.js';
 import type { LctConfig, LctInput, LctResult } from './lctCalculator.js';
+import { GicCalculator } from './gicCalculator.js';
+import type { GicConfig, GicInput, GicResult } from './gicCalculator.js';
+import { SgcCalculator } from './sgcCalculator.js';
+import type { SgcConfig, SgcInput, SgcResult } from './sgcCalculator.js';
+
 export interface TaxCalculationSuite {
   paygw: PaygwCalculator;
   gst: GstCalculator;
@@ -45,6 +50,8 @@ export interface TaxCalculationSuite {
   ftc?: FtcCalculator;
   wet?: WetCalculator;
   lct?: LctCalculator;
+  gic?: GicCalculator;
+  sgc?: SgcCalculator;
 }
 
 export interface TaxFacadeConfig {
@@ -57,6 +64,8 @@ export interface TaxFacadeConfig {
   ftcConfig?: FtcConfig;
   wetConfig?: WetConfig;
   lctConfig?: LctConfig;
+  gicConfig?: GicConfig;
+  sgcConfig?: SgcConfig;
 }
 
 /**
@@ -84,6 +93,8 @@ export class TaxFacade {
       ...(config.ftcConfig && { ftc: new FtcCalculator(config.ftcConfig) }),
       ...(config.wetConfig && { wet: new WetCalculator(config.wetConfig) }),
       ...(config.lctConfig && { lct: new LctCalculator(config.lctConfig) }),
+      ...(config.gicConfig && { gic: new GicCalculator(config.gicConfig) }),
+      ...(config.sgcConfig && { sgc: new SgcCalculator(config.sgcConfig) }),
     };
   }
 
@@ -148,6 +159,22 @@ export class TaxFacade {
       throw new Error('Luxury Car Tax calculator not configured');
     }
     return this.calculators.lct.calculate(input);
+  }
+
+  /** Calculate General Interest Charge */
+  calculateGic(input: GicInput): GicResult {
+    if (!this.calculators.gic) {
+      throw new Error('GIC calculator not configured');
+    }
+    return this.calculators.gic.calculate(input);
+  }
+
+  /** Calculate Super Guarantee Charge */
+  calculateSgc(input: SgcInput): SgcResult {
+    if (!this.calculators.sgc) {
+      throw new Error('SGC calculator not configured');
+    }
+    return this.calculators.sgc.calculate(input);
   }
 
   /** Get individual calculator instances for advanced usage */

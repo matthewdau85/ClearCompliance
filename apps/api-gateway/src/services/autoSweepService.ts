@@ -70,6 +70,31 @@ export class AutoSweepService {
       };
     }
 
+    // Double-sweep prevention: check if a sweep was already performed for this period.
+    // Look for the most recent AutoSweep audit event — if it's a CREATE (not reversed
+    // by a DELETE from reverseSweep), skip to prevent duplicate allocations.
+    const lastSweepEvent = await this.prisma.auditLog.findFirst({
+      where: {
+        organisationId,
+        entityType: 'AutoSweep',
+        entityId: periodId,
+        action: { in: ['CREATE', 'DELETE'] },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { action: true },
+    });
+
+    if (lastSweepEvent?.action === 'CREATE') {
+      return {
+        periodId,
+        swept: false,
+        skippedReason: 'Auto-sweep already performed for this period (double-sweep prevention)',
+        entriesCreated: 0,
+        entryIds: [],
+        sweepDetails: [],
+      };
+    }
+
     // Calculate recommended allocations
     const calcResult = await this.allocationService.calculateAllocations(organisationId, periodId);
 
@@ -139,5 +164,63 @@ export class AutoSweepService {
       entryIds: execResult.entryIds,
       sweepDetails,
     };
+  }
+
+  /**
+   * Reverse a previous sweep when a period is reopened.
+   *
+   * Creates REVERSAL ledger entries to offset the previous FUNDING_ALLOCATED
+   * entries, and emits a DELETE audit event to clear the sweep record.
+   * This allows the next lock cycle to create fresh allocations.
+   */
+  async reverseSweep(
+    organisationId: string,
+    periodId: string,
+    actorUserId: string,
+    requestId?: string,
+  ): Promise<{ reversed: boolean; reversalCount: number }> {
+    // Find existing FUNDING_ALLOCATED entries for this period
+    const existingEntries = await this.prisma.ledgerEntry.findMany({
+      where: {
+        organisationId,
+        periodId,
+        entryType: 'FUNDING_ALLOCATED',
+      },
+    });
+
+    if (existingEntries.length === 0) {
+      return { reversed: false, reversalCount: 0 };
+    }
+
+    // Create reversal entries
+    for (const entry of existingEntries) {
+      await this.prisma.ledgerEntry.create({
+        data: {
+          organisationId,
+          periodId,
+          accountId: entry.accountId,
+          entryType: 'REVERSAL',
+          amountCents: -entry.amountCents,
+          description: `Reversal of auto-sweep allocation (reopen)`,
+          reversedEntryId: entry.id,
+        },
+      });
+    }
+
+    // Emit audit event marking sweep as reversed
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'AutoSweep',
+      entityId: periodId,
+      action: 'DELETE',
+      actorUserId,
+      requestId,
+      metadata: {
+        reason: 'Period reopened — previous sweep reversed',
+        reversedEntryCount: existingEntries.length,
+      },
+    });
+
+    return { reversed: true, reversalCount: existingEntries.length };
   }
 }

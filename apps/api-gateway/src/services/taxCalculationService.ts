@@ -131,6 +131,47 @@ export interface CalculateTaxResult {
  *
  * Provides unified interface for all tax calculations.
  */
+/**
+ * PAYG withholding category priority per TAA 1953 Schedule 1 s 12-5.
+ *
+ * When multiple withholding provisions apply to the same payment,
+ * the provision with the highest priority (lowest number) takes precedence.
+ * This prevents double-withholding on the same amount.
+ */
+export const WITHHOLDING_PRIORITY: Record<string, number> = {
+  // Employment income (Div 12)
+  EMPLOYMENT_SALARY: 1,
+  EMPLOYMENT_COMMISSION: 2,
+  EMPLOYMENT_BONUS: 3,
+  EMPLOYMENT_DIRECTOR_FEE: 4,
+  // Non-cash benefits (Div 14)
+  NON_CASH_BENEFIT: 5,
+  // Voluntary agreements (Div 12-55)
+  VOLUNTARY_AGREEMENT: 6,
+  // Labour hire / PSI (Div 13)
+  LABOUR_HIRE: 7,
+  PERSONAL_SERVICES_INCOME: 8,
+  // ABN withholding (s 12-190)
+  NO_ABN_WITHHOLDING: 9,
+  // Specified payments (s 12-47)
+  SPECIFIED_PAYMENT: 10,
+};
+
+/**
+ * Resolve the highest-priority withholding category from a list of applicable categories.
+ * Returns the category that should be used for withholding calculation.
+ */
+export function resolveWithholdingPriority(categories: string[]): string | null {
+  if (categories.length === 0) return null;
+  if (categories.length === 1) return categories[0] ?? null;
+
+  return categories.reduce((highest, cat) => {
+    const currentPriority = WITHHOLDING_PRIORITY[cat] ?? 999;
+    const highestPriority = WITHHOLDING_PRIORITY[highest] ?? 999;
+    return currentPriority < highestPriority ? cat : highest;
+  });
+}
+
 export class TaxCalculationService {
   /**
    * Calculate tax based on type
@@ -313,10 +354,10 @@ export class TaxCalculationService {
       throw new Error(`Plugin ${plugin.manifest.id} does not support FBT`);
     }
     const calculator = new FbtCalculator(plugin.fbtConfig);
-    // Default Type 2 (no GST credit). Callers should specify explicitly for accuracy.
+    // Default Type 1 (GST credits available) — more conservative as it produces higher gross-up.
     const result = calculator.calculate({
       taxableValueCents: input.amountCents,
-      grossUpType: input.options?.grossUpType ?? 2,
+      grossUpType: input.options?.grossUpType ?? 1,
     });
 
     return {
@@ -328,7 +369,7 @@ export class TaxCalculationService {
       pluginId: plugin.manifest.id,
       calculatedAt,
       details: {
-        grossUpType: input.options?.grossUpType ?? 2,
+        grossUpType: input.options?.grossUpType ?? 1,
         grossUpRate: result.grossUpRate,
         grossedUpValueCents: result.grossedUpValueCents,
         fbtRate: result.fbtRate,

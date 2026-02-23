@@ -71,6 +71,48 @@ export class GstCalculationError extends Error {
  *
  * Calculates GST for Australian goods and services.
  */
+/**
+ * Mixed supply apportionment input
+ */
+export interface GstApportionmentInput {
+  /** Total supply amount in cents (GST-exclusive) */
+  totalAmountCents: number;
+  /** Percentage that is taxable (0-100) */
+  taxablePercent: number;
+}
+
+/**
+ * Mixed supply apportionment result
+ */
+export interface GstApportionmentResult {
+  /** Total amount in cents */
+  totalAmountCents: number;
+  /** Taxable component in cents */
+  taxableAmountCents: number;
+  /** Non-taxable component in cents */
+  nonTaxableAmountCents: number;
+  /** GST on the taxable component */
+  gstAmountCents: number;
+  /** Percentage used for apportionment */
+  taxablePercent: number;
+}
+
+/**
+ * GST registration threshold check result
+ */
+export interface GstThresholdCheckResult {
+  /** Current annual turnover in cents */
+  annualTurnoverCents: number;
+  /** Registration threshold in cents */
+  thresholdCents: number;
+  /** Whether the entity exceeds the threshold */
+  exceedsThreshold: boolean;
+  /** Percentage of threshold reached */
+  percentOfThreshold: number;
+  /** Whether approaching threshold (>80%) */
+  approachingThreshold: boolean;
+}
+
 export class GstCalculator {
   constructor(private config: GstConfig) {}
 
@@ -180,5 +222,55 @@ export class GstCalculator {
       isGstInclusive: true,
       category,
     });
+  }
+
+  /**
+   * Check GST registration threshold
+   *
+   * Returns whether annual turnover exceeds or approaches the $75,000 threshold.
+   * Entities exceeding the threshold must register for GST.
+   */
+  checkRegistrationThreshold(
+    annualTurnoverCents: number,
+    thresholdCents?: number,
+  ): GstThresholdCheckResult {
+    const threshold = thresholdCents ?? 7500000; // $75,000 default
+    const percentOfThreshold = threshold > 0 ? (annualTurnoverCents / threshold) * 100 : 0;
+
+    return {
+      annualTurnoverCents,
+      thresholdCents: threshold,
+      exceedsThreshold: annualTurnoverCents >= threshold,
+      percentOfThreshold: Math.round(percentOfThreshold * 100) / 100,
+      approachingThreshold: percentOfThreshold >= 80 && percentOfThreshold < 100,
+    };
+  }
+
+  /**
+   * Apportion GST for mixed supplies
+   *
+   * When a supply has both taxable and non-taxable components,
+   * GST is only charged on the taxable portion.
+   */
+  apportionMixedSupply(input: GstApportionmentInput): GstApportionmentResult {
+    if (input.taxablePercent < 0 || input.taxablePercent > 100) {
+      throw new GstCalculationError('Taxable percent must be between 0 and 100');
+    }
+
+    if (input.totalAmountCents < 0) {
+      throw new GstCalculationError('Amount cannot be negative');
+    }
+
+    const taxableAmountCents = Math.round(input.totalAmountCents * (input.taxablePercent / 100));
+    const nonTaxableAmountCents = input.totalAmountCents - taxableAmountCents;
+    const gstAmountCents = Math.round(taxableAmountCents * this.config.standardRate);
+
+    return {
+      totalAmountCents: input.totalAmountCents,
+      taxableAmountCents,
+      nonTaxableAmountCents,
+      gstAmountCents,
+      taxablePercent: input.taxablePercent,
+    };
   }
 }

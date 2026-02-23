@@ -42,6 +42,9 @@ export {
   type GstInput,
   type GstResult,
   type GstConfig,
+  type GstApportionmentInput,
+  type GstApportionmentResult,
+  type GstThresholdCheckResult,
 } from './gstCalculator.js';
 
 export {
@@ -99,6 +102,24 @@ export {
   type LctResult,
   type LctConfig,
 } from './lctCalculator.js';
+
+export {
+  GicCalculator,
+  GicCalculationError,
+  type GicInput,
+  type GicResult,
+  type GicConfig,
+} from './gicCalculator.js';
+
+export {
+  SgcCalculator,
+  SgcCalculationError,
+  type SgcInput,
+  type SgcResult,
+  type SgcConfig,
+  type SgcEmployeeShortfall,
+  type SgcEmployeeResult,
+} from './sgcCalculator.js';
 
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';

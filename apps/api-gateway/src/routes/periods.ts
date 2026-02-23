@@ -341,6 +341,10 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
           data: { status: 'REJECTED' },
         });
 
+        // Reverse previous auto-sweep allocations so next lock cycle sweeps fresh
+        const sweepService = new AutoSweepService(tx);
+        await sweepService.reverseSweep(auth.organisationId, id, auth.userId);
+
         return reopened;
       });
 

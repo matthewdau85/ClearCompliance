@@ -238,7 +238,7 @@ describe('TaxCalculationService', () => {
       expect(result.details.grossUpRate).toBe(1.8868);
     });
 
-    it('should default to Type 2 gross-up when not specified', async () => {
+    it('should default to Type 1 gross-up when not specified', async () => {
       const result = await service.calculate({
         taxType: 'FBT',
         amountCents: 500000,
@@ -246,8 +246,8 @@ describe('TaxCalculationService', () => {
       });
 
       expect(result.taxType).toBe('FBT');
-      expect(result.details.grossUpType).toBe(2);
-      expect(result.details.grossUpRate).toBe(1.8868);
+      expect(result.details.grossUpType).toBe(1);
+      expect(result.details.grossUpRate).toBe(2.0802);
     });
   });
 

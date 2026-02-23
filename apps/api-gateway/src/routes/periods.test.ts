@@ -49,6 +49,7 @@ vi.mock('../services/autoSweepService.js', () => ({
       entryIds: [],
       sweepDetails: [],
     }),
+    reverseSweep: vi.fn().mockResolvedValue({ reversed: false, reversalCount: 0 }),
   })),
 }));
 
@@ -96,6 +97,14 @@ function createPrismaMock() {
     basReturn: {
       findFirst: vi.fn().mockResolvedValue(null),
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+    },
+    ledgerEntry: {
+      findMany: vi.fn().mockResolvedValue([]),
+      create: vi.fn().mockResolvedValue({}),
+    },
+    auditLog: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue({}),
     },
     $transaction: vi.fn(),
   };
