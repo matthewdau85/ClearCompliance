@@ -402,7 +402,7 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         return { error: 'Bad Request', message: 'Period is already ARCHIVED' };
       }
 
-      // Check that BAS has been lodged for this period
+      // Check that BAS has been lodged AND paid for this period
       const basReturn = await fastify.prisma.basReturn.findFirst({
         where: { organisationId: auth.organisationId, periodId: id },
       });
@@ -410,6 +410,18 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
         return _reply.status(422).send({
           error: 'Unprocessable Entity',
           message: 'Cannot archive period with a DRAFT BAS return. Lodge or delete the BAS first.',
+        });
+      }
+      if (
+        basReturn &&
+        basReturn.status === 'LODGED' &&
+        (basReturn as any).totalPayableCents > 0 &&
+        !(basReturn as any).paidAt
+      ) {
+        return _reply.status(422).send({
+          error: 'Unprocessable Entity',
+          message:
+            'Cannot archive period with an unpaid BAS return. Complete payment before archiving.',
         });
       }
 

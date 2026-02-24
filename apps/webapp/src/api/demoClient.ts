@@ -1515,6 +1515,8 @@ export class DemoApiClient extends ApiClient {
       f2EstimatedTotalFBTCents: 0,
       f3VariedAmountCents: 0,
       f4ReasonCode: null,
+      // PAYG Credits — Label 4 (Division 18)
+      label4PaygCreditCents: 0,
       // Credits
       label5AInstalmentCreditCents: 0,
       label5BVariationCreditCents: 0,

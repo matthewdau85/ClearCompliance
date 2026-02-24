@@ -11,6 +11,9 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { TaxCalculationService } from '../services/taxCalculationService.js';
+import { GicCalculatorService } from '../services/gicCalculatorService.js';
+import { SgcCalculatorService } from '../services/sgcCalculatorService.js';
+import { GstThresholdService } from '../services/gstThresholdService.js';
 
 // Request schema for tax calculation
 const CalculateTaxRequestSchema = z.object({
@@ -67,6 +70,9 @@ const PluginsListResponseSchema = z.object({
 
 export const taxRoutes: FastifyPluginAsync = async (fastify) => {
   const service = new TaxCalculationService();
+  const gicService = new GicCalculatorService();
+  const sgcService = new SgcCalculatorService();
+  const gstThresholdService = new GstThresholdService();
 
   /**
    * Get active tax specifications for the organisation
@@ -310,6 +316,148 @@ export const taxRoutes: FastifyPluginAsync = async (fastify) => {
       );
 
       return { calculations: results };
+    },
+  );
+
+  // ===========================================================================
+  // GIC Calculator
+  // ===========================================================================
+
+  /**
+   * Calculate General Interest Charge
+   * POST /api/tax/calculate-gic
+   *
+   * Calculates GIC on a late tax payment per ATO formula
+   * with quarterly compounding.
+   */
+  fastify.post(
+    '/tax/calculate-gic',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Calculate General Interest Charge (GIC)',
+        description:
+          'Calculate GIC on a late tax payment. Supports quarterly compounding per ATO rules.',
+        body: {
+          type: 'object',
+          required: ['principalCents', 'startDate', 'endDate'],
+          properties: {
+            principalCents: { type: 'integer', minimum: 0 },
+            startDate: { type: 'string', format: 'date' },
+            endDate: { type: 'string', format: 'date' },
+            annualRate: { type: 'number', minimum: 0, maximum: 1 },
+          },
+        },
+      },
+    },
+    async (request, _reply) => {
+      requireRole(request, Action.TAX_CALCULATE);
+
+      const CalculateGicSchema = z.object({
+        principalCents: z.number().int().min(0),
+        startDate: z.string(),
+        endDate: z.string(),
+        annualRate: z.number().min(0).max(1).optional(),
+      });
+
+      const body = CalculateGicSchema.parse(request.body);
+
+      const result = gicService.calculateGic(
+        body.principalCents,
+        new Date(body.startDate),
+        new Date(body.endDate),
+        body.annualRate,
+      );
+
+      return { gic: result };
+    },
+  );
+
+  // ===========================================================================
+  // SGC Calculator
+  // ===========================================================================
+
+  /**
+   * Calculate Super Guarantee Charge
+   * POST /api/tax/calculate-sgc
+   *
+   * Calculates SGC for late/missing super payments including
+   * shortfall, nominal interest, and admin fee.
+   */
+  fastify.post(
+    '/tax/calculate-sgc',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Calculate Super Guarantee Charge (SGC)',
+        description:
+          'Calculate SGC for late/missing super payments. Includes shortfall, nominal interest (10% p.a.), and $20/employee admin fee.',
+        body: {
+          type: 'object',
+          required: ['shortfallCents', 'employeeCount', 'dueDate', 'paymentDate'],
+          properties: {
+            shortfallCents: { type: 'integer', minimum: 0 },
+            employeeCount: { type: 'integer', minimum: 0 },
+            dueDate: { type: 'string', format: 'date' },
+            paymentDate: { type: 'string', format: 'date' },
+            nominalInterestRate: { type: 'number', minimum: 0, maximum: 1 },
+          },
+        },
+      },
+    },
+    async (request, _reply) => {
+      requireRole(request, Action.TAX_CALCULATE);
+
+      const CalculateSgcSchema = z.object({
+        shortfallCents: z.number().int().min(0),
+        employeeCount: z.number().int().min(0),
+        dueDate: z.string(),
+        paymentDate: z.string(),
+        nominalInterestRate: z.number().min(0).max(1).optional(),
+      });
+
+      const body = CalculateSgcSchema.parse(request.body);
+
+      const result = sgcService.calculateSgc({
+        shortfallCents: body.shortfallCents,
+        employeeCount: body.employeeCount,
+        dueDate: new Date(body.dueDate),
+        paymentDate: new Date(body.paymentDate),
+        nominalInterestRate: body.nominalInterestRate,
+      });
+
+      return { sgc: result };
+    },
+  );
+
+  // ===========================================================================
+  // GST Threshold Check
+  // ===========================================================================
+
+  /**
+   * Check GST registration threshold
+   * GET /api/tax/gst-threshold-check
+   *
+   * Checks if the organisation's rolling 12-month turnover
+   * approaches or exceeds the GST registration threshold.
+   * Creates an alert if the threshold is exceeded or approaching.
+   */
+  fastify.get(
+    '/tax/gst-threshold-check',
+    {
+      schema: {
+        tags: ['tax'],
+        summary: 'Check GST registration threshold',
+        description:
+          'Check if the organisation turnover approaches or exceeds the $75,000 GST registration threshold over a rolling 12-month window.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.TAX_READ);
+
+      const result = await gstThresholdService.checkThreshold(auth.organisationId, fastify.prisma);
+
+      return { thresholdCheck: result };
     },
   );
 };

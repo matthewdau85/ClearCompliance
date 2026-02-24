@@ -10,13 +10,19 @@
  * 4. Maintains full audit trail throughout
  *
  * Supports the full ATO BAS label set:
- * - PAYGW: W1-W5
+ * - PAYGW: W1-W5 (Division 14 non-cash benefits included in W1)
  * - GST: G1-G20, 1A, 1B
  * - PAYG Instalment: T1, T2, T4, T7-T9
  * - FBT: F1-F4
+ * - PAYG Credits: Label 4 (Division 18)
  * - Credits: 5A, 5B, 6A, 6B
  * - Fuel Tax Credits: 7C, 7D
- * - Label 9: Total payable
+ * - Label 9: Total payable (includes Label 4 credit offset)
+ *
+ * Division support:
+ * - Division 14: Non-cash benefits grossed-up taxable value in W1
+ * - Division 16: Payer obligation auto-creation with ATO due dates
+ * - Division 18: PAYG credits (Label 4) reducing net payable
  *
  * @module @clearcompliance/api-gateway
  */
@@ -26,6 +32,9 @@ import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 // PayToService import removed — outbound payments now handled via BAS_LODGED domain event
 import type { BASFieldMapping } from '@clearcompliance/shared';
+import { InstalmentVariationService } from './instalmentVariationService.js';
+import { NoTfnWithholdingService } from './noTfnWithholdingService.js';
+import { GstApportionmentService } from './gstApportionmentService.js';
 // createLogger available for future logging needs
 
 /**
@@ -62,14 +71,36 @@ export interface BasOverrides {
   f2EstimatedTotalFBTCents?: number;
   f3VariedAmountCents?: number;
   f4ReasonCode?: string;
+  /** FBT gross-up type: 1 = Type 1 (2.0802, GST-creditable), 2 = Type 2 (1.8868, no GST credit) */
+  fbtGrossUpType?: 1 | 2;
+  // PAYG Instalment Variation (Division 45)
+  /** Variation reason code for PAYG instalment (Division 45) */
+  t8VariationReasonCode?: string;
+  /** GDP uplift factor override (default from plugin, e.g. 1.04) */
+  gdpUpliftFactor?: number;
+  // GST Apportionment for mixed supplies
+  /** Taxable use percentage for non-capital acquisitions apportionment (0-100) */
+  gstApportionmentPercent?: number;
+  /** Apportionment method: DIRECT_ATTRIBUTION or TURNOVER_BASED */
+  gstApportionmentMethod?: 'DIRECT_ATTRIBUTION' | 'TURNOVER_BASED';
+  /** Taxable supplies for turnover-based apportionment (cents) */
+  taxableSuppliesCents?: number;
+  /** Total supplies for turnover-based apportionment (cents) */
+  totalSuppliesCents?: number;
 }
 
 export class BasService {
   private static readonly VALID_BAS_STATUSES = ['DRAFT', 'LODGED', 'PAID', 'REJECTED'] as const;
   private auditService: AuditLogService;
+  private instalmentVariationService: InstalmentVariationService;
+  private noTfnWithholdingService: NoTfnWithholdingService;
+  private gstApportionmentService: GstApportionmentService;
 
   constructor(private prisma: PrismaClient) {
     this.auditService = new AuditLogService(prisma);
+    this.instalmentVariationService = new InstalmentVariationService();
+    this.noTfnWithholdingService = new NoTfnWithholdingService(prisma);
+    this.gstApportionmentService = new GstApportionmentService();
   }
 
   private validateBasStatus(
@@ -82,12 +113,153 @@ export class BasService {
     }
   }
 
+  // ===========================================================================
+  // Division 14 — Non-Cash Benefits
+  // ===========================================================================
+
+  /**
+   * Calculate the grossed-up taxable value for non-cash benefits (Division 14).
+   *
+   * Under ITAA 1997 Division 14, non-cash benefits provided to employees
+   * (e.g. company car, housing, entertainment) must be included in the
+   * employer's PAYGW reporting at their grossed-up taxable value.
+   *
+   * The gross-up applies the FBT gross-up rate to convert the taxable value
+   * of the benefit to its pre-tax equivalent, which determines the
+   * withholding obligation.
+   *
+   * Type 1 gross-up (2.0802): Employer entitled to GST input tax credit
+   * Type 2 gross-up (1.8868): Employer NOT entitled to GST input tax credit
+   *
+   * @param taxableValueCents - Taxable value of non-cash benefits in cents
+   * @param grossUpType - 1 for Type 1 (GST-creditable), 2 for Type 2 (no GST credit)
+   * @returns Grossed-up taxable value in cents
+   */
+  static calculateNonCashBenefitGrossUp(
+    taxableValueCents: number,
+    grossUpType: 1 | 2 = 2,
+  ): {
+    taxableValueCents: number;
+    grossedUpValueCents: number;
+    grossUpRate: number;
+    grossUpType: 1 | 2;
+  } {
+    const TYPE_1_GROSS_UP_RATE = 2.0802;
+    const TYPE_2_GROSS_UP_RATE = 1.8868;
+
+    const grossUpRate = grossUpType === 1 ? TYPE_1_GROSS_UP_RATE : TYPE_2_GROSS_UP_RATE;
+    const grossedUpValueCents = Math.round(taxableValueCents * grossUpRate);
+
+    return {
+      taxableValueCents,
+      grossedUpValueCents,
+      grossUpRate,
+      grossUpType,
+    };
+  }
+
+  // ===========================================================================
+  // Division 16 — Payer Obligation Due Dates
+  // ===========================================================================
+
+  /**
+   * Calculate PAYGW due date based on period type (Division 16).
+   *
+   * ATO PAYGW lodgment program:
+   * - Monthly withholders (large): 21st of the following month
+   * - Quarterly withholders (medium): 28th of the month after quarter end
+   *   - Q1 Jul-Sep -> Oct 28, Q2 Oct-Dec -> Feb 28
+   *   - Q3 Jan-Mar -> Apr 28, Q4 Apr-Jun -> Jul 28
+   *
+   * Medium withholders (annual PAYGW < $25,000) report quarterly.
+   * Large withholders (annual PAYGW >= $25,000) report monthly.
+   */
+  static calculatePaygwDueDate(periodType: 'QUARTERLY' | 'MONTHLY', periodEnd: Date): Date {
+    return calculateDueDate({
+      periodType,
+      periodEnd,
+      obligationType: periodType === 'QUARTERLY' ? 'PAYGW_QUARTERLY' : 'PAYGW_MONTHLY',
+    });
+  }
+
+  /**
+   * Auto-create PAYGW Obligation record when BAS is prepared (Division 16).
+   *
+   * Creates a PENDING obligation with the correct due date based on the
+   * withholding period type. Uses upsert to avoid duplicates (the Obligation
+   * model has a unique constraint on [organisationId, periodId, obligationType]).
+   *
+   * @returns The created or existing Obligation, or null if W4 is zero
+   */
+  private async createPaygwObligation(
+    organisationId: string,
+    periodId: string,
+    periodType: 'QUARTERLY' | 'MONTHLY',
+    periodEnd: Date,
+    w4Cents: number,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    // No obligation needed if there's no PAYGW withheld
+    if (w4Cents <= 0) return null;
+
+    const obligationType = periodType === 'QUARTERLY' ? 'PAYGW_QUARTERLY' : 'PAYGW_MONTHLY';
+    const dueDate = BasService.calculatePaygwDueDate(periodType, periodEnd);
+
+    // Upsert to handle idempotency — unique constraint on [org, period, obligationType]
+    const obligation = await this.prisma.obligation.upsert({
+      where: {
+        organisationId_periodId_obligationType: {
+          organisationId,
+          periodId,
+          obligationType,
+        },
+      },
+      update: {
+        amountCents: w4Cents,
+        dueDate,
+      },
+      create: {
+        organisationId,
+        periodId,
+        obligationType,
+        dueDate,
+        amountCents: w4Cents,
+        status: 'PENDING',
+        notes: `Auto-created from BAS preparation (Division 16 payer obligation)`,
+      },
+    });
+
+    // Audit trail for obligation creation
+    await this.auditService.emitAuditEvent({
+      organisationId,
+      entityType: 'Obligation',
+      entityId: obligation.id,
+      action: 'CREATE',
+      actorUserId,
+      requestId,
+      metadata: {
+        source: 'BAS_PREPARE',
+        division: 'Division 16',
+        obligationType,
+        amountCents: w4Cents,
+        dueDate: dueDate.toISOString(),
+      },
+    });
+
+    return obligation;
+  }
+
   /**
    * Prepare a BAS return from a LOCKED period's ledger entries.
    *
    * Aggregates all entries by type and maps them to official BAS fields.
    * Calculates derived fields (G5, G6, G8, G12, etc.) from source fields.
    * Updates Label 9 with the full formula including all BAS sections.
+   *
+   * Division 14: Non-cash benefit entries are included in W1 total.
+   * Division 16: Auto-creates PAYGW Obligation with correct due date.
+   * Division 18: PAYG credit entries populate Label 4 and reduce Label 9.
    */
   async prepareBas(
     organisationId: string,
@@ -185,17 +357,85 @@ export class BasService {
 
     const gstPayableCents = label1ACents - label1BCents;
 
-    // 6. Calculate PAYG Instalment fields (T labels)
+    // 5a. Scan for no-TFN entries — these are withheld at 47% flat rate
+    // Per TAA 1953 Schedule 1 s 12-140, no-TFN payees are withheld at top marginal + Medicare
+    const noTfnSummary = await this.noTfnWithholdingService.scanPeriodForNoTfnEntries(
+      organisationId,
+      periodId,
+    );
+
+    // 5b. Apply GST apportionment for mixed-supply acquisitions (G11 adjustment)
+    let g11CentsAdjusted = g11Cents;
+    let gstApportionmentApplied = false;
+    let gstApportionmentPercent = 100;
+    if (
+      overrides?.gstApportionmentPercent !== undefined &&
+      overrides.gstApportionmentPercent < 100
+    ) {
+      const apportionmentResult = this.gstApportionmentService.calculateG11Adjustment(
+        g11Cents,
+        overrides.gstApportionmentPercent,
+      );
+      g11CentsAdjusted = apportionmentResult.adjustedG11Cents;
+      gstApportionmentApplied = true;
+      gstApportionmentPercent = overrides.gstApportionmentPercent;
+    } else if (
+      overrides?.gstApportionmentMethod === 'TURNOVER_BASED' &&
+      overrides?.taxableSuppliesCents !== undefined &&
+      overrides?.totalSuppliesCents !== undefined &&
+      overrides.totalSuppliesCents > 0
+    ) {
+      // Turnover-based method: derive apportionment percent from supply ratio
+      const gstComponent = Math.round(g11Cents / 11);
+      const turnoverResult = this.gstApportionmentService.calculateTurnoverBased({
+        totalGstCents: gstComponent,
+        taxableSuppliesCents: overrides.taxableSuppliesCents,
+        totalSuppliesCents: overrides.totalSuppliesCents,
+      });
+      gstApportionmentPercent = turnoverResult.apportionmentPercent;
+      const adjustment = this.gstApportionmentService.calculateG11Adjustment(
+        g11Cents,
+        turnoverResult.apportionmentPercent,
+      );
+      g11CentsAdjusted = adjustment.adjustedG11Cents;
+      gstApportionmentApplied = true;
+    }
+
+    // 6. Calculate PAYG Instalment fields (T labels) — Division 45
+    // Uses InstalmentVariationService for ATO-approved variation handling
     const t1Cents = overrides?.t1InstalmentIncomeCents ?? 0;
     const t2BasisPts = overrides?.t2InstalmentRateBasisPts ?? 0;
-    const t4Cents = Math.round((t1Cents * t2BasisPts) / 10000);
+    const gdpUpliftFactor = overrides?.gdpUpliftFactor ?? 1.0;
     const t7Cents = overrides?.t7VariedAmountCents ?? 0;
-    const t8ReasonCode = overrides?.t8ReasonCode ?? '';
-    // T9 = T7 (varied amount) if provided, else T4 (calculated), else ledger entries
+    const t8ReasonCode = overrides?.t8ReasonCode ?? overrides?.t8VariationReasonCode ?? '';
+
     const ledgerT9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const t9Cents = t7Cents > 0 ? t7Cents : t4Cents > 0 ? t4Cents : ledgerT9Cents;
+    let t4Cents: number;
+    let t9Cents: number;
+
+    if (t1Cents > 0 && t2BasisPts > 0) {
+      // Use InstalmentVariationService for calculation with optional variation
+      const instalmentResult = this.instalmentVariationService.calculateWithVariation(
+        { t1InstalmentIncomeCents: t1Cents, t2RateBasisPoints: t2BasisPts, gdpUpliftFactor },
+        t7Cents > 0
+          ? { variedAmountCents: t7Cents, reasonCode: t8ReasonCode || 'OTHER' }
+          : undefined,
+      );
+      t4Cents = instalmentResult.t4EstimatedTaxCents;
+      t9Cents = instalmentResult.t9PayableCents;
+    } else {
+      // Fallback: standard calculation
+      t4Cents = Math.round((t1Cents * t2BasisPts) / 10000);
+      // T9 = T7 (varied amount) if provided, else T4 (calculated), else ledger entries
+      t9Cents = t7Cents > 0 ? t7Cents : t4Cents > 0 ? t4Cents : ledgerT9Cents;
+    }
 
     // 7. Calculate FBT fields (F labels)
+    // FBT gross-up types: Type 1 = 2.0802 (GST-creditable benefits), Type 2 = 1.8868 (no GST credit)
+    const FBT_GROSS_UP_TYPE_1 = 2.0802;
+    const FBT_GROSS_UP_TYPE_2 = 1.8868;
+    const fbtGrossUpType = overrides?.fbtGrossUpType ?? 1;
+    const fbtGrossUpRate = fbtGrossUpType === 2 ? FBT_GROSS_UP_TYPE_2 : FBT_GROSS_UP_TYPE_1;
     const f1Cents = fbtInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const f2Cents = overrides?.f2EstimatedTotalFBTCents ?? 0;
     const f3Cents = overrides?.f3VariedAmountCents ?? 0;
@@ -203,12 +443,13 @@ export class BasService {
     // Effective FBT for Label 9: F3 (varied) overrides F1 (ATO-notified)
     const effectiveFbtCents = f3Cents > 0 ? f3Cents : f1Cents;
 
-    // 8. Calculate credit fields (5A-5B, 6A-6B — from manual overrides + ledger PAYG_CREDIT entries)
-    const ledgerCreditCents = paygCreditEntries.reduce(
-      (sum, e) => sum + Math.abs(e.amountCents),
-      0,
-    );
-    const label5ACents = (overrides?.label5AInstalmentCreditCents ?? 0) + ledgerCreditCents;
+    // 8. Division 18 — PAYG Credits (Label 4)
+    // PAYG_CREDIT ledger entries represent credits entitlement under Division 18.
+    // These reduce the net amount payable on the BAS.
+    const label4Cents = paygCreditEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+
+    // 8a. Calculate credit fields (5A-5B, 6A-6B — from manual overrides)
+    const label5ACents = overrides?.label5AInstalmentCreditCents ?? 0;
     const label5BCents = overrides?.label5BVariationCreditCents ?? 0;
     const label6ACents = overrides?.label6ADeferredInstalmentCents ?? 0;
     const label6BCents = overrides?.label6BDeferredCreditCents ?? 0;
@@ -225,6 +466,7 @@ export class BasService {
     const label7BCents = lctRefundableEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
     // 10. Label 9 — Total payable to ATO
+    // Division 18: Label 4 (PAYG credits) reduces the total payable amount
     const totalPayableCents =
       gstPayableCents +
       w4Cents +
@@ -233,6 +475,7 @@ export class BasService {
       effectiveFbtCents +
       label1CCents +
       label7ACents -
+      label4Cents -
       label5ACents -
       label5BCents -
       label6ACents -
@@ -277,28 +520,61 @@ export class BasService {
       g18: { cents: g18Cents, formula: 'purchase adjustments' },
       g19: { cents: g19Cents, formula: 'G17 + G18' },
       g20: { cents: g20Cents, formula: 'G19 / 11 (GST on purchases)' },
-      t1: { cents: t1Cents, formula: 'instalment income (manual override)' },
-      t2: { cents: t2BasisPts, formula: 'instalment rate basis points (manual override)' },
-      t4: { cents: t4Cents, formula: 'T1 × T2 / 10000' },
-      t7: { cents: t7Cents, formula: 'varied amount (manual override)' },
+      t1: { cents: t1Cents, formula: 'instalment income (Div 45, manual override)' },
+      t2: { cents: t2BasisPts, formula: 'instalment rate basis points (Div 45, manual override)' },
+      t4: { cents: t4Cents, formula: 'T1 × T2 / 10000 (Div 45 standard calculation)' },
+      t7: { cents: t7Cents, formula: 'varied amount (Div 45 s 45-205 variation)' },
       t9: {
         cents: t9Cents,
-        formula: t7Cents > 0 ? 'T7 (varied)' : t4Cents > 0 ? 'T4 (calculated)' : 'ledger entries',
+        formula:
+          t7Cents > 0
+            ? 'T7 (Div 45 varied instalment)'
+            : t4Cents > 0
+              ? 'T4 (Div 45 calculated instalment)'
+              : 'ledger entries',
         sourceEntryIds: paygInstalmentEntries.map((e) => e.id),
       },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
       f2: { cents: f2Cents, formula: 'estimated total FBT (manual override)' },
       f3: { cents: f3Cents, formula: 'varied amount (manual override)' },
+      fbtGrossUp: {
+        type: fbtGrossUpType,
+        rate: fbtGrossUpRate,
+        formula: `Type ${fbtGrossUpType} gross-up (${fbtGrossUpRate}×)`,
+      },
       label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
       label1C: { cents: label1CCents, sourceEntryIds: wetPayableEntries.map((e) => e.id) },
       label7A: { cents: label7ACents, sourceEntryIds: lctPayableEntries.map((e) => e.id) },
       label7B: { cents: label7BCents, sourceEntryIds: lctRefundableEntries.map((e) => e.id) },
+      // Division 18 — PAYG Credits (Label 4)
+      label4: { cents: label4Cents, sourceEntryIds: paygCreditEntries.map((e) => e.id) },
       gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula: 'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        formula:
+          'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - Label4 - 5A - 5B - 6A - 6B - 7B - 7D',
       },
-    };
+      // No-TFN withholding metadata (TAA 1953 s 12-140)
+      noTfnSummary:
+        noTfnSummary.entryCount > 0
+          ? {
+              entryCount: noTfnSummary.entryCount,
+              totalGrossCents: noTfnSummary.totalGrossCents,
+              totalWithheldCents: noTfnSummary.totalWithheldCents,
+              rate: 0.47,
+              entryIds: noTfnSummary.entryIds,
+            }
+          : undefined,
+      // GST apportionment metadata (GSTR 2006/3)
+      gstApportionment: gstApportionmentApplied
+        ? {
+            method: overrides?.gstApportionmentMethod ?? 'DIRECT_ATTRIBUTION',
+            percent: gstApportionmentPercent,
+            originalG11Cents: g11Cents,
+            adjustedG11Cents: g11CentsAdjusted,
+          }
+        : undefined,
+    } as unknown as BASFieldMapping;
 
     // 12a. Check for existing non-REJECTED BAS for this period
     const existingBas = await this.prisma.basReturn.findFirst({
@@ -369,6 +645,9 @@ export class BasService {
           f3VariedAmountCents: f3Cents,
           f4ReasonCode: f4ReasonCode,
 
+          // PAYG Credits — Label 4 (Division 18)
+          label4PaygCreditCents: label4Cents,
+
           // Credits
           label5AInstalmentCreditCents: label5ACents,
           label5BVariationCreditCents: label5BCents,
@@ -415,8 +694,23 @@ export class BasService {
         status: 'DRAFT',
         totalPayableCents,
         autoPayOnLodge,
+        label4PaygCreditCents: label4Cents,
+        nonCashBenefitCents: nonCashGrossCents,
       },
     });
+
+    // 15. Division 16 — Auto-create PAYGW Obligation with correct due date
+    // This ensures payer obligations are tracked as soon as the BAS is prepared,
+    // rather than requiring manual obligation creation.
+    await this.createPaygwObligation(
+      organisationId,
+      periodId,
+      period.periodType as 'QUARTERLY' | 'MONTHLY',
+      period.endDate,
+      w4Cents,
+      actorUserId,
+      requestId,
+    );
 
     return basReturn;
   }
@@ -1036,7 +1330,9 @@ export class BasService {
     const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
     const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
 
-    // Recalculate Label 9 using updated GST payable, T9, and effective FBT
+    // Recalculate Label 9 using updated GST payable, T9, effective FBT, and Label 4 credits
+    // Division 18: label4PaygCreditCents reduces the net payable amount
+    const label4 = (basReturn as any).label4PaygCreditCents ?? 0;
     const totalPayableCents =
       newGstPayable +
       basReturn.w4TotalPAYGWCents +
@@ -1045,6 +1341,7 @@ export class BasService {
       effectiveFbt +
       basReturn.label1CNetWETPayableCents +
       basReturn.label7ALCTPayableCents -
+      label4 -
       label5A -
       label5B -
       label6A -

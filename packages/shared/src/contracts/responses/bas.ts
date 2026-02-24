@@ -67,6 +67,16 @@ export const BASFieldMappingSchema = z.object({
   f1: BasFieldEntrySchema.optional(),
   f2: BasFieldFormulaSchema.optional(),
   f3: BasFieldFormulaSchema.optional(),
+  fbtGrossUp: z
+    .object({
+      type: z.number().int(),
+      rate: z.number(),
+      formula: z.string(),
+    })
+    .optional(),
+
+  // PAYG Credits — Label 4 (Division 18)
+  label4: BasFieldEntrySchema.optional(),
 
   // Wine Equalisation Tax
   label1C: BasFieldEntrySchema.optional(),
@@ -140,6 +150,9 @@ export const BasReturnSchema = z.object({
   f2EstimatedTotalFBTCents: z.number().int().default(0),
   f3VariedAmountCents: z.number().int().default(0),
   f4ReasonCode: z.string().nullable().optional(),
+
+  // PAYG Credits — Label 4 (Division 18)
+  label4PaygCreditCents: z.number().int().default(0),
 
   // Credits (5A-5B, 6A-6B)
   label5AInstalmentCreditCents: z.number().int().default(0),

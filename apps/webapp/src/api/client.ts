@@ -1951,6 +1951,9 @@ export interface BasReturn {
   f3VariedAmountCents: number;
   f4ReasonCode: string | null;
 
+  // PAYG Credits — Label 4 (Division 18)
+  label4PaygCreditCents: number;
+
   // Credits (5A-5B, 6A-6B)
   label5AInstalmentCreditCents: number;
   label5BVariationCreditCents: number;

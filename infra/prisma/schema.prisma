@@ -826,6 +826,9 @@ model BasReturn {
   f3VariedAmountCents           Int @default(0)
   f4ReasonCode                  String? @default("")
 
+  // PAYG Credits — Label 4 (Division 18)
+  label4PaygCreditCents         Int @default(0)
+
   // Credits (5A-5B, 6A-6B)
   label5AInstalmentCreditCents  Int @default(0)
   label5BVariationCreditCents   Int @default(0)
