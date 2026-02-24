@@ -73,3 +73,52 @@ docs/learning/*.txt:Zone.Identifier
 /platform-tools/
 /platforms/
 /licenses/
+
+# Internal/sensitive documents (local only, not tracked in git)
+# Contains: executive strategy, CSF/investor docs, legal assessments,
+# partnership proposals, marketing, trade secrets, competitive analysis,
+# valuations, and internal governance records.
+# See docs/assessments/GITHUB_DOCUMENTATION_TRIAGE.md for full triage.
+_internal/
+
+# Generated codebase dumps
+codebase.txt
+CODEBASE.txt
+
+# Sensitive docs directories (entire directories)
+docs/executive/
+docs/csf/
+docs/partnerships/
+docs/marketing/
+docs/internal/
+docs/legal/
+
+# Sensitive individual files from docs/assessments/
+docs/assessments/TRADE_SECRET_AND_DEBT_MANAGEMENT_STRATEGY_2026-02-21.md
+docs/assessments/PATENT_IP_ASSESSMENT_2026-02-21.md
+docs/assessments/VIBE_CODING_IMPACT_ASSESSMENT_2026-02-21.md
+docs/assessments/VALUATION_ASSESSMENT_2026-02-21.md
+docs/assessments/COMPETITIVE_FEATURE_ANALYSIS.md
+docs/assessments/COMPETITIVE_GAP_ANALYSIS_2026-02-21.md
+docs/assessments/DEVELOPMENT_EFFORT_ESTIMATE.md
+docs/assessments/STRATEGIC-SYNTHESIS.md
+docs/assessments/PILLAR_ASSESSMENT_2026-02-21.md
+docs/assessments/SPECIALIST_PLATFORM_ASSESSMENT.md
+docs/assessments/PRODUCTION_READINESS_ASSESSMENT.md
+docs/assessments/PROTOTYPE_READINESS_2026-02-17.md
+docs/assessments/PILOT_PROGRAMME_GUIDE_2026-02-21.md
+docs/assessments/SECURITY_PRIVACY_LEGAL_ASSESSMENT.md
+docs/assessments/CERTIFICATION_AUDIT_2026-02-20.md
+docs/assessments/TAX_KNOWLEDGE_ASSESSMENT_2026-02-21.md
+docs/assessments/ASSESSMENT_CURRENCY_REPORT_2026-02-24.md
+docs/assessments/CONSOLIDATED_GAP_IMPLEMENTATION_PLAN_2026-02-24.md
+docs/assessments/UNIFIED_GAP_REMEDIATION_PLAN_2026-02-24.md
+docs/assessments/USER_INPUT_REQUIRED_REGISTER.md
+
+# Sensitive individual files from docs/governance/
+docs/governance/management-review-records.md
+docs/governance/security-metrics-report.md
+docs/governance/competency-matrix.md
+
+# Sensitive compliance file
+docs/compliance/REGULATORY-AUDIT.md

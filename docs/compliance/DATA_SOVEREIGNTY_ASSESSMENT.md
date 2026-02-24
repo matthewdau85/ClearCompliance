@@ -1,11 +1,13 @@
 # Data Sovereignty Assessment
 
+> **Classification:** Internal — Privacy Review Required
+> **Last verified:** 25 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
+
 **Document ID:** DSA-001
-**Version:** 1.0
-**Classification:** Internal — Privacy Review Required
+**Version:** 2.0
 **Owner:** Privacy Officer / CTO
-**Assessment Date:** 2026-02-24
-**Next Review:** 2026-08-24
+**Assessment Date:** 25 February 2026 (revised from 24 February 2026 draft)
+**Next Review:** 25 August 2026
 
 ---
 
@@ -190,9 +192,53 @@ These services are planned but not yet implemented:
 
 ---
 
-## 7. Conclusion
+## 7. Government Client Suitability Assessment
 
-### 7.1 Assessment Finding
+### 7.1 Australian Government Data Sovereignty Requirements
+
+Australian government entities are subject to additional data sovereignty requirements beyond the Privacy Act:
+
+| Requirement | Source | ClearCompliance Status |
+|-------------|--------|----------------------|
+| Data stored in Australia | Hosting Certification Framework (HCF) | **Compliant** -- AWS ap-southeast-2 only |
+| Data processed in Australia | Protective Security Policy Framework (PSPF) | **Partially compliant** -- primary processing in AU; AI features process in US |
+| No access by foreign governments | Cloud Services Certification (IRAP) | **Not certified** -- requires IRAP assessment |
+| FedRAMP or equivalent | Not applicable (Australian framework) | N/A |
+| Data classification handling | PSPF sensitivity classifications | **Not implemented** -- would need sensitivity labelling |
+
+### 7.2 IRAP Assessment Status
+
+ClearCompliance has not undergone an Information Security Registered Assessors Program (IRAP) assessment. IRAP assessment would be required to:
+- Host PROTECTED or OFFICIAL:Sensitive government data
+- Be listed on the Australian Government Digital Marketplace for government procurement
+- Process data for agencies subject to the PSPF
+
+**Recommendation:** If government clients are a target market, commission an IRAP assessment after the external penetration test (Gap #13) is complete. Estimated cost: $50,000-$100,000. Timeline: 3-6 months.
+
+### 7.3 Government Suitability Summary
+
+| Criterion | Current Status | Action Required |
+|-----------|---------------|-----------------|
+| UNCLASSIFIED data | **Suitable** -- all infrastructure in AU | None |
+| OFFICIAL data | **Likely suitable** -- pending AI feature review | Disable AI features for government clients or route via AU-hosted model |
+| OFFICIAL:Sensitive data | **Not suitable** -- requires IRAP assessment | Commission IRAP assessment |
+| PROTECTED data | **Not suitable** -- requires IRAP + additional controls | Not recommended at current maturity |
+
+### 7.4 Recommendation for AI Feature Handling
+
+For government clients concerned about cross-border data flows to Anthropic (US):
+
+1. **Option A: Disable AI features** -- Set `ANTHROPIC_API_KEY` to empty; all AI features degrade gracefully to rule-based fallback. Zero cross-border data flow.
+2. **Option B: Australian-hosted LLM** -- When available, route AI requests to an Australian-hosted model endpoint. Eliminates APP 8 cross-border concern.
+3. **Option C: Enhanced PII stripping** -- Implement aggressive data minimisation so that no personal information leaves Australian jurisdiction. Retain current US-hosted API.
+
+**Recommended path for government clients:** Option A (disable AI) in the short term, transitioning to Option B when Australian-hosted model infrastructure becomes available.
+
+---
+
+## 8. Conclusion
+
+### 8.1 Assessment Finding
 
 **ClearCompliance has a strong data sovereignty posture.** All primary data storage and processing occurs within Australian jurisdiction (AWS ap-southeast-2, Sydney). The single material cross-border data flow is to Anthropic's Claude API for AI features, which:
 
@@ -201,7 +247,7 @@ These services are planned but not yet implemented:
 3. Degrades gracefully if disabled (no data leaves AU)
 4. Requires additional controls (consent notice, Privacy Policy update)
 
-### 7.2 Risk Rating
+### 8.2 Risk Rating
 
 | Category | Rating | Reasoning |
 |----------|--------|-----------|
@@ -210,7 +256,7 @@ These services are planned but not yet implemented:
 | Connector integrations | **Low risk** | Most connectors AU-based; QuickBooks is user-consented |
 | Planned services | **Low risk** | Not yet implemented; AU alternatives recommended |
 
-### 7.3 Recommended Actions
+### 8.3 Recommended Actions
 
 | # | Action | Priority | Owner | Status |
 |---|--------|----------|-------|--------|
@@ -223,7 +269,7 @@ These services are planned but not yet implemented:
 
 ---
 
-## 8. Sign-off
+## 9. Sign-off
 
 | Reviewer | Role | Status | Date | Signature |
 |----------|------|--------|------|-----------|
@@ -234,7 +280,7 @@ These services are planned but not yet implemented:
 
 ---
 
-## 9. Related Documents
+## 10. Related Documents
 
 | Document | Reference |
 |----------|-----------|
@@ -248,7 +294,7 @@ These services are planned but not yet implemented:
 
 ---
 
-*This document is an internal working document. It is not legal advice. The data residency and APP 8 assessments herein must be reviewed by a qualified Australian privacy practitioner before reliance.*
+*This document is a preliminary internal assessment prepared for internal use only. It does not constitute legal advice. The data residency and APP 8 assessments herein have not been verified by a qualified Australian privacy practitioner and must be reviewed and confirmed by a solicitor specialising in Australian privacy law before any reliance is placed upon them. ClearCompliance Pty Ltd accepts no liability for any action taken or not taken based on this document.*
 
-*Data Sovereignty Assessment v1.0 — ClearCompliance Pty Ltd*
+*Data Sovereignty Assessment v2.0 — ClearCompliance Pty Ltd*
 *Document ID: DSA-001*
