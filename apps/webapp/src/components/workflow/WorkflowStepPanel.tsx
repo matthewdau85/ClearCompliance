@@ -31,6 +31,8 @@ interface WorkflowStepPanelProps {
   actions?: React.ReactNode;
   /** Extra status indicators (loading, results) */
   statusExtra?: React.ReactNode;
+  /** Optional node rendered after the title (e.g. tooltip) */
+  titleExtra?: React.ReactNode;
 }
 
 function StepIcon({ status }: { status: StepStatus }) {
@@ -62,6 +64,7 @@ export function WorkflowStepPanel({
   children,
   actions,
   statusExtra,
+  titleExtra,
 }: WorkflowStepPanelProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -122,6 +125,7 @@ export function WorkflowStepPanel({
                 <h3 className="font-semibold">
                   Step {stepNumber}: {title}
                 </h3>
+                {titleExtra}
                 {status === 'complete' && (
                   <span className="inline-flex items-center rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 px-2 py-0.5 text-xs font-medium">
                     Done

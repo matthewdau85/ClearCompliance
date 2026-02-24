@@ -32,6 +32,7 @@ import { InlineLedgerSummary } from '@/components/workflow/InlineLedgerSummary';
 import { InlineReconciliationStatus } from '@/components/workflow/InlineReconciliationStatus';
 import { InlineBasReview } from '@/components/workflow/InlineBasReview';
 import { InlineEvidenceTrigger } from '@/components/workflow/InlineEvidenceTrigger';
+import { ContextualTooltip } from '@/components/shared/ContextualTooltip';
 import {
   usePeriods,
   useBasReturns,
@@ -270,6 +271,7 @@ export function BasWorkflowPage() {
     {
       number: 1,
       title: 'Connect & Ingest Data',
+      tooltipId: 'step-ingest',
       subtitle: 'Pull in your financial data',
       description:
         'Connect your accounting software, bank feeds, and payroll system. Sync transactions into APGMS.',
@@ -285,6 +287,7 @@ export function BasWorkflowPage() {
     {
       number: 2,
       title: 'Review & Allocate',
+      tooltipId: 'step-reconcile',
       subtitle: 'Check your imported transactions',
       description:
         'Review imported transactions in the ledger. Allocate tax amounts to designated accounts.',
@@ -296,6 +299,7 @@ export function BasWorkflowPage() {
     {
       number: 3,
       title: 'Reconcile',
+      tooltipId: 'step-review',
       subtitle: 'Make sure your numbers match',
       description:
         'Ensure allocated amounts match expected tax calculations. Resolve any variances before BAS.',
@@ -312,6 +316,7 @@ export function BasWorkflowPage() {
     {
       number: 4,
       title: 'Prepare BAS',
+      tooltipId: 'step-lodge',
       subtitle: 'Build your quarterly tax report',
       description:
         basAccepted || hasBasLodged
@@ -334,6 +339,7 @@ export function BasWorkflowPage() {
     {
       number: 5,
       title: 'Lodge & Pay',
+      tooltipId: 'step-pay',
       subtitle: 'Submit to the ATO and pay',
       description:
         'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
@@ -363,7 +369,7 @@ export function BasWorkflowPage() {
   };
 
   return (
-    <div className="space-y-6" role="main" aria-label="BAS Workflow">
+    <div className="space-y-6" role="main" aria-label="BAS Workflow" data-tour="workflow-stepper">
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">BAS Workflow</h1>
@@ -527,6 +533,9 @@ export function BasWorkflowPage() {
                 icon={step.icon}
                 expanded={expandedStep === step.number}
                 onToggle={() => handleToggleStep(step.number)}
+                titleExtra={
+                  step.tooltipId ? <ContextualTooltip fieldId={step.tooltipId} /> : undefined
+                }
                 statusExtra={
                   <>
                     {step.number === 1 && triggerIngest.isPending && (
