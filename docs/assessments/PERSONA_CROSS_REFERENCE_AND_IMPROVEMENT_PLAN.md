@@ -1,10 +1,11 @@
 # Persona Cross-Reference Analysis & Phased Improvement Plan
 
 **Subject:** ClearCompliance / APGMS v1.37.0
-**Date:** 24 February 2026
+**Date:** 24 February 2026 (updated 25 February 2026 with reassessment verdicts)
 **Input Sources:**
-- `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (22 personas)
+- `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (22 personas — reassessed 25 Feb 2026)
 - `docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md` (42+ laws, 32 gaps)
+- `docs/specs/UX_PHASED_DELIVERY_PLAN.md` (6-phase UX delivery plan)
 
 ---
 
@@ -674,32 +675,65 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ## 5. Updated Verdict Summary Matrix
 
-| # | Persona | Original Verdict | Updated Verdict | Delta |
+### 5.1 Current State (Reassessment 25 Feb 2026)
+
+The following table shows verdict movements based on **engineering work already completed** (v1.34.0 codebase: 2,708 tests, 253 source files, 247 endpoints, 59 services).
+
+| # | Persona | Original (21 Feb) | Reassessed (25 Feb) | Delta | Key Engineering Changes |
+|---|---|---|---|---|---|
+| 1 | CISO | Cautious-positive | **Positive** | +1 | Rate limiting, TFN encryption, SSO, OAuth state |
+| 2 | Enterprise Architect | Positive | **Strong positive** | +1 | 59 services, SBR2, ATO integration stack |
+| 3 | Tax Law Partner | Cautious | **Positive** | +2 | GST apportionment, SGC calculator, STP Phase 2, BAS labels |
+| 4 | ATO Compliance Auditor | Cautious-positive | **Positive** | +1 | SBR2 lodgment, ATO callback, account/period bootstrap |
+| 5 | UX/UI Design Lead | Positive with caveats | **Positive with caveats** | — | Caveats shifted (not removed) |
+| 6 | DevOps / SRE | Cautious | **Cautious-positive** | +1 | Rate limiting, data retention, N+1 fixes, 2,708 tests |
+| 7 | Data Privacy Officer | Cautious | **Cautious-positive** | +1 | TFN encryption, data retention enforcement |
+| 8 | VC Partner | Interested but cautious | **Interested** | +0.5 | Billing service, ATO integration moat |
+| 9 | BAS Agent | Interested | **Enthusiastic** | +2 | SBR2 electronic lodgment, ABR lookup, auto-bootstrap |
+| 10 | SME Owner | Cautious-positive | **Positive** | +1 | Simpler BAS, ABR lookup, prototype toggle, GST threshold |
+| 11 | IT Director | Not ready for enterprise | **Approaching enterprise** | +2 | SSO/SAML/OIDC was #1 dealbreaker |
+| 12 | Accessibility | Unknown — needs testing | **Unknown — needs testing** | — | No accessibility work done |
+| 13 | Performance Engineer | Needs validation | **Needs validation** | — | No load testing done |
+| 14 | Open Source | Neutral | **Neutral** | — | Unchanged |
+| 15 | Insurance Underwriter | Cautious | **Cautious-positive** | +1 | SBR2 removes manual entry errors, 2,708 tests, BAS labels |
+| 16 | Financial Regulator | Requires legal opinion | **Requires legal opinion** | — | Urgency *increased* with SBR2 + billing |
+| 17 | AI Ethics Researcher | Needs improvement | **Needs improvement** | — | No AI ethics work done |
+| 18 | Customer Success | Needs work | **Improved — approaching adequate** | +1 | ABR lookup, bootstrap, prototype toggle, billing |
+| 19 | Penetration Tester | High-priority test target | **High-priority — expanded scope** | — | Crypto, XML, SAML attack surfaces added |
+| 20 | Competition Analyst | No current concerns | **No current concerns** | — | Unchanged |
+| 21 | ESG Analyst | Neutral with upside | **Neutral with positive social** | +0.5 | Slight upgrade on social dimension |
+| 22 | DR Specialist | Needs significant work | **Needs significant work** | — | New concerns: encryption key mgmt, SBR2 downtime |
+
+**Summary:** 12 of 22 personas upgraded, 4 unchanged, 6 stable with nuance shifts. Net improvement driven by SBR2, SSO, rate limiting, TFN encryption, billing, and GST/SGC calculators.
+
+### 5.2 Projected Verdicts (After Full Improvement Plan)
+
+| # | Persona | Current (25 Feb) | Projected (Post-Plan) | Delta |
 |---|---|---|---|---|
-| 1 | CISO | Cautious-positive | **Positive** | +1 |
-| 2 | Enterprise Architect | Positive | **Positive** | — |
-| 3 | Tax Law Partner | Cautious | **Cautious-positive** | +1 |
-| 4 | ATO Compliance Auditor | Cautious-positive | **Positive** | +1 |
+| 1 | CISO | Positive | **Positive** | — |
+| 2 | Enterprise Architect | Strong positive | **Strong positive** | — |
+| 3 | Tax Law Partner | Positive | **Positive** | — |
+| 4 | ATO Compliance Auditor | Positive | **Positive** | — |
 | 5 | UX/UI Design Lead | Positive with caveats | **Positive** | +0.5 |
-| 6 | DevOps / SRE | Cautious | **Cautious-positive** | +1 |
-| 7 | Data Privacy Officer | Cautious | **Positive** | +2 |
-| 8 | VC Partner | Interested but cautious | **Interested** | +0.5 |
-| 9 | BAS Agent | Interested | **Positive** | +1 |
-| 10 | SME Owner | Cautious-positive | **Positive** | +0.5 |
-| 11 | IT Director | Not ready for enterprise | **Enterprise-ready** | +3 |
+| 6 | DevOps / SRE | Cautious-positive | **Positive** | +1 |
+| 7 | Data Privacy Officer | Cautious-positive | **Positive** | +1 |
+| 8 | VC Partner | Interested | **Enthusiastic** | +1 |
+| 9 | BAS Agent | Enthusiastic | **Enthusiastic** | — |
+| 10 | SME Owner | Positive | **Positive** | — |
+| 11 | IT Director | Approaching enterprise | **Enterprise-ready** | +1 |
 | 12 | Accessibility | Unknown — needs testing | **Assessed** | N/A |
 | 13 | Performance Engineer | Needs validation | **Validated** | +2 |
 | 14 | Open Source | Neutral | **Neutral-positive** | +0.5 |
-| 15 | Insurance Underwriter | Cautious | **Positive** | +2 |
+| 15 | Insurance Underwriter | Cautious-positive | **Positive** | +1 |
 | 16 | Financial Regulator | Requires legal opinion | **Conditionally positive** | +1.5 |
 | 17 | AI Ethics Researcher | Needs improvement | **Cautious-positive** | +1.5 |
-| 18 | Customer Success | Needs work | **Cautious-positive** | +1 |
-| 19 | Penetration Tester | High-priority test target | **Tested and hardened** | +3 |
+| 18 | Customer Success | Improved | **Cautious-positive** | +0.5 |
+| 19 | Penetration Tester | High-priority — expanded | **Tested and hardened** | +3 |
 | 20 | Competition Analyst | No current concerns | **No concerns** | — |
-| 21 | ESG Analyst | Neutral with upside | **Positive** | +1 |
+| 21 | ESG Analyst | Neutral with positive social | **Positive** | +1 |
 | 22 | DR Specialist | Needs significant work | **Cautious-positive** | +2 |
 
-**Personas with largest improvement:** IT Director (+3), Pen Tester (+3), Privacy Officer (+2), Insurance (+2), Performance (+2), DR Specialist (+2)
+**Personas with largest remaining improvement needed:** Pen Tester (+3), Performance (+2), DR Specialist (+2), Financial Regulator (+1.5), AI Ethics (+1.5)
 
 ---
 
@@ -707,7 +741,7 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### Platform Readiness Assessment
 
-**Current state (v1.37.0):** The platform has **strong technical foundations** that earned positive assessments from the Enterprise Architect, UX Lead, and BAS Agent. The full-stack BAS workflow, deterministic tax calculators, hash-chained audit trail, and Ed25519 evidence packs are genuinely differentiated. However, **12 of 22 personas flagged blocking concerns** related to certifications, legal classification, operational maturity, or missing features.
+**Current state (25 Feb 2026 reassessment):** The platform has made **significant engineering progress** since the original assessment. 12 of 22 personas upgraded their verdicts, driven by SBR2 electronic lodgment, SSO/SAML/OIDC, rate limiting, TFN encryption, billing service, and GST/SGC calculators. The BAS Agent persona moved from "Interested" to "Enthusiastic". The IT Director moved from "Not ready" to "Approaching enterprise readiness". However, **6 personas remain at their original level** (Accessibility, Performance, Open Source, Financial Regulator, AI Ethics, DR Specialist) because their concerns require external validation (audits, legal opinions, load testing) rather than code changes.
 
 **Post-plan state (projected, v2.0):** After full plan execution, **20 of 22 personas** would give positive or cautiously-positive verdicts. The two remaining cautious areas are:
 - **Tax Law Partner (3):** Remains cautious-positive because AI categorisation accuracy can only be validated through production usage data over time
@@ -740,8 +774,9 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ---
 
-**Document prepared:** 24 February 2026
-**Cross-references:** Legislative Compliance Audit (2026-02-24), Platform Assessment Personas (2026-02-21)
+**Document prepared:** 24 February 2026 (updated 25 February 2026)
+**Cross-references:** Legislative Compliance Audit (2026-02-24), Platform Assessment Personas (reassessed 2026-02-25), UX Phased Delivery Plan (2026-02-25)
 **Total improvement actions:** 45 (Phase A: 14, Phase B: 19, Phase C: 13, Ongoing: 11)
 **Total personas addressed:** 22/22
-**Projected verdict improvement:** 17 of 22 personas improve by 1+ levels
+**Current reassessment:** 12 of 22 personas upgraded from engineering work alone
+**Projected verdict improvement (post-plan):** 20 of 22 personas at positive or cautiously-positive
