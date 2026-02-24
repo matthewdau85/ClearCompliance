@@ -1,6 +1,6 @@
 # ClearCompliance Prototype Readiness & Fundraising Assessment
 
-> Version 1.36.0 | Assessment Date: 2026-02-17
+> Version 1.37.0 | Assessment Date: 2026-02-17
 
 ---
 
@@ -394,7 +394,7 @@ pnpm demo:seed && pnpm dev
 
 ---
 
-## 9. Platform Statistics (v1.36.0)
+## 9. Platform Statistics (v1.37.0)
 
 | Metric | Value |
 |--------|-------|

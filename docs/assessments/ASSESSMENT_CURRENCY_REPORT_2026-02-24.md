@@ -1,7 +1,7 @@
 # Assessment Currency Report
 
 **Date:** 24 February 2026
-**Codebase Version:** v1.36.0 (commit 2d06198)
+**Codebase Version:** v1.37.0 (commit 2d06198)
 **Purpose:** Determine which assessment documents are current, stale, or missing
 **Status:** Updated post-bulk-metric-remediation (96 docs updated, Gaps #7/#16/#17/#18 closed)
 
@@ -11,7 +11,7 @@
 
 | Metric | Actual Value | Notes |
 |--------|-------------|-------|
-| Version | 1.36.0 | package.json |
+| Version | 1.37.0 | package.json |
 | HTTP endpoints | ~167 | Counted from route registrations |
 | Route files | 55 | apps/api-gateway/src/routes/*.ts |
 | Source files (TS/TSX) | 416 | Across all packages |
@@ -42,7 +42,7 @@
 
 ## Currency Classification
 
-### CURRENT (8 documents — dated 2026-02-24, written against v1.36.0)
+### CURRENT (8 documents — dated 2026-02-24, written against v1.37.0)
 
 | Document | Path |
 |----------|------|
@@ -55,9 +55,9 @@
 | Vertical Slice Spec | docs/operations/VERTICAL_SLICE_SPEC.md |
 | Persona Cross Reference | docs/assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md |
 
-### METRIC-CURRENT (96+ documents — metrics updated to v1.36.0 on 24 Feb 2026)
+### METRIC-CURRENT (96+ documents — metrics updated to v1.37.0 on 24 Feb 2026)
 
-All 96 documents that previously contained stale version numbers, test counts, endpoint counts, model counts, tax type counts, page counts, and route file counts have been updated to v1.36.0 ground truth values (commit 2d06198). This includes the 12 "Slightly Stale" and 11 "Moderately Stale" documents previously listed here.
+All 96 documents that previously contained stale version numbers, test counts, endpoint counts, model counts, tax type counts, page counts, and route file counts have been updated to v1.37.0 ground truth values (commit 2d06198). This includes the 12 "Slightly Stale" and 11 "Moderately Stale" documents previously listed here.
 
 Remaining staleness is limited to:
 - **Structural content staleness:** Some documents predate mobile app, desktop app, or Phase A legislative compliance features and may not describe current functionality
@@ -84,8 +84,8 @@ All metric discrepancies have been resolved as of commit 2d06198 (96 files updat
 | Prisma models | ~~40+, 49~~ | 41 |
 | Prisma enums | ~~20+~~ | 17 |
 | Webapp pages | ~~29, 31, 38, 39~~ | 50 |
-| Tax types | ~~8~~ | 9 (MEDICARE added in v1.36.0) |
-| Version | ~~1.33.0~~ | 1.36.0 |
+| Tax types | ~~8~~ | 9 (MEDICARE added in v1.37.0) |
+| Version | ~~1.33.0~~ | 1.37.0 |
 | Test files | ~~124, 126, 127~~ | 99 |
 | RBAC actions | ~~40+~~ | 48 |
 

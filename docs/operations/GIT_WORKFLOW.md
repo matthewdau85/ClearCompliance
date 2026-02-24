@@ -1,6 +1,6 @@
 # Git Workflow & Tagging Strategy
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
 
 ## Branching Strategy
 

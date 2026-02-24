@@ -36,7 +36,7 @@ A phased technical integration beginning with a 90-day pilot, structured as a re
 | **Workflow position** | Middle-to-end (calculate, lodge, pay, prove) | Beginning (research, interpret, advise) |
 | **Data assets** | Ledger data, BAS history, payment records | ATO rulings, legislation, PBRs, PCGs |
 | **AI approach** | Statistical anomaly detection, forecasting | LLM-powered research with source citation |
-| **Stage** | Pre-scale, architecturally mature (v1.36.0) | Seed stage, beta product, high traction |
+| **Stage** | Pre-scale, architecturally mature (v1.37.0) | Seed stage, beta product, high traction |
 | **Revenue model** | Per-org SaaS | Per-firm SaaS (unlimited seats) |
 | **Geography** | Australia-only | Australia-only |
 | **Integrations** | 18 connectors (Xero, MYOB, KeyPay, banks, ATO) | None (standalone) |

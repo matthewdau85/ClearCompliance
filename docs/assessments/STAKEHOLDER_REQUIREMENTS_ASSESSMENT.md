@@ -1,7 +1,7 @@
 # Stakeholder Requirements Assessment
 
 **Date:** 2026-02-17
-**Version:** v1.36.0
+**Version:** v1.37.0
 **Assessor:** Automated analysis against documented requirements
 
 ---
@@ -377,7 +377,7 @@ Zero users, zero revenue, zero partnerships, zero marketplace listings.
 | v1.25.0 | Structured logging migration to Pino with request correlation IDs complete |
 | v1.26.0 | POS connector categorization fix (displayCategory for Square/Lightspeed) |
 | v1.27.0-v1.29.0 | MFA fully implemented (TOTP, WebAuthn, recovery codes), 88 MFA tests, formal asset register (20 assets), 12 ADRs formalized, production load test (1000 VU) |
-| v1.30.0-v1.36.0 | Assessment updated; test count 2,213+ across 99 files |
+| v1.30.0-v1.37.0 | Assessment updated; test count 2,213+ across 99 files |
 
 ---
 

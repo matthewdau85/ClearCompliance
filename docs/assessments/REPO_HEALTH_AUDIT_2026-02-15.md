@@ -17,7 +17,7 @@
 | Documentation coverage | 9/10 | 108 active docs across 17 categories |
 | Documentation hygiene | 7/10 | 58+ broken cross-refs found and fixed this audit |
 | Root-level configs | 10/10 | No duplication, all necessary configs present |
-| Version consistency | 8/10 | Root and desktop synced (1.36.0); workspace packages at 0.1.0 (intentional) |
+| Version consistency | 8/10 | Root and desktop synced (1.37.0); workspace packages at 0.1.0 (intentional) |
 
 ---
 
@@ -46,8 +46,8 @@ All references to moved or deleted files have been updated:
 
 | File | Was | Now |
 |------|-----|-----|
-| `README.md` (root) | v1.13.0 | v1.36.0 |
-| `DISTRIBUTION.md` preload script | 1.13.0 | 1.36.0 |
+| `README.md` (root) | v1.13.0 | v1.37.0 |
+| `DISTRIBUTION.md` preload script | 1.13.0 | 1.37.0 |
 | `README.md` doc links | Old paths | Current paths |
 
 ### 3. Structural Consolidation

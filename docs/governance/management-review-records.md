@@ -1,6 +1,6 @@
 # Management Review Records
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
 
 **Document ID:** MRR-001
 **Version:** 1.0
@@ -247,7 +247,7 @@ The following template shall be used for all management review meetings.
 |-------|--------------------|-------------|-----------------|
 | ISMS establishment | ISMS scope statement (ISMS-001) established 24 Feb 2026 | Formal ISMS now in place; gap assessment documented | Complete gap remediation per schedule |
 | Cyber Security Act 2024 | New legislation mapped in Feb 2026 | Additional compliance obligations identified | Monitor subordinate regulations |
-| Platform v1.36.0 | 167 endpoints, 41 models, 2,213+ tests, full tax type coverage | Expanded attack surface; comprehensive test coverage provides assurance | Continue security testing expansion |
+| Platform v1.37.0 | 167 endpoints, 41 models, 2,213+ tests, full tax type coverage | Expanded attack surface; comprehensive test coverage provides assurance | Continue security testing expansion |
 
 #### 3. Stakeholder Requirements Changes
 
@@ -275,7 +275,7 @@ The following template shall be used for all management review meetings.
 
 | Metric | Target | Actual | Trend | Commentary |
 |--------|--------|--------|-------|------------|
-| Test pass rate | 100% | 100% (2,213+ tests) | Stable | All tests passing as of v1.36.0 |
+| Test pass rate | 100% | 100% (2,213+ tests) | Stable | All tests passing as of v1.37.0 |
 | Open critical vulnerabilities | 0 | Baseline TBD | N/A | First scan scheduled Q2 2026 |
 | MFA adoption | 100% | 0% | N/A | MFA not yet implemented (R-003) |
 | Cross-tenant isolation tests | Pass | Pass | Stable | 32 tenant-scoped models, CI-enforced |

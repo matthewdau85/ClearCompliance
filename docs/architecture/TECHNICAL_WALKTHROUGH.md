@@ -1,6 +1,6 @@
 # APGMS Technical Walkthrough
 
-**Version:** v1.36.0 | **Date:** 2026-02-20
+**Version:** v1.37.0 | **Date:** 2026-02-20
 **A comprehensive guide to how every part of the codebase works**
 **Status:** Functional prototype — architecture and business logic implemented, running in demo mode
 
@@ -1221,5 +1221,5 @@ app.setErrorHandler((error, request, reply) => {
 
 ---
 
-*Technical walkthrough generated: 2026-02-17 | Platform version: v1.36.0*
+*Technical walkthrough generated: 2026-02-17 | Platform version: v1.37.0*
 *Source: 416 files, 41 models, ~167 endpoints, 2,213+ tests*

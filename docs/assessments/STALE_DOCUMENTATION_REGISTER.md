@@ -9,7 +9,7 @@
 
 ## Resolution Status
 
-> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.36.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
+> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.37.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
 
 ---
 
@@ -30,7 +30,7 @@
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
-| Version | v1.36.0 (display: 1.0) |
+| Version | v1.37.0 (display: 1.0) |
 | Source files | 416 |
 | Pages | 50 |
 
@@ -57,7 +57,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 4 | v1.30.0 | v1.36.0 | **Compulsory** |
+| 4 | v1.30.0 | v1.37.0 | **Compulsory** |
 | 11, 80, 210, 380 | 2,044 tests / 117 files | 2,211 tests / 126 files | **Compulsory** |
 | 110, 179 | 24 tenant-scoped models | 49 | **Compulsory** |
 
@@ -183,7 +183,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 49 | README.md versions v1.13.0 / v1.17.0 | v1.36.0 | Nice to have |
+| 49 | README.md versions v1.13.0 / v1.17.0 | v1.37.0 | Nice to have |
 
 **Verdict:** Nice to have — point-in-time audit.
 

@@ -3,7 +3,7 @@
 **Document ID:** TLSA-001
 **Version:** 1.0
 **Date:** 24 February 2026
-**System:** ClearCompliance APGMS v1.36.0
+**System:** ClearCompliance APGMS v1.37.0
 **Classification:** Internal — Compliance Audit
 **Auditor:** Automated code analysis + specialist cross-reference
 

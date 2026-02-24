@@ -1,6 +1,6 @@
 # Placeholder Text & Accuracy Review Audit
 
-> Version 1.36.0 | 2026-02-19
+> Version 1.37.0 | 2026-02-19
 
 This document catalogues all placeholder text, demo data, hardcoded values, and content in the prototype webapp that needs professional review before going live.
 

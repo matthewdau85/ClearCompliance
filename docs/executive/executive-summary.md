@@ -2,7 +2,7 @@
 
 ## ClearCompliance Platform
 
-**Version:** 1.36.0
+**Version:** 1.37.0
 **Classification:** Commercial-in-Confidence
 **Date:** 2026-02-20
 **Author:** ClearCompliance Engineering

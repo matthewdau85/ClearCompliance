@@ -185,4 +185,4 @@ The tax calculation engine is mathematically correct. 2,213+ tests with zero fai
 
 ---
 
-*Document prepared for ClearCompliance v1.36.0 — pre-revenue prototype phase.*
+*Document prepared for ClearCompliance v1.37.0 — pre-revenue prototype phase.*

@@ -1,6 +1,6 @@
 # Persona Cross-Reference Analysis & Phased Improvement Plan
 
-**Subject:** ClearCompliance / APGMS v1.36.0
+**Subject:** ClearCompliance / APGMS v1.37.0
 **Date:** 24 February 2026
 **Input Sources:**
 - `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (22 personas)
@@ -707,7 +707,7 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### Platform Readiness Assessment
 
-**Current state (v1.36.0):** The platform has **strong technical foundations** that earned positive assessments from the Enterprise Architect, UX Lead, and BAS Agent. The full-stack BAS workflow, deterministic tax calculators, hash-chained audit trail, and Ed25519 evidence packs are genuinely differentiated. However, **12 of 22 personas flagged blocking concerns** related to certifications, legal classification, operational maturity, or missing features.
+**Current state (v1.37.0):** The platform has **strong technical foundations** that earned positive assessments from the Enterprise Architect, UX Lead, and BAS Agent. The full-stack BAS workflow, deterministic tax calculators, hash-chained audit trail, and Ed25519 evidence packs are genuinely differentiated. However, **12 of 22 personas flagged blocking concerns** related to certifications, legal classification, operational maturity, or missing features.
 
 **Post-plan state (projected, v2.0):** After full plan execution, **20 of 22 personas** would give positive or cautiously-positive verdicts. The two remaining cautious areas are:
 - **Tax Law Partner (3):** Remains cautious-positive because AI categorisation accuracy can only be validated through production usage data over time

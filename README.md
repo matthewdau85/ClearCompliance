@@ -66,7 +66,7 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.36.0 — All gaps closed (100% spec alignment)
+**Current:** v1.37.0 — All gaps closed (100% spec alignment)
 
 **Test Coverage:** 2,211 tests passing across 127 files
 

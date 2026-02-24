@@ -3,7 +3,7 @@
 ## ClearCompliance Security and Operational Incident Response
 
 **Document ID:** GOV-IR-001
-**Version:** 1.36.0
+**Version:** 1.37.0
 **Effective Date:** 2026-02-13
 **Review Cycle:** Annually
 

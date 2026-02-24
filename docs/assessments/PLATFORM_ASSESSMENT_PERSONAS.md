@@ -1,6 +1,6 @@
 # Multi-Disciplinary Platform Assessment Personas
 
-> ClearCompliance / APGMS — v1.36.0 | 2026-02-21
+> ClearCompliance / APGMS — v1.37.0 | 2026-02-21
 
 ---
 

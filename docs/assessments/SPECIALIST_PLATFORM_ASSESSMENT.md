@@ -1,6 +1,6 @@
 # APGMS Platform: Multi-Angle Specialist Assessment
 
-**Version assessed:** v1.36.0 (2026-02-17)
+**Version assessed:** v1.37.0 (2026-02-17)
 **Assessor:** Independent technical review
 **Scope:** Usefulness, design quality, and market positioning across 8 specialist disciplines
 
@@ -359,4 +359,4 @@ The codebase is in strong shape for its stage. The 2,213+ tests, 41 Prisma model
 
 ---
 
-*Assessment generated: 2026-02-17 (updated 2026-02-24) | Platform version: v1.36.0 | Test suite: 2,213+ passing*
+*Assessment generated: 2026-02-17 (updated 2026-02-24) | Platform version: v1.37.0 | Test suite: 2,213+ passing*

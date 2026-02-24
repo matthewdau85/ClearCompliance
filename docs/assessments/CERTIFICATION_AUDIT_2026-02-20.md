@@ -1,11 +1,11 @@
 # APGMS Platform — Production-Grade Certification Audit
 
 **Auditors:** Lead Compliance Systems Architect | Financial Infrastructure Auditor | UX Reliability Engineer | Distributed Systems Failure Analyst
-**Platform Version:** 1.36.0
+**Platform Version:** 1.37.0
 **Audit Date:** 2026-02-20
 **Scope:** Full-stack (API gateway, webapp, shared packages, plugins, connectors)
 
-> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.36.0 and should be re-assessed after remediation.
+> **Note:** ClearCompliance is currently a functional prototype. This audit assesses the current codebase against production-grade certification criteria. Findings reflect the state at v1.37.0 and should be re-assessed after remediation.
 
 ---
 
@@ -333,5 +333,5 @@ The APGMS platform is **approved for a controlled production pilot** (e.g., 3-5 
 
 ---
 
-*Audit conducted against codebase at commit `135bde9` on branch `main`, version 1.36.0.*
+*Audit conducted against codebase at commit `135bde9` on branch `main`, version 1.37.0.*
 *Auditor tooling: static analysis of 416 source files across 5 packages, 4 parallel deep-exploration agents, direct review of 20+ critical implementation files.*

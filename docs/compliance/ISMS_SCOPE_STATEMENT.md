@@ -1,6 +1,6 @@
 # ISMS Scope Statement
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
 
 **Document ID:** ISMS-001
 **Version:** 1.0
@@ -38,7 +38,7 @@ This scope statement is a mandatory document for ISO 27001:2022 certification an
 | **ACN** | [INPUT REQUIRED: ClearCompliance Pty Ltd ACN] |
 | **Industry** | Financial Technology (FinTech) -- Tax Compliance Software |
 | **Product** | Australian PAYGW and GST Management System (APGMS) |
-| **Platform Version** | v1.36.0 |
+| **Platform Version** | v1.37.0 |
 | **Jurisdiction** | Australia |
 | **Registered Address** | [INPUT REQUIRED: Registered business address] |
 | **Employees** | [INPUT REQUIRED: Current headcount] |

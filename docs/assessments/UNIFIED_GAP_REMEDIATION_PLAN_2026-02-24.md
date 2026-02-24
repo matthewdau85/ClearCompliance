@@ -3,7 +3,7 @@
 **Document ID:** UGRP-001
 **Version:** 1.0
 **Date:** 24 February 2026
-**Codebase:** v1.36.0 (commit 3bc8e9c)
+**Codebase:** v1.37.0 (commit 3bc8e9c)
 **Supersedes:** CONSOLIDATED_GAP_IMPLEMENTATION_PLAN_2026-02-24.md (30-gap subset)
 
 ---

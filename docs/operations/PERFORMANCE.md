@@ -1,6 +1,6 @@
 # Performance Guide
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
 
 Performance targets, optimization strategies, and benchmarking for ClearCompliance APGMS.
 

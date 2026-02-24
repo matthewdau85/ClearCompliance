@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | QA-CS-001 |
-| **Version** | 1.36.0 |
+| **Version** | 1.37.0 |
 | **Date** | 2026-02-24 |
 | **Classification** | Internal -- Regulator Distributable |
 | **Author** | ClearCompliance Engineering |
@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document tracks the certification readiness of ClearCompliance v1.36.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
+This document tracks the certification readiness of ClearCompliance v1.37.0 against industry-recognised security and compliance frameworks. The platform has achieved full implementation of technical controls required for SOC 2 Type II, substantial alignment with ISO 27001:2022, and readiness for ASD Essential Eight assessment. External audit engagements are the primary remaining milestone.
 
 **Overall Readiness: 85%** -- All technical controls implemented. Documentation complete. External assessments pending.
 
@@ -290,7 +290,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial certification status report for v1.33.0 |
-| 1.36.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.36.0 |
+| 1.37.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.37.0 |
 
 ## 10. References
 

@@ -1,6 +1,6 @@
 # SOC 2 Type II System Description
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
 
 **Document ID:** SSD-001
 **Version:** 1.0
@@ -23,7 +23,7 @@ Founded and headquartered in Australia, ClearCompliance serves accounting firms,
 **Registered Address:** [INPUT REQUIRED: Registered office address]
 **Principal Place of Business:** [INPUT REQUIRED: Principal office address]
 **Industry:** Financial Technology / Regulatory Technology (RegTech)
-**Platform Version:** 1.36.0
+**Platform Version:** 1.37.0
 
 ---
 
@@ -340,7 +340,7 @@ The system protects personal information through:
 
 This is the first SOC 2 Type II examination for ClearCompliance. There are no significant changes to report during the initial observation period.
 
-The platform was developed through structured phases (A-AC) and ten development sprints, reaching general availability at v1.1.0 and continuing through to v1.36.0 at the time of this description.
+The platform was developed through structured phases (A-AC) and ten development sprints, reaching general availability at v1.1.0 and continuing through to v1.37.0 at the time of this description.
 
 ---
 

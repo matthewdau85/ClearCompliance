@@ -1,6 +1,6 @@
 # Competitive Feature Analysis
 
-> Version 1.36.0 | 2026-02-19
+> Version 1.37.0 | 2026-02-19
 
 ---
 

@@ -1,6 +1,6 @@
 # Production Readiness Gap Analysis — Wizard & Onboarding
 
-Assessment of gaps between the current prototype (v1.36.0) and production-ready onboarding.
+Assessment of gaps between the current prototype (v1.37.0) and production-ready onboarding.
 
 ## Scope
 

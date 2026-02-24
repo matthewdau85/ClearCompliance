@@ -1,6 +1,6 @@
 # AWS Deployment Architecture — ClearCompliance APGMS
 
-**Version:** 1.36.0
+**Version:** 1.37.0
 **Date:** 2026-02-18
 **Branch:** `dev`
 **Approach:** Option B — Prototype that Scales Cleanly
@@ -579,5 +579,5 @@ Low Prob    | R-004      | R-008         | R-003, R-009 | R-001, R-005
 
 ---
 
-*AWS Deployment Architecture v1.36.0 — ClearCompliance APGMS*
+*AWS Deployment Architecture v1.37.0 — ClearCompliance APGMS*
 *Date: 2026-02-18*

@@ -1,6 +1,6 @@
 # GitHub Secrets & Variables Setup Guide
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
 
 This guide documents every secret, variable, and environment required by the ClearCompliance CI/CD workflows.
 

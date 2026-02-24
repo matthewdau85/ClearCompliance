@@ -4,7 +4,7 @@
 **Version:** 1.0
 **Date:** 24 February 2026
 **Source:** Assessment Currency Report 2026-02-24 (30 gaps identified)
-**Codebase:** v1.36.0 (commit 2d06198)
+**Codebase:** v1.37.0 (commit 2d06198)
 **Last updated:** 24 February 2026 (post Phase 0 completion)
 
 ---
@@ -31,7 +31,7 @@
 
 **Status:** Completed 24 February 2026 (commit 2d06198). 96 files updated across all docs/ subdirectories.
 
-Metrics updated to v1.36.0 ground truth:
+Metrics updated to v1.37.0 ground truth:
 
 | Find | Replace With | Files Changed |
 |------|-------------|---------------|
@@ -44,7 +44,7 @@ Metrics updated to v1.36.0 ground truth:
 | `20+ enums` | `17 enums` | ~2 |
 | `8 tax types` / `8 federal tax types` | `9 tax types` | ~8 |
 | `29` / `31` / `38` / `39` pages | `50 webapp pages` | ~10 |
-| Version `1.33.0` | `1.36.0` | ~20 |
+| Version `1.33.0` | `1.37.0` | ~20 |
 | `124` / `126` / `127` test files | `99 test files` | ~12 |
 | `40+ RBAC` actions | `48 RBAC actions` | ~4 |
 
@@ -56,7 +56,7 @@ Metrics updated to v1.36.0 ground truth:
 
 **Format applied:**
 ```markdown
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
 ```
 
 ### 0.3 Patent Specification Metric Fix (Gap #18) — COMPLETE

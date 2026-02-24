@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-21
-**Version:** 1.36.0 | **Active documents:** 190+ | **Archived:** 9 (+design-extract) | **Total lines:** ~58,000
+**Version:** 1.37.0 | **Active documents:** 190+ | **Archived:** 9 (+design-extract) | **Total lines:** ~58,000
 
 ---
 

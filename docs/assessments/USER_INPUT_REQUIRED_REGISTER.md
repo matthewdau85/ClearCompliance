@@ -1,6 +1,6 @@
 # User Input Required — Comprehensive Register
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.36.0 | **Status:** Content verified (updated Phase 2/3)
+> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified (updated Phase 2/3)
 
 This register catalogues every placeholder field across the ClearCompliance documentation suite that requires business owner input. Fields are grouped by topic and prioritised by urgency. Each entry specifies the file, line, what is needed, and the standard or context that requires it.
 

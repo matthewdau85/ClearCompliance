@@ -1,6 +1,6 @@
 # ClearCompliance Production Structural Changes Assessment
 
-> Version 1.36.0 | 2026-02-17
+> Version 1.37.0 | 2026-02-17
 
 ---
 
