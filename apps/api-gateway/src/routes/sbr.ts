@@ -14,6 +14,8 @@
 import type { FastifyInstance } from 'fastify';
 import { SbrSubmissionService } from '../services/sbrSubmissionService.js';
 import { M2MCredentialService } from '../services/m2mCredentialService.js';
+import { AtoCallbackService } from '../services/atoCallbackService.js';
+import { SbrXmlService } from '../services/sbrXmlService.js';
 import { z } from 'zod';
 
 const QueueBasSubmissionSchema = z.object({
@@ -63,6 +65,8 @@ const StoreCredentialSchema = z.object({
 export async function sbrRoutes(fastify: FastifyInstance) {
   const sbrService = new SbrSubmissionService(fastify.prisma);
   const m2mService = new M2MCredentialService(fastify.prisma);
+  const callbackService = new AtoCallbackService(fastify.prisma);
+  const xmlService = new SbrXmlService();
 
   // -----------------------------------------------------------------------
   // SBR Submission Endpoints
@@ -256,5 +260,95 @@ export async function sbrRoutes(fastify: FastifyInstance) {
     const orgId = (request as any).organisationId;
     const token = await m2mService.getAccessToken(orgId, 'sandbox');
     return reply.send(token);
+  });
+
+  // -----------------------------------------------------------------------
+  // ATO Callback & Polling Endpoints
+  // -----------------------------------------------------------------------
+
+  /**
+   * POST /sbr/callback — ATO webhook callback endpoint
+   *
+   * Receives signed callbacks from ATO when submissions are processed.
+   * Verifies HMAC-SHA256 signature before processing.
+   */
+  fastify.post('/sbr/callback', async (request, reply) => {
+    const signature = (request.headers['x-ato-signature'] as string) ?? '';
+    const rawBody = typeof request.body === 'string' ? request.body : JSON.stringify(request.body);
+    const userId = (request as any).userId ?? 'system';
+
+    const result = await callbackService.processCallback(rawBody, signature, userId);
+
+    if (!result.verified) {
+      return reply.status(401).send({ error: result.error });
+    }
+
+    if (result.error) {
+      return reply.status(404).send({ error: result.error, payload: result.payload });
+    }
+
+    return reply.send({ status: 'processed', payload: result.payload });
+  });
+
+  /**
+   * GET /sbr/webhook-status — Check if webhook verification is configured
+   */
+  fastify.get('/sbr/webhook-status', async (_request, reply) => {
+    return reply.send({
+      configured: callbackService.isWebhookConfigured(),
+    });
+  });
+
+  /**
+   * POST /sbr/poll — Poll pending submissions for status updates
+   */
+  fastify.post('/sbr/poll', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const results = await callbackService.pollPendingSubmissions(orgId);
+    return reply.send({ polled: results.length, results });
+  });
+
+  // -----------------------------------------------------------------------
+  // XML Preview Endpoints
+  // -----------------------------------------------------------------------
+
+  /**
+   * POST /sbr/preview/bas-xml — Preview BAS XML that would be submitted
+   */
+  fastify.post('/sbr/preview/bas-xml', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const { basReturnId } = z.object({ basReturnId: z.string().min(1) }).parse(request.body);
+
+    const payload = await sbrService.buildBasPayload(orgId, basReturnId);
+    const xml = xmlService.buildBasXml(payload as any);
+
+    return reply.type('application/xml').send(xml);
+  });
+
+  /**
+   * POST /sbr/preview/stp-xml — Preview STP XML that would be submitted
+   */
+  fastify.post('/sbr/preview/stp-xml', async (request, reply) => {
+    const body = QueueStpSubmissionSchema.parse(request.body);
+    const orgId = (request as any).organisationId;
+
+    const org = await (fastify.prisma as any).organisation.findUnique({
+      where: { id: orgId },
+    });
+
+    const payload = sbrService.buildStpPayload(
+      org?.dspSoftwareId ?? 'PENDING_REGISTRATION',
+      org?.abn ?? '',
+      {
+        eventType: body.eventType,
+        payPeriodStart: body.payPeriodStart,
+        payPeriodEnd: body.payPeriodEnd,
+        paymentDate: body.paymentDate,
+        employees: body.employees,
+      },
+    );
+    const xml = xmlService.buildStpXml(payload as any);
+
+    return reply.type('application/xml').send(xml);
   });
 }
