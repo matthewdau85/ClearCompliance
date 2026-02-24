@@ -205,6 +205,26 @@ model Organisation {
   abn          String?
   acn          String?
 
+  /// Tax Registration Profile (populated from ABR + user input)
+  gstRegistered     Boolean @default(false)
+  paygwRegistered   Boolean @default(false)
+  isEmployer        Boolean @default(false)
+  fbtLiable         Boolean @default(false)
+  paygiLiable       Boolean @default(false)
+  fuelTaxCredits    Boolean @default(false)
+  wetLiable         Boolean @default(false)
+  lctLiable         Boolean @default(false)
+  basFrequency      String  @default("QUARTERLY") // MONTHLY or QUARTERLY
+  simplerBas        Boolean @default(false)        // Simpler BAS (G1, 1A, 1B only)
+
+  /// ABR-populated entity details
+  entityType        String?  // Company, Individual, Trust, etc.
+  entityName        String?  // Registered entity name from ABR
+  abnStatus         String?  // Active or Cancelled
+  gstRegisteredFrom String?  // GST registration date from ABR
+  state             String?  // Business state (NSW, VIC, etc.)
+  postcode          String?  // Business postcode
+
   /// Reconciliation variance threshold (e.g. 0.01 = 1%). Configurable per org.
   reconciliationThresholdPercent Float @default(0.01)
 

@@ -7,9 +7,10 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { Action } from '@clearcompliance/shared';
+import { Action, isValidABN } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
+import { AbrLookupService, AbrLookupError } from '../services/abrLookupService.js';
 
 const UpdateSettingsSchema = z.object({
   abn: z.string().max(20).optional().nullable(),
@@ -225,6 +226,268 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       });
 
       return { settings: org };
+    },
+  );
+
+  // ─── ABR Lookup ──────────────────────────────────────────────────────────
+  const abrService = new AbrLookupService();
+
+  fastify.get(
+    '/abr/lookup/:abn',
+    {
+      schema: {
+        tags: ['abr'],
+        summary: 'Look up ABN details from ABR',
+        params: {
+          type: 'object',
+          properties: { abn: { type: 'string' } },
+          required: ['abn'],
+        },
+      },
+    },
+    async (request, reply) => {
+      requireAuth(request);
+      const { abn } = request.params as { abn: string };
+
+      try {
+        const result = await abrService.lookupABN(abn);
+        return { entity: result };
+      } catch (err) {
+        if (err instanceof AbrLookupError) {
+          const statusMap: Record<string, number> = {
+            INVALID_ABN: 400,
+            NOT_FOUND: 404,
+            SERVICE_UNAVAILABLE: 503,
+            API_ERROR: 502,
+          };
+          return reply
+            .status(statusMap[err.code] ?? 500)
+            .send({ error: err.message, code: err.code });
+        }
+        throw err;
+      }
+    },
+  );
+
+  fastify.get(
+    '/abr/status',
+    {
+      schema: {
+        tags: ['abr'],
+        summary: 'Check if ABR lookup is available',
+      },
+    },
+    async (request) => {
+      requireAuth(request);
+      return { available: abrService.isAvailable() };
+    },
+  );
+
+  // ─── Tax Registration Profile ────────────────────────────────────────────
+
+  const TaxRegistrationSchema = z.object({
+    gstRegistered: z.boolean().optional(),
+    paygwRegistered: z.boolean().optional(),
+    isEmployer: z.boolean().optional(),
+    fbtLiable: z.boolean().optional(),
+    paygiLiable: z.boolean().optional(),
+    fuelTaxCredits: z.boolean().optional(),
+    wetLiable: z.boolean().optional(),
+    lctLiable: z.boolean().optional(),
+    basFrequency: z.enum(['MONTHLY', 'QUARTERLY']).optional(),
+    simplerBas: z.boolean().optional(),
+    entityType: z.string().max(50).optional().nullable(),
+    entityName: z.string().max(200).optional().nullable(),
+    abnStatus: z.enum(['Active', 'Cancelled']).optional().nullable(),
+    gstRegisteredFrom: z.string().max(20).optional().nullable(),
+    state: z.string().max(10).optional().nullable(),
+    postcode: z.string().max(10).optional().nullable(),
+  });
+
+  fastify.get(
+    '/org/tax-registration',
+    {
+      schema: {
+        tags: ['settings'],
+        summary: 'Get tax registration profile',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          id: true,
+          abn: true,
+          gstRegistered: true,
+          paygwRegistered: true,
+          isEmployer: true,
+          fbtLiable: true,
+          paygiLiable: true,
+          fuelTaxCredits: true,
+          wetLiable: true,
+          lctLiable: true,
+          basFrequency: true,
+          simplerBas: true,
+          entityType: true,
+          entityName: true,
+          abnStatus: true,
+          gstRegisteredFrom: true,
+          state: true,
+          postcode: true,
+        },
+      });
+      if (!org) throw new Error('Organisation not found');
+      return { taxRegistration: org };
+    },
+  );
+
+  fastify.patch(
+    '/org/tax-registration',
+    {
+      schema: {
+        tags: ['settings'],
+        summary: 'Update tax registration profile',
+        body: {
+          type: 'object',
+          properties: {
+            gstRegistered: { type: 'boolean' },
+            paygwRegistered: { type: 'boolean' },
+            isEmployer: { type: 'boolean' },
+            fbtLiable: { type: 'boolean' },
+            paygiLiable: { type: 'boolean' },
+            fuelTaxCredits: { type: 'boolean' },
+            wetLiable: { type: 'boolean' },
+            lctLiable: { type: 'boolean' },
+            basFrequency: { type: 'string', enum: ['MONTHLY', 'QUARTERLY'] },
+            simplerBas: { type: 'boolean' },
+            entityType: { type: 'string', nullable: true },
+            entityName: { type: 'string', nullable: true },
+            abnStatus: { type: 'string', enum: ['Active', 'Cancelled'], nullable: true },
+            gstRegisteredFrom: { type: 'string', nullable: true },
+            state: { type: 'string', nullable: true },
+            postcode: { type: 'string', nullable: true },
+          },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const body = TaxRegistrationSchema.parse(request.body);
+
+      const data: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (value !== undefined) data[key] = value;
+      }
+
+      const org = await fastify.prisma.organisation.update({
+        where: { id: auth.organisationId },
+        data,
+        select: {
+          id: true,
+          abn: true,
+          gstRegistered: true,
+          paygwRegistered: true,
+          isEmployer: true,
+          fbtLiable: true,
+          paygiLiable: true,
+          fuelTaxCredits: true,
+          wetLiable: true,
+          lctLiable: true,
+          basFrequency: true,
+          simplerBas: true,
+          entityType: true,
+          entityName: true,
+          abnStatus: true,
+          gstRegisteredFrom: true,
+          state: true,
+          postcode: true,
+        },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { updatedFields: Object.keys(body), scope: 'taxRegistration' },
+      });
+
+      return { taxRegistration: org };
+    },
+  );
+
+  // ─── ABR Auto-populate ───────────────────────────────────────────────────
+
+  fastify.post(
+    '/org/abr-populate',
+    {
+      schema: {
+        tags: ['abr', 'settings'],
+        summary: 'Look up ABN from ABR and auto-populate tax registration',
+        body: {
+          type: 'object',
+          properties: { abn: { type: 'string' } },
+          required: ['abn'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const { abn } = request.body as { abn: string };
+
+      if (!isValidABN(abn)) {
+        return reply.status(400).send({ error: 'Invalid ABN checksum' });
+      }
+
+      let lookupResult;
+      try {
+        lookupResult = await abrService.lookupABN(abn);
+      } catch (err) {
+        if (err instanceof AbrLookupError) {
+          const statusMap: Record<string, number> = {
+            INVALID_ABN: 400,
+            NOT_FOUND: 404,
+            SERVICE_UNAVAILABLE: 503,
+            API_ERROR: 502,
+          };
+          return reply
+            .status(statusMap[err.code] ?? 500)
+            .send({ error: err.message, code: err.code });
+        }
+        throw err;
+      }
+
+      // Auto-populate org fields from ABR data
+      await fastify.prisma.organisation.update({
+        where: { id: auth.organisationId },
+        data: {
+          abn: lookupResult.abn,
+          entityType: lookupResult.entityType,
+          entityName: lookupResult.entityName.fullName,
+          abnStatus: lookupResult.abnStatus,
+          gstRegistered: lookupResult.gstRegistered,
+          gstRegisteredFrom: lookupResult.gstRegisteredFrom,
+          state: lookupResult.state,
+          postcode: lookupResult.postcode,
+        },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { source: 'ABR', abn: lookupResult.abn },
+      });
+
+      return { entity: lookupResult, populated: true };
     },
   );
 }

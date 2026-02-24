@@ -20,6 +20,7 @@ import {
   UpdateBasAdjustmentsRequestSchema,
 } from '@clearcompliance/shared';
 import { BasService } from '../services/basService.js';
+import { BasLabelConfigService } from '../services/basLabelConfigService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { RefundVerificationService } from '../services/refundVerificationService.js';
 import {
@@ -1192,6 +1193,58 @@ export async function basRoutes(fastify: FastifyInstance) {
       const result = service.calculateAnnualAdjustment(body);
 
       return { adjustment: result };
+    },
+  );
+
+  // ─── BAS Label Configuration ─────────────────────────────────────────────
+
+  /**
+   * GET /bas/labels
+   *
+   * Returns the applicable BAS labels for the current organisation
+   * based on its tax registration profile and BAS reporting mode.
+   */
+  fastify.get(
+    '/bas/labels',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Get applicable BAS labels for the organisation',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.BAS_READ);
+
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          gstRegistered: true,
+          paygwRegistered: true,
+          isEmployer: true,
+          fbtLiable: true,
+          paygiLiable: true,
+          fuelTaxCredits: true,
+          wetLiable: true,
+          lctLiable: true,
+          simplerBas: true,
+        },
+      });
+
+      if (!org) throw new Error('Organisation not found');
+
+      const labelService = new BasLabelConfigService();
+      const labels = labelService.getApplicableLabels(org);
+      const overrides = labelService.getOverrideLabels(org);
+      const categories = labelService.getApplicableCategories(org);
+      const mode = labelService.getReportingMode(org.simplerBas);
+
+      return {
+        reportingMode: mode,
+        applicableCategories: categories,
+        totalLabels: labels.length,
+        labels,
+        overrideFields: overrides,
+      };
     },
   );
 }
