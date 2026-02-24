@@ -51,17 +51,23 @@ function determineEntryType(transaction: Transaction): LedgerEntryType {
     return transaction.amountCents > 0 ? 'GST_COLLECTED' : 'GST_PAID';
   }
 
-  // Super guarantee contributions
-  if (combined.includes('super') || combined.includes('superannuation')) {
+  // Super guarantee contributions — require explicit super context
+  if (
+    (category.includes('super') || category.includes('superannuation')) &&
+    !combined.includes('supermarket') &&
+    !combined.includes('superstore')
+  ) {
     return 'SUPER_CONTRIBUTED';
   }
 
-  // PAYGW — tax withholding (not "tax refund" or "tax return")
+  // PAYGW — tax withholding (not "tax refund", "tax return", "credit")
   if (
-    (category.includes('tax') || category.includes('withhold')) &&
+    (category.includes('tax') || category.includes('withhold') || category.includes('paygw')) &&
     !combined.includes('refund') &&
     !combined.includes('return') &&
-    !combined.includes('credit')
+    !combined.includes('credit') &&
+    !combined.includes('uber') &&
+    !combined.includes('taxi')
   ) {
     return 'PAYGW_WITHHELD';
   }
@@ -89,9 +95,14 @@ function determineEntryType(transaction: Transaction): LedgerEntryType {
     return 'FUNDING_ALLOCATED';
   }
 
-  // Default: use ADJUSTMENT for now but flag for review
-  // In production, these should be held as PENDING_REVIEW
-  return 'ADJUSTMENT';
+  // Explicit adjustments — only if category explicitly indicates an adjustment
+  if (category.includes('adjustment') || category.includes('correction')) {
+    return 'ADJUSTMENT';
+  }
+
+  // Unclassified — transactions that don't match any known category.
+  // These appear in a separate review queue, not mixed with manual adjustments.
+  return 'UNCLASSIFIED' as LedgerEntryType;
 }
 
 export class TransactionImportService {

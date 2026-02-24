@@ -75,7 +75,7 @@ describe('AccountTypeZod', () => {
 });
 
 describe('LedgerEntryTypeZod', () => {
-  it('should accept all 19 entry types', () => {
+  it('should accept all 20 entry types', () => {
     const validTypes = [
       'FUNDING_ALLOCATED',
       'PAYROLL_GROSS',
@@ -96,6 +96,7 @@ describe('LedgerEntryTypeZod', () => {
       'LCT_REFUNDABLE',
       'NON_CASH_BENEFIT',
       'PAYG_CREDIT',
+      'UNCLASSIFIED',
     ];
 
     validTypes.forEach((type) => {

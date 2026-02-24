@@ -82,5 +82,6 @@ export const LedgerEntryTypeZod = z.enum([
   'LCT_REFUNDABLE',
   'NON_CASH_BENEFIT',
   'PAYG_CREDIT',
+  'UNCLASSIFIED',
 ]);
 export type LedgerEntryType = z.infer<typeof LedgerEntryTypeZod>;

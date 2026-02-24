@@ -4,12 +4,14 @@
  * API endpoints for managing connector credentials, integrations, and sync operations.
  */
 
+import { createHmac } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { ConnectorCredentialService } from '../services/connectorCredentialService.js';
 import { ConnectorIntegrationService } from '../services/connectorIntegrationService.js';
 import { TransactionImportService } from '../services/transactionImportService.js';
+import { PayToService } from '../services/paytoService.js';
 import {
   Action,
   CreateConnectorCredentialRequestSchema,
@@ -1426,6 +1428,83 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         fastify.log.error({ err }, 'Xero webhook processing failed');
         // Return 200 to prevent Xero from disabling webhooks
         return reply.status(200).send();
+      }
+    },
+  );
+
+  /**
+   * POST /connectors/webhooks/payto
+   * Receive PayTo payment gateway webhook events (5.3a-c)
+   *
+   * Handles agreement lifecycle (PENDING → ACTIVE) and payment
+   * settlement (SUBMITTED → SETTLED/FAILED/REVERSED) events.
+   */
+  fastify.post(
+    '/connectors/webhooks/payto',
+    {
+      schema: {
+        tags: ['connectors'],
+        summary: 'Receive PayTo payment gateway webhook events',
+      },
+    },
+    async (request, reply) => {
+      const signature = request.headers['x-payto-signature'] as string | undefined;
+      const rawBody = JSON.stringify(request.body);
+
+      try {
+        const config = loadConfigOrExit();
+        const webhookSecret = config.security?.payToWebhookSecret as string | undefined;
+
+        // Verify HMAC-SHA256 signature if secret configured
+        if (webhookSecret && signature) {
+          const expected = createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+          if (signature !== expected) {
+            fastify.log.warn('PayTo webhook: invalid signature');
+            return reply.status(401).send({ error: 'Invalid signature' });
+          }
+        }
+
+        const body = request.body as {
+          eventType: string;
+          mandateId?: string;
+          paymentRef?: string;
+          newStatus?: string;
+          payload?: Record<string, unknown>;
+        };
+
+        fastify.log.info(
+          { eventType: body.eventType, mandateId: body.mandateId, paymentRef: body.paymentRef },
+          'PayTo webhook received',
+        );
+
+        const paytoService = new PayToService(fastify.prisma);
+
+        if (body.eventType === 'agreement.status_changed' && body.mandateId && body.newStatus) {
+          // Agreement lifecycle: PENDING → ACTIVE, ACTIVE → SUSPENDED, etc.
+          await paytoService.handleAgreementWebhook(
+            body.mandateId,
+            body.newStatus as 'ACTIVE' | 'SUSPENDED' | 'REVOKED',
+            body.payload ?? {},
+          );
+        } else if (
+          body.eventType === 'payment.status_changed' &&
+          body.paymentRef &&
+          body.newStatus
+        ) {
+          // Payment settlement: SUBMITTED → SETTLED/FAILED/REVERSED
+          await paytoService.handlePaymentWebhook(
+            body.paymentRef,
+            body.newStatus as 'SETTLED' | 'FAILED' | 'REVERSED',
+            body.payload ?? {},
+          );
+        } else {
+          fastify.log.info({ eventType: body.eventType }, 'PayTo webhook: unhandled event type');
+        }
+
+        return reply.status(200).send({ received: true });
+      } catch (err) {
+        fastify.log.error({ err }, 'PayTo webhook processing failed');
+        return reply.status(200).send({ received: true }); // Return 200 to prevent webhook disabling
       }
     },
   );

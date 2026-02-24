@@ -99,6 +99,7 @@ enum LedgerEntryType {
   LCT_REFUNDABLE
   NON_CASH_BENEFIT
   PAYG_CREDIT
+  UNCLASSIFIED
 }
 
 enum AccountType {
