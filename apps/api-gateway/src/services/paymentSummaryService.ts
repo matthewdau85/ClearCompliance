@@ -69,6 +69,40 @@ export interface PaymentSummaryResult {
   isFinalised: boolean;
 }
 
+/**
+ * Individual Non-Business Payment Summary
+ *
+ * Simplified payment summary for individual non-business payees
+ * (employees). Per ATO PAYG Payment Summary - Individual Non-Business
+ * (NAT 0046).
+ */
+export interface PaymentSummary {
+  payeeName: string;
+  tfn: string;
+  grossPaymentCents: number;
+  totalTaxWithheldCents: number;
+  reportableEmployerSuperCents: number;
+  periodFrom: Date;
+  periodTo: Date;
+}
+
+/**
+ * Annual Payment Summary Report
+ *
+ * Aggregate report across all employees for ATO annual reporting.
+ * Per ATO PAYG withholding — annual report (NAT 0053).
+ */
+export interface AnnualPaymentSummaryReport {
+  organisationId: string;
+  financialYear: string;
+  totalEmployeesPaid: number;
+  totalGrossPaymentsCents: number;
+  totalTaxWithheldCents: number;
+  totalSuperCents: number;
+  summaries: PaymentSummary[];
+  generatedAt: Date;
+}
+
 export class PaymentSummaryService {
   private auditService: AuditLogService;
 
@@ -242,6 +276,140 @@ export class PaymentSummaryService {
 
     return payload;
   }
+
+  /**
+   * Generate Individual Non-Business payment summaries for a financial year.
+   *
+   * Produces ATO NAT 0046 (PAYG Payment Summary - Individual Non-Business)
+   * data for each payee identified in the ledger entries.
+   *
+   * Aggregates PAYROLL_GROSS, PAYGW_WITHHELD, and SUPER_CONTRIBUTED entries
+   * grouped by payee (extracted from entry descriptions). When payee-level
+   * tracking is not available, produces an org-level total.
+   *
+   * @param organisationId - Organisation ID
+   * @param financialYear - Financial year string (e.g. "2025-26")
+   * @returns Array of individual payment summaries
+   */
+  async generateIndividualNonBusiness(
+    organisationId: string,
+    financialYear: string,
+  ): Promise<PaymentSummary[]> {
+    const { periodStart, periodEnd } = parseFyDates(financialYear);
+
+    // Fetch all relevant periods for this FY
+    const periods = await this.prisma.period.findMany({
+      where: {
+        organisationId,
+        startDate: { gte: periodStart },
+        endDate: { lte: periodEnd },
+      },
+      select: { id: true },
+    });
+
+    if (periods.length === 0) {
+      return [];
+    }
+
+    const periodIds = periods.map((p) => p.id);
+
+    // Fetch PAYROLL_GROSS, PAYGW_WITHHELD, and SUPER_CONTRIBUTED entries
+    const entries = await this.prisma.ledgerEntry.findMany({
+      where: {
+        organisationId,
+        periodId: { in: periodIds },
+        entryType: { in: ['PAYROLL_GROSS', 'PAYGW_WITHHELD', 'SUPER_CONTRIBUTED'] as any },
+      },
+      orderBy: { postedAt: 'asc' },
+    });
+
+    // Aggregate by payee
+    const payeeMap = new Map<
+      string,
+      { grossCents: number; taxWithheldCents: number; superCents: number }
+    >();
+
+    for (const entry of entries) {
+      const payeeName = extractEmployeeId(entry.description ?? 'Unknown');
+      const existing = payeeMap.get(payeeName) ?? {
+        grossCents: 0,
+        taxWithheldCents: 0,
+        superCents: 0,
+      };
+
+      const entryType = entry.entryType as string;
+      if (entryType === 'PAYROLL_GROSS') {
+        existing.grossCents += Math.abs(entry.amountCents);
+      } else if (entryType === 'PAYGW_WITHHELD') {
+        existing.taxWithheldCents += entry.amountCents;
+      } else if (entryType === 'SUPER_CONTRIBUTED') {
+        existing.superCents += entry.amountCents;
+      }
+
+      payeeMap.set(payeeName, existing);
+    }
+
+    // Build payment summaries
+    const summaries: PaymentSummary[] = [];
+    for (const [payeeName, data] of payeeMap) {
+      summaries.push({
+        payeeName,
+        tfn: '', // TFN not stored in ledger — populated from employee records
+        grossPaymentCents: data.grossCents,
+        totalTaxWithheldCents: data.taxWithheldCents,
+        reportableEmployerSuperCents: data.superCents,
+        periodFrom: periodStart,
+        periodTo: periodEnd,
+      });
+    }
+
+    return summaries;
+  }
+
+  /**
+   * Generate an Annual Payment Summary Report for a financial year.
+   *
+   * Produces the aggregate annual report data required for ATO PAYG
+   * withholding annual reporting (NAT 0053). Includes total employees
+   * paid, total gross, total withheld, and total super.
+   *
+   * @param organisationId - Organisation ID
+   * @param financialYear - Financial year string (e.g. "2025-26")
+   * @returns Annual report with aggregate totals and individual summaries
+   */
+  async generateAnnualReport(
+    organisationId: string,
+    financialYear: string,
+  ): Promise<AnnualPaymentSummaryReport> {
+    const summaries = await this.generateIndividualNonBusiness(organisationId, financialYear);
+
+    return {
+      organisationId,
+      financialYear,
+      totalEmployeesPaid: summaries.length,
+      totalGrossPaymentsCents: summaries.reduce((sum, s) => sum + s.grossPaymentCents, 0),
+      totalTaxWithheldCents: summaries.reduce((sum, s) => sum + s.totalTaxWithheldCents, 0),
+      totalSuperCents: summaries.reduce((sum, s) => sum + s.reportableEmployerSuperCents, 0),
+      summaries,
+      generatedAt: new Date(),
+    };
+  }
+}
+
+/**
+ * Parse a financial year string into start and end dates.
+ *
+ * @param financialYear - e.g. "2025-26"
+ * @returns Period start (1 July) and end (30 June) dates
+ */
+function parseFyDates(financialYear: string): { periodStart: Date; periodEnd: Date } {
+  const parts = financialYear.split('-');
+  const startYear = parts[0]?.length === 4 ? parts[0] : `20${parts[0] ?? '25'}`;
+  const endYear = parts[1]?.length === 4 ? parts[1] : `20${parts[1] ?? '26'}`;
+  return {
+    periodStart: new Date(`${startYear}-07-01T00:00:00.000Z`),
+    periodEnd: new Date(`${endYear}-06-30T23:59:59.999Z`),
+  };
 }
 
 /** Extract employee identifier from ledger entry description */
