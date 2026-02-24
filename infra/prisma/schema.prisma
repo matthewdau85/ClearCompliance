@@ -180,6 +180,8 @@ model User {
   mfaRequired    Boolean  @default(false)
   mfaMethod      String?  // "TOTP" | "WEBAUTHN"
   lastActivityAt DateTime? @db.Timestamptz
+  lastLoginAt    DateTime? @db.Timestamptz
+  preferences    Json?     @default("{}")
   organisationId String
   createdAt      DateTime @default(now()) @db.Timestamptz
   updatedAt      DateTime @updatedAt @db.Timestamptz
