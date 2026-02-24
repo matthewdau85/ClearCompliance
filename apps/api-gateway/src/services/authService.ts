@@ -310,6 +310,11 @@ export class AuthService {
       throw new UnauthorizedError('Organisation not found');
     }
 
+    // Fire-and-forget: track last login time
+    (this.prisma as any).user
+      .update({ where: { id: userId }, data: { lastLoginAt: new Date() } })
+      .catch(() => {});
+
     const tokens = await this.generateTokenPair(userId, organisationId, role as Role);
 
     return {
