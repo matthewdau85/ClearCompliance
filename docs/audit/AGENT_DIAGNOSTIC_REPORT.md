@@ -12,7 +12,7 @@ Scores 0–5 on how well this codebase supports autonomous agent operation.
 | Dimension | Score | Assessment |
 |-----------|-------|------------|
 | **Spec Clarity** | 3 | 95 docs, no machine-readable API contracts. See details below. |
-| **Test Surface** | 4 | 2,213+ tests, 5 packages, 55 route files. See details below. |
+| **Test Surface** | 4 | 2,213+ tests, 5 packages, 35 route files. See details below. |
 | **Modularity** | 4 | Clean separation across packages. See details below. |
 | **Determinism** | 3 | Pure tax calcs, but Date.now() in idempotency keys. See details below. |
 | **Side-effect Isolation** | 2 | Module-global mutable state, leaked timers. See details below. |
@@ -241,7 +241,7 @@ Ordered by impact/effort ratio. Each item is independently shippable.
 
 ## Summary
 
-The codebase is functionally complete (2,213+ tests, 55 route files, full RBAC, crypto controls) but has **3 concurrency/safety defects** (B2, F1, F4) that would cause cross-tenant data leaks under concurrent load. These are all fixable in under 3 hours.
+The codebase is functionally complete (2,213+ tests, 35 route files, full RBAC, crypto controls) but has **3 concurrency/safety defects** (B2, F1, F4) that would cause cross-tenant data leaks under concurrent load. These are all fixable in under 3 hours.
 
 The dominant bloat source is documentation (95 files, ~15K LOC for a 20K LOC codebase). Code itself is lean and well-structured.
 

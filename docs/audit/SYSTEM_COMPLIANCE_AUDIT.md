@@ -25,7 +25,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 32 tenant-scoped models |
 | 7 | Cryptography | 5 | 5 | AES-256-GCM, ED25519, SHA-256 |
 | 8 | Rate Limiting | 4 | 5 | In-memory only; Redis store documented in architecture |
-| 9 | API Routes | 5 | 5 | 55 route files under /v1/ prefix |
+| 9 | API Routes | 5 | 5 | 35 route files under /v1/ prefix |
 | 10 | Pre-commit Hooks | 5 | 5 | Husky v9 + lint-staged + commitlint |
 | 11 | Infrastructure as Code | 5 | 5 | 5 Terraform modules, 2 environments, remote state |
 | **TOTAL** | | **54** | **55** | **Normalized: 90/100** |
@@ -119,7 +119,7 @@ Key versioning support with rotation runbook documented.
 
 ### 9. API Routes (5/5)
 
-55 route files under `/v1/` prefix: accounts, allocations, audit, connectors, evidence, health, incidents, ledger, obligations, periods, reconciliation, regulator, regulatorTokens, search, snapshots, tax, team, billing, exports, bas, organisation, payees, learning, featureFlags, payTo, outboundPayments, and more.
+35 route files under `/v1/` prefix: accounts, allocations, audit, connectors, evidence, health, incidents, ledger, obligations, periods, reconciliation, regulator, regulatorTokens, search, snapshots, tax, team, billing, exports, bas, organisation, payees, learning, featureFlags, payTo, outboundPayments, and more.
 
 OpenAPI spec via `@fastify/swagger` + `@fastify/swagger-ui`.
 
@@ -164,7 +164,7 @@ Total: **22 Terraform files**, 5 modules, 2 environments.
 |--------|----------------|---------------|--------|
 | System Score | 85/100 | 90/100 | +5 |
 | Test Count | 805 | 2,213+ | +1,408 |
-| Route Modules | 16 | 55 | +39 |
+| Route Modules | 16 | 35 | +19 |
 | Security Scanners | 7 | 7 | Stable |
 | CI Workflows | 5 | 7 | +2 (deploy-aws, terraform-plan) |
 | Terraform Modules | 2 | 5 | +3 (ECS, ALB, CDN) |

@@ -52,7 +52,7 @@ ClearCompliance provides the following services through the APGMS platform:
 | Web Application | React + Vite SPA | Primary interface accessed via modern web browsers |
 | Desktop Application | Electron | Standalone application with embedded PostgreSQL for offline-capable operation |
 | Mobile Application | Capacitor (iOS/Android) | Native mobile wrapper for on-the-go compliance monitoring |
-| REST API | Fastify | Programmatic access to all platform capabilities via ~167 HTTP endpoints |
+| REST API | Fastify | Programmatic access to all platform capabilities via ~204 HTTP endpoints |
 
 ---
 
@@ -109,7 +109,7 @@ The system is designed to meet the following requirements:
 
 | Component | Technology | Source Files | Description |
 |-----------|-----------|-------------|-------------|
-| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 55 route files, ~167 endpoints |
+| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 35 route files, ~204 endpoints |
 | Web Application | React + Vite + TypeScript | `apps/webapp/` | Single-page application for compliance management |
 | Desktop Application | Electron | `desktop-app/` | Standalone app with embedded PostgreSQL |
 | Mobile Application | Capacitor | `mobile-app/` | Native mobile wrapper (iOS/Android) |

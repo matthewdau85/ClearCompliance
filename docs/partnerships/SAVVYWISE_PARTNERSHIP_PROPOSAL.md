@@ -17,7 +17,7 @@ This proposal outlines a partnership structure where SavvyWise's tax intelligenc
 
 **Why now:**
 - SavvyWise is 7 months post-incorporation, seed-funded ($600K at $10M valuation), with 500+ firm registrations and no software integrations. A strategic integration partnership would accelerate their value proposition without diverting engineering from core product.
-- ClearCompliance is pre-scale but architecturally complete (169 API endpoints, 2,200+ tests, 8 tax types, Ed25519-signed evidence packs). Adding authoritative tax research intelligence addresses the #1 gap identified in our product assessment: regulatory change latency.
+- ClearCompliance is pre-scale but architecturally complete (204 API endpoints, 2,211+ tests, 8 tax types, Ed25519-signed evidence packs). Adding authoritative tax research intelligence addresses the #1 gap identified in our product assessment: regulatory change latency.
 - Neither company competes with the other. The overlap is zero. The complementarity is near-total.
 
 **What we propose:**
@@ -386,7 +386,7 @@ Assume $500/mo platform fee + $0.03/query, 200 queries/firm/month:
 
 | Fear | Mitigation |
 |------|-----------|
-| SavvyWise builds compliance features | SavvyWise is a 2-person team focused on research. Building a compliance platform with 169 endpoints, 2,200 tests, and payment automation is a multi-year effort. Not a realistic near-term threat. |
+| SavvyWise builds compliance features | SavvyWise is a 2-person team focused on research. Building a compliance platform with 204 endpoints, 2,211 tests, and payment automation is a multi-year effort. Not a realistic near-term threat. |
 | SavvyWise API instability | Pilot validates reliability before deep integration. Circuit breaker pattern on CC side. Fallback to CC's existing chatbot if SW API is unavailable. |
 | SavvyWise shuts down | Early-stage risk. Mitigation: no hard dependency. All CC features work without SW. SW integration is additive, not required. |
 | SavvyWise acquired by a competitor | IP and data clauses in the partnership agreement. CC retains all customer data. 90-day wind-down period if acquisition changes terms. |
@@ -474,7 +474,7 @@ Assume $500/mo platform fee + $0.03/query, 200 queries/firm/month:
 | Lever | Detail |
 |-------|--------|
 | **First integration offer** | SavvyWise has zero integrations. CC's offer is novel and can set the terms template for all future SW partnerships. |
-| **Technical readiness** | 169 API endpoints, existing AI infrastructure (consent, chatbot, anomaly detection), partner-ready architecture. CC can ship the integration in weeks, not months. |
+| **Technical readiness** | 204 API endpoints, existing AI infrastructure (consent, chatbot, anomaly detection), partner-ready architecture. CC can ship the integration in weeks, not months. |
 | **Compliance depth** | No other Australian platform offers CC's combination: evidence packs, hash-chained audit, reconciliation-gated locking, automated payment. SW can't find this elsewhere. |
 | **Patent portfolio** | Provisional patent on evidence pack system (Ed25519 + hash chain). This IP has licensing value if the partnership deepens. |
 

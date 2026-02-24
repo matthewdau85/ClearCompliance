@@ -35,8 +35,8 @@ Metrics updated to v1.37.0 ground truth:
 
 | Find | Replace With | Files Changed |
 |------|-------------|---------------|
-| `158` / `169` / `~190` endpoints | `~167 HTTP endpoints` | ~25 |
-| `30` / `32` route files | `55 route files` | ~8 |
+| `158` / `169` / `~190` endpoints | `204 HTTP endpoints` | ~25 |
+| `30` / `32` route files | `35 route files` | ~8 |
 | `290+ source files` | `416 source files` | ~8 |
 | `2,211` / `2,211+` tests | `2,213+ tests` | ~45 |
 | `49` / `41` / `30` tenant-scoped | `32 tenant-scoped models` | ~12 |
@@ -444,7 +444,7 @@ enum RefundVerificationStatus {
 **Action:** Engage an OWASP-certified penetration testing firm.
 
 **Scope:**
-- API endpoint security (all 167 endpoints)
+- API endpoint security (all 204 endpoints)
 - Authentication/authorization bypass attempts
 - SQL injection, XSS, CSRF testing
 - Tenant isolation red-teaming

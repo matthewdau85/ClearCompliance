@@ -17,21 +17,23 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,213+ |
-| Total test files | 99 |
-| Webapp tests | 163 / 21 files |
-| API Gateway tests | 778 / 60 files |
-| Shared tests | 372 / 21 files |
-| Plugin tests | 444 / 6 files |
-| Connector tests | 56 / 3 files |
-| HTTP endpoints | 167 |
-| Route files | 55 |
-| Tenant-scoped models | 32 |
+| Total tests | 2,211 |
+| Total test files | 146 |
+| Webapp tests | 246 / 23 files |
+| API Gateway tests | 931 / 68 files |
+| Shared tests | 476 / 24 files |
+| Plugin tests | 439 / 6 files |
+| Connector tests | 112 / 6 files |
+| HTTP endpoints (business) | 204 |
+| HTTP endpoints (total incl. health) | 206 |
+| Route files | 35 |
+| Prisma models | 43 |
+| Service files | 41 |
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
 | Version | v1.37.0 (display: 1.0) |
-| Source files | 416 |
+| Source files | 462 |
 | Pages | 50 |
 
 ---
@@ -44,9 +46,9 @@
 |------|-------------|---------------|----------|
 | 215 | 16 tenant-scoped models | 49 | **Compulsory** |
 | 271 | 5 roles, 43+ actions | 6 roles, 48 actions | **Compulsory** |
-| 331 | 200 source files | 290+ | Nice to have |
-| 332 | 22 route files | 28 | Nice to have |
-| 333 | 101 endpoints (99+2) | 158 (156+2) | **Compulsory** |
+| 331 | 200 source files | 462 | Nice to have |
+| 332 | 22 route files | 35 | Nice to have |
+| 333 | 101 endpoints (99+2) | 206 (204+2) | **Compulsory** |
 | 341-345 | Per-package test breakdown (921/517/125/112) | 778/372/163/56 | **Compulsory** |
 
 **Verdict:** Compulsory — this is a flagship assessment document referenced by investor docs.
@@ -69,11 +71,11 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 88 | 31 route files, ~190 endpoints | 32 route files, ~190 endpoints | **Compulsory** |
+| 88 | 31 route files, ~190 endpoints | 35 route files, ~204 endpoints | **Compulsory** |
 | 122, 224 | 30 tenant models | 49 | **Compulsory** |
-| 369 | ~190 endpoints | 158 | **Compulsory** |
+| 369 | ~190 endpoints | 204 | **Compulsory** |
 | 402 | 127 test files | 126 | Nice to have |
-| 403 | ~190 endpoints | 158 | **Compulsory** |
+| 403 | ~190 endpoints | 204 | **Compulsory** |
 | 407 | 30+ tenant-isolated | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — this is the primary fundraising readiness document.
@@ -85,7 +87,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 41, 148 | 30 tenant-scoped models | 49 | **Compulsory** |
-| 358 | ~190 endpoints | 158 | **Compulsory** |
+| 358 | ~190 endpoints | 204 | **Compulsory** |
 
 **Verdict:** Compulsory — multi-discipline assessment referenced in strategic synthesis.
 
@@ -119,7 +121,7 @@
 | 35-39 | Per-package breakdown (447/265/79/63/15) | 778/372/444/163/56 | **Compulsory** |
 | 530 | 5 roles, 43 actions | 6 roles, 48 actions | **Compulsory** |
 | 531 | Prisma on 41 models | 49 models | **Compulsory** |
-| 537, 546 | 169 / 72 endpoints | 158 | **Compulsory** |
+| 537, 546 | 169 / 72 endpoints | 204 | **Compulsory** |
 | 538, 552 | 10 pages, 12+ components | 25+ pages | **Compulsory** |
 | 548-550 | 5 roles, 5 tax types, 41 models | 6 roles, 8 tax types, 49 models | **Compulsory** |
 
@@ -131,7 +133,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 11 | ~190 endpoints | 158 | **Compulsory** |
+| 11 | ~190 endpoints | 204 | **Compulsory** |
 
 **Verdict:** Compulsory — investor-facing production readiness assessment.
 
@@ -141,7 +143,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 32, 51 | ~190 endpoints | 158 | Nice to have |
+| 32, 51 | ~190 endpoints | 204 | Nice to have |
 
 **Verdict:** Nice to have — cross-panel synthesis, narrative document.
 
@@ -195,7 +197,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 23 | ~190 API endpoints | 158 | **Compulsory** |
+| 23 | ~190 API endpoints | 204 | **Compulsory** |
 | 85, 140 | "20+ sidebar items" | Progressive disclosure (8 default, expands after wizard) | Nice to have |
 
 **Verdict:** Compulsory — this IS the investor document.
@@ -216,7 +218,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 35 | ~190 HTTP endpoints | 158 | **Compulsory** |
+| 35 | ~190 HTTP endpoints | 204 | **Compulsory** |
 | 46 | 40+ capabilities | 48 actions | Nice to have |
 | 47 | Prisma on 24 models | 49 models | **Compulsory** |
 
@@ -228,7 +230,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 443, 614 | ~190 endpoints | 158 | **Compulsory** |
+| 443, 614 | ~190 endpoints | 204 | **Compulsory** |
 
 **Verdict:** Compulsory — startup execution plan with investor positioning.
 
@@ -252,7 +254,7 @@
 |------|-------------|---------------|----------|
 | 116, 183, 249 | 5 roles / 43 actions | 6 roles / 48 actions | **Compulsory** |
 | 118-124 | Missing Agent role | Add AGENT role | **Compulsory** |
-| 184 | 31 route modules | 28 | Nice to have |
+| 184 | 31 route modules | 35 | Nice to have |
 
 **Verdict:** Compulsory — customer/investor-facing marketing material.
 
@@ -265,7 +267,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 83 | 24 tenant-scoped models | 49 | **Compulsory** |
-| 152 | ~190 endpoints / 31 route files | ~190 endpoints / 32 route files | **Compulsory** |
+| 164 | ~190 endpoints / 32 route files | ~204 endpoints / 35 route files | **Compulsory** |
 
 **Verdict:** Compulsory — the first file anyone reads.
 
@@ -275,7 +277,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 50 | ~190 endpoints | 158 | **Compulsory** |
+| 50 | ~167 endpoints, 55 route files | ~204 endpoints, 35 route files | **Compulsory** |
 | 84 | 23 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — core architecture document.
@@ -286,7 +288,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 48, 357, 1225 | ~190 endpoints | 158 | **Compulsory** |
+| 49, 358, 1225 | ~167/~190 endpoints, 55/32 route modules | ~204 endpoints, 35 route modules | **Compulsory** |
 | 164, 244, 1166 | 30 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — detailed technical walkthrough for due diligence.
@@ -297,7 +299,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 25 | ~190 endpoints | 158 | Nice to have |
+| 27 | ~190 endpoints | ~204 endpoints | Nice to have |
 | 66 | 94 actions | 48 actions | **Compulsory** |
 
 **Verdict:** Compulsory — documentation index, first point of navigation.
@@ -330,12 +332,16 @@
 
 | Stale Value | Correct Value | Occurrences | Files |
 |-------------|---------------|-------------|-------|
-| ~190 endpoints | 158 | 15+ | 12 files |
+| ~167/~190 endpoints | 204 | 15+ | 12 files |
+| 30/31/32/55 route files | 35 | 10+ | 8 files |
+| 33/34/36 services | 41 | 5+ | 4 files |
+| 35/37/41 Prisma models | 43 | 5+ | 4 files |
 | 16/23/24/30/32 tenant models | 49 | 20+ | 14 files |
 | 43/41/40+ RBAC actions | 48 | 8+ | 6 files |
 | 5 roles | 6 roles | 4+ | 3 files |
 | Per-package test breakdowns | Updated values | 6+ | 4 files |
-| 2,044 tests / 117 files | 2,211 / 126 | 4 | 1 file |
+| 2,044/2,213 tests / 99-127 files | 2,211 / 146 | 4+ | 3 files |
+| 290/416 source files | 462 | 3+ | 2 files |
 
 ### Missing Feature Mentions (Across All Stale Files)
 

@@ -21,7 +21,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 | Total source files (non-test) | ~600 |
 | Total test files | ~139 |
 | Total tests | 2,213+ (0 failures) |
-| HTTP endpoints | 167 |
+| HTTP endpoints | 204 |
 | Prisma schema models | 32 tenant-isolated |
 | Database migrations | 27 |
 | Prisma schema | 1,294 lines |
@@ -30,7 +30,7 @@ ClearCompliance is a full-stack Australian compliance platform spanning web, des
 
 | Component | LOC | Description |
 |---|---|---|
-| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 55 route files, services, middleware |
+| API Gateway (`apps/api-gateway/src/`) | ~26,300 | Fastify REST API, 35 route files, services, middleware |
 | Webapp (`apps/webapp/src/`) | ~38,100 | React + Vite SPA, 40+ pages, progressive disclosure |
 | Shared Library (`packages/shared/src/`) | ~5,500 | Contracts, validators, shared types, utilities |
 | Tax Plugins (`packages/plugins/src/`) | ~3,400 | 5 financial year rule sets (au-2021 through au-2025) |

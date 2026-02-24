@@ -68,15 +68,15 @@ ClearCompliance/
 
 **Current:** v1.37.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,211 tests passing across 127 files
+**Test Coverage:** 2,211 tests passing across 146 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 937 | 68 |
+| api-gateway | 931 | 68 |
 | shared | 476 | 24 |
 | plugins | 439 | 6 |
 | webapp | 246 | 23 |
-| connectors | 113 | 6 |
+| connectors | 112 | 6 |
 
 ### Core Platform
 - Period management with locking, archival, and audit trail
@@ -161,7 +161,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-~190 HTTP endpoints across 32 route files, all under the `/v1/` prefix.
+~204 HTTP endpoints across 35 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo
 

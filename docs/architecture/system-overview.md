@@ -30,7 +30,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 │  │ Middleware │ Context  │ Idempotency      │    │
 │  └───────────┴──────────┴──────────────────┘    │
 │  ┌───────────────────────────────────────────┐  │
-│  │         Service Layer (33 services)        │  │
+│  │         Service Layer (41 services)        │  │
 │  └───────────────────────┬───────────────────┘  │
 │  ┌───────────────────────┴───────────────────┐  │
 │  │       Prisma ORM + Middleware Stack        │  │
@@ -47,7 +47,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (~167 HTTP endpoints, 55 route files, 36 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (~204 HTTP endpoints, 35 route files, 41 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 14 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
@@ -85,7 +85,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.3 Service Layer
 
-36 services encapsulate business logic. Key patterns:
+41 services encapsulate business logic. Key patterns:
 
 - **Constructor injection**: Services accept `PrismaClient` instance
 - **Transaction support**: Atomic operations via `prisma.$transaction()`
@@ -94,7 +94,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.4 Route Organisation
 
-55 route files registered under `/v1/` prefix:
+35 route files registered under `/v1/` prefix:
 
 | Category | Routes | Endpoints |
 |----------|--------|-----------|
@@ -137,7 +137,7 @@ Dual-mode client: JWT-based for production, demo client for `VITE_DEMO_MODE=true
 
 ### 6.1 Database
 
-PostgreSQL 15 with Prisma ORM. Schema contains approximately 35 models covering:
+PostgreSQL 15 with Prisma ORM. Schema contains approximately 43 models covering:
 
 - **Core**: Organisation, User, Period, Account, LedgerEntry
 - **Compliance**: BasReturn, Obligation, EvidencePack

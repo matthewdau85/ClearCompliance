@@ -45,7 +45,7 @@
 
 ### 1.3 API Surface
 
-55 route files registering ~167 HTTP endpoints (165 business + 2 health) under `/v1/` prefix:
+35 route files registering ~204 HTTP endpoints (204 business + 2 health) under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|

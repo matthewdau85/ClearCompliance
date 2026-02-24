@@ -118,7 +118,7 @@ The ISMS of ClearCompliance Pty Ltd covers the design, development, deployment, 
 
 | System/Service | Description | Data Classification |
 |----------------|-------------|---------------------|
-| **APGMS API Gateway** | Fastify REST API with 167 HTTP endpoints across 55 route files; processes tax calculations, BAS preparation, ledger operations, evidence generation | Confidential |
+| **APGMS API Gateway** | Fastify REST API with 204 HTTP endpoints across 35 route files; processes tax calculations, BAS preparation, ledger operations, evidence generation | Confidential |
 | **APGMS Webapp** | React + Vite single-page application with 50 pages; user interface for all compliance operations | Internal |
 | **APGMS Desktop App** | Electron wrapper with embedded PostgreSQL; offline-capable desktop client | Confidential |
 | **APGMS Mobile App** | Capacitor-based iOS/Android application wrapping the React webapp | Internal |
@@ -241,7 +241,7 @@ The following are explicitly excluded from the ISMS scope, with justification:
 │  │  │   API    │  │  Webapp  │  │ Desktop │  │  Mobile  │  │              │
 │  │  │ Gateway  │  │  (React) │  │(Electron)│  │(Capacitor)│  │              │
 │  │  │ (Fastify)│  │  50 pgs  │  │         │  │         │  │              │
-│  │  │ 167 eps  │  │         │  │         │  │         │  │              │
+│  │  │ 204 eps  │  │         │  │         │  │         │  │              │
 │  │  └────┬─────┘  └─────────┘  └─────────┘  └─────────┘  │              │
 │  │       │                                                   │              │
 │  │  ┌────▼──────────────────────────────────────────────┐   │              │

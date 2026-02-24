@@ -46,8 +46,8 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 55 route modules (~167 endpoints)
-│   │   │   ├── services/     # 34 business logic services
+│   │   │   ├── routes/       # 35 route modules (~204 endpoints)
+│   │   │   ├── services/     # 41 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
 │   │   └── vitest.config.ts
@@ -75,7 +75,7 @@ ClearCompliance/
 │           └── au-20XX/      # 5 year-specific plugins (2021-2025)
 ├── infra/
 │   └── prisma/
-│       └── schema.prisma     # 37 models, relations, indexes
+│       └── schema.prisma     # 43 models, relations, indexes
 ├── desktop-app/              # Electron wrapper with embedded PostgreSQL
 ├── mobile-app/               # Capacitor wrapper for iOS/Android
 ├── docs/                     # 120+ documentation files
@@ -269,7 +269,7 @@ Accounting agents can manage multiple client organisations. The `AgentClientAcce
 
 ## 6. Data Layer (Prisma)
 
-### 6.1 Schema Overview (37 models)
+### 6.1 Schema Overview (43 models)
 
 ```
 Organisation ─┬── User
@@ -315,7 +315,7 @@ Organisation ─┬── User
 
 ## 7. Service Layer
 
-34 services encapsulate all business logic. Every service follows this pattern:
+41 services encapsulate all business logic. Every service follows this pattern:
 
 ```typescript
 export class FooService {
@@ -355,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-32 route modules register ~190 HTTP endpoints under `/v1/`:
+35 route modules register ~204 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -365,7 +365,7 @@ const v1 = await fastify.register(async (v1) => {
   await v1.register(ledgerRoutes);
   await v1.register(basRoutes);
   await v1.register(outboundPaymentRoutes);
-  // ... 25 more route modules
+  // ... 28 more route modules
 }, { prefix: '/v1' });
 ```
 
@@ -1001,15 +1001,15 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,213+ automated tests** across 99 test files:
+**2,211 automated tests** across 146 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 921 | 68 |
-| shared | 517 | 25 |
-| plugins | 444 | 6 |
-| webapp | 125 | 19 |
-| connectors | 113 | 6 |
+| api-gateway | 931 | 68 |
+| shared | 476 | 24 |
+| plugins | 439 | 6 |
+| webapp | 246 | 23 |
+| connectors | 112 | 6 |
 
 ### 21.2 Test Patterns
 
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.37.0*
-*Source: 416 files, 41 models, ~167 endpoints, 2,213+ tests*
+*Source: 462 files, 43 models, ~204 endpoints, 2,211 tests*

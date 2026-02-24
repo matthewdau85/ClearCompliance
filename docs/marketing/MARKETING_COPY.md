@@ -244,7 +244,7 @@ Replace your spreadsheet-based PAYGW tracking with a system that's provably corr
 
 ### RegTech / Compliance Teams
 
-Integrate via the REST API. ~167 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
+Integrate via the REST API. ~204 endpoints documented with OpenAPI 3.1. Idempotent operations. Deterministic outputs. Built for automation.
 
 ---
 
@@ -253,7 +253,7 @@ Integrate via the REST API. ~167 endpoints documented with OpenAPI 3.1. Idempote
 ### By the Numbers
 
 - **2,213+ automated tests** across 99 test files (0 failures)
-- **~167 API endpoints** across 55 route modules
+- **~204 API endpoints** across 35 route modules
 - **36 documented controls** (SOC-style control catalogue)
 - **6 RBAC roles** with 48 granular action permissions
 - **9 federal tax types** across 5 financial year plugins (+ Medicare Levy config)
@@ -303,7 +303,7 @@ Integrate via the REST API. ~167 endpoints documented with OpenAPI 3.1. Idempote
 | Mobile app (iOS/Android) | Yes | Limited or none |
 | Multi-tenant with 3-layer isolation | Yes | Shared database |
 | 2,213+ automated tests | Yes | Unknown |
-| Open API (REST + OpenAPI 3.1, ~167 endpoints) | Yes | Proprietary or limited |
+| Open API (REST + OpenAPI 3.1, ~204 endpoints) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 
 ---

@@ -85,7 +85,7 @@
 
 ## 2. Backend Completeness — EXCELLENT (97%)
 
-### API Routes (55 route files, 167 HTTP endpoints)
+### API Routes (35 route files, 204 HTTP endpoints)
 
 | Domain | Status |
 |--------|--------|
@@ -366,7 +366,7 @@ pnpm demo:seed && pnpm dev
 
 **Strengths:**
 
-- Comprehensive feature set (50 pages, 167 HTTP endpoints)
+- Comprehensive feature set (50 pages, 204 HTTP endpoints)
 - Excellent demo data and seed scripts
 - Strong technical architecture
 - Good documentation (125 docs)
@@ -400,8 +400,8 @@ pnpm demo:seed && pnpm dev
 |--------|-------|
 | Total tests | 2,213+ (0 failures) |
 | Test files | 99 |
-| API endpoints | 167 |
-| Route files | 55 |
+| API endpoints | 204 |
+| Route files | 35 |
 | Source files | 416 |
 | Webapp pages | 50 |
 | Prisma models | 32 tenant-isolated |
