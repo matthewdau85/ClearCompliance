@@ -47,6 +47,7 @@ export const TENANT_SCOPED_MODELS = [
   'Subscription',
   'BillingInvoice',
   'RefundVerification',
+  'SbrSubmission',
 ];
 
 /** Operations that read data and need filtering */

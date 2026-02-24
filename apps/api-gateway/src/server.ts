@@ -47,6 +47,7 @@ import { outboundPaymentRoutes } from './routes/outboundPayments.js';
 import { billingRoutes } from './routes/billing.js';
 import { teamRoutes } from './routes/team.js';
 import { atoMonitorRoutes } from './routes/atoMonitor.js';
+import { sbrRoutes } from './routes/sbr.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -261,6 +262,7 @@ async function main() {
       await v1.register(billingRoutes);
       await v1.register(teamRoutes);
       await v1.register(atoMonitorRoutes);
+      await v1.register(sbrRoutes);
     },
     { prefix: '/v1' },
   );

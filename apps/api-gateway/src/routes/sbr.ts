@@ -1,0 +1,260 @@
+/**
+ * SBR (Standard Business Reporting) Routes
+ *
+ * Endpoints for managing SBR submissions to the ATO:
+ * - Queue BAS/STP submissions
+ * - Process submission queue
+ * - View submission status
+ * - Manage dead-letter queue
+ * - M2M credential management
+ *
+ * @module @clearcompliance/api-gateway
+ */
+
+import type { FastifyInstance } from 'fastify';
+import { SbrSubmissionService } from '../services/sbrSubmissionService.js';
+import { M2MCredentialService } from '../services/m2mCredentialService.js';
+import { z } from 'zod';
+
+const QueueBasSubmissionSchema = z.object({
+  basReturnId: z.string().min(1),
+});
+
+const QueueStpSubmissionSchema = z.object({
+  eventType: z.enum(['STP_PAYROLL', 'STP_FINALISATION', 'STP_UPDATE']),
+  sourceEntityId: z.string().min(1),
+  payPeriodStart: z.string().min(1),
+  payPeriodEnd: z.string().min(1),
+  paymentDate: z.string().min(1),
+  employees: z
+    .array(
+      z.object({
+        tfn: z.string().min(1),
+        firstName: z.string().min(1),
+        surname: z.string().min(1),
+        grossCents: z.number().int(),
+        paygwWithheldCents: z.number().int(),
+        superCents: z.number().int(),
+        ytdGrossCents: z.number().int(),
+        ytdPaygwCents: z.number().int(),
+        ytdSuperCents: z.number().int(),
+        isFinalised: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+});
+
+const ListSubmissionsSchema = z.object({
+  status: z
+    .enum(['QUEUED', 'SUBMITTING', 'SUBMITTED', 'ACCEPTED', 'REJECTED', 'DEAD_LETTER'])
+    .optional(),
+  type: z.enum(['BAS_LODGMENT', 'STP_PAYROLL', 'STP_FINALISATION', 'STP_UPDATE']).optional(),
+  sourceEntityId: z.string().optional(),
+});
+
+const StoreCredentialSchema = z.object({
+  dspSoftwareId: z.string().min(1),
+  privateKeyPem: z.string().min(1),
+  publicKeyFingerprint: z.string().min(1),
+  tokenEndpoint: z.string().url().optional(),
+  expiresAt: z.string().datetime().optional(),
+});
+
+export async function sbrRoutes(fastify: FastifyInstance) {
+  const sbrService = new SbrSubmissionService(fastify.prisma);
+  const m2mService = new M2MCredentialService(fastify.prisma);
+
+  // -----------------------------------------------------------------------
+  // SBR Submission Endpoints
+  // -----------------------------------------------------------------------
+
+  /**
+   * POST /sbr/queue/bas — Queue a BAS lodgment for SBR submission
+   */
+  fastify.post('/sbr/queue/bas', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const userId = (request as any).userId;
+    const body = QueueBasSubmissionSchema.parse(request.body);
+
+    const payload = await sbrService.buildBasPayload(orgId, body.basReturnId);
+
+    const submission = await sbrService.queueSubmission({
+      organisationId: orgId,
+      type: 'BAS_LODGMENT',
+      sourceEntityId: body.basReturnId,
+      sourceEntityType: 'BasReturn',
+      payload,
+      actorUserId: userId,
+      requestId: (request as any).requestId,
+    });
+
+    return reply.status(201).send(submission);
+  });
+
+  /**
+   * POST /sbr/queue/stp — Queue an STP event for SBR submission
+   */
+  fastify.post('/sbr/queue/stp', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const userId = (request as any).userId;
+    const body = QueueStpSubmissionSchema.parse(request.body);
+
+    // Get org credentials for payload
+    const org = await (fastify.prisma as any).organisation.findUnique({
+      where: { id: orgId },
+    });
+
+    const payload = sbrService.buildStpPayload(
+      org?.dspSoftwareId ?? 'PENDING_REGISTRATION',
+      org?.abn ?? '',
+      {
+        eventType: body.eventType,
+        payPeriodStart: body.payPeriodStart,
+        payPeriodEnd: body.payPeriodEnd,
+        paymentDate: body.paymentDate,
+        employees: body.employees,
+      },
+    );
+
+    const submission = await sbrService.queueSubmission({
+      organisationId: orgId,
+      type: body.eventType,
+      sourceEntityId: body.sourceEntityId,
+      sourceEntityType: 'STPEvent',
+      payload,
+      actorUserId: userId,
+      requestId: (request as any).requestId,
+    });
+
+    return reply.status(201).send(submission);
+  });
+
+  /**
+   * POST /sbr/submissions/:id/process — Process a queued submission
+   */
+  fastify.post('/sbr/submissions/:id/process', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const userId = (request as any).userId;
+
+    const result = await sbrService.processSubmission(id, userId);
+    return reply.send(result);
+  });
+
+  /**
+   * GET /sbr/submissions — List submissions
+   */
+  fastify.get('/sbr/submissions', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const query = ListSubmissionsSchema.parse(request.query);
+
+    const submissions = await sbrService.listSubmissions(orgId, query as any);
+    return reply.send(submissions);
+  });
+
+  /**
+   * GET /sbr/submissions/:id — Get submission details
+   */
+  fastify.get('/sbr/submissions/:id', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const { id } = request.params as { id: string };
+
+    const submission = await sbrService.getSubmission(orgId, id);
+    if (!submission) return reply.status(404).send({ error: 'Submission not found' });
+
+    return reply.send(submission);
+  });
+
+  /**
+   * GET /sbr/dead-letter — Get dead-letter queue
+   */
+  fastify.get('/sbr/dead-letter', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const items = await sbrService.getDeadLetterQueue(orgId);
+    return reply.send(items);
+  });
+
+  /**
+   * POST /sbr/dead-letter/:id/requeue — Requeue a dead-lettered submission
+   */
+  fastify.post('/sbr/dead-letter/:id/requeue', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const userId = (request as any).userId;
+
+    const result = await sbrService.requeueDeadLetter(id, userId);
+    return reply.send(result);
+  });
+
+  /**
+   * POST /sbr/process-retry-queue — Process retryable submissions
+   */
+  fastify.post('/sbr/process-retry-queue', async (request, reply) => {
+    const userId = (request as any).userId;
+    const results = await sbrService.processRetryQueue(userId);
+    return reply.send({ processed: results.length, results });
+  });
+
+  /**
+   * POST /sbr/process-delayed — Catch-up processing for delayed submissions
+   */
+  fastify.post('/sbr/process-delayed', async (request, reply) => {
+    const userId = (request as any).userId;
+    const results = await sbrService.processDelayedCatchUp(userId);
+    return reply.send({ processed: results.length, results });
+  });
+
+  // -----------------------------------------------------------------------
+  // M2M Credential Endpoints
+  // -----------------------------------------------------------------------
+
+  /**
+   * POST /sbr/credentials — Store M2M credential
+   */
+  fastify.post('/sbr/credentials', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const userId = (request as any).userId;
+    const body = StoreCredentialSchema.parse(request.body);
+
+    const result = await m2mService.storeCredential(
+      orgId,
+      {
+        dspSoftwareId: body.dspSoftwareId,
+        privateKeyPem: body.privateKeyPem,
+        publicKeyFingerprint: body.publicKeyFingerprint,
+        tokenEndpoint: body.tokenEndpoint ?? m2mService.getEndpoints('sandbox').token,
+        expiresAt: body.expiresAt ? new Date(body.expiresAt) : undefined,
+      },
+      userId,
+      (request as any).requestId,
+    );
+
+    return reply.status(201).send(result);
+  });
+
+  /**
+   * GET /sbr/credentials — Get credential status (no secrets returned)
+   */
+  fastify.get('/sbr/credentials', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const validation = await m2mService.validateCredential(orgId);
+    return reply.send(validation);
+  });
+
+  /**
+   * DELETE /sbr/credentials — Delete M2M credential
+   */
+  fastify.delete('/sbr/credentials', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const userId = (request as any).userId;
+    await m2mService.deleteCredential(orgId, userId, (request as any).requestId);
+    return reply.status(204).send();
+  });
+
+  /**
+   * POST /sbr/credentials/token — Get access token (for testing)
+   */
+  fastify.post('/sbr/credentials/token', async (request, reply) => {
+    const orgId = (request as any).organisationId;
+    const token = await m2mService.getAccessToken(orgId, 'sandbox');
+    return reply.send(token);
+  });
+}

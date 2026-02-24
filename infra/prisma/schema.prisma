@@ -59,6 +59,22 @@ enum RefundVerificationStatus {
   OFFSET
 }
 
+enum SbrSubmissionStatus {
+  QUEUED
+  SUBMITTING
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+  DEAD_LETTER
+}
+
+enum SbrSubmissionType {
+  BAS_LODGMENT
+  STP_PAYROLL
+  STP_FINALISATION
+  STP_UPDATE
+}
+
 // ============================================================================
 // PHASE B: LEDGER + ACCOUNTS
 // ============================================================================
@@ -249,6 +265,12 @@ model Organisation {
   subscriptions    Subscription[]
   billingInvoices       BillingInvoice[]
   refundVerifications   RefundVerification[]
+  sbrSubmissions        SbrSubmission[]
+
+  /// DSP Software ID for SBR lodgment
+  dspSoftwareId         String?
+  /// myGovID M2M credential reference (encrypted, stored in ConnectorCredential)
+  m2mCredentialId       String?
 
   /// Agent-client relationships (when this org is an agent)
   agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
@@ -882,6 +904,57 @@ model RefundVerification {
   @@index([organisationId])
   @@index([organisationId, status])
   @@map("refund_verifications")
+}
+
+// ============================================================================
+// SBR SUBMISSION QUEUE (Standard Business Reporting)
+// ============================================================================
+
+model SbrSubmission {
+  id                String              @id @default(cuid())
+  organisationId    String
+  type              SbrSubmissionType
+  status            SbrSubmissionStatus @default(QUEUED)
+  idempotencyKey    String              @unique
+
+  /// Reference to the source record (basReturnId or STP eventId)
+  sourceEntityId    String
+  sourceEntityType  String              // "BasReturn" | "STPEvent"
+
+  /// SBR XML/JSON payload (stored for retry/audit)
+  payload           Json                @db.JsonB
+
+  /// ATO receipt ID (populated on ACCEPTED)
+  atoReceiptId      String?
+  /// ATO reference number
+  atoReferenceNumber String?
+
+  /// Retry tracking
+  retryCount        Int                 @default(0)
+  maxRetries        Int                 @default(4)
+  nextRetryAt       DateTime?           @db.Timestamptz
+  lastError         String?             @db.Text
+
+  /// Outage tracking — submission accepted but processing delayed
+  isDelayed         Boolean             @default(false)
+  delayReason       String?
+
+  /// Submission timing
+  queuedAt          DateTime            @default(now()) @db.Timestamptz
+  submittedAt       DateTime?           @db.Timestamptz
+  respondedAt       DateTime?           @db.Timestamptz
+  deadLetteredAt    DateTime?           @db.Timestamptz
+
+  createdAt         DateTime            @default(now()) @db.Timestamptz
+  updatedAt         DateTime            @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId])
+  @@index([status])
+  @@index([status, nextRetryAt])
+  @@index([organisationId, sourceEntityId])
+  @@map("sbr_submissions")
 }
 
 // ============================================================================
