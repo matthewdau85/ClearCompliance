@@ -2,7 +2,7 @@
 
 **Version:** 1.1
 **Date:** 2026-02-25
-**Status:** In Progress (2 of 6 phases complete)
+**Status:** In Progress (3 of 6 phases complete)
 **Platform Version:** 1.37.0
 
 ---
@@ -225,7 +225,11 @@ Phase 1 (role-based navigation) is recommended first so that AGENT users see the
 
 ---
 
-## Phase 3: Onboarding and Guided Experiences
+## Phase 3: Onboarding and Guided Experiences — COMPLETE
+
+> **Status:** COMPLETE (2026-02-25)
+> **Commit:** See main branch HEAD
+> **Files:** 12 new/modified files, 33 new tests (16 API + 17 webapp)
 
 ### Goal
 
@@ -536,13 +540,13 @@ Phases 1-5 should be complete. This phase polishes the entire application.
 |-------|------|----------|------------------|----------|---------|-----------------|
 | 1 | Role-Based Navigation and Progressive Disclosure | P0 - Critical | **COMPLETE** | `useNavVisibility` hook, `RoleGuard` component, simplified mode toggle | None (RBAC already enforced) | Sidebar shows 5-8 items for agents, 10 for simplified mode, full for admins |
 | 2 | Unified BAS Workflow | P0 - Critical | **COMPLETE** | Inline step panels, `InlineBasReview`, `InlineEvidenceTrigger` | `/v1/bas/workflow-status` aggregation endpoint | Full BAS cycle completable without leaving workflow page |
-| 3 | Onboarding and Guided Experiences | P1 - High | 9-11 days | Production tour, `ContextualTooltip`, `ReEngagementBanner`, `ProductionTransitionWizard` | User preferences, re-engagement endpoint | First-run tour, contextual tooltips, quarterly re-engagement |
+| 3 | Onboarding and Guided Experiences | P1 - High | **COMPLETE** | Production tour, `ContextualTooltip`, `ReEngagementBanner`, `ProductionTransitionWizard` | User preferences, re-engagement endpoint | First-run tour, contextual tooltips, quarterly re-engagement |
 | 4 | Accessibility (WCAG 2.1 AA) | P1 - High | 10-12 days | Skip link, focus management, `AccessibleChart`, colour contrast, form errors, modal focus trap | Accessible PDF evidence packs | Zero axe-core critical violations, full keyboard navigation |
 | 5 | Mobile Optimisation | P2 - Medium | 8-10 days | `BottomSheet`, `MobileBasView`, `OfflineIndicator`, pull-to-refresh, touch targets | `/v1/sync/status`, `/v1/sync/queue` | BAS usable on mobile, offline indicator, 48px touch targets |
 | 6 | Performance and Polish | P2 - Medium | 8-10 days | Lazy loading, `ApiErrorBoundary`, prefetching, skeleton consistency, React Query optimisation | `/v1/health/detailed` | Bundle size -40%, Lighthouse > 90, consistent skeletons |
 
-**Completed: Phases 1 & 2** (P0 Critical — both delivered 25 Feb 2026)
-**Remaining effort: 35-43 days** (Phases 3-6, approximately 7-9 weeks at solo dev pace)
+**Completed: Phases 1, 2 & 3** (Phases 1-2 P0 Critical, Phase 3 P1 High — all delivered 25 Feb 2026)
+**Remaining effort: 26-32 days** (Phases 4-6, approximately 5-7 weeks at solo dev pace)
 
 ### Recommended Execution Order
 
@@ -566,8 +570,9 @@ Phases 2 and 3 can run in parallel after Phase 1 is complete. Phase 4 should fol
 | Endpoint | Method | Phase | Service File |
 |----------|--------|-------|-------------|
 | `GET /v1/bas/workflow-status` | GET | 2 | `basWorkflowService.ts` |
-| `PATCH /v1/users/:id/preferences` | PATCH | 3 | `userPreferenceService.ts` |
-| `GET /v1/users/me/re-engagement` | GET | 3 | `userPreferenceService.ts` |
+| `GET /v1/users/me/preferences` | GET | 3 | `routes/userPreferences.ts` |
+| `PATCH /v1/users/me/preferences` | PATCH | 3 | `routes/userPreferences.ts` |
+| `GET /v1/users/me/re-engagement` | GET | 3 | `routes/userPreferences.ts` |
 | `GET /v1/sync/status` | GET | 5 | `syncStatusService.ts` |
 | `POST /v1/sync/queue` | POST | 5 | `syncStatusService.ts` |
 | `GET /v1/health/detailed` | GET | 6 | `healthDetailedService.ts` |
