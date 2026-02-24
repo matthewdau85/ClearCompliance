@@ -33,21 +33,33 @@ interface QBOTokenResponse {
   token_type: string;
 }
 
+interface QBOPurchase {
+  Id: string;
+  TxnDate: string;
+  TotalAmt: number;
+  DocNumber?: string;
+  PrivateNote?: string;
+  PaymentType?: string;
+  Line?: Array<{
+    Amount: number;
+    AccountBasedExpenseLineDetail?: {
+      AccountRef: { value: string; name?: string };
+    };
+  }>;
+}
+
 interface QBOQueryResponse {
   QueryResponse?: {
-    Purchase?: Array<{
-      Id: string;
-      TxnDate: string;
-      TotalAmt: number;
-      DocNumber?: string;
-      PrivateNote?: string;
-    }>;
+    Purchase?: QBOPurchase[];
     Account?: Array<{
       Id: string;
       Name: string;
       AcctNum?: string;
     }>;
     JournalEntry?: { Id: string };
+    maxResults?: number;
+    startPosition?: number;
+    totalCount?: number;
   };
   JournalEntry?: { Id: string };
 }
@@ -195,7 +207,12 @@ export class QuickBooksConnector extends OAuthConnector {
 
     const fromDate = options?.fromDate?.toISOString().split('T')[0] || '';
     const toDate = options?.toDate?.toISOString().split('T')[0] || '';
-    const query = `SELECT * FROM Purchase WHERE TxnDate >= '${fromDate}' AND TxnDate <= '${toDate}'`;
+    const limit = options?.limit ?? 100;
+    const startPosition = options?.cursor ? parseInt(options.cursor, 10) : 1;
+
+    const query =
+      `SELECT * FROM Purchase WHERE TxnDate >= '${fromDate}' AND TxnDate <= '${toDate}'` +
+      ` STARTPOSITION ${startPosition} MAXRESULTS ${limit}`;
 
     const url = `${this.apiUrl}/company/${this.realmId}/query?query=${encodeURIComponent(query)}`;
     const response = await fetch(url, {
@@ -212,23 +229,35 @@ export class QuickBooksConnector extends OAuthConnector {
     const data = (await response.json()) as QBOQueryResponse;
     const purchases = data.QueryResponse?.Purchase || [];
 
-    const transactions: Transaction[] = purchases.map((p) => ({
-      id: p.Id,
-      externalId: p.Id,
-      date: new Date(p.TxnDate),
-      description: p.PrivateNote || `Purchase ${p.Id}`,
-      amountCents: Math.round(Math.abs(p.TotalAmt) * 100),
-      currency: 'AUD',
-      type: 'debit' as const,
-      reference: p.DocNumber || undefined,
-      status: 'cleared',
-      sourceAccount: '',
-      metadata: {},
-    }));
+    const transactions: Transaction[] = purchases.map((p) => {
+      // Preserve sign — purchases are debits (negative), refunds may be positive
+      const amountCents = -Math.round(p.TotalAmt * 100);
+
+      // Extract account from first line item (if available)
+      const firstLine = p.Line?.[0];
+      const accountRef = firstLine?.AccountBasedExpenseLineDetail?.AccountRef;
+
+      return {
+        externalId: p.Id,
+        date: new Date(p.TxnDate),
+        description: p.PrivateNote || `Purchase ${p.Id}`,
+        amountCents,
+        category: accountRef?.name,
+        externalAccountId: accountRef?.value,
+        metadata: {
+          docNumber: p.DocNumber,
+          paymentType: p.PaymentType,
+          lineCount: p.Line?.length ?? 0,
+        },
+      };
+    });
+
+    // Pagination: if we got a full page, there may be more
+    const nextCursor = purchases.length >= limit ? String(startPosition + purchases.length) : null;
 
     return {
       transactions,
-      nextCursor: null,
+      nextCursor,
     };
   }
 
@@ -236,15 +265,33 @@ export class QuickBooksConnector extends OAuthConnector {
     this.ensureConnected();
     await this.ensureValidToken();
 
+    const isDebit = entry.amountCents >= 0;
+    const amount = Math.abs(entry.amountCents) / 100;
+
+    // Contra account: use configured contra or default clearing account
+    const contraAccountCode =
+      (this.config?.settings?.contraAccountCode as string) || entry.accountCode;
+
+    // Build balanced journal entry (debit + credit must match)
     const journalEntry = {
       Line: [
         {
           JournalEntryLineDetail: {
-            PostingType: entry.amountCents >= 0 ? 'Debit' : 'Credit',
+            PostingType: isDebit ? 'Debit' : 'Credit',
             AccountRef: { value: entry.accountCode },
           },
-          Amount: Math.abs(entry.amountCents) / 100,
+          Amount: amount,
           Description: entry.description,
+          DetailType: 'JournalEntryLineDetail',
+        },
+        {
+          JournalEntryLineDetail: {
+            PostingType: isDebit ? 'Credit' : 'Debit',
+            AccountRef: { value: contraAccountCode },
+          },
+          Amount: amount,
+          Description: `Contra: ${entry.description}`,
+          DetailType: 'JournalEntryLineDetail',
         },
       ],
       TxnDate: entry.date.toISOString().split('T')[0],

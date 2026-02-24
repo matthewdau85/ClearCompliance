@@ -22,6 +22,7 @@ import type {
   TransactionPage,
   AccountMapping,
   HealthStatus,
+  WebhookPayload,
 } from '../types.js';
 
 interface KeyPayBusiness {
@@ -34,6 +35,24 @@ interface KeyPayPayRun {
   payPeriodEnding: string;
   totalGrossPay: number;
   isFinalised: boolean;
+  totalNetPay?: number;
+  totalTax?: number;
+  totalSuperannuation?: number;
+  totalDeductions?: number;
+  employeeCount?: number;
+}
+
+interface KeyPayPayRunDetail {
+  employeeId: number;
+  employeeName: string;
+  grossEarnings: number;
+  taxWithheld: number;
+  superContribution: number;
+  netPay: number;
+  deductions: number;
+  allowances: number;
+  claimsTaxFreeThreshold: boolean;
+  employmentBasis: string;
 }
 
 export class KeyPayConnector extends BaseConnector {
@@ -154,10 +173,61 @@ export class KeyPayConnector extends BaseConnector {
       reference: `PR-${pr.id}`,
       status: pr.isFinalised ? 'cleared' : 'pending',
       sourceAccount: '',
-      metadata: {},
+      metadata: {
+        totalNetPay: pr.totalNetPay,
+        totalTax: pr.totalTax,
+        totalSuperannuation: pr.totalSuperannuation,
+        totalDeductions: pr.totalDeductions,
+        employeeCount: pr.employeeCount,
+        isFinalised: pr.isFinalised,
+      },
     }));
 
     return { transactions, nextCursor: null };
+  }
+
+  /**
+   * Fetch detailed pay run data including employee-level breakdown.
+   * Required for PAYGW reconciliation (employee gross, tax, super).
+   */
+  async fetchPayRunDetail(payRunId: string): Promise<KeyPayPayRunDetail[]> {
+    this.ensureConnected();
+
+    const url = `${this.apiUrl}/business/${this.businessId}/payrun/${payRunId}/details`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Basic ${Buffer.from(this.apiKey + ':').toString('base64')}`,
+        Accept: 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw this.createError('Failed to fetch pay run detail from KeyPay', 'API_ERROR');
+    }
+
+    return (await response.json()) as KeyPayPayRunDetail[];
+  }
+
+  /**
+   * Handle webhook events from KeyPay.
+   * KeyPay supports: PayRunCompleted, PayRunModified, EmployeeUpdated
+   */
+  async handleWebhook(payload: WebhookPayload): Promise<void> {
+    const data = payload.data as { Event?: string; PayRunId?: number; BusinessId?: string };
+    const eventType = data?.Event ?? payload.eventType;
+
+    this.log('info', 'KeyPay webhook received', { eventType, businessId: data?.BusinessId });
+
+    // Validate the webhook is for our registered business
+    if (data?.BusinessId && data.BusinessId !== this.businessId) {
+      this.log('warn', 'Webhook for different business', {
+        expected: this.businessId,
+        received: data.BusinessId,
+      });
+      return;
+    }
+
+    // Events are processed by the ingest pipeline; webhook just triggers re-sync
   }
 
   async getAccounts(): Promise<AccountMapping[]> {

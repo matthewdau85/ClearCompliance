@@ -27,6 +27,7 @@ import type {
   TransactionPage,
   AccountMapping,
   HealthStatus,
+  WebhookPayload,
 } from '../types.js';
 
 /**
@@ -450,6 +451,56 @@ export class BasiqConnector extends OAuthConnector {
     }
 
     return response.json() as Promise<T>;
+  }
+
+  /**
+   * Map Basiq transaction to normalized Transaction
+   */
+  /**
+   * Handle webhook events from Basiq.
+   *
+   * Basiq webhooks notify of:
+   * - transaction.created — new transactions available
+   * - transaction.updated — transaction status changed
+   * - connection.updated — bank connection status changed
+   * - consent.expired — user consent has expired
+   */
+  async handleWebhook(payload: WebhookPayload): Promise<void> {
+    const data = payload.data as {
+      type?: string;
+      connectionId?: string;
+      userId?: string;
+      transactionIds?: string[];
+    };
+
+    const eventType = data?.type ?? payload.eventType;
+
+    this.log('info', 'Basiq webhook received', {
+      eventType,
+      userId: data?.userId,
+      connectionId: data?.connectionId,
+      transactionCount: data?.transactionIds?.length,
+    });
+
+    // Validate webhook signature if configured
+    if (this.config?.settings?.webhookSecret && payload.signature) {
+      const { createHmac } = await import('node:crypto');
+      const expected = createHmac('sha256', this.config.settings.webhookSecret as string)
+        .update(payload.rawBody ?? '')
+        .digest('hex');
+
+      if (payload.signature !== expected) {
+        throw this.createError('Invalid webhook signature', 'AUTHENTICATION_FAILED');
+      }
+    }
+
+    // Events trigger re-sync via the ingest pipeline
+    // consent.expired needs special handling — flag integration as needing re-auth
+    if (eventType === 'consent.expired') {
+      this.log('warn', 'Basiq consent expired — re-authorization required', {
+        userId: data?.userId,
+      });
+    }
   }
 
   /**
