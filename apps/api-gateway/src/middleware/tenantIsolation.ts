@@ -46,6 +46,7 @@ export const TENANT_SCOPED_MODELS = [
   'TrustHold',
   'Subscription',
   'BillingInvoice',
+  'RefundVerification',
 ];
 
 /** Operations that read data and need filtering */

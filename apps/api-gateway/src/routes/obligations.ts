@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AuditLogService } from '../services/auditLogService.js';
+import { GicCalculator } from '@clearcompliance/shared';
 
 const ListObligationsQuerySchema = z.object({
   periodId: z.string().optional(),
@@ -478,6 +479,117 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       return { obligation: updated };
+    },
+  );
+
+  /**
+   * POST /obligations/:id/calculate-gic
+   *
+   * Calculate General Interest Charge (GIC) for an overdue obligation.
+   * Uses current ATO GIC rate (11.22% p.a. for 2025-26 Q3).
+   * Updates the obligation's GIC fields.
+   */
+  fastify.post(
+    '/obligations/:id/calculate-gic',
+    {
+      schema: {
+        tags: ['obligations'],
+        summary: 'Calculate GIC for overdue obligation',
+        description:
+          'Calculates the General Interest Charge accrued on an overdue tax obligation using the current ATO GIC rate.',
+        params: {
+          type: 'object',
+          required: ['id'],
+          properties: { id: { type: 'string' } },
+        },
+        body: {
+          type: 'object',
+          properties: {
+            asAtDate: { type: 'string', format: 'date-time' },
+            gicAnnualRate: { type: 'number', minimum: 0, maximum: 1 },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.OBLIGATION_UPDATE);
+      const { id } = request.params as { id: string };
+      const body = (request.body ?? {}) as {
+        asAtDate?: string;
+        gicAnnualRate?: number;
+      };
+
+      const obligation = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+      });
+
+      if (!obligation) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Obligation not found' });
+      }
+
+      if (obligation.status !== 'OVERDUE') {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'GIC can only be calculated for OVERDUE obligations',
+        });
+      }
+
+      // Default to 2025-26 Q3 GIC rate: 11.22% p.a.
+      const annualRate = body.gicAnnualRate ?? 0.1122;
+      const calc = new GicCalculator({
+        annualRate,
+        dailyRate: annualRate / 365,
+      });
+
+      const asAt = body.asAtDate ? new Date(body.asAtDate) : new Date();
+      const gicResult = calc.calculateBetweenDates(
+        obligation.amountCents,
+        obligation.dueDate,
+        asAt,
+      );
+
+      // Update obligation with GIC data (fields added in Phase 4 migration)
+      await (fastify.prisma.obligation as any).updateMany({
+        where: { id, organisationId: auth.organisationId },
+        data: {
+          gicAmountCents: gicResult.gicAmountCents,
+          gicDaysOverdue: gicResult.daysOverdue,
+          gicCalculatedAt: asAt,
+        },
+      });
+
+      const updated = await fastify.prisma.obligation.findFirst({
+        where: { id, organisationId: auth.organisationId },
+        include: { period: { select: { periodType: true, startDate: true, endDate: true } } },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Obligation',
+        entityId: id,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: {
+          subAction: 'GIC_CALCULATION',
+          gicAmountCents: gicResult.gicAmountCents,
+          gicDaysOverdue: gicResult.daysOverdue,
+          annualRate,
+        },
+      });
+
+      return {
+        obligation: updated,
+        gic: {
+          principalCents: gicResult.principalCents,
+          gicAmountCents: gicResult.gicAmountCents,
+          totalPayableCents: gicResult.totalPayableCents,
+          daysOverdue: gicResult.daysOverdue,
+          annualRate: gicResult.annualRate,
+          compounded: gicResult.compounded,
+        },
+      };
     },
   );
 };

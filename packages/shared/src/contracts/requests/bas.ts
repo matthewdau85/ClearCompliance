@@ -8,6 +8,29 @@ import { z } from 'zod';
 import { CuidZod } from '../validators/common.js';
 
 /**
+ * ATO-defined T8 reason codes for PAYG instalment variations.
+ * See ATO NAT 2517 — Business activity statement instructions.
+ */
+export const T8_REASON_CODES = [
+  '1', // Income changed
+  '2', // Deductions changed
+  '3', // Both income and deductions changed
+  '4', // Using a different calculation method
+  '5', // Other reason
+] as const;
+export type T8ReasonCode = (typeof T8_REASON_CODES)[number];
+
+/**
+ * ATO-defined F4 reason codes for FBT instalment variations.
+ */
+export const F4_REASON_CODES = [
+  '1', // FBT liability changed
+  '2', // Exempt from FBT
+  '3', // Other reason
+] as const;
+export type F4ReasonCode = (typeof F4_REASON_CODES)[number];
+
+/**
  * Prepare BAS Request
  *
  * POST /bas/prepare
@@ -72,11 +95,11 @@ export const BasOverridesSchema = z.object({
   t1InstalmentIncomeCents: z.number().int().min(0).optional(),
   t2InstalmentRateBasisPts: z.number().int().min(0).max(10000).optional(),
   t7VariedAmountCents: z.number().int().min(0).optional(),
-  t8ReasonCode: z.string().max(50).optional(),
+  t8ReasonCode: z.enum(T8_REASON_CODES).or(z.literal('')).optional(),
   // FBT Instalment (F labels)
   f2EstimatedTotalFBTCents: z.number().int().min(0).optional(),
   f3VariedAmountCents: z.number().int().min(0).optional(),
-  f4ReasonCode: z.string().max(50).optional(),
+  f4ReasonCode: z.enum(F4_REASON_CODES).or(z.literal('')).optional(),
 });
 export type BasOverrides = z.infer<typeof BasOverridesSchema>;
 

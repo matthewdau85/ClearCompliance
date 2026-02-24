@@ -50,6 +50,15 @@ enum PayToPaymentStatus {
   REVERSED
 }
 
+enum RefundVerificationStatus {
+  REFUND_EXPECTED
+  REFUND_NOTIFIED
+  INFO_REQUESTED
+  UNDER_REVIEW
+  RELEASED
+  OFFSET
+}
+
 // ============================================================================
 // PHASE B: LEDGER + ACCOUNTS
 // ============================================================================
@@ -72,6 +81,8 @@ enum LedgerEntryType {
   WET_PAYABLE
   LCT_PAYABLE
   LCT_REFUNDABLE
+  NON_CASH_BENEFIT
+  PAYG_CREDIT
 }
 
 enum AccountType {
@@ -236,7 +247,8 @@ model Organisation {
   payToAgreements  PayToAgreement[]
   outboundPayments OutboundPayment[]
   subscriptions    Subscription[]
-  billingInvoices  BillingInvoice[]
+  billingInvoices       BillingInvoice[]
+  refundVerifications   RefundVerification[]
 
   /// Agent-client relationships (when this org is an agent)
   agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
@@ -611,6 +623,12 @@ model Obligation {
   notes             String?
   version           Int              @default(1)
   deletedAt         DateTime?        @db.Timestamptz
+
+  /// GIC (General Interest Charge) tracking for overdue obligations
+  gicAmountCents    Int?             // Accrued GIC on overdue amount
+  gicDaysOverdue    Int?             // Days overdue for GIC calculation
+  gicCalculatedAt   DateTime?        @db.Timestamptz // When GIC was last recalculated
+
   createdAt         DateTime         @default(now()) @db.Timestamptz
   updatedAt         DateTime         @updatedAt @db.Timestamptz
 
@@ -825,13 +843,45 @@ model BasReturn {
   createdAt        DateTime @default(now()) @db.Timestamptz
   updatedAt        DateTime @updatedAt @db.Timestamptz
 
-  period           Period         @relation(fields: [periodId], references: [id])
-  organisation     Organisation   @relation(fields: [organisationId], references: [id])
-  payToPayment     PayToPayment?  @relation(fields: [payToPaymentId], references: [id])
+  period              Period              @relation(fields: [periodId], references: [id])
+  organisation        Organisation        @relation(fields: [organisationId], references: [id])
+  payToPayment        PayToPayment?       @relation(fields: [payToPaymentId], references: [id])
+  refundVerification  RefundVerification?
 
   @@index([organisationId])
   @@index([periodId])
   @@map("bas_returns")
+}
+
+// ============================================================================
+// REFUND VERIFICATION STATE MACHINE (TAA 1953 s 8AAZLGA)
+// ============================================================================
+
+model RefundVerification {
+  id                String                    @id @default(cuid())
+  organisationId    String
+  basReturnId       String                    @unique
+  status            RefundVerificationStatus  @default(REFUND_EXPECTED)
+  expectedAmountCents Int                     // Negative of totalPayableCents (refund owed)
+  retainedAmountCents Int?                    // Amount retained/offset by ATO
+  atoNoticeDate     DateTime?                 @db.Timestamptz
+  infoRequestDate   DateTime?                 @db.Timestamptz
+  releaseDate       DateTime?                 @db.Timestamptz
+  offsetAmountCents Int?                      // Amount offset against other tax debts
+  slaDay14Alert     Boolean                   @default(false)
+  slaDay30Alert     Boolean                   @default(false)
+  slaDay60Alert     Boolean                   @default(false)
+  evidenceChecklist Json?                     @db.JsonB
+  notes             String?                   @db.Text
+  createdAt         DateTime                  @default(now()) @db.Timestamptz
+  updatedAt         DateTime                  @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  basReturn    BasReturn    @relation(fields: [basReturnId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("refund_verifications")
 }
 
 // ============================================================================

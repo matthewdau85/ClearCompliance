@@ -131,9 +131,20 @@ export class BasService {
     const wetPayableEntries = entries.filter((e) => e.entryType === 'WET_PAYABLE');
     const lctPayableEntries = entries.filter((e) => e.entryType === 'LCT_PAYABLE');
     const lctRefundableEntries = entries.filter((e) => e.entryType === 'LCT_REFUNDABLE');
+    const nonCashBenefitEntries = entries.filter(
+      (e) => (e.entryType as string) === 'NON_CASH_BENEFIT',
+    );
+    const paygCreditEntries = entries.filter((e) => (e.entryType as string) === 'PAYG_CREDIT');
 
     // 4. Calculate PAYGW fields (W1-W5)
-    const w1Cents = payrollGrossEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    // W1 includes non-cash benefits (Div 14) — taxable value subject to withholding
+    const nonCashGrossCents = nonCashBenefitEntries.reduce(
+      (sum, e) => sum + Math.abs(e.amountCents),
+      0,
+    );
+    const w1Cents =
+      payrollGrossEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0) + nonCashGrossCents;
+    // W2 includes withholding on non-cash benefits
     const w2Cents = paygwWithheldEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const w3Cents = abnWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const w4Cents = w2Cents + w3Cents; // W4 = W2 + W3
@@ -192,8 +203,12 @@ export class BasService {
     // Effective FBT for Label 9: F3 (varied) overrides F1 (ATO-notified)
     const effectiveFbtCents = f3Cents > 0 ? f3Cents : f1Cents;
 
-    // 8. Calculate credit fields (5A-5B, 6A-6B — from manual overrides)
-    const label5ACents = overrides?.label5AInstalmentCreditCents ?? 0;
+    // 8. Calculate credit fields (5A-5B, 6A-6B — from manual overrides + ledger PAYG_CREDIT entries)
+    const ledgerCreditCents = paygCreditEntries.reduce(
+      (sum, e) => sum + Math.abs(e.amountCents),
+      0,
+    );
+    const label5ACents = (overrides?.label5AInstalmentCreditCents ?? 0) + ledgerCreditCents;
     const label5BCents = overrides?.label5BVariationCreditCents ?? 0;
     const label6ACents = overrides?.label6ADeferredInstalmentCents ?? 0;
     const label6BCents = overrides?.label6BDeferredCreditCents ?? 0;
@@ -234,7 +249,10 @@ export class BasService {
 
     // 12. Build field mapping with source entry IDs
     const fieldMapping: BASFieldMapping = {
-      w1: { cents: w1Cents, sourceEntryIds: payrollGrossEntries.map((e) => e.id) },
+      w1: {
+        cents: w1Cents,
+        sourceEntryIds: [...payrollGrossEntries, ...nonCashBenefitEntries].map((e) => e.id),
+      },
       w2: { cents: w2Cents, sourceEntryIds: paygwWithheldEntries.map((e) => e.id) },
       w3: { cents: w3Cents, sourceEntryIds: abnWithholdingEntries.map((e) => e.id) },
       w4: {
