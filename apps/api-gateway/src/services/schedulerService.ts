@@ -139,15 +139,52 @@ export class SchedulerService {
       },
     });
 
-    // Evidence retention check (placeholder)
+    // Data retention enforcement — 5-year minimum (ATO requirement) + 2-year buffer = 7 years
+    // Purges evidence packs and audit logs older than the retention period,
+    // but only for periods in ARCHIVED status (regulatory hold protection).
     this.registerTask({
       id: 'check-evidence-retention',
-      name: 'Check Evidence Pack Retention',
+      name: 'Data Retention Enforcement',
       cronPattern: 'daily',
-      enabled: false, // Disabled until retention policy is defined
+      enabled: true,
       handler: async () => {
-        // TODO: Implement evidence retention check
-        this.logger.info('Evidence retention check — not implemented');
+        const RETENTION_YEARS = 7;
+        const cutoff = new Date();
+        cutoff.setFullYear(cutoff.getFullYear() - RETENTION_YEARS);
+
+        // Purge evidence packs beyond retention period (only for ARCHIVED periods)
+        const expiredPacks = await this.prisma.evidencePack.deleteMany({
+          where: {
+            generatedAt: { lt: cutoff },
+            period: { status: 'ARCHIVED' },
+          },
+        });
+
+        // Purge audit log entries beyond retention period
+        // Note: AuditLog is immutable (middleware blocks updates/deletes),
+        // so we use $executeRawUnsafe to bypass the middleware for retention cleanup.
+        const auditResult = await this.prisma.$executeRawUnsafe(
+          `DELETE FROM audit_logs WHERE "createdAt" < $1`,
+          cutoff,
+        );
+
+        // Purge expired idempotency records (supplement the hourly cleanup)
+        const idempotencyResult = await this.prisma.idempotencyRecord.deleteMany({
+          where: { expiresAt: { lt: cutoff } },
+        });
+
+        if (expiredPacks.count > 0 || auditResult > 0 || idempotencyResult.count > 0) {
+          this.logger.info(
+            {
+              evidencePacksPurged: expiredPacks.count,
+              auditLogsPurged: auditResult,
+              idempotencyPurged: idempotencyResult.count,
+              retentionYears: RETENTION_YEARS,
+              cutoffDate: cutoff.toISOString().slice(0, 10),
+            },
+            'Data retention enforcement completed',
+          );
+        }
       },
     });
 

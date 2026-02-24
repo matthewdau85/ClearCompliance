@@ -39,15 +39,16 @@ export const mfaRoutes: FastifyPluginAsync = async (fastify) => {
     return new MfaService(fastify.prisma, mfaEncryptionKey, rpId, 'ClearCompliance', rpOrigin);
   }
 
+  // Create AuthService once at registration time (6.4j optimisation)
+  const cachedAuthService = new AuthService(
+    fastify.prisma,
+    config.security.jwtSecret ?? '',
+    config.security.jwtExpiresIn,
+    7,
+    config.security.jwtSecretPrevious,
+  );
   function getAuthService() {
-    const jwtSecret = config.security.jwtSecret ?? '';
-    return new AuthService(
-      fastify.prisma,
-      jwtSecret,
-      config.security.jwtExpiresIn,
-      7,
-      config.security.jwtSecretPrevious,
-    );
+    return cachedAuthService;
   }
 
   function getJwtSecret(): string {

@@ -389,7 +389,7 @@ export class BasService {
           // Calculated
           gstPayableCents,
           totalPayableCents,
-          fieldMapping: fieldMapping as unknown as Record<string, unknown>,
+          fieldMapping: fieldMapping as unknown as import('@prisma/client').Prisma.InputJsonValue,
           autoPayOnLodge,
           paymentDueDate,
         },

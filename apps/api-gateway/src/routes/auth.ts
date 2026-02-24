@@ -220,21 +220,19 @@ const ChangePasswordSchema = z.object({
   newPassword: z.string().min(8).max(128),
 });
 
-function getAuthService(prisma: import('@prisma/client').PrismaClient): AuthService {
+export async function authRoutes(fastify: FastifyInstance) {
+  // Create AuthService once at registration time (6.4j optimisation)
   const jwtSecret = config.security.jwtSecret;
   if (!jwtSecret) {
     throw new Error('JWT_SECRET environment variable is required for authentication');
   }
-  return new AuthService(
-    prisma,
+  const authService = new AuthService(
+    fastify.prisma,
     jwtSecret,
     config.security.jwtExpiresIn,
     7,
     config.security.jwtSecretPrevious,
   );
-}
-
-export async function authRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/auth/signup',
     {
@@ -256,7 +254,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const body = SignupSchema.parse(request.body);
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
 
       try {
         const result = await service.signup(body.orgName, body.email, body.password, {
@@ -291,7 +289,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const body = LoginSchema.parse(request.body);
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
 
       try {
         const user = await service.validateCredentials(body.email, body.password);
@@ -344,7 +342,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const body = RefreshSchema.parse(request.body);
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
 
       try {
         const result = await service.refreshAccessToken(body.refreshToken);
@@ -373,7 +371,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     async (request) => {
       const body = RefreshSchema.parse(request.body);
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
       await service.revokeRefreshToken(body.refreshToken);
       return { ok: true };
     },
@@ -389,7 +387,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     },
     async (request) => {
       const auth = requireAuth(request);
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
       return service.getMe(auth.userId, auth.organisationId);
     },
   );
@@ -441,7 +439,7 @@ export async function authRoutes(fastify: FastifyInstance) {
       });
 
       // Revoke all refresh tokens to force re-login on all devices
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
       await service.revokeAllUserTokens(auth.userId);
 
       const auditService = new AuditLogService(fastify.prisma);
@@ -600,7 +598,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         return reply.status(400).send({ error: 'No email in Xero ID token' });
       }
 
-      const service = getAuthService(fastify.prisma);
+      const service = authService;
 
       try {
         if (stateData.mode === 'login') {

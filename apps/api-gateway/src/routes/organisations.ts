@@ -13,6 +13,18 @@ import { AuditLogService } from '../services/auditLogService.js';
 const config = loadConfigOrExit();
 
 export async function organisationsRoutes(fastify: FastifyInstance) {
+  // Create AuthService once at registration time (6.4j optimisation)
+  const jwtSecret = config.security.jwtSecret;
+  if (!jwtSecret) {
+    throw new Error('JWT_SECRET environment variable is required for authentication');
+  }
+  const cachedAuthService = new AuthService(
+    fastify.prisma,
+    jwtSecret,
+    '15m',
+    7,
+    config.security.jwtSecretPrevious,
+  );
   /**
    * GET /organisations/accessible
    *
@@ -106,20 +118,7 @@ export async function organisationsRoutes(fastify: FastifyInstance) {
       const homeOrgId = auth.homeOrgId ?? auth.organisationId;
       const { targetOrgId } = request.params;
 
-      const jwtSecret = config.security.jwtSecret;
-      if (!jwtSecret) {
-        return reply
-          .status(500)
-          .send({ error: 'Internal Server Error', message: 'JWT not configured' });
-      }
-
-      const authService = new AuthService(
-        fastify.prisma,
-        jwtSecret,
-        '15m',
-        7,
-        config.security.jwtSecretPrevious,
-      );
+      const authService = cachedAuthService;
 
       // Switching back to home org
       if (targetOrgId === homeOrgId) {

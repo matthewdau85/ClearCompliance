@@ -53,10 +53,19 @@ export class AiService {
       effectivePaygwRate: number;
     }> = [];
 
+    // Batch-fetch all ledger entries for all periods in one query (N+1 fix, 6.4i)
+    const allEntries = await this.prisma.ledgerEntry.findMany({
+      where: { organisationId, periodId: { in: periods.map((p) => p.id) } },
+    });
+    const entriesByPeriod = new Map<string, typeof allEntries>();
+    for (const entry of allEntries) {
+      const list = entriesByPeriod.get(entry.periodId) ?? [];
+      list.push(entry);
+      entriesByPeriod.set(entry.periodId, list);
+    }
+
     for (const period of periods) {
-      const entries = await this.prisma.ledgerEntry.findMany({
-        where: { organisationId, periodId: period.id },
-      });
+      const entries = entriesByPeriod.get(period.id) ?? [];
 
       const totalPayrollGross = entries
         .filter((e) => e.entryType === 'PAYROLL_GROSS')
@@ -621,14 +630,21 @@ ${JSON.stringify(context, null, 2)}
       }),
     ]);
 
-    // Calculate tax account balances
+    // Calculate tax account balances using groupBy (N+1 fix, 6.4i)
     const taxAccounts = accounts.filter((a) => a.isDesignatedTaxAccount);
+    const accountIds = taxAccounts.map((a) => a.id);
+    const aggregations =
+      accountIds.length > 0
+        ? await this.prisma.ledgerEntry.groupBy({
+            by: ['accountId'],
+            where: { organisationId, accountId: { in: accountIds } },
+            _sum: { amountCents: true },
+          })
+        : [];
+    const balanceMap = new Map(aggregations.map((a) => [a.accountId, a._sum.amountCents || 0]));
     const balances: Record<string, number> = {};
     for (const ta of taxAccounts) {
-      const entries = await this.prisma.ledgerEntry.findMany({
-        where: { organisationId, accountId: ta.id },
-      });
-      balances[ta.code] = entries.reduce((s, e) => s + e.amountCents, 0);
+      balances[ta.code] = balanceMap.get(ta.id) ?? 0;
     }
 
     return {

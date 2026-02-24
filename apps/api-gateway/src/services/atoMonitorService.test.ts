@@ -85,7 +85,8 @@ describe('AtoMonitorService', () => {
   // --------------------------------------------------------------------------
   describe('seedDefaults', () => {
     it('should create records for missing default URLs', async () => {
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(null);
+      // Batch findMany returns empty → all need creating
+      prisma.atoMonitorHash.findMany.mockResolvedValue([]);
       prisma.atoMonitorHash.create.mockResolvedValue({} as any);
 
       const seeded = await service.seedDefaults();
@@ -102,7 +103,10 @@ describe('AtoMonitorService', () => {
     });
 
     it('should skip existing URLs and backfill missing names', async () => {
-      prisma.atoMonitorHash.findUnique.mockResolvedValue(mockMonitor({ name: '' }) as any);
+      // Batch findMany returns all URLs as existing with empty names
+      prisma.atoMonitorHash.findMany.mockResolvedValue(
+        ATO_DEFAULT_URLS.map((u) => mockMonitor({ url: u.url, name: '' }) as any),
+      );
       prisma.atoMonitorHash.update.mockResolvedValue({} as any);
 
       const seeded = await service.seedDefaults();
@@ -281,18 +285,20 @@ describe('AtoMonitorService', () => {
       prisma.atoMonitorHash.update.mockResolvedValue({} as any);
       prisma.atoMonitorEvent.create.mockResolvedValue({} as any);
       prisma.organisation.findMany.mockResolvedValue([{ id: 'org-1' }] as any);
-      prisma.alert.create.mockResolvedValue({} as any);
+      prisma.alert.createMany.mockResolvedValue({ count: 1 } as any);
       mockFetchReturning(SAMPLE_HTML);
 
       const result = await service.checkForChanges();
 
       expect(result.changed).toBe(1);
-      expect(prisma.alert.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          organisationId: 'org-1',
-          alertType: 'ATO_CHANGE_DETECTED',
-          severity: 'WARNING',
-        }),
+      expect(prisma.alert.createMany).toHaveBeenCalledWith({
+        data: expect.arrayContaining([
+          expect.objectContaining({
+            organisationId: 'org-1',
+            alertType: 'ATO_CHANGE_DETECTED',
+            severity: 'WARNING',
+          }),
+        ]),
       });
       expect(prisma.atoMonitorEvent.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ eventType: 'CHANGE_DETECTED' }),

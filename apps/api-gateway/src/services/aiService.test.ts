@@ -119,8 +119,25 @@ function createMockPrisma(): PrismaClient {
     },
     ledgerEntry: {
       findMany: vi.fn().mockImplementation(({ where }) => {
+        // Batch query: periodId: { in: [...] }
+        if (where?.periodId?.in) {
+          const entries = (where.periodId.in as string[]).flatMap(mockEntriesForPeriod);
+          return Promise.resolve(entries);
+        }
         if (where?.periodId) return Promise.resolve(mockEntriesForPeriod(where.periodId));
         if (where?.description) return Promise.resolve([]);
+        return Promise.resolve([]);
+      }),
+      groupBy: vi.fn().mockImplementation(({ where }) => {
+        // Return aggregated balances for tax accounts
+        if (where?.accountId?.in) {
+          return Promise.resolve(
+            (where.accountId.in as string[]).map((id: string) => ({
+              accountId: id,
+              _sum: { amountCents: 75000 },
+            })),
+          );
+        }
         return Promise.resolve([]);
       }),
     },

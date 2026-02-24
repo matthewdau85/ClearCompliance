@@ -89,11 +89,15 @@ export class AtoMonitorService {
    * Seed built-in ATO URLs into the database if they don't exist yet.
    */
   async seedDefaults(): Promise<number> {
+    // Batch-fetch all existing monitors in one query (N+1 fix, 6.4i)
+    const existingMonitors = await this.prisma.atoMonitorHash.findMany({
+      where: { url: { in: ATO_DEFAULT_URLS.map((u) => u.url) } },
+    });
+    const existingMap = new Map(existingMonitors.map((m) => [m.url, m]));
+
     let seeded = 0;
     for (const target of ATO_DEFAULT_URLS) {
-      const existing = await this.prisma.atoMonitorHash.findUnique({
-        where: { url: target.url },
-      });
+      const existing = existingMap.get(target.url);
       if (!existing) {
         await this.prisma.atoMonitorHash.create({
           data: {
@@ -341,11 +345,11 @@ export class AtoMonitorService {
           },
         });
 
-        // Create alerts for all orgs
+        // Create alerts for all orgs using batch insert (N+1 fix, 6.4i)
         const orgs = await this.prisma.organisation.findMany({ select: { id: true } });
-        for (const org of orgs) {
-          await this.prisma.alert.create({
-            data: {
+        if (orgs.length > 0) {
+          await this.prisma.alert.createMany({
+            data: orgs.map((org) => ({
               organisationId: org.id,
               alertType: 'ATO_CHANGE_DETECTED',
               severity: 'WARNING',
@@ -359,7 +363,7 @@ export class AtoMonitorService {
                 newHash: hash,
                 detectedAt: new Date().toISOString(),
               },
-            },
+            })),
           });
         }
       } else {
