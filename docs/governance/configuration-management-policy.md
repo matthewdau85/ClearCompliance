@@ -138,7 +138,7 @@ The following validations run automatically on every configuration change:
 |-------|------|-------|
 | Code linting | ESLint | All TypeScript source files |
 | Type checking | TypeScript compiler (`tsc`) | All workspaces |
-| Unit tests | Vitest | 2,213+ tests across 99 test files |
+| Unit tests | Vitest | 2,211 tests across 146 test files |
 | E2E tests (API) | Vitest + Supertest | API endpoint integration |
 | E2E tests (Webapp) | Playwright | Browser-based UI testing |
 | Commit message format | commitlint | Conventional commit compliance |

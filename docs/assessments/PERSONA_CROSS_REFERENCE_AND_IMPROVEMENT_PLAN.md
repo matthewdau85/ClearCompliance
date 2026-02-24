@@ -24,7 +24,7 @@
 
 **Key Questions:** Monolith vs microservices rationale, horizontal scaling strategy, caching strategy, connector failure handling, Prisma migration strategy, mobile offline scenarios, observability stack, API versioning.
 
-**Main Concerns:** ~167 endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
+**Main Concerns:** ~204 endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
 
 **Initial Verdict:** *Positive.* Well-structured monolith with coherent technology choices. Appropriate for current scale.
 
@@ -64,7 +64,7 @@
 
 **Key Questions:** CI/CD pipeline and rollback strategy, SLO definitions (p50/p95/p99), PostgreSQL backup and recovery time, monitoring/alerting stack, zero-downtime migrations, horizontal scaling, Electron backup/recovery, IaC presence.
 
-**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. ~167 endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
+**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. ~204 endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
 
 **Initial Verdict:** *Cautious.* Good development practices but production operational maturity needs validation. SLOs, runbooks, and IaC are table stakes.
 
@@ -194,9 +194,9 @@
 
 **Key Questions:** Tenant isolation at every endpoint (IDOR), privilege escalation (MEMBER→ADMIN), input validation (ledger descriptions, BAS adjustments), BAS lodgment replay/tampering, OAuth token exfiltration, audit log tamper-proofing, auth rate limiting, AI chatbot prompt injection.
 
-**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in ~167 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 32 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
+**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in ~204 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 32 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
 
-**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with ~167 endpoints, AI, and 14 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
+**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with ~204 endpoints, AI, and 14 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
 
 ---
 
@@ -241,7 +241,7 @@
 | **Coherent technology stack** (Node/Fastify, Prisma, React, TypeScript) | Enterprise Architect, DevOps, Open Source, Performance | Mainstream, maintainable, well-structured 【L742】 |
 | **Multi-tenant architecture with RBAC** | CISO, Enterprise Architect, Privacy Officer, Pen Tester, IT Director | 6 roles, 32-model tenant isolation, default-deny 【L743】 |
 | **AI graceful degradation** (rule-based fallback) | Tax Law, AI Ethics, Enterprise Architect, BAS Agent | All features degrade without ANTHROPIC_API_KEY 【L744】 |
-| **Deterministic tax calculators with 2,213 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 439 plugin tests |
+| **Deterministic tax calculators with 2,211 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 439 plugin tests |
 | **Ed25519-signed evidence packs** | Tax Law, ATO Auditor, CISO, Insurance | Cryptographic integrity proof for audit defense |
 
 ### 2.2 Gaps (cited by 5+ personas)

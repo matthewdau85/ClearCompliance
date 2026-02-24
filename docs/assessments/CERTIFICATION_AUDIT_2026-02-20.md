@@ -11,7 +11,7 @@
 
 ## 1. Executive System Verdict
 
-The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,213+ automated tests and zero failures.
+The APGMS platform demonstrates **strong architectural fundamentals** — deterministic tax engine, immutable ledger design, hash-chained audit trail, cryptographic evidence packs, and three-layer tenant isolation. The codebase is well-structured with 2,211 automated tests and zero failures.
 
 However, **five material gaps** prevent unconditional production certification:
 
@@ -260,7 +260,7 @@ Step 5: Lodge & Submit (basReturn.status === LODGED || PAID)
 | **UI State Consistency** | **5/10** | Hardcoded evidence badges. Workflow retroactively marks steps complete. Reconciliation staleness unwarned. Optimistic allocation risk. |
 | **Workflow Completeness** | **6/10** | Well-structured cascade. But: reconciliation not enforced server-side for lock, step-skip via URL, OPEN periods in workflow selector. |
 | **Error Handling** | **8/10** | P2002 translated. Version conflicts return 409. BAS race handled. JWT retry on 401. Gap: no stale-data UX banners. |
-| **Test Coverage** | **8/10** | 2,213+ tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
+| **Test Coverage** | **8/10** | 2,211 tests, zero failures. Determinism tests. Security tests. E2E. Gap: no concurrent lock race test, no evidence badge truthfulness test. |
 | **Observability** | **7/10** | Audit log with hash chains. Privilege logging. Request IDs. Gap: no OpenTelemetry, no hash chain health check. |
 | **Demo Fidelity** | **4/10** | Covers all endpoints but skips business rules. Pristine copy reset works. Divergent correctness model. |
 
@@ -334,4 +334,4 @@ The APGMS platform is **approved for a controlled production pilot** (e.g., 3-5 
 ---
 
 *Audit conducted against codebase at commit `135bde9` on branch `main`, version 1.37.0.*
-*Auditor tooling: static analysis of 416 source files across 5 packages, 4 parallel deep-exploration agents, direct review of 20+ critical implementation files.*
+*Auditor tooling: static analysis of 462 source files across 5 packages, 4 parallel deep-exploration agents, direct review of 20+ critical implementation files.*

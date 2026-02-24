@@ -162,8 +162,8 @@ Year 3 target: 2,000 paying organisations across all tiers = ~$1.5 million ARR [
 | Metric | Value |
 |--------|-------|
 | Platform status | Functional prototype — all features working in demo mode |
-| API endpoints | 167 HTTP endpoints, fully tested |
-| Automated tests | 2,213+ tests (0 failures) |
+| API endpoints | 204 HTTP endpoints, fully tested |
+| Automated tests | 2,211 tests (0 failures) |
 | Tax types supported | 9 (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy) |
 | Connectors | 17 integration adapters (Xero, MYOB, QuickBooks, Reckon, Big 4 banks, PayTo, etc.) |
 | Tax year plugins | 5 (AU 2021-2025) |
@@ -193,7 +193,7 @@ Year 3 target: 2,000 paying organisations across all tiers = ~$1.5 million ARR [
 
 | Component | Technology | Detail |
 |-----------|-----------|--------|
-| API Gateway | Fastify + TypeScript | 167 REST endpoints, Prisma ORM, PostgreSQL |
+| API Gateway | Fastify + TypeScript | 204 REST endpoints, Prisma ORM, PostgreSQL |
 | Web Application | React + Vite | Role-based UI rendering, responsive design |
 | Shared Package | TypeScript | RBAC, tax calculators, contracts, crypto utilities |
 | Connectors | TypeScript | 17 adapters: Xero, MYOB, QuickBooks, Reckon, Big 4 banks, KeyPay, Employment Hero, Square, Lightspeed, ATO (STP, BAS), PayTo |
@@ -209,7 +209,7 @@ Year 3 target: 2,000 paying organisations across all tiers = ~$1.5 million ARR [
 - Full tenant isolation via AsyncLocalStorage + Prisma middleware (30+ models)
 - Immutable ledger entries and audit logs (Prisma middleware enforcement)
 - Cryptographic period snapshots (SHA-256 hash chains)
-- 2,213+ automated tests across 5 test suites
+- 2,211 automated tests across 5 test suites
 - SOC 2 and ISO 27001 readiness documented
 
 **Why this matters:** Compliance software that handles ATO obligations must be provably correct, auditable, and secure. Our architecture delivers this from the ground up — not bolted on later.
@@ -302,7 +302,7 @@ Year 3 target: 2,000 paying organisations across all tiers = ~$1.5 million ARR [
 
 | Phase | Focus | Timeline | Key Deliverables |
 |-------|-------|----------|-----------------|
-| **Phase 1** (Current) | Platform foundation | Complete | 167 endpoints, 9 tax types, 17 connectors, 2,213 tests, desktop + mobile |
+| **Phase 1** (Current) | Platform foundation | Complete | 204 endpoints, 9 tax types, 17 connectors, 2,211 tests, desktop + mobile |
 | **Phase 2** | Security certification | Q1-Q2 2026 | SOC 2 Type I or ISO 27001; penetration test; production deployment |
 | **Phase 3** | ATO registration | Q2-Q3 2026 | ATO Software Developers programme; SBR implementation; conformance testing |
 | **Phase 4** | First customers | Q3-Q4 2026 | Beta programme; first paying SME and BAS agent customers |

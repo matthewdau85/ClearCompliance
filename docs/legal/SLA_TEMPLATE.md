@@ -23,7 +23,7 @@ This Service Level Agreement ("SLA") defines the service levels, performance tar
 This SLA applies to the ClearCompliance cloud-hosted SaaS platform, including:
 
 - Web application (webapp)
-- REST API (api-gateway, ~167 HTTP endpoints)
+- REST API (api-gateway, ~204 HTTP endpoints)
 - Scheduled processes (BAS preparation, reconciliation, outbound payments)
 - Connector integrations (accounting software, payroll systems, bank feeds)
 

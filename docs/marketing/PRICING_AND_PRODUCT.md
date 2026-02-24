@@ -73,7 +73,7 @@ Everything in Professional, plus:
 - 20 users per organisation
 - All RBAC roles (Owner, Admin, Member, Agent, Regulator Read-Only)
 - Agent org-switching (manage multiple clients from one account)
-- Full API access (read + write, ~167 endpoints)
+- Full API access (read + write, ~204 endpoints)
 - Unlimited integrations (bank feeds, accounting software, payroll)
 - Account mapping for connected integrations
 - Auto-ingest sweep (scheduled + on-demand)
@@ -252,7 +252,7 @@ Enterprise:   $999+  custom (target: accounting firms, RegTech)
 2. **Professional -> Business:** When bookkeepers take on more clients, need integrations, or want PayTo payments
 3. **Business -> Enterprise:** When firms need regulator access, SSO, ClearLearn, or ATO monitoring
 4. **Expansion revenue:** Additional organisations and users within existing accounts
-5. **Partner channel:** Accounting software vendors embed ClearCompliance via API (~167 endpoints)
+5. **Partner channel:** Accounting software vendors embed ClearCompliance via API (~204 endpoints)
 
 ---
 
@@ -277,7 +277,7 @@ Enterprise:   $999+  custom (target: accounting firms, RegTech)
 ### Tertiary Market: RegTech Integrators
 
 - Payroll software, banking platforms, practice management tools
-- Entry: Enterprise tier with API-first integration (158 REST endpoints)
+- Entry: Enterprise tier with API-first integration (204 REST endpoints)
 - Revenue: Platform licensing + per-transaction fees
 
 ---

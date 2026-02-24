@@ -56,10 +56,10 @@ ClearCompliance develops and operates the APGMS platform, a multi-tenant Softwar
 | Issue | Description | ISMS Impact |
 |-------|-------------|-------------|
 | **Early-stage startup** | Small team with limited dedicated security personnel; founder/CTO fulfils multiple roles including CISO | Resource constraints on security investment; need for proportionate controls |
-| **Rapid development pace** | Frequent releases (conventional commits, CI/CD pipeline) with 416+ source files across monorepo | Change management rigour required; risk of security regression |
+| **Rapid development pace** | Frequent releases (conventional commits, CI/CD pipeline) with 462+ source files across monorepo | Change management rigour required; risk of security regression |
 | **Multi-tenant architecture** | 32 tenant-scoped Prisma models with AsyncLocalStorage-based isolation; no database-level RLS yet | Cross-tenant data exposure is the highest-impact risk (R-001) |
 | **Mock connector ecosystem** | All 17 connectors are currently mock implementations awaiting production integrations | Reduced attack surface today, but production connectors will introduce new trust boundaries |
-| **Comprehensive test suite** | 2,213+ automated tests across 99 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
+| **Comprehensive test suite** | 2,211 automated tests across 146 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
 | **Technical debt inventory** | Known gaps documented: no MFA, no RLS, manual key rotation | Prioritised remediation roadmap exists (risk treatment plan) |
 | **AI feature integration** | Anthropic Claude API for anomaly detection, NL search, categorisation, chatbot | Third-party data processing dependency; graceful degradation implemented |
 

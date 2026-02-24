@@ -252,7 +252,7 @@ Integrate via the REST API. ~204 endpoints documented with OpenAPI 3.1. Idempote
 
 ### By the Numbers
 
-- **2,213+ automated tests** across 99 test files (0 failures)
+- **2,211 automated tests** across 146 test files (0 failures)
 - **~204 API endpoints** across 35 route modules
 - **36 documented controls** (SOC-style control catalogue)
 - **6 RBAC roles** with 48 granular action permissions
@@ -302,7 +302,7 @@ Integrate via the REST API. ~204 endpoints documented with OpenAPI 3.1. Idempote
 | Desktop app with offline operation | Yes | Cloud-only |
 | Mobile app (iOS/Android) | Yes | Limited or none |
 | Multi-tenant with 3-layer isolation | Yes | Shared database |
-| 2,213+ automated tests | Yes | Unknown |
+| 2,211 automated tests | Yes | Unknown |
 | Open API (REST + OpenAPI 3.1, ~204 endpoints) | Yes | Proprietary or limited |
 | Plugin-based tax data (annual rotation) | Yes | Hard-coded rates |
 

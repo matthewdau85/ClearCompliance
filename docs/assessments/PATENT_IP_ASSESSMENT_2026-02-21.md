@@ -1,7 +1,7 @@
 # Patent & IP Assessment — ClearCompliance
 
 > **Date:** 2026-02-21
-> **Scope:** Full codebase technical audit (416 source files, 167 HTTP endpoints, 2,213+ tests)
+> **Scope:** Full codebase technical audit (462 source files, 204 HTTP endpoints, 2,211 tests)
 > **Purpose:** Identify patentable innovations and recommend IP protection strategy
 
 ---
@@ -198,7 +198,7 @@ The integrated architecture is better protected as a trade secret than as a pate
 
 ### 3. Copyright Protection is Automatic
 
-416 source files, 2,213+ tests, and documentation are automatically protected under the Copyright Act 1968 (Cth). No filing required.
+462 source files, 2,211 tests, and documentation are automatically protected under the Copyright Act 1968 (Cth). No filing required.
 
 ### 4. Consider a Design Patent for the UI
 

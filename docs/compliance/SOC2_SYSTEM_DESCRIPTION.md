@@ -283,7 +283,7 @@ The system is protected against unauthorised access through:
 - TLS 1.3 for all data in transit
 - Immutability controls on ledger entries and audit logs
 - Rate limiting and input validation (Zod schemas) on all endpoints
-- Comprehensive CI pipeline: lint, typecheck, 2,213+ automated tests, E2E testing
+- Comprehensive CI pipeline: lint, typecheck, 2,211 automated tests, E2E testing
 
 ### 8.2 Availability (A1)
 
@@ -307,7 +307,7 @@ The system ensures processing integrity through:
 - SHA-256 hash chain verification on audit logs
 - Ed25519 digital signatures on evidence packs
 - Period lifecycle management (OPEN -> LOCKED -> ARCHIVED) preventing premature changes
-- 2,213+ automated tests across 99 test files validating calculation accuracy
+- 2,211 automated tests across 146 test files validating calculation accuracy
 
 ### 8.4 Confidentiality (C1)
 
