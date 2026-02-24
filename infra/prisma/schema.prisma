@@ -222,6 +222,14 @@ model Organisation {
   defaultSuperFundAbn   String?
   defaultSuperFundUsi   String?
 
+  /// STP configuration (for employer organisations)
+  stpBranchNumber   String?  // ABN + Branch + BMS ID = unique STP identifier
+  stpBmsId          String?  // Business Management Software ID (from STP registration)
+  payCycleFrequency String   @default("MONTHLY") // WEEKLY, FORTNIGHTLY, MONTHLY
+  lodgmentMethod    String   @default("SELF")     // SELF, TAX_AGENT, BAS_AGENT
+  taxAgentNumber    String?  // Tax Agent Number (TAN) or BAS Agent Number
+  financialYearEnd  String   @default("06-30")    // MM-DD format
+
   /// ABR-populated entity details
   entityType        String?  // Company, Individual, Trust, etc.
   entityName        String?  // Registered entity name from ABR
@@ -348,6 +356,7 @@ model Account {
   name                   String
   accountType            AccountType
   isDesignatedTaxAccount Boolean     @default(false)
+  basLabel               String?     // BAS label mapping (e.g. 'W2', '1A', '1B', '5A', '6A', '7D')
   version                Int         @default(1)
   deletedAt              DateTime?   @db.Timestamptz
   createdAt              DateTime    @default(now()) @db.Timestamptz
@@ -1515,7 +1524,9 @@ model Employee {
   givenName          String
   familyName         String
   dateOfBirth        DateTime? @db.Date
-  tfn                String?   // Encrypted at rest in production
+  tfn                String?   // Plain TFN (deprecated — migrate to tfnEncrypted)
+  tfnEncrypted       String?   // AES-256-GCM encrypted TFN (production)
+  tfnMasked          String?   // Masked display: "***XXX XXX" (last 6 digits)
   email              String?
   phone              String?
 

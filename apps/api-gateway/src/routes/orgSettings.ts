@@ -12,6 +12,8 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { AbrLookupService, AbrLookupError } from '../services/abrLookupService.js';
 import { SuperFundService } from '../services/superFundService.js';
+import { AccountBootstrapService } from '../services/accountBootstrapService.js';
+import { PeriodBootstrapService } from '../services/periodBootstrapService.js';
 
 const UpdateSettingsSchema = z.object({
   abn: z.string().max(20).optional().nullable(),
@@ -614,6 +616,165 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
         fundUsi: body.fundUsi,
       });
       return { validation: result };
+    },
+  );
+
+  // ─── STP Configuration ──────────────────────────────────────────────────
+
+  const StpConfigSchema = z.object({
+    stpBranchNumber: z.string().max(20).optional().nullable(),
+    stpBmsId: z.string().max(50).optional().nullable(),
+    payCycleFrequency: z.enum(['WEEKLY', 'FORTNIGHTLY', 'MONTHLY']).optional(),
+    lodgmentMethod: z.enum(['SELF', 'TAX_AGENT', 'BAS_AGENT']).optional(),
+    taxAgentNumber: z.string().max(20).optional().nullable(),
+    financialYearEnd: z
+      .string()
+      .regex(/^\d{2}-\d{2}$/)
+      .optional(),
+  });
+
+  fastify.get(
+    '/org/stp-config',
+    {
+      schema: {
+        tags: ['settings', 'stp'],
+        summary: 'Get STP configuration',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          id: true,
+          stpBranchNumber: true,
+          stpBmsId: true,
+          payCycleFrequency: true,
+          lodgmentMethod: true,
+          taxAgentNumber: true,
+          financialYearEnd: true,
+          isEmployer: true,
+        },
+      });
+      if (!org) throw new Error('Organisation not found');
+      return { stpConfig: org };
+    },
+  );
+
+  fastify.patch(
+    '/org/stp-config',
+    {
+      schema: {
+        tags: ['settings', 'stp'],
+        summary: 'Update STP configuration',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const body = StpConfigSchema.parse(request.body);
+
+      const data: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (value !== undefined) data[key] = value;
+      }
+
+      const org = await fastify.prisma.organisation.update({
+        where: { id: auth.organisationId },
+        data,
+        select: {
+          id: true,
+          stpBranchNumber: true,
+          stpBmsId: true,
+          payCycleFrequency: true,
+          lodgmentMethod: true,
+          taxAgentNumber: true,
+          financialYearEnd: true,
+        },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { updatedFields: Object.keys(body), scope: 'stpConfig' },
+      });
+
+      return { stpConfig: org };
+    },
+  );
+
+  // ─── Account Bootstrap ──────────────────────────────────────────────────
+
+  fastify.post(
+    '/org/bootstrap-accounts',
+    {
+      schema: {
+        tags: ['settings'],
+        summary: 'Auto-create chart of accounts based on tax registrations',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      // Fetch tax registration flags
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          gstRegistered: true,
+          paygwRegistered: true,
+          isEmployer: true,
+          fbtLiable: true,
+          paygiLiable: true,
+          fuelTaxCredits: true,
+          wetLiable: true,
+          lctLiable: true,
+        },
+      });
+      if (!org) throw new Error('Organisation not found');
+
+      const bootstrapService = new AccountBootstrapService(fastify.prisma);
+      const count = await bootstrapService.bootstrapAccounts(auth.organisationId, org);
+
+      return { createdCount: count };
+    },
+  );
+
+  // ─── Period Bootstrap ───────────────────────────────────────────────────
+
+  fastify.post(
+    '/org/bootstrap-periods',
+    {
+      schema: {
+        tags: ['settings'],
+        summary: 'Auto-create initial periods based on BAS frequency',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      // Fetch BAS configuration
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          basFrequency: true,
+          financialYearEnd: true,
+          lodgmentMethod: true,
+        },
+      });
+      if (!org) throw new Error('Organisation not found');
+
+      const periodService = new PeriodBootstrapService(fastify.prisma);
+      const created = await periodService.bootstrapPeriods(auth.organisationId, {
+        basFrequency: org.basFrequency as 'MONTHLY' | 'QUARTERLY',
+        financialYearEnd: org.financialYearEnd,
+        lodgmentMethod: org.lodgmentMethod as 'SELF' | 'TAX_AGENT' | 'BAS_AGENT',
+      });
+
+      return { periods: created, createdCount: created.length };
     },
   );
 }

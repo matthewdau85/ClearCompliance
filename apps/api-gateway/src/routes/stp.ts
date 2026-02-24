@@ -11,6 +11,9 @@
  * GET    /stp/ytd-summary         — Get YTD summary for all employees
  * POST   /stp/finalise            — Create EOFY finalisation events
  * POST   /stp/ytd-reset           — Reset YTD totals (new FY)
+ * POST   /stp/employees/:id/tfn   — Store encrypted TFN
+ * GET    /stp/employees/:id/tfn   — Retrieve decrypted TFN (audit-logged)
+ * POST   /stp/tfn-migrate         — Migrate all plain-text TFNs to encrypted
  */
 
 import type { FastifyInstance } from 'fastify';
@@ -18,6 +21,7 @@ import { z } from 'zod';
 import { Action } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { StpService } from '../services/stpService.js';
+import { TfnService } from '../services/tfnService.js';
 
 const CreateEmployeeSchema = z.object({
   employeeNumber: z.string().min(1).max(20),
@@ -311,6 +315,113 @@ export async function stpRoutes(fastify: FastifyInstance) {
       const stp = new StpService(fastify.prisma, auth.organisationId);
       const count = await stp.resetYtdTotals();
       return { resetCount: count };
+    },
+  );
+
+  // ─── TFN Security ──────────────────────────────────────────────────────
+
+  const tfnService = new TfnService(fastify.prisma);
+
+  fastify.post(
+    '/stp/employees/:id/tfn',
+    {
+      schema: {
+        tags: ['stp'],
+        summary: 'Store encrypted TFN for employee',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+        body: {
+          type: 'object',
+          properties: { tfn: { type: 'string' } },
+          required: ['tfn'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { id } = request.params as { id: string };
+      const { tfn } = request.body as { tfn: string };
+
+      if (!tfnService.isEncryptionAvailable()) {
+        return reply.status(503).send({ error: 'TFN encryption not configured' });
+      }
+
+      try {
+        const result = await tfnService.storeEmployeeTFN(id, tfn, auth.userId, auth.organisationId);
+        return { masked: result.masked };
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          return reply.status(400).send({ error: err.message });
+        }
+        throw err;
+      }
+    },
+  );
+
+  fastify.get(
+    '/stp/employees/:id/tfn',
+    {
+      schema: {
+        tags: ['stp'],
+        summary: 'Retrieve decrypted TFN (audit-logged access)',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+        querystring: {
+          type: 'object',
+          properties: { reason: { type: 'string' } },
+          required: ['reason'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { id } = request.params as { id: string };
+      const { reason } = request.query as { reason: string };
+
+      if (!tfnService.isEncryptionAvailable()) {
+        return reply.status(503).send({ error: 'TFN encryption not configured' });
+      }
+
+      try {
+        const tfn = await tfnService.retrieveEmployeeTFN(
+          id,
+          auth.userId,
+          auth.organisationId,
+          reason,
+        );
+        return { tfn };
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          return reply.status(404).send({ error: err.message });
+        }
+        throw err;
+      }
+    },
+  );
+
+  fastify.post(
+    '/stp/tfn-migrate',
+    {
+      schema: {
+        tags: ['stp'],
+        summary: 'Migrate all plain-text TFNs to encrypted storage',
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+
+      if (!tfnService.isEncryptionAvailable()) {
+        return reply.status(503).send({ error: 'TFN encryption not configured' });
+      }
+
+      const count = await tfnService.migrateOrgTFNs(auth.organisationId, auth.userId);
+      return { migratedCount: count };
     },
   );
 }
