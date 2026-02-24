@@ -44,7 +44,7 @@ We appreciate responsible disclosure and will acknowledge your contribution in o
 - **RBAC Model:** Role-Based Access Control with capability mapping
 - **Roles:** OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM
 - **MFA:** Optional TOTP-based multi-factor authentication (RFC 6238)
-- **Tenant Isolation:** Organisation-scoped data via Prisma middleware (AsyncLocalStorage, default-deny on 41 models)
+- **Tenant Isolation:** Organisation-scoped data via Prisma middleware (AsyncLocalStorage, default-deny on 45 models)
 
 ### Data Protection
 
@@ -86,7 +86,7 @@ All API responses include:
 
 #### Tenant Isolation Middleware
 Prisma middleware enforces tenant isolation at the database query level:
-- All 41 Prisma models are scoped by `organisationId` via AsyncLocalStorage
+- All 45 Prisma models are scoped by `organisationId` via AsyncLocalStorage
 - Default-deny: queries on tenant-scoped models without context are rejected
 - Create/createMany operations auto-set or validate `organisationId` from tenant context
 - Defense-in-depth: supplements route-level auth checks
@@ -120,7 +120,7 @@ Two audit log systems:
 | Rate Limiting | ✅ | Per-endpoint limits |
 | Input Validation | ✅ | Zod schemas + sanitization |
 | Security Headers | ✅ | OWASP recommended headers |
-| Tenant Isolation | ✅ | Prisma middleware (41 models, default-deny) |
+| Tenant Isolation | ✅ | Prisma middleware (45 models, default-deny) |
 | Audit Logging | ✅ | Business + Security logs |
 | Encryption (Transit) | ✅ | TLS 1.3 |
 | Encryption (Rest) | ✅ | AES-256 for credentials |
@@ -204,4 +204,4 @@ ClearCompliance is designed for ATO APGMS compliance:
 | 1.0 | 2026-02-05 | Initial security policy (Phase Z) |
 | 1.1 | 2026-02-07 | P0 hardening: tenant create enforcement, OCC, CORS default closed |
 | 1.2 | 2026-02-08 | JWT auth (v1.3.0): bcrypt passwords, refresh tokens, header fallback |
-| 1.3 | 2026-02-21 | v1.37.0: Add AGENT role, MFA, ATO monitor, 41 Prisma models, outbound payments |
+| 1.3 | 2026-02-21 | v1.37.0: Add AGENT role, MFA, ATO monitor, 45 Prisma models, outbound payments |

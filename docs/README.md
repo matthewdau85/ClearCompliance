@@ -21,9 +21,9 @@
 | Operational runbooks | [operations/runbooks.md](operations/runbooks.md) |
 | Incident response | [governance/incident-response.md](governance/incident-response.md) |
 | Demo guide | [demo/DEMO_GUIDE.md](demo/DEMO_GUIDE.md) |
-| Desktop app | [../DISTRIBUTION.md](../DISTRIBUTION.md) |
-| Windows installer | [../WINDOWS_INSTALLER.md](../WINDOWS_INSTALLER.md) |
-| Mobile apps | [../MOBILE_APPS.md](../MOBILE_APPS.md) |
+| Desktop app | [operations/DISTRIBUTION.md](operations/DISTRIBUTION.md) |
+| Windows installer | [operations/WINDOWS_INSTALLER.md](operations/WINDOWS_INSTALLER.md) |
+| Mobile apps | [operations/MOBILE_APPS.md](operations/MOBILE_APPS.md) |
 
 ## Authority Rules
 

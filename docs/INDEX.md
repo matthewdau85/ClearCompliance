@@ -387,9 +387,9 @@ These live at the repository root, not in `docs/`:
 | [SECURITY.md](../SECURITY.md) | Security policy and vulnerability reporting |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution guidelines |
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Code of conduct |
-| [DISTRIBUTION.md](../DISTRIBUTION.md) | Desktop app distribution guide |
-| [WINDOWS_INSTALLER.md](../WINDOWS_INSTALLER.md) | Windows NSIS installer build guide |
-| [MOBILE_APPS.md](../MOBILE_APPS.md) | iOS/Android Capacitor mobile app guide |
-| [STRESS_TEST_REPORT.md](../STRESS_TEST_REPORT.md) | Full-stack stress test report |
+| [DISTRIBUTION.md](operations/DISTRIBUTION.md) | Desktop app distribution guide |
+| [WINDOWS_INSTALLER.md](operations/WINDOWS_INSTALLER.md) | Windows NSIS installer build guide |
+| [MOBILE_APPS.md](operations/MOBILE_APPS.md) | iOS/Android Capacitor mobile app guide |
+| [STRESS_TEST_REPORT.md](assessments/STRESS_TEST_REPORT.md) | Full-stack stress test report |
 | [CONFIDENTIALITY.md](../CONFIDENTIALITY.md) | Confidentiality notice and classification |
 | [LICENSE](../LICENSE) | Proprietary license |

@@ -15,7 +15,7 @@
 | Shared (contracts, tax, utils) | 24 | 476 | **ALL PASS** |
 | Plugins (au-2021→au-2025) | 6 | 439 | **ALL PASS** |
 | Connectors (Xero, registry, gateway) | 6 | 112 | **ALL PASS** |
-| **Total** | **126** | **2,211** | **0 failures** |
+| **Total** | **153** | **2,714** | **0 failures** |
 
 TypeScript compilation: **Clean** (webapp `tsc --noEmit` — zero errors)
 
@@ -162,7 +162,7 @@ Features:
 
 | Area | Status |
 |------|--------|
-| Tenant isolation (Prisma middleware, 41 models) | Verified — all routes covered |
+| Tenant isolation (Prisma middleware, 45 models) | Verified — all routes covered |
 | RBAC enforcement on mutations | Verified — all mutation routes call `requireRole()` |
 | Demo data reset (`resetDemoData`) | Verified — 15 arrays + 2 Maps + 4 instance fields + localStorage all reset |
 | Workflow cohesion (`from=workflow` banners) | Verified — all 6 linked pages have back links |
@@ -219,7 +219,7 @@ Features:
 
 | Dimension | Confidence | Rationale |
 |-----------|------------|-----------|
-| **Unit test correctness** | 99% | 2,211 tests, 0 failures, comprehensive tax plugin coverage |
+| **Unit test correctness** | 99% | 2,714 tests, 0 failures, comprehensive tax plugin coverage |
 | **TypeScript safety** | 99% | Clean `tsc --noEmit` across workspace |
 | **Demo mode fidelity** | 85% | 25 issues found (2 HIGH, 10 MEDIUM); most mutations work but some don't persist |
 | **API security** | 92% | Tenant isolation solid, RBAC consistent; gaps are audit logging and 2 billing validation routes |

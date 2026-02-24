@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-2211%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2714%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -58,9 +58,9 @@ ClearCompliance/
 - **Quick start:** [docs/QUICKSTART.md](docs/QUICKSTART.md)
 - **Architecture:** [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 - **API reference:** [docs/architecture/API_REFERENCE.md](docs/architecture/API_REFERENCE.md)
-- **Desktop distribution:** [DISTRIBUTION.md](DISTRIBUTION.md)
-- **Windows installer:** [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md)
-- **Mobile apps:** [MOBILE_APPS.md](MOBILE_APPS.md)
+- **Desktop distribution:** [docs/operations/DISTRIBUTION.md](docs/operations/DISTRIBUTION.md)
+- **Windows installer:** [docs/operations/WINDOWS_INSTALLER.md](docs/operations/WINDOWS_INSTALLER.md)
+- **Mobile apps:** [docs/operations/MOBILE_APPS.md](docs/operations/MOBILE_APPS.md)
 - **Demo guide:** [docs/demo/DEMO_GUIDE.md](docs/demo/DEMO_GUIDE.md)
 - **Full index:** [docs/INDEX.md](docs/INDEX.md)
 
@@ -68,7 +68,7 @@ ClearCompliance/
 
 **Current:** v1.37.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,211 tests passing across 146 files
+**Test Coverage:** 2,714 tests passing across 153 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -83,7 +83,7 @@ ClearCompliance/
 - Double-entry ledger with hash-chained entries and Prisma-enforced immutability
 - Deterministic balance recompute with golden fixtures
 - Global idempotency with SHA-256 fingerprinting
-- DB-level tenant isolation (41 models) and soft delete (4 models)
+- DB-level tenant isolation (45 models) and soft delete (4 models)
 - OpenAPI 3.1 spec generation via @fastify/swagger
 - Multi-organisation support with agent client switching
 
@@ -151,13 +151,13 @@ ClearCompliance/
 - System tray with context menu, close-to-tray, launch at startup
 - Windows toast notifications for alerts, deadlines, and payment events
 - Desktop settings (tray, auto-start, notifications, quiet hours) in Settings page
-- See [DISTRIBUTION.md](DISTRIBUTION.md) and [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md)
+- See [docs/operations/DISTRIBUTION.md](docs/operations/DISTRIBUTION.md) and [docs/operations/WINDOWS_INSTALLER.md](docs/operations/WINDOWS_INSTALLER.md)
 
 ### Mobile App
 - Capacitor 6 native shell for iOS and Android
 - Same React webapp, pointing to production API
 - Push notifications, splash screen, secure preferences
-- See [MOBILE_APPS.md](MOBILE_APPS.md)
+- See [docs/operations/MOBILE_APPS.md](docs/operations/MOBILE_APPS.md)
 
 ## API Endpoints
 
@@ -241,4 +241,4 @@ ANTHROPIC_API_KEY="sk-ant-..."
 - macOS DMG: `cd desktop-app && ./scripts/clean-build.sh mac`
 - Linux AppImage: `cd desktop-app && ./scripts/clean-build.sh linux`
 - Mobile build + native sync: `cd mobile-app && npm run build`
-- See [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md) and [MOBILE_APPS.md](MOBILE_APPS.md)
+- See [docs/operations/WINDOWS_INSTALLER.md](docs/operations/WINDOWS_INSTALLER.md) and [docs/operations/MOBILE_APPS.md](docs/operations/MOBILE_APPS.md)

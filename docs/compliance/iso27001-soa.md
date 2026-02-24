@@ -48,7 +48,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.12 | Classification of information | Implemented | 3-tier classification (Confidential, Internal, Public) | ISP-001 Section 7 |
 | A.5.13 | Labelling of information | Partially Implemented | Document classification headers on all governance docs | All docs/governance/*.md |
 | A.5.14 | Information transfer | Implemented | TLS 1.3; regulator tokens for external access | SECURITY.md, regulator routes |
-| A.5.15 | Access control | Implemented | RBAC + tenant isolation on 41 models | RBAC, Prisma middleware |
+| A.5.15 | Access control | Implemented | RBAC + tenant isolation on 45 models | RBAC, Prisma middleware |
 | A.5.16 | Identity management | Partially Implemented | User-org binding; header auth (MVP) | Auth middleware |
 | A.5.17 | Authentication information | Partially Implemented | Regulator tokens hashed (SHA-256) | Token storage, auth middleware |
 | A.5.18 | Access rights | Implemented | 5 roles: OWNER, ADMIN, MEMBER, REG, SYS | RBAC implementation |
@@ -125,7 +125,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.8.26 | Application security requirements | Implemented | Zod validation; RBAC; rate limiting; input sanitisation | Route implementations |
 | A.8.27 | Secure architecture | Implemented | Defence-in-depth; least privilege | SA-001 |
 | A.8.28 | Secure coding | Implemented | Parameterised queries; integer arithmetic | SDLC-001, code review |
-| A.8.29 | Security testing | Implemented | 2,213+ tests; 6-scanner CI; RBAC tests | Test suite |
+| A.8.29 | Security testing | Implemented | 2,714+ tests; 6-scanner CI; RBAC tests | Test suite |
 | A.8.30 | Outsourced development | Not Applicable | All development in-house | — |
 | A.8.31 | Environment separation | Implemented | dev/main branches; Docker env configs | GIT_WORKFLOW.md, docker-compose |
 | A.8.32 | Change management | Implemented | Conventional commits; commitlint; CI gates | GIT_WORKFLOW.md, commitlint |

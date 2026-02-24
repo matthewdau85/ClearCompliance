@@ -48,7 +48,7 @@ All personnel who create, modify, or deploy configurations are subject to this p
 | CI Category | Items | Location | Format |
 |-------------|-------|----------|--------|
 | **Infrastructure as Code** | AWS resource definitions (ECS, RDS, VPC, S3, IAM, etc.) | `infra/terraform/` | Terraform HCL (.tf) |
-| **Database Schema** | Data models (41 models), enums (17), indexes, constraints | `infra/prisma/schema.prisma` | Prisma Schema Language |
+| **Database Schema** | Data models (45 models), enums (17), indexes, constraints | `infra/prisma/schema.prisma` | Prisma Schema Language |
 | **Database Migrations** | Schema change history | `infra/prisma/migrations/` | SQL |
 | **Database Seeds** | Development and demo data | `infra/prisma/seed.ts` | TypeScript |
 | **API Configuration** | Server settings, CORS, rate limits, timeouts | `apps/api-gateway/src/server.ts` | TypeScript |
@@ -138,7 +138,7 @@ The following validations run automatically on every configuration change:
 |-------|------|-------|
 | Code linting | ESLint | All TypeScript source files |
 | Type checking | TypeScript compiler (`tsc`) | All workspaces |
-| Unit tests | Vitest | 2,211 tests across 146 test files |
+| Unit tests | Vitest | 2,714 tests across 153 test files |
 | E2E tests (API) | Vitest + Supertest | API endpoint integration |
 | E2E tests (Webapp) | Playwright | Browser-based UI testing |
 | Commit message format | commitlint | Conventional commit compliance |

@@ -30,7 +30,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 │  │ Middleware │ Context  │ Idempotency      │    │
 │  └───────────┴──────────┴──────────────────┘    │
 │  ┌───────────────────────────────────────────┐  │
-│  │         Service Layer (41 services)        │  │
+│  │         Service Layer (45 services)        │  │
 │  └───────────────────────┬───────────────────┘  │
 │  ┌───────────────────────┴───────────────────┐  │
 │  │       Prisma ORM + Middleware Stack        │  │
@@ -47,7 +47,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (~204 HTTP endpoints, 35 route files, 41 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (~204 HTTP endpoints, 35 route files, 45 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 14 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
@@ -81,11 +81,11 @@ Database operations are intercepted in fixed order:
 |-------|-----------|--------|--------|
 | 1 | Immutability | LedgerEntry, AuditLog | Block update/delete/upsert |
 | 2 | Soft Delete | Account, Obligation, Alert, Incident | Convert delete to `deletedAt` update |
-| 3 | Tenant Isolation | 41 models | Auto-inject organisationId, reject cross-tenant access |
+| 3 | Tenant Isolation | 45 models | Auto-inject organisationId, reject cross-tenant access |
 
 ### 4.3 Service Layer
 
-41 services encapsulate business logic. Key patterns:
+45 services encapsulate business logic. Key patterns:
 
 - **Constructor injection**: Services accept `PrismaClient` instance
 - **Transaction support**: Atomic operations via `prisma.$transaction()`
@@ -137,7 +137,7 @@ Dual-mode client: JWT-based for production, demo client for `VITE_DEMO_MODE=true
 
 ### 6.1 Database
 
-PostgreSQL 15 with Prisma ORM. Schema contains approximately 43 models covering:
+PostgreSQL 15 with Prisma ORM. Schema contains approximately 45 models covering:
 
 - **Core**: Organisation, User, Period, Account, LedgerEntry
 - **Compliance**: BasReturn, Obligation, EvidencePack

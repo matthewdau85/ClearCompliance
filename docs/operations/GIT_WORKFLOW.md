@@ -101,7 +101,7 @@ a `test-gate` job that must pass before publishing.
 
 - GA releases (v1.0.0, v1.1.0, etc.)
 - Critical security patches
-- After full test suite passes (2,213+ tests)
+- After full test suite passes (2,714+ tests)
 
 ### How to Merge
 

@@ -270,19 +270,19 @@ This document defines 22 specialist personas, each representing a distinct profe
 - No documented SLOs or error budgets. *(Unchanged.)*
 - **IMPROVED:** Rate limiting middleware on all endpoints reduces the risk of cascading failures from upstream abuse.
 - **IMPROVED:** Data retention enforcement is now implemented, reducing storage growth concerns.
-- **NEW:** 2,708 tests passing with 0 failures provides strong regression confidence for deployment.
+- **NEW:** 2,714 tests passing with 0 failures provides strong regression confidence for deployment.
 - **NEW:** API client retry logic reduces flaky integration failures.
 
 **Verdict Framework:** SRE maturity model — SLI/SLO definition, toil ratio, change failure rate, deployment frequency.
 
-**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade from Cautious reflects real progress: rate limiting on all endpoints, data retention enforcement, N+1 query fixes, and a comprehensive test suite (2,708 tests, 0 failures) improve operational confidence. The Terraform IaC for ECS Fargate (from earlier sprints) partially addresses the infrastructure-as-code gap. SLO definition, runbooks, and production observability remain outstanding.
+**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade from Cautious reflects real progress: rate limiting on all endpoints, data retention enforcement, N+1 query fixes, and a comprehensive test suite (2,714 tests, 0 failures) improve operational confidence. The Terraform IaC for ECS Fargate (from earlier sprints) partially addresses the infrastructure-as-code gap. SLO definition, runbooks, and production observability remain outstanding.
 
 **Changes Since Prior Assessment:**
 - Rate limiting middleware on auth and all API endpoints
 - Data retention enforcement implemented
 - N+1 query fixes across the codebase
 - API client retry with token expiry warning
-- Test suite grew from ~2,202 to 2,708 tests, 0 failures
+- Test suite grew from ~2,202 to 2,714 tests, 0 failures
 - 247 endpoints across 36 route files (was 204 across 30)
 
 ---
@@ -609,7 +609,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - The tax calculation logic is Australia-specific — limited global open source community interest. *(Unchanged.)*
 - Documentation exists but may be auto-generated boilerplate rather than genuinely useful. *(Unchanged.)*
 - **NEW:** The 5 tax year plugins (au-2021 through au-2025) with 8 tax types each represent a potentially valuable open source contribution — Australian tax calculation logic is poorly served by existing open source.
-- **NEW:** 2,708 tests with 0 failures and conventional commit history suggest a well-maintained codebase suitable for external contribution.
+- **NEW:** 2,714 tests with 0 failures and conventional commit history suggest a well-maintained codebase suitable for external contribution.
 
 **Verdict Framework:** Dependency health score (Snyk/Socket), licence compatibility matrix, documentation coverage ratio.
 
@@ -617,7 +617,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Changes Since Prior Assessment:**
 - 253 production source files (up from ~200), 153 test files
-- 2,708 tests passing (up from 2,202)
+- 2,714 tests passing (up from 2,202 to 2,714)
 - SBR2 XML serialization could be a valuable open source contribution
 - Tax calculation plugins cover 5 tax years with 8 tax types each
 - Dependabot active for dependency management
@@ -649,18 +649,18 @@ This document defines 22 specialist personas, each representing a distinct profe
 - BAS agents using the platform remain professionally liable — the platform's errors become their errors. *(Unchanged.)*
 - The reconciliation "lock" mechanism is the critical control — if it can be bypassed, error detection is lost. *(Unchanged — lock mechanism is enforced.)*
 - No published error rate statistics for AI categorisation or BAS calculations. *(Unchanged.)*
-- **IMPROVED:** 2,708 tests with 0 failures provides stronger evidence of calculation correctness.
+- **IMPROVED:** 2,714 tests with 0 failures provides stronger evidence of calculation correctness.
 - **IMPROVED:** BAS label mapping (668 lines) ensures ATO field codes are correctly mapped — reduces a significant error source.
 - **IMPROVED:** Simpler BAS engine (G1, 1A, 1B) reduces the attack surface for calculation errors in straightforward cases.
 - **NEW:** SBR2 XML electronic lodgment removes manual data entry errors during ATO portal submission — a significant risk reduction.
 
 **Verdict Framework:** Risk assessment — frequency x severity matrix for key error scenarios. Premium calculation based on portfolio exposure.
 
-**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects meaningful risk reduction: SBR2 electronic lodgment eliminates manual ATO portal entry errors, the 2,708-test suite provides calculation correctness evidence, BAS label mapping reduces field-code misalignment, and the simpler BAS engine reduces complexity for straightforward returns. AI categorisation without mandatory human review and the lack of published accuracy metrics remain underwriting concerns, but the overall risk profile has improved.
+**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects meaningful risk reduction: SBR2 electronic lodgment eliminates manual ATO portal entry errors, the 2,714-test suite provides calculation correctness evidence, BAS label mapping reduces field-code misalignment, and the simpler BAS engine reduces complexity for straightforward returns. AI categorisation without mandatory human review and the lack of published accuracy metrics remain underwriting concerns, but the overall risk profile has improved.
 
 **Changes Since Prior Assessment:**
 - SBR2 electronic lodgment removes manual ATO portal data entry errors
-- 2,708 tests (0 failures) — stronger calculation correctness evidence
+- 2,714 tests (0 failures) — stronger calculation correctness evidence
 - BAS label mapping (668 lines) reduces field-code errors
 - Simpler BAS engine reduces complexity for straightforward BAS returns
 - SGC calculator, GST apportionment, instalment variations all tested
@@ -992,7 +992,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 1. **Full-stack BAS workflow with electronic lodgment** — ingestion through SBR2 XML to ATO is genuinely differentiated (cited by CISO, Architect, Tax Partner, ATO Auditor, BAS Agent, VC, Insurance)
 2. **Comprehensive tax law compliance** — GST apportionment (Div 11), SGC calculator, STP Phase 2, no-TFN withholding, instalment variations, simpler BAS (cited by Tax Partner, ATO Auditor, BAS Agent, SME Owner, VC, Insurance)
-3. **Test suite depth** — 2,708 tests with 0 failures across 153 test files provides strong confidence (cited by Architect, DevOps, Performance, Insurance, Open Source)
+3. **Test suite depth** — 2,714 tests with 0 failures across 153 test files provides strong confidence (cited by Architect, DevOps, Performance, Insurance, Open Source)
 4. **Security hardening** — rate limiting, TFN encryption, OAuth state verification, SSO/SAML/OIDC, M2M JWT (cited by CISO, IT Director, Privacy Officer, Pentest)
 5. **Onboarding automation** — ABR lookup, account bootstrap, period bootstrap reduce time-to-value (cited by BAS Agent, SME Owner, Customer Success, UX Lead)
 6. **Audit trail comprehensiveness** — immutable mutation logging, evidence generation, BAS label mapping (cited by Tax Partner, ATO Auditor, Insurance, CISO)

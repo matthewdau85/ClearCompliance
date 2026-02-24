@@ -89,7 +89,7 @@ The system is designed to meet the following requirements:
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Compute | AWS ECS Fargate | Serverless container orchestration for the API gateway |
-| Database | Amazon RDS PostgreSQL | Multi-tenant relational data store with 41 data models |
+| Database | Amazon RDS PostgreSQL | Multi-tenant relational data store with 45 data models |
 | Object Storage | Amazon S3 | Evidence pack storage and static asset hosting |
 | CDN | Amazon CloudFront | Web application delivery and TLS termination |
 | DNS | Amazon Route 53 | Domain management and health-checked routing |
@@ -116,7 +116,7 @@ The system is designed to meet the following requirements:
 | Shared Libraries | TypeScript | `packages/shared/` | Contracts, validators, utilities shared across applications |
 | Tax Plugins | TypeScript | `packages/plugins/` | 5 tax year plugins (au-2021 through au-2025), 8 tax types each |
 | Connectors | TypeScript | `packages/connectors/` | 17 mock-ready integration adapters |
-| Database ORM | Prisma | `infra/prisma/schema.prisma` | 41 models, 17 enums, migration-managed schema |
+| Database ORM | Prisma | `infra/prisma/schema.prisma` | 45 models, 17 enums, migration-managed schema |
 
 #### Security Components
 
@@ -283,7 +283,7 @@ The system is protected against unauthorised access through:
 - TLS 1.3 for all data in transit
 - Immutability controls on ledger entries and audit logs
 - Rate limiting and input validation (Zod schemas) on all endpoints
-- Comprehensive CI pipeline: lint, typecheck, 2,211 automated tests, E2E testing
+- Comprehensive CI pipeline: lint, typecheck, 2,714 automated tests, E2E testing
 
 ### 8.2 Availability (A1)
 
@@ -307,7 +307,7 @@ The system ensures processing integrity through:
 - SHA-256 hash chain verification on audit logs
 - Ed25519 digital signatures on evidence packs
 - Period lifecycle management (OPEN -> LOCKED -> ARCHIVED) preventing premature changes
-- 2,211 automated tests across 146 test files validating calculation accuracy
+- 2,714 automated tests across 153 test files validating calculation accuracy
 
 ### 8.4 Confidentiality (C1)
 

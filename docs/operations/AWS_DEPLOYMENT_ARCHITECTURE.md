@@ -38,7 +38,7 @@
 
 ### 1.2 Data Model Summary
 
-- **41 Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
+- **45 Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
 - **17 enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
 - **60+ composite indexes** on `organisationId` + key fields (tenant isolation)
 - **20+ migrations** tracked in `infra/prisma/migrations/`
@@ -111,7 +111,7 @@ Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 |---------|---------|----------|
 | `pnpm install --frozen-lockfile` | Install dependencies | ~30s |
 | `pnpm -r build` | Build all packages | ~45s |
-| `pnpm -r test` | Run all 2,213+ tests | ~60s |
+| `pnpm -r test` | Run all 2,714+ tests | ~60s |
 | `pnpm exec prisma generate` | Generate Prisma client | ~10s |
 | `pnpm exec prisma migrate deploy` | Run migrations | ~5s |
 

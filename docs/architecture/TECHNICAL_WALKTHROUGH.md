@@ -75,7 +75,7 @@ ClearCompliance/
 │           └── au-20XX/      # 5 year-specific plugins (2021-2025)
 ├── infra/
 │   └── prisma/
-│       └── schema.prisma     # 43 models, relations, indexes
+│       └── schema.prisma     # 45 models, relations, indexes
 ├── desktop-app/              # Electron wrapper with embedded PostgreSQL
 ├── mobile-app/               # Capacitor wrapper for iOS/Android
 ├── docs/                     # 120+ documentation files
@@ -269,7 +269,7 @@ Accounting agents can manage multiple client organisations. The `AgentClientAcce
 
 ## 6. Data Layer (Prisma)
 
-### 6.1 Schema Overview (43 models)
+### 6.1 Schema Overview (45 models)
 
 ```
 Organisation ─┬── User
@@ -315,7 +315,7 @@ Organisation ─┬── User
 
 ## 7. Service Layer
 
-41 services encapsulate all business logic. Every service follows this pattern:
+45 services encapsulate all business logic. Every service follows this pattern:
 
 ```typescript
 export class FooService {
@@ -1001,7 +1001,7 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,211 automated tests** across 146 test files:
+**2,714 automated tests** across 153 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -1163,7 +1163,7 @@ model OutboundPayment {
 Layer 1: Network        → HTTPS, CORS whitelist
 Layer 2: Authentication → JWT with rotation, MFA (TOTP/WebAuthn/Recovery)
 Layer 3: Authorisation  → 48 RBAC actions across 6 roles
-Layer 4: Tenant Isolation → Prisma middleware on 41 models + AsyncLocalStorage
+Layer 4: Tenant Isolation → Prisma middleware on 45 models + AsyncLocalStorage
 Layer 5: Data Integrity → Immutable ledger + audit log at ORM level
 Layer 6: Audit Trail    → AuditLog (business) + SecurityAuditLog (auth events)
 ```
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.37.0*
-*Source: 462 files, 43 models, ~204 endpoints, 2,211 tests*
+*Source: 462 files, 45 models, ~204 endpoints, 2,714 tests*

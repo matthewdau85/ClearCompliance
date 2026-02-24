@@ -63,7 +63,7 @@ Access to systems and data is restricted to the minimum necessary for each role.
 Critical operations (period locking, evidence generation, regulator token issuance) require appropriate role authorisation. No single role has unrestricted access to all system functions.
 
 ### 4.4 Secure by Default
-Systems are configured securely from deployment. Security headers, TLS 1.3, input validation (Zod schemas), and tenant isolation (Prisma middleware on 41 models) are enforced by default, not opt-in.
+Systems are configured securely from deployment. Security headers, TLS 1.3, input validation (Zod schemas), and tenant isolation (Prisma middleware on 45 models) are enforced by default, not opt-in.
 
 ### 4.5 Auditability
 All security-relevant events are logged in an immutable, hash-chained audit trail. Evidence packs provide cryptographically signed compliance records.
@@ -101,7 +101,7 @@ The ClearCompliance executive leadership commits to:
 
 ### 8.1 Access Control
 - Role-Based Access Control (RBAC) with capability mapping across 5 roles
-- Multi-tenant data isolation via Prisma middleware (41 models)
+- Multi-tenant data isolation via Prisma middleware (45 models)
 - Server-side organisation scoping — tenant ID derived from authentication context, never from client input
 - Cross-tenant access returns HTTP 404 (not 403) to prevent enumeration
 - Regulator access via time-limited, revocable bearer tokens

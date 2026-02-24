@@ -215,7 +215,7 @@ Access logged (tokenId, timestamp, endpoint, useCount incremented)
 | **L3: Input Validation** | Zod schemas on all endpoints; 1MB body limit; XSS sanitisation | If bypassed: injection possible at L5 |
 | **L4: Authentication** | Auth context extraction; token verification | If bypassed: anonymous access to authenticated routes |
 | **L5: Authorization** | RBAC capability checks (`authorizeOrThrow`); tenant context | If bypassed: privilege escalation, cross-tenant access |
-| **L6: Prisma Middleware** | Tenant isolation (41 models); immutability (LedgerEntry, AuditLog); soft delete | If bypassed: data tampering, cross-tenant leakage |
+| **L6: Prisma Middleware** | Tenant isolation (45 models); immutability (LedgerEntry, AuditLog); soft delete | If bypassed: data tampering, cross-tenant leakage |
 | **L7: Encryption** | AES-256-GCM (credentials); SHA-256 (hash chains); ED25519 (signatures) | If bypassed: credential exposure, integrity loss |
 | **L8: Audit** | Hash-chained audit logs; evidence pack checksums; request logging | If bypassed: forensic evidence unavailable |
 
@@ -297,7 +297,7 @@ Developer ──▶ git push ──▶ GitHub Actions Pipeline
                    │                │                 │
             ┌──────▼──────┐ ┌──────▼──────┐ ┌───────▼──────┐
             │  Test Suite │ │  Security   │ │   Build      │
-            │  (2,213+ tests)│ │  Scanners   │ │   (Docker)   │
+            │  (2,714+ tests)│ │  Scanners   │ │   (Docker)   │
             │             │ │  • CodeQL   │ │              │
             │  • Unit     │ │  • Snyk     │ │  • Trivy     │
             │  • Integ    │ │  • Gitleaks │ │  • Grype     │

@@ -242,7 +242,7 @@
 | **Coherent technology stack** (Node/Fastify, Prisma, React, TypeScript) | Enterprise Architect, DevOps, Open Source, Performance | Mainstream, maintainable, well-structured 【L742】 |
 | **Multi-tenant architecture with RBAC** | CISO, Enterprise Architect, Privacy Officer, Pen Tester, IT Director | 6 roles, 32-model tenant isolation, default-deny 【L743】 |
 | **AI graceful degradation** (rule-based fallback) | Tax Law, AI Ethics, Enterprise Architect, BAS Agent | All features degrade without ANTHROPIC_API_KEY 【L744】 |
-| **Deterministic tax calculators with 2,211 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 439 plugin tests |
+| **Deterministic tax calculators with 2,714 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 439 plugin tests |
 | **Ed25519-signed evidence packs** | Tax Law, ATO Auditor, CISO, Insurance | Cryptographic integrity proof for audit defense |
 
 ### 2.2 Gaps (cited by 5+ personas)
@@ -677,7 +677,7 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### 5.1 Current State (Reassessment 25 Feb 2026)
 
-The following table shows verdict movements based on **engineering work already completed** (v1.34.0 codebase: 2,708 tests, 253 source files, 247 endpoints, 59 services).
+The following table shows verdict movements based on **engineering work already completed** (v1.34.0 codebase: 2,714 tests, 253 source files, 247 endpoints, 59 services).
 
 | # | Persona | Original (21 Feb) | Reassessed (25 Feb) | Delta | Key Engineering Changes |
 |---|---|---|---|---|---|
@@ -686,7 +686,7 @@ The following table shows verdict movements based on **engineering work already 
 | 3 | Tax Law Partner | Cautious | **Positive** | +2 | GST apportionment, SGC calculator, STP Phase 2, BAS labels |
 | 4 | ATO Compliance Auditor | Cautious-positive | **Positive** | +1 | SBR2 lodgment, ATO callback, account/period bootstrap |
 | 5 | UX/UI Design Lead | Positive with caveats | **Positive with caveats** | — | Caveats shifted (not removed) |
-| 6 | DevOps / SRE | Cautious | **Cautious-positive** | +1 | Rate limiting, data retention, N+1 fixes, 2,708 tests |
+| 6 | DevOps / SRE | Cautious | **Cautious-positive** | +1 | Rate limiting, data retention, N+1 fixes, 2,714 tests |
 | 7 | Data Privacy Officer | Cautious | **Cautious-positive** | +1 | TFN encryption, data retention enforcement |
 | 8 | VC Partner | Interested but cautious | **Interested** | +0.5 | Billing service, ATO integration moat |
 | 9 | BAS Agent | Interested | **Enthusiastic** | +2 | SBR2 electronic lodgment, ABR lookup, auto-bootstrap |
@@ -695,7 +695,7 @@ The following table shows verdict movements based on **engineering work already 
 | 12 | Accessibility | Unknown — needs testing | **Unknown — needs testing** | — | No accessibility work done |
 | 13 | Performance Engineer | Needs validation | **Needs validation** | — | No load testing done |
 | 14 | Open Source | Neutral | **Neutral** | — | Unchanged |
-| 15 | Insurance Underwriter | Cautious | **Cautious-positive** | +1 | SBR2 removes manual entry errors, 2,708 tests, BAS labels |
+| 15 | Insurance Underwriter | Cautious | **Cautious-positive** | +1 | SBR2 removes manual entry errors, 2,714 tests, BAS labels |
 | 16 | Financial Regulator | Requires legal opinion | **Requires legal opinion** | — | Urgency *increased* with SBR2 + billing |
 | 17 | AI Ethics Researcher | Needs improvement | **Needs improvement** | — | No AI ethics work done |
 | 18 | Customer Success | Needs work | **Improved — approaching adequate** | +1 | ABR lookup, bootstrap, prototype toggle, billing |

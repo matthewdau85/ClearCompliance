@@ -28,7 +28,7 @@ curl http://localhost:3000/health   # → {"ok":true}
 ### 1.2 Automated Test Suite
 
 ```bash
-# Run all 2,211 tests across 146 test files
+# Run all 2,714 tests across 153 test files
 pnpm test
 
 # By package
@@ -528,7 +528,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **Evidence Packs** | Production-ready | Cryptographically signed (Ed25519) bundles with SHA-256 checksums per file, manifest verification, and standalone verifier. |
 | **Reconciliation Engine** | Production-ready | Expected vs actual tax allocation comparison with configurable thresholds. Period locking blocked when variances exceed threshold. |
 | **RBAC** | Production-ready | 6 roles (Owner, Admin, Member, Regulator, Auditor, System), 48 granular actions, capability-based authorization. |
-| **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (41 models) + AsyncLocalStorage request-scoped context. |
+| **Tenant Isolation** | Production-ready | 3-layer: application middleware + Prisma auto-injection (45 models) + AsyncLocalStorage request-scoped context. |
 | **Audit Trail** | Production-ready | Hash-chained audit logs for every API action. Chain integrity verification endpoint. |
 | **Period Lifecycle** | Production-ready | OPEN -> LOCKED -> ARCHIVED with reconciliation gating, force-lock override, and reopen with reason. |
 | **BAS Mapping** | Production-ready | Automatic mapping: W1 (salary), W2 (withholding), 1A (GST sales), 1B (GST purchases). |
@@ -542,7 +542,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 
 | Metric | Value |
 |--------|-------|
-| Total automated tests | 2,211 across 146 test files |
+| Total automated tests | 2,714 across 153 test files |
 | API endpoints | 72 under /v1/ prefix |
 | RBAC actions | 43 granular permissions |
 | RBAC roles | 5 (Owner, Admin, Member, Regulator, System) |
@@ -733,7 +733,7 @@ This is ClearCompliance's uncontested niche.
 
 | Question | Answer |
 |----------|--------|
-| **How to test systematically?** | 2,211 automated tests + the 150+ item manual test matrix above covering all 204 HTTP endpoints and every UI interaction |
+| **How to test systematically?** | 2,714 automated tests + the 150+ item manual test matrix above covering all 204 HTTP endpoints and every UI interaction |
 | **How powerful in production?** | Full-stack compliance platform with 14 production-ready systems, 72 API endpoints, 5 tax types, cryptographic proof chain |
 | **Patentable?** | Potentially yes for the combination of reconciliation-gated locking + immutable ledger + evidence packs. Low risk from existing patents (all blockchain-focused or architecturally distinct). File a provisional patent. |
 | **Anything like it?** | No. Searched 157 AU RegTech companies, all major accounting platforms, Big Four solutions, and international tax engines. No product combines deterministic ATO calculations + immutable hash-chained ledger + Ed25519 evidence packs + reconciliation-gated locking. Yellow Canary (closest) is retrospective audit only. Xero attempted blockchain in 2018 but never shipped it. AWS QLDB was discontinued. |

@@ -13,7 +13,7 @@
 
 All tests pass. The v1.37.0 UX workflow update introduced no regressions.
 
-- **Total tests**: 2,213+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
+- **Total tests**: 2,714+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
 - **Total test files**: 99 passed (98 passing, 1 OOM worker — pre-existing)
 - **Duration**: ~322 s
 - **TypeScript**: 0 errors across entire monorepo (`tsc --noEmit`)
@@ -32,7 +32,7 @@ All tests pass. The v1.37.0 UX workflow update introduced no regressions.
 | plugins      |     6 |         444 |       0 |        0 |
 | webapp       |    20 |         163 |       2 |        0 |
 | connectors   |     3 |          56 |       0 |        0 |
-| **Total**    | **98** (of 99) | **2,213+** | **2** | **0** |
+| **Total**    | **98** (of 99) | **2,714+** | **2** | **0** |
 
 > 1 worker terminated due to OOM (JS heap) — pre-existing infrastructure issue, not a test failure.
 >

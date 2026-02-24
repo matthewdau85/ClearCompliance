@@ -133,7 +133,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | RBAC (5 roles); Prisma tenant isolation (41 models); server-side org scoping; cross-tenant 404; rate limiting |
+| **Controls** | RBAC (5 roles); Prisma tenant isolation (45 models); server-side org scoping; cross-tenant 404; rate limiting |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |
@@ -181,7 +181,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 2 (Unlikely) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | Prisma auto-injects orgId on 41 models; org ID from auth context only; cross-tenant 404; isolation tests |
+| **Controls** | Prisma auto-injects orgId on 45 models; org ID from auth context only; cross-tenant 404; isolation tests |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |

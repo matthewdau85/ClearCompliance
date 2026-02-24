@@ -135,7 +135,7 @@ The installer will be in `desktop-app/dist/`. Run it to install. The app bundles
 - System tray with notifications for alerts and deadlines
 - Optional launch at startup (configurable in Settings)
 
-See [DISTRIBUTION.md](../DISTRIBUTION.md) for full details.
+See [DISTRIBUTION.md](operations/DISTRIBUTION.md) for full details.
 
 ---
 
@@ -214,7 +214,7 @@ To switch users, change the `X-User-Id` header or log in with email/password. Th
 ## Running Tests
 
 ```bash
-# All tests (2,211 across 146 test files)
+# All tests (2,714 across 153 test files)
 pnpm test
 
 # Specific packages
