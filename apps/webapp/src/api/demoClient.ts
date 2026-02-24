@@ -149,6 +149,7 @@ export class DemoApiClient extends ApiClient {
     termsVersion: '1.0.0',
     payToConsentAt: '2024-06-15T00:00:00.000Z',
     paymentTimingStrategy: 'IMMEDIATE',
+    prototypeMode: true,
   };
 
   private orgSettings: OrgSettings;
@@ -394,6 +395,7 @@ export class DemoApiClient extends ApiClient {
         | 'termsAcceptedAt'
         | 'termsVersion'
         | 'payToConsentAt'
+        | 'prototypeMode'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {

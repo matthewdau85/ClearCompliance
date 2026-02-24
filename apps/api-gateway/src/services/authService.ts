@@ -406,6 +406,7 @@ export class AuthService {
         name: true,
         learnModuleEnabled: true,
         wizardCompletedAt: true,
+        prototypeMode: true,
       },
     });
     if (!organisation) {
@@ -424,6 +425,7 @@ export class AuthService {
         name: organisation.name,
         learnModuleEnabled: organisation.learnModuleEnabled,
         wizardCompletedAt: organisation.wizardCompletedAt,
+        prototypeMode: organisation.prototypeMode,
       },
     };
   }

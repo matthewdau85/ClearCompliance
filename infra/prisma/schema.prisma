@@ -283,6 +283,9 @@ model Organisation {
   /// AI features cross-border data disclosure consent (Privacy Act APP 8)
   aiDataConsentAt    DateTime? @db.Timestamptz
 
+  /// Prototype mode: OWNER can toggle to view the mocked demo UI instead of live data
+  prototypeMode Boolean @default(false)
+
   /// Outbound payment configuration
   paymentTimingStrategy String  @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
   atoBpayBillerCode     String? // ATO BPAY biller code

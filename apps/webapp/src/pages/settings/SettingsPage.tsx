@@ -169,8 +169,9 @@ function TaxSpecCard({
 
 export function SettingsPage() {
   const client = useApiClient();
-  const { user, organisation, tenant } = useAuth();
+  const { user, organisation, tenant, isDemoMode, togglePrototypeMode } = useAuth();
   const isReadOnly = useIsReadOnly();
+  const [togglingPrototype, setTogglingPrototype] = useState(false);
   const { success: showSuccess, error: showError } = useToast();
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -323,6 +324,55 @@ export function SettingsPage() {
           </dl>
         </CardContent>
       </Card>
+
+      {/* Prototype / Production Mode Toggle (OWNER only) */}
+      {user.role === 'OWNER' && (
+        <Card
+          className={
+            isDemoMode
+              ? 'border-amber-300 dark:border-amber-700'
+              : 'border-green-300 dark:border-green-700'
+          }
+        >
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Data Mode
+              <Badge variant={isDemoMode ? 'warning' : 'success'}>
+                {isDemoMode ? 'Prototype' : 'Production'}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {isDemoMode
+                ? 'You are viewing mock prototype data. Switch to production to see live data from your connected systems.'
+                : 'You are viewing live production data. Switch to prototype mode to explore the platform with sample data.'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              This setting only affects your account. All other users always see production data.
+            </p>
+            <Button
+              variant={isDemoMode ? 'default' : 'outline'}
+              onClick={async () => {
+                setTogglingPrototype(true);
+                try {
+                  await togglePrototypeMode();
+                } catch (err) {
+                  showError(
+                    'Toggle Failed',
+                    err instanceof Error ? err.message : 'Failed to toggle mode',
+                  );
+                  setTogglingPrototype(false);
+                }
+              }}
+              disabled={togglingPrototype}
+              loading={togglingPrototype}
+            >
+              {isDemoMode ? 'Switch to Production' : 'Switch to Prototype'}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Two-Factor Authentication */}
       <MfaSetupSection />
@@ -644,17 +694,29 @@ export function SettingsPage() {
 
           <div className="space-y-1">
             <p className="text-sm text-muted-foreground">
-              Reset the demo environment with a pre-built dataset. This will replace all current demo
-              data with the selected dataset.
+              Reset the demo environment with a pre-built dataset. This will replace all current
+              demo data with the selected dataset.
             </p>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
-              <span className={`inline-flex items-center gap-1.5 ${selectedDataset ? 'text-green-600 dark:text-green-400' : 'font-semibold text-foreground'}`}>
-                <span className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${selectedDataset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : 'bg-primary text-primary-foreground'}`}>1</span>
+              <span
+                className={`inline-flex items-center gap-1.5 ${selectedDataset ? 'text-green-600 dark:text-green-400' : 'font-semibold text-foreground'}`}
+              >
+                <span
+                  className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${selectedDataset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : 'bg-primary text-primary-foreground'}`}
+                >
+                  1
+                </span>
                 Select a dataset
               </span>
               <span className="text-muted-foreground/40">&rarr;</span>
-              <span className={`inline-flex items-center gap-1.5 ${selectedDataset && !confirmReset ? 'font-semibold text-foreground' : ''}`}>
-                <span className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${confirmReset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : selectedDataset ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>2</span>
+              <span
+                className={`inline-flex items-center gap-1.5 ${selectedDataset && !confirmReset ? 'font-semibold text-foreground' : ''}`}
+              >
+                <span
+                  className={`inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold ${confirmReset ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : selectedDataset ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                >
+                  2
+                </span>
                 Apply &amp; confirm
               </span>
             </div>
@@ -680,7 +742,9 @@ export function SettingsPage() {
                 <div className="flex items-center justify-between mb-1">
                   <h4 className="font-semibold text-sm">{ds.name}</h4>
                   {selectedDataset === ds.id && (
-                    <Badge variant="default" className="text-[10px]">Selected</Badge>
+                    <Badge variant="default" className="text-[10px]">
+                      Selected
+                    </Badge>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 mb-3">{ds.description}</p>
@@ -702,19 +766,19 @@ export function SettingsPage() {
 
           {/* Selected Dataset — Apply & Confirm */}
           {selected ? (
-            <div className={`rounded-lg p-4 space-y-3 ${confirmReset ? 'bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800' : 'bg-muted/50'}`}>
+            <div
+              className={`rounded-lg p-4 space-y-3 ${confirmReset ? 'bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800' : 'bg-muted/50'}`}
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="font-semibold">{selected.name}</h4>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {selected.features.length} modules &middot; All existing demo data will be replaced
+                    {selected.features.length} modules &middot; All existing demo data will be
+                    replaced
                   </p>
                 </div>
                 {!confirmReset ? (
-                  <Button
-                    onClick={() => setConfirmReset(true)}
-                    disabled={isReadOnly}
-                  >
+                  <Button onClick={() => setConfirmReset(true)} disabled={isReadOnly}>
                     Apply Dataset
                   </Button>
                 ) : (

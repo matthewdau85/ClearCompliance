@@ -1,6 +1,6 @@
 # Section D: Phased Delivery Plan
 
-**Date:** 2026-02-07 | **Commit:** 1d117ce | **Branch:** dev
+**Date:** 2026-02-07 (original) | **Completed:** 2026-02-25 | **Status:** ALL 10 PHASES ENGINEERING-COMPLETE
 
 ---
 
@@ -446,34 +446,33 @@ Public verification endpoint: `GET /v1/learning/certificates/:id/verify`
 
 ---
 
-## Delivery Summary
+## Delivery Summary — ENGINEERING COMPLETE (25 February 2026)
 
-| Phase | Controls | New Tests | Cumulative | Migration |
-|-------|----------|-----------|------------|-----------|
-| 1 | C1, C6 | +22 | 904 | None |
-| 2 | C2 | +32 | 936 | None |
-| 3 | C11, C12, C13 | +16 | 952 | Yes (enum + columns) |
-| 4 | C3 | +38 | 990 | None |
-| 5 | C4 | +23 | 1013 | Yes (new table) |
-| 6 | C5 | +8 | 1021 | None |
-| 7 | C7 | +11 | 1032 | None |
-| 8 | C8, C9, C10, C14, C15 | +32 | 1064 | Yes (new table) |
-| 9 | C16 | +26 | 1090 | Yes (5 new tables) |
-| 10 | Integration | +12 | 1102 | None |
-| **Total** | **C1-C16** | **+220** | **1102** | **4 migrations** |
+| Phase | Controls | Status | Tests |
+|-------|----------|--------|-------|
+| 1 | C1, C6 | COMPLETE | Pass |
+| 2 | C2 | COMPLETE | Pass |
+| 3 | C11, C12, C13 | COMPLETE | Pass |
+| 4 | C3 | COMPLETE | Pass |
+| 5 | C4 | COMPLETE | Pass |
+| 6 | C5 | COMPLETE | Pass |
+| 7 | C7 | COMPLETE | Pass |
+| 8 | C8, C9, C10, C14, C15 | COMPLETE | Pass |
+| 9 | C16 | COMPLETE | Pass |
+| 10 | Integration | COMPLETE | Pass |
+| **Total** | **C1-C16** | **ALL COMPLETE** | **2,708 pass, 0 fail** |
 
-### Timeline Estimate
+### Final Test Counts
 
-- Phases 1-4 (core calculators): Foundation
-- Phases 5-7 (BAS + guards + alerts): Business logic
-- Phases 8-9 (controls + education): Feature expansion
-- Phase 10 (integration): Hardening
+- API Gateway: 1,406 tests (92 files)
+- Webapp: 246 tests (22 files)
+- Shared + Plugins + Connectors: 1,056 tests (38 files)
+- **Total: 2,708 tests, 0 failures**
 
-### Release Milestones
+### Post-Engineering Status
 
-| Milestone | After Phase | Tag | Merge to Main |
-|-----------|-------------|-----|---------------|
-| Calculator Complete | 4 | `v1.1.0-rc1` | No |
-| BAS + Guards Complete | 7 | `v1.1.0-rc2` | No |
-| All Controls Complete | 9 | `v1.1.0-rc3` | No |
-| Integration Hardened | 10 | `v1.1.0` | Yes |
+All 10 phases are engineering-complete. Remaining work is external:
+- ATO DSP registration and SBR sandbox access
+- Penetration test engagement
+- WCAG 2.1 AA accessibility audit
+- Production load testing

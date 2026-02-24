@@ -41,6 +41,7 @@ export interface Organisation {
   learnModuleEnabled?: boolean;
   wizardCompletedAt?: string | null;
   accessLevel?: string | null;
+  prototypeMode?: boolean;
 }
 
 export interface Tenant {
@@ -119,6 +120,7 @@ interface AuthContextValue {
   clearMfaPending: () => void;
   switchOrganisation: (targetOrgId: string) => Promise<void>;
   startXeroAuth: (mode: 'login' | 'signup') => Promise<void>;
+  togglePrototypeMode: () => Promise<void>;
 }
 
 /** Parse JWT exp claim without external library */
@@ -233,10 +235,11 @@ export function AuthProvider({
         const client = new ApiClient();
         client.setToken(token);
         const result = await client.getMe();
+        const restoredRole = result.user.role as Role;
         setUser({
           id: result.user.id,
           email: result.user.email,
-          role: result.user.role as Role,
+          role: restoredRole,
           organisationId: result.user.organisationId,
         });
         setOrganisation({
@@ -244,9 +247,11 @@ export function AuthProvider({
           name: result.organisation.name,
           learnModuleEnabled: result.organisation.learnModuleEnabled,
           wizardCompletedAt: result.organisation.wizardCompletedAt,
+          prototypeMode: result.organisation.prototypeMode,
         });
         setIsAuthenticated(true);
-        setIsDemoMode(false);
+        // OWNER can opt into prototype/demo mode; non-owner always uses production
+        setIsDemoMode(restoredRole === 'OWNER' && !!result.organisation.prototypeMode);
         setShouldShowWizard(!result.organisation.wizardCompletedAt);
       } catch {
         // Token expired — try refresh
@@ -258,10 +263,11 @@ export function AuthProvider({
 
             refreshClient.setToken(refreshResult.accessToken);
             const result = await refreshClient.getMe();
+            const refreshedRole = result.user.role as Role;
             setUser({
               id: result.user.id,
               email: result.user.email,
-              role: result.user.role as Role,
+              role: refreshedRole,
               organisationId: result.user.organisationId,
             });
             setOrganisation({
@@ -269,9 +275,11 @@ export function AuthProvider({
               name: result.organisation.name,
               learnModuleEnabled: result.organisation.learnModuleEnabled,
               wizardCompletedAt: result.organisation.wizardCompletedAt,
+              prototypeMode: result.organisation.prototypeMode,
             });
             setIsAuthenticated(true);
-            setIsDemoMode(false);
+            // OWNER can opt into prototype/demo mode; non-owner always uses production
+            setIsDemoMode(refreshedRole === 'OWNER' && !!result.organisation.prototypeMode);
             setShouldShowWizard(!result.organisation.wizardCompletedAt);
           } catch {
             // Refresh failed — clear tokens
@@ -299,10 +307,11 @@ export function AuthProvider({
   const handleAuthResult = useCallback((result: AuthResponse, isSignup: boolean) => {
     localStorage.setItem(TOKEN_KEY, result.tokens.accessToken);
     localStorage.setItem(REFRESH_KEY, result.tokens.refreshToken);
+    const loginRole = result.user.role as Role;
     setUser({
       id: result.user.id,
       email: result.user.email,
-      role: result.user.role as Role,
+      role: loginRole,
       organisationId: result.user.organisationId,
     });
     setOrganisation({
@@ -310,9 +319,11 @@ export function AuthProvider({
       name: result.organisation.name,
       learnModuleEnabled: result.organisation.learnModuleEnabled,
       wizardCompletedAt: result.organisation.wizardCompletedAt,
+      prototypeMode: result.organisation.prototypeMode,
     });
     setIsAuthenticated(true);
-    setIsDemoMode(false);
+    // OWNER can opt into prototype/demo mode; non-owner always uses production
+    setIsDemoMode(loginRole === 'OWNER' && !!result.organisation.prototypeMode);
     setShouldShowWizard(isSignup || !result.organisation.wizardCompletedAt);
   }, []);
 
@@ -408,11 +419,12 @@ export function AuthProvider({
     // Fetch updated user/org info with new token
     client.setToken(result.accessToken);
     const meResult = await client.getMe();
+    const switchedRole = meResult.user.role as Role;
 
     setUser({
       id: meResult.user.id,
       email: meResult.user.email,
-      role: meResult.user.role as Role,
+      role: switchedRole,
       organisationId: meResult.user.organisationId,
     });
     setOrganisation({
@@ -420,7 +432,9 @@ export function AuthProvider({
       name: meResult.organisation.name,
       learnModuleEnabled: meResult.organisation.learnModuleEnabled,
       wizardCompletedAt: meResult.organisation.wizardCompletedAt,
+      prototypeMode: meResult.organisation.prototypeMode,
     });
+    setIsDemoMode(switchedRole === 'OWNER' && !!meResult.organisation.prototypeMode);
   }, []);
 
   const startXeroAuth = useCallback(async (mode: 'login' | 'signup') => {
@@ -435,6 +449,26 @@ export function AuthProvider({
     // Redirect to Xero
     window.location.href = result.authorizationUrl;
   }, []);
+
+  const togglePrototypeMode = useCallback(async () => {
+    if (user.role !== 'OWNER') return;
+
+    const newMode = !isDemoMode;
+
+    // Always use a real ApiClient to persist the toggle (not the demo client)
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      const realClient = new ApiClient();
+      realClient.setToken(token);
+      await realClient.updateOrgSettings({ prototypeMode: newMode });
+    }
+
+    setOrganisation((prev) => ({ ...prev, prototypeMode: newMode }));
+    setIsDemoMode(newMode);
+
+    // Reload to reinitialize the correct API client
+    window.location.reload();
+  }, [user.role, isDemoMode]);
 
   const isReadOnly = user.role === 'REGULATOR_READONLY';
 
@@ -466,6 +500,7 @@ export function AuthProvider({
       clearMfaPending,
       switchOrganisation,
       startXeroAuth,
+      togglePrototypeMode,
     }),
     [
       user,
@@ -486,6 +521,7 @@ export function AuthProvider({
       clearMfaPending,
       switchOrganisation,
       startXeroAuth,
+      togglePrototypeMode,
     ],
   );
 

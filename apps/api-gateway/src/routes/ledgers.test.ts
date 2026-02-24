@@ -7,13 +7,22 @@ const mockPostEntry = vi.fn();
 const mockListEntries = vi.fn();
 const mockRecomputeBalances = vi.fn();
 
-vi.mock('../services/ledgerService.js', () => ({
-  LedgerService: vi.fn().mockImplementation(() => ({
-    postEntry: mockPostEntry,
-    listEntries: mockListEntries,
-    recomputePeriodBalances: mockRecomputeBalances,
-  })),
-}));
+vi.mock('../services/ledgerService.js', () => {
+  class LatePostingError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = 'LatePostingError';
+    }
+  }
+  return {
+    LedgerService: vi.fn().mockImplementation(() => ({
+      postEntry: mockPostEntry,
+      listEntries: mockListEntries,
+      recomputePeriodBalances: mockRecomputeBalances,
+    })),
+    LatePostingError,
+  };
+});
 
 vi.mock('../services/auditLogService.js', () => ({
   AuditLogService: vi.fn().mockImplementation(() => ({

@@ -245,6 +245,7 @@ export interface OrgSettings {
   termsVersion: string | null;
   payToConsentAt: string | null;
   paymentTimingStrategy: string;
+  prototypeMode: boolean;
 }
 
 export interface IngestSweepStatus {
@@ -686,6 +687,7 @@ export class ApiClient {
         | 'termsAcceptedAt'
         | 'termsVersion'
         | 'payToConsentAt'
+        | 'prototypeMode'
       >
     >,
   ): Promise<{ settings: OrgSettings }> {

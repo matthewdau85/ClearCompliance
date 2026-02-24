@@ -42,6 +42,7 @@ const UpdateSettingsSchema = z.object({
   termsVersion: z.string().max(20).optional(),
   payToConsentAt: z.string().datetime().optional(),
   aiDataConsentAt: z.string().datetime().optional(),
+  prototypeMode: z.boolean().optional(),
 });
 
 export async function orgSettingsRoutes(fastify: FastifyInstance) {
@@ -83,6 +84,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           termsVersion: true,
           payToConsentAt: true,
           aiDataConsentAt: true,
+          prototypeMode: true,
         },
       });
       if (!org) {
@@ -112,6 +114,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
             atoBpayBillerCode: { type: 'string', nullable: true },
             atoBpayCRN: { type: 'string', nullable: true },
             atoNppPayeeId: { type: 'string', nullable: true },
+            prototypeMode: { type: 'boolean' },
           },
         },
       },
@@ -184,6 +187,13 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       if (body.aiDataConsentAt !== undefined) {
         data.aiDataConsentAt = new Date(body.aiDataConsentAt);
       }
+      if (body.prototypeMode !== undefined) {
+        // Only OWNER can toggle prototype mode
+        if (auth.role !== 'OWNER') {
+          throw new Error('Only the organisation owner can toggle prototype mode');
+        }
+        data.prototypeMode = body.prototypeMode;
+      }
 
       const org = await fastify.prisma.organisation.update({
         where: { id: auth.organisationId },
@@ -214,6 +224,7 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
           termsVersion: true,
           payToConsentAt: true,
           aiDataConsentAt: true,
+          prototypeMode: true,
         },
       });
 
