@@ -245,6 +245,9 @@ function createMockPrisma(overrides?: {
   organisation?: {
     findUnique?: ReturnType<typeof vi.fn>;
   };
+  obligation?: {
+    upsert?: ReturnType<typeof vi.fn>;
+  };
   basReturn?: {
     create?: ReturnType<typeof vi.fn>;
     findFirst?: ReturnType<typeof vi.fn>;
@@ -294,6 +297,16 @@ function createMockPrisma(overrides?: {
         vi
           .fn()
           .mockResolvedValue({ simplerBas: false, gstRegistered: true, basFrequency: 'QUARTERLY' }),
+    },
+    obligation: {
+      upsert:
+        overrides?.obligation?.upsert ??
+        vi.fn().mockImplementation((args) => ({
+          id: 'obligation_paygw_001',
+          ...args.create,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })),
     },
     ledgerEntry: {
       findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue(allMockEntries),
@@ -411,7 +424,7 @@ describe('BasService', () => {
       // Calculated fields should have formulas
       expect(mapping.gstPayable.formula).toBe('1A - 1B');
       expect(mapping.label9.formula).toBe(
-        'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - 5A - 5B - 6A - 6B - 7B - 7D',
+        'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - Label4 - 5A - 5B - 6A - 6B - 7B - 7D',
       );
     });
 
@@ -509,10 +522,14 @@ describe('BasService', () => {
 
       await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
 
-      expect(auditCreateMock).toHaveBeenCalledTimes(1);
-      const auditCall = auditCreateMock.mock.calls[0][0].data;
-      expect(auditCall.entityType).toBe('BasReturn');
-      expect(auditCall.action).toBe('CREATE');
+      // 2 audit events: BasReturn creation + PAYGW obligation creation
+      expect(auditCreateMock).toHaveBeenCalledTimes(2);
+      const basAudit = auditCreateMock.mock.calls[0][0].data;
+      expect(basAudit.entityType).toBe('BasReturn');
+      expect(basAudit.action).toBe('CREATE');
+      const obligationAudit = auditCreateMock.mock.calls[1][0].data;
+      expect(obligationAudit.entityType).toBe('Obligation');
+      expect(obligationAudit.action).toBe('CREATE');
     });
 
     it('should reject duplicate preparation when non-REJECTED BAS exists', async () => {
