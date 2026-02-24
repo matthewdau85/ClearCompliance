@@ -44,7 +44,7 @@ export class TfnService {
     // 8-digit TFNs are legacy; allow but don't validate check digit
     if (nums.length === 8) return true;
 
-    const sum = nums.reduce((acc, d, i) => acc + d * weights[i], 0);
+    const sum = nums.reduce((acc, d, i) => acc + d * weights[i]!, 0);
     return sum % 11 === 0;
   }
 
@@ -141,7 +141,7 @@ export class TfnService {
       organisationId,
       entityType: 'Employee',
       entityId: employeeId,
-      action: 'READ',
+      action: 'ACCESS',
       actorUserId,
       metadata: { field: 'tfn', operation: 'DECRYPT_READ', reason },
     });

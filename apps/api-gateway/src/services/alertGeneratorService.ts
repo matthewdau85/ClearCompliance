@@ -96,7 +96,7 @@ export class AlertGeneratorService {
           description: alert.description,
           periodId: alert.periodId ?? null,
           ruleId: alert.ruleId,
-          evidence: alert.evidence ?? undefined,
+          evidence: (alert.evidence ?? undefined) as any,
         },
       });
       generated++;
@@ -236,21 +236,21 @@ export class AlertGeneratorService {
     const alerts: GeneratedAlert[] = [];
 
     // Get all connectors for this org
-    const connectors = await this.prisma.connector.findMany({
+    const connectors = await (this.prisma as any).connectorIntegration.findMany({
       where: { organisationId, isActive: true },
       select: { id: true, name: true, connectorType: true },
     });
 
     for (const connector of connectors) {
       // Get last 3 sync logs for this connector
-      const syncLogs = await this.prisma.syncLog.findMany({
-        where: { organisationId, connectorId: connector.id },
+      const syncLogs = await (this.prisma as any).connectorSyncLog.findMany({
+        where: { organisationId, integrationId: connector.id },
         orderBy: { createdAt: 'desc' },
         take: 3,
       });
 
       // Check if all 3 are FAILED
-      if (syncLogs.length >= 3 && syncLogs.every((log) => (log as any).status === 'FAILED')) {
+      if (syncLogs.length >= 3 && syncLogs.every((log: any) => (log as any).status === 'FAILED')) {
         alerts.push({
           alertType: 'MISSING_EVIDENCE',
           severity: 'ERROR',
@@ -262,7 +262,7 @@ export class AlertGeneratorService {
           evidence: {
             connectorId: connector.id,
             connectorType: connector.connectorType,
-            failedSyncIds: syncLogs.map((l) => l.id),
+            failedSyncIds: syncLogs.map((l: any) => l.id),
           },
         });
       }

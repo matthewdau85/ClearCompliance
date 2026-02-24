@@ -69,15 +69,15 @@ export class M2MCredentialService {
     const keyFingerprint = sha256(credential.privateKeyPem).slice(0, 16);
 
     // Store in ConnectorCredential table (same encryption at rest)
-    const stored = await this.prisma.connectorCredential.upsert({
+    const stored = await (this.prisma.connectorCredential as any).upsert({
       where: {
-        organisationId_connectorType: {
+        connector_credential_unique_name: {
           organisationId,
-          connectorType: 'ato-sbr-m2m',
+          name: 'ato-sbr-m2m',
         },
       },
       update: {
-        encryptedCredentials: JSON.stringify({
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: credential.dspSoftwareId,
           privateKeyPem: credential.privateKeyPem,
           publicKeyFingerprint: credential.publicKeyFingerprint,
@@ -88,8 +88,9 @@ export class M2MCredentialService {
       },
       create: {
         organisationId,
-        connectorType: 'ato-sbr-m2m',
-        encryptedCredentials: JSON.stringify({
+        name: 'ato-sbr-m2m',
+        connectorType: 'ATO_PORTAL',
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: credential.dspSoftwareId,
           privateKeyPem: credential.privateKeyPem,
           publicKeyFingerprint: credential.publicKeyFingerprint,
@@ -129,18 +130,18 @@ export class M2MCredentialService {
    * Retrieve M2M credential for an organisation.
    */
   async getCredential(organisationId: string): Promise<M2MCredential | null> {
-    const cred = await this.prisma.connectorCredential.findUnique({
+    const cred = await (this.prisma.connectorCredential as any).findUnique({
       where: {
-        organisationId_connectorType: {
+        connector_credential_unique_name: {
           organisationId,
-          connectorType: 'ato-sbr-m2m',
+          name: 'ato-sbr-m2m',
         },
       },
     });
 
     if (!cred) return null;
 
-    const parsed = JSON.parse(cred.encryptedCredentials as string);
+    const parsed = JSON.parse(cred.encryptedSecret as string);
     return {
       dspSoftwareId: parsed.dspSoftwareId,
       privateKeyPem: parsed.privateKeyPem,
@@ -279,11 +280,11 @@ export class M2MCredentialService {
    * Delete M2M credential.
    */
   async deleteCredential(organisationId: string, actorUserId: string, requestId?: string) {
-    const cred = await this.prisma.connectorCredential.findUnique({
+    const cred = await (this.prisma.connectorCredential as any).findUnique({
       where: {
-        organisationId_connectorType: {
+        connector_credential_unique_name: {
           organisationId,
-          connectorType: 'ato-sbr-m2m',
+          name: 'ato-sbr-m2m',
         },
       },
     });

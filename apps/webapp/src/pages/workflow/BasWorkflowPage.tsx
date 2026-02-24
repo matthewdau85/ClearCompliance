@@ -3,7 +3,10 @@
  *
  * A visual 5-step workflow guiding users through the BAS preparation
  * lifecycle: Ingest -> Review -> Reconcile -> Prepare -> Lodge.
- * Step status is derived from real data (no new API endpoint needed).
+ *
+ * Uses `useBasWorkflowStatus` for aggregated data (single API call)
+ * and expandable `WorkflowStepPanel` components with inline panels
+ * for ledger summary, reconciliation status, BAS review, and evidence.
  *
  * @module @clearcompliance/webapp
  */
@@ -17,28 +20,28 @@ import {
   Receipt,
   Send,
   CheckCircle,
-  Circle,
   Loader2,
-  ArrowRight,
   AlertTriangle,
   Plug,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { WorkflowStepSkeleton } from '@/components/shared/Skeleton';
+import { WorkflowStepPanel } from '@/components/workflow/WorkflowStepPanel';
+import { InlineLedgerSummary } from '@/components/workflow/InlineLedgerSummary';
+import { InlineReconciliationStatus } from '@/components/workflow/InlineReconciliationStatus';
+import { InlineBasReview } from '@/components/workflow/InlineBasReview';
+import { InlineEvidenceTrigger } from '@/components/workflow/InlineEvidenceTrigger';
 import {
   usePeriods,
-  useIntegrations,
   useBasReturns,
-  useObligations,
-  useCalculateAllocations,
-  useReconciliation,
+  useBasWorkflowStatus,
   useApiClient,
   useTriggerIngestSweep,
   usePrepareBas,
-  useLedgerEntries,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
-import type { Period, Integration, BasReturn, ObligationItem } from '@/api/client';
+import type { Period, BasReturn } from '@/api/client';
 
 export type StepStatus = 'complete' | 'current' | 'pending';
 
@@ -106,20 +109,6 @@ export function deriveStepStatuses(
   return [s1, s2, s3, s4, s5];
 }
 
-interface WorkflowStep {
-  number: number;
-  title: string;
-  subtitle: string;
-  description: string;
-  status: StepStatus;
-  detail: string;
-  actionLabel: string;
-  actionHref: string;
-  secondaryActionLabel?: string;
-  secondaryActionHref?: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
 /**
  * Format a period + optional BAS return into a spaced, readable dropdown label.
  * e.g. "Q3 FY2025  |  01 Jul 2024 – 30 Sep 2024  |  Lodged — $65,050.00"
@@ -155,44 +144,35 @@ function formatPeriodLabel(period: Period, bas?: BasReturn | null): string {
   return `${periodName}  |  ${dateRange}  |  ${basStatus}`;
 }
 
-function StepIcon({ status }: { status: StepStatus }) {
-  if (status === 'complete') return <CheckCircle className="h-6 w-6 text-green-500" />;
-  if (status === 'current') return <Loader2 className="h-6 w-6 text-primary animate-spin" />;
-  return <Circle className="h-6 w-6 text-muted-foreground/40" />;
-}
-
-function StepConnector({ status }: { status: StepStatus }) {
-  return (
-    <div
-      className={`hidden md:block absolute top-8 left-8 w-0.5 h-full -bottom-4 ${
-        status === 'complete' ? 'bg-green-400' : 'bg-muted'
-      }`}
-    />
-  );
-}
-
 export function BasWorkflowPage() {
   const client = useApiClient();
   const [searchParams] = useSearchParams();
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>(
     () => searchParams.get('periodId') || '',
   );
+  // Period selector still needs full list
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: integrationsData, isLoading: integrationsLoading } = useIntegrations(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
-  const { data: obligationsData } = useObligations(client);
+
+  // Single aggregated workflow status call — replaces 4+ separate API calls
+  const {
+    data: workflowData,
+    isLoading: workflowLoading,
+    refetch: refetchWorkflow,
+  } = useBasWorkflowStatus(client, selectedPeriodId || undefined);
+  const wf = workflowData?.workflowStatus;
+
   const triggerIngest = useTriggerIngestSweep(client);
   const prepareBas = usePrepareBas(client);
   const [pullResult, setPullResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [prepareResult, setPrepareResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [basAccepted, setBasAccepted] = useState(false);
+  const [expandedStep, setExpandedStep] = useState<number | null>(null);
 
-  const isLoading = periodsLoading || integrationsLoading || basLoading;
+  const isLoading = periodsLoading || basLoading || workflowLoading;
 
   const periods: Period[] = periodsData?.periods || [];
-  const integrations: Integration[] = integrationsData?.integrations || [];
   const basReturns: BasReturn[] = basData?.basReturns || [];
-  const obligations: ObligationItem[] = obligationsData?.obligations || [];
 
   // All OPEN + LOCKED periods with their BAS status for the selector
   const actionablePeriods = useMemo(() => {
@@ -218,7 +198,6 @@ export function BasWorkflowPage() {
       return;
     }
     if (!selectedPeriodId || !actionablePeriods.some((ap) => ap.periodId === selectedPeriodId)) {
-      // Prefer first period that still needs work (no BAS or DRAFT)
       const needsWork = actionablePeriods.find((ap) => !ap.bas || ap.bas.status === 'DRAFT');
       setSelectedPeriodId((needsWork ?? actionablePeriods[0]).periodId);
     }
@@ -228,61 +207,19 @@ export function BasWorkflowPage() {
   useEffect(() => {
     setBasAccepted(false);
     setPrepareResult(null);
+    setExpandedStep(null);
   }, [selectedPeriodId]);
 
-  const activePeriod = periods.find((p: Period) => p.id === selectedPeriodId) ?? null;
-  const activeBas = basReturns.find((b: BasReturn) => b.periodId === selectedPeriodId) ?? null;
-  const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
-  const { data: allocationData } = useCalculateAllocations(client, activePeriod?.id || '');
-  const allocation = allocationData?.allocation;
-  const { data: reconData } = useReconciliation(client, activePeriod?.id || '');
-  const hasReconciled = reconData?.reconciliation?.status === 'BALANCED';
-  const { data: ledgerData } = useLedgerEntries(client, activePeriod?.id || '');
-  const periodEntryCount = ledgerData?.entries?.length ?? 0;
-
-  // Connected integrations
-  const connectedIntegrations = integrations.filter((i: Integration) => i.status === 'CONNECTED');
-  const hasIntegrations = connectedIntegrations.length > 0;
-  // Step 1 is only "synced" if the selected period actually has ledger entries
-  const hasSynced = hasIntegrations && periodEntryCount > 0;
-
-  // BAS for the selected workflow period
-  const basForActivePeriod = activeBas;
-  const hasBasPrepared = !!basForActivePeriod;
-  const hasBasLodged =
-    basForActivePeriod?.status === 'LODGED' || basForActivePeriod?.status === 'PAID';
-  const hasReviewAllocateComplete =
-    hasBasPrepared || (!!activePeriod && !!allocation && allocation.totalGapCents === 0);
-
-  // Only BAS-relevant obligations (BAS_LODGMENT) — don't show SUPER or PAYGW in BAS workflow
-  const pendingBasObligations = obligations.filter(
-    (o: ObligationItem) =>
-      o.obligationType === 'BAS_LODGMENT' &&
-      (o.status === 'PENDING' || o.status === 'OVERDUE'),
-  );
-
-  // BAS lodgment obligation for the selected period (or fallback to next global BAS one)
-  const basObligationForPeriod = obligations.find(
-    (o: ObligationItem) =>
-      o.periodId === selectedPeriodId &&
-      o.obligationType === 'BAS_LODGMENT' &&
-      (o.status === 'PENDING' || o.status === 'OVERDUE'),
-  );
-  const nextDueObligation =
-    basObligationForPeriod ??
-    pendingBasObligations.sort(
-      (a: ObligationItem, b: ObligationItem) =>
-        new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime(),
-    )[0];
-
-  // Calculate days until/past deadline
-  const deadlineDaysAway = nextDueObligation
-    ? Math.ceil(
-        (new Date(nextDueObligation.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-      )
-    : null;
-  const isOverdue =
-    nextDueObligation?.status === 'OVERDUE' || (deadlineDaysAway !== null && deadlineDaysAway < 0);
+  // Derive data from workflow status
+  const activePeriod = wf?.period ?? null;
+  const hasIntegrations = (wf?.integrations.connectedCount ?? 0) > 0;
+  const hasSynced = wf?.integrations.hasSynced ?? false;
+  const periodEntryCount = wf?.ledger.entryCount ?? 0;
+  const hasBasPrepared = !!wf?.bas;
+  const hasBasLodged = wf?.bas?.status === 'LODGED' || wf?.bas?.status === 'PAID';
+  const hasReconciled = wf?.reconciliation.status === 'BALANCED';
+  const isAllocationComplete = wf?.allocation?.isComplete ?? false;
+  const hasReviewAllocateComplete = hasBasPrepared || isAllocationComplete;
 
   // Auto-prepare BAS when ledger data exists but no BAS yet — keeps flow moving
   const autoPreparePeriodRef = useRef<string>('');
@@ -300,6 +237,7 @@ export function BasWorkflowPage() {
           ok: true,
           message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
         });
+        refetchWorkflow();
       })
       .catch((err) => {
         if (cancelled) return;
@@ -313,7 +251,7 @@ export function BasWorkflowPage() {
     };
   }, [activePeriod?.id, hasBasPrepared, periodEntryCount, prepareBas.isPending]);
 
-  // Derive step statuses via pure function
+  // Derive step statuses via pure function (local overrides for basAccepted)
   const [step1Status, step2Status, step3Status, step4Status, step5Status] = deriveStepStatuses({
     hasIntegrations,
     hasSynced,
@@ -325,23 +263,23 @@ export function BasWorkflowPage() {
     hasBasLodged,
   });
 
-  const steps: WorkflowStep[] = [
+  const stepStatuses = [step1Status, step2Status, step3Status, step4Status, step5Status];
+
+  // Step definitions
+  const stepDefs = [
     {
       number: 1,
       title: 'Connect & Ingest Data',
       subtitle: 'Pull in your financial data',
       description:
         'Connect your accounting software, bank feeds, and payroll system. Sync transactions into APGMS.',
-      status: step1Status,
       detail: pullResult?.ok
-        ? `${connectedIntegrations.length} integration${connectedIntegrations.length > 1 ? 's' : ''} synced — data imported successfully`
+        ? `${wf?.integrations.connectedCount ?? 0} integration${(wf?.integrations.connectedCount ?? 0) > 1 ? 's' : ''} synced — data imported successfully`
         : step1Status === 'complete'
-          ? `${connectedIntegrations.length} integration${connectedIntegrations.length > 1 ? 's' : ''} connected and synced`
+          ? `${wf?.integrations.connectedCount ?? 0} integration${(wf?.integrations.connectedCount ?? 0) > 1 ? 's' : ''} connected and synced`
           : hasIntegrations
-            ? `${connectedIntegrations.length} connected — click Pull Data to sync`
+            ? `${wf?.integrations.connectedCount ?? 0} connected — click Pull Data to sync`
             : 'No integrations connected yet',
-      actionLabel: hasIntegrations ? 'Manage Integrations' : 'Connect Now',
-      actionHref: '/integrations?from=workflow',
       icon: step1Status === 'complete' ? Download : Plug,
     },
     {
@@ -350,18 +288,9 @@ export function BasWorkflowPage() {
       subtitle: 'Check your imported transactions',
       description:
         'Review imported transactions in the ledger. Allocate tax amounts to designated accounts.',
-      status: step2Status,
       detail: activePeriod
         ? `Working period: ${formatDate(activePeriod.startDate)} — ${formatDate(activePeriod.endDate)}`
         : 'Create a period to begin',
-      actionLabel: activePeriod ? 'View Ledger' : 'Create Period',
-      actionHref: activePeriod
-        ? `/ledger?periodId=${activePeriod.id}&from=workflow`
-        : '/periods?from=workflow',
-      secondaryActionLabel: activePeriod ? 'Allocate Taxes' : undefined,
-      secondaryActionHref: activePeriod
-        ? `/allocations?periodId=${activePeriod.id}&from=workflow`
-        : undefined,
       icon: BookOpen,
     },
     {
@@ -370,7 +299,6 @@ export function BasWorkflowPage() {
       subtitle: 'Make sure your numbers match',
       description:
         'Ensure allocated amounts match expected tax calculations. Resolve any variances before BAS.',
-      status: step3Status,
       detail:
         step3Status === 'complete'
           ? hasReconciled
@@ -379,10 +307,6 @@ export function BasWorkflowPage() {
           : activePeriod
             ? 'Reconciliation pending'
             : 'Waiting for period data',
-      actionLabel: 'Reconcile Now',
-      actionHref: activePeriod
-        ? `/reconciliation?periodId=${activePeriod.id}&from=workflow`
-        : '/reconciliation',
       icon: Scale,
     },
     {
@@ -397,21 +321,14 @@ export function BasWorkflowPage() {
             : periodEntryCount > 0
               ? 'BAS will be auto-prepared from your ledger data.'
               : 'Auto-fill your Business Activity Statement from ingested data. Review all fields before lodging.',
-      status: step4Status,
       detail:
         basAccepted || hasBasLodged
-          ? `BAS accepted — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
+          ? `BAS accepted — Total payable: ${formatCurrency(wf?.bas?.totalPayableCents ?? 0)}`
           : hasBasPrepared
-            ? `BAS prepared — Total payable: ${formatCurrency(basForActivePeriod?.totalPayableCents ?? 0)}`
+            ? `BAS prepared — Total payable: ${formatCurrency(wf?.bas?.totalPayableCents ?? 0)}`
             : prepareBas.isPending
               ? 'Preparing BAS from ledger data...'
               : 'Waiting for ledger data',
-      actionLabel: hasBasPrepared ? 'Review BAS' : 'View BAS Page',
-      actionHref: hasBasPrepared
-        ? `/bas?basId=${basForActivePeriod?.id ?? ''}&from=workflow`
-        : activePeriod
-          ? `/bas?periodId=${activePeriod.id}&from=workflow`
-          : '/bas',
       icon: Receipt,
     },
     {
@@ -420,24 +337,30 @@ export function BasWorkflowPage() {
       subtitle: 'Submit to the ATO and pay',
       description:
         'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
-      status: step5Status,
       detail: hasBasLodged
-        ? `BAS lodged${basForActivePeriod?.atoReferenceNumber ? ` — ATO Ref: ${basForActivePeriod.atoReferenceNumber}` : ''}`
+        ? `BAS lodged${wf?.bas?.atoReferenceNumber ? ` — ATO Ref: ${wf.bas.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
-      actionLabel: hasBasLodged ? 'View Evidence' : 'Lodge BAS',
-      actionHref: hasBasLodged
-        ? `/evidence?periodId=${activePeriod?.id}&from=workflow`
-        : basForActivePeriod
-          ? `/bas?basId=${basForActivePeriod.id}&from=workflow`
-          : '/bas',
       icon: Send,
     },
   ];
 
+  // Obligation data from workflow status
+  const obligation = wf?.obligation;
+  const deadlineDaysAway = obligation?.daysUntilDue ?? null;
+  const isOverdue = obligation?.isOverdue ?? false;
+
   // Overall progress
-  const completedSteps = steps.filter((s) => s.status === 'complete').length;
-  const currentStep = steps.find((s) => s.status === 'current');
-  const progressPercent = (completedSteps / steps.length) * 100;
+  const completedSteps = stepStatuses.filter((s) => s === 'complete').length;
+  const currentStepIdx = stepStatuses.findIndex((s) => s === 'current');
+  const currentStepDef = currentStepIdx >= 0 ? stepDefs[currentStepIdx] : null;
+  const progressPercent = (completedSteps / 5) * 100;
+
+  // Locked periods from full periods list
+  const lockedPeriods = periods.filter((p: Period) => p.status === 'LOCKED');
+
+  const handleToggleStep = (stepNumber: number) => {
+    setExpandedStep(expandedStep === stepNumber ? null : stepNumber);
+  };
 
   return (
     <div className="space-y-6" role="main" aria-label="BAS Workflow">
@@ -478,25 +401,21 @@ export function BasWorkflowPage() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <p className="text-sm font-medium">
-                {completedSteps === steps.length
+                {completedSteps === 5
                   ? 'All steps complete!'
-                  : currentStep
-                    ? `Step ${currentStep.number}: ${currentStep.title}`
+                  : currentStepDef
+                    ? `Step ${currentStepDef.number}: ${currentStepDef.title}`
                     : 'Getting started'}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {completedSteps} of {steps.length} steps completed
-              </p>
+              <p className="text-xs text-muted-foreground">{completedSteps} of 5 steps completed</p>
             </div>
-            {nextDueObligation && (
+            {obligation && (
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">
-                  {basObligationForPeriod ? 'BAS Deadline' : 'Next Deadline'}
-                </p>
+                <p className="text-xs text-muted-foreground">BAS Deadline</p>
                 <p
                   className={`text-sm font-medium ${isOverdue ? 'text-red-600' : deadlineDaysAway !== null && deadlineDaysAway <= 14 ? 'text-amber-600' : ''}`}
                 >
-                  {formatDate(nextDueObligation.dueDate)}
+                  {formatDate(obligation.dueDate)}
                 </p>
                 <p className={`text-xs ${isOverdue ? 'text-red-500' : 'text-muted-foreground'}`}>
                   {isOverdue
@@ -527,7 +446,8 @@ export function BasWorkflowPage() {
         </CardContent>
       </Card>
 
-      {!isLoading && activePeriod && !activeBas && activePeriod.status === 'LOCKED' && (
+      {/* Locked period warning */}
+      {!isLoading && activePeriod && !wf?.bas && activePeriod.status === 'LOCKED' && (
         <Card className="border-amber-200 bg-amber-50/60 dark:border-amber-800 dark:bg-amber-950/20">
           <CardContent className="pt-6 flex items-center justify-between gap-4">
             <div>
@@ -545,8 +465,8 @@ export function BasWorkflowPage() {
         </Card>
       )}
 
-      {/* Overdue Warning — BAS-specific if selected period is overdue, else generic */}
-      {isOverdue && basObligationForPeriod && (
+      {/* Overdue Warning */}
+      {isOverdue && obligation && (
         <div
           role="alert"
           className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800"
@@ -567,39 +487,12 @@ export function BasWorkflowPage() {
           </Link>
         </div>
       )}
-      {pendingBasObligations.some((o: ObligationItem) => o.status === 'OVERDUE') &&
-        !(isOverdue && basObligationForPeriod) && (
-          <div
-            role="alert"
-            className="flex items-center gap-3 p-4 rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800"
-          >
-            <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
-            <div className="flex-1">
-              <p className="text-red-700 dark:text-red-400 font-medium">
-                You have overdue obligations
-              </p>
-              <p className="text-sm text-red-600/80 dark:text-red-400/60">
-                Complete the workflow promptly to avoid ATO penalties and interest charges.
-              </p>
-            </div>
-            <Link to="/obligations">
-              <Button size="sm" variant="outline" className="text-red-600 border-red-300">
-                View Overdue
-              </Button>
-            </Link>
-          </div>
-        )}
 
       {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="ml-3 text-muted-foreground">Loading workflow status...</span>
-        </div>
-      )}
+      {isLoading && <WorkflowStepSkeleton />}
 
       {/* Welcome banner for new users */}
-      {!isLoading && completedSteps === 0 && !currentStep && (
+      {!isLoading && completedSteps === 0 && !currentStepDef && (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
             <div className="flex items-start gap-4">
@@ -616,196 +509,185 @@ export function BasWorkflowPage() {
         </Card>
       )}
 
-      {/* Workflow Steps */}
+      {/* Workflow Steps — using expandable WorkflowStepPanel */}
       {!isLoading && (
         <div className="space-y-4">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            const isLast = index === steps.length - 1;
+          {stepDefs.map((step, index) => {
+            const status = stepStatuses[index];
 
             return (
-              <div key={step.number} className="relative">
-                {/* Connector line */}
-                {!isLast && <StepConnector status={step.status} />}
-
-                <Card
-                  className={`transition-all ${
-                    step.status === 'current'
-                      ? 'border-primary ring-1 ring-primary/20 shadow-sm'
-                      : step.status === 'complete'
-                        ? 'border-green-200 dark:border-green-800/50 bg-green-50/30 dark:bg-green-950/10'
-                        : 'opacity-60'
-                  }`}
-                  aria-label={`Step ${step.number}: ${step.title} — ${step.status === 'complete' ? 'Complete' : step.status === 'current' ? 'In progress' : 'Pending'}`}
-                >
-                  <CardContent className="pt-6">
-                    <div className="flex items-start gap-4">
-                      {/* Step indicator */}
-                      <div className="flex-shrink-0 mt-0.5">
-                        <StepIcon status={step.status} />
-                      </div>
-
-                      {/* Step content */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Icon className="h-4 w-4 text-muted-foreground" />
-                          <h3 className="font-semibold">
-                            Step {step.number}: {step.title}
-                          </h3>
-                          {step.status === 'complete' && (
-                            <span className="inline-flex items-center rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 px-2 py-0.5 text-xs font-medium">
-                              Done
-                            </span>
-                          )}
-                          {step.status === 'current' && (
-                            <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium">
-                              In Progress
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground/70 mb-1">{step.subtitle}</p>
-                        <p className="text-sm text-muted-foreground mb-2">{step.description}</p>
-                        <p className="text-xs text-muted-foreground/80">{step.detail}</p>
-                        {step.number === 1 && triggerIngest.isPending && (
-                          <p className="text-xs text-primary mt-1 flex items-center gap-1">
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                            Pulling data from integrations...
-                          </p>
-                        )}
-                        {step.number === 1 && pullResult && !triggerIngest.isPending && (
-                          <p
-                            className={`text-xs mt-1 ${pullResult.ok ? 'text-green-600' : 'text-red-600'}`}
-                          >
-                            {pullResult.message}
-                          </p>
-                        )}
-                        {step.number === 4 && prepareBas.isPending && (
-                          <p className="text-xs text-primary mt-1 flex items-center gap-1">
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                            Preparing BAS from ledger data...
-                          </p>
-                        )}
-                        {step.number === 4 && prepareResult && !prepareBas.isPending && (
-                          <p
-                            className={`text-xs mt-1 ${prepareResult.ok ? 'text-green-600' : 'text-red-600'}`}
-                          >
-                            {prepareResult.message}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="flex-shrink-0 flex flex-col gap-2">
-                        {step.number === 4 &&
-                          !hasBasPrepared &&
-                          activePeriod &&
-                          periodEntryCount === 0 && (
-                            <Button
-                              size="sm"
-                              variant={step.status === 'current' ? 'default' : 'outline'}
-                              disabled={prepareBas.isPending}
-                              onClick={async () => {
-                                setPrepareResult(null);
-                                try {
-                                  const { basReturn } = await prepareBas.mutateAsync({
-                                    periodId: activePeriod.id,
-                                  });
-                                  setPrepareResult({
-                                    ok: true,
-                                    message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
-                                  });
-                                } catch (err) {
-                                  setPrepareResult({
-                                    ok: false,
-                                    message:
-                                      err instanceof Error ? err.message : 'BAS preparation failed',
-                                  });
-                                }
-                              }}
-                            >
-                              {prepareBas.isPending ? (
-                                <>
-                                  <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-                                  Preparing...
-                                </>
-                              ) : (
-                                <>
-                                  <Receipt className="mr-1.5 h-3 w-3" />
-                                  Prepare BAS
-                                </>
-                              )}
-                            </Button>
-                          )}
-                        {step.number === 4 && hasBasPrepared && !basAccepted && !hasBasLodged && (
-                          <Button size="sm" variant="default" onClick={() => setBasAccepted(true)}>
-                            <CheckCircle className="mr-1.5 h-3 w-3" />
-                            Accept BAS
-                          </Button>
-                        )}
-                        {step.number === 1 && hasIntegrations && (
-                          <Button
-                            size="sm"
-                            variant={step.status === 'current' ? 'default' : 'outline'}
-                            disabled={triggerIngest.isPending || !hasIntegrations}
-                            onClick={async () => {
-                              setPullResult(null);
-                              try {
-                                await triggerIngest.mutateAsync();
-                                setPullResult({ ok: true, message: 'Data synced successfully' });
-                              } catch (err) {
-                                setPullResult({
-                                  ok: false,
-                                  message: err instanceof Error ? err.message : 'Sync failed',
-                                });
-                              }
-                            }}
-                          >
-                            {triggerIngest.isPending ? (
-                              <>
-                                <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-                                Pulling...
-                              </>
-                            ) : (
-                              <>
-                                <Download className="mr-1.5 h-3 w-3" />
-                                Pull Data
-                              </>
-                            )}
-                          </Button>
-                        )}
-                        <Link to={step.actionHref}>
-                          <Button
-                            size="sm"
-                            variant={
-                              step.number === 1 && hasIntegrations
-                                ? 'outline'
-                                : step.status === 'current'
-                                  ? 'default'
-                                  : 'outline'
+              <WorkflowStepPanel
+                key={step.number}
+                stepNumber={step.number}
+                title={step.title}
+                subtitle={step.subtitle}
+                description={step.description}
+                status={status}
+                detail={step.detail}
+                icon={step.icon}
+                expanded={expandedStep === step.number}
+                onToggle={() => handleToggleStep(step.number)}
+                statusExtra={
+                  <>
+                    {step.number === 1 && triggerIngest.isPending && (
+                      <p className="text-xs text-primary mt-1 flex items-center gap-1">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Pulling data from integrations...
+                      </p>
+                    )}
+                    {step.number === 1 && pullResult && !triggerIngest.isPending && (
+                      <p
+                        className={`text-xs mt-1 ${pullResult.ok ? 'text-green-600' : 'text-red-600'}`}
+                      >
+                        {pullResult.message}
+                      </p>
+                    )}
+                    {step.number === 4 && prepareBas.isPending && (
+                      <p className="text-xs text-primary mt-1 flex items-center gap-1">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Preparing BAS from ledger data...
+                      </p>
+                    )}
+                    {step.number === 4 && prepareResult && !prepareBas.isPending && (
+                      <p
+                        className={`text-xs mt-1 ${prepareResult.ok ? 'text-green-600' : 'text-red-600'}`}
+                      >
+                        {prepareResult.message}
+                      </p>
+                    )}
+                  </>
+                }
+                actions={
+                  <>
+                    {/* Step 4 — Prepare BAS button */}
+                    {step.number === 4 &&
+                      !hasBasPrepared &&
+                      activePeriod &&
+                      periodEntryCount === 0 && (
+                        <Button
+                          size="sm"
+                          variant={status === 'current' ? 'default' : 'outline'}
+                          disabled={prepareBas.isPending}
+                          onClick={async () => {
+                            setPrepareResult(null);
+                            try {
+                              const { basReturn } = await prepareBas.mutateAsync({
+                                periodId: activePeriod.id,
+                              });
+                              setPrepareResult({
+                                ok: true,
+                                message: `BAS prepared — Total payable: ${formatCurrency(basReturn.totalPayableCents)}`,
+                              });
+                              refetchWorkflow();
+                            } catch (err) {
+                              setPrepareResult({
+                                ok: false,
+                                message:
+                                  err instanceof Error ? err.message : 'BAS preparation failed',
+                              });
                             }
-                            disabled={step.status === 'pending'}
-                          >
-                            {step.actionLabel}
-                            <ArrowRight className="ml-1.5 h-3 w-3" />
-                          </Button>
-                        </Link>
-                        {step.secondaryActionHref && step.secondaryActionLabel && (
-                          <Link to={step.secondaryActionHref}>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={step.status === 'pending'}
-                            >
-                              {step.secondaryActionLabel}
-                              <ArrowRight className="ml-1.5 h-3 w-3" />
-                            </Button>
-                          </Link>
+                          }}
+                        >
+                          {prepareBas.isPending ? (
+                            <>
+                              <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                              Preparing...
+                            </>
+                          ) : (
+                            <>
+                              <Receipt className="mr-1.5 h-3 w-3" />
+                              Prepare BAS
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    {/* Step 4 — Accept BAS button */}
+                    {step.number === 4 && hasBasPrepared && !basAccepted && !hasBasLodged && (
+                      <Button size="sm" variant="default" onClick={() => setBasAccepted(true)}>
+                        <CheckCircle className="mr-1.5 h-3 w-3" />
+                        Accept BAS
+                      </Button>
+                    )}
+                    {/* Step 1 — Pull Data button */}
+                    {step.number === 1 && hasIntegrations && (
+                      <Button
+                        size="sm"
+                        variant={status === 'current' ? 'default' : 'outline'}
+                        disabled={triggerIngest.isPending || !hasIntegrations}
+                        onClick={async () => {
+                          setPullResult(null);
+                          try {
+                            await triggerIngest.mutateAsync();
+                            setPullResult({ ok: true, message: 'Data synced successfully' });
+                            refetchWorkflow();
+                          } catch (err) {
+                            setPullResult({
+                              ok: false,
+                              message: err instanceof Error ? err.message : 'Sync failed',
+                            });
+                          }
+                        }}
+                      >
+                        {triggerIngest.isPending ? (
+                          <>
+                            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                            Pulling...
+                          </>
+                        ) : (
+                          <>
+                            <Download className="mr-1.5 h-3 w-3" />
+                            Pull Data
+                          </>
                         )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                      </Button>
+                    )}
+                  </>
+                }
+              >
+                {/* Step 2 inline: Ledger Summary */}
+                {step.number === 2 && activePeriod && wf && (
+                  <InlineLedgerSummary
+                    periodId={activePeriod.id}
+                    entryCount={wf.ledger.entryCount}
+                    totalDebitsCents={wf.ledger.totalDebitsCents}
+                    totalCreditsCents={wf.ledger.totalCreditsCents}
+                    allocationGapCents={wf.allocation?.totalGapCents ?? 0}
+                    isAllocationComplete={wf.allocation?.isComplete ?? false}
+                  />
+                )}
+                {/* Step 3 inline: Reconciliation Status */}
+                {step.number === 3 && activePeriod && wf && (
+                  <InlineReconciliationStatus
+                    periodId={activePeriod.id}
+                    status={wf.reconciliation.status}
+                    totalVarianceCents={wf.reconciliation.totalVarianceCents}
+                    topVariances={wf.reconciliation.topVariances}
+                  />
+                )}
+                {/* Step 4 inline: BAS Review */}
+                {step.number === 4 && wf?.bas && (
+                  <InlineBasReview
+                    basId={wf.bas.id}
+                    status={wf.bas.status}
+                    totalPayableCents={wf.bas.totalPayableCents}
+                    gstPayableCents={wf.bas.gstPayableCents}
+                    w4TotalPAYGWCents={wf.bas.w4TotalPAYGWCents}
+                    label1AGSTOnSalesCents={wf.bas.label1AGSTOnSalesCents}
+                    label1BGSTPurchasesCents={wf.bas.label1BGSTPurchasesCents}
+                    t9InstalmentAmountCents={wf.bas.t9InstalmentAmountCents}
+                    onAdjustmentSaved={() => refetchWorkflow()}
+                  />
+                )}
+                {/* Step 5 inline: Evidence Trigger */}
+                {step.number === 5 && activePeriod && wf?.bas && (
+                  <InlineEvidenceTrigger
+                    periodId={activePeriod.id}
+                    basId={wf.bas.id}
+                    hasBasLodged={hasBasLodged}
+                    atoReferenceNumber={wf.bas.atoReferenceNumber}
+                  />
+                )}
+              </WorkflowStepPanel>
             );
           })}
         </div>

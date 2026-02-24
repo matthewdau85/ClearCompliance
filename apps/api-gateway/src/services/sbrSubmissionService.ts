@@ -495,7 +495,7 @@ export class SbrSubmissionService {
    * Process delayed submissions — catch-up for ATO outages (5.1g).
    * Called when ATO comes back online.
    */
-  async processDelayedCatchUp(actorUserId: string) {
+  async processDelayedCatchUp(_actorUserId: string) {
     const delayed = await (this.prisma as any).sbrSubmission.findMany({
       where: {
         status: 'SUBMITTED',

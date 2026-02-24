@@ -20,6 +20,7 @@ import {
   UpdateBasAdjustmentsRequestSchema,
 } from '@clearcompliance/shared';
 import { BasService } from '../services/basService.js';
+import { BasWorkflowService } from '../services/basWorkflowService.js';
 import { BasLabelConfigService } from '../services/basLabelConfigService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { RefundVerificationService } from '../services/refundVerificationService.js';
@@ -1193,6 +1194,44 @@ export async function basRoutes(fastify: FastifyInstance) {
       const result = service.calculateAnnualAdjustment(body);
 
       return { adjustment: result };
+    },
+  );
+
+  // ─── BAS Workflow Status ─────────────────────────────────────────────────
+
+  /**
+   * GET /bas/workflow-status
+   *
+   * Aggregated workflow status endpoint. Returns integration count,
+   * period info, ledger summary, allocation gaps, reconciliation status,
+   * BAS fields, upcoming obligations, and derived step statuses — all
+   * in a single API call.
+   */
+  fastify.get(
+    '/bas/workflow-status',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Get aggregated BAS workflow status',
+        description:
+          'Returns a unified workflow status combining integration, period, ledger, allocation, ' +
+          'reconciliation, BAS, and obligation data. Replaces 6 parallel API calls.',
+        querystring: {
+          type: 'object',
+          properties: {
+            periodId: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.BAS_READ);
+      const { periodId } = request.query as { periodId?: string };
+
+      const workflowService = new BasWorkflowService(fastify.prisma);
+      const status = await workflowService.getWorkflowStatus(auth.organisationId, periodId);
+
+      return { workflowStatus: status };
     },
   );
 

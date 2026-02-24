@@ -1642,6 +1642,119 @@ export class DemoApiClient extends ApiClient {
     return { basReturn: { ...DEMO_BAS_RETURNS[idx] } };
   }
 
+  async getBasWorkflowStatus(periodId?: string) {
+    const periods = DEMO_PERIODS.filter((p) => p.status === 'OPEN' || p.status === 'LOCKED').sort(
+      (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    );
+    const period = periodId ? (periods.find((p) => p.id === periodId) ?? periods[0]) : periods[0];
+    const bas = period ? DEMO_BAS_RETURNS.find((b) => b.periodId === period.id) : null;
+    const connected = DEMO_INTEGRATIONS.filter((i) => i.status === 'CONNECTED');
+    const hasIntegrations = connected.length > 0;
+    const hasSynced = hasIntegrations && !!period;
+    const hasBasPrepared = !!bas;
+    const hasBasLodged = bas?.status === 'LODGED' || bas?.status === 'PAID';
+
+    const s1 =
+      hasIntegrations && hasSynced
+        ? ('complete' as const)
+        : hasIntegrations
+          ? ('current' as const)
+          : ('pending' as const);
+    const s2 =
+      s1 !== 'complete'
+        ? ('pending' as const)
+        : period
+          ? ('complete' as const)
+          : ('pending' as const);
+    const s3 = s2 !== 'complete' ? ('pending' as const) : ('complete' as const);
+    const s4 =
+      s3 !== 'complete'
+        ? ('pending' as const)
+        : hasBasLodged
+          ? ('complete' as const)
+          : hasBasPrepared
+            ? ('current' as const)
+            : ('pending' as const);
+    const s5 =
+      s4 !== 'complete'
+        ? ('pending' as const)
+        : hasBasLodged
+          ? ('complete' as const)
+          : ('current' as const);
+
+    return {
+      workflowStatus: {
+        readiness: hasBasLodged
+          ? ('COMPLETE' as const)
+          : hasBasPrepared
+            ? ('READY' as const)
+            : hasIntegrations
+              ? ('IN_PROGRESS' as const)
+              : ('NOT_STARTED' as const),
+        periodId: period?.id ?? null,
+        period: period
+          ? {
+              id: period.id,
+              periodType: period.periodType,
+              startDate: period.startDate,
+              endDate: period.endDate,
+              status: period.status,
+            }
+          : null,
+        integrations: {
+          connectedCount: connected.length,
+          hasSynced,
+          entryCount: period ? 25 : 0,
+        },
+        ledger: {
+          entryCount: period ? 25 : 0,
+          totalDebitsCents: period ? 1250000 : 0,
+          totalCreditsCents: period ? 980000 : 0,
+        },
+        allocation: period
+          ? {
+              totalExpectedCents: 350000,
+              totalAllocatedCents: 350000,
+              totalGapCents: 0,
+              isComplete: true,
+            }
+          : null,
+        reconciliation: {
+          status: period ? ('BALANCED' as const) : ('NOT_RUN' as const),
+          totalVarianceCents: 0,
+          topVariances: [],
+        },
+        bas: bas
+          ? {
+              id: bas.id,
+              status: bas.status,
+              totalPayableCents: bas.totalPayableCents,
+              gstPayableCents: bas.gstPayableCents,
+              w4TotalPAYGWCents: bas.w4TotalPAYGWCents,
+              label1AGSTOnSalesCents: bas.label1AGSTOnSalesCents,
+              label1BGSTPurchasesCents: bas.label1BGSTPurchasesCents,
+              t9InstalmentAmountCents: bas.t9InstalmentAmountCents,
+              atoReferenceNumber: bas.atoReferenceNumber,
+            }
+          : null,
+        obligation: null,
+        steps: [
+          { status: s1, detail: s1 === 'complete' ? 'Synced' : 'Pending' },
+          { status: s2, detail: s2 === 'complete' ? 'Reviewed' : 'Pending' },
+          { status: s3, detail: s3 === 'complete' ? 'Balanced' : 'Pending' },
+          {
+            status: s4,
+            detail: s4 === 'complete' ? 'Accepted' : s4 === 'current' ? 'Review BAS' : 'Pending',
+          },
+          {
+            status: s5,
+            detail: s5 === 'complete' ? 'Lodged' : s5 === 'current' ? 'Ready to lodge' : 'Pending',
+          },
+        ] as any,
+      },
+    };
+  }
+
   async deleteBasReturn(id: string) {
     const idx = DEMO_BAS_RETURNS.findIndex((b) => b.id === id);
     if (idx !== -1) {

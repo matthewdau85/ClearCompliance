@@ -256,7 +256,7 @@ export class StpService {
 
   // ─── YTD Summary ───────────────────────────────────────────────────────
 
-  async getYtdSummary(financialYear?: string): Promise<YtdSummary[]> {
+  async getYtdSummary(_financialYear?: string): Promise<YtdSummary[]> {
     // Default: current FY from employee YTD fields
     const employees = await this.prisma.employee.findMany({
       where: { organisationId: this.organisationId, isActive: true },

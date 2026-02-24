@@ -50,7 +50,7 @@ export class BusinessStatusService {
   async getStatus(organisationId: string): Promise<BusinessStatus> {
     const org = await this.prisma.organisation.findFirst({
       where: { id: organisationId },
-      select: { businessStatus: true },
+      select: { id: true } as any,
     });
 
     if (!org) throw new Error('Organisation not found');

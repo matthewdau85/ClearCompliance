@@ -185,6 +185,7 @@ export interface AuthResponse {
     name: string;
     learnModuleEnabled: boolean;
     wizardCompletedAt: string | null;
+    prototypeMode?: boolean;
   };
   tokens: { accessToken: string; refreshToken: string };
 }
@@ -1304,6 +1305,11 @@ export class ApiClient {
     return this.request('DELETE', `/bas/${id}`);
   }
 
+  async getBasWorkflowStatus(periodId?: string): Promise<{ workflowStatus: BasWorkflowStatus }> {
+    const qs = periodId ? `?periodId=${periodId}` : '';
+    return this.request('GET', `/bas/workflow-status${qs}`);
+  }
+
   // ============================================================================
   // Audit
   // ============================================================================
@@ -1995,6 +2001,78 @@ export interface BasReturn {
 
   createdAt: string;
   updatedAt: string;
+}
+
+// ============================================================================
+// BAS Workflow Status Types
+// ============================================================================
+
+export interface BasWorkflowStepStatus {
+  status: 'complete' | 'current' | 'pending';
+  detail: string;
+}
+
+export interface BasWorkflowStatus {
+  readiness: 'NOT_STARTED' | 'IN_PROGRESS' | 'READY' | 'COMPLETE';
+  periodId: string | null;
+  period: {
+    id: string;
+    periodType: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+  } | null;
+  integrations: {
+    connectedCount: number;
+    hasSynced: boolean;
+    entryCount: number;
+  };
+  ledger: {
+    entryCount: number;
+    totalDebitsCents: number;
+    totalCreditsCents: number;
+  };
+  allocation: {
+    totalExpectedCents: number;
+    totalAllocatedCents: number;
+    totalGapCents: number;
+    isComplete: boolean;
+  } | null;
+  reconciliation: {
+    status: 'BALANCED' | 'UNBALANCED' | 'NOT_RUN';
+    totalVarianceCents: number;
+    topVariances: Array<{
+      taxType: string;
+      varianceCents: number;
+      status: string;
+    }>;
+  };
+  bas: {
+    id: string;
+    status: string;
+    totalPayableCents: number;
+    gstPayableCents: number;
+    w4TotalPAYGWCents: number;
+    label1AGSTOnSalesCents: number;
+    label1BGSTPurchasesCents: number;
+    t9InstalmentAmountCents: number;
+    atoReferenceNumber: string | null;
+  } | null;
+  obligation: {
+    id: string;
+    obligationType: string;
+    dueDate: string;
+    status: string;
+    daysUntilDue: number;
+    isOverdue: boolean;
+  } | null;
+  steps: [
+    BasWorkflowStepStatus,
+    BasWorkflowStepStatus,
+    BasWorkflowStepStatus,
+    BasWorkflowStepStatus,
+    BasWorkflowStepStatus,
+  ];
 }
 
 // ============================================================================

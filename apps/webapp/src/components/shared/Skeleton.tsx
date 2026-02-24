@@ -97,6 +97,33 @@ export function DashboardSkeleton() {
   );
 }
 
+export function WorkflowStepSkeleton() {
+  return (
+    <div className="space-y-4 animate-in fade-in duration-300">
+      {/* Progress card */}
+      <div className="rounded-lg border bg-card p-6 space-y-3">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-2.5 w-full rounded-full" />
+      </div>
+      {/* Step cards */}
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="rounded-lg border bg-card p-6">
+          <div className="flex items-start gap-4">
+            <Skeleton className="h-6 w-6 rounded-full shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-64" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+            <Skeleton className="h-9 w-28 shrink-0" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function TablePageSkeleton() {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">

@@ -37,16 +37,16 @@ export class PeriodBootstrapService {
    */
   getFYStart(referenceDate: Date, fyEndMMDD = '06-30'): Date {
     const [mm, dd] = fyEndMMDD.split('-').map(Number);
-    const fyEndMonth = mm - 1; // 0-indexed
+    const fyEndMonth = mm! - 1; // 0-indexed
     const year = referenceDate.getUTCFullYear();
 
     // FY start is the day after FY end of the previous year
-    const fyEndThisYear = new Date(Date.UTC(year, fyEndMonth, dd));
+    const fyEndThisYear = new Date(Date.UTC(year, fyEndMonth, dd!));
     if (referenceDate <= fyEndThisYear) {
       // We're in the FY that started last year
-      return new Date(Date.UTC(year - 1, fyEndMonth, dd + 1));
+      return new Date(Date.UTC(year - 1, fyEndMonth, dd! + 1));
     }
-    return new Date(Date.UTC(year, fyEndMonth, dd + 1));
+    return new Date(Date.UTC(year, fyEndMonth, dd! + 1));
   }
 
   /**

@@ -1453,7 +1453,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
 
       try {
         const config = loadConfigOrExit();
-        const webhookSecret = config.security?.payToWebhookSecret as string | undefined;
+        const webhookSecret = (config.security as any)?.payToWebhookSecret as string | undefined;
 
         // Verify HMAC-SHA256 signature if secret configured
         if (webhookSecret && signature) {

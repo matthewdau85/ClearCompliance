@@ -70,11 +70,23 @@ export function useConfirmAtoLodgment(client: ApiClient) {
   });
 }
 
+export function useBasWorkflowStatus(client: ApiClient, periodId?: string) {
+  return useQuery({
+    queryKey: ['bas', 'workflow-status', periodId],
+    queryFn: () => client.getBasWorkflowStatus(periodId),
+  });
+}
+
 export function useUpdateBasAdjustments(client: ApiClient) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ basId, overrides }: { basId: string; overrides: Record<string, number> }) =>
-      client.updateBasAdjustments(basId, overrides),
+    mutationFn: ({
+      basId,
+      overrides,
+    }: {
+      basId: string;
+      overrides: Record<string, number | string>;
+    }) => client.updateBasAdjustments(basId, overrides),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bas'] });
       queryClient.invalidateQueries({ queryKey: ['allocations'] });
