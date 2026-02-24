@@ -53,6 +53,7 @@ import { AtoMonitorPage } from '@/pages/monitor/AtoMonitorPage';
 import { LegalPage } from '@/pages/legal/LegalPage';
 import { NotFound } from '@/pages/NotFound';
 import { ScrollToTop } from '@/components/shared/ScrollToTop';
+import { RoleGuard } from '@/components/shared/RoleGuard';
 
 // Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
 // which doesn't support the History API. Use HashRouter for native, BrowserRouter for web/desktop.
@@ -122,12 +123,47 @@ function App() {
                           <Route path="bas" element={<BasPage />} />
                           <Route path="tax" element={<TaxCalculatorPage />} />
                           <Route path="accounts" element={<AccountsPage />} />
-                          <Route path="allocations" element={<AllocationsPage />} />
-                          <Route path="reconciliation" element={<ReconciliationPage />} />
-                          <Route path="payto" element={<PayToPage />} />
-                          <Route path="trust" element={<TrustAccountsPage />} />
+                          <Route
+                            path="allocations"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN']}>
+                                <AllocationsPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="reconciliation"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN', 'AGENT']}>
+                                <ReconciliationPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="payto"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN']}>
+                                <PayToPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="trust"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN']}>
+                                <TrustAccountsPage />
+                              </RoleGuard>
+                            }
+                          />
                           <Route path="evidence" element={<EvidencePage />} />
-                          <Route path="integrations" element={<IntegrationsPage />} />
+                          <Route
+                            path="integrations"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN']}>
+                                <IntegrationsPage />
+                              </RoleGuard>
+                            }
+                          />
                           <Route path="obligations" element={<ObligationsPage />} />
                           <Route path="alerts" element={<AlertsPage />} />
                           <Route path="incidents" element={<IncidentsPage />} />
@@ -135,13 +171,55 @@ function App() {
                           <Route path="learn" element={<LearnPage />} />
                           <Route path="audit" element={<AuditPage />} />
                           <Route path="regulator" element={<RegulatorPortalPage />} />
-                          <Route path="regulator/tokens" element={<RegulatorTokensPage />} />
-                          <Route path="settings" element={<SettingsPage />} />
+                          <Route
+                            path="regulator/tokens"
+                            element={
+                              <RoleGuard roles={['OWNER']}>
+                                <RegulatorTokensPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="settings"
+                            element={
+                              <RoleGuard roles={['OWNER']}>
+                                <SettingsPage />
+                              </RoleGuard>
+                            }
+                          />
                           <Route path="profile" element={<ProfilePage />} />
-                          <Route path="clients" element={<AgentClientsPage />} />
-                          <Route path="billing" element={<BillingPage />} />
-                          <Route path="team" element={<TeamPage />} />
-                          <Route path="monitor" element={<AtoMonitorPage />} />
+                          <Route
+                            path="clients"
+                            element={
+                              <RoleGuard roles={['AGENT']}>
+                                <AgentClientsPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="billing"
+                            element={
+                              <RoleGuard roles={['OWNER']}>
+                                <BillingPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="team"
+                            element={
+                              <RoleGuard roles={['OWNER', 'ADMIN']}>
+                                <TeamPage />
+                              </RoleGuard>
+                            }
+                          />
+                          <Route
+                            path="monitor"
+                            element={
+                              <RoleGuard roles={['OWNER']}>
+                                <AtoMonitorPage />
+                              </RoleGuard>
+                            }
+                          />
                           <Route path="legal" element={<LegalPage />} />
                           <Route path="help" element={<HelpPage />} />
                           <Route path="*" element={<NotFound />} />

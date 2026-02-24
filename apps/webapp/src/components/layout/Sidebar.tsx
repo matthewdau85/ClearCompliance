@@ -51,6 +51,8 @@ export interface NavItem {
   advanced?: boolean;
   /** If true, only shown to users with OWNER role */
   ownerOnly?: boolean;
+  /** Roles that can see this item. Checked by useNavVisibility. If omitted, visible to all. */
+  roles?: import('@/contexts/AuthContext').Role[];
 }
 
 export interface NavGroup {
@@ -77,10 +79,30 @@ export const navGroups: NavGroup[] = [
       { label: 'Periods', href: '/periods', icon: Calendar },
       { label: 'BAS', href: '/bas', icon: Receipt },
       { label: 'Ledger', href: '/ledger', icon: BookOpen },
-      { label: 'Accounts', href: '/accounts', icon: Wallet },
-      { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
-      { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
-      { label: 'Tax Calc', href: '/tax', icon: Calculator },
+      {
+        label: 'Accounts',
+        href: '/accounts',
+        icon: Wallet,
+        roles: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
+      },
+      {
+        label: 'Allocations',
+        href: '/allocations',
+        icon: ArrowRightLeft,
+        roles: ['OWNER', 'ADMIN'],
+      },
+      {
+        label: 'Reconciliation',
+        href: '/reconciliation',
+        icon: Scale,
+        roles: ['OWNER', 'ADMIN', 'AGENT'],
+      },
+      {
+        label: 'Tax Calc',
+        href: '/tax',
+        icon: Calculator,
+        roles: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
+      },
     ],
   },
   {
@@ -89,21 +111,49 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'Evidence', href: '/evidence', icon: FileCheck },
       { label: 'Audit Log', href: '/audit', icon: ScrollText },
-      { label: 'AI Insights', href: '/ai', icon: Brain },
-      { label: 'Learn', href: '/learn', icon: GraduationCap },
-      { label: 'Incidents', href: '/incidents', icon: ShieldAlert },
+      {
+        label: 'AI Insights',
+        href: '/ai',
+        icon: Brain,
+        roles: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
+      },
+      { label: 'Learn', href: '/learn', icon: GraduationCap, roles: ['OWNER', 'ADMIN', 'MEMBER'] },
+      {
+        label: 'Incidents',
+        href: '/incidents',
+        icon: ShieldAlert,
+        roles: ['OWNER', 'ADMIN', 'AGENT'],
+      },
     ],
   },
   {
     label: 'Setup',
     items: [
-      { label: 'Integrations', href: '/integrations', icon: Plug },
+      { label: 'Integrations', href: '/integrations', icon: Plug, roles: ['OWNER', 'ADMIN'] },
       { label: 'Settings', href: '/settings', icon: SettingsIcon, ownerOnly: true },
-      { label: 'Team', href: '/team', icon: Users },
+      { label: 'Team', href: '/team', icon: Users, roles: ['OWNER', 'ADMIN'] },
       { label: 'Billing', href: '/billing', icon: Banknote, ownerOnly: true },
-      { label: 'PayTo', href: '/payto', icon: CreditCard, advanced: true },
-      { label: 'Trust Accounts', href: '/trust', icon: Vault, advanced: true },
-      { label: 'Regulator', href: '/regulator', icon: Shield, advanced: true },
+      {
+        label: 'PayTo',
+        href: '/payto',
+        icon: CreditCard,
+        advanced: true,
+        roles: ['OWNER', 'ADMIN'],
+      },
+      {
+        label: 'Trust Accounts',
+        href: '/trust',
+        icon: Vault,
+        advanced: true,
+        roles: ['OWNER', 'ADMIN'],
+      },
+      {
+        label: 'Regulator',
+        href: '/regulator',
+        icon: Shield,
+        advanced: true,
+        roles: ['OWNER', 'ADMIN', 'REGULATOR_READONLY'],
+      },
       {
         label: 'Reg. Tokens',
         href: '/regulator/tokens',

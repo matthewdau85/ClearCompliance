@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrgSettings, useApiClient } from '@/api/hooks';
+import { useNavVisibility } from './useNavVisibility';
 
 interface SubMenuItem {
   label: string;
@@ -131,33 +132,36 @@ export function MobileTabBar() {
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const wizardDone = !!organisation.wizardCompletedAt;
+  const { isPageVisible } = useNavVisibility();
 
   const filteredTabs = useMemo(() => {
-    if (wizardDone && learnEnabled) return tabs;
-
     const hiddenFinance = wizardDone ? [] : ['/trust', '/payto'];
     const hiddenComply = wizardDone ? [] : ['/incidents'];
     const hiddenMore = wizardDone ? [] : ['/regulator', '/audit'];
     const hiddenInsights = learnEnabled ? [] : ['/learn'];
 
-    return tabs.map((tab) => {
-      if (!tab.children) return tab;
-      let children = tab.children;
-      if (tab.id === 'finance' && hiddenFinance.length > 0) {
-        children = children.filter((c) => !hiddenFinance.includes(c.href));
-      }
-      if (tab.id === 'comply' && hiddenComply.length > 0) {
-        children = children.filter((c) => !hiddenComply.includes(c.href));
-      }
-      if (tab.id === 'more' && hiddenMore.length > 0) {
-        children = children.filter((c) => !hiddenMore.includes(c.href));
-      }
-      if (tab.id === 'insights' && hiddenInsights.length > 0) {
-        children = children.filter((c) => !hiddenInsights.includes(c.href));
-      }
-      return { ...tab, children };
-    });
-  }, [wizardDone, learnEnabled]);
+    return tabs
+      .map((tab) => {
+        if (!tab.children) return tab;
+        let children = tab.children;
+        if (tab.id === 'finance' && hiddenFinance.length > 0) {
+          children = children.filter((c) => !hiddenFinance.includes(c.href));
+        }
+        if (tab.id === 'comply' && hiddenComply.length > 0) {
+          children = children.filter((c) => !hiddenComply.includes(c.href));
+        }
+        if (tab.id === 'more' && hiddenMore.length > 0) {
+          children = children.filter((c) => !hiddenMore.includes(c.href));
+        }
+        if (tab.id === 'insights' && hiddenInsights.length > 0) {
+          children = children.filter((c) => !hiddenInsights.includes(c.href));
+        }
+        // Role-based visibility filtering
+        children = children.filter((c) => isPageVisible(c.href));
+        return { ...tab, children };
+      })
+      .filter((tab) => !tab.children || tab.children.length > 0);
+  }, [wizardDone, learnEnabled, isPageVisible]);
 
   const handleTabClick = (tab: TabItem) => {
     if (tab.href) {

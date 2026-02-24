@@ -2,7 +2,8 @@
  * Shared hook for filtered navigation groups.
  *
  * Deduplicates the progressive-disclosure logic that was previously
- * duplicated in both Sidebar and MobileSidebar.
+ * duplicated in both Sidebar and MobileSidebar. Now also integrates
+ * role-based filtering via useNavVisibility.
  *
  * @module @clearcompliance/webapp
  */
@@ -12,6 +13,7 @@ import { useLocation } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrgSettings, useApiClient } from '@/api/hooks';
+import { useNavVisibility } from './useNavVisibility';
 import { navGroups } from './Sidebar';
 
 export function useFilteredNavGroups() {
@@ -19,6 +21,7 @@ export function useFilteredNavGroups() {
   const { organisation, user } = useAuth();
   const client = useApiClient();
   const { data: orgSettingsData } = useOrgSettings(client);
+  const { isPageVisible, simplifiedMode, toggleSimplifiedMode } = useNavVisibility();
 
   // Collect all href values to detect parent/child relationships
   const allHrefs = useMemo(() => navGroups.flatMap((g) => g.items.map((i) => i.href)), []);
@@ -48,6 +51,8 @@ export function useFilteredNavGroups() {
         if (!wizardDone) items = items.filter((item) => !item.advanced);
         // Hide owner-only items for non-owners
         items = items.filter((item) => !item.ownerOnly || user.role === 'OWNER');
+        // Role-based visibility via useNavVisibility
+        items = items.filter((item) => isPageVisible(item.href));
 
         // Add Clients nav item for AGENT role users in Setup group
         if (group.label === 'Setup' && user.role === 'AGENT') {
@@ -56,7 +61,7 @@ export function useFilteredNavGroups() {
 
         return { ...group, items };
       });
-  }, [wizardDone, learnEnabled, user.role]);
+  }, [wizardDone, learnEnabled, user.role, isPageVisible]);
 
-  return { filteredGroups, isActive, allHrefs };
+  return { filteredGroups, isActive, allHrefs, simplifiedMode, toggleSimplifiedMode };
 }

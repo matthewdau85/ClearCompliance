@@ -20,6 +20,7 @@ import {
   useOrgSettings,
   useUpdateOrgSettings,
 } from '@/api/hooks';
+import { useNavVisibility } from '@/components/layout/useNavVisibility';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import type { DemoDataset } from '@/api/client';
@@ -161,6 +162,41 @@ function TaxSpecCard({
                 </button>
               );
             })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SimplifiedNavCard() {
+  const { simplifiedMode, toggleSimplifiedMode } = useNavVisibility();
+  const [, forceUpdate] = useState(0);
+
+  const handleToggle = () => {
+    toggleSimplifiedMode();
+    // Force re-render since simplified mode lives in localStorage
+    forceUpdate((n) => n + 1);
+    // Reload to ensure sidebar re-renders with new visibility
+    window.location.reload();
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Navigation</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="text-sm font-medium">Simplified Navigation</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Show only essential pages (Dashboard, Workflow, Alerts, BAS, Evidence, Integrations,
+              Settings). Advanced pages like Ledger, Allocations, and Tax Calculator are hidden.
+            </p>
+          </div>
+          <Button variant={simplifiedMode ? 'default' : 'outline'} size="sm" onClick={handleToggle}>
+            {simplifiedMode ? 'Enabled' : 'Disabled'}
+          </Button>
         </div>
       </CardContent>
     </Card>
@@ -613,6 +649,11 @@ export function SettingsPage() {
 
       {/* Desktop Settings (only visible in Electron) */}
       {window.desktop?.isDesktop && <DesktopSettingsCard />}
+
+      {/* Simplified Navigation (OWNER, ADMIN, MEMBER) */}
+      {(user.role === 'OWNER' || user.role === 'ADMIN' || user.role === 'MEMBER') && (
+        <SimplifiedNavCard />
+      )}
 
       {/* Theme */}
       <Card>
