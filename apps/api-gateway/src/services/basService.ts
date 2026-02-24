@@ -75,7 +75,7 @@ export class BasService {
   private validateBasStatus(
     status: string,
   ): asserts status is (typeof BasService.VALID_BAS_STATUSES)[number] {
-    if (!BasService.VALID_BAS_STATUSES.includes(status as any)) {
+    if (!(BasService.VALID_BAS_STATUSES as readonly string[]).includes(status)) {
       throw new Error(
         `Invalid BAS status: ${status}. Valid statuses: ${BasService.VALID_BAS_STATUSES.join(', ')}`,
       );
@@ -389,7 +389,7 @@ export class BasService {
           // Calculated
           gstPayableCents,
           totalPayableCents,
-          fieldMapping: fieldMapping as any,
+          fieldMapping: fieldMapping as unknown as Record<string, unknown>,
           autoPayOnLodge,
           paymentDueDate,
         },

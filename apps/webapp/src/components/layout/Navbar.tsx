@@ -32,7 +32,7 @@ interface NavbarProps {
 export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout, isDemoMode } = useAuth();
+  const { user, logout, isDemoMode, tokenExpiryMinutes } = useAuth();
 
   const initials = user.email
     .split('@')[0]
@@ -46,8 +46,16 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
     navigate('/login');
   };
 
+  const showExpiryWarning = !isDemoMode && tokenExpiryMinutes !== null && tokenExpiryMinutes <= 5;
+
   return (
     <nav className="border-b bg-white" role="banner">
+      {showExpiryWarning && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-center text-sm text-amber-800">
+          Session expires in {tokenExpiryMinutes} minute{tokenExpiryMinutes !== 1 ? 's' : ''}. Save
+          your work.
+        </div>
+      )}
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 lg:h-28 items-center justify-between">
           {/* Left: hamburger (mobile, hidden when tab bar is visible) + logo */}

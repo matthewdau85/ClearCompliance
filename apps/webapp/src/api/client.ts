@@ -390,8 +390,13 @@ export class ApiClient {
     }
   }
 
+  private static readonly MAX_RETRIES = 3;
+  private static readonly RETRY_BASE_MS = 500;
+  private static readonly RETRYABLE_STATUS_CODES = [429, 503];
+
   /**
-   * Low-level fetch wrapper (no retry logic).
+   * Low-level fetch wrapper with retry for transient errors (429/503).
+   * Uses exponential backoff: 500ms, 1s, 2s.
    */
   private async doRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
     // Normalize paths: auto-add /v1 prefix if missing (except /health endpoints)
@@ -412,13 +417,24 @@ export class ApiClient {
       headers['Idempotency-Key'] = crypto.randomUUID();
     }
 
-    const response = await fetch(url, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let lastError: ApiError | null = null;
 
-    if (!response.ok) {
+    for (let attempt = 0; attempt <= ApiClient.MAX_RETRIES; attempt++) {
+      if (attempt > 0) {
+        const delayMs = ApiClient.RETRY_BASE_MS * Math.pow(2, attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      if (response.ok) {
+        return response.json();
+      }
+
       let errorMessage = 'API request failed';
       let details: unknown;
 
@@ -430,10 +446,27 @@ export class ApiClient {
         // Ignore JSON parse errors
       }
 
-      throw new ApiError(errorMessage, response.status, details);
+      lastError = new ApiError(errorMessage, response.status, details);
+
+      // Only retry on transient errors
+      if (
+        !ApiClient.RETRYABLE_STATUS_CODES.includes(response.status) ||
+        attempt === ApiClient.MAX_RETRIES
+      ) {
+        throw lastError;
+      }
+
+      // Respect Retry-After header if present
+      const retryAfter = response.headers.get('Retry-After');
+      if (retryAfter) {
+        const retryMs = parseInt(retryAfter, 10) * 1000;
+        if (!isNaN(retryMs) && retryMs > 0 && retryMs <= 30000) {
+          await new Promise((resolve) => setTimeout(resolve, retryMs));
+        }
+      }
     }
 
-    return response.json();
+    throw lastError!;
   }
 
   // ============================================================================

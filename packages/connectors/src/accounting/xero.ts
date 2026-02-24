@@ -175,6 +175,8 @@ export class XeroConnector extends OAuthConnector {
   private clientSecret: string | null = null;
   private tenantId: string | null = null;
   private tenants: XeroTenant[] = [];
+  // OAuth state → timestamp map for CSRF validation (TTL: 10 minutes)
+  private pendingOAuthStates = new Map<string, number>();
 
   private readonly authUrl = 'https://login.xero.com/identity/connect/authorize';
   private readonly tokenUrl = 'https://identity.xero.com/connect/token';
@@ -242,8 +244,14 @@ export class XeroConnector extends OAuthConnector {
       throw this.createError('redirectUri is required', 'INVALID_CONFIG');
     }
 
-    // Generate state for CSRF protection
+    // Generate state for CSRF protection and store for verification
     const state = this.generateState();
+    this.pendingOAuthStates.set(state, Date.now());
+    // Prune expired states (>10 minutes old)
+    const tenMinutesAgo = Date.now() - 10 * 60 * 1000;
+    for (const [s, ts] of this.pendingOAuthStates) {
+      if (ts < tenMinutesAgo) this.pendingOAuthStates.delete(s);
+    }
 
     // Generate PKCE code verifier and challenge (RFC 7636)
     const codeVerifier = this.generateCodeVerifier();
@@ -282,10 +290,24 @@ export class XeroConnector extends OAuthConnector {
   }
 
   /**
-   * Handle OAuth callback
+   * Handle OAuth callback with state verification
    */
-  async handleOAuthCallback(code: string, _state: string, codeVerifier?: string): Promise<void> {
+  async handleOAuthCallback(code: string, state: string, codeVerifier?: string): Promise<void> {
     this.ensureInitialized();
+
+    // Verify OAuth state to prevent CSRF attacks
+    if (state) {
+      const stateTimestamp = this.pendingOAuthStates.get(state);
+      if (!stateTimestamp) {
+        throw this.createError('Invalid or expired OAuth state parameter', 'AUTHENTICATION_FAILED');
+      }
+      const tenMinutesMs = 10 * 60 * 1000;
+      if (Date.now() - stateTimestamp > tenMinutesMs) {
+        this.pendingOAuthStates.delete(state);
+        throw this.createError('OAuth state parameter expired', 'AUTHENTICATION_FAILED');
+      }
+      this.pendingOAuthStates.delete(state);
+    }
 
     const settings = this.config!.settings as XeroConfig;
     if (!settings?.redirectUri) {

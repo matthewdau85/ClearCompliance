@@ -15,6 +15,7 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
   type ReactNode,
 } from 'react';
 import { ApiClient, isMfaRequired } from '@/api/client';
@@ -102,6 +103,8 @@ interface AuthContextValue {
   isDemoMode: boolean;
   shouldShowWizard: boolean;
   mfaPending: MfaPendingState | null;
+  /** Minutes remaining before the access token expires (null if no token/demo) */
+  tokenExpiryMinutes: number | null;
   canPerform: (action: ActionType) => boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (
@@ -116,6 +119,18 @@ interface AuthContextValue {
   clearMfaPending: () => void;
   switchOrganisation: (targetOrgId: string) => Promise<void>;
   startXeroAuth: (mode: 'login' | 'signup') => Promise<void>;
+}
+
+/** Parse JWT exp claim without external library */
+function getTokenExpiry(token: string): number | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]!.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.exp === 'number' ? payload.exp : null;
+  } catch {
+    return null;
+  }
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -163,6 +178,35 @@ export function AuthProvider({
   const [isDemoMode, setIsDemoMode] = useState(userOverride ? false : isDemoModeEnv);
   const [shouldShowWizard, setShouldShowWizard] = useState(false);
   const [mfaPending, setMfaPending] = useState<MfaPendingState | null>(null);
+  const [tokenExpiryMinutes, setTokenExpiryMinutes] = useState<number | null>(null);
+  const expiryTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Track token expiry and update minutes remaining every 30 seconds
+  useEffect(() => {
+    if (expiryTimerRef.current) clearInterval(expiryTimerRef.current);
+
+    const updateExpiry = () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token || isDemoMode) {
+        setTokenExpiryMinutes(null);
+        return;
+      }
+      const exp = getTokenExpiry(token);
+      if (!exp) {
+        setTokenExpiryMinutes(null);
+        return;
+      }
+      const remainingMs = exp * 1000 - Date.now();
+      setTokenExpiryMinutes(Math.max(0, Math.floor(remainingMs / 60000)));
+    };
+
+    updateExpiry();
+    expiryTimerRef.current = setInterval(updateExpiry, 30_000);
+
+    return () => {
+      if (expiryTimerRef.current) clearInterval(expiryTimerRef.current);
+    };
+  }, [isAuthenticated, isDemoMode]);
 
   const tenant: Tenant = useMemo(
     () => ({ id: organisation.id, name: organisation.name }),
@@ -413,6 +457,7 @@ export function AuthProvider({
       isDemoMode,
       shouldShowWizard,
       mfaPending,
+      tokenExpiryMinutes,
       canPerform,
       login,
       signup,
@@ -432,6 +477,7 @@ export function AuthProvider({
       isDemoMode,
       shouldShowWizard,
       mfaPending,
+      tokenExpiryMinutes,
       canPerform,
       login,
       signup,

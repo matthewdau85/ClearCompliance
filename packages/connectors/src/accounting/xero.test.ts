@@ -558,6 +558,10 @@ describe('XeroConnector', () => {
         settings: { redirectUri: 'http://localhost/callback' },
       });
 
+      // Generate a valid state by calling connect()
+      const connectResult = await connector.connect();
+      const validState = connectResult.state!;
+
       // Mock token exchange
       vi.spyOn(globalThis, 'fetch')
         .mockResolvedValueOnce(
@@ -589,7 +593,7 @@ describe('XeroConnector', () => {
           ),
         );
 
-      await connector.handleOAuthCallback('auth-code', 'state-123', 'verifier');
+      await connector.handleOAuthCallback('auth-code', validState, 'verifier');
 
       expect(connector.getTenants()).toHaveLength(1);
       expect((connector as unknown as { tenantId: string }).tenantId).toBe('single-tenant');
@@ -601,6 +605,10 @@ describe('XeroConnector', () => {
         credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
         settings: { redirectUri: 'http://localhost/callback' },
       });
+
+      // Generate a valid state by calling connect()
+      const connectResult = await connector.connect();
+      const validState = connectResult.state!;
 
       vi.spyOn(globalThis, 'fetch')
         .mockResolvedValueOnce(
@@ -639,7 +647,7 @@ describe('XeroConnector', () => {
           ),
         );
 
-      await connector.handleOAuthCallback('auth-code', 'state-456', 'verifier');
+      await connector.handleOAuthCallback('auth-code', validState, 'verifier');
 
       expect(connector.getTenants()).toHaveLength(2);
       // Should NOT auto-select when multiple tenants
@@ -653,13 +661,29 @@ describe('XeroConnector', () => {
         settings: { redirectUri: 'http://localhost/callback' },
       });
 
+      // Generate a valid state by calling connect()
+      const connectResult = await connector.connect();
+      const validState = connectResult.state!;
+
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
         new Response('Invalid grant', { status: 400 }),
       );
 
-      await expect(connector.handleOAuthCallback('bad-code', 'state', 'verifier')).rejects.toThrow(
-        'Token exchange failed',
-      );
+      await expect(
+        connector.handleOAuthCallback('bad-code', validState, 'verifier'),
+      ).rejects.toThrow('Token exchange failed');
+    });
+
+    it('should reject invalid OAuth state', async () => {
+      const connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+
+      await expect(
+        connector.handleOAuthCallback('code', 'invalid-state', 'verifier'),
+      ).rejects.toThrow('Invalid or expired OAuth state');
     });
   });
 
