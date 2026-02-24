@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DemoGuide, HelpPanel, NextActionsWidget } from '@/components/shared';
+import { ReEngagementBanner } from '@/components/shared/ReEngagementBanner';
 import { useTour } from '@/components/tour/TourProvider';
 import {
   usePeriods,
@@ -307,6 +308,7 @@ export function Dashboard() {
         </div>
       </div>
 
+      <ReEngagementBanner client={client} />
       <DemoGuide />
 
       {/* Error Banner */}

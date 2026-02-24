@@ -26,6 +26,7 @@ import { RefreshCw } from 'lucide-react';
 import type { DemoDataset } from '@/api/client';
 import { MfaSetupSection } from './MfaSetupSection';
 import { DesktopSettingsCard } from './DesktopSettingsCard';
+import { ProductionTransitionWizard } from '@/components/shared/ProductionTransitionWizard';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -208,6 +209,7 @@ export function SettingsPage() {
   const { user, organisation, tenant, isDemoMode, togglePrototypeMode } = useAuth();
   const isReadOnly = useIsReadOnly();
   const [togglingPrototype, setTogglingPrototype] = useState(false);
+  const [showTransitionWizard, setShowTransitionWizard] = useState(false);
   const { success: showSuccess, error: showError } = useToast();
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -390,6 +392,10 @@ export function SettingsPage() {
             <Button
               variant={isDemoMode ? 'default' : 'outline'}
               onClick={async () => {
+                if (isDemoMode) {
+                  setShowTransitionWizard(true);
+                  return;
+                }
                 setTogglingPrototype(true);
                 try {
                   await togglePrototypeMode();
@@ -858,6 +864,26 @@ export function SettingsPage() {
           )}
         </CardContent>
       </Card>
+      {/* Production Transition Wizard */}
+      {showTransitionWizard && (
+        <ProductionTransitionWizard
+          orgSettings={orgSettingsData?.settings}
+          onConfirm={async () => {
+            setShowTransitionWizard(false);
+            setTogglingPrototype(true);
+            try {
+              await togglePrototypeMode();
+            } catch (err) {
+              showError(
+                'Toggle Failed',
+                err instanceof Error ? err.message : 'Failed to toggle mode',
+              );
+              setTogglingPrototype(false);
+            }
+          }}
+          onCancel={() => setShowTransitionWizard(false)}
+        />
+      )}
     </div>
   );
 }
