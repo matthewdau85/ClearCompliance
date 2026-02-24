@@ -282,6 +282,13 @@ export class BasService {
       throw new Error('BAS can only be prepared from a LOCKED period');
     }
 
+    // 1b. Fetch org settings for Simpler BAS / tax registration
+    const org = await this.prisma.organisation.findUnique({
+      where: { id: organisationId },
+      select: { simplerBas: true, gstRegistered: true, basFrequency: true },
+    });
+    const isSimplerBas = org?.simplerBas ?? false;
+
     // 2. Fetch all ledger entries for this period
     const entries = await this.prisma.ledgerEntry.findMany({
       where: { organisationId, periodId },
@@ -328,32 +335,58 @@ export class BasService {
     // G1 = total sales including GST = GST amount × 11.
     // Manual override fields (G2-G4, G7, G9, G10, G13, G15, G18) allow users to
     // provide classification data that isn't available from ledger entry types alone.
+    //
+    // Simpler BAS (from 1 July 2017): only G1, 1A, 1B required.
+    // All other G fields are zeroed out.
     const label1ACents = gstCollectedEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const g1Cents = label1ACents * 11;
-    const g2Cents = overrides?.g2ExportSalesCents ?? 0;
-    const g3Cents = overrides?.g3OtherGSTFreeCents ?? 0;
-    const g4Cents = overrides?.g4InputTaxedSalesCents ?? 0;
-    const g5Cents = g2Cents + g3Cents + g4Cents;
-    if (g5Cents > g1Cents) {
-      throw new Error('GST-free sales (G5) cannot exceed total sales (G1)');
-    }
-    const g6Cents = g1Cents - g5Cents;
-    const g7Cents = overrides?.g7AdjustmentsCents ?? 0;
-    const g8Cents = g6Cents + g7Cents;
-    const g9Cents = overrides?.g9ExportWithGSTCents ?? 0;
-
     const label1BCents = gstPaidEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
-    const g10Cents = overrides?.g10CapitalPurchasesCents ?? 0;
-    const g11Cents = label1BCents * 11;
-    const g12Cents = g10Cents + g11Cents;
-    const g13Cents = overrides?.g13InputTaxedPurchasesCents ?? 0;
-    const g14Cents = overrides?.g14PurchasesNoGSTCents ?? 0;
-    const g15Cents = overrides?.g15PrivateUsePurchasesCents ?? 0;
-    const g16Cents = g13Cents + g14Cents + g15Cents;
-    const g17Cents = g12Cents - g16Cents;
-    const g18Cents = overrides?.g18AdjustmentsPurchCents ?? 0;
-    const g19Cents = g17Cents + g18Cents;
-    const g20Cents = Math.round(g19Cents / 11); // GST on purchases = total purchases after adjustments / 11
+
+    let g2Cents = 0;
+    let g3Cents = 0;
+    let g4Cents = 0;
+    let g5Cents = 0;
+    let g6Cents = 0;
+    let g7Cents = 0;
+    let g8Cents = 0;
+    let g9Cents = 0;
+    let g10Cents = 0;
+    let g11Cents = label1BCents * 11;
+    let g12Cents = 0;
+    let g13Cents = 0;
+    let g14Cents = 0;
+    let g15Cents = 0;
+    let g16Cents = 0;
+    let g17Cents = 0;
+    let g18Cents = 0;
+    let g19Cents = 0;
+    let g20Cents = 0;
+
+    if (!isSimplerBas) {
+      // Full BAS: compute all G fields with overrides
+      g2Cents = overrides?.g2ExportSalesCents ?? 0;
+      g3Cents = overrides?.g3OtherGSTFreeCents ?? 0;
+      g4Cents = overrides?.g4InputTaxedSalesCents ?? 0;
+      g5Cents = g2Cents + g3Cents + g4Cents;
+      if (g5Cents > g1Cents) {
+        throw new Error('GST-free sales (G5) cannot exceed total sales (G1)');
+      }
+      g6Cents = g1Cents - g5Cents;
+      g7Cents = overrides?.g7AdjustmentsCents ?? 0;
+      g8Cents = g6Cents + g7Cents;
+      g9Cents = overrides?.g9ExportWithGSTCents ?? 0;
+
+      g10Cents = overrides?.g10CapitalPurchasesCents ?? 0;
+      g12Cents = g10Cents + g11Cents;
+      g13Cents = overrides?.g13InputTaxedPurchasesCents ?? 0;
+      g14Cents = overrides?.g14PurchasesNoGSTCents ?? 0;
+      g15Cents = overrides?.g15PrivateUsePurchasesCents ?? 0;
+      g16Cents = g13Cents + g14Cents + g15Cents;
+      g17Cents = g12Cents - g16Cents;
+      g18Cents = overrides?.g18AdjustmentsPurchCents ?? 0;
+      g19Cents = g17Cents + g18Cents;
+      g20Cents = Math.round(g19Cents / 11);
+    }
 
     const gstPayableCents = label1ACents - label1BCents;
 
@@ -669,6 +702,7 @@ export class BasService {
           gstPayableCents,
           totalPayableCents,
           fieldMapping: fieldMapping as unknown as import('@prisma/client').Prisma.InputJsonValue,
+          reportingMode: isSimplerBas ? 'SIMPLER' : 'FULL',
           autoPayOnLodge,
           paymentDueDate,
         },

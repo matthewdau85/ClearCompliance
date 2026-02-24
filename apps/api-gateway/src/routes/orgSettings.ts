@@ -11,6 +11,7 @@ import { Action, isValidABN } from '@clearcompliance/shared';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { AbrLookupService, AbrLookupError } from '../services/abrLookupService.js';
+import { SuperFundService } from '../services/superFundService.js';
 
 const UpdateSettingsSchema = z.object({
   abn: z.string().max(20).optional().nullable(),
@@ -488,6 +489,131 @@ export async function orgSettingsRoutes(fastify: FastifyInstance) {
       });
 
       return { entity: lookupResult, populated: true };
+    },
+  );
+
+  // ─── Default Super Fund Configuration ───────────────────────────────────
+
+  const superFundService = new SuperFundService();
+
+  const SuperFundConfigSchema = z.object({
+    defaultSuperFundName: z.string().max(200).optional().nullable(),
+    defaultSuperFundAbn: z.string().max(20).optional().nullable(),
+    defaultSuperFundUsi: z.string().max(20).optional().nullable(),
+  });
+
+  fastify.get(
+    '/org/super-fund',
+    {
+      schema: {
+        tags: ['settings', 'super'],
+        summary: 'Get default super fund configuration',
+      },
+    },
+    async (request) => {
+      const auth = requireAuth(request);
+      const org = await fastify.prisma.organisation.findUnique({
+        where: { id: auth.organisationId },
+        select: {
+          id: true,
+          defaultSuperFundName: true,
+          defaultSuperFundAbn: true,
+          defaultSuperFundUsi: true,
+        },
+      });
+      if (!org) throw new Error('Organisation not found');
+      return { superFund: org };
+    },
+  );
+
+  fastify.patch(
+    '/org/super-fund',
+    {
+      schema: {
+        tags: ['settings', 'super'],
+        summary: 'Update default super fund configuration',
+        body: {
+          type: 'object',
+          properties: {
+            defaultSuperFundName: { type: 'string', nullable: true },
+            defaultSuperFundAbn: { type: 'string', nullable: true },
+            defaultSuperFundUsi: { type: 'string', nullable: true },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      const body = SuperFundConfigSchema.parse(request.body);
+
+      // Validate fund if all three fields are provided
+      if (body.defaultSuperFundName && body.defaultSuperFundAbn && body.defaultSuperFundUsi) {
+        const validation = superFundService.validateFund({
+          fundName: body.defaultSuperFundName,
+          fundAbn: body.defaultSuperFundAbn,
+          fundUsi: body.defaultSuperFundUsi,
+        });
+        if (!validation.valid) {
+          return reply.status(400).send({ errors: validation.errors });
+        }
+      }
+
+      const data: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(body)) {
+        if (value !== undefined) data[key] = value;
+      }
+
+      const org = await fastify.prisma.organisation.update({
+        where: { id: auth.organisationId },
+        data,
+        select: {
+          id: true,
+          defaultSuperFundName: true,
+          defaultSuperFundAbn: true,
+          defaultSuperFundUsi: true,
+        },
+      });
+
+      const auditService = new AuditLogService(fastify.prisma);
+      await auditService.emitAuditEvent({
+        organisationId: auth.organisationId,
+        entityType: 'Organisation',
+        entityId: auth.organisationId,
+        action: 'UPDATE',
+        actorUserId: auth.userId,
+        requestId: request.id,
+        metadata: { updatedFields: Object.keys(body), scope: 'superFund' },
+      });
+
+      return { superFund: org };
+    },
+  );
+
+  fastify.post(
+    '/org/super-fund/validate',
+    {
+      schema: {
+        tags: ['super'],
+        summary: 'Validate a super fund configuration',
+        body: {
+          type: 'object',
+          properties: {
+            fundName: { type: 'string' },
+            fundAbn: { type: 'string' },
+            fundUsi: { type: 'string' },
+          },
+        },
+      },
+    },
+    async (request) => {
+      requireAuth(request);
+      const body = request.body as Record<string, string>;
+      const result = superFundService.validateFund({
+        fundName: body.fundName,
+        fundAbn: body.fundAbn,
+        fundUsi: body.fundUsi,
+      });
+      return { validation: result };
     },
   );
 }

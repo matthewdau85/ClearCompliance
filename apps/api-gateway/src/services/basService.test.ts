@@ -242,6 +242,9 @@ function createMockPrisma(overrides?: {
     findMany?: ReturnType<typeof vi.fn>;
     create?: ReturnType<typeof vi.fn>;
   };
+  organisation?: {
+    findUnique?: ReturnType<typeof vi.fn>;
+  };
   basReturn?: {
     create?: ReturnType<typeof vi.fn>;
     findFirst?: ReturnType<typeof vi.fn>;
@@ -284,6 +287,13 @@ function createMockPrisma(overrides?: {
   const prisma: Record<string, any> = {
     period: {
       findFirst: overrides?.period?.findFirst ?? vi.fn().mockResolvedValue(mockLockedPeriod),
+    },
+    organisation: {
+      findUnique:
+        overrides?.organisation?.findUnique ??
+        vi
+          .fn()
+          .mockResolvedValue({ simplerBas: false, gstRegistered: true, basFrequency: 'QUARTERLY' }),
     },
     ledgerEntry: {
       findMany: overrides?.ledgerEntry?.findMany ?? vi.fn().mockResolvedValue(allMockEntries),

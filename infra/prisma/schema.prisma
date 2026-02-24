@@ -217,6 +217,11 @@ model Organisation {
   basFrequency      String  @default("QUARTERLY") // MONTHLY or QUARTERLY
   simplerBas        Boolean @default(false)        // Simpler BAS (G1, 1A, 1B only)
 
+  /// Default super fund for employees (used when employee has no fund choice)
+  defaultSuperFundName  String?
+  defaultSuperFundAbn   String?
+  defaultSuperFundUsi   String?
+
   /// ABR-populated entity details
   entityType        String?  // Company, Individual, Trust, etc.
   entityName        String?  // Registered entity name from ABR
@@ -873,6 +878,9 @@ model BasReturn {
   // Source mapping (JSON — links each field to source entry IDs)
   fieldMapping     Json?    @db.JsonB
 
+  // Reporting mode (FULL or SIMPLER)
+  reportingMode    String   @default("FULL")
+
   // Auto-pay option
   autoPayOnLodge   Boolean  @default(true)
 
@@ -1491,4 +1499,113 @@ model BillingInvoice {
   @@index([organisationId, status])
   @@index([invoiceNumber])
   @@map("billing_invoices")
+}
+
+// ============================================================================
+// STP PHASE 2 — Employee Master Data & Payroll Events
+// ============================================================================
+
+model Employee {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  /// Employee or contractor identifier (unique within org)
+  employeeNumber     String
+
+  // Identity
+  givenName          String
+  familyName         String
+  dateOfBirth        DateTime? @db.Date
+  tfn                String?   // Encrypted at rest in production
+  email              String?
+  phone              String?
+
+  // Employment details
+  employmentType     String   @default("FULL_TIME") // FULL_TIME, PART_TIME, CASUAL, LABOUR_HIRE
+  employmentBasis    String   @default("ONGOING")   // ONGOING, FIXED_TERM, SEASONAL
+  startDate          DateTime @db.Date
+  endDate            DateTime? @db.Date
+  cessationReason    String?                         // VOLUNTARY, REDUNDANCY, TERMINATION, CONTRACT_END
+
+  // Tax settings
+  taxFreeThreshold   Boolean  @default(true)
+  helpDebt           Boolean  @default(false)        // HELP/HECS debt
+  sfssDebt           Boolean  @default(false)        // Student Financial Supplement
+  residencyStatus    String   @default("RESIDENT")   // RESIDENT, FOREIGN_RESIDENT, WORKING_HOLIDAY
+  seniorOffset       Boolean  @default(false)
+  zone               String?                          // Zone A, B, Special
+
+  // Super
+  superFundName      String?
+  superFundAbn       String?
+  superFundUsi       String?  // Unique Superannuation Identifier
+  memberNumber       String?
+
+  // YTD running totals (updated each pay run)
+  ytdGrossPayCents        Int @default(0)
+  ytdTaxWithheldCents     Int @default(0)
+  ytdSuperGuaranteeCents  Int @default(0)
+  ytdSuperSacrifice       Int @default(0)
+  ytdAllowancesCents      Int @default(0)
+  ytdDeductionsCents      Int @default(0)
+  ytdLumpSumACents        Int @default(0)
+  ytdLumpSumBCents        Int @default(0)
+  ytdLumpSumDCents        Int @default(0)
+  ytdLumpSumECents        Int @default(0)
+  ytdFbtReportableCents   Int @default(0)
+  ytdOtherIncomeCents     Int @default(0)
+
+  // Status
+  isActive           Boolean  @default(true)
+
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  updatedAt          DateTime @updatedAt @db.Timestamptz
+
+  stpEvents          StpEvent[]
+
+  @@unique([organisationId, employeeNumber])
+  @@index([organisationId])
+  @@index([organisationId, isActive])
+  @@map("employees")
+}
+
+model StpEvent {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  employeeId         String
+  /// PAYROLL (regular pay), UPDATE (correction), FINALISATION (EOFY)
+  eventType          String   @default("PAYROLL")
+  /// Pay period this event relates to
+  periodStart        DateTime @db.Date
+  periodEnd          DateTime @db.Date
+  paymentDate        DateTime @db.Date
+
+  // Amounts for this pay event
+  grossPayCents      Int @default(0)
+  taxWithheldCents   Int @default(0)
+  superGuaranteeCents Int @default(0)
+  superSacrifice     Int @default(0)
+  allowancesCents    Int @default(0)
+  deductionsCents    Int @default(0)
+  lumpSumACents      Int @default(0)
+  lumpSumBCents      Int @default(0)
+  lumpSumDCents      Int @default(0)
+  lumpSumECents      Int @default(0)
+  fbtReportableCents Int @default(0)
+  otherIncomeCents   Int @default(0)
+
+  // Submission tracking
+  status             String   @default("PENDING") // PENDING, SUBMITTED, ACCEPTED, REJECTED, ERROR
+  submissionId       String?  // Link to SbrSubmission
+  submittedAt        DateTime? @db.Timestamptz
+  atoReceiptId       String?
+
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  updatedAt          DateTime @updatedAt @db.Timestamptz
+
+  employee           Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, employeeId])
+  @@index([organisationId, status])
+  @@map("stp_events")
 }

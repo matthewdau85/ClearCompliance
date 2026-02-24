@@ -50,6 +50,7 @@ import { atoMonitorRoutes } from './routes/atoMonitor.js';
 import { sbrRoutes } from './routes/sbr.js';
 import { slaRoutes } from './routes/sla.js';
 import { ssoRoutes } from './routes/sso.js';
+import { stpRoutes } from './routes/stp.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -153,6 +154,8 @@ async function main() {
         { name: 'demo', description: 'Demo data management' },
         { name: 'billing', description: 'Subscription & billing' },
         { name: 'team', description: 'Team member management' },
+        { name: 'stp', description: 'Single Touch Payroll Phase 2' },
+        { name: 'super', description: 'Superannuation fund management' },
       ],
       components: {
         securitySchemes: {
@@ -267,6 +270,7 @@ async function main() {
       await v1.register(sbrRoutes);
       await v1.register(slaRoutes);
       await v1.register(ssoRoutes);
+      await v1.register(stpRoutes);
     },
     { prefix: '/v1' },
   );
