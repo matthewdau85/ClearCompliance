@@ -4,7 +4,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PrismaClient } from '@prisma/client';
-import { LedgerService } from './ledgerService.js';
+import { LedgerService, LatePostingError } from './ledgerService.js';
 import goldenFixture from '../../../../fixtures/ledger/golden-v1.json';
 
 // Mock transaction context
@@ -376,6 +376,192 @@ describe('LedgerService', () => {
       expect(storedResponse.entry.metadata).toBe('[REDACTED]');
       // Entry ID should still be present
       expect(storedResponse.entry.id).toBe('entry-1');
+    });
+  });
+
+  describe('late-posting date guard', () => {
+    const periodWithDates = {
+      id: 'period-1',
+      status: 'OPEN',
+      startDate: new Date('2025-01-01T00:00:00.000Z'),
+      endDate: new Date('2025-03-31T23:59:59.999Z'),
+    };
+
+    it('should flag late posting in WARN mode when entry is before period start', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue(periodWithDates as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-late' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Late entry',
+        null,
+        null,
+        new Date('2024-12-15T00:00:00.000Z'), // Before period start
+      );
+
+      expect(result.statusCode).toBe(201);
+      // Verify metadata includes latePosting flag
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      const metadata = JSON.parse(createCall.data.metadata as string);
+      expect(metadata.latePosting).toBe(true);
+    });
+
+    it('should flag late posting in WARN mode when entry is after period end', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue(periodWithDates as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-late' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Future entry',
+        null,
+        null,
+        new Date('2025-04-15T00:00:00.000Z'), // After period end
+      );
+
+      expect(result.statusCode).toBe(201);
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      const metadata = JSON.parse(createCall.data.metadata as string);
+      expect(metadata.latePosting).toBe(true);
+    });
+
+    it('should NOT flag entry within period date range', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue(periodWithDates as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-ok' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Normal entry',
+        null,
+        null,
+        new Date('2025-02-15T00:00:00.000Z'), // Within range
+      );
+
+      expect(result.statusCode).toBe(201);
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      // metadata should be null (no late posting flag)
+      expect(createCall.data.metadata).toBeNull();
+    });
+
+    it('should accept entry at period boundary dates', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue(periodWithDates as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-boundary' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      // Exactly at period start
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Boundary entry',
+        null,
+        null,
+        new Date('2025-01-01T00:00:00.000Z'),
+      );
+
+      expect(result.statusCode).toBe(201);
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      expect(createCall.data.metadata).toBeNull();
+    });
+
+    it('should merge latePosting flag with existing metadata', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue(periodWithDates as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-merged' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'REVERSAL',
+        -500,
+        'Late reversal',
+        { reversesEntryId: 'entry-old', customField: 'value' },
+        null,
+        new Date('2024-11-01T00:00:00.000Z'), // Before period
+      );
+
+      expect(result.statusCode).toBe(201);
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      const metadata = JSON.parse(createCall.data.metadata as string);
+      expect(metadata.latePosting).toBe(true);
+      expect(metadata.reversesEntryId).toBe('entry-old');
+      expect(metadata.customField).toBe('value');
+    });
+
+    it('should use now() when postedAt is not provided', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      // Period in the far past — now() will be outside range
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+        id: 'period-old',
+        status: 'OPEN',
+        startDate: new Date('2020-01-01T00:00:00.000Z'),
+        endDate: new Date('2020-03-31T23:59:59.999Z'),
+      } as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-now' } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+
+      const result = await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-old',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Entry with default date',
+        null,
+        null,
+        // No postedAt — defaults to now(), which is outside 2020 period
+      );
+
+      expect(result.statusCode).toBe(201);
+      const createCall = vi.mocked(mockTx.ledgerEntry.create).mock.calls[0][0];
+      const metadata = JSON.parse(createCall.data.metadata as string);
+      expect(metadata.latePosting).toBe(true);
     });
   });
 

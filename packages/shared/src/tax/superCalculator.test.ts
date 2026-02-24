@@ -426,4 +426,126 @@ describe('SuperCalculator (2025-26)', () => {
       }
     });
   });
+
+  describe('calculateSgCharge (Phase 8 / C14)', () => {
+    it('should calculate total SG charge = shortfall + interest + admin', () => {
+      // $10,000 shortfall, 30 days overdue
+      // Interest: round(1000000 * 0.10 * 30 / 365) = round(8219) = 8219
+      // Admin: 2000
+      const result = calculator.calculateSgCharge({
+        shortfallCents: 1000000,
+        daysOverdue: 30,
+      });
+
+      expect(result.shortfallCents).toBe(1000000);
+      expect(result.nominalInterestCents).toBe(8219);
+      expect(result.adminFeeCents).toBe(2000);
+      expect(result.totalChargeCents).toBe(1000000 + 8219 + 2000);
+    });
+
+    it('should return zero interest for zero days overdue', () => {
+      const result = calculator.calculateSgCharge({
+        shortfallCents: 500000,
+        daysOverdue: 0,
+      });
+
+      expect(result.nominalInterestCents).toBe(0);
+      expect(result.totalChargeCents).toBe(500000 + 2000);
+    });
+
+    it('should handle zero shortfall', () => {
+      const result = calculator.calculateSgCharge({
+        shortfallCents: 0,
+        daysOverdue: 90,
+      });
+
+      expect(result.nominalInterestCents).toBe(0);
+      expect(result.totalChargeCents).toBe(2000); // Only admin fee
+    });
+
+    it('should include adjustedOteCents when salary sacrifice provided', () => {
+      const result = calculator.calculateSgCharge({
+        shortfallCents: 100000,
+        daysOverdue: 10,
+        salarySacrificeCents: 50000,
+      });
+
+      expect(result.adjustedOteCents).toBe(50000);
+    });
+
+    it('should reject negative shortfall', () => {
+      expect(() => calculator.calculateSgCharge({ shortfallCents: -1, daysOverdue: 0 })).toThrow(
+        'Shortfall cannot be negative',
+      );
+    });
+
+    it('should reject negative days overdue', () => {
+      expect(() => calculator.calculateSgCharge({ shortfallCents: 100, daysOverdue: -1 })).toThrow(
+        'Days overdue cannot be negative',
+      );
+    });
+
+    it('should reject negative salary sacrifice', () => {
+      expect(() =>
+        calculator.calculateSgCharge({
+          shortfallCents: 100,
+          daysOverdue: 0,
+          salarySacrificeCents: -1,
+        }),
+      ).toThrow('Salary sacrifice cannot be negative');
+    });
+  });
+
+  describe('calculateWithSalarySacrifice (Phase 8 / C14)', () => {
+    it('should subtract salary sacrifice from OTE before SG calc', () => {
+      // $50,000 OTE - $5,000 sacrifice = $45,000 adjusted OTE
+      // SG = 12% of $45,000 = $5,400
+      const result = calculator.calculateWithSalarySacrifice(
+        { oteCents: 5000000, payPeriod: 'QUARTERLY' },
+        500000,
+      );
+
+      expect(result.oteCents).toBe(4500000);
+      expect(result.superAmountCents).toBe(540000);
+    });
+
+    it('should floor at zero OTE when sacrifice exceeds OTE', () => {
+      const result = calculator.calculateWithSalarySacrifice(
+        { oteCents: 100000, payPeriod: 'QUARTERLY' },
+        200000, // Sacrifice > OTE
+      );
+
+      expect(result.oteCents).toBe(0);
+      expect(result.superAmountCents).toBe(0);
+    });
+
+    it('should handle zero salary sacrifice', () => {
+      const result = calculator.calculateWithSalarySacrifice(
+        { oteCents: 5000000, payPeriod: 'QUARTERLY' },
+        0,
+      );
+
+      expect(result.oteCents).toBe(5000000);
+      expect(result.superAmountCents).toBe(600000);
+    });
+
+    it('should reject negative salary sacrifice', () => {
+      expect(() =>
+        calculator.calculateWithSalarySacrifice(
+          { oteCents: 5000000, payPeriod: 'QUARTERLY' },
+          -100,
+        ),
+      ).toThrow('Salary sacrifice cannot be negative');
+    });
+
+    it('should still apply max contribution base cap', () => {
+      // Large OTE - small sacrifice, still above cap
+      const result = calculator.calculateWithSalarySacrifice(
+        { oteCents: 10000000, payPeriod: 'QUARTERLY' },
+        100000,
+      );
+
+      expect(result.wasCapped).toBe(true);
+    });
+  });
 });

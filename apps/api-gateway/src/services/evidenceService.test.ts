@@ -242,5 +242,178 @@ describe('EvidenceService', () => {
         expect(computedHash).toBe(fileEntry.sha256);
       }
     });
+
+    it('should include bas_return.json when BAS return exists for period', async () => {
+      prisma.period.findFirst.mockResolvedValue({
+        id: 'period_1',
+        organisationId: 'org_1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 1,
+        lockedAt: new Date('2026-04-01T10:00:00.000Z'),
+        lockedByUserId: 'user_1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      prisma.ledgerEntry.findMany.mockResolvedValue([]);
+      prisma.account.findMany.mockResolvedValue([]);
+      prisma.auditLog.findMany.mockResolvedValue([]);
+      prisma.basReturn.findFirst.mockResolvedValue({
+        id: 'bas-1',
+        organisationId: 'org_1',
+        periodId: 'period_1',
+        status: 'LODGED',
+        label1aGstOnSalesCents: 50000,
+        label1bGstOnPurchasesCents: 20000,
+        labelW1GrossPaymentsCents: 100000,
+        labelW2WithheldCents: 30000,
+      } as any);
+      prisma.alert.findMany.mockResolvedValue([]);
+      prisma.obligation.findMany.mockResolvedValue([]);
+
+      const pack = await service.generateEvidencePack('org_1', 'period_1', 'user_1');
+
+      expect(pack.files.has('bas_return.json')).toBe(true);
+      const basData = JSON.parse(pack.files.get('bas_return.json')!);
+      expect(basData.basReturnId).toBe('bas-1');
+      expect(basData.status).toBe('LODGED');
+
+      // BAS file should be in manifest
+      const basEntry = pack.manifest.files.find((f) => f.path === 'bas_return.json');
+      expect(basEntry).toBeDefined();
+      expect(basEntry!.sha256).toBe(sha256(pack.files.get('bas_return.json')!));
+    });
+
+    it('should include compliance_summary.json when alerts exist', async () => {
+      prisma.period.findFirst.mockResolvedValue({
+        id: 'period_1',
+        organisationId: 'org_1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 1,
+        lockedAt: new Date('2026-04-01T10:00:00.000Z'),
+        lockedByUserId: 'user_1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      prisma.ledgerEntry.findMany.mockResolvedValue([]);
+      prisma.account.findMany.mockResolvedValue([]);
+      prisma.auditLog.findMany.mockResolvedValue([]);
+      prisma.basReturn.findFirst.mockResolvedValue(null);
+      prisma.alert.findMany.mockResolvedValue([
+        {
+          id: 'alert-1',
+          alertType: 'RECONCILIATION_VARIANCE',
+          severity: 'WARNING',
+          title: 'Variance 1.5%',
+          acknowledged: false,
+          createdAt: new Date('2026-03-15'),
+        },
+      ] as any);
+      prisma.obligation.findMany.mockResolvedValue([
+        {
+          id: 'obl-1',
+          obligationType: 'BAS_LODGMENT',
+          status: 'PENDING',
+          amountCents: 50000,
+          dueDate: new Date('2026-04-28'),
+        },
+      ] as any);
+
+      const pack = await service.generateEvidencePack('org_1', 'period_1', 'user_1');
+
+      expect(pack.files.has('compliance_summary.json')).toBe(true);
+      const compliance = JSON.parse(pack.files.get('compliance_summary.json')!);
+      expect(compliance.alertCount).toBe(1);
+      expect(compliance.unacknowledgedAlerts).toBe(1);
+      expect(compliance.obligationCount).toBe(1);
+
+      // Compliance file should be in manifest
+      const compEntry = pack.manifest.files.find((f) => f.path === 'compliance_summary.json');
+      expect(compEntry).toBeDefined();
+    });
+
+    it('should NOT include enrichment files when no BAS/alerts exist', async () => {
+      prisma.period.findFirst.mockResolvedValue({
+        id: 'period_1',
+        organisationId: 'org_1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 1,
+        lockedAt: new Date('2026-04-01T10:00:00.000Z'),
+        lockedByUserId: 'user_1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      prisma.ledgerEntry.findMany.mockResolvedValue([]);
+      prisma.account.findMany.mockResolvedValue([]);
+      prisma.auditLog.findMany.mockResolvedValue([]);
+      prisma.basReturn.findFirst.mockResolvedValue(null);
+      prisma.alert.findMany.mockResolvedValue([]);
+      prisma.obligation.findMany.mockResolvedValue([]);
+
+      const pack = await service.generateEvidencePack('org_1', 'period_1', 'user_1');
+
+      expect(pack.files.has('bas_return.json')).toBe(false);
+      expect(pack.files.has('compliance_summary.json')).toBe(false);
+      // Original 4 files + README + CSV + manifest
+      expect(pack.manifest.files.length).toBe(4);
+    });
+
+    it('should include enrichment file checksums in manifest', async () => {
+      prisma.period.findFirst.mockResolvedValue({
+        id: 'period_1',
+        organisationId: 'org_1',
+        periodType: 'QUARTERLY',
+        startDate: new Date('2026-01-01T00:00:00.000Z'),
+        endDate: new Date('2026-03-31T23:59:59.999Z'),
+        status: 'LOCKED',
+        version: 1,
+        lockedAt: new Date('2026-04-01T10:00:00.000Z'),
+        lockedByUserId: 'user_1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      prisma.ledgerEntry.findMany.mockResolvedValue([]);
+      prisma.account.findMany.mockResolvedValue([]);
+      prisma.auditLog.findMany.mockResolvedValue([]);
+      prisma.basReturn.findFirst.mockResolvedValue({
+        id: 'bas-1',
+        status: 'DRAFT',
+      } as any);
+      prisma.alert.findMany.mockResolvedValue([
+        {
+          id: 'a1',
+          alertType: 'OVERDUE_OBLIGATION',
+          severity: 'ERROR',
+          title: 'Overdue',
+          acknowledged: true,
+          createdAt: new Date(),
+        },
+      ] as any);
+      prisma.obligation.findMany.mockResolvedValue([]);
+
+      const pack = await service.generateEvidencePack('org_1', 'period_1', 'user_1');
+
+      // All files in manifest should have valid checksums
+      for (const fileEntry of pack.manifest.files) {
+        const content = pack.files.get(fileEntry.path);
+        expect(content).toBeDefined();
+        expect(sha256(content!)).toBe(fileEntry.sha256);
+      }
+
+      // Should have 6 files: 4 core + BAS + compliance
+      expect(pack.manifest.files.length).toBe(6);
+    });
   });
 });

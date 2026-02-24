@@ -12,6 +12,20 @@ import { validateAmountCents } from '@clearcompliance/shared';
 import { IdempotencyService } from './idempotencyService.js';
 import { AllocationService } from './allocationService.js';
 
+/**
+ * Late-Posting Date Guard mode.
+ *
+ * WARN (default): entry is created with `metadata.latePosting: true`
+ * BLOCK: entry is rejected with 422
+ *
+ * Per Phase 6 / Control C5: prevents backdated or future-dated entries
+ * from being posted outside the period's date range.
+ */
+export type LatePostingGuardMode = 'WARN' | 'BLOCK';
+
+const LATE_POSTING_GUARD_MODE: LatePostingGuardMode =
+  (process.env.LATE_POSTING_GUARD as LatePostingGuardMode) || 'WARN';
+
 export class LedgerService {
   constructor(private prisma: PrismaClient) {}
 
@@ -43,6 +57,7 @@ export class LedgerService {
     description: string | null,
     metadata: Record<string, unknown> | null,
     idempotencyKey: string | null,
+    postedAt?: Date,
   ): Promise<{ statusCode: number; body: unknown }> {
     // Wrap in transaction for atomicity
     return this.prisma.$transaction(async (tx) => {
@@ -87,6 +102,25 @@ export class LedgerService {
 
       if (period.status !== 'OPEN') {
         throw new Error(`Cannot post to ${period.status.toLowerCase()} period`);
+      }
+
+      // Late-Posting Date Guard (Phase 6 / C5)
+      const entryDate = postedAt ?? new Date();
+      if (entryDate < period.startDate || entryDate > period.endDate) {
+        if (LATE_POSTING_GUARD_MODE === 'BLOCK') {
+          throw new LatePostingError(
+            `Entry date ${entryDate.toISOString()} is outside period range ` +
+              `${period.startDate.toISOString()} to ${period.endDate.toISOString()}`,
+          );
+        }
+        // WARN mode: flag in metadata, continue with posting
+        metadata = {
+          ...metadata,
+          latePosting: true,
+          latePostingEntryDate: entryDate.toISOString(),
+          periodStart: period.startDate.toISOString(),
+          periodEnd: period.endDate.toISOString(),
+        };
       }
 
       // Fetch account for designated tax account rules
@@ -217,5 +251,16 @@ export class LedgerService {
       include: { account: true },
       orderBy: [{ postedAt: 'asc' }, { id: 'asc' }],
     });
+  }
+}
+
+/**
+ * Error thrown when a late-posting guard blocks an entry in BLOCK mode.
+ * Maps to HTTP 422 in the route handler.
+ */
+export class LatePostingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LatePostingError';
   }
 }

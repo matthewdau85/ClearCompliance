@@ -53,6 +53,8 @@ export {
   type SuperInput,
   type SuperResult,
   type SuperConfig,
+  type SgChargeInput,
+  type SgChargeResult,
 } from './superCalculator.js';
 
 export {

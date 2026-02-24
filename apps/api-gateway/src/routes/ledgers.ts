@@ -7,7 +7,7 @@
 
 import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { LedgerService } from '../services/ledgerService.js';
+import { LedgerService, LatePostingError } from '../services/ledgerService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
@@ -56,6 +56,11 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
             },
             amountCents: { type: 'integer' },
             description: { type: 'string' },
+            postedAt: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Optional entry date; defaults to now()',
+            },
             metadata: { type: 'object' },
           },
         },
@@ -71,6 +76,10 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
       const service = new LedgerService(fastify.prisma);
 
       try {
+        const postedAt = (request.body as any).postedAt
+          ? new Date((request.body as any).postedAt)
+          : undefined;
+
         const result = await service.postEntry(
           auth.organisationId,
           body.accountId,
@@ -80,6 +89,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
           body.description ?? null,
           body.metadata ?? null,
           idempotencyKey ?? null,
+          postedAt,
         );
 
         // Handle response with status code (may be cached response)
@@ -107,6 +117,10 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
         reply.status(result.statusCode);
         return response;
       } catch (error) {
+        if (error instanceof LatePostingError) {
+          reply.status(422);
+          return { error: 'Unprocessable Entity', code: 'LATE_POSTING', message: error.message };
+        }
         if (error instanceof Error) {
           // Map domain errors to HTTP status codes
           if (

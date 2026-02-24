@@ -229,6 +229,76 @@ export class EvidenceService {
     ].join('\n');
     files.set('README.txt', readme);
 
+    // Enrichment: BAS return data for the period (Phase 10)
+    let basReturn: any = null;
+    try {
+      basReturn = await this.prisma.basReturn.findFirst({
+        where: { periodId, organisationId },
+      });
+    } catch {
+      // BAS model may not exist — skip enrichment
+    }
+
+    if (basReturn) {
+      const basJson = canonicalJson({
+        basReturnId: basReturn.id,
+        periodId,
+        status: basReturn.status,
+        label1aGstOnSalesCents: basReturn.label1aGstOnSalesCents ?? 0,
+        label1bGstOnPurchasesCents: basReturn.label1bGstOnPurchasesCents ?? 0,
+        labelW1GrossPaymentsCents: basReturn.labelW1GrossPaymentsCents ?? 0,
+        labelW2WithheldCents: basReturn.labelW2WithheldCents ?? 0,
+        exportedAt: now,
+      });
+      files.set('bas_return.json', basJson);
+    }
+
+    // Enrichment: Compliance summary (alerts + obligations) (Phase 10)
+    let alerts: any[] = [];
+    let obligations: any[] = [];
+    try {
+      const [a, o] = await Promise.all([
+        this.prisma.alert.findMany({
+          where: { organisationId, periodId },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+        }),
+        this.prisma.obligation.findMany({
+          where: { organisationId, periodId },
+        }),
+      ]);
+      alerts = a ?? [];
+      obligations = o ?? [];
+    } catch {
+      // Models may not exist — skip enrichment
+    }
+
+    if (alerts.length > 0 || obligations.length > 0) {
+      const complianceJson = canonicalJson({
+        periodId,
+        alertCount: alerts.length,
+        unacknowledgedAlerts: alerts.filter((a) => !a.acknowledged).length,
+        alerts: alerts.map((a) => ({
+          id: a.id,
+          alertType: a.alertType,
+          severity: a.severity,
+          title: a.title,
+          acknowledged: a.acknowledged,
+          createdAt: a.createdAt.toISOString(),
+        })),
+        obligationCount: obligations.length,
+        obligations: obligations.map((o) => ({
+          id: o.id,
+          obligationType: (o as any).obligationType,
+          status: (o as any).status,
+          amountCents: (o as any).amountCents ?? 0,
+          dueDate: (o as any).dueDate?.toISOString() ?? null,
+        })),
+        exportedAt: now,
+      });
+      files.set('compliance_summary.json', complianceJson);
+    }
+
     // Generate CSV of ledger entries for spreadsheet import
     const csvHeader =
       'Entry ID,Account ID,Account Code,Account Name,Entry Type,Amount (cents),Amount ($),Description,Posted At';
@@ -274,6 +344,24 @@ export class EvidenceService {
         sizeBytes: Buffer.byteLength(runMetadataJson, 'utf-8'),
       },
     ];
+
+    // Add enrichment files to manifest checksums
+    const basReturnJson = files.get('bas_return.json');
+    if (basReturnJson) {
+      fileEntries.push({
+        path: 'bas_return.json',
+        sha256: sha256(basReturnJson),
+        sizeBytes: Buffer.byteLength(basReturnJson, 'utf-8'),
+      });
+    }
+    const complianceJson = files.get('compliance_summary.json');
+    if (complianceJson) {
+      fileEntries.push({
+        path: 'compliance_summary.json',
+        sha256: sha256(complianceJson),
+        sizeBytes: Buffer.byteLength(complianceJson, 'utf-8'),
+      });
+    }
 
     // Build manifest — initially unsigned
     const manifestBase = {

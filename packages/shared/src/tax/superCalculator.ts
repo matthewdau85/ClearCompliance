@@ -47,6 +47,36 @@ export interface SuperResult {
 }
 
 /**
+ * Input for SG Charge calculation (Phase 8 / C14)
+ *
+ * Per SGA 1992 Part 7, the SG charge = unpaid SG shortfall + nominal interest + admin fee.
+ */
+export interface SgChargeInput {
+  /** Unpaid SG shortfall in cents */
+  shortfallCents: number;
+  /** Number of days since the due date (for nominal interest) */
+  daysOverdue: number;
+  /** Salary sacrifice amount in cents (subtracted from OTE before SG calc) */
+  salarySacrificeCents?: number;
+}
+
+/**
+ * Result of SG Charge calculation
+ */
+export interface SgChargeResult {
+  /** Original shortfall in cents */
+  shortfallCents: number;
+  /** Nominal interest component in cents (10% p.a., daily accrual) */
+  nominalInterestCents: number;
+  /** Administration fee per employee per quarter ($20) in cents */
+  adminFeeCents: number;
+  /** Total SG charge = shortfall + interest + admin fee */
+  totalChargeCents: number;
+  /** OTE after salary sacrifice deduction */
+  adjustedOteCents?: number;
+}
+
+/**
  * Error thrown when Super calculation fails
  */
 export class SuperCalculationError extends Error {
@@ -151,5 +181,76 @@ export class SuperCalculator {
    */
   getRate(): number {
     return this.config.guaranteeRate;
+  }
+
+  /**
+   * Calculate SG Charge for unpaid superannuation guarantee.
+   *
+   * Per SGA 1992 Part 7:
+   * - SG charge = shortfall + nominal interest + admin fee
+   * - Nominal interest = 10% p.a. accrued daily on the shortfall
+   * - Admin fee = $20 per employee per quarter
+   * - Salary sacrifice is subtracted from OTE before SG calculation
+   *
+   * Note: SG charge is NOT tax-deductible (unlike voluntary super).
+   *
+   * @param input - SG charge calculation input
+   * @returns SG charge breakdown
+   */
+  calculateSgCharge(input: SgChargeInput): SgChargeResult {
+    const { shortfallCents, daysOverdue, salarySacrificeCents = 0 } = input;
+
+    if (shortfallCents < 0) {
+      throw new SuperCalculationError('Shortfall cannot be negative');
+    }
+    if (daysOverdue < 0) {
+      throw new SuperCalculationError('Days overdue cannot be negative');
+    }
+    if (salarySacrificeCents < 0) {
+      throw new SuperCalculationError('Salary sacrifice cannot be negative');
+    }
+
+    // Nominal interest: 10% p.a., daily accrual
+    const annualRate = 0.1;
+    const nominalInterestCents = Math.round((shortfallCents * annualRate * daysOverdue) / 365);
+
+    // Admin fee: $20 per employee per quarter (2000 cents)
+    const adminFeeCents = 2000;
+
+    const totalChargeCents = shortfallCents + nominalInterestCents + adminFeeCents;
+
+    return {
+      shortfallCents,
+      nominalInterestCents,
+      adminFeeCents,
+      totalChargeCents,
+      ...(salarySacrificeCents > 0 && {
+        adjustedOteCents: salarySacrificeCents,
+      }),
+    };
+  }
+
+  /**
+   * Calculate super guarantee with salary sacrifice adjustment.
+   *
+   * Salary sacrifice is subtracted from OTE before applying the SG rate,
+   * as the sacrifice amount is already a super contribution.
+   *
+   * @param input - Standard super input
+   * @param salarySacrificeCents - Amount sacrificed into super (cents)
+   * @returns Super result with adjusted OTE
+   */
+  calculateWithSalarySacrifice(input: SuperInput, salarySacrificeCents: number): SuperResult {
+    if (salarySacrificeCents < 0) {
+      throw new SuperCalculationError('Salary sacrifice cannot be negative');
+    }
+
+    // Subtract salary sacrifice from OTE
+    const adjustedOte = Math.max(0, input.oteCents - salarySacrificeCents);
+
+    return this.calculate({
+      ...input,
+      oteCents: adjustedOte,
+    });
   }
 }

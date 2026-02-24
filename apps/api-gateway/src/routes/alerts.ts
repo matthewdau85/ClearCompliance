@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AuditLogService } from '../services/auditLogService.js';
+import { AlertGeneratorService } from '../services/alertGeneratorService.js';
 
 const ListAlertsQuerySchema = z.object({
   severity: z.enum(['INFO', 'WARNING', 'ERROR', 'CRITICAL']).optional(),
@@ -192,6 +193,51 @@ export const alertsRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       return { alert: updated };
+    },
+  );
+
+  /**
+   * POST /alerts/evaluate
+   *
+   * Run the automated alert generator to evaluate all rules.
+   * Creates alerts for reconciliation variances, overdue obligations,
+   * and connector failures. Deduplicates against existing alerts.
+   */
+  fastify.post(
+    '/alerts/evaluate',
+    {
+      schema: {
+        tags: ['alerts'],
+        summary: 'Evaluate alert rules',
+        description:
+          'Run the automated alert generator. Evaluates reconciliation variance, ' +
+          'overdue obligation, and connector failure rules. Creates alerts with deduplication.',
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.ALERT_ACKNOWLEDGE);
+
+      const generator = new AlertGeneratorService(fastify.prisma);
+      const result = await generator.evaluate(auth.organisationId);
+
+      if (result.alertsGenerated > 0) {
+        const auditService = new AuditLogService(fastify.prisma);
+        await auditService.emitAuditEvent({
+          organisationId: auth.organisationId,
+          entityType: 'Alert',
+          entityId: 'evaluate',
+          action: 'CREATE',
+          actorUserId: auth.userId,
+          requestId: request.id,
+          metadata: {
+            alertsGenerated: result.alertsGenerated,
+            alertsSkipped: result.alertsSkipped,
+            breakdown: result.breakdown,
+          },
+        });
+      }
+
+      return { evaluation: result };
     },
   );
 };
