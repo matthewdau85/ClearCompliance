@@ -2940,4 +2940,54 @@ export class DemoApiClient extends ApiClient {
   override async seedAtoMonitorDefaults() {
     return { seeded: 0 };
   }
+
+  // ─── Bulk BAS ───────────────────────────────────────────────────
+
+  override async prepareBulkBas(data: { periodIds: string[]; autoPayOnLodge?: boolean }) {
+    return {
+      summary: { total: data.periodIds.length, succeeded: data.periodIds.length, failed: 0 },
+      results: data.periodIds.map((periodId) => ({
+        periodId,
+        status: 'success' as const,
+        basReturn: { id: `bas_bulk_${periodId}`, status: 'DRAFT' },
+      })),
+    };
+  }
+
+  // ─── SLA Dashboard ─────────────────────────────────────────────
+
+  override async getSlaDashboard() {
+    return {
+      generatedAt: new Date().toISOString(),
+      overallCompliancePercent: 85,
+      services: [
+        { serviceType: 'BAS_LODGMENT', total: 4, compliant: 3, atRisk: 1, breached: 0 },
+        { serviceType: 'PAYMENT_OBLIGATIONS', total: 6, compliant: 4, atRisk: 1, breached: 1 },
+        { serviceType: 'CONNECTOR_SYNC', total: 3, compliant: 2, atRisk: 1, breached: 0 },
+        { serviceType: 'REFUND_VERIFICATION', total: 1, compliant: 1, atRisk: 0, breached: 0 },
+      ],
+    };
+  }
+
+  override async getSlaDetails(serviceType: string) {
+    return { serviceType, items: [] };
+  }
+
+  // ─── SSO Configuration ─────────────────────────────────────────
+
+  override async getSsoConfig() {
+    return { config: null };
+  }
+
+  override async updateSsoConfig(config: Record<string, unknown>) {
+    return { config: { ...config, updatedAt: new Date().toISOString() } };
+  }
+
+  override async deleteSsoConfig() {
+    return { ok: true };
+  }
+
+  override async testSsoConnection() {
+    return { success: false, message: 'SSO not configured in demo mode' };
+  }
 }

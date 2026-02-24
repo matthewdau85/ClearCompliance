@@ -273,6 +273,9 @@ model Organisation {
   /// myGovID M2M credential reference (encrypted, stored in ConnectorCredential)
   m2mCredentialId       String?
 
+  /// SSO/SAML/OIDC configuration (JSON: provider, endpoints, attribute mapping)
+  ssoConfig         Json?    @db.JsonB
+
   /// Agent-client relationships (when this org is an agent)
   agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
   /// Agent-client relationships (when this org is a customer with agents)

@@ -644,4 +644,79 @@ export async function basRoutes(fastify: FastifyInstance) {
       }
     },
   );
+
+  /**
+   * POST /bas/prepare-bulk
+   *
+   * Prepare BAS returns for multiple locked periods in one call.
+   * Returns partial success — each period gets its own result or error.
+   * Useful for tax agents preparing quarterly BAS across client portfolios.
+   */
+  fastify.post(
+    '/bas/prepare-bulk',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Bulk-prepare BAS from multiple locked periods',
+        body: {
+          type: 'object',
+          properties: {
+            periodIds: {
+              type: 'array',
+              items: { type: 'string' },
+              minItems: 1,
+              maxItems: 52,
+            },
+            autoPayOnLodge: { type: 'boolean', default: true },
+          },
+          required: ['periodIds'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { periodIds, autoPayOnLodge } = request.body as {
+        periodIds: string[];
+        autoPayOnLodge?: boolean;
+      };
+
+      const service = new BasService(fastify.prisma);
+      const results: Array<{
+        periodId: string;
+        status: 'success' | 'error';
+        basReturn?: unknown;
+        error?: string;
+      }> = [];
+
+      for (const periodId of periodIds) {
+        try {
+          const basReturn = await service.prepareBas(
+            auth.organisationId,
+            periodId,
+            auth.userId,
+            autoPayOnLodge ?? true,
+            request.id,
+          );
+          results.push({ periodId, status: 'success', basReturn });
+        } catch (err: unknown) {
+          const message =
+            err &&
+            typeof err === 'object' &&
+            'code' in err &&
+            (err as { code: string }).code === 'P2002'
+              ? 'BAS already prepared for this period'
+              : (err as Error).message || 'Unknown error';
+          results.push({ periodId, status: 'error', error: message });
+        }
+      }
+
+      const succeeded = results.filter((r) => r.status === 'success').length;
+      const failed = results.filter((r) => r.status === 'error').length;
+
+      return reply.status(succeeded > 0 ? 201 : 400).send({
+        summary: { total: periodIds.length, succeeded, failed },
+        results,
+      });
+    },
+  );
 }

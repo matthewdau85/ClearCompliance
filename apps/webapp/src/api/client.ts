@@ -1674,6 +1674,62 @@ export class ApiClient {
   async seedAtoMonitorDefaults(): Promise<{ seeded: number }> {
     return this.request('POST', '/ato-monitor/seed');
   }
+
+  // ─── Bulk BAS ───────────────────────────────────────────────────
+
+  async prepareBulkBas(data: { periodIds: string[]; autoPayOnLodge?: boolean }): Promise<{
+    summary: { total: number; succeeded: number; failed: number };
+    results: Array<{ periodId: string; status: string; basReturn?: unknown; error?: string }>;
+  }> {
+    return this.request('POST', '/bas/prepare-bulk', data);
+  }
+
+  // ─── SLA Dashboard ─────────────────────────────────────────────
+
+  async getSlaDashboard(): Promise<{
+    generatedAt: string;
+    overallCompliancePercent: number;
+    services: Array<{
+      serviceType: string;
+      total: number;
+      compliant: number;
+      atRisk: number;
+      breached: number;
+    }>;
+  }> {
+    return this.request('GET', '/sla/dashboard');
+  }
+
+  async getSlaDetails(serviceType: string): Promise<{
+    serviceType: string;
+    items: Array<Record<string, unknown>>;
+  }> {
+    return this.request('GET', `/sla/details?serviceType=${serviceType}`);
+  }
+
+  // ─── SSO Configuration ─────────────────────────────────────────
+
+  async getSsoConfig(): Promise<{ config: Record<string, unknown> | null }> {
+    return this.request('GET', '/sso/config');
+  }
+
+  async updateSsoConfig(
+    config: Record<string, unknown>,
+  ): Promise<{ config: Record<string, unknown> }> {
+    return this.request('PATCH', '/sso/config', config);
+  }
+
+  async deleteSsoConfig(): Promise<{ ok: boolean }> {
+    return this.request('DELETE', '/sso/config');
+  }
+
+  async testSsoConnection(): Promise<{
+    success: boolean;
+    message: string;
+    latencyMs?: number;
+  }> {
+    return this.request('POST', '/sso/test');
+  }
 }
 
 // ============================================================================
