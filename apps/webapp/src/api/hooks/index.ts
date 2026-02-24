@@ -31,6 +31,7 @@ export * from './useIngestSweep';
 export * from './useBilling';
 export * from './useTeam';
 export * from './useAtoMonitor';
+export * from './useUserPreferences';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

@@ -1738,6 +1738,22 @@ export class ApiClient {
   }> {
     return this.request('POST', '/sso/test');
   }
+
+  // ── User Preferences ───────────────────────────────────────────
+
+  async getUserPreferences(): Promise<{ preferences: UserPreferences }> {
+    return this.request('GET', '/users/me/preferences');
+  }
+
+  async updateUserPreferences(
+    data: Partial<UserPreferences>,
+  ): Promise<{ preferences: UserPreferences }> {
+    return this.request('PATCH', '/users/me/preferences', data);
+  }
+
+  async getReEngagement(): Promise<ReEngagementStatus> {
+    return this.request('GET', '/users/me/re-engagement');
+  }
 }
 
 // ============================================================================
@@ -2417,6 +2433,23 @@ export interface AtoMonitorEvent {
   newHash: string | null;
   errorMessage: string | null;
   createdAt: string;
+}
+
+// ============================================================================
+// User Preferences Types
+// ============================================================================
+
+export interface UserPreferences {
+  tourCompleted?: boolean;
+  reEngagementDismissedAt?: string;
+}
+
+export interface ReEngagementStatus {
+  show: boolean;
+  daysSinceLastLogin?: number;
+  newAlertCount?: number;
+  upcomingObligationCount?: number;
+  pendingBasCount?: number;
 }
 
 /**

@@ -12,10 +12,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourOverlay } from './TourOverlay';
-import { TOUR_STEPS } from './tourSteps';
+import { DEMO_TOUR_STEPS, PRODUCTION_TOUR_STEPS } from './tourSteps';
+import { useAuth } from '@/contexts/AuthContext';
 
-const STORAGE_KEY = 'cc_tour_completed';
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
+function getStorageKey(userId?: string): string {
+  return userId ? `cc_tour_completed_${userId}` : 'cc_tour_completed';
+}
 
 type TourStatus = 'idle' | 'navigating' | 'seeking' | 'active';
 
@@ -32,7 +36,7 @@ interface TourContextValue {
 const TourContext = createContext<TourContextValue>({
   isActive: false,
   currentStep: 0,
-  totalSteps: TOUR_STEPS.length,
+  totalSteps: 0,
   start: () => {},
   next: () => {},
   prev: () => {},
@@ -42,6 +46,10 @@ const TourContext = createContext<TourContextValue>({
 export const useTour = () => useContext(TourContext);
 
 export function TourProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const steps = DEMO_MODE ? DEMO_TOUR_STEPS : PRODUCTION_TOUR_STEPS;
+  const storageKey = getStorageKey(user?.id);
+
   const [status, setStatus] = useState<TourStatus>('idle');
   const [stepIndex, setStepIndex] = useState(0);
   const [targetEl, setTargetEl] = useState<HTMLElement | null>(null);
@@ -52,7 +60,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
 
   const isActive = status !== 'idle';
   const isTransitioning = status === 'navigating' || status === 'seeking';
-  const step = TOUR_STEPS[stepIndex];
+  const step = steps[stepIndex];
 
   // Seek the target element on the current page
   const seekTarget = useCallback(() => {
@@ -78,7 +86,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   // Navigate to step's page if needed, then seek target
   const goToStep = useCallback(
     (index: number) => {
-      const nextStep = TOUR_STEPS[index];
+      const nextStep = steps[index];
       if (!nextStep) return;
 
       setStepIndex(index);
@@ -92,7 +100,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
         setStatus('seeking');
       }
     },
-    [location.pathname, navigate],
+    [location.pathname, navigate, steps],
   );
 
   // When status changes to 'seeking', start looking for the target
@@ -117,16 +125,20 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     goToStep(0);
   }, [goToStep]);
 
+  const markComplete = useCallback(() => {
+    localStorage.setItem(storageKey, 'true');
+  }, [storageKey]);
+
   const next = useCallback(() => {
     if (isTransitioning) return; // guard against rapid clicks
-    if (stepIndex < TOUR_STEPS.length - 1) {
+    if (stepIndex < steps.length - 1) {
       goToStep(stepIndex + 1);
     } else {
-      localStorage.setItem(STORAGE_KEY, 'true');
+      markComplete();
       setStatus('idle');
       setTargetEl(null);
     }
-  }, [stepIndex, goToStep, isTransitioning]);
+  }, [stepIndex, steps.length, goToStep, isTransitioning, markComplete]);
 
   const prev = useCallback(() => {
     if (isTransitioning) return; // guard against rapid clicks
@@ -136,10 +148,10 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   }, [stepIndex, goToStep, isTransitioning]);
 
   const skip = useCallback(() => {
-    localStorage.setItem(STORAGE_KEY, 'true');
+    markComplete();
     setStatus('idle');
     setTargetEl(null);
-  }, []);
+  }, [markComplete]);
 
   // Exit tour if user navigates away via browser back/forward
   useEffect(() => {
@@ -169,19 +181,18 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isActive, next, prev, skip]);
 
-  // Auto-start on first demo visit
+  // Auto-start on first visit (both demo and production)
   useEffect(() => {
-    if (DEMO_MODE && localStorage.getItem(STORAGE_KEY) !== 'true') {
-      // Delay to let the page load fully
+    if (localStorage.getItem(storageKey) !== 'true') {
       const timer = setTimeout(() => start(), 1500);
       return () => clearTimeout(timer);
     }
-  }, []); // only on mount
+  }, [storageKey]);
 
   const contextValue: TourContextValue = {
     isActive,
     currentStep: stepIndex,
-    totalSteps: TOUR_STEPS.length,
+    totalSteps: steps.length,
     start,
     next,
     prev,
@@ -195,7 +206,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
         <TourOverlay
           step={step}
           stepIndex={stepIndex}
-          totalSteps={TOUR_STEPS.length}
+          totalSteps={steps.length}
           targetEl={targetEl}
           onNext={next}
           onPrev={prev}

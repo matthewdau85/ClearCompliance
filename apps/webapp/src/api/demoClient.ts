@@ -3107,4 +3107,18 @@ export class DemoApiClient extends ApiClient {
   override async testSsoConnection() {
     return { success: false, message: 'SSO not configured in demo mode' };
   }
+
+  // ─── User Preferences ─────────────────────────────────────────
+
+  override async getUserPreferences() {
+    return { preferences: {} };
+  }
+
+  override async updateUserPreferences(data: Record<string, unknown>) {
+    return { preferences: { ...data } };
+  }
+
+  override async getReEngagement() {
+    return { show: false } as const;
+  }
 }

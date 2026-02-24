@@ -17,7 +17,90 @@ export interface TourStep {
   placement?: 'top' | 'bottom' | 'left' | 'right';
 }
 
-export const TOUR_STEPS: TourStep[] = [
+/**
+ * Production tour — 8 high-level steps (~90 seconds).
+ * Covers the essentials without demo-specific UI.
+ */
+export const PRODUCTION_TOUR_STEPS: TourStep[] = [
+  {
+    id: 'prod-sidebar-nav',
+    page: '/',
+    target: 'sidebar-nav',
+    title: 'Navigation',
+    content:
+      'The sidebar organises everything into Finance, Compliance, Intelligence, and Admin groups. Click a group to expand its pages.',
+    placement: 'right',
+  },
+  {
+    id: 'prod-dashboard-stats',
+    page: '/',
+    target: 'dashboard-stats',
+    title: 'Dashboard Overview',
+    content:
+      'Key metrics at a glance — open periods, tax holdings, compliance alerts, and obligation status.',
+    placement: 'bottom',
+  },
+  {
+    id: 'prod-dashboard-actions',
+    page: '/',
+    target: 'dashboard-actions',
+    title: 'Action Items',
+    content:
+      'Outstanding obligations and alerts that need your attention. This is your daily starting point.',
+    placement: 'top',
+  },
+  {
+    id: 'prod-workflow-stepper',
+    page: '/bas/workflow',
+    target: 'workflow-stepper',
+    title: 'BAS Workflow',
+    content:
+      'The 5-step guided workflow takes you from data ingestion through to BAS lodgment and payment. Each step shows its status.',
+    placement: 'bottom',
+  },
+  {
+    id: 'prod-bas-prepare',
+    page: '/bas',
+    target: 'bas-prepare',
+    title: 'Prepare BAS',
+    content:
+      'Select a period to generate your BAS return. PAYGW and GST totals are pulled from the ledger automatically.',
+    placement: 'bottom',
+  },
+  {
+    id: 'prod-alerts-list',
+    page: '/alerts',
+    target: 'alerts-list',
+    title: 'Compliance Alerts',
+    content:
+      'Reconciliation variances, overdue obligations, and ATO changes are flagged here. Review and acknowledge each alert.',
+    placement: 'top',
+  },
+  {
+    id: 'prod-ai-chatbot',
+    page: '/ai',
+    target: 'ai-chatbot',
+    title: 'AI Assistant',
+    content:
+      'Ask questions about PAYGW rates, BAS deadlines, or GST rules. The AI uses your organisation data for context-aware answers.',
+    placement: 'bottom',
+  },
+  {
+    id: 'prod-settings-help',
+    page: '/settings',
+    target: 'settings-features',
+    title: 'Settings & Help',
+    content:
+      'Configure integrations, manage team members, and access the help panel from any page using the ? icon in the top bar.',
+    placement: 'bottom',
+  },
+];
+
+/**
+ * Demo tour — 22 detailed steps covering every feature.
+ * Shown when VITE_DEMO_MODE=true.
+ */
+export const DEMO_TOUR_STEPS: TourStep[] = [
   // ── Dashboard (steps 1-6) ──
   {
     id: 'sidebar-nav',
