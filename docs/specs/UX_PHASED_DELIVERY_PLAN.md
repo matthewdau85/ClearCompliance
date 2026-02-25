@@ -1,9 +1,9 @@
 # UX Phased Delivery Plan
 
-**Version:** 1.2
+**Version:** 1.3
 **Date:** 2026-02-25
-**Status:** In Progress (4 of 6 phases complete)
-**Platform Version:** 1.38.0
+**Status:** In Progress (5 of 6 phases complete)
+**Platform Version:** 1.39.0
 
 ---
 
@@ -384,7 +384,10 @@ Phases 1-3 should be complete to avoid rework. New components created in those p
 
 ---
 
-## Phase 5: Mobile Optimisation
+## Phase 5: Mobile Optimisation — COMPLETE
+
+> **Status:** COMPLETE — committed 25 Feb 2026
+> **Implemented:** BottomSheet component with swipe-to-dismiss, OfflineIndicator with online/offline events, SyncStatus with refresh button, MobileBasView replacing DesktopOnlyBanner on BAS page, usePullToRefresh hook on Dashboard, MobileTabBar upgraded to 3-column BottomSheet sub-menus with 56px touch targets, global touch target minimum (44px on coarse pointers), DesktopOnlyBanner updated with dark mode and View Anyway dismiss, sync/status API endpoint.
 
 ### Goal
 

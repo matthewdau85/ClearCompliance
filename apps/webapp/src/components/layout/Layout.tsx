@@ -16,6 +16,7 @@ import { MobileTabBar } from './MobileTabBar';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { DemoBanner, DemoWatermark, ReadOnlyBanner, LegalDisclaimer } from '@/components/shared';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
+import { OfflineIndicator } from '@/components/mobile/OfflineIndicator';
 
 export function Layout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -61,6 +62,7 @@ export function Layout() {
         <LegalDisclaimer compact />
       </footer>
 
+      <OfflineIndicator />
       <DemoWatermark />
       <MobileTabBar />
       <InstallPrompt />

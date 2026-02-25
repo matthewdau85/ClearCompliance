@@ -52,6 +52,7 @@ import { slaRoutes } from './routes/sla.js';
 import { ssoRoutes } from './routes/sso.js';
 import { stpRoutes } from './routes/stp.js';
 import { userPreferencesRoutes } from './routes/userPreferences.js';
+import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
@@ -273,6 +274,7 @@ async function main() {
       await v1.register(ssoRoutes);
       await v1.register(stpRoutes);
       await v1.register(userPreferencesRoutes);
+      await v1.register(syncStatusRoutes);
     },
     { prefix: '/v1' },
   );

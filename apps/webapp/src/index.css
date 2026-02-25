@@ -65,6 +65,31 @@
   }
 }
 
+/* Mobile touch targets — WCAG 2.5.5 (48px minimum on coarse pointers) */
+@media (pointer: coarse) {
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  [role='link'],
+  input[type='checkbox'],
+  input[type='radio'],
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Suppress tap highlight on mobile WebKit */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent overscroll bounce on mobile (keeps pull-to-refresh custom) */
+html {
+  overscroll-behavior: none;
+}
+
 /* Thin scrollbar — minimal, unobtrusive */
 .thin-scrollbar {
   scrollbar-width: thin;

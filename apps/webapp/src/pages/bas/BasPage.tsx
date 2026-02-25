@@ -35,8 +35,8 @@ import {
   ATO_PAGE_CONTEXT,
   DetailPanel,
   DetailRow,
-  DesktopOnlyBanner,
 } from '@/components/shared';
+import { MobileBasView } from '@/components/mobile/MobileBasView';
 import { TrendingUp, Trash2, Printer, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { openBasPrintView } from './BasPrintExport';
@@ -681,7 +681,26 @@ export function BasPage() {
 
   return (
     <div className="space-y-8">
-      <DesktopOnlyBanner feature="BAS management" />
+      {/* Mobile BAS view — replaces desktop-only banner */}
+      {selectedBas && (
+        <div className="lg:hidden">
+          <MobileBasView
+            bas={selectedBas}
+            onLodge={
+              selectedBas.status === 'PREPARED' ? () => handleLodge(selectedBas.id) : undefined
+            }
+            lodgeLoading={lodgeBas.isPending}
+            isReadOnly={isReadOnly}
+          />
+        </div>
+      )}
+      {!selectedBas && (
+        <div className="lg:hidden mb-4 p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg text-center">
+          <p className="text-sm text-blue-900 dark:text-blue-100">
+            Select a BAS return to view details.
+          </p>
+        </div>
+      )}
       {fromWorkflow && (
         <Link
           to={`/workflow${selectedPeriodId ? `?periodId=${selectedPeriodId}` : ''}`}

@@ -7,6 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
+import { useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar,
@@ -18,6 +19,7 @@ import {
   TrendingUp,
   Sparkles,
   RefreshCw,
+  Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
@@ -38,6 +40,7 @@ import {
   useTriggerIngestSweep,
 } from '@/api/hooks';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import {
   PieChart,
   Pie,
@@ -204,6 +207,19 @@ export function Dashboard() {
   const { data: ingestStatus } = useIngestSweepStatus(client);
   const triggerIngest = useTriggerIngestSweep(client);
 
+  // Pull-to-refresh on mobile — targets the parent <main> scroll container
+  const mainRef = useRef<HTMLElement | null>(null);
+  const handlePullRefresh = useCallback(async () => {
+    await Promise.all([refetchPeriods(), refetchBalances(), refetchAlerts()]);
+  }, [refetchPeriods, refetchBalances, refetchAlerts]);
+  const { isRefreshing, pullDistance } = usePullToRefresh(mainRef, {
+    onRefresh: handlePullRefresh,
+  });
+  // Attach ref to parent <main> on mount
+  if (!mainRef.current) {
+    mainRef.current = document.getElementById('main-content') as HTMLElement;
+  }
+
   const periods = periodsData?.periods || [];
   const balances = balancesData?.balances || [];
   const alerts = alertsData?.alerts || [];
@@ -291,6 +307,18 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6" role="main" aria-label="Dashboard">
+      {/* Pull-to-refresh indicator (mobile only) */}
+      {(pullDistance > 0 || isRefreshing) && (
+        <div
+          className="flex justify-center py-2 lg:hidden transition-opacity"
+          style={{ opacity: isRefreshing ? 1 : Math.min(pullDistance / 60, 1) }}
+          aria-live="polite"
+        >
+          <Loader2
+            className={`h-5 w-5 text-muted-foreground ${isRefreshing ? 'animate-spin' : ''}`}
+          />
+        </div>
+      )}
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>

@@ -1754,6 +1754,12 @@ export class ApiClient {
   async getReEngagement(): Promise<ReEngagementStatus> {
     return this.request('GET', '/users/me/re-engagement');
   }
+
+  // ── Sync Status ───────────────────────────────────────────────────────────
+
+  async getSyncStatus(): Promise<SyncStatus> {
+    return this.request('GET', '/sync/status');
+  }
 }
 
 // ============================================================================
@@ -2450,6 +2456,13 @@ export interface ReEngagementStatus {
   newAlertCount?: number;
   upcomingObligationCount?: number;
   pendingBasCount?: number;
+}
+
+export interface SyncStatus {
+  lastSyncAt: string | null;
+  lastSyncStatus: string | null;
+  pendingChanges: number;
+  isOnline: boolean;
 }
 
 /**

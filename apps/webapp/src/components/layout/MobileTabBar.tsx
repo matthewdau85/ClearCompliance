@@ -11,6 +11,7 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { BottomSheet } from '@/components/mobile/BottomSheet';
 import {
   LayoutDashboard,
   Wallet,
@@ -37,7 +38,6 @@ import {
   User,
   HelpCircle,
   LogOut,
-  X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrgSettings, useApiClient } from '@/api/hooks';
@@ -115,6 +115,14 @@ const tabs: TabItem[] = [
   },
 ];
 
+/** Shorten long labels for compact grid cells */
+const shortLabels: Record<string, string> = {
+  Reconciliation: 'Recon.',
+  Allocations: 'Alloc.',
+  Obligations: 'Oblig.',
+  Integrations: 'Integr.',
+};
+
 function isTabActive(tab: TabItem, pathname: string): boolean {
   if (tab.href) return tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href);
   if (tab.children) return tab.children.some((c) => pathname.startsWith(c.href));
@@ -178,67 +186,54 @@ export function MobileTabBar() {
     navigate('/login');
   };
 
-  const activeMenu = filteredTabs.find((t) => t.id === openMenu);
-
   return (
     <>
-      {/* Sub-menu overlay */}
-      {openMenu && (
-        <div
-          className="fixed inset-0 bg-black/30 z-40 lg:hidden"
-          onClick={() => setOpenMenu(null)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Sub-menu panel */}
-      {activeMenu?.children && (
-        <div
-          className="fixed bottom-16 left-0 right-0 bg-card border-t rounded-t-xl shadow-lg z-50 lg:hidden"
-          style={{ paddingBottom: 'var(--sab, 0px)' }}
-        >
-          <div className="flex items-center justify-between px-4 pt-3 pb-1">
-            <span className="text-sm font-semibold text-foreground">{activeMenu.label}</span>
-            <button
-              onClick={() => setOpenMenu(null)}
-              className="p-1 rounded-md text-muted-foreground hover:bg-accent"
-              aria-label="Close menu"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-4 gap-1 px-3 pb-3">
-            {activeMenu.children.map((item) => {
-              const Icon = item.icon;
-              const active = location.pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  onClick={() => setOpenMenu(null)}
-                  className={cn(
-                    'flex flex-col items-center gap-1 px-2 py-3 rounded-lg text-center transition-colors',
-                    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent',
-                  )}
+      {/* Sub-menu bottom sheets */}
+      {filteredTabs
+        .filter((tab) => tab.children)
+        .map((tab) => (
+          <BottomSheet
+            key={tab.id}
+            open={openMenu === tab.id}
+            onClose={() => setOpenMenu(null)}
+            title={tab.label}
+          >
+            <div className="grid grid-cols-3 gap-1">
+              {tab.children!.map((item) => {
+                const Icon = item.icon;
+                const active = location.pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    onClick={() => setOpenMenu(null)}
+                    className={cn(
+                      'flex flex-col items-center gap-1 px-2 py-3 rounded-lg text-center transition-colors min-h-[56px]',
+                      active
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-muted-foreground hover:bg-accent',
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="text-[11px] font-medium leading-tight">
+                      {shortLabels[item.label] ?? item.label}
+                    </span>
+                  </Link>
+                );
+              })}
+              {/* Logout in More menu */}
+              {tab.id === 'more' && (
+                <button
+                  onClick={handleLogout}
+                  className="flex flex-col items-center gap-1 px-2 py-3 rounded-lg text-center text-muted-foreground hover:bg-accent transition-colors min-h-[56px]"
                 >
-                  <Icon className="h-5 w-5" />
-                  <span className="text-[11px] font-medium leading-tight">{item.label}</span>
-                </Link>
-              );
-            })}
-            {/* Logout in More menu */}
-            {activeMenu.id === 'more' && (
-              <button
-                onClick={handleLogout}
-                className="flex flex-col items-center gap-1 px-2 py-3 rounded-lg text-center text-muted-foreground hover:bg-accent transition-colors"
-              >
-                <LogOut className="h-5 w-5" />
-                <span className="text-[11px] font-medium leading-tight">Sign Out</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+                  <LogOut className="h-5 w-5" />
+                  <span className="text-[11px] font-medium leading-tight">Sign Out</span>
+                </button>
+              )}
+            </div>
+          </BottomSheet>
+        ))}
 
       {/* Tab bar */}
       <nav

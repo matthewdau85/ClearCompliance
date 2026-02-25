@@ -32,6 +32,7 @@ export * from './useBilling';
 export * from './useTeam';
 export * from './useAtoMonitor';
 export * from './useUserPreferences';
+export * from './useSyncStatus';
 
 // Re-export context for convenience
 export { useApiClient } from '../context';

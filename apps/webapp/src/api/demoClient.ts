@@ -3121,4 +3121,13 @@ export class DemoApiClient extends ApiClient {
   override async getReEngagement() {
     return { show: false } as const;
   }
+
+  override async getSyncStatus() {
+    return {
+      lastSyncAt: new Date().toISOString(),
+      lastSyncStatus: 'COMPLETED',
+      pendingChanges: 0,
+      isOnline: true,
+    };
+  }
 }
