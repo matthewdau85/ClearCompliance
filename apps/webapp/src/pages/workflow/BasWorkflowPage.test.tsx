@@ -26,6 +26,11 @@ vi.mock('@/api/hooks', () => ({
   useReconciliation: vi.fn(),
   useLedgerEntries: vi.fn(),
   useApiClient: vi.fn(() => ({})),
+  useBasWorkflowStatus: vi.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    refetch: vi.fn(),
+  })),
   useTriggerIngestSweep: () => ({
     mutateAsync: mockTriggerIngest,
     isPending: false,
@@ -53,6 +58,7 @@ import {
   useCalculateAllocations,
   useReconciliation,
   useLedgerEntries,
+  useBasWorkflowStatus,
 } from '@/api/hooks';
 
 // ---------------------------------------------------------------------------
@@ -81,6 +87,7 @@ function setupHooks(overrides?: {
   periodsLoading?: boolean;
   integrationsLoading?: boolean;
   basLoading?: boolean;
+  workflowStatus?: any;
 }) {
   vi.mocked(usePeriods).mockReturnValue({
     data: { periods: overrides?.periods ?? [] },
@@ -122,6 +129,54 @@ function setupHooks(overrides?: {
     data: { entries: overrides?.ledgerEntries ?? [] },
     isLoading: false,
     error: null,
+  } as any);
+
+  // Workflow status aggregated endpoint — the component derives state from this
+  const integrations = overrides?.integrations ?? [];
+  const connected = integrations.filter((i: any) => i.status === 'CONNECTED');
+  const obligations = overrides?.obligations ?? [];
+  const nextObligation = obligations.find((o: any) => o.status === 'PENDING') ?? null;
+  const periods = overrides?.periods ?? [];
+  const basReturns = overrides?.basReturns ?? [];
+  // Pick the period the component would auto-select (needs-work first, else first)
+  const actionable = periods.filter((p: any) => p.status === 'OPEN' || p.status === 'LOCKED');
+  const needsWork = actionable.find(
+    (p: any) =>
+      !basReturns.find((b: any) => b.periodId === p.id) ||
+      basReturns.find((b: any) => b.periodId === p.id)?.status === 'DRAFT',
+  );
+  const selectedPeriod = needsWork ?? actionable[0] ?? null;
+  const selectedBas = selectedPeriod
+    ? (basReturns.find((b: any) => b.periodId === selectedPeriod.id) ?? null)
+    : null;
+  const defaultWf = {
+    integrations: {
+      connectedCount: connected.length,
+      hasSynced: connected.some((i: any) => i.lastSyncAt),
+    },
+    ledger: {
+      entryCount: overrides?.ledgerEntries?.length ?? 0,
+      totalDebitsCents: 0,
+      totalCreditsCents: 0,
+    },
+    reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+    allocation: null,
+    bas: selectedBas,
+    obligation: nextObligation
+      ? {
+          ...nextObligation,
+          daysUntilDue: Math.ceil(
+            (new Date(nextObligation.dueDate).getTime() - Date.now()) / 86400000,
+          ),
+          isOverdue: new Date(nextObligation.dueDate).getTime() < Date.now(),
+        }
+      : null,
+    period: selectedPeriod,
+  };
+  vi.mocked(useBasWorkflowStatus).mockReturnValue({
+    data: { workflowStatus: overrides?.workflowStatus ?? defaultWf },
+    isLoading: false,
+    refetch: vi.fn(),
   } as any);
 }
 
@@ -357,7 +412,8 @@ describe('BasWorkflowPage', () => {
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('Loading workflow status...');
+    // Loading skeleton renders (no step titles visible)
+    expect(container.querySelector('.animate-in')).toBeTruthy();
   });
 
   it('shows all 5 steps as pending when no data exists (empty state)', () => {
@@ -381,21 +437,29 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('0 of 5 steps completed');
   });
 
-  it('shows step 1 Done badge when integrations connected and period has entries', () => {
+  it('shows step 1 Done badge when integrations connected and synced', () => {
+    const period = {
+      id: 'p-1',
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+    };
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
-      periods: [
-        {
-          id: 'p-1',
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2026-01-01',
-          endDate: '2026-03-31',
-        },
-      ],
+      periods: [period],
       ledgerEntries: [
         { id: 'le-1', periodId: 'p-1', entryType: 'PAYGW_WITHHELD', amountCents: 100000 },
       ],
+      workflowStatus: {
+        integrations: { connectedCount: 1, hasSynced: true },
+        ledger: { entryCount: 1, totalDebitsCents: 100000, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period,
+      },
     });
     const { container } = renderPage();
 
@@ -406,63 +470,82 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('1 integration connected and synced');
   });
 
-  it('shows step 1 as current (not Done) when integrations connected but period has no entries', () => {
+  it('shows step 1 as current (not Done) when integrations connected but not synced', () => {
+    const period = {
+      id: 'p-1',
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+    };
     setupHooks({
-      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
-      periods: [
-        {
-          id: 'p-1',
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2026-01-01',
-          endDate: '2026-03-31',
-        },
-      ],
-      ledgerEntries: [],
+      integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: null }],
+      periods: [period],
+      workflowStatus: {
+        integrations: { connectedCount: 1, hasSynced: false },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period,
+      },
     });
     const { container } = renderPage();
 
-    // Step 1 should NOT be done — no ledger entries for this period
+    // Step 1 should be current — connected but not synced
     expect(container.textContent).toContain('click Pull Data to sync');
-    expect(container.textContent).not.toContain('1 integration connected and synced');
   });
 
-  it('shows overdue warning when obligations have OVERDUE status', () => {
+  it('shows overdue warning when obligation is overdue', () => {
     setupHooks({
-      obligations: [
-        {
+      workflowStatus: {
+        integrations: { connectedCount: 0, hasSynced: false },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: {
           id: 'ob-1',
           status: 'OVERDUE',
           dueDate: '2026-01-15T00:00:00Z',
           taxType: 'PAYGW',
-          obligationType: 'BAS_LODGMENT',
+          daysUntilDue: -42,
+          isOverdue: true,
         },
-      ],
+        period: null,
+      },
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('You have overdue obligations');
-    expect(container.textContent).toContain(
-      'Complete the workflow promptly to avoid ATO penalties and interest charges.',
-    );
+    expect(container.textContent).toContain('BAS lodgment is overdue');
+    expect(container.textContent).toContain('General Interest Charge');
   });
 
   it('renders progress bar with correct width', () => {
+    const period = {
+      id: 'p-1',
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+    };
     // 1 step complete out of 5 = 20%
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
-      periods: [
-        {
-          id: 'p-1',
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2026-01-01',
-          endDate: '2026-03-31',
-        },
-      ],
+      periods: [period],
       ledgerEntries: [
         { id: 'le-1', periodId: 'p-1', entryType: 'PAYGW_WITHHELD', amountCents: 100000 },
       ],
+      workflowStatus: {
+        integrations: { connectedCount: 1, hasSynced: true },
+        ledger: { entryCount: 1, totalDebitsCents: 100000, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period,
+      },
     });
     const { container } = renderPage();
 
@@ -473,16 +556,24 @@ describe('BasWorkflowPage', () => {
   });
 
   it('shows Locked Periods section when locked periods exist', () => {
+    const lockedPeriod = {
+      id: 'p-locked-1',
+      periodType: 'QUARTERLY',
+      status: 'LOCKED',
+      startDate: '2025-10-01',
+      endDate: '2025-12-31',
+    };
     setupHooks({
-      periods: [
-        {
-          id: 'p-locked-1',
-          periodType: 'QUARTERLY',
-          status: 'LOCKED',
-          startDate: '2025-10-01',
-          endDate: '2025-12-31',
-        },
-      ],
+      periods: [lockedPeriod],
+      workflowStatus: {
+        integrations: { connectedCount: 0, hasSynced: false },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period: lockedPeriod,
+      },
     });
     const { container } = renderPage();
 
@@ -549,7 +640,7 @@ describe('BasWorkflowPage', () => {
     });
     const { container } = renderPage();
 
-    expect(container.textContent).toContain('Next Deadline');
+    expect(container.textContent).toContain('BAS Deadline');
   });
 
   it('does not show overdue warning when no overdue obligations', () => {
@@ -571,6 +662,13 @@ describe('BasWorkflowPage', () => {
   it('shows all periods including lodged BAS in the workflow dropdown', () => {
     const lodgedPeriodId = 'p-lodged-1';
     const openPeriodId = 'p-open-1';
+    const openPeriod = {
+      id: openPeriodId,
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2026-04-01',
+      endDate: '2026-06-30',
+    };
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
       periods: [
@@ -581,13 +679,7 @@ describe('BasWorkflowPage', () => {
           startDate: '2026-01-01',
           endDate: '2026-03-31',
         },
-        {
-          id: openPeriodId,
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2026-04-01',
-          endDate: '2026-06-30',
-        },
+        openPeriod,
       ],
       basReturns: [
         {
@@ -600,6 +692,15 @@ describe('BasWorkflowPage', () => {
           atoReferenceNumber: 'ATO-REF-123',
         },
       ],
+      workflowStatus: {
+        integrations: { connectedCount: 1, hasSynced: true },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period: openPeriod,
+      },
     });
     const { container } = renderPage();
 
@@ -614,18 +715,26 @@ describe('BasWorkflowPage', () => {
   });
 
   it('does not show all steps complete when no BAS exists for locked period', () => {
+    const lockedPeriod = {
+      id: 'p-locked-1',
+      periodType: 'QUARTERLY',
+      status: 'LOCKED',
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+    };
     setupHooks({
       integrations: [{ id: 'int-1', status: 'CONNECTED', lastSyncAt: '2026-01-15T00:00:00Z' }],
-      periods: [
-        {
-          id: 'p-locked-1',
-          periodType: 'QUARTERLY',
-          status: 'LOCKED',
-          startDate: '2026-01-01',
-          endDate: '2026-03-31',
-        },
-      ],
+      periods: [lockedPeriod],
       basReturns: [],
+      workflowStatus: {
+        integrations: { connectedCount: 1, hasSynced: true },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period: lockedPeriod,
+      },
     });
     const { container } = renderPage();
 
@@ -635,16 +744,24 @@ describe('BasWorkflowPage', () => {
   });
 
   it('shows period workflow selector when periods exist', () => {
+    const period = {
+      id: 'p-open-1',
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2026-01-01',
+      endDate: '2026-03-31',
+    };
     setupHooks({
-      periods: [
-        {
-          id: 'p-open-1',
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2026-01-01',
-          endDate: '2026-03-31',
-        },
-      ],
+      periods: [period],
+      workflowStatus: {
+        integrations: { connectedCount: 0, hasSynced: false },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period,
+      },
     });
     const { container } = renderPage();
 
@@ -664,10 +781,10 @@ describe('BasWorkflowPage', () => {
     setupHooks();
     const { container } = renderPage();
 
-    // Step 1 should show "Connect Now" since no integrations
-    expect(container.textContent).toContain('Connect Now');
-    // Step 2 should show "Create Period" since no current period
-    expect(container.textContent).toContain('Create Period');
+    // Step 1 should show no-integrations detail text
+    expect(container.textContent).toContain('No integrations connected yet');
+    // Step 2 should show "Create a period to begin" since no current period
+    expect(container.textContent).toContain('Create a period to begin');
   });
 
   it('shows Pull Data button when integrations are connected', () => {
@@ -693,16 +810,24 @@ describe('BasWorkflowPage', () => {
   });
 
   it('shows spaced period label with quarter and FY in dropdown', () => {
+    const period = {
+      id: 'p-open-1',
+      periodType: 'QUARTERLY',
+      status: 'OPEN',
+      startDate: '2025-07-01',
+      endDate: '2025-09-30',
+    };
     setupHooks({
-      periods: [
-        {
-          id: 'p-open-1',
-          periodType: 'QUARTERLY',
-          status: 'OPEN',
-          startDate: '2025-07-01',
-          endDate: '2025-09-30',
-        },
-      ],
+      periods: [period],
+      workflowStatus: {
+        integrations: { connectedCount: 0, hasSynced: false },
+        ledger: { entryCount: 0, totalDebitsCents: 0, totalCreditsCents: 0 },
+        reconciliation: { status: 'UNBALANCED', totalVarianceCents: 0, topVariances: [] },
+        allocation: null,
+        bas: null,
+        obligation: null,
+        period,
+      },
     });
     const { container } = renderPage();
 
