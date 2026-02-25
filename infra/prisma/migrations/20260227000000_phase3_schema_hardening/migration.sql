@@ -5,6 +5,7 @@
 -- 3.2a: BasReturn.status -> BasReturnStatus enum
 -- =============================================================================
 CREATE TYPE "BasReturnStatus" AS ENUM ('DRAFT', 'LODGED', 'PAID', 'REJECTED');
+ALTER TABLE "bas_returns" ALTER COLUMN "status" DROP DEFAULT;
 ALTER TABLE "bas_returns" ALTER COLUMN "status" TYPE "BasReturnStatus" USING "status"::"BasReturnStatus";
 ALTER TABLE "bas_returns" ALTER COLUMN "status" SET DEFAULT 'DRAFT'::"BasReturnStatus";
 
@@ -12,6 +13,7 @@ ALTER TABLE "bas_returns" ALTER COLUMN "status" SET DEFAULT 'DRAFT'::"BasReturnS
 -- 3.2b: PayToAgreement.status -> PayToAgreementStatus enum
 -- =============================================================================
 CREATE TYPE "PayToAgreementStatus" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'REVOKED');
+ALTER TABLE "payto_agreements" ALTER COLUMN "status" DROP DEFAULT;
 ALTER TABLE "payto_agreements" ALTER COLUMN "status" TYPE "PayToAgreementStatus" USING "status"::"PayToAgreementStatus";
 ALTER TABLE "payto_agreements" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToAgreementStatus";
 
@@ -19,6 +21,7 @@ ALTER TABLE "payto_agreements" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"Pay
 -- 3.2c: PayToPayment.status -> PayToPaymentStatus enum
 -- =============================================================================
 CREATE TYPE "PayToPaymentStatus" AS ENUM ('PENDING', 'SUBMITTED', 'SETTLED', 'FAILED', 'REVERSED');
+ALTER TABLE "payto_payments" ALTER COLUMN "status" DROP DEFAULT;
 ALTER TABLE "payto_payments" ALTER COLUMN "status" TYPE "PayToPaymentStatus" USING "status"::"PayToPaymentStatus";
 ALTER TABLE "payto_payments" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToPaymentStatus";
 
