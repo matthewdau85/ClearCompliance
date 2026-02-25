@@ -11,7 +11,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, AlertTriangle, Calendar, FileText, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { useReEngagement, useUpdateUserPreferences } from '@/api/hooks/useUserPreferences';
 import type { ApiClient } from '@/api/client';
 

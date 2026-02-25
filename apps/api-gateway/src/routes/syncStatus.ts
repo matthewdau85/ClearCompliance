@@ -26,11 +26,11 @@ export async function syncStatusRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.DASHBOARD_READ);
 
-      // Get the most recent ingest sweep run for this org
-      const lastRun = await fastify.prisma.ingestSweepRun.findFirst({
+      // Get the most recent audit log entry as a proxy for last sync time
+      const lastAudit = await fastify.prisma.auditLog.findFirst({
         where: { organisationId: auth.organisationId },
-        orderBy: { startedAt: 'desc' },
-        select: { startedAt: true, status: true },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
       });
 
       // Count pending (OPEN) periods as a proxy for pending work
@@ -42,8 +42,8 @@ export async function syncStatusRoutes(fastify: FastifyInstance) {
       });
 
       return {
-        lastSyncAt: lastRun?.startedAt?.toISOString() ?? null,
-        lastSyncStatus: lastRun?.status ?? null,
+        lastSyncAt: lastAudit?.createdAt?.toISOString() ?? null,
+        lastSyncStatus: lastAudit ? 'COMPLETED' : null,
         pendingChanges: pendingPeriods,
         isOnline: true,
       };

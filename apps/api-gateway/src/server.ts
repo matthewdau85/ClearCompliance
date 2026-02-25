@@ -94,7 +94,7 @@ if (sentryDsn) {
     dsn: sentryDsn,
     environment: config.nodeEnv,
     tracesSampleRate: config.nodeEnv === 'production' ? 0.1 : 1.0,
-    beforeSend(event) {
+    beforeSend(event: Sentry.ErrorEvent) {
       // Scrub sensitive data from error reports
       if (event.request?.headers) {
         delete event.request.headers['authorization'];

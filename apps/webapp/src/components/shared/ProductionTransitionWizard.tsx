@@ -138,7 +138,7 @@ export function ProductionTransitionWizard({
 
         {/* Step indicators */}
         <div className="flex items-center justify-center gap-2 py-4 px-6">
-          {steps.map((s, i) => (
+          {steps.map((_s, i) => (
             <div key={i} className="flex items-center gap-2">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${

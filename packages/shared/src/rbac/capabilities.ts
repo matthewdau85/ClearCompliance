@@ -87,6 +87,9 @@ export const Action = {
   PAYTO_MANAGE: 'payto:manage',
   PAYTO_READ: 'payto:read',
 
+  // Dashboard actions
+  DASHBOARD_READ: 'dashboard:read',
+
   // Agent client management actions
   AGENT_CLIENT_GRANT: 'agent:client:grant',
   AGENT_CLIENT_REVOKE: 'agent:client:revoke',
@@ -182,6 +185,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     // All PayTo actions
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
+    // Dashboard
+    Action.DASHBOARD_READ,
   ]),
 
   [Role.ADMIN]: new Set([
@@ -240,6 +245,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.PAYTO_READ,
     // Team management (hierarchy-restricted in route handler)
     Action.ORG_USERS_MANAGE,
+    // Dashboard
+    Action.DASHBOARD_READ,
   ]),
 
   [Role.MEMBER]: new Set([
@@ -278,6 +285,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_READ,
     // PayTo read only
     Action.PAYTO_READ,
+    // Dashboard
+    Action.DASHBOARD_READ,
   ]),
 
   [Role.REGULATOR_READONLY]: new Set([
@@ -299,6 +308,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_READ,
     // PayTo read only
     Action.PAYTO_READ,
+    // Dashboard
+    Action.DASHBOARD_READ,
   ]),
 
   [Role.AGENT]: new Set([
@@ -339,6 +350,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.EVIDENCE_GENERATE,
     Action.ALERT_ACKNOWLEDGE,
     Action.OBLIGATION_UPDATE,
+    // Dashboard
+    Action.DASHBOARD_READ,
     // Scoped out: PERIOD_CREATE, PERIOD_LOCK, PERIOD_REOPEN, PERIOD_DELETE,
     // PERIOD_ARCHIVE, ACCOUNT_DELETE, CONNECTOR_CREATE, CONNECTOR_DELETE,
     // LEDGER_RECOMPUTE, REGULATOR_TOKEN_ISSUE, REGULATOR_TOKEN_REVOKE,

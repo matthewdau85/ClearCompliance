@@ -361,12 +361,8 @@ export async function generateEvidencePdf(options: EvidencePdfOptions): Promise<
             width: 100,
             align: 'right',
           });
-          doc.text(
-            obligation.dueDate ? obligation.dueDate.split('T')[0] : 'N/A',
-            tableLeft + 320,
-            rowY,
-            { width: 100 },
-          );
+          const dueDateStr = obligation.dueDate ? String(obligation.dueDate).split('T')[0]! : 'N/A';
+          doc.text(dueDateStr, tableLeft + 320, rowY, { width: 100 });
           doc.y = rowY + doc.currentLineHeight();
           doc.moveDown(0.1);
         }

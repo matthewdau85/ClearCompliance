@@ -8,7 +8,6 @@
 
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useApiClient } from '@/api/hooks';
 
 function formatRelativeTime(date: Date): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
