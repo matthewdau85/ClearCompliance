@@ -189,7 +189,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 | Regulator read-only access | Done | Token-based, scoped to locked periods |
 | 5-year data retention | Supported | No hard deletes on compliance data |
 | BAS preparation & lodgment | Done | Auto-populate from ledger, submit workflow |
-| STP compatibility | Not Done | No Single Touch Payroll integration |
+| STP compatibility | Done | STP Phase 2 implemented (v1.37.0) |
 
 ### 2.4 ATO Score Breakdown
 
@@ -534,7 +534,7 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | # | Perspective | Score | Key Strength | Key Gap |
 |---|---|---|---|---|
 | 1 | Customer / End-User | **83/100** | Complete compliance workflows | No P&L reporting |
-| 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | No STP integration |
+| 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | STP Phase 2 implemented (v1.37.0) |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
 | 5 | Technical Quality | **92/100** | 2,764 tests, 0 failures, strict TypeScript | No distributed tracing |

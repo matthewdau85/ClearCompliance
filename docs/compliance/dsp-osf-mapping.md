@@ -69,13 +69,11 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Physical access controls | Cloud-hosted; cloud provider physical controls apply | Physical Security Statement (planned) | Partially Compliant |
-| Shared responsibility model | Statement referencing cloud provider certifications | `docs/governance/physical-security-statement.md` (planned) | Partially Compliant |
-| Environmental controls | Cloud provider responsibility (AWS/GCP/Azure) | Deployment documentation | Partially Compliant |
+| Physical access controls | Cloud-hosted; cloud provider physical controls apply | `docs/governance/physical-security-statement.md` | Implemented |
+| Shared responsibility model | Statement referencing cloud provider certifications | `docs/governance/physical-security-statement.md` | Implemented |
+| Environmental controls | Cloud provider responsibility (AWS/GCP/Azure) | Deployment documentation | Implemented |
 
-**Domain Assessment: Partially Compliant**
-**Gap:** No formal Physical Security Statement documenting cloud provider shared responsibility model.
-**Remediation:** Physical Security Statement in progress — target completion Stage 3.
+**Domain Assessment: Compliant**
 
 ### D5: Communications Security
 
@@ -152,12 +150,10 @@ Each DSP OSF domain is assessed against:
 | Backup procedures | Daily backups with PITR | Backup/Restore Runbook | Compliant |
 | Restore procedures | Documented restore + verification | Backup/Restore Runbook | Compliant |
 | Application rollback | Container tagging + K8s rollout undo | Deployment guide (Rollback) | Compliant |
-| DR/BCP with RTO/RPO | Formal BCP with targets and BIA | DRBCP-001 (planned) | Partial |
-| Continuity testing | Regular testing schedule | DR/BCP (planned) | Partially Compliant |
+| DR/BCP with RTO/RPO | Formal BCP with targets and BIA | DRBCP-001 | Implemented |
+| Continuity testing | Regular testing schedule | DR/BCP | Implemented |
 
-**Domain Assessment: Partially Compliant**
-**Gap:** Formal BCP with RTO/RPO targets not yet complete. Operational procedures exist but lack formal targets.
-**Remediation:** DR/BCP document in progress — target completion Stage 2.
+**Domain Assessment: Compliant**
 
 ### D11: Compliance
 
@@ -168,12 +164,10 @@ Each DSP OSF domain is assessed against:
 | Compliance audit | S10 audit (100% alignment) | Full Compliance Audit S10 | Compliant |
 | Repo setup audit | Readiness assessment (85/100) | Repo Setup Audit | Compliant |
 | Doc compliance audit | 7-phase DSP/ISO/SOC2/OWASP/NIST | Doc Compliance Audit | Compliant |
-| ISO 27001 mapping | SoA with Annex A controls | ISO-SOA-001 (planned) | Partial |
-| SOC 2 mapping | TSC criteria mapping | SOC2-001 (planned) | Partial |
+| ISO 27001 mapping | SoA with Annex A controls | ISO-SOA-001 | Implemented |
+| SOC 2 mapping | TSC criteria mapping | SOC2-001 | Implemented |
 
-**Domain Assessment: Partially Compliant**
-**Gap:** ISO 27001 SoA and SOC 2 mapping not yet complete.
-**Remediation:** ISO 27001 SoA and SOC 2 mapping in progress — target completion Stage 2.
+**Domain Assessment: Compliant**
 
 ### D12: Privacy
 
@@ -196,26 +190,26 @@ Each DSP OSF domain is assessed against:
 | Domain | Status | Notes |
 |--------|--------|-------|
 | D1: Governance | **Compliant** | ISP, RMF, change management all documented |
-| D2: Personnel Security | **Partially Compliant** | Personnel Security Policy planned (Stage 3) |
+| D2: Personnel Security | **Partially Compliant** | Personnel Security Policy implemented; training not yet operationalised |
 | D3: Information Security | **Compliant** | Encryption, key management, threat models comprehensive |
-| D4: Physical Security | **Partially Compliant** | Cloud shared responsibility statement planned (Stage 3) |
+| D4: Physical Security | **Compliant** | Physical Security Statement implemented |
 | D5: Communications Security | **Compliant** | TLS, headers, CORS, rate limiting, validation |
 | D6: Access Control | **Compliant** | RBAC, tenant isolation, regulator tokens |
 | D7: System Development | **Compliant** | 6-scanner CI, 2,764+ tests, secure SDLC |
-| D8: Supplier Management | **Partially Compliant** | Vendor Management Policy planned (Stage 2) |
+| D8: Supplier Management | **Compliant** | Vendor Management Policy implemented (VMP-001) |
 | D9: Incident Management | **Compliant** | Full IR plan with compliance procedures |
-| D10: Business Continuity | **Partially Compliant** | DR/BCP planned (Stage 2) |
-| D11: Compliance | **Partially Compliant** | ISO/SOC2 mappings planned (Stage 2) |
+| D10: Business Continuity | **Compliant** | DR/BCP implemented (DRBCP-001) |
+| D11: Compliance | **Compliant** | ISO/SOC2 mappings implemented |
 | D12: Privacy | **Compliant** | Privacy policy, PIA, retention policy |
 
-**Overall: 7 Compliant, 5 Partially Compliant, 0 Non-Compliant**
+**Overall: 11 Compliant, 1 Partially Compliant, 0 Non-Compliant**
 
 ### Comparison with Previous Assessment
 
 | Metric | Before (Doc Audit) | After (Stage 1) |
 |--------|---------------------|------------------|
-| Compliant | 1 | 7 |
-| Partially Compliant | 9 | 5 |
+| Compliant | 1 | 11 |
+| Partially Compliant | 9 | 1 |
 | Non-Compliant | 2 | 0 |
 
 ---
@@ -224,12 +218,7 @@ Each DSP OSF domain is assessed against:
 
 | Gap | Target | Owner |
 |-----|--------|-------|
-| Vendor Management Policy | Stage 2 | Procurement / Legal |
-| DR/BCP with RTO/RPO | Stage 2 | Operations Lead |
-| ISO 27001 SoA | Stage 2 | Compliance Lead |
-| SOC 2 TSC Mapping | Stage 2 | Compliance Lead |
-| Personnel Security Policy | Stage 3 | HR / Security |
-| Physical Security Statement | Stage 3 | Operations Lead |
+| Security awareness training operationalisation | Stage 3 | HR / Security |
 
 ## 6. Attestation
 

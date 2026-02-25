@@ -2,7 +2,7 @@
 
 > **Platform Version:** v1.41.0 | **Previous Assessment Baseline:** v1.40.0 (21-24 Feb 2026)
 >
-> This document captures a fresh verdict from every assessment persona, comparing to their last stated position. Changes since v1.41.0: WCAG 2.1 AA accessibility (v1.38.0), mobile optimisation (v1.39.0), performance and code splitting (v1.40.0), all 6 UX phases complete, documentation fully indexed (280 active docs).
+> This document captures a fresh verdict from every assessment persona, comparing to their last stated position. Changes since v1.40.0: WCAG 2.1 AA accessibility (v1.38.0), mobile optimisation (v1.39.0), performance and code splitting (v1.40.0), all 6 UX phases complete, documentation fully indexed (280 active docs).
 >
 > **What has NOT changed:** Zero users, zero revenue, all connectors mock, no ATO DSP registration, solo developer, no external legal opinions, no pentest, no SOC 2 / ISO 27001, no PI insurance.
 
@@ -350,7 +350,7 @@ The 3 blocking categories remain:
 
 ## Consolidated Verdict
 
-### What improved (v1.41.0 → v1.40.0)
+### What improved (v1.40.0 → v1.41.0)
 
 1. **Accessibility:** From zero to substantial WCAG 2.1 AA coverage. Focus traps on 21 modals, aria-modal/aria-labelledby, accessible charts, focus-visible rings, tagged PDF evidence.
 2. **Mobile experience:** BottomSheet, OfflineIndicator, SyncStatus, MobileBasView, PullToRefresh, touch targets, overscroll-behavior.

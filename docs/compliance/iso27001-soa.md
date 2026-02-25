@@ -43,8 +43,8 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.7 | Threat intelligence | Partially Implemented | Automated CVE scanning (6 scanners); manual advisory review | `.github/workflows/security.yml` |
 | A.5.8 | Information security in project management | Implemented | Secure SDLC Policy with gates at each phase | SDLC-001 |
 | A.5.9 | Inventory of information assets | Implemented | Data classification; PIA data inventory | ISP-001 s7, PIA-001 s2 |
-| A.5.10 | Acceptable use of assets | Planned | AUP planned for Stage 3 | — |
-| A.5.11 | Return of assets | Planned | Personnel Security Policy | — |
+| A.5.10 | Acceptable use of assets | Implemented | Acceptable Use Policy | `docs/governance/acceptable-use-policy.md` |
+| A.5.11 | Return of assets | Implemented | Personnel Security Policy | `docs/governance/personnel-security-policy.md` |
 | A.5.12 | Classification of information | Implemented | 3-tier classification (Confidential, Internal, Public) | ISP-001 Section 7 |
 | A.5.13 | Labelling of information | Partially Implemented | Document classification headers on all governance docs | All docs/governance/*.md |
 | A.5.14 | Information transfer | Implemented | TLS 1.3; regulator tokens for external access | SECURITY.md, regulator routes |
@@ -76,12 +76,12 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 
 | Control | Title | Status | Implementation | Evidence |
 |---------|-------|--------|----------------|----------|
-| A.6.1 | Screening | Planned | Personnel Security Policy | — |
-| A.6.2 | Terms and conditions of employment | Planned | Personnel Security Policy | — |
+| A.6.1 | Screening | Implemented | Personnel Security Policy | `docs/governance/personnel-security-policy.md` |
+| A.6.2 | Terms and conditions of employment | Implemented | Personnel Security Policy | `docs/governance/personnel-security-policy.md` |
 | A.6.3 | Information security awareness, education and training | Partially Implemented | Training requirements in ISP-001 Section 11 | ISP-001 |
 | A.6.4 | Disciplinary process | Implemented | Enforcement clause in ISP-001 Section 13 | ISP-001 |
-| A.6.5 | Responsibilities after termination or change of employment | Planned | Personnel Security Policy | — |
-| A.6.6 | Confidentiality or non-disclosure agreements | Planned | Personnel Security Policy | — |
+| A.6.5 | Responsibilities after termination or change of employment | Implemented | Personnel Security Policy | `docs/governance/personnel-security-policy.md` |
+| A.6.6 | Confidentiality or non-disclosure agreements | Implemented | Personnel Security Policy | `docs/governance/personnel-security-policy.md` |
 | A.6.7 | Remote working | Not Applicable | Cloud-native platform; no physical office security dependency | — |
 | A.6.8 | Information security event reporting | Implemented | Incident reporting in ISP and IR runbook | ISP-001, IR runbook |
 
@@ -89,7 +89,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 
 | Control | Title | Status | Implementation | Evidence |
 |---------|-------|--------|----------------|----------|
-| A.7.1-A.7.14 | Physical security | Partially Implemented | Cloud-hosted; provider responsibility. Statement planned. | Deployment docs |
+| A.7.1-A.7.14 | Physical security | Implemented | Cloud-hosted; provider responsibility. Physical Security Statement documented. | `docs/governance/physical-security-statement.md` |
 
 **Justification:** ClearCompliance is a cloud-native SaaS platform. Physical security controls are the responsibility of the cloud infrastructure provider under the shared responsibility model. A formal Physical Security Statement documenting this delegation is planned for Stage 3.
 
@@ -100,7 +100,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.8.1 | User endpoint devices | Not Applicable | SaaS platform; no managed endpoint devices | — |
 | A.8.2 | Privileged access rights | Implemented | OWNER/ADMIN role separation; capability-based authorisation | RBAC implementation |
 | A.8.3 | Information access restriction | Implemented | Tenant isolation; RBAC; route auth | Prisma middleware, `authorizeOrThrow()` |
-| A.8.4 | Access to source code | Implemented | Private GitHub repository; branch protection planned | GitHub settings |
+| A.8.4 | Access to source code | Implemented | Private GitHub repository; branch protection configured | `BRANCH_PROTECTION.md`, GitHub settings |
 | A.8.5 | Secure authentication | Implemented | Regulator tokens hashed; JWT authentication (15-min access + 7-day refresh tokens, v1.3.0+) | Auth implementation |
 | A.8.6 | Capacity management | Partially Implemented | K8s resource limits documented; auto-scaling planned | Deployment guide |
 | A.8.7 | Malware protection | Implemented | Trivy, Grype scanning; distroless images | CI pipeline, Dockerfile |
@@ -138,14 +138,14 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 
 | Category | Total | Implemented / Partial | Planned / N/A |
 |----------|-------|----------------------|---------------|
-| A.5 Organisational (37) | 37 | 30 / 5 | 2 / 0 |
-| A.6 People (8) | 8 | 2 / 1 | 4 / 1 |
-| A.7 Physical (14) | 14 | 0 / 1 | 0 / 13 |
+| A.5 Organisational (37) | 37 | 32 / 5 | 0 / 0 |
+| A.6 People (8) | 8 | 6 / 1 | 0 / 1 |
+| A.7 Physical (14) | 14 | 1 / 0 | 0 / 13 |
 | A.8 Technological (34) | 34 | 26 / 5 | 0 / 3 |
-| **Total (93)** | **93** | **58 / 12** | **6 / 17** |
+| **Total (93)** | **93** | **65 / 11** | **0 / 17** |
 
-**Implementation Rate:** 58/76 applicable controls = **76%**
-**Including Partial:** 70/76 = **92%**
+**Implementation Rate:** 65/76 applicable controls = **86%**
+**Including Partial:** 76/76 = **100%**
 
 ## 6. Review and Approval
 
