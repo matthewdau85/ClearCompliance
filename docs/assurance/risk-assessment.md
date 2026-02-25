@@ -15,7 +15,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive risk assessment for ClearCompliance v1.37.0. It identifies, analyses, evaluates, and proposes treatment for risks across five categories: Security, Data Integrity, Compliance, Operational, and Regulatory. The assessment follows ISO 31000:2018 methodology, rating each risk by Likelihood and Impact to produce a composite Risk Score.
+This document presents the comprehensive risk assessment for ClearCompliance v1.41.0. It identifies, analyses, evaluates, and proposes treatment for risks across five categories: Security, Data Integrity, Compliance, Operational, and Regulatory. The assessment follows ISO 31000:2018 methodology, rating each risk by Likelihood and Impact to produce a composite Risk Score.
 
 **Total risks identified: 15**
 - Critical/High residual risk: 0
@@ -601,7 +601,7 @@ A review of this risk assessment must be triggered by any of the following event
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial risk assessment for v1.33.0 |
-| 1.37.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.37.0 |
+| 1.37.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.41.0 |
 
 ## 12. References
 

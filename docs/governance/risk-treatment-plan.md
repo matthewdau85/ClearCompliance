@@ -1,6 +1,6 @@
 # Risk Treatment Plan
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
 
 **Document ID:** RTP-001
 **Version:** 1.0
@@ -64,7 +64,7 @@ As defined in RMF-001 Section 3 (Risk Appetite Statement):
 |---------|-----------------|---------------|-----------------|------------|-------|----------|--------|---------------|
 | R-001 | Cross-tenant data exposure via Prisma middleware bypass | High | **Mitigate** | (1) Implement PostgreSQL Row Level Security (RLS) policies mirroring application-level tenant isolation on all 32 tenant-scoped models; (2) Add database-level integration tests validating RLS enforcement; (3) Conduct periodic cross-tenant penetration testing | Engineering Lead | Q2 2026 | Planned | Low |
 | R-002 | JWT signing secret compromise enabling token forgery | High | **Mitigate** | (1) Implement automated JWT secret rotation via AWS Secrets Manager with dual-key overlap (15-minute grace period); (2) Add rotation monitoring with CloudWatch alerting on rotation failure; (3) Reduce access token lifetime from 15min to 10min | Engineering Lead | Q2 2026 | Planned | Low |
-| R-003 | Authentication bypass allowing unauthorised API access | High | **Mitigate** | (1) Implement TOTP-based MFA for all user accounts; (2) Add WebAuthn support for elevated-privilege operations (BAS lodgment, org settings, agent access grants); (3) Implement token binding to client fingerprint; (4) Deploy rate limiting on authentication endpoints | Engineering Lead | Q2 2026 (TOTP), Q3 2026 (WebAuthn) | Planned | Low |
+| R-003 | Authentication bypass allowing unauthorised API access | High | **Mitigate** | (1) Implement TOTP-based MFA for all user accounts; (2) Add WebAuthn support for elevated-privilege operations (BAS lodgment, org settings, agent access grants); (3) Implement token binding to client fingerprint; (4) Deploy rate limiting on authentication endpoints | Engineering Lead | Q2 2026 (TOTP), Q3 2026 (WebAuthn) | Implemented (TOTP + WebAuthn, v1.8.0+) | Low |
 | R-009 | Privilege escalation from MEMBER to OWNER role | Medium | **Monitor** | (1) Quarterly RBAC matrix review; (2) Ensure SYSTEM role cannot be assigned via any user-facing flow; (3) Add automated RBAC regression tests checking role boundary enforcement; (4) Audit log monitoring for privilege-sensitive operations | CISO | Ongoing | Active | Low |
 | R-012 | Agent access abuse beyond authorised scope | Medium | **Mitigate** | (1) Implement dual-approval for FULL agent access level grants (org owner + system confirmation); (2) Add agent activity reports visible to organisation owners; (3) Implement automatic access expiry notifications (7 days before expiry); (4) Add agent session audit trail | Product Lead | Q3 2026 | Planned | Low |
 | R-013 | Dependency vulnerability exploitable in runtime | Medium | **Transfer + Monitor** | (1) Maintain Dependabot with auto-merge for safe patches; (2) Subscribe to security advisories for critical dependencies (fastify, prisma, jose, bcrypt); (3) Run npm audit in CI pipeline with build-fail on high/critical; (4) Evaluate SCA tool upgrade (Snyk to commercial tier) | Engineering Lead | Ongoing | Active | Low |

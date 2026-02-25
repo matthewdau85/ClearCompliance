@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-2714%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2764%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -66,9 +66,9 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.37.0 — All gaps closed (100% spec alignment)
+**Current:** v1.41.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,714 tests passing across 153 files
+**Test Coverage:** 2,764 tests passing across 159 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -161,7 +161,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-~204 HTTP endpoints across 35 route files, all under the `/v1/` prefix.
+~261 HTTP endpoints across 38 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo
 

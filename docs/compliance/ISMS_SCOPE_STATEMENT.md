@@ -1,6 +1,6 @@
 # ISMS Scope Statement
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
 
 **Document ID:** ISMS-001
 **Version:** 1.0
@@ -38,7 +38,7 @@ This scope statement is a mandatory document for ISO 27001:2022 certification an
 | **ACN** | [INPUT REQUIRED: ClearCompliance Pty Ltd ACN] |
 | **Industry** | Financial Technology (FinTech) -- Tax Compliance Software |
 | **Product** | Australian PAYGW and GST Management System (APGMS) |
-| **Platform Version** | v1.37.0 |
+| **Platform Version** | v1.41.0 |
 | **Jurisdiction** | Australia |
 | **Registered Address** | [INPUT REQUIRED: Registered business address] |
 | **Employees** | [INPUT REQUIRED: Current headcount] |
@@ -59,7 +59,7 @@ ClearCompliance develops and operates the APGMS platform, a multi-tenant Softwar
 | **Rapid development pace** | Frequent releases (conventional commits, CI/CD pipeline) with 462+ source files across monorepo | Change management rigour required; risk of security regression |
 | **Multi-tenant architecture** | 32 tenant-scoped Prisma models with AsyncLocalStorage-based isolation; no database-level RLS yet | Cross-tenant data exposure is the highest-impact risk (R-001) |
 | **Mock connector ecosystem** | All 17 connectors are currently mock implementations awaiting production integrations | Reduced attack surface today, but production connectors will introduce new trust boundaries |
-| **Comprehensive test suite** | 2,714 automated tests across 153 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
+| **Comprehensive test suite** | 2,764 automated tests across 159 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
 | **Technical debt inventory** | Known gaps documented: no MFA, no RLS, manual key rotation | Prioritised remediation roadmap exists (risk treatment plan) |
 | **AI feature integration** | Anthropic Claude API for anomaly detection, NL search, categorisation, chatbot | Third-party data processing dependency; graceful degradation implemented |
 
@@ -118,7 +118,7 @@ The ISMS of ClearCompliance Pty Ltd covers the design, development, deployment, 
 
 | System/Service | Description | Data Classification |
 |----------------|-------------|---------------------|
-| **APGMS API Gateway** | Fastify REST API with 204 HTTP endpoints across 35 route files; processes tax calculations, BAS preparation, ledger operations, evidence generation | Confidential |
+| **APGMS API Gateway** | Fastify REST API with 261 HTTP endpoints across 38 route files; processes tax calculations, BAS preparation, ledger operations, evidence generation | Confidential |
 | **APGMS Webapp** | React + Vite single-page application with 50 pages; user interface for all compliance operations | Internal |
 | **APGMS Desktop App** | Electron wrapper with embedded PostgreSQL; offline-capable desktop client | Confidential |
 | **APGMS Mobile App** | Capacitor-based iOS/Android application wrapping the React webapp | Internal |

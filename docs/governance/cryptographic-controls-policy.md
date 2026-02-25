@@ -8,7 +8,7 @@
 | **Version**        | 1.0                                     |
 | **Classification** | Internal                                |
 | **Owner**          | CISO                                    |
-| **Codebase**       | v1.37.0                                 |
+| **Codebase**       | v1.41.0                                 |
 | **Last Verified**  | 25 February 2026                        |
 | **Review Cycle**   | Annual (or on material crypto change)   |
 
@@ -83,7 +83,7 @@ The following algorithms and practices are PROHIBITED in ClearCompliance:
 
 ## 4. Cryptographic Inventory
 
-The following table enumerates every cryptographic operation in the v1.37.0 codebase with exact file references.
+The following table enumerates every cryptographic operation in the v1.41.0 codebase with exact file references.
 
 ### 4.1 Symmetric Encryption (AES-256-GCM)
 
@@ -416,7 +416,7 @@ Automated enforcement mechanisms include:
 
 | Version | Date             | Author              | Changes                                                  |
 |---------|------------------|----------------------|----------------------------------------------------------|
-| 1.0     | 25 February 2026 | [INPUT REQUIRED]     | Initial release aligned with codebase v1.37.0            |
+| 1.0     | 25 February 2026 | [INPUT REQUIRED]     | Initial release aligned with codebase v1.41.0            |
 
 ---
 

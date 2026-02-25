@@ -7,7 +7,7 @@
 | Classification   | Internal                            |
 | Owner            | CTO / Engineering Lead              |
 | Last verified    | 25 February 2026                    |
-| Codebase version | v1.37.0                             |
+| Codebase version | v1.41.0                             |
 | Status           | Active                              |
 
 ---

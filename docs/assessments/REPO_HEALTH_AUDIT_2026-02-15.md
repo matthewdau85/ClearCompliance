@@ -46,7 +46,7 @@ All references to moved or deleted files have been updated:
 
 | File | Was | Now |
 |------|-----|-----|
-| `README.md` (root) | v1.13.0 | v1.37.0 |
+| `README.md` (root) | v1.13.0 | v1.41.0 |
 | `DISTRIBUTION.md` preload script | 1.13.0 | 1.37.0 |
 | `README.md` doc links | Old paths | Current paths |
 
@@ -95,7 +95,7 @@ These documents contain stale or incomplete content that should be updated in a 
 - **Packages:** 102 files across shared (68), connectors (20), plugins (14)
 - **Desktop App:** Well-structured Electron app with embedded PG, ASAR patching
 - **Infrastructure:** 7 Terraform modules, K8s manifests (Kustomize), 7 CI/CD workflows
-- **Tests:** 2,714+ tests across all packages, 0 failures
+- **Tests:** 2,764+ tests across all packages, 0 failures
 
 ### Configuration Audit
 

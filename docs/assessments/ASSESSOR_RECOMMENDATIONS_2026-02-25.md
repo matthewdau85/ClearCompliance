@@ -84,7 +84,7 @@ Expanded scope required:
 - SBR2 XML: injection, XXE, SSRF via crafted BAS data
 - M2M JWT RS256: key theft, algorithm confusion, token replay
 - SSO/SAML/OIDC: signature wrapping, XML exclusion, state manipulation
-- IDOR across 204 endpoints: tenant-scoped validation verification
+- IDOR across 261 endpoints: tenant-scoped validation verification
 - AI chatbot: prompt injection, cross-tenant data extraction
 - Electron local PostgreSQL: local privilege escalation
 
@@ -191,7 +191,7 @@ Every commercial assessor agrees on these language changes:
 | "Like Plaid/Stripe for tax" | Remove entirely | "Dangerously aspirational" — compare to LodgeiT, Rounded, Tax Tally |
 | Lead with architecture | Lead with outcomes: "BAS in minutes", "audit-ready always" | Users buy outcomes, not architecture |
 | Target SMEs directly | Target BAS agents who serve SMEs | B2B2C, not B2C |
-| "2,714 tests" as selling point | Don't mention to customers | "Tests written by same person who wrote the code — quality assurance theatre" |
+| "2,764 tests" as selling point | Don't mention to customers | "Tests written by same person who wrote the code — quality assurance theatre" |
 | Evidence packs as headline feature | Deprioritise in marketing | "Cryptographically elegant and commercially irrelevant to the primary buyer" |
 
 ---

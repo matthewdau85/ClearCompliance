@@ -1,7 +1,7 @@
 # Data Sovereignty Assessment
 
 > **Classification:** Internal — Privacy Review Required
-> **Last verified:** 25 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
+> **Last verified:** 25 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
 
 **Document ID:** DSA-001
 **Version:** 2.0

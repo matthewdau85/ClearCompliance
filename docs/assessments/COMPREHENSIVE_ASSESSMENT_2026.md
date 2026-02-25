@@ -343,7 +343,7 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Plugins | 444 | 6 |
 | Webapp | 125 | 19 |
 | Connectors | 112 | 6 |
-| **Total** | **2,714** | **153** |
+| **Total** | **2,764** | **153** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -537,7 +537,7 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | No STP integration |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
-| 5 | Technical Quality | **92/100** | 2,714 tests, 0 failures, strict TypeScript | No distributed tracing |
+| 5 | Technical Quality | **92/100** | 2,764 tests, 0 failures, strict TypeScript | No distributed tracing |
 | 6 | Stakeholder / Business | **82/100** | Unique crypto evidence + AI | Reporting limitations |
 | 7 | Operational Readiness | **79/100** | Terraform IaC complete | No distributed tracing |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 462 source files, 2,714 tests, 204 HTTP endpoints, 120+ documentation files*
+*Total codebase: 462 source files, 2,764 tests, 261 HTTP endpoints, 120+ documentation files*

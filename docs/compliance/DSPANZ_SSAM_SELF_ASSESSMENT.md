@@ -17,7 +17,7 @@
 | Field | Value |
 |-------|-------|
 | **Product Name** | ClearCompliance APGMS |
-| **Product Version** | v1.37.0 |
+| **Product Version** | v1.41.0 |
 | **Assessment Period** | 2025-02-17 to 2026-02-17 |
 | **Assessor** | ClearCompliance Engineering |
 | **Assessment Type** | Annual Self-Assessment |
@@ -711,7 +711,7 @@ Add-on providers must complete an annual self-assessment against the SSAM Common
 
 ### Implementation
 
-This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.37.0.
+This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.41.0.
 
 **Assessment Cycle:**
 
@@ -727,7 +727,7 @@ This document constitutes the annual SSAM self-assessment for ClearCompliance AP
 
 In addition to this annual self-assessment, ClearCompliance maintains continuous compliance through:
 
-- **Automated testing:** 2,714+ tests across 5 packages (0 failures)
+- **Automated testing:** 2,764+ tests across 5 packages (0 failures)
 - **CI/CD pipeline:** Lint, unit, E2E, integration, commitlint on every push
 - **Dependabot:** Automated dependency vulnerability scanning
 - **ECR image scanning:** Vulnerability scanning on every Docker image push
@@ -847,7 +847,7 @@ Internet
 | plugins | 444 | 6 | 0 |
 | webapp | 163 | 21 | 0 |
 | connectors | 113 | 6 | 0 |
-| **Total** | **2,714+** | **153** | **0** |
+| **Total** | **2,764+** | **153** | **0** |
 
 ---
 

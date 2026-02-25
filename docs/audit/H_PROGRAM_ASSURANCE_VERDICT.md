@@ -184,7 +184,7 @@ ClearCompliance implements a **defence-in-depth compliance architecture** with:
 - Immutable ledger with hash-chain integrity
 - Ed25519-signed evidence packs for regulator submission
 - Plugin-based tax engine with ATO-published coefficients
-- 2,714+ automated tests with golden fixture regression gates
+- 2,764+ automated tests with golden fixture regression gates
 - Full RBAC with 5-role, 43-action capability matrix
 
 After implementation of the 10-phase remediation plan, the system will achieve:
@@ -239,19 +239,19 @@ The remediation plan adds **220 new tests** across **10 phases** with **4 schema
 
 | Control | Phase | Status |
 |---------|-------|--------|
-| C1 (TFN Router) | 1 | Planned |
-| C2 (Medicare Levy) | 2 | Planned |
-| C3 (PAYGI) | 4 | Planned |
-| C4 (BAS Mapper) | 5 | Planned |
-| C5 (Late-Posting Guard) | 6 | Planned |
-| C6 (ETP Handler) | 1 | Planned |
-| C7 (Alert Generator) | 7 | Planned |
-| C8 (Business Status) | 8 | Planned |
-| C9 (Worker Classification) | 8 | Planned |
-| C10 (Multi-Period Correction) | 8 | Planned |
-| C11 (GST Supply Type) | 3 | Planned |
-| C12 (GST Adjustment) | 3 | Planned |
-| C13 (Accounting Method) | 3 | Planned |
-| C14 (SG Charge) | 8 | Planned |
-| C15 (Manual Override) | 8 | Planned |
-| C16 (Education Module) | 9 | Planned |
+| C1 (TFN Router) | 1 | Complete |
+| C2 (Medicare Levy) | 2 | Complete |
+| C3 (PAYGI) | 4 | Complete |
+| C4 (BAS Mapper) | 5 | Complete |
+| C5 (Late-Posting Guard) | 6 | Complete |
+| C6 (ETP Handler) | 1 | Complete |
+| C7 (Alert Generator) | 7 | Complete |
+| C8 (Business Status) | 8 | Complete |
+| C9 (Worker Classification) | 8 | Complete |
+| C10 (Multi-Period Correction) | 8 | Complete |
+| C11 (GST Supply Type) | 3 | Complete |
+| C12 (GST Adjustment) | 3 | Complete |
+| C13 (Accounting Method) | 3 | Complete |
+| C14 (SG Charge) | 8 | Complete |
+| C15 (Manual Override) | 8 | Complete |
+| C16 (Education Module) | 9 | Complete |

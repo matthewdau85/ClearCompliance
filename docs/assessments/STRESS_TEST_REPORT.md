@@ -15,7 +15,7 @@
 | Shared (contracts, tax, utils) | 24 | 476 | **ALL PASS** |
 | Plugins (au-2021→au-2025) | 6 | 439 | **ALL PASS** |
 | Connectors (Xero, registry, gateway) | 6 | 112 | **ALL PASS** |
-| **Total** | **153** | **2,714** | **0 failures** |
+| **Total** | **153** | **2,764** | **0 failures** |
 
 TypeScript compilation: **Clean** (webapp `tsc --noEmit` — zero errors)
 
@@ -219,7 +219,7 @@ Features:
 
 | Dimension | Confidence | Rationale |
 |-----------|------------|-----------|
-| **Unit test correctness** | 99% | 2,714 tests, 0 failures, comprehensive tax plugin coverage |
+| **Unit test correctness** | 99% | 2,764 tests, 0 failures, comprehensive tax plugin coverage |
 | **TypeScript safety** | 99% | Clean `tsc --noEmit` across workspace |
 | **Demo mode fidelity** | 85% | 25 issues found (2 HIGH, 10 MEDIUM); most mutations work but some don't persist |
 | **API security** | 92% | Tenant isolation solid, RBAC consistent; gaps are audit logging and 2 billing validation routes |

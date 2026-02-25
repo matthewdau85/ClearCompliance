@@ -1,6 +1,6 @@
 # Security Awareness Training Programme
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
 
 **Document ID:** SAT-001
 **Version:** 1.0
@@ -184,7 +184,7 @@ The Security Awareness Training Programme is reviewed annually (or sooner if tri
 | Secrets management | Environment variables; never commit secrets; .env files in .gitignore; pre-commit hooks |
 | Code review security checklist | What to look for: injection, auth bypass, data exposure, tenant isolation, error information leakage |
 | Secure SDLC (SDLC-001) | Requirements → design → implementation → testing → deployment → monitoring; security gates at each stage |
-| Testing for security | Security-focused test cases; 2,714+ tests in suite; testing tenant isolation, RBAC enforcement, input validation |
+| Testing for security | Security-focused test cases; 2,764+ tests in suite; testing tenant isolation, RBAC enforcement, input validation |
 
 ### Module 6: Incident Reporting
 

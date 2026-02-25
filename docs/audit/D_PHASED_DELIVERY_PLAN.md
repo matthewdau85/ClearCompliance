@@ -6,7 +6,7 @@
 
 ## Hard Constraints (all phases)
 
-1. **2,714+ existing tests pass without modification** after every phase commit
+1. **2,764+ existing tests pass without modification** after every phase commit
 2. **No existing API contracts change** — all changes are additive (new fields, new endpoints)
 3. **Schema changes are additive only** — new tables, nullable columns, new enum values
 4. **Backward compatibility is sacred** — existing calculator outputs unchanged; new withholding components are additive fields
@@ -53,7 +53,7 @@ None — routing logic is input-driven (default inputs preserve existing behavio
 - [ ] `tfnStatus='EXEMPT'` produces zero withholding
 - [ ] `paymentType='ETP'` produces `wholeOfIncomeCap` flat rate
 - [ ] `scheduleUsed` field present in all results
-- [ ] 2,714+ + 22 tests passing
+- [ ] 2,764+ + 22 tests passing
 
 ---
 
@@ -460,14 +460,14 @@ Public verification endpoint: `GET /v1/learning/certificates/:id/verify`
 | 8 | C8, C9, C10, C14, C15 | COMPLETE | Pass |
 | 9 | C16 | COMPLETE | Pass |
 | 10 | Integration | COMPLETE | Pass |
-| **Total** | **C1-C16** | **ALL COMPLETE** | **2,714 pass, 0 fail** |
+| **Total** | **C1-C16** | **ALL COMPLETE** | **2,764 pass, 0 fail** |
 
 ### Final Test Counts
 
-- API Gateway: 1,406 tests (92 files)
-- Webapp: 246 tests (22 files)
+- API Gateway: 1,422 tests (93 files)
+- Webapp: 286 tests (22 files)
 - Shared + Plugins + Connectors: 1,056 tests (38 files)
-- **Total: 2,714 tests, 0 failures**
+- **Total: 2,764 tests, 0 failures**
 
 ### Post-Engineering Status
 

@@ -101,7 +101,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.8.2 | Privileged access rights | Implemented | OWNER/ADMIN role separation; capability-based authorisation | RBAC implementation |
 | A.8.3 | Information access restriction | Implemented | Tenant isolation; RBAC; route auth | Prisma middleware, `authorizeOrThrow()` |
 | A.8.4 | Access to source code | Implemented | Private GitHub repository; branch protection planned | GitHub settings |
-| A.8.5 | Secure authentication | Partially Implemented | Regulator tokens hashed; user auth mock (JWT planned) | Auth implementation |
+| A.8.5 | Secure authentication | Implemented | Regulator tokens hashed; JWT authentication (15-min access + 7-day refresh tokens, v1.3.0+) | Auth implementation |
 | A.8.6 | Capacity management | Partially Implemented | K8s resource limits documented; auto-scaling planned | Deployment guide |
 | A.8.7 | Malware protection | Implemented | Trivy, Grype scanning; distroless images | CI pipeline, Dockerfile |
 | A.8.8 | Vulnerability management | Implemented | 6-scanner pipeline; Dependabot; SLAs | SDLC-001, security.yml |
@@ -125,7 +125,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.8.26 | Application security requirements | Implemented | Zod validation; RBAC; rate limiting; input sanitisation | Route implementations |
 | A.8.27 | Secure architecture | Implemented | Defence-in-depth; least privilege | SA-001 |
 | A.8.28 | Secure coding | Implemented | Parameterised queries; integer arithmetic | SDLC-001, code review |
-| A.8.29 | Security testing | Implemented | 2,714+ tests; 6-scanner CI; RBAC tests | Test suite |
+| A.8.29 | Security testing | Implemented | 2,764+ tests; 6-scanner CI; RBAC tests | Test suite |
 | A.8.30 | Outsourced development | Not Applicable | All development in-house | — |
 | A.8.31 | Environment separation | Implemented | dev/main branches; Docker env configs | GIT_WORKFLOW.md, docker-compose |
 | A.8.32 | Change management | Implemented | Conventional commits; commitlint; CI gates | GIT_WORKFLOW.md, commitlint |

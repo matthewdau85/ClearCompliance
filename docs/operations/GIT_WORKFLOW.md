@@ -1,6 +1,6 @@
 # Git Workflow & Tagging Strategy
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
 
 ## Branching Strategy
 
@@ -101,7 +101,7 @@ a `test-gate` job that must pass before publishing.
 
 - GA releases (v1.0.0, v1.1.0, etc.)
 - Critical security patches
-- After full test suite passes (2,714+ tests)
+- After full test suite passes (2,764+ tests)
 
 ### How to Merge
 

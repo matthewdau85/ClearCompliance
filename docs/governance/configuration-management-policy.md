@@ -1,6 +1,6 @@
 # Configuration Management Policy
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
 
 **Document ID:** CMP-001
 **Version:** 1.0
@@ -94,7 +94,7 @@ All configuration items are stored in the Git repository. The `main` branch repr
 
 | Baseline Type | Mechanism | Frequency |
 |---------------|-----------|-----------|
-| **Release Baseline** | Annotated Git tag (e.g. `v1.37.0`) | Each release |
+| **Release Baseline** | Annotated Git tag (e.g. `v1.41.0`) | Each release |
 | **Migration Baseline** | Prisma migration files (sequentially numbered, immutable once applied) | Each schema change |
 | **Dependency Baseline** | `pnpm-lock.yaml` (exact dependency tree) | Each dependency change |
 | **Infrastructure Baseline** | Terraform state file (stored securely) | Each infrastructure change |
@@ -138,7 +138,7 @@ The following validations run automatically on every configuration change:
 |-------|------|-------|
 | Code linting | ESLint | All TypeScript source files |
 | Type checking | TypeScript compiler (`tsc`) | All workspaces |
-| Unit tests | Vitest | 2,714 tests across 153 test files |
+| Unit tests | Vitest | 2,764 tests across 159 test files |
 | E2E tests (API) | Vitest + Supertest | API endpoint integration |
 | E2E tests (Webapp) | Playwright | Browser-based UI testing |
 | Commit message format | commitlint | Conventional commit compliance |
@@ -350,7 +350,7 @@ git log --follow -p -- infra/prisma/schema.prisma
 git log --author="name" -- infra/ .github/ *.config.*
 
 # View all changes between two releases
-git diff v1.35.0..v1.37.0 -- infra/ .github/ apps/*/src/server.ts
+git diff v1.35.0..v1.41.0 -- infra/ .github/ apps/*/src/server.ts
 
 # View all Prisma migrations applied
 ls -la infra/prisma/migrations/

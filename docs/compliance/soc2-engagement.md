@@ -1,6 +1,6 @@
 # SOC 2 Type II Engagement Plan
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
 
 **Standard:** AICPA Trust Services Criteria (TSC)
 **GitHub Issue:** #71

@@ -30,7 +30,7 @@ System design, API surface, and technical specifications.
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 262 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All ~204 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All ~261 HTTP endpoints |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [trust-boundaries.md](architecture/trust-boundaries.md) | 447 | Trust boundary analysis (network → auth → RBAC → data) |

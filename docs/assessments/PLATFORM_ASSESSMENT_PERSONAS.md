@@ -1,7 +1,7 @@
 # Multi-Disciplinary Platform Assessment Personas
 
 > ClearCompliance / APGMS — Reassessment 25 February 2026
-> Prior assessment: 21 February 2026 (v1.37.0) | Current: 25 February 2026 (all engineering complete)
+> Prior assessment: 21 February 2026 (v1.41.0) | Current: 25 February 2026 (all engineering complete)
 
 ---
 
@@ -73,7 +73,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Assessment Focus:** System decomposition, scalability patterns, integration architecture, data flow, technology stack coherence, technical debt.
 
 **Key Questions:**
-1. What is the rationale for a monolithic Express API rather than microservices, given 247 endpoints and 45 data models?
+1. What is the rationale for a monolithic Express API rather than microservices, given 261 endpoints and 45 data models?
 2. How does the system handle horizontal scaling — is the API stateless, and how is session/context state managed?
 3. What is the caching strategy (Redis, in-memory, CDN) and how are cache invalidation races handled?
 4. How do the 14 connectors handle rate limiting, backpressure, and partial failure from upstream providers?
@@ -83,20 +83,20 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. Is there an API versioning strategy for breaking changes?
 
 **Likely Concerns:**
-- Monolith at 247 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from 204 to 247 endpoints reinforces this concern, though clear domain boundaries remain.)*
+- Monolith at 261 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from 204 to 261 endpoints reinforces this concern, though clear domain boundaries remain.)*
 - AsyncLocalStorage for tenant context is elegant but invisible in stack traces — debugging cross-tenant issues requires disciplined logging. *(Unchanged.)*
 - React Query invalidation across 30+ query keys in mutation hooks is a maintenance burden that grows combinatorially. *(Unchanged.)*
 - ~~No documented API versioning strategy — breaking changes could disrupt mobile apps still running older versions.~~ *(Still relevant but lower priority — SBR2 XML services now provide a formal external integration contract.)*
 - **NEW:** 59 service files demonstrate strong domain separation — account bootstrap, period bootstrap, BAS label config, and SBR XML serialization show clear bounded contexts that would extract cleanly into microservices if needed.
 - **NEW:** The SBR2 XML generation layer (BAS ActivityStatement + STP PAYEVNT.0004) adds a well-defined integration boundary with the ATO that follows published standards.
-- **NEW:** Billing service with 4-tier plans introduces a new architectural concern — subscription state must be consistently checked across all 247 endpoints.
+- **NEW:** Billing service with 4-tier plans introduces a new architectural concern — subscription state must be consistently checked across all 261 endpoints.
 
 **Verdict Framework:** Architecture Decision Records (ADR) completeness, coupling analysis, scalability ceiling assessment.
 
 **Preliminary Assessment:** **Strong positive.** *(Prior: Positive.)* The platform has matured from a well-structured monolith to a genuinely comprehensive compliance engine. The 59 service files show excellent domain decomposition. SBR2 XML generation, M2M JWT signing, ATO callback handling, and billing service demonstrate that the architecture can absorb significant complexity without degrading coherence. The monolith is still appropriate for current scale; the bounded contexts (BAS engine, STP, super, billing, SSO) are clearly identifiable microservice extraction points.
 
 **Changes Since Prior Assessment:**
-- Endpoint count grew from 204 to 247 across 36 route files (was 30)
+- Endpoint count grew from 204 to 247 across 38 route files (was 30)
 - Service files grew to 59 (from ~40), demonstrating strong domain separation
 - Prisma models grew from 41 to 45
 - SBR2 XML serialization adds a standards-based integration layer
@@ -265,25 +265,25 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Likely Concerns:**
 - No evidence of infrastructure-as-code (Terraform, Pulumi) in the repository. *(Partially addressed — AWS ECS Fargate Terraform IaC was committed in earlier sprints.)*
 - Electron app with embedded PostgreSQL creates a data loss risk if users don't backup. *(Unchanged.)*
-- 247 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count grew from 204 to 247, reinforcing this concern.)*
+- 261 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count grew from 204 to 247, reinforcing this concern.)*
 - Database migration strategy with Prisma across 45 models in production needs careful blue-green deployment. *(Model count grew from 41 to 45.)*
 - No documented SLOs or error budgets. *(Unchanged.)*
 - **IMPROVED:** Rate limiting middleware on all endpoints reduces the risk of cascading failures from upstream abuse.
 - **IMPROVED:** Data retention enforcement is now implemented, reducing storage growth concerns.
-- **NEW:** 2,714 tests passing with 0 failures provides strong regression confidence for deployment.
+- **NEW:** 2,764 tests passing with 0 failures provides strong regression confidence for deployment.
 - **NEW:** API client retry logic reduces flaky integration failures.
 
 **Verdict Framework:** SRE maturity model — SLI/SLO definition, toil ratio, change failure rate, deployment frequency.
 
-**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade from Cautious reflects real progress: rate limiting on all endpoints, data retention enforcement, N+1 query fixes, and a comprehensive test suite (2,714 tests, 0 failures) improve operational confidence. The Terraform IaC for ECS Fargate (from earlier sprints) partially addresses the infrastructure-as-code gap. SLO definition, runbooks, and production observability remain outstanding.
+**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade from Cautious reflects real progress: rate limiting on all endpoints, data retention enforcement, N+1 query fixes, and a comprehensive test suite (2,764 tests, 0 failures) improve operational confidence. The Terraform IaC for ECS Fargate (from earlier sprints) partially addresses the infrastructure-as-code gap. SLO definition, runbooks, and production observability remain outstanding.
 
 **Changes Since Prior Assessment:**
 - Rate limiting middleware on auth and all API endpoints
 - Data retention enforcement implemented
 - N+1 query fixes across the codebase
 - API client retry with token expiry warning
-- Test suite grew from ~2,202 to 2,714 tests, 0 failures
-- 247 endpoints across 36 route files (was 204 across 30)
+- Test suite grew from ~2,202 to 2,764 tests, 0 failures
+- 261 endpoints across 38 route files (was 204 across 30)
 
 ---
 
@@ -485,7 +485,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - 6 RBAC roles may not map to complex firm hierarchies (partner groups, specialist teams, offshore staff). *(Unchanged — may need role customisation for enterprise.)*
 - No documented SLA or support tier structure. *(Unchanged.)*
 - Electron desktop app for 200 staff is an IT management nightmare — prefer SaaS-only. *(Unchanged.)*
-- Need bulk API access for practice management integration — 247 endpoints are useless without a clear API contract (OpenAPI spec). *(Unchanged — no published OpenAPI spec.)*
+- Need bulk API access for practice management integration — 261 endpoints are useless without a clear API contract (OpenAPI spec). *(Unchanged — no published OpenAPI spec.)*
 - **RESOLVED:** Rate limiting policy is now implemented on all endpoints — she can plan integration accordingly.
 - **NEW:** Billing service with Enterprise tier suggests the vendor is planning for firm-sized deployments.
 - **NEW:** ABR lookup and account/period bootstrap could enable semi-automated bulk onboarding via API scripting.
@@ -500,7 +500,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - Billing service with Enterprise tier
 - ABR lookup enabling semi-automated client onboarding
 - Account and period bootstrap reducing per-client setup effort
-- 247 endpoints across 36 route files (up from 204 across 30)
+- 261 endpoints across 38 route files (up from 204 across 30)
 
 ---
 
@@ -582,7 +582,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - SBR2 XML generation adds CPU-intensive operation to profile
 - STP XML generation adds another CPU-intensive operation
 - 45 Prisma models (up from 41)
-- 247 endpoints (up from 204)
+- 261 endpoints (up from 204)
 
 ---
 
@@ -609,15 +609,15 @@ This document defines 22 specialist personas, each representing a distinct profe
 - The tax calculation logic is Australia-specific — limited global open source community interest. *(Unchanged.)*
 - Documentation exists but may be auto-generated boilerplate rather than genuinely useful. *(Unchanged.)*
 - **NEW:** The 5 tax year plugins (au-2021 through au-2025) with 8 tax types each represent a potentially valuable open source contribution — Australian tax calculation logic is poorly served by existing open source.
-- **NEW:** 2,714 tests with 0 failures and conventional commit history suggest a well-maintained codebase suitable for external contribution.
+- **NEW:** 2,764 tests with 0 failures and conventional commit history suggest a well-maintained codebase suitable for external contribution.
 
 **Verdict Framework:** Dependency health score (Snyk/Socket), licence compatibility matrix, documentation coverage ratio.
 
 **Preliminary Assessment:** **Neutral.** *(Prior: Neutral.)* Verdict unchanged. The platform remains likely proprietary, which is appropriate for the domain. The tax calculation plugins and SBR2 XML serialization could be valuable open source contributions to the Australian developer community, but this is a business decision rather than a technical one. Dependency audit recommendation still stands.
 
 **Changes Since Prior Assessment:**
-- 253 production source files (up from ~200), 153 test files
-- 2,714 tests passing (up from 2,202 to 2,714)
+- 253 production source files (up from ~200), 159 test files
+- 2,764 tests passing (up from 2,202 to 2,764)
 - SBR2 XML serialization could be a valuable open source contribution
 - Tax calculation plugins cover 5 tax years with 8 tax types each
 - Dependabot active for dependency management
@@ -649,18 +649,18 @@ This document defines 22 specialist personas, each representing a distinct profe
 - BAS agents using the platform remain professionally liable — the platform's errors become their errors. *(Unchanged.)*
 - The reconciliation "lock" mechanism is the critical control — if it can be bypassed, error detection is lost. *(Unchanged — lock mechanism is enforced.)*
 - No published error rate statistics for AI categorisation or BAS calculations. *(Unchanged.)*
-- **IMPROVED:** 2,714 tests with 0 failures provides stronger evidence of calculation correctness.
+- **IMPROVED:** 2,764 tests with 0 failures provides stronger evidence of calculation correctness.
 - **IMPROVED:** BAS label mapping (668 lines) ensures ATO field codes are correctly mapped — reduces a significant error source.
 - **IMPROVED:** Simpler BAS engine (G1, 1A, 1B) reduces the attack surface for calculation errors in straightforward cases.
 - **NEW:** SBR2 XML electronic lodgment removes manual data entry errors during ATO portal submission — a significant risk reduction.
 
 **Verdict Framework:** Risk assessment — frequency x severity matrix for key error scenarios. Premium calculation based on portfolio exposure.
 
-**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects meaningful risk reduction: SBR2 electronic lodgment eliminates manual ATO portal entry errors, the 2,714-test suite provides calculation correctness evidence, BAS label mapping reduces field-code misalignment, and the simpler BAS engine reduces complexity for straightforward returns. AI categorisation without mandatory human review and the lack of published accuracy metrics remain underwriting concerns, but the overall risk profile has improved.
+**Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects meaningful risk reduction: SBR2 electronic lodgment eliminates manual ATO portal entry errors, the 2,764-test suite provides calculation correctness evidence, BAS label mapping reduces field-code misalignment, and the simpler BAS engine reduces complexity for straightforward returns. AI categorisation without mandatory human review and the lack of published accuracy metrics remain underwriting concerns, but the overall risk profile has improved.
 
 **Changes Since Prior Assessment:**
 - SBR2 electronic lodgment removes manual ATO portal data entry errors
-- 2,714 tests (0 failures) — stronger calculation correctness evidence
+- 2,764 tests (0 failures) — stronger calculation correctness evidence
 - BAS label mapping (668 lines) reduces field-code errors
 - Simpler BAS engine reduces complexity for straightforward BAS returns
 - SGC calculator, GST apportionment, instalment variations all tested
@@ -809,7 +809,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. Can the AI chatbot be prompt-injected to disclose system information or other tenants' data?
 
 **Likely Concerns:**
-- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 247 endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests. *(Unchanged — expanded attack surface with 247 endpoints, up from 204.)*
+- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 261 endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests. *(Unchanged — expanded attack surface with 261 endpoints, up from 204.)*
 - IDOR (Insecure Direct Object Reference) across 45 models — every endpoint that takes an ID parameter needs tenant-scoped validation. *(Expanded — 45 models, up from 41.)*
 - AI chatbot prompt injection — if the chatbot includes organisation context in its prompt, a crafted message could extract that context or manipulate responses. *(Unchanged.)*
 - Manual BAS adjustments via API could allow financial manipulation if authorisation checks are insufficient. *(Unchanged.)*
@@ -824,7 +824,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Verdict Framework:** OWASP Top 10 coverage, CVSS-scored findings, critical/high/medium/low classification.
 
-**Preliminary Assessment:** **High-priority test target — expanded scope.** *(Prior: High-priority test target.)* The attack surface has grown significantly: 247 endpoints (up from 204), 45 models (up from 41), plus new cryptographic surfaces (TFN AES-256-GCM, M2M JWT RS256, HMAC-SHA256 webhooks), XML processing (SBR2, STP), SSO/SAML (classic attack vectors), and billing logic. Rate limiting on auth endpoints is a positive control. The platform urgently needs a comprehensive pentest before production — the expanded cryptographic and XML attack surface makes this more important, not less.
+**Preliminary Assessment:** **High-priority test target — expanded scope.** *(Prior: High-priority test target.)* The attack surface has grown significantly: 261 endpoints (up from 204), 45 models (up from 41), plus new cryptographic surfaces (TFN AES-256-GCM, M2M JWT RS256, HMAC-SHA256 webhooks), XML processing (SBR2, STP), SSO/SAML (classic attack vectors), and billing logic. Rate limiting on auth endpoints is a positive control. The platform urgently needs a comprehensive pentest before production — the expanded cryptographic and XML attack surface makes this more important, not less.
 
 **Changes Since Prior Assessment:**
 - Rate limiting on auth endpoints (credential stuffing protection)
@@ -834,7 +834,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - ATO callback (HMAC-SHA256) — new webhook verification target
 - SSO/SAML/OIDC — classic SAML attack vectors
 - Billing service — business logic attack surface
-- 247 endpoints across 45 models (expanded from 204/41)
+- 261 endpoints across 45 models (expanded from 204/41)
 
 ---
 
@@ -992,7 +992,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 1. **Full-stack BAS workflow with electronic lodgment** — ingestion through SBR2 XML to ATO is genuinely differentiated (cited by CISO, Architect, Tax Partner, ATO Auditor, BAS Agent, VC, Insurance)
 2. **Comprehensive tax law compliance** — GST apportionment (Div 11), SGC calculator, STP Phase 2, no-TFN withholding, instalment variations, simpler BAS (cited by Tax Partner, ATO Auditor, BAS Agent, SME Owner, VC, Insurance)
-3. **Test suite depth** — 2,714 tests with 0 failures across 153 test files provides strong confidence (cited by Architect, DevOps, Performance, Insurance, Open Source)
+3. **Test suite depth** — 2,764 tests with 0 failures across 159 test files provides strong confidence (cited by Architect, DevOps, Performance, Insurance, Open Source)
 4. **Security hardening** — rate limiting, TFN encryption, OAuth state verification, SSO/SAML/OIDC, M2M JWT (cited by CISO, IT Director, Privacy Officer, Pentest)
 5. **Onboarding automation** — ABR lookup, account bootstrap, period bootstrap reduce time-to-value (cited by BAS Agent, SME Owner, Customer Success, UX Lead)
 6. **Audit trail comprehensiveness** — immutable mutation logging, evidence generation, BAS label mapping (cited by Tax Partner, ATO Auditor, Insurance, CISO)

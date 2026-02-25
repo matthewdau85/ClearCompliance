@@ -3,7 +3,7 @@
 **Document ID:** TLSA-001
 **Version:** 1.0
 **Date:** 24 February 2026
-**System:** ClearCompliance APGMS v1.37.0
+**System:** ClearCompliance APGMS v1.41.0
 **Classification:** Internal — Compliance Audit
 **Auditor:** Automated code analysis + specialist cross-reference
 
@@ -318,7 +318,7 @@ Privilege-sensitive actions logged with actor, role, org context, request ID.
 | Effective date switching | **Implemented** | `pluginLoader.getEffective(jurisdiction, date)` |
 | Integrity checksums | **Implemented** | SHA-256 per data set (PAYGW tables, GST config, etc.) |
 | ATO regulatory monitoring | **Implemented** | Daily hash-change detection on 5 ATO URLs |
-| Regression tests | **Strong** | 2,714 tests including per-plugin coefficient verification |
+| Regression tests | **Strong** | 2,764 tests including per-plugin coefficient verification |
 | Feature flags | **Not implemented** | No mid-year feature flag activation per org |
 | Automated PR pipeline | **Not implemented** | Monitor detects changes but doesn't create PRs |
 | SLA tracking | **Not implemented** | No measured time-to-deploy metrics |

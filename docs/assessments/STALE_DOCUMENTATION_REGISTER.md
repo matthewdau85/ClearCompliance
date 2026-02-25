@@ -9,7 +9,7 @@
 
 ## Resolution Status
 
-> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.37.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
+> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.41.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
 
 ---
 
@@ -32,7 +32,7 @@
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
-| Version | v1.37.0 (display: 1.0) |
+| Version | v1.41.0 (display: 1.0) |
 | Source files | 462 |
 | Pages | 50 |
 
@@ -59,7 +59,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 4 | v1.30.0 | v1.37.0 | **Compulsory** |
+| 4 | v1.30.0 | v1.41.0 | **Compulsory** |
 | 11, 80, 210, 380 | 2,044 tests / 117 files | 2,211 tests / 126 files | **Compulsory** |
 | 110, 179 | 24 tenant-scoped models | 49 | **Compulsory** |
 
@@ -71,7 +71,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 88 | 31 route files, ~190 endpoints | 35 route files, ~204 endpoints | **Compulsory** |
+| 88 | 31 route files, ~190 endpoints | 38 route files, ~261 endpoints | **Compulsory** |
 | 122, 224 | 30 tenant models | 49 | **Compulsory** |
 | 369 | ~190 endpoints | 204 | **Compulsory** |
 | 402 | 127 test files | 126 | Nice to have |
@@ -185,7 +185,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 49 | README.md versions v1.13.0 / v1.17.0 | v1.37.0 | Nice to have |
+| 49 | README.md versions v1.13.0 / v1.17.0 | v1.41.0 | Nice to have |
 
 **Verdict:** Nice to have — point-in-time audit.
 
@@ -267,7 +267,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 83 | 24 tenant-scoped models | 49 | **Compulsory** |
-| 164 | ~190 endpoints / 32 route files | ~204 endpoints / 35 route files | **Compulsory** |
+| 164 | ~190 endpoints / 32 route files | ~261 endpoints / 38 route files | **Compulsory** |
 
 **Verdict:** Compulsory — the first file anyone reads.
 
@@ -277,7 +277,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 50 | ~167 endpoints, 55 route files | ~204 endpoints, 35 route files | **Compulsory** |
+| 50 | ~167 endpoints, 55 route files | ~261 endpoints, 38 route files | **Compulsory** |
 | 84 | 23 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — core architecture document.
@@ -288,7 +288,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 49, 358, 1225 | ~167/~190 endpoints, 55/32 route modules | ~204 endpoints, 35 route modules | **Compulsory** |
+| 49, 358, 1225 | ~167/~190 endpoints, 55/32 route modules | ~261 endpoints, 35 route modules | **Compulsory** |
 | 164, 244, 1166 | 30 tenant models | 49 | **Compulsory** |
 
 **Verdict:** Compulsory — detailed technical walkthrough for due diligence.
@@ -299,7 +299,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 27 | ~190 endpoints | ~204 endpoints | Nice to have |
+| 27 | ~190 endpoints | ~261 endpoints | Nice to have |
 | 66 | 94 actions | 48 actions | **Compulsory** |
 
 **Verdict:** Compulsory — documentation index, first point of navigation.

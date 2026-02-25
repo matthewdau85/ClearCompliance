@@ -179,7 +179,7 @@ The test suite includes dedicated tenant isolation integration tests:
 | Limitation | Risk | Mitigation |
 |------------|------|------------|
 | Shared database (no physical isolation) | Database-level breach could expose multiple tenants | Encryption at rest; principle of least privilege for DB credentials |
-| Auth context from headers (MVP) | Header spoofing possible without JWT | JWT authentication planned for production (R-010 in risk register) |
+| Auth context from headers (MVP) | Header spoofing possible without JWT | JWT authentication implemented (v1.3.0+); headers retained as dev/test fallback |
 | No per-tenant encryption keys | Single encryption key for all tenants | Per-tenant keys planned for Phase 2+ |
 
 ## 8. Related Documents

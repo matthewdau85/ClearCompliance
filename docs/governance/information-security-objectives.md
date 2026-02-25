@@ -1,6 +1,6 @@
 # Information Security Objectives
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.37.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
 
 **Document ID:** ISO-001
 **Version:** 1.0
@@ -69,7 +69,7 @@ For each objective, the organisation shall determine: what will be done, what re
 | **Risk Reference** | R-003 (Authentication bypass) |
 | **KPI** | Percentage of active user accounts with MFA enabled |
 | **Target Value** | 100% |
-| **Baseline** | 0% (MFA not yet implemented) |
+| **Baseline** | Available (TOTP-based MFA implemented v1.8.0) |
 | **Measurement Method** | Query user accounts where mfaEnabled = true / total active accounts |
 | **Measurement Frequency** | Monthly |
 | **Owner** | Engineering Lead |
@@ -255,7 +255,7 @@ For each objective, the organisation shall determine: what will be done, what re
 
 | ID | Objective | Status | Progress | On Track |
 |----|-----------|--------|----------|----------|
-| OBJ-001 | 100% MFA enforcement | Not started | 0% -- MFA feature not yet implemented | Yes (within Q2 timeline) |
+| OBJ-001 | 100% MFA enforcement | Implemented | TOTP-based MFA implemented (v1.8.0+); adoption tracking pending production launch | Yes |
 | OBJ-002 | Zero critical vulns | Planning | Baseline measurement pending | Yes (Q2 target) |
 | OBJ-003 | SOC 2 Type I | Planning | Readiness assessment being scoped | Yes |
 | OBJ-004 | MTTP < 24h | Planning | Emergency change process defined in GOV-CM-001 | Yes |

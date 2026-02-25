@@ -17,7 +17,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 
 | # | Domain | Score | Max | Status |
 |---|--------|-------|-----|--------|
-| 1 | Test Suite | 5 | 5 | 2,714 tests across 153 test files |
+| 1 | Test Suite | 5 | 5 | 2,764 tests across 159 test files |
 | 2 | CI Pipeline | 5 | 5 | 7 workflows: test, build, deploy, deploy-aws, security, release, terraform-plan |
 | 3 | Security Scanners | 5 | 5 | 7 scanners: npm audit, Snyk, CodeQL, Gitleaks, licence-checker, ESLint, SBOM |
 | 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 17 enums, 40+ indexes |
@@ -25,7 +25,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 32 tenant-scoped models |
 | 7 | Cryptography | 5 | 5 | AES-256-GCM, ED25519, SHA-256 |
 | 8 | Rate Limiting | 4 | 5 | In-memory only; Redis store documented in architecture |
-| 9 | API Routes | 5 | 5 | 35 route files under /v1/ prefix |
+| 9 | API Routes | 5 | 5 | 38 route files under /v1/ prefix |
 | 10 | Pre-commit Hooks | 5 | 5 | Husky v9 + lint-staged + commitlint |
 | 11 | Infrastructure as Code | 5 | 5 | 5 Terraform modules, 2 environments, remote state |
 | **TOTAL** | | **54** | **55** | **Normalized: 90/100** |
@@ -43,7 +43,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | plugins | 444 | 6 | Plugin loading, SemVer compatibility |
 | webapp | 163 | 21 | Component rendering, context providers |
 | connectors | 113 | 6 | Connector adapters, validation, error handling |
-| **Total** | **2,714** | **153** | |
+| **Total** | **2,764** | **153** | |
 
 All tests passing on `dev` branch.
 
@@ -119,7 +119,7 @@ Key versioning support with rotation runbook documented.
 
 ### 9. API Routes (5/5)
 
-35 route files under `/v1/` prefix: accounts, allocations, audit, connectors, evidence, health, incidents, ledger, obligations, periods, reconciliation, regulator, regulatorTokens, search, snapshots, tax, team, billing, exports, bas, organisation, payees, learning, featureFlags, payTo, outboundPayments, and more.
+38 route files under `/v1/` prefix: accounts, allocations, audit, connectors, evidence, health, incidents, ledger, obligations, periods, reconciliation, regulator, regulatorTokens, search, snapshots, tax, team, billing, exports, bas, organisation, payees, learning, featureFlags, payTo, outboundPayments, and more.
 
 OpenAPI spec via `@fastify/swagger` + `@fastify/swagger-ui`.
 
@@ -163,7 +163,7 @@ Total: **22 Terraform files**, 5 modules, 2 environments.
 | Metric | v2 (Post-Docs) | v3 (Post-AWS) | Change |
 |--------|----------------|---------------|--------|
 | System Score | 85/100 | 90/100 | +5 |
-| Test Count | 805 | 2,714 | +1,909 |
+| Test Count | 805 | 2,764 | +1,909 |
 | Route Modules | 16 | 35 | +19 |
 | Security Scanners | 7 | 7 | Stable |
 | CI Workflows | 5 | 7 | +2 (deploy-aws, terraform-plan) |
