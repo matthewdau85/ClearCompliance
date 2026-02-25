@@ -417,11 +417,9 @@ function App() {
                           <Route
                             path="settings"
                             element={
-                              <RoleGuard roles={['OWNER']}>
-                                <Suspense fallback={<PageSkeleton />}>
-                                  <SettingsPage />
-                                </Suspense>
-                              </RoleGuard>
+                              <Suspense fallback={<PageSkeleton />}>
+                                <SettingsPage />
+                              </Suspense>
                             }
                           />
                           <Route

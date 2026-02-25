@@ -131,7 +131,7 @@ export const navGroups: NavGroup[] = [
     label: 'Setup',
     items: [
       { label: 'Integrations', href: '/integrations', icon: Plug, roles: ['OWNER', 'ADMIN'] },
-      { label: 'Settings', href: '/settings', icon: SettingsIcon, ownerOnly: true },
+      { label: 'Settings', href: '/settings', icon: SettingsIcon },
       { label: 'Team', href: '/team', icon: Users, roles: ['OWNER', 'ADMIN'] },
       { label: 'Billing', href: '/billing', icon: Banknote, ownerOnly: true },
       {

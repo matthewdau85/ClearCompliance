@@ -23,7 +23,7 @@ const PAGE_ROLES: Record<string, Role[]> = {
   '/learn': ['OWNER', 'ADMIN', 'MEMBER'],
   '/incidents': ['OWNER', 'ADMIN', 'AGENT'],
   '/integrations': ['OWNER', 'ADMIN'],
-  '/settings': ['OWNER'],
+  '/settings': ['OWNER', 'ADMIN', 'MEMBER', 'AGENT', 'REGULATOR_READONLY'],
   '/team': ['OWNER', 'ADMIN'],
   '/billing': ['OWNER'],
   '/payto': ['OWNER', 'ADMIN'],

@@ -94,7 +94,7 @@ describe('useNavVisibility', () => {
       expect(result.current.isPageVisible('/')).toBe(true);
       expect(result.current.isPageVisible('/allocations')).toBe(true);
       expect(result.current.isPageVisible('/team')).toBe(true);
-      expect(result.current.isPageVisible('/settings')).toBe(false);
+      expect(result.current.isPageVisible('/settings')).toBe(true);
       expect(result.current.isPageVisible('/billing')).toBe(false);
       expect(result.current.isPageVisible('/monitor')).toBe(false);
       expect(result.current.isPageVisible('/regulator/tokens')).toBe(false);
@@ -114,13 +114,13 @@ describe('useNavVisibility', () => {
       expect(result.current.isPageVisible('/reconciliation')).toBe(false);
       expect(result.current.isPageVisible('/integrations')).toBe(false);
       expect(result.current.isPageVisible('/team')).toBe(false);
-      expect(result.current.isPageVisible('/settings')).toBe(false);
+      expect(result.current.isPageVisible('/settings')).toBe(true);
       expect(result.current.isPageVisible('/billing')).toBe(false);
     });
   });
 
   describe('AGENT role', () => {
-    it('can see workflow pages and clients but not learn, integrations, team, settings', () => {
+    it('can see workflow pages and clients but not learn, integrations, team', () => {
       mockRole = 'AGENT';
       const { result } = renderHook(() => useNavVisibility(), { wrapper });
 
@@ -133,7 +133,7 @@ describe('useNavVisibility', () => {
       expect(result.current.isPageVisible('/learn')).toBe(false);
       expect(result.current.isPageVisible('/integrations')).toBe(false);
       expect(result.current.isPageVisible('/team')).toBe(false);
-      expect(result.current.isPageVisible('/settings')).toBe(false);
+      expect(result.current.isPageVisible('/settings')).toBe(true);
     });
   });
 
@@ -149,7 +149,7 @@ describe('useNavVisibility', () => {
       expect(result.current.isPageVisible('/allocations')).toBe(false);
       expect(result.current.isPageVisible('/learn')).toBe(false);
       expect(result.current.isPageVisible('/integrations')).toBe(false);
-      expect(result.current.isPageVisible('/settings')).toBe(false);
+      expect(result.current.isPageVisible('/settings')).toBe(true);
       expect(result.current.isPageVisible('/ai')).toBe(false);
       expect(result.current.isPageVisible('/clients')).toBe(false);
     });
@@ -162,8 +162,8 @@ describe('useNavVisibility', () => {
 
       expect(result.current.isPageVisible('/')).toBe(true);
       expect(result.current.isPageVisible('/bas')).toBe(true);
-      // SYSTEM is not in any PAGE_ROLES lists, so restricted pages are hidden
-      expect(result.current.isPageVisible('/settings')).toBe(false);
+      // Settings is accessible to all authenticated users
+      expect(result.current.isPageVisible('/settings')).toBe(false); // SYSTEM not in settings roles
       expect(result.current.isPageVisible('/clients')).toBe(false);
     });
   });
