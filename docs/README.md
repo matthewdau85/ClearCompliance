@@ -1,6 +1,6 @@
 # ClearCompliance Documentation
 
-190+ active documents across 18 categories covering architecture, security, compliance, governance, operations, and more.
+280 active documents across 20 categories covering architecture, security, compliance, governance, operations, and more.
 
 ## Start Here
 
@@ -13,7 +13,7 @@
 | Need | Document |
 |------|----------|
 | System architecture | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) |
-| API endpoints (~190) | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
+| API endpoints (~204) | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
 | Security and auth | [security/auth-model.md](security/auth-model.md) |
 | Threat model | [security/threat-model.md](security/threat-model.md) |
 | RBAC permissions | [security/permissions.md](security/permissions.md) |

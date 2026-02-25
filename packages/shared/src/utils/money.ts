@@ -2,7 +2,7 @@
  * Money Utilities (Phase B)
  *
  * Integer cents only - no floats, no decimal math
- * MVP enforcement of compliance-grade money handling
+ * MVP enforcement of deterministic money handling
  */
 
 export class MoneyError extends Error {

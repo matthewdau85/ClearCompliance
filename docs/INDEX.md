@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-25
-**Version:** 1.37.0 | **Active documents:** 265 | **Archived:** 9 (+design-extract) | **Total lines:** ~84,700
+**Version:** 1.40.0 | **Active documents:** 282 | **Archived:** 8 | **Total lines:** ~92,700
 
 ---
 
@@ -64,6 +64,26 @@ Formal records of significant architectural decisions.
 
 ---
 
+## Analysis (11 docs)
+
+Strategic analyses, market evaluations, and readiness reviews.
+
+| Document | Lines | Description |
+|----------|------:|-------------|
+| [GAP_CLOSURE_PLAN.md](analysis/GAP_CLOSURE_PLAN.md) | 860 | Gap closure phased plan |
+| [LEGAL_RISK_ANALYSIS.md](analysis/LEGAL_RISK_ANALYSIS.md) | 847 | Comprehensive legal risk analysis |
+| [PRICING_STRATEGY.md](analysis/PRICING_STRATEGY.md) | 832 | Pricing strategy |
+| [PRODUCTION_READINESS_REVIEW.md](analysis/PRODUCTION_READINESS_REVIEW.md) | 697 | Production readiness review |
+| [INVESTMENT_ANALYSIS.md](analysis/INVESTMENT_ANALYSIS.md) | 553 | Series A investment analysis |
+| [PROCUREMENT_ANALYSIS.md](analysis/PROCUREMENT_ANALYSIS.md) | 413 | Multi-organisation procurement evaluation |
+| [PRODUCT_ROADMAP.md](analysis/PRODUCT_ROADMAP.md) | 410 | Product roadmap |
+| [PURPOSE_DRIFT_ANALYSIS.md](analysis/PURPOSE_DRIFT_ANALYSIS.md) | 386 | Purpose drift analysis |
+| [COMPETITIVE_ANALYSIS.md](analysis/COMPETITIVE_ANALYSIS.md) | 281 | Market comparative analysis |
+| [CRITICAL_ADOPTION_BLOCKERS.md](analysis/CRITICAL_ADOPTION_BLOCKERS.md) | 229 | Critical adoption blockers |
+| [EXECUTIVE_ASSESSMENT.md](analysis/EXECUTIVE_ASSESSMENT.md) | 99 | Executive assessment |
+
+---
+
 ## Security (11 docs)
 
 Authentication, authorization, cryptography, and threat modelling.
@@ -84,13 +104,15 @@ Authentication, authorization, cryptography, and threat modelling.
 
 ---
 
-## Compliance (28 docs)
+## Compliance (30 docs)
 
 Regulatory standards mapping, tax rules, and privacy.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
+| [ATO_COMPLIANCE_AUDIT_2025-26.md](compliance/ATO_COMPLIANCE_AUDIT_2025-26.md) | 889 | ATO compliance audit for 2025-26 FY |
 | [DSPANZ_SSAM_SELF_ASSESSMENT.md](compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md) | 881 | DSP ANZ Software Security Assessment Model |
+| [PLATFORM_COMPLIANCE_ASSESSMENT.md](compliance/PLATFORM_COMPLIANCE_ASSESSMENT.md) | 853 | Platform compliance assessment |
 | [LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md](compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md) | 738 | Legislative compliance audit |
 | [calculation-methodology.md](compliance/calculation-methodology.md) | 684 | PAYGW, GST, Super, FBT calculation methods |
 | [PROVIDER_CERTIFICATION_READINESS.md](compliance/PROVIDER_CERTIFICATION_READINESS.md) | 592 | Provider certification readiness assessment |
@@ -232,12 +254,14 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (61 docs)
+## Assessments (63 docs)
 
 Product evaluations, reviews, audits, and strategic analyses.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
+| [ASSESSOR_RECOMMENDATIONS_2026-02-25.md](assessments/ASSESSOR_RECOMMENDATIONS_2026-02-25.md) | 380 | Consolidated recommendations from all assessors — prioritised action plan |
+| [REASSESSMENT_2026-02-25.md](assessments/REASSESSMENT_2026-02-25.md) | 340 | Multi-assessor reassessment at v1.40.0 (all 22 personas + 12 panels) |
 | [PLATFORM_ASSESSMENT_PERSONAS.md](assessments/PLATFORM_ASSESSMENT_PERSONAS.md) | 1,025 | Platform assessment — persona deep-dives |
 | [PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md](assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md) | 782 | Persona cross-reference and improvement plan |
 | [QA_TEST_PLAN_AND_ASSESSMENT.md](assessments/QA_TEST_PLAN_AND_ASSESSMENT.md) | 762 | QA test plan and quality assessment |
@@ -388,11 +412,27 @@ Legal agreements, regulatory assessments, and compliance opinions.
 
 ---
 
-## Learning (1 doc)
+## Learning (14 docs)
+
+ClearLearn education module framework and course content.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [LEARNING_FRAMEWORK.md](learning/LEARNING_FRAMEWORK.md) | 697 | ClearLearn education module framework |
+| [ClearLearn_Certification_Framework.txt](learning/ClearLearn_Certification_Framework.txt) | 220 | Certification framework and pathways |
+| [GTL-201_Tax_System.txt](learning/GTL-201_Tax_System.txt) | 35 | Course: Australian Tax System |
+| [GTL-202_Income_Tax.txt](learning/GTL-202_Income_Tax.txt) | 35 | Course: Income Tax |
+| [GTL-203_GST_Law.txt](learning/GTL-203_GST_Law.txt) | 35 | Course: GST Law |
+| [GTL-204_Employment_Tax.txt](learning/GTL-204_Employment_Tax.txt) | 35 | Course: Employment Tax |
+| [GTL-205_TAA.txt](learning/GTL-205_TAA.txt) | 35 | Course: Tax Agent Administration |
+| [GTL-206_Records.txt](learning/GTL-206_Records.txt) | 35 | Course: Record Keeping |
+| [GTL-207_Agents.txt](learning/GTL-207_Agents.txt) | 35 | Course: Tax Agents |
+| [ADP-108_Audits_Reviews.txt](learning/ADP-108_Audits_Reviews.txt) | 40 | Course: Audits and Reviews |
+| [PBP-301_Monthly.txt](learning/PBP-301_Monthly.txt) | 33 | Course: Monthly Procedures |
+| [PBP-302_BAS.txt](learning/PBP-302_BAS.txt) | 33 | Course: BAS Procedures |
+| [PBP-303_Annual.txt](learning/PBP-303_Annual.txt) | 33 | Course: Annual Procedures |
+| [PBP-304_Evidence.txt](learning/PBP-304_Evidence.txt) | 33 | Course: Evidence Procedures |
+| [PBP-305_Technology.txt](learning/PBP-305_Technology.txt) | 33 | Course: Technology Procedures |
 
 ---
 
@@ -412,7 +452,7 @@ Design specifications for planned and delivered features.
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [BAS_WORKFLOW_ENHANCEMENT.md](specs/BAS_WORKFLOW_ENHANCEMENT.md) | 1,145 | BAS workflow dropdown spacing and data pull design spec |
-| [UX_PHASED_DELIVERY_PLAN.md](specs/UX_PHASED_DELIVERY_PLAN.md) | 614 | UX phased delivery plan (6 phases; 1 & 2 complete) |
+| [UX_PHASED_DELIVERY_PLAN.md](specs/UX_PHASED_DELIVERY_PLAN.md) | 614 | UX phased delivery plan (6 phases; all complete) |
 | [UX_IMPLEMENTATION_PLAN.md](specs/UX_IMPLEMENTATION_PLAN.md) | 520 | UX implementation plan |
 
 ---
@@ -461,14 +501,13 @@ End-user documentation.
 
 ---
 
-## Archive (9 docs + design-extract)
+## Archive (8 docs)
 
 Historical documents preserved for reference. These are superseded by current docs above.
 
 | Document | Original Location | Reason Archived |
 |----------|-------------------|-----------------|
 | [COMPREHENSIVE_AUDIT_REPORT.md](archive/COMPREHENSIVE_AUDIT_REPORT.md) | assessments/ | Stale (v0.1.15 phase naming, Jan 2026) |
-| [SESSION_REPORT_2026-02-03.md](archive/SESSION_REPORT_2026-02-03.md) | assessments/ | Superseded by later assessments |
 | [MVP_ROADMAP.md](archive/MVP_ROADMAP.md) | apgms/ | Phases 0-2 complete |
 | [PHASE_2_ROADMAP.md](archive/PHASE_2_ROADMAP.md) | executive/ | Phase 2 complete |
 | [PHASE_3_ROADMAP.md](archive/PHASE_3_ROADMAP.md) | executive/ | Phase 3 complete |
@@ -476,7 +515,6 @@ Historical documents preserved for reference. These are superseded by current do
 | [audit/repo-gap-report.md](archive/audit/repo-gap-report.md) | audit/ | Gaps resolved |
 | [audit/ux-acceptance-tests.md](archive/audit/ux-acceptance-tests.md) | audit/ | Tests now in codebase |
 | [audit/ux-gap-report.md](archive/audit/ux-gap-report.md) | audit/ | Gaps resolved |
-| [design-extract/](archive/design-extract/) | _design_extract/ | Historical Figma prototype (100+ files) |
 
 ---
 
@@ -493,3 +531,23 @@ These live at the repository root, not in `docs/`:
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Code of conduct |
 | [CONFIDENTIALITY.md](../CONFIDENTIALITY.md) | Confidentiality notice and classification |
 | [LICENSE](../LICENSE) | Proprietary license |
+
+---
+
+## Internal Mirror (`_internal/`)
+
+The `_internal/` directory at the repository root contains a mirror of 60 sensitive documents that should **never be shared externally**. These are copies of docs from `docs/` that contain confidential business, legal, financial, or strategic information. Subdirectories mirror the `docs/` structure:
+
+| Subdirectory | Files | Content |
+|--------------|------:|---------|
+| `_internal/assessments/` | 21 | Valuations, competitive analysis, IP, pilot plans |
+| `_internal/executive/` | 12 | Pitch deck, financials, roadmap, board briefing |
+| `_internal/csf/` | 10 | Crowd-sourced funding offers, investor comms, data room |
+| `_internal/legal/` | 9 | EULA, DPA, SLA, patent, AFSL, AML/CTF, TASA |
+| `_internal/governance/` | 3 | Competency matrix, management reviews, security metrics |
+| `_internal/marketing/` | 2 | Marketing copy, pricing and product |
+| `_internal/partnerships/` | 2 | SavvyWise proposals |
+| `_internal/compliance/` | 1 | Regulatory audit |
+| `_internal/` (root) | 1 | Trade secret register |
+
+> **Note:** `GitHub/CLAUDE.md` contains the Claude Code project instructions and is auto-managed.

@@ -7,7 +7,7 @@
 This document records MVP decisions for ClearCompliance / APGMS.
 
 ## Product posture
-- Prototype, but enforces compliance-grade determinism/auditability.
+- Prototype, but enforces deterministic calculations and auditability patterns.
 
 ## Period model
 - Default quarterly periods, with option for monthly.
