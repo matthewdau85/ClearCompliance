@@ -161,7 +161,7 @@ let PG_PORT = PREFERRED_PG_PORT;
 const DB_NAME = 'clearcompliance';
 const DB_USER = 'clearcompliance';
 const DB_PASS = 'clearcompliance';
-let DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
+let DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}?client_encoding=UTF8`;
 let JWT_SECRET = '';
 let ENCRYPTION_KEY = '';
 let CONNECTOR_SECRET_KEY = '';
@@ -996,7 +996,7 @@ async function startPostgres() {
     password: DB_PASS,
     port: PG_PORT,
     persistent: true,
-    initdbFlags: ['--lc-messages=C'],
+    initdbFlags: ['--lc-messages=C', '--encoding=UTF8', '--locale=C'],
   });
 
   // Only initialise (initdb) if not already done.
@@ -1844,7 +1844,7 @@ app.whenReady().then(async () => {
     updateSplashStatus(8, 'Finding available ports');
     PG_PORT = await findAvailablePort(PREFERRED_PG_PORT, 'PostgreSQL');
     API_PORT = await findAvailablePort(PREFERRED_API_PORT, 'API');
-    DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}`;
+    DATABASE_URL = `postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PG_PORT}/${DB_NAME}?client_encoding=UTF8`;
     console.log(`[Desktop] Ports resolved: PG=${PG_PORT}, API=${API_PORT}`);
 
     // Step 2: Validate all required files/binaries exist
