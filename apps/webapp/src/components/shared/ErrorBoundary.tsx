@@ -47,11 +47,15 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-[400px] flex items-center justify-center p-8">
+        <div
+          className="min-h-[400px] flex items-center justify-center p-8"
+          role="alert"
+          aria-live="assertive"
+        >
           <Card className="max-w-md w-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-destructive">
-                <AlertTriangle className="h-5 w-5" />
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                 Something went wrong
               </CardTitle>
             </CardHeader>

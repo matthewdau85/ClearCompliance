@@ -123,6 +123,7 @@ function TaxSpecCard({
                 <button
                   key={plugin.id}
                   onClick={() => handleToggleSpec(plugin.id)}
+                  aria-pressed={isActive}
                   className={`w-full text-left rounded-lg border-2 p-3 transition-all ${
                     isActive
                       ? 'border-primary bg-primary/5'
@@ -755,7 +756,9 @@ export function SettingsPage() {
                 </span>
                 Select a dataset
               </span>
-              <span className="text-muted-foreground/40">&rarr;</span>
+              <span className="text-muted-foreground/40" aria-hidden="true">
+                &rarr;
+              </span>
               <span
                 className={`inline-flex items-center gap-1.5 ${selectedDataset && !confirmReset ? 'font-semibold text-foreground' : ''}`}
               >

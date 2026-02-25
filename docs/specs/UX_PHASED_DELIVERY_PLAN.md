@@ -1,9 +1,9 @@
 # UX Phased Delivery Plan
 
-**Version:** 1.1
+**Version:** 1.2
 **Date:** 2026-02-25
-**Status:** In Progress (3 of 6 phases complete)
-**Platform Version:** 1.37.0
+**Status:** In Progress (4 of 6 phases complete)
+**Platform Version:** 1.38.0
 
 ---
 
@@ -301,7 +301,10 @@ Phase 1 (role-based navigation) should be complete so that the tour can adapt to
 
 ---
 
-## Phase 4: Accessibility (WCAG 2.1 AA)
+## Phase 4: Accessibility (WCAG 2.1 AA) — COMPLETE
+
+> **Status:** COMPLETE — committed 25 Feb 2026
+> **Implemented:** Global focus-visible ring, `AccessibleChart` wrapper with sr-only data tables on all 9 chart pages, `useFocusTrap` hook with Escape/Tab cycling on 21 dialog modals, `aria-busy`/`aria-modal`/`aria-labelledby` on all modals, `role="alert"` on ErrorBoundary, colour contrast fixes (removed `/60` and `/80` opacity modifiers on text), tagged PDF evidence pack with `lang="en-AU"` and structured headings/tables, skip-to-content link in Layout, `aria-describedby`/`aria-invalid` on form validation.
 
 ### Goal
 

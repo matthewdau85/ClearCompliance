@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -16,6 +16,7 @@ import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth } from '@/contexts/AuthContext';
 import { useApiClient } from '@/api/context';
 import type { Role } from '@/contexts/AuthContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import {
   Mail,
   Shield,
@@ -101,6 +102,9 @@ export function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+
+  const passwordDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(passwordDialogRef, !!showPasswordChange, () => setShowPasswordChange(false));
 
   const initials = user.email
     .split('@')[0]
@@ -397,6 +401,7 @@ export function ProfilePage() {
           {/* Change Password Dialog */}
           {showPasswordChange && (
             <div
+              ref={passwordDialogRef}
               className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
               role="dialog"
               aria-modal="true"

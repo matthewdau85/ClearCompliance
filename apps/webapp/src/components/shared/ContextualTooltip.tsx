@@ -49,7 +49,7 @@ export function ContextualTooltip({ fieldId, className }: ContextualTooltipProps
         onMouseLeave={hide}
         onFocus={show}
         onBlur={hide}
-        className="inline-flex items-center justify-center rounded-full p-0.5 text-muted-foreground/60 hover:text-muted-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        className="inline-flex items-center justify-center rounded-full p-0.5 text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         aria-label={`Help: ${entry.title}`}
       >
         <HelpCircle className="h-3.5 w-3.5" />

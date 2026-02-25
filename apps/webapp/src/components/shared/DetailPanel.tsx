@@ -4,8 +4,9 @@
  * Provides consistent contextual detail display across all pages.
  */
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface DetailPanelProps {
   open: boolean;
@@ -17,21 +18,7 @@ interface DetailPanelProps {
 export function DetailPanel({ open, onClose, title, children }: DetailPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
-
-  // Focus trap: focus panel when opened
-  useEffect(() => {
-    if (open && panelRef.current) {
-      panelRef.current.focus();
-    }
-  }, [open]);
+  useFocusTrap(panelRef, open, onClose);
 
   if (!open) return null;
 
@@ -47,6 +34,7 @@ export function DetailPanel({ open, onClose, title, children }: DetailPanelProps
       <div
         ref={panelRef}
         role="dialog"
+        aria-modal="true"
         aria-label={title}
         tabIndex={-1}
         className="fixed right-0 top-0 z-50 h-full w-full sm:w-[480px] bg-background border-l shadow-xl overflow-y-auto outline-none animate-in slide-in-from-right duration-200"

@@ -38,7 +38,7 @@ interface WorkflowStepPanelProps {
 function StepIcon({ status }: { status: StepStatus }) {
   if (status === 'complete') return <CheckCircle className="h-6 w-6 text-green-500" />;
   if (status === 'current') return <Loader2 className="h-6 w-6 text-primary animate-spin" />;
-  return <Circle className="h-6 w-6 text-muted-foreground/40" />;
+  return <Circle className="h-6 w-6 text-muted-foreground/40" aria-hidden="true" />;
 }
 
 export function StepConnector({ status }: { status: StepStatus }) {
@@ -145,9 +145,9 @@ export function WorkflowStepPanel({
                   />
                 )}
               </div>
-              <p className="text-sm text-muted-foreground/70 mb-1">{subtitle}</p>
+              <p className="text-sm text-muted-foreground mb-1">{subtitle}</p>
               <p className="text-sm text-muted-foreground mb-2">{description}</p>
-              <p className="text-xs text-muted-foreground/80">{detail}</p>
+              <p className="text-xs text-muted-foreground">{detail}</p>
               {statusExtra}
             </div>
 

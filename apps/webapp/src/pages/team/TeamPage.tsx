@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Users,
   UserPlus,
@@ -34,6 +34,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
 import type { TeamMember } from '@/api/client';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 /** Roles each caller can invite (mirrors shared RBAC constants).
  * OWNER is locked (set at signup only) and cannot be invited. */
@@ -98,6 +99,13 @@ export function TeamPage() {
   const [editRole, setEditRole] = useState<TeamRole>('MEMBER');
   const [editIsActive, setEditIsActive] = useState(true);
   const [editMfaRequired, setEditMfaRequired] = useState(false);
+
+  const editDialogRef = useRef<HTMLDivElement>(null);
+  const inviteDialogRef = useRef<HTMLDivElement>(null);
+  const removeDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(editDialogRef, !!editTarget, () => setEditTarget(null));
+  useFocusTrap(inviteDialogRef, !!showInvite, () => setShowInvite(false));
+  useFocusTrap(removeDialogRef, !!removeTarget, () => setRemoveTarget(null));
 
   const { data, isLoading, isError, refetch } = useTeamMembers(client);
   const inviteMutation = useInviteTeamMember(client);
@@ -328,6 +336,7 @@ export function TeamPage() {
       {/* Edit Member Modal */}
       {editTarget && (
         <div
+          ref={editDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -533,6 +542,7 @@ export function TeamPage() {
       {/* Invite Modal */}
       {showInvite && (
         <div
+          ref={inviteDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -618,6 +628,7 @@ export function TeamPage() {
       {/* Remove Confirmation Dialog */}
       {removeTarget && (
         <div
+          ref={removeDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

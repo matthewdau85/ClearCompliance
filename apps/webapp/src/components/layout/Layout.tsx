@@ -23,6 +23,12 @@ export function Layout() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:text-sm focus:font-medium focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <DemoBanner />
       <ReadOnlyBanner />
       <ContextBar />
@@ -42,6 +48,7 @@ export function Layout() {
 
         {/* Main content — extra bottom padding on mobile for tab bar */}
         <main
+          id="main-content"
           className="flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 pb-20 sm:px-6 lg:px-8 lg:pb-4"
           role="main"
         >

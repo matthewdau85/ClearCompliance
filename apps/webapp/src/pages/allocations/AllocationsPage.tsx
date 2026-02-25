@@ -40,6 +40,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -278,36 +279,44 @@ export function AllocationsPage() {
                     <h3 className="text-sm font-medium mb-3">
                       Allocated vs Recommended by Tax Type
                     </h3>
-                    <ResponsiveContainer width="100%" height={280}>
-                      <BarChart
-                        data={allocation.recommendations.map((r: any) => ({
-                          name: formatLabel(r.taxType),
-                          Allocated: r.currentAllocatedCents,
-                          Recommended: r.recommendedAllocationCents,
-                        }))}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                        <YAxis
-                          tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                          tick={{ fontSize: 11 }}
-                        />
-                        <Tooltip content={<ChartTooltip />} />
-                        <Legend />
-                        <Bar
-                          dataKey="Allocated"
-                          stackId="alloc"
-                          fill={COLORS.green}
-                          radius={[0, 0, 0, 0]}
-                        />
-                        <Bar
-                          dataKey="Recommended"
-                          stackId="alloc"
-                          fill={COLORS.amber}
-                          radius={[4, 4, 0, 0]}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <AccessibleChart
+                      label="Allocated vs Recommended by Tax Type"
+                      tableData={allocation.recommendations.map((r: any) => ({
+                        label: formatLabel(r.taxType),
+                        value: r.recommendedAllocationCents,
+                      }))}
+                    >
+                      <ResponsiveContainer width="100%" height={280}>
+                        <BarChart
+                          data={allocation.recommendations.map((r: any) => ({
+                            name: formatLabel(r.taxType),
+                            Allocated: r.currentAllocatedCents,
+                            Recommended: r.recommendedAllocationCents,
+                          }))}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                          <YAxis
+                            tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                            tick={{ fontSize: 11 }}
+                          />
+                          <Tooltip content={<ChartTooltip />} />
+                          <Legend />
+                          <Bar
+                            dataKey="Allocated"
+                            stackId="alloc"
+                            fill={COLORS.green}
+                            radius={[0, 0, 0, 0]}
+                          />
+                          <Bar
+                            dataKey="Recommended"
+                            stackId="alloc"
+                            fill={COLORS.amber}
+                            radius={[4, 4, 0, 0]}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </AccessibleChart>
                   </div>
                 ) : null}
 

@@ -8,8 +8,9 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, type ReactNode } from 'react';
+import { useState, useRef, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle, ExternalLink, Loader2 } from 'lucide-react';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
@@ -109,6 +110,16 @@ export function IrreversibleActionModal({
   const [isChecked, setIsChecked] = useState(false);
   const [auditEventId, setAuditEventId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const handleClose = () => {
+    setAuditEventId(null);
+    setIsChecked(false);
+    setError(null);
+    onClose();
+  };
+
+  useFocusTrap(dialogRef, isOpen, handleClose);
 
   if (!isOpen) return null;
 
@@ -132,17 +143,16 @@ export function IrreversibleActionModal({
     }
   };
 
-  const handleClose = () => {
-    setAuditEventId(null);
-    setIsChecked(false);
-    setError(null);
-    onClose();
-  };
-
   // Success state - show audit event link
   if (auditEventId) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div
+        ref={dialogRef}
+        className="fixed inset-0 z-50 flex items-center justify-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Action Completed"
+      >
         <div className="fixed inset-0 bg-black/50" onClick={handleClose} />
         <Card className="relative z-10 w-full max-w-md mx-4">
           <CardHeader>
@@ -183,11 +193,19 @@ export function IrreversibleActionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="irreversible-modal-title"
+    >
       <div className="fixed inset-0 bg-black/50" onClick={handleClose} />
       <Card className="relative z-10 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         <CardHeader>
-          <CardTitle className="text-xl">{title}</CardTitle>
+          <CardTitle id="irreversible-modal-title" className="text-xl">
+            {title}
+          </CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </CardHeader>
         <CardContent className="space-y-6">

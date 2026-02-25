@@ -1,7 +1,7 @@
 {
   "name": "@clearcompliance/monorepo",
   "private": true,
-  "version": "1.37.0",
+  "version": "1.38.0",
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "pnpm --filter @clearcompliance/api-gateway dev",
@@ -49,6 +49,7 @@
     "@commitlint/config-conventional": "^20.4.2",
     "@playwright/test": "1.58.2",
     "@types/node": "20.19.30",
+    "@types/pdfkit": "^0.17.5",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
     "@typescript-eslint/parser": "^8.56.0",
     "eslint": "^9.39.2",
@@ -71,6 +72,7 @@
     ]
   },
   "dependencies": {
-    "@prisma/client": "5.22.0"
+    "@prisma/client": "5.22.0",
+    "pdfkit": "^0.17.2"
   }
 }

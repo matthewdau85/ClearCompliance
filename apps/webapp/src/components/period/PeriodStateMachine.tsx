@@ -70,6 +70,7 @@ function TransitionArrow({ blocked }: { blocked: boolean }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <ArrowRight
+        aria-hidden="true"
         className={cn('h-5 w-5', blocked ? 'text-muted-foreground opacity-40' : 'text-primary')}
       />
       {blocked && <AlertTriangle className="h-3 w-3 text-yellow-500" />}

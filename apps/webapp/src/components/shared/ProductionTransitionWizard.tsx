@@ -13,10 +13,11 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { CheckCircle, XCircle, Loader2, X, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useApiClient, usePeriods } from '@/api/hooks';
 import type { OrgSettings } from '@/api/client';
 
@@ -39,6 +40,7 @@ export function ProductionTransitionWizard({
 }: ProductionTransitionWizardProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [confirming, setConfirming] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const client = useApiClient();
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const [integrations, setIntegrations] = useState<{ total: number; connected: number } | null>(
@@ -109,12 +111,22 @@ export function ProductionTransitionWizard({
 
   const isLoading = periodsLoading || integrations === null;
 
+  useFocusTrap(dialogRef, true, onCancel);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in duration-200">
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="production-wizard-title"
+    >
       <div className="relative w-full max-w-lg mx-4 bg-background rounded-xl border shadow-xl animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b">
-          <h2 className="text-lg font-semibold">Switch to Production Mode</h2>
+          <h2 id="production-wizard-title" className="text-lg font-semibold">
+            Switch to Production Mode
+          </h2>
           <button
             onClick={onCancel}
             className="rounded-md p-1.5 hover:bg-muted transition-colors"

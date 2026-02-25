@@ -59,6 +59,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -1004,30 +1005,35 @@ export function LedgerPage() {
                   <CardTitle className="text-sm font-medium">Entries by Type</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={240}>
-                    <PieChart>
-                      <Pie
-                        data={entryTypeChartData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={55}
-                        outerRadius={85}
-                        paddingAngle={3}
-                        dataKey="value"
-                        label={({ name, percent }: any) => {
-                          const p = ((percent ?? 0) * 100).toFixed(0);
-                          const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                          return `${n} ${p}%`;
-                        }}
-                        style={{ fontSize: 10 }}
-                      >
-                        {entryTypeChartData.map((entry, index) => (
-                          <Cell key={index} fill={entry.fill} />
-                        ))}
-                      </Pie>
-                      <Tooltip content={<ChartTooltip />} />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <AccessibleChart
+                    label="Entries by Type"
+                    tableData={entryTypeChartData.map((d) => ({ label: d.name, value: d.value }))}
+                  >
+                    <ResponsiveContainer width="100%" height={240}>
+                      <PieChart>
+                        <Pie
+                          data={entryTypeChartData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={55}
+                          outerRadius={85}
+                          paddingAngle={3}
+                          dataKey="value"
+                          label={({ name, percent }: any) => {
+                            const p = ((percent ?? 0) * 100).toFixed(0);
+                            const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                            return `${n} ${p}%`;
+                          }}
+                          style={{ fontSize: 10 }}
+                        >
+                          {entryTypeChartData.map((entry, index) => (
+                            <Cell key={index} fill={entry.fill} />
+                          ))}
+                        </Pie>
+                        <Tooltip content={<ChartTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </AccessibleChart>
                 </CardContent>
               </Card>
 
@@ -1037,22 +1043,30 @@ export function LedgerPage() {
                   <CardTitle className="text-sm font-medium">Total Debits vs Credits</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={240}>
-                    <BarChart data={debitCreditChartData}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis
-                        tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <Tooltip content={<ChartTooltip />} />
-                      <Bar dataKey="amount" name="Amount" radius={[4, 4, 0, 0]}>
-                        {debitCreditChartData.map((entry, index) => (
-                          <Cell key={index} fill={entry.fill} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <AccessibleChart
+                    label="Total Debits vs Credits"
+                    tableData={debitCreditChartData.map((d) => ({
+                      label: d.name,
+                      value: d.amount,
+                    }))}
+                  >
+                    <ResponsiveContainer width="100%" height={240}>
+                      <BarChart data={debitCreditChartData}>
+                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                        <YAxis
+                          tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                          tick={{ fontSize: 11 }}
+                        />
+                        <Tooltip content={<ChartTooltip />} />
+                        <Bar dataKey="amount" name="Amount" radius={[4, 4, 0, 0]}>
+                          {debitCreditChartData.map((entry, index) => (
+                            <Cell key={index} fill={entry.fill} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </AccessibleChart>
                 </CardContent>
               </Card>
             </div>

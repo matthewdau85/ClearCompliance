@@ -31,6 +31,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -489,26 +490,31 @@ export function TrustAccountsPage() {
             <CardTitle>Trust Account Balances</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                <Tooltip
-                  formatter={(value: any) => [
-                    `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
-                    'Balance',
-                  ]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="balance"
-                  stroke={COLORS.blue}
-                  fill={`${COLORS.blue}30`}
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <AccessibleChart
+              label="Trust Account Balances"
+              tableData={chartData.map((d) => ({ label: d.name, value: d.balance }))}
+            >
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                  <Tooltip
+                    formatter={(value: any) => [
+                      `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
+                      'Balance',
+                    ]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="balance"
+                    stroke={COLORS.blue}
+                    fill={`${COLORS.blue}30`}
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </AccessibleChart>
           </CardContent>
         </Card>
       )}

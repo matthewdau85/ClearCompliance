@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAccounts, useApiClient } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 const ACCOUNT_TYPES = ['ALL', 'REVENUE', 'EXPENSE', 'ASSET', 'LIABILITY', 'TAX_PAYGW', 'TAX_GST'];
 
@@ -52,6 +53,13 @@ export function AccountsPage() {
   const [editError, setEditError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<(typeof accounts)[0] | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const createDialogRef = useRef<HTMLDivElement>(null);
+  const editDialogRef = useRef<HTMLDivElement>(null);
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(createDialogRef, !!showCreate, () => setShowCreate(false));
+  useFocusTrap(editDialogRef, !!editingAccount, () => setEditingAccount(null));
+  useFocusTrap(deleteDialogRef, !!deleteTarget, () => setDeleteTarget(null));
 
   const { data, isLoading } = useAccounts(client);
   const accounts = data?.accounts || [];
@@ -391,6 +399,7 @@ export function AccountsPage() {
       {/* Create Account Dialog */}
       {showCreate && (
         <div
+          ref={createDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -487,6 +496,7 @@ export function AccountsPage() {
       {/* Edit Account Dialog */}
       {editingAccount && (
         <div
+          ref={editDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -548,6 +558,7 @@ export function AccountsPage() {
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (
         <div
+          ref={deleteDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

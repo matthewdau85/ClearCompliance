@@ -14,10 +14,11 @@ import {
   type EvidenceRunMetadata,
 } from '@clearcompliance/shared';
 import { EvidenceService } from '../services/evidenceService.js';
+import { generateEvidencePdf } from '../services/evidencePdfService.js';
 import { z } from 'zod';
 
 const GenerateEvidencePackQuerySchema = z.object({
-  format: z.enum(['json', 'zip']).optional().default('json'),
+  format: z.enum(['json', 'zip', 'pdf']).optional().default('json'),
 });
 
 export async function evidenceRoutes(fastify: FastifyInstance) {
@@ -37,7 +38,7 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
         tags: ['evidence'],
         summary: 'Generate evidence pack',
         description:
-          'Generate evidence pack for a locked period. Supports JSON (default) or ZIP format via ?format query param.',
+          'Generate evidence pack for a locked period. Supports JSON (default), ZIP, or PDF format via ?format query param.',
         params: {
           type: 'object',
           required: ['periodId'],
@@ -45,7 +46,7 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
         },
         querystring: {
           type: 'object',
-          properties: { format: { type: 'string', enum: ['json', 'zip'], default: 'json' } },
+          properties: { format: { type: 'string', enum: ['json', 'zip', 'pdf'], default: 'json' } },
         },
       },
     },
@@ -102,6 +103,39 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
 
         archive.finalize();
         return reply.send(archive);
+      }
+
+      if (query.format === 'pdf') {
+        // Fetch organisation name for PDF title
+        const org = await fastify.prisma.organisation.findUnique({
+          where: { id: auth.organisationId },
+          select: { name: true },
+        });
+
+        // Build period label from period data
+        const periodData = filesObject['period.json'] as
+          | { periodType?: string; startDate?: string }
+          | undefined;
+        let pLabel = periodId;
+        if (periodData?.startDate) {
+          const startDate = new Date(periodData.startDate);
+          const quarter = Math.ceil((startDate.getMonth() + 1) / 3);
+          const year = startDate.getFullYear();
+          pLabel =
+            periodData.periodType === 'QUARTERLY'
+              ? `Q${quarter} ${year}`
+              : `${startDate.toLocaleString('en-AU', { month: 'short' })} ${year}`;
+        }
+
+        const pdfBuffer = await generateEvidencePdf({
+          packFiles: pack.files,
+          periodLabel: pLabel,
+          organisationName: org?.name ?? 'Unknown Organisation',
+        });
+
+        reply.header('Content-Type', 'application/pdf');
+        reply.header('Content-Disposition', `attachment; filename="evidence-${periodId}.pdf"`);
+        return reply.send(pdfBuffer);
       }
 
       // JSON format: return manifest and file contents

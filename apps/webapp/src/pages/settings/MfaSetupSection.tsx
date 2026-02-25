@@ -171,7 +171,9 @@ export function MfaSetupSection() {
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
+          <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
         )}
 
         {/* ─── Idle state ─── */}
@@ -216,8 +218,11 @@ export function MfaSetupSection() {
             </div>
             <form onSubmit={handleVerifySetup} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium mb-1">Verification Code</label>
+                <label htmlFor="mfa-verify-code" className="block text-sm font-medium mb-1">
+                  Verification Code
+                </label>
                 <input
+                  id="mfa-verify-code"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -286,8 +291,11 @@ export function MfaSetupSection() {
               all recovery codes.
             </p>
             <div>
-              <label className="block text-sm font-medium mb-1">Current Password</label>
+              <label htmlFor="mfa-disable-password" className="block text-sm font-medium mb-1">
+                Current Password
+              </label>
               <input
+                id="mfa-disable-password"
                 type="password"
                 value={disablePassword}
                 onChange={(e) => setDisablePassword(e.target.value)}

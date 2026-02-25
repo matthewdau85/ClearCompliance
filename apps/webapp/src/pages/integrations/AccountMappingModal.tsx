@@ -6,8 +6,9 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -27,6 +28,8 @@ interface AccountMappingModalProps {
 }
 
 export function AccountMappingModal({ integration, onClose }: AccountMappingModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true, onClose);
   const client = useApiClient();
   const { error: showError } = useToast();
   const [selectedExternal, setSelectedExternal] = useState<string>('');
@@ -97,11 +100,17 @@ export function AccountMappingModal({ integration, onClose }: AccountMappingModa
   const isLoading = loadingExternal || loadingMappings || loadingAccounts;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="account-mapping-modal-title"
+    >
       <Card className="max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Account Mappings</CardTitle>
+            <CardTitle id="account-mapping-modal-title">Account Mappings</CardTitle>
             <p className="text-sm text-muted-foreground">
               Map external accounts from {integration.displayName} to your chart of accounts
             </p>

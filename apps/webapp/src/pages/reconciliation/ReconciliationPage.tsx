@@ -40,6 +40,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -281,35 +282,45 @@ export function ReconciliationPage() {
                   {recon.variances.length > 0 ? (
                     <div className="rounded-lg border bg-card p-4">
                       <h3 className="text-sm font-medium mb-3">Expected vs Actual by Tax Type</h3>
-                      <ResponsiveContainer width="100%" height={280}>
-                        <BarChart
-                          data={recon.variances.map(
-                            (v: {
-                              taxType: string;
-                              expectedCents: number;
-                              actualCents: number;
-                              varianceCents: number;
-                            }) => ({
-                              name: formatLabel(v.taxType),
-                              Expected: v.expectedCents,
-                              Actual: v.actualCents,
-                              Variance: Math.abs(v.varianceCents),
-                            }),
-                          )}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                          <YAxis
-                            tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                            tick={{ fontSize: 11 }}
-                          />
-                          <Tooltip content={<ChartTooltip />} />
-                          <Legend />
-                          <Bar dataKey="Expected" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="Actual" fill={COLORS.green} radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="Variance" fill={COLORS.red} radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
+                      <AccessibleChart
+                        label="Expected vs Actual by Tax Type"
+                        tableData={recon.variances.map(
+                          (v: { taxType: string; varianceCents: number }) => ({
+                            label: formatLabel(v.taxType),
+                            value: Math.abs(v.varianceCents),
+                          }),
+                        )}
+                      >
+                        <ResponsiveContainer width="100%" height={280}>
+                          <BarChart
+                            data={recon.variances.map(
+                              (v: {
+                                taxType: string;
+                                expectedCents: number;
+                                actualCents: number;
+                                varianceCents: number;
+                              }) => ({
+                                name: formatLabel(v.taxType),
+                                Expected: v.expectedCents,
+                                Actual: v.actualCents,
+                                Variance: Math.abs(v.varianceCents),
+                              }),
+                            )}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                            <YAxis
+                              tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                              tick={{ fontSize: 11 }}
+                            />
+                            <Tooltip content={<ChartTooltip />} />
+                            <Legend />
+                            <Bar dataKey="Expected" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="Actual" fill={COLORS.green} radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="Variance" fill={COLORS.red} radius={[4, 4, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </AccessibleChart>
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground text-center py-4">

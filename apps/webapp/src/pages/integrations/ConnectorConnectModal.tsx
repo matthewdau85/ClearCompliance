@@ -5,8 +5,9 @@
  * Supports OAuth2, API Key, Machine Credential, and custom manual connectors.
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import type { ConnectorInfo } from '@/api/client';
@@ -94,6 +95,8 @@ export function ConnectorConnectModal({
   const [customApiKey, setCustomApiKey] = useState('');
   const [customWebhookUrl, setCustomWebhookUrl] = useState('');
   const [error, setError] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, !!(connector || isCustom), onClose);
 
   if (!connector && !isCustom) return null;
 
@@ -183,7 +186,13 @@ export function ConnectorConnectModal({
           : 'Custom';
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="connector-connect-modal-title"
+    >
       <Card className="max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -195,7 +204,7 @@ export function ConnectorConnectModal({
                   className="h-10 w-10 rounded-md object-contain shrink-0"
                 />
               )}
-              <CardTitle className="text-lg">
+              <CardTitle id="connector-connect-modal-title" className="text-lg">
                 {isCustom ? 'Add Custom Connector' : `Connect ${connector?.name}`}
               </CardTitle>
             </div>

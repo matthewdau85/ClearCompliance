@@ -34,6 +34,7 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -208,19 +209,24 @@ export function AlertsPage() {
             <CardTitle className="text-sm font-medium">Alerts by Severity</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={alertsBySeverity} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis type="number" allowDecimals={false} />
-                <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value: any) => [value, 'Alerts']} />
-                <Bar dataKey="count" name="Alerts" radius={[0, 4, 4, 0]}>
-                  {alertsBySeverity.map((entry, index) => (
-                    <Cell key={index} fill={entry.fill} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            <AccessibleChart
+              label="Alerts by Severity"
+              tableData={alertsBySeverity.map((d) => ({ label: d.name, value: d.count }))}
+            >
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={alertsBySeverity} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis type="number" allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={(value: any) => [value, 'Alerts']} />
+                  <Bar dataKey="count" name="Alerts" radius={[0, 4, 4, 0]}>
+                    {alertsBySeverity.map((entry, index) => (
+                      <Cell key={index} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </AccessibleChart>
           </CardContent>
         </Card>
       ) : !isLoading ? (

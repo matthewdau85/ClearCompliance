@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +18,7 @@ import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { useToast, HelpPanel, ATOBanner, DetailPanel, DetailRow } from '@/components/shared';
 import { formatDate } from '@/lib/utils';
 import type { Period } from '@/api/client';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 export function PeriodsPage() {
   const client = useApiClient();
@@ -40,6 +41,9 @@ export function PeriodsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedPeriodId, setSelectedPeriodId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+
+  const createDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(createDialogRef, !!showCreate, () => setShowCreate(false));
 
   const selectedPeriod = useMemo(
     () => periods.find((p) => p.id === selectedPeriodId) ?? null,
@@ -149,6 +153,7 @@ export function PeriodsPage() {
       {/* Create Period Modal */}
       {showCreate && (
         <div
+          ref={createDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

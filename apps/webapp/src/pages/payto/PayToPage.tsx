@@ -42,6 +42,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -379,33 +380,38 @@ export function PayToPage() {
               <CardTitle>Payment Status Distribution</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={paymentStatusData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }: any) => {
-                      const p = ((percent ?? 0) * 100).toFixed(0);
-                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                      return `${n} ${p}%`;
-                    }}
-                    style={{ fontSize: 10 }}
-                    outerRadius={100}
-                    dataKey="value"
-                  >
-                    {paymentStatusData.map((_entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={STATUS_PIE_COLORS[index % STATUS_PIE_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Payment Status Distribution"
+                tableData={paymentStatusData.map((d) => ({ label: d.name, value: d.value }))}
+              >
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={paymentStatusData}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }: any) => {
+                        const p = ((percent ?? 0) * 100).toFixed(0);
+                        const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                        return `${n} ${p}%`;
+                      }}
+                      style={{ fontSize: 10 }}
+                      outerRadius={100}
+                      dataKey="value"
+                    >
+                      {paymentStatusData.map((_entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={STATUS_PIE_COLORS[index % STATUS_PIE_COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             </CardContent>
           </Card>
 
@@ -415,20 +421,25 @@ export function PayToPage() {
               <CardTitle>Payment Amounts by Month</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={monthlyPaymentData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip
-                    formatter={(value: any) => [
-                      `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
-                      'Amount',
-                    ]}
-                  />
-                  <Bar dataKey="amount" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Payment Amounts by Month"
+                tableData={monthlyPaymentData.map((d) => ({ label: d.month, value: d.amount }))}
+              >
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={monthlyPaymentData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                    <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                    <Tooltip
+                      formatter={(value: any) => [
+                        `$${Number(value).toLocaleString('en-AU', { minimumFractionDigits: 2 })}`,
+                        'Amount',
+                      ]}
+                    />
+                    <Bar dataKey="amount" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             </CardContent>
           </Card>
         </div>

@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -28,6 +28,7 @@ import type { ConnectorInfo, Integration } from '@/api/client';
 import { formatDate } from '@/lib/utils';
 import { AccountMappingModal } from './AccountMappingModal';
 import { ConnectorConnectModal } from './ConnectorConnectModal';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 /**
  * Category labels for connector types
@@ -187,6 +188,13 @@ export function IntegrationsPage() {
   // Handle disconnecting an integration
   const [showTransactions, setShowTransactions] = useState<string | null>(null);
   const [disconnectTarget, setDisconnectTarget] = useState<string | null>(null);
+
+  const connectorDetailRef = useRef<HTMLDivElement>(null);
+  const disconnectDialogRef = useRef<HTMLDivElement>(null);
+  const transactionsDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(connectorDetailRef, !!selectedConnector, () => setSelectedConnector(null));
+  useFocusTrap(disconnectDialogRef, !!disconnectTarget, () => setDisconnectTarget(null));
+  useFocusTrap(transactionsDialogRef, !!showTransactions, () => setShowTransactions(null));
 
   const handleDisconnect = async (integration: Integration) => {
     setDisconnectTarget(integration.id);
@@ -618,6 +626,7 @@ export function IntegrationsPage() {
       {/* Connector Details Modal */}
       {selectedConnector && (
         <div
+          ref={connectorDetailRef}
           className="fixed inset-0 bg-black/50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -648,6 +657,7 @@ export function IntegrationsPage() {
       {/* Disconnect Confirmation */}
       {disconnectTarget && (
         <div
+          ref={disconnectDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -683,6 +693,7 @@ export function IntegrationsPage() {
       {/* Bank Feed Transactions Preview */}
       {showTransactions && (
         <div
+          ref={transactionsDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

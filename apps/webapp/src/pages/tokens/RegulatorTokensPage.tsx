@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Key, Copy, Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +20,7 @@ import {
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 export function RegulatorTokensPage() {
   const client = useApiClient();
@@ -32,6 +33,11 @@ export function RegulatorTokensPage() {
   const [newTokenPlaintext, setNewTokenPlaintext] = useState('');
   const [copied, setCopied] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<string | null>(null);
+
+  const issueDialogRef = useRef<HTMLDivElement>(null);
+  const revokeDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(issueDialogRef, !!showIssue, () => setShowIssue(false));
+  useFocusTrap(revokeDialogRef, !!revokeTarget, () => setRevokeTarget(null));
 
   const { data, isLoading } = useRegulatorTokens(client);
   const issueMutation = useIssueRegulatorToken(client);
@@ -228,6 +234,7 @@ export function RegulatorTokensPage() {
       {/* Issue Token Dialog */}
       {showIssue && (
         <div
+          ref={issueDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -290,6 +297,7 @@ export function RegulatorTokensPage() {
       {/* Revoke Confirmation */}
       {revokeTarget && (
         <div
+          ref={revokeDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

@@ -380,9 +380,15 @@ export function StartupWizard() {
                     onBlur={handleAbnBlur}
                     placeholder="51 824 753 556"
                     maxLength={14}
+                    aria-invalid={!!abnError || undefined}
+                    aria-describedby={abnError ? 'abn-error' : undefined}
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   />
-                  {abnError && <p className="text-xs text-red-500 mt-1">{abnError}</p>}
+                  {abnError && (
+                    <p id="abn-error" role="alert" className="text-xs text-red-500 mt-1">
+                      {abnError}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -400,9 +406,15 @@ export function StartupWizard() {
                     onBlur={handleAcnBlur}
                     placeholder="Optional — 9 digits"
                     maxLength={11}
+                    aria-invalid={!!acnError || undefined}
+                    aria-describedby={acnError ? 'acn-error' : undefined}
                     className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   />
-                  {acnError && <p className="text-xs text-red-500 mt-1">{acnError}</p>}
+                  {acnError && (
+                    <p id="acn-error" role="alert" className="text-xs text-red-500 mt-1">
+                      {acnError}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex justify-between pt-4">

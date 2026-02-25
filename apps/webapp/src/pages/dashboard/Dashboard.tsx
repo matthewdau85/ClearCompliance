@@ -53,6 +53,7 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
 
 // ============================================================================
 // Colour palette
@@ -439,7 +440,7 @@ export function Dashboard() {
                         <p className="font-medium text-red-700 dark:text-red-400">
                           OVERDUE: {formatLabel(o.obligationType)}
                         </p>
-                        <p className="text-sm text-red-600/80 dark:text-red-400/60">
+                        <p className="text-sm text-red-700 dark:text-red-400">
                           Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
                         </p>
                       </div>
@@ -462,7 +463,7 @@ export function Dashboard() {
                         {unacknowledgedAlerts} Unacknowledged Alert
                         {unacknowledgedAlerts > 1 ? 's' : ''}
                       </p>
-                      <p className="text-sm text-amber-600/80 dark:text-amber-400/60">
+                      <p className="text-sm text-amber-700 dark:text-amber-400">
                         Review and acknowledge compliance alerts
                       </p>
                     </div>
@@ -487,7 +488,7 @@ export function Dashboard() {
                       <p className="font-medium text-blue-700 dark:text-blue-400">
                         Period needs finalizing: {p.periodType}
                       </p>
-                      <p className="text-sm text-blue-600/80 dark:text-blue-400/60">
+                      <p className="text-sm text-blue-700 dark:text-blue-400">
                         {formatDate(p.startDate)} — {formatDate(p.endDate)}
                       </p>
                     </div>
@@ -703,35 +704,40 @@ export function Dashboard() {
                 {periodsLoading ? 'Loading...' : 'No periods yet'}
               </p>
             ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie
-                    data={periodStatusData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={70}
-                    paddingAngle={3}
-                    dataKey="value"
-                    label={({ name, percent }: any) => {
-                      const p = ((percent ?? 0) * 100).toFixed(0);
-                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                      return `${n} ${p}%`;
-                    }}
-                    style={{ fontSize: 10 }}
-                    cursor="pointer"
-                    onClick={(_: any, index: number) => {
-                      const entry = periodStatusData[index];
-                      if (entry) navigate(`/periods?status=${entry.name.toUpperCase()}`);
-                    }}
-                  >
-                    {periodStatusData.map((entry, index) => (
-                      <Cell key={index} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<ChartTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Period Status Distribution"
+                tableData={periodStatusData.map((d) => ({ label: d.name, value: d.value }))}
+              >
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={periodStatusData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={70}
+                      paddingAngle={3}
+                      dataKey="value"
+                      label={({ name, percent }: any) => {
+                        const p = ((percent ?? 0) * 100).toFixed(0);
+                        const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                        return `${n} ${p}%`;
+                      }}
+                      style={{ fontSize: 10 }}
+                      cursor="pointer"
+                      onClick={(_: any, index: number) => {
+                        const entry = periodStatusData[index];
+                        if (entry) navigate(`/periods?status=${entry.name.toUpperCase()}`);
+                      }}
+                    >
+                      {periodStatusData.map((entry, index) => (
+                        <Cell key={index} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<ChartTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             )}
           </CardContent>
         </Card>
@@ -748,25 +754,30 @@ export function Dashboard() {
                 <p className="text-sm text-muted-foreground">No active alerts</p>
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={alertSeverityData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Bar
-                    dataKey="value"
-                    name="Alerts"
-                    radius={[0, 4, 4, 0]}
-                    cursor="pointer"
-                    onClick={() => navigate('/alerts')}
-                  >
-                    {alertSeverityData.map((entry, index) => (
-                      <Cell key={index} fill={entry.fill} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Alert Severity Distribution"
+                tableData={alertSeverityData.map((d) => ({ label: d.name, value: d.value }))}
+              >
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={alertSeverityData} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar
+                      dataKey="value"
+                      name="Alerts"
+                      radius={[0, 4, 4, 0]}
+                      cursor="pointer"
+                      onClick={() => navigate('/alerts')}
+                    >
+                      {alertSeverityData.map((entry, index) => (
+                        <Cell key={index} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             )}
           </CardContent>
         </Card>
@@ -780,35 +791,43 @@ export function Dashboard() {
             {obligationStatusData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">No obligations</p>
             ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie
-                    data={obligationStatusData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={70}
-                    paddingAngle={3}
-                    dataKey="value"
-                    label={({ name, percent }: any) => {
-                      const p = ((percent ?? 0) * 100).toFixed(0);
-                      const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                      return `${n} ${p}%`;
-                    }}
-                    style={{ fontSize: 10 }}
-                    cursor="pointer"
-                    onClick={() => navigate('/obligations')}
-                  >
-                    {obligationStatusData.map((entry, index) => (
-                      <Cell key={index} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    content={<ChartTooltip />}
-                    formatter={(value: any, name: any) => [formatCurrency(value), name]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Obligation Status Distribution"
+                tableData={obligationStatusData.map((d) => ({
+                  label: d.name,
+                  value: formatCurrency(d.value),
+                }))}
+              >
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={obligationStatusData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={70}
+                      paddingAngle={3}
+                      dataKey="value"
+                      label={({ name, percent }: any) => {
+                        const p = ((percent ?? 0) * 100).toFixed(0);
+                        const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                        return `${n} ${p}%`;
+                      }}
+                      style={{ fontSize: 10 }}
+                      cursor="pointer"
+                      onClick={() => navigate('/obligations')}
+                    >
+                      {obligationStatusData.map((entry, index) => (
+                        <Cell key={index} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      content={<ChartTooltip />}
+                      formatter={(value: any, name: any) => [formatCurrency(value), name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             )}
           </CardContent>
         </Card>
@@ -832,35 +851,43 @@ export function Dashboard() {
                 {balancesLoading ? 'Loading...' : 'No tax accounts'}
               </p>
             ) : (
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart
-                  data={balanceChartData}
-                  margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 9 }}
-                    angle={-45}
-                    textAnchor="end"
-                    interval={0}
-                    height={70}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                    tick={{ fontSize: 11 }}
-                  />
-                  <Tooltip formatter={(value: any) => [formatCurrency(value), 'Balance']} />
-                  <Bar
-                    dataKey="balance"
-                    name="Balance"
-                    fill={COLORS.purple}
-                    radius={[4, 4, 0, 0]}
-                    cursor="pointer"
-                    onClick={() => navigate('/accounts')}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="Tax Account Balances"
+                tableData={balanceChartData.map((d) => ({
+                  label: d.name,
+                  value: formatCurrency(d.balance),
+                }))}
+              >
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart
+                    data={balanceChartData}
+                    margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 9 }}
+                      angle={-45}
+                      textAnchor="end"
+                      interval={0}
+                      height={70}
+                    />
+                    <YAxis
+                      tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <Tooltip formatter={(value: any) => [formatCurrency(value), 'Balance']} />
+                    <Bar
+                      dataKey="balance"
+                      name="Balance"
+                      fill={COLORS.purple}
+                      radius={[4, 4, 0, 0]}
+                      cursor="pointer"
+                      onClick={() => navigate('/accounts')}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             )}
           </CardContent>
         </Card>
@@ -877,49 +904,60 @@ export function Dashboard() {
             {basChartData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
             ) : (
-              <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
-                  <defs>
-                    <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="gradGST" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis
-                    dataKey="period"
-                    tick={{ fontSize: 9 }}
-                    angle={-45}
-                    textAnchor="end"
-                    interval={0}
-                    height={70}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                    tick={{ fontSize: 11 }}
-                  />
-                  <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
-                  <Legend />
-                  <Area
-                    type="monotone"
-                    dataKey="PAYGW"
-                    stroke={COLORS.blue}
-                    fill="url(#gradPAYGW)"
-                    strokeWidth={2}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="GST"
-                    stroke={COLORS.green}
-                    fill="url(#gradGST)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              <AccessibleChart
+                label="BAS Payment Trend"
+                tableData={basChartData.map((d) => ({
+                  label: d.period,
+                  value: `PAYGW: ${formatCurrency(d.PAYGW)}, GST: ${formatCurrency(d.GST)}`,
+                }))}
+              >
+                <ResponsiveContainer width="100%" height={260}>
+                  <AreaChart
+                    data={basChartData}
+                    margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
+                  >
+                    <defs>
+                      <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
+                        <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="gradGST" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
+                        <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                    <XAxis
+                      dataKey="period"
+                      tick={{ fontSize: 9 }}
+                      angle={-45}
+                      textAnchor="end"
+                      interval={0}
+                      height={70}
+                    />
+                    <YAxis
+                      tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
+                    <Legend />
+                    <Area
+                      type="monotone"
+                      dataKey="PAYGW"
+                      stroke={COLORS.blue}
+                      fill="url(#gradPAYGW)"
+                      strokeWidth={2}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="GST"
+                      stroke={COLORS.green}
+                      fill="url(#gradGST)"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </AccessibleChart>
             )}
           </CardContent>
         </Card>

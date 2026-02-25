@@ -6,7 +6,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { ShieldAlert, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -18,6 +18,7 @@ import { useIncidents, useResolveIncident, useApiClient } from '@/api/hooks';
 import type { IncidentItem } from '@/api/client';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatDate } from '@/lib/utils';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 const SEVERITY_OPTIONS = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
 
@@ -55,6 +56,11 @@ export function IncidentsPage() {
   const [newDescription, setNewDescription] = useState('');
   const [createError, setCreateError] = useState('');
   const [creating, setCreating] = useState(false);
+
+  const createDialogRef = useRef<HTMLDivElement>(null);
+  const resolveDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(createDialogRef, !!showCreate, () => setShowCreate(false));
+  useFocusTrap(resolveDialogRef, !!resolveTarget, () => setResolveTarget(null));
 
   const queryParams = {
     ...(severityFilter !== 'ALL' && { severity: severityFilter }),
@@ -226,6 +232,7 @@ export function IncidentsPage() {
       {/* Create Incident Dialog */}
       {showCreate && (
         <div
+          ref={createDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -335,6 +342,7 @@ export function IncidentsPage() {
       {/* Resolve Dialog */}
       {resolveTarget && (
         <div
+          ref={resolveDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           role="dialog"
           aria-modal="true"

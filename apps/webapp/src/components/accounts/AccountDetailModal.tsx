@@ -6,8 +6,10 @@
  * @module @clearcompliance/webapp
  */
 
+import { useRef } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
@@ -64,13 +66,16 @@ const ATO_LINKS: Record<string, { url: string; title: string }> = {
 
 export function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
   const atoLink = ATO_LINKS[account.accountType];
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true, onClose);
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Account Details"
+      aria-labelledby="account-detail-modal-title"
     >
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
@@ -80,7 +85,7 @@ export function AccountDetailModal({ account, onClose }: AccountDetailModalProps
         <Card>
           <CardHeader className="flex flex-row items-start justify-between">
             <div className="flex-1">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle id="account-detail-modal-title" className="flex items-center gap-2">
                 <span className="font-mono text-lg">{account.code}</span>
                 <Badge variant={typeVariant[account.accountType] || 'default'}>
                   {accountTypeLabels[account.accountType] || account.accountType}

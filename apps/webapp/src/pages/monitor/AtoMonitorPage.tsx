@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   Radar,
   Play,
@@ -40,6 +40,7 @@ import {
 } from '@/api/hooks';
 import { useToast } from '@/components/shared';
 import type { AtoMonitor, AtoMonitorEvent } from '@/api/client';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 function formatRelativeTime(dateStr: string): string {
   const date = new Date(dateStr);
@@ -131,6 +132,9 @@ export function AtoMonitorPage() {
   const [formName, setFormName] = useState('');
   const [formFrequency, setFormFrequency] = useState('daily');
   const [formEnabled, setFormEnabled] = useState(true);
+
+  const addModalRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(addModalRef, !!showAddModal, () => setShowAddModal(false));
 
   // Summary stats
   const stats = useMemo(() => {
@@ -508,6 +512,7 @@ export function AtoMonitorPage() {
       {/* Add/Edit URL Modal */}
       {showAddModal && (
         <div
+          ref={addModalRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

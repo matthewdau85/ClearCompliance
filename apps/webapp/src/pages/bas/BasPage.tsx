@@ -52,6 +52,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { AccessibleChart } from '@/components/ui/AccessibleChart';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 const COLORS = {
   blue: '#3b82f6',
@@ -282,6 +284,8 @@ function ConfirmAtoModal({
 }) {
   const [refNumber, setRefNumber] = useState('');
   const [error, setError] = useState('');
+  const confirmAtoDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(confirmAtoDialogRef, true, onClose);
 
   const handleSubmit = () => {
     const trimmed = refNumber.trim();
@@ -299,6 +303,7 @@ function ConfirmAtoModal({
 
   return (
     <div
+      ref={confirmAtoDialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       role="dialog"
       aria-modal="true"
@@ -512,6 +517,9 @@ export function BasPage() {
   const [adjustmentsSaving, setAdjustmentsSaving] = useState(false);
   const [deletingBasId, setDeletingBasId] = useState<string | null>(null);
   const [deleteBasConfirmId, setDeleteBasConfirmId] = useState<string | null>(null);
+
+  const deleteBasDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(deleteBasDialogRef, !!deleteBasConfirmId, () => setDeleteBasConfirmId(null));
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: basData, isLoading: basLoading } = useBasReturns(client);
@@ -1670,49 +1678,57 @@ export function BasPage() {
             <CardTitle className="text-sm font-medium">PAYGW & GST Trends Over Time</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
-                <defs>
-                  <linearGradient id="basGradPAYGW" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="basGradGST" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis
-                  dataKey="period"
-                  tick={{ fontSize: 9 }}
-                  angle={-45}
-                  textAnchor="end"
-                  interval={0}
-                  height={70}
-                />
-                <YAxis
-                  tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                  tick={{ fontSize: 11 }}
-                />
-                <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
-                <Legend />
-                <Area
-                  type="monotone"
-                  dataKey="PAYGW"
-                  stroke={COLORS.blue}
-                  fill="url(#basGradPAYGW)"
-                  strokeWidth={2}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="GST"
-                  stroke={COLORS.green}
-                  fill="url(#basGradGST)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <AccessibleChart
+              label="PAYGW and GST Trends Over Time"
+              tableData={basChartData.map((d) => ({
+                label: d.period,
+                value: `PAYGW ${formatCurrency(d.PAYGW)}, GST ${formatCurrency(d.GST)}`,
+              }))}
+            >
+              <ResponsiveContainer width="100%" height={280}>
+                <AreaChart data={basChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
+                  <defs>
+                    <linearGradient id="basGradPAYGW" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="basGradGST" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
+                      <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                  <XAxis
+                    dataKey="period"
+                    tick={{ fontSize: 9 }}
+                    angle={-45}
+                    textAnchor="end"
+                    interval={0}
+                    height={70}
+                  />
+                  <YAxis
+                    tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                    tick={{ fontSize: 11 }}
+                  />
+                  <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
+                  <Legend />
+                  <Area
+                    type="monotone"
+                    dataKey="PAYGW"
+                    stroke={COLORS.blue}
+                    fill="url(#basGradPAYGW)"
+                    strokeWidth={2}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="GST"
+                    stroke={COLORS.green}
+                    fill="url(#basGradGST)"
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </AccessibleChart>
           </CardContent>
         </Card>
       ) : !basLoading ? (
@@ -1835,6 +1851,7 @@ export function BasPage() {
       {/* Delete Draft BAS Confirmation Dialog */}
       {deleteBasConfirmId && (
         <div
+          ref={deleteBasDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"

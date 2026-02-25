@@ -480,7 +480,7 @@ export function BasWorkflowPage() {
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
           <div className="flex-1">
             <p className="text-red-700 dark:text-red-400 font-medium">BAS lodgment is overdue</p>
-            <p className="text-sm text-red-600/80 dark:text-red-400/60">
+            <p className="text-sm text-red-700 dark:text-red-400">
               The ATO charges General Interest Charge (GIC) on overdue amounts from the due date. A
               Failure to Lodge (FTL) penalty of $313 per 28-day period may also apply. Lodge and pay
               promptly to minimise charges.
