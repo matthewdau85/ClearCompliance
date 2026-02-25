@@ -241,7 +241,7 @@ Access logged (tokenId, timestamp, endpoint, useCount incremented)
 ### Production (Planned)
 - JWT tokens with RS256 signing
 - Token-based session management with configurable expiry
-- MFA for privileged operations (planned post-MVP)
+- MFA for privileged operations (implemented -- TOTP + WebAuthn, v1.8.0+)
 - Regulator tokens remain as bearer tokens (separate from user auth)
 
 ## 9. Multi-Tenant Isolation Architecture

@@ -501,7 +501,7 @@ Each sprint produces 2-4 commits following conventional commit format:
 | UX-5 | `feat(api): add sync status and offline queue endpoints`, `feat(webapp): add BottomSheet, MobileBasView, OfflineIndicator`, `feat(webapp): add pull-to-refresh and touch target enforcement` |
 | UX-6 | `perf(webapp): lazy load all pages, reduce bundle size`, `feat(webapp): add ApiErrorBoundary and consistent skeletons`, `feat(webapp): add nav prefetching on hover`, `feat(api): add /v1/health/detailed endpoint` |
 
-Tag after each sprint: `v1.35.0` (UX-1), `v1.36.0` (UX-2), `v1.41.0` (UX-3), `v1.38.0` (UX-4), `v1.39.0` (UX-5), `v1.40.0` (UX-6).
+Tag after each sprint: `v1.35.0` (UX-1), `v1.36.0` (UX-2), `v1.37.0` (UX-3), `v1.38.0` (UX-4), `v1.39.0` (UX-5), `v1.40.0` (UX-6).
 
 ---
 

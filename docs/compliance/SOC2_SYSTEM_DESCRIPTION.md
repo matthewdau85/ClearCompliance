@@ -116,7 +116,7 @@ The system is designed to meet the following requirements:
 | Shared Libraries | TypeScript | `packages/shared/` | Contracts, validators, utilities shared across applications |
 | Tax Plugins | TypeScript | `packages/plugins/` | 5 tax year plugins (au-2021 through au-2025), 8 tax types each |
 | Connectors | TypeScript | `packages/connectors/` | 17 mock-ready integration adapters |
-| Database ORM | Prisma | `infra/prisma/schema.prisma` | 45 models, 17 enums, migration-managed schema |
+| Database ORM | Prisma | `infra/prisma/schema.prisma` | 45 models, 23 enums, migration-managed schema |
 
 #### Security Components
 

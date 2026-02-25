@@ -3,7 +3,7 @@
 **Assessment Date:** 2026-02-25
 **Assessed Against:** ATO Compliance Audit 2025-26 (ATO_COMPLIANCE_AUDIT_2025-26.md)
 **Assessor:** Automated codebase analysis
-**Platform Version:** v1.34.0
+**Platform Version:** v1.41.0
 
 ---
 
@@ -782,7 +782,7 @@
 
 | # | Gap | Category | Effort | Deadline |
 |---|---|---|---|---|
-| 1 | SBR2/AS4/XBRL messaging not implemented | Connectors | HIGH (8-12 weeks) | Before ATO go-live |
+| 1 | ~~SBR2/AS4/XBRL messaging not implemented~~ — SBR2 XML serialization implemented (v1.37.0) | Connectors | CLOSED | — |
 | 2 | DSP registration not completed | Registration | Administrative | Before ATO go-live |
 | 3 | CAA client authorisation flow missing | Registration | MEDIUM (3-4 weeks) | Before ATO go-live |
 | 4 | TLS 1.3 not enforced for ATO calls | Security | LOW (1-2 days) | Already overdue (31 Jan 2026) |

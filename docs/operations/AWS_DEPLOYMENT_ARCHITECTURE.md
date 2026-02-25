@@ -39,7 +39,7 @@
 ### 1.2 Data Model Summary
 
 - **45 Prisma models** including: Period, PeriodSnapshot, User, Organisation, Account, LedgerEntry, IdempotencyRecord, ConnectorCredential, ConnectorIntegration, ConnectorSyncLog, ConnectorAccountMapping, RegulatorToken, AuditLog, SecurityAuditLog, EvidencePack, Obligation, Alert, Incident, BasReturn, BasField, TaxProfile, LearnCourse, LearnLesson, LearnProgress, LearnCertificate, AiAnomalyAlert, AiChatMessage, PayToAgreement, PayToPayment, IngestSweepLog, MfaSecret, MfaRecoveryCode, WebAuthnCredential, OutboundPayment, PaymentEvent, TrustHold, Subscription, BillingInvoice, OrgSettings
-- **17 enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
+- **23 enums**: PeriodType, PeriodStatus, LedgerEntryType, AccountType, Role, AlertSeverity, AlertType, ObligationType, ObligationStatus, IncidentSeverity, IncidentType, IntegrationStatus, SecurityEventSeverity, BasReturnStatus, PayToAgreementStatus, PayToPaymentStatus, AccessLevel, MfaMethod, ConnectorType, PaymentTimingStrategy
 - **60+ composite indexes** on `organisationId` + key fields (tenant isolation)
 - **20+ migrations** tracked in `infra/prisma/migrations/`
 
@@ -130,7 +130,7 @@ Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 | Authentication | JWT HS256 access tokens (15min) + SHA-256 hashed refresh tokens (7 days) |
 | MFA | TOTP (otplib, AES-256-GCM encrypted secrets) + WebAuthn (FIDO2 hardware keys) |
 | RBAC | 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR, AUDITOR), 48 actions, `authorizeOrThrow()` on every route |
-| Tenant isolation | Prisma middleware auto-injects `organisationId` on 49 models via AsyncLocalStorage |
+| Tenant isolation | Prisma middleware auto-injects `organisationId` on 45 models via AsyncLocalStorage |
 | Immutability | LedgerEntry + AuditLog: update/delete blocked at middleware |
 | Soft delete | Account, Obligation, Alert, Incident: `deletedAt` pattern |
 | Encryption at rest | AES-256-GCM for connector credentials |

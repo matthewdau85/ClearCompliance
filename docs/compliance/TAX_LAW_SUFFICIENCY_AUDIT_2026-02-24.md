@@ -20,7 +20,7 @@
 | **PAYG Instalments (Div 45)** | AMBER | Rate + amount methods with GDP uplift correct; no variation requests, no annual reconciliation |
 | **BAS Workflow** | AMBER | Full 40+ field calculation, auto-payment, evidence packs; no SBR integration, no refund retention handling |
 | **Record Retention** | AMBER | Append-only ledger + immutable audit log; no explicit 5-year policy enforcement or archival |
-| **Privacy (APPs)** | GREEN | Tenant isolation (49 models), AES-256-GCM, MFA, hash-chained audit; consent gate added for AI |
+| **Privacy (APPs)** | GREEN | Tenant isolation (45 models), AES-256-GCM, MFA, hash-chained audit; consent gate added for AI |
 | **TASA 2009/TPB** | RED | AGENT role exists but no TPB registration, no formal tax agent services disclaimer in product |
 | **Payments** | AMBER | PayTo/BPAY/NPP/EFT routing functional; no maker-checker, trust account is logical only, AFSL/AML-CTF unresolved |
 | **Update Pipeline** | AMBER | ATO monitor + plugin version system; no measured SLAs, no automated PR pipeline |
@@ -283,7 +283,7 @@ The system calculates standard due dates (28th for quarterly, 21st for monthly).
 #### A8.1 Tenant Isolation
 
 **Strong implementation:**
-- 49 models scoped by `organisationId` via Prisma middleware (`tenantIsolation.ts`)
+- 45 models scoped by `organisationId` via Prisma middleware (`tenantIsolation.ts`)
 - AsyncLocalStorage-based request context (default-deny)
 - Cross-tenant write attempts throw hard errors (not silent filters)
 - Read queries auto-filter by tenant context
@@ -463,7 +463,7 @@ The Anti-Money Laundering and Counter-Terrorism Financing Act 2006 applies to "d
 | Late law update | Tax | Medium | High | ATO monitor (daily), plugin version system | **Medium** | Implement SLA pipeline (G-19) |
 | BAS refund retained by ATO | Tax | High | Medium | None | **High** | Implement refund retention flow (G-07) |
 | SBR lodgment failure | Operations | N/A (not built) | High | Manual lodgment fallback | **High** | Build SBR integration (G-16) |
-| Cross-tenant data leak | Privacy | Low | Critical | Prisma middleware (49 models) | **Low** | Add RLS (G-18), pen-test |
+| Cross-tenant data leak | Privacy | Low | Critical | Prisma middleware (45 models) | **Low** | Add RLS (G-18), pen-test |
 | Payment without approval | Payments | Medium | High | RBAC (PAYTO_MANAGE) | **Medium** | Add maker-checker (G-24) |
 | AFSL breach | Legal | Medium | Critical | None (no legal opinion) | **High** | Obtain AFSL opinion (G-21) |
 | AML/CTF breach | Legal | Medium | Critical | None (no assessment) | **High** | Obtain AUSTRAC assessment (G-22) |

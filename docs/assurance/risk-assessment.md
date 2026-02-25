@@ -477,7 +477,7 @@ The following table shows the distribution of risks after mitigating controls ar
 |-----------|---------|--------|----------|--------|
 | MA-001 | R-001 | Implement PostgreSQL Row Level Security (RLS) policies | High | Planned |
 | MA-002 | R-002 | Implement automated JWT secret rotation with dual-key overlap | High | Planned |
-| MA-003 | R-003 | Implement MFA (TOTP + WebAuthn) for elevated operations | High | Planned |
+| MA-003 | R-003 | Implement MFA (TOTP + WebAuthn) for elevated operations | High | Implemented (v1.8.0+) |
 | MA-004 | R-005 | Add PostgreSQL trigger to enforce ledger immutability at database level | Medium | Planned |
 | MA-005 | R-006 | Implement automated daily hash chain verification with alerting | Medium | Planned |
 | MA-006 | R-007 | Implement Ed25519 signing key rotation with key ID tracking | Medium | Planned |

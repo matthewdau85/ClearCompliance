@@ -32,8 +32,8 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | Law / Regulation | Applies? | Why | Platform Component Affected | Risk if Non-Compliant |
 |---|---|---|---|---|
 | **ATO DSP Operational Security Framework** | YES | Mandatory for any software submitting data to ATO | DSP registration pathway, all security controls | Cannot integrate with ATO systems; cannot electronically lodge BAS |
-| **Standard Business Reporting (SBR2)** | YES (future) | ATO's mandated XML format for electronic BAS/STP lodgment | BAS service (currently no SBR2 export) | Cannot electronically lodge BAS — users must manually enter in myGov |
-| **Single Touch Payroll Phase 2 (STP2)** | YES (future) | Mandatory for employers from 1 July 2021; mandatory for closely-held from 1 July 2024 | Not yet implemented (types declared, no routes) | Cannot submit payroll events to ATO; limits platform utility |
+| **Standard Business Reporting (SBR2)** | YES (Implemented v1.37.0) | ATO's mandated XML format for electronic BAS/STP lodgment | SBR2 XML serialization service, BAS export | Cannot electronically lodge BAS — users must manually enter in myGov |
+| **Single Touch Payroll Phase 2 (STP2)** | YES (Implemented v1.37.0) | Mandatory for employers from 1 July 2021; mandatory for closely-held from 1 July 2024 | STP service with SBR submission | Cannot submit payroll events to ATO; limits platform utility |
 | **NAT 1004 (Schedule 1 — PAYGW)** | YES | ATO-published withholding coefficient tables | PAYGW calculator, au-2025 plugin | Incorrect withholding if coefficients outdated |
 | **NAT 3539 (Schedule 8 — STSL)** | YES | Study and Training Support Loans repayment schedule | PAYGW calculator STSL component | Incorrect STSL withholding |
 | **ATO Taxation Ruling TR 93/11** | YES | Rounding of PAYGW amounts | PAYGW calculator rounding logic | Minor calculation discrepancies |
@@ -135,8 +135,8 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | LCT (33% + thresholds) | **COMPLIANT** | lctCalculator.ts $80,567/$91,387 standard/efficient; tested | Low | — |
 | BAS field mapping (all labels) | **COMPLIANT** | basService.ts maps all W/G/T/F/5/6/7 labels with source entry IDs | Low | — |
 | BAS manual overrides (14 fields) | **COMPLIANT** | PATCH /bas/:id/adjustments with derived recalculation | Low | — |
-| SBR2 XML export for ATO lodgment | **NON-COMPLIANT** | No SBR2 XML generation exists | **Critical** | P1 |
-| STP Phase 2 submission | **NON-COMPLIANT** | Type declarations only (packages/connectors/src/ato/index.ts); no routes or services | **High** | P2 |
+| SBR2 XML export for ATO lodgment | **COMPLIANT** | SBR2 XML serialization implemented (v1.37.0) | Low | — |
+| STP Phase 2 submission | **COMPLIANT** | STP Phase 2 implemented with SBR submission (v1.37.0) | Low | — |
 | ATO conformance test pack verification | **UNVERIFIED** | Calculations tested internally but NOT verified against official ATO test packs | **High** | P1 |
 | Obligation tracking for all 9 tax types | **PARTIAL** | Only PAYGW_MONTHLY/QUARTERLY, GST_MONTHLY/QUARTERLY, BAS_ANNUAL in enum; missing FBT, PAYGI, SUPER, WET, LCT | **Medium** | P2 |
 | Medicare Levy in plugin manifest | **PARTIAL** | Calculator exists but 'MEDICARE' not in taxTypes array of au-2025 plugin manifest | **Low** | P3 |
@@ -580,7 +580,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | R-13 | **Audit trail tampering** — No DB-level immutability | Evidence Act 1995 | Low | High (evidence inadmissible) | **MEDIUM** | Implement PostgreSQL triggers + RLS |
 | R-14 | **Supplier compromise** — 0/8 critical suppliers security-assessed | ISO 27001 A.15 | Medium | Medium (supply chain attack) | **MEDIUM** | Complete supplier security assessments |
 | R-15 | **Incomplete obligation tracking** — Only PAYGW/GST tracked; FBT/Super/PAYGI missed | TAA s262A, SGA 1992 | Medium | Medium (missed client deadlines) | **MEDIUM** | Extend ObligationType enum to all 9 tax types |
-| R-16 | **SBR2 non-compliance** — Cannot electronically lodge BAS | ATO DSP requirements | High | Medium (limited platform utility) | **MEDIUM** | Implement SBR2 XML export |
+| R-16 | ~~**SBR2 non-compliance**~~ — **RESOLVED** (v1.37.0): SBR2 XML serialization implemented | ATO DSP requirements | Low | Low | **CLOSED** | — |
 | R-17 | **Cyber incident non-reporting** — New Cyber Security Act 2024 obligations unmapped | Cyber Security Act 2024 | Medium | Medium (civil penalties) | **MEDIUM** | Map Act obligations to IR procedures |
 | R-18 | **Backup compromise** — Audit logs can be rolled back via DB restore | TAA s262A record integrity | Low | Medium (record integrity loss) | **LOW** | Enable S3 Object Lock for backups; separate audit store |
 | R-19 | **Session hijacking** — JWT not bound to device/IP | Privacy Act APP 11 | Low | Medium (account compromise) | **LOW** | Implement token binding |

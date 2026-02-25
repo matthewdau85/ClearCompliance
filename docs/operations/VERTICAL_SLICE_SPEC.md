@@ -117,7 +117,7 @@ For BAS payable (Label 9 > 0):
 |----------|-------------|
 | **Security** | MFA/WebAuthn enforced for agents; APPs/NDB-ready incident playbook |
 | **Encryption** | AES-256-GCM for credentials; keys in AWS KMS with rotation schedule |
-| **Multi-tenancy** | Prisma tenant middleware (49 models) + PostgreSQL RLS (new) |
+| **Multi-tenancy** | Prisma tenant middleware (45 models) + PostgreSQL RLS (new) |
 | **Isolation tests** | Per-route tenant isolation assertions; red-team cross-tenant access |
 | **Auditability** | Append-only ledger; immutable AuditLog; hash-chained; full user/action trails |
 | **Performance** | BAS preparation < 5s; evidence pack generation < 10s; lodgment queue < 30s |

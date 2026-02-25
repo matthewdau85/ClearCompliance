@@ -20,7 +20,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | 1 | Test Suite | 5 | 5 | 2,764 tests across 159 test files |
 | 2 | CI Pipeline | 5 | 5 | 7 workflows: test, build, deploy, deploy-aws, security, release, terraform-plan |
 | 3 | Security Scanners | 5 | 5 | 7 scanners: npm audit, Snyk, CodeQL, Gitleaks, licence-checker, ESLint, SBOM |
-| 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 17 enums, 40+ indexes |
+| 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 23 enums, 40+ indexes |
 | 5 | RBAC | 5 | 5 | 5 roles, 80+ actions, authorizeOrThrow |
 | 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 32 tenant-scoped models |
 | 7 | Cryptography | 5 | 5 | AES-256-GCM, ED25519, SHA-256 |
@@ -76,7 +76,7 @@ Features: PostgreSQL service container with health checks, Codecov uploads, GHA 
 ### 4. Prisma Schema (5/5)
 
 - **45 Prisma models** (expanded from 18 at Sprint 10 to include PayTo, BAS, Learn, Outbound Payment, and other modules)
-- **17 enums** (expanded from 13 at Sprint 10 to include ConnectorType, PayToAgreementStatus, PayToPaymentStatus, and PaymentStatus)
+- **23 enums** (expanded from 13 at Sprint 10 to include ConnectorType, PayToAgreementStatus, PayToPaymentStatus, and PaymentStatus)
 - **40+ indexes:** Composite indexes on organisationId + key fields
 - **Relations:** Full referential integrity with cascade/restrict policies
 - **10 migrations:** Schema evolution tracked

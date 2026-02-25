@@ -17,23 +17,23 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,211 |
-| Total test files | 146 |
-| Webapp tests | 246 / 23 files |
-| API Gateway tests | 931 / 68 files |
+| Total tests | 2,764 |
+| Total test files | 159 |
+| Webapp tests | 286 / 22 files |
+| API Gateway tests | 1,422 / 93 files |
 | Shared tests | 476 / 24 files |
 | Plugin tests | 439 / 6 files |
 | Connector tests | 112 / 6 files |
-| HTTP endpoints (business) | 204 |
-| HTTP endpoints (total incl. health) | 206 |
-| Route files | 35 |
-| Prisma models | 43 |
+| HTTP endpoints (business) | 261 |
+| HTTP endpoints (total incl. health) | 263 |
+| Route files | 38 |
+| Prisma models | 45 |
 | Service files | 41 |
 | RBAC | 6 roles, 48 actions |
 | Tax types | 9 |
 | Connectors | 17 |
 | Version | v1.41.0 (display: 1.0) |
-| Source files | 462 |
+| Source files | 254 |
 | Pages | 50 |
 
 ---

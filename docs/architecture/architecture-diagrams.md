@@ -116,7 +116,7 @@ sequenceDiagram
     F->>F: localStorage.set(access + refresh)
     F-->>U: Redirect to /wizard
 
-    Note over U,DB: Login (no MFA)
+    Note over U,DB: Login (MFA via TOTP/WebAuthn)
     U->>F: Email + password
     F->>A: POST /v1/auth/login
     A->>A: validateCredentials()

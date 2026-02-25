@@ -161,4 +161,4 @@ When collaboration starts, enable on `main`:
 
 ---
 
-**Last Updated:** 2026-02-07 (v1.0.0 GA)
+**Last Updated:** 2026-02-26 (v1.41.0)

@@ -161,7 +161,7 @@ The SOC 2 boundary includes:
 **Coverage: 44/46 fully addressed (96%); 2 partially addressed; 0 gaps**
 
 Partial items:
-- CC6.4: Physical access — cloud provider responsibility (Physical Security Statement planned)
+- CC6.4: Physical access — cloud provider responsibility (Physical Security Statement documented (physical-security-statement.md))
 - A1.2: Environmental protections — cloud provider responsibility
 
 ## 6. Review and Approval

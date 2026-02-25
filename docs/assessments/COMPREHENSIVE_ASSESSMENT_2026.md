@@ -19,7 +19,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | ATO / Tax Compliance | 93/100 | 2024-25 and 2025-26 rates correct; all calculators implemented |
 | Legal / Regulatory | 85/100 | Audit trail excellent; Medicare levy implemented |
 | Security & Privacy | 91/100 | JWT auth, tenant isolation, encryption |
-| Technical Quality | 92/100 | Clean architecture, 1,100+ tests, TypeScript strict, 0 failures |
+| Technical Quality | 92/100 | Clean architecture, 2,764 tests, TypeScript strict, 0 failures |
 | Stakeholder / Business | 82/100 | Differentiated product; reporting gaps |
 | Operational Readiness | 79/100 | AWS IaC ready; monitoring gaps |
 
@@ -202,7 +202,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 | Calculator coverage (Medicare, PAYGI) | 95/100 | 15% | 14.25 |
 | **TOTAL** | | **100%** | **93.00** |
 
-**ATO Score: 93/100** — All 4 critical gaps closed. Remaining 7 points: STP integration not implemented.
+**ATO Score: 93/100** — All 4 critical gaps closed. STP Phase 2 implemented (v1.37.0).
 
 ---
 
@@ -328,9 +328,9 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Metric | Value |
 |---|---|
 | TypeScript strict mode | Yes |
-| Source files | 462 total |
-| Route files | 35 |
-| HTTP endpoints | 204 |
+| Source files | 254 total |
+| Route files | 38 |
+| HTTP endpoints | 261 |
 | Zod validation | All endpoints |
 | ESLint + Prettier | Enforced in CI |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 462 source files, 2,764 tests, 261 HTTP endpoints, 120+ documentation files*
+*Total codebase: 254 source files, 2,764 tests, 261 HTTP endpoints, 120+ documentation files*

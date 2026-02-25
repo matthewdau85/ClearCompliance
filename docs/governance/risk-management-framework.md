@@ -133,7 +133,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 3 (Possible) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **High** |
-| **Controls** | RBAC (5 roles); Prisma tenant isolation (45 models); server-side org scoping; cross-tenant 404; rate limiting |
+| **Controls** | RBAC (6 roles); Prisma tenant isolation (45 models); server-side org scoping; cross-tenant 404; rate limiting |
 | **Residual Likelihood** | 1 (Rare) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Medium** |
@@ -278,7 +278,7 @@ Risks are identified through:
 | **Inherent Likelihood** | 5 (Almost Certain) |
 | **Inherent Impact** | 5 (Severe) |
 | **Inherent Risk** | **Critical** |
-| **Controls** | Documented as MVP limitation; JWT with RS256 planned for production; network-level access controls as interim measure |
+| **Controls** | Documented as MVP limitation; JWT authentication implemented (v1.3.0+); network-level access controls as interim measure |
 | **Residual Likelihood** | 4 (Likely) |
 | **Residual Impact** | 5 (Severe) |
 | **Residual Risk** | **Critical** |

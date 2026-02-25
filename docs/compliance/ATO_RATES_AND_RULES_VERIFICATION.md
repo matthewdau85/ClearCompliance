@@ -363,11 +363,11 @@ Effective from: 1 July 2025
 | GST | 10% | 10% | Unchanged |
 | Super Guarantee | 11.5% | **12%** | Rate increase |
 | FBT | 47% | 47% | Unchanged |
-| Medicare Levy | Not implemented | 2% + surcharge | New in 2025-26 |
-| PAYG Instalments | Not implemented | 4% GDP uplift | New in 2025-26 |
-| Fuel Tax Credits | Not implemented | Per-litre rates | New in 2025-26 |
-| WET | Not implemented | 29% | New in 2025-26 |
-| LCT | Not implemented | 33% | New in 2025-26 |
+| Medicare Levy | Implemented | 2% + surcharge | New in 2025-26 |
+| PAYG Instalments | Implemented | 4% GDP uplift | New in 2025-26 |
+| Fuel Tax Credits | Implemented | Per-litre rates | New in 2025-26 |
+| WET | Implemented | 29% | New in 2025-26 |
+| LCT | Implemented | 33% | New in 2025-26 |
 | Penalties/GIC | 11.36% | 11.22% | Rate decreased |
 
 ---

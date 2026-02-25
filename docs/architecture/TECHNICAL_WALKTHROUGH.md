@@ -46,7 +46,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 35 route modules (~261 endpoints)
+│   │   │   ├── routes/       # 38 route modules (~261 endpoints)
 │   │   │   ├── services/     # 41 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -355,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-35 route modules register ~261 HTTP endpoints under `/v1/`:
+38 route modules register ~261 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.41.0*
-*Source: 462 files, 45 models, ~261 endpoints, 2,764 tests*
+*Source: 254 files, 45 models, ~261 endpoints, 2,764 tests*

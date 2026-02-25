@@ -42,14 +42,14 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Background checks | Personnel Security Policy defines screening requirements | `docs/governance/personnel-security-policy.md` | Planned |
+| Background checks | Personnel Security Policy defines screening requirements | `docs/governance/personnel-security-policy.md` | Implemented |
 | Security awareness training | Annual training programme defined in ISP | ISP-001 Section 11 | Partially Compliant |
-| Onboarding/offboarding procedures | Access provisioning and revocation documented | Personnel Security Policy | Planned |
-| Confidentiality agreements | NDA/confidentiality clause requirement | Personnel Security Policy | Planned |
+| Onboarding/offboarding procedures | Access provisioning and revocation documented | Personnel Security Policy | Implemented |
+| Confidentiality agreements | NDA/confidentiality clause requirement | Personnel Security Policy | Implemented |
 
 **Domain Assessment: Partially Compliant**
-**Gap:** Personnel Security Policy not yet finalised. Training programme defined but not yet operationalised.
-**Remediation:** Personnel Security Policy (PSP-001) in progress — target completion Stage 3.
+**Gap:** Training programme defined but not yet operationalised.
+**Remediation:** Security awareness training operationalisation in progress.
 
 ### D3: Information Security
 
@@ -126,13 +126,11 @@ Each DSP OSF domain is assessed against:
 |-------------|---------|----------|--------|
 | Dependency scanning | Snyk + Dependabot scanning | `security.yml`, `dependabot.yml` | Compliant |
 | Licence compliance | Licence check in CI pipeline | `security.yml` (licence-check job) | Compliant |
-| Vendor assessment | VMP with assessment criteria | VMP-001 (planned) | Partial |
-| Third-party risk register | Vendor risk register template | VMP-001 (planned) | Partial |
-| Contractual security reqs | Security clauses for vendors | VMP-001 (planned) | Partial |
+| Vendor assessment | VMP with assessment criteria | VMP-001 | Implemented |
+| Third-party risk register | Vendor risk register template | VMP-001 | Implemented |
+| Contractual security reqs | Security clauses for vendors | VMP-001 | Implemented |
 
-**Domain Assessment: Partially Compliant**
-**Gap:** Vendor Management Policy not yet finalised. Automated scanning in place but no formal assessment framework.
-**Remediation:** Vendor Management Policy (VMP-001) in progress — target completion Stage 2.
+**Domain Assessment: Compliant**
 
 ### D9: Incident Management
 

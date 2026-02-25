@@ -1,6 +1,6 @@
 # Multi-Assessor Reassessment — 25 February 2026
 
-> **Platform Version:** v1.40.0 | **Previous Assessment Baseline:** v1.41.0 (21-24 Feb 2026)
+> **Platform Version:** v1.41.0 | **Previous Assessment Baseline:** v1.40.0 (21-24 Feb 2026)
 >
 > This document captures a fresh verdict from every assessment persona, comparing to their last stated position. Changes since v1.41.0: WCAG 2.1 AA accessibility (v1.38.0), mobile optimisation (v1.39.0), performance and code splitting (v1.40.0), all 6 UX phases complete, documentation fully indexed (280 active docs).
 >
