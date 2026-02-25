@@ -2,15 +2,20 @@
 -- Runs AFTER phase3_schema_hardening to catch any edge cases.
 -- Handles all database states without subqueries in USING clause (avoids 0A000).
 --
--- For each of the 3 status columns:
---   1. CREATE TYPE IF NOT EXISTS (idempotent via DO block)
---   2. Skip if column is already the target enum type (via pg_attribute/pg_type)
---   3. DROP DEFAULT (prevents 42804 cast error)
---   4. ALTER COLUMN TYPE using CASE expression (no subqueries)
---   5. SET DEFAULT to valid enum label
+-- IMPORTANT: Partial unique indexes from migration 20260221 have WHERE clauses
+-- that compare "status" with text literals. If the column is still text and we
+-- need to ALTER COLUMN TYPE, those indexes must be dropped first to avoid
+-- 42883 (operator does not exist: enum <> text), then recreated with casts.
 --
 -- All enum labels match Prisma schema exactly (UPPER CASE).
 -- ASCII only. No subqueries in transform expressions.
+
+-- =============================================================================
+-- PRE-STEP: Drop partial indexes that reference status columns as text.
+-- DROP IF EXISTS is safe whether phase3 already handled this or not.
+-- =============================================================================
+DROP INDEX IF EXISTS "bas_return_org_period_active";
+DROP INDEX IF EXISTS "payto_payment_bas_return_active";
 
 -- ============================================================================
 -- 1. BasReturn.status -> BasReturnStatus {DRAFT, LODGED, PAID, REJECTED}
@@ -177,3 +182,16 @@ BEGIN
 
   ALTER TABLE "payto_payments" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToPaymentStatus";
 END $$;
+
+-- =============================================================================
+-- POST-STEP: Recreate partial indexes with enum-typed predicates.
+-- These were dropped at the top to avoid 42883 during ALTER COLUMN TYPE.
+-- CREATE ... IF NOT EXISTS is safe if phase3 already recreated them.
+-- =============================================================================
+CREATE UNIQUE INDEX IF NOT EXISTS "bas_return_org_period_active"
+  ON "bas_returns" ("organisationId", "periodId")
+  WHERE "status" != 'REJECTED'::"BasReturnStatus";
+
+CREATE UNIQUE INDEX IF NOT EXISTS "payto_payment_bas_return_active"
+  ON "payto_payments" ("basReturnId")
+  WHERE "status" NOT IN ('REVERSED'::"PayToPaymentStatus", 'FAILED'::"PayToPaymentStatus");

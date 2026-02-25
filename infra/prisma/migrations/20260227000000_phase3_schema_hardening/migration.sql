@@ -1,6 +1,18 @@
 -- Phase 3 Schema Hardening Migration
 -- Items: 3.2a-h from UGRP-001
 -- Fully idempotent: safe to re-run if partially applied or if fix migration ran first.
+--
+-- IMPORTANT: Partial unique indexes from migration 20260221 reference "status"
+-- columns with text-typed predicates (WHERE "status" != 'REJECTED'). These MUST
+-- be dropped BEFORE ALTER COLUMN TYPE and recreated AFTER with enum-typed casts,
+-- otherwise PostgreSQL raises 42883 (operator does not exist: enum <> text).
+
+-- =============================================================================
+-- PRE-STEP: Drop partial indexes that reference status columns as text.
+-- These will be recreated after the enum conversion with proper casts.
+-- =============================================================================
+DROP INDEX IF EXISTS "bas_return_org_period_active";
+DROP INDEX IF EXISTS "payto_payment_bas_return_active";
 
 -- =============================================================================
 -- 3.2a: BasReturn.status -> BasReturnStatus enum
@@ -95,6 +107,18 @@ BEGIN
     ALTER TABLE "payto_payments" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToPaymentStatus";
   END IF;
 END $$;
+
+-- =============================================================================
+-- POST-STEP: Recreate partial indexes with enum-typed predicates.
+-- These were dropped at the top to avoid 42883 during ALTER COLUMN TYPE.
+-- =============================================================================
+CREATE UNIQUE INDEX IF NOT EXISTS "bas_return_org_period_active"
+  ON "bas_returns" ("organisationId", "periodId")
+  WHERE "status" != 'REJECTED'::"BasReturnStatus";
+
+CREATE UNIQUE INDEX IF NOT EXISTS "payto_payment_bas_return_active"
+  ON "payto_payments" ("basReturnId")
+  WHERE "status" NOT IN ('REVERSED'::"PayToPaymentStatus", 'FAILED'::"PayToPaymentStatus");
 
 -- =============================================================================
 -- 3.2d: BasReturn.payToPaymentId -> foreign key relation
