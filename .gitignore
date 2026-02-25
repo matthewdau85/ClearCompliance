@@ -86,6 +86,7 @@ codebase.txt
 CODEBASE.txt
 
 # Sensitive docs directories (entire directories)
+docs/analysis/
 docs/executive/
 docs/csf/
 docs/partnerships/
