@@ -1,9 +1,10 @@
 -- Self-healing fix for status enum conversions
--- Handles all database states without subqueries in USING clause (avoids 0A000)
+-- Runs AFTER phase3_schema_hardening to catch any edge cases.
+-- Handles all database states without subqueries in USING clause (avoids 0A000).
 --
 -- For each of the 3 status columns:
 --   1. CREATE TYPE IF NOT EXISTS (idempotent via DO block)
---   2. Skip if column is already the target enum type
+--   2. Skip if column is already the target enum type (via pg_attribute/pg_type)
 --   3. DROP DEFAULT (prevents 42804 cast error)
 --   4. ALTER COLUMN TYPE using CASE expression (no subqueries)
 --   5. SET DEFAULT to valid enum label
@@ -25,13 +26,16 @@ BEGIN
     CREATE TYPE "BasReturnStatus" AS ENUM ('DRAFT', 'LODGED', 'PAID', 'REJECTED');
   END IF;
 
-  -- Skip if column is already the enum type
+  -- Skip if column is already the enum type (use pg_attribute for exact match)
   IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = 'bas_returns'
-      AND column_name = 'status'
-      AND udt_name = 'BasReturnStatus'
+    SELECT 1 FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace ns ON ns.oid = c.relnamespace
+    JOIN pg_type t ON t.oid = a.atttypid
+    WHERE ns.nspname = 'public'
+      AND c.relname = 'bas_returns'
+      AND a.attname = 'status'
+      AND t.typname = 'BasReturnStatus'
   ) THEN
     ALTER TABLE "bas_returns" ALTER COLUMN "status" SET DEFAULT 'DRAFT'::"BasReturnStatus";
     RETURN;
@@ -81,11 +85,14 @@ BEGIN
   END IF;
 
   IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = 'payto_agreements'
-      AND column_name = 'status'
-      AND udt_name = 'PayToAgreementStatus'
+    SELECT 1 FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace ns ON ns.oid = c.relnamespace
+    JOIN pg_type t ON t.oid = a.atttypid
+    WHERE ns.nspname = 'public'
+      AND c.relname = 'payto_agreements'
+      AND a.attname = 'status'
+      AND t.typname = 'PayToAgreementStatus'
   ) THEN
     ALTER TABLE "payto_agreements" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToAgreementStatus";
     RETURN;
@@ -131,11 +138,14 @@ BEGIN
   END IF;
 
   IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = 'payto_payments'
-      AND column_name = 'status'
-      AND udt_name = 'PayToPaymentStatus'
+    SELECT 1 FROM pg_attribute a
+    JOIN pg_class c ON c.oid = a.attrelid
+    JOIN pg_namespace ns ON ns.oid = c.relnamespace
+    JOIN pg_type t ON t.oid = a.atttypid
+    WHERE ns.nspname = 'public'
+      AND c.relname = 'payto_payments'
+      AND a.attname = 'status'
+      AND t.typname = 'PayToPaymentStatus'
   ) THEN
     ALTER TABLE "payto_payments" ALTER COLUMN "status" SET DEFAULT 'PENDING'::"PayToPaymentStatus";
     RETURN;
