@@ -1,9 +1,9 @@
 # UX Phased Delivery Plan
 
-**Version:** 1.3
+**Version:** 1.4
 **Date:** 2026-02-25
-**Status:** In Progress (5 of 6 phases complete)
-**Platform Version:** 1.39.0
+**Status:** COMPLETE (6 of 6 phases complete)
+**Platform Version:** 1.40.0
 
 ---
 
@@ -463,7 +463,10 @@ Phase 2 (unified workflow) should be complete so that the mobile BAS view can le
 
 ---
 
-## Phase 6: Performance and Polish
+## Phase 6: Performance and Polish — COMPLETE
+
+> **Status:** COMPLETE — committed 25 Feb 2026
+> **Implemented:** React.lazy() on all 36 page components with Suspense boundaries (DashboardSkeleton, TablePageSkeleton, PageSkeleton fallbacks), React Query global defaults (30s stale, 5min gc, retry 1, refetchOnWindowFocus), ApiErrorBoundary wrapping Outlet in Layout (network/401/403/500 contextual messages), usePrefetch hook on Sidebar nav hover, PageSkeleton generic skeleton, GET /health/detailed endpoint with DB latency check.
 
 ### Goal
 

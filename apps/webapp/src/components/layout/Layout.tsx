@@ -14,7 +14,13 @@ import { ContextBar } from './ContextBar';
 import { Sidebar, MobileSidebar } from './Sidebar';
 import { MobileTabBar } from './MobileTabBar';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { DemoBanner, DemoWatermark, ReadOnlyBanner, LegalDisclaimer } from '@/components/shared';
+import {
+  DemoBanner,
+  DemoWatermark,
+  ReadOnlyBanner,
+  LegalDisclaimer,
+  ApiErrorBoundary,
+} from '@/components/shared';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { OfflineIndicator } from '@/components/mobile/OfflineIndicator';
 
@@ -54,7 +60,9 @@ export function Layout() {
           role="main"
         >
           <Breadcrumb />
-          <Outlet />
+          <ApiErrorBoundary>
+            <Outlet />
+          </ApiErrorBoundary>
         </main>
       </div>
 

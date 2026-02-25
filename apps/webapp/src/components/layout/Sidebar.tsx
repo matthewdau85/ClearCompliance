@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { usePrefetch } from '@/hooks/usePrefetch';
 import {
   LayoutDashboard,
   ListChecks,
@@ -173,6 +174,7 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { filteredGroups, isActive } = useFilteredNavGroups();
+  const prefetch = usePrefetch();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'Do Now': true,
     Manage: true,
@@ -234,6 +236,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                         : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                     )}
                     aria-current={active ? 'page' : undefined}
+                    onMouseEnter={() => prefetch(item.href)}
                   >
                     <Icon className={cn('flex-shrink-0', collapsed ? 'h-5 w-5' : 'h-4 w-4')} />
                     {!collapsed && <span className="truncate">{item.label}</span>}

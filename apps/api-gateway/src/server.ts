@@ -234,6 +234,30 @@ async function main() {
     };
   });
 
+  // Detailed health check — for frontend diagnostics
+  app.get('/health/detailed', async (request) => {
+    const start = Date.now();
+    let dbStatus: 'ok' | 'degraded' | 'down' = 'ok';
+    let dbLatency = 0;
+
+    try {
+      const dbStart = Date.now();
+      await request.server.prisma.$queryRaw`SELECT 1`;
+      dbLatency = Date.now() - dbStart;
+      if (dbLatency > 500) dbStatus = 'degraded';
+    } catch {
+      dbStatus = 'down';
+      dbLatency = Date.now() - start;
+    }
+
+    return {
+      api: 'ok',
+      database: dbStatus,
+      latency: { db: dbLatency },
+      uptime: Math.round(process.uptime()),
+    };
+  });
+
   // API v1 routes — all business endpoints under /v1/ prefix (M2)
   await app.register(
     async function v1Routes(v1) {

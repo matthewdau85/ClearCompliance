@@ -2,10 +2,12 @@
  * Main Application Component
  *
  * Sets up routing and providers including authentication and UX-Compliance contexts.
+ * Page components are lazily loaded with React.lazy() and Suspense boundaries.
  *
  * @module @clearcompliance/webapp
  */
 
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
@@ -16,44 +18,122 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { PeriodProvider } from '@/contexts/PeriodContext';
 import { TaxSpecProvider } from '@/contexts/TaxSpecContext';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import { LoginPage } from '@/pages/auth/LoginPage';
-import { SignupPage } from '@/pages/auth/SignupPage';
-import { MfaVerifyPage } from '@/pages/auth/MfaVerifyPage';
-import { XeroCallbackPage } from '@/pages/auth/XeroCallbackPage';
-import { StartupWizard } from '@/pages/wizard/StartupWizard';
-import { Dashboard } from '@/pages/dashboard/Dashboard';
-import { PeriodsPage } from '@/pages/periods/PeriodsPage';
-import { PeriodDetailPage } from '@/pages/periods/PeriodDetailPage';
-import { LedgerPage } from '@/pages/ledger/LedgerPage';
-import { EvidencePage } from '@/pages/evidence/EvidencePage';
-import { IntegrationsPage } from '@/pages/integrations/IntegrationsPage';
-import { ObligationsPage } from '@/pages/obligations/ObligationsPage';
-import { AlertsPage } from '@/pages/alerts/AlertsPage';
-import { IncidentsPage } from '@/pages/incidents/IncidentsPage';
-import { BasPage } from '@/pages/bas/BasPage';
-import { AiPage } from '@/pages/ai/AiPage';
-import { LearnPage } from '@/pages/learn/LearnPage';
-import { AuditPage } from '@/pages/audit/AuditPage';
-import { RegulatorPortalPage } from '@/pages/regulator/RegulatorPortalPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
-import { ProfilePage } from '@/pages/profile/ProfilePage';
-import { HelpPage } from '@/pages/help/HelpPage';
-import { TaxCalculatorPage } from '@/pages/tax/TaxCalculatorPage';
-import { AccountsPage } from '@/pages/accounts/AccountsPage';
-import { RegulatorTokensPage } from '@/pages/tokens/RegulatorTokensPage';
-import { AllocationsPage } from '@/pages/allocations/AllocationsPage';
-import { ReconciliationPage } from '@/pages/reconciliation/ReconciliationPage';
-import { PayToPage } from '@/pages/payto/PayToPage';
-import { TrustAccountsPage } from '@/pages/trust/TrustAccountsPage';
-import { AgentClientsPage } from '@/pages/agents/AgentClientsPage';
-import { BillingPage } from '@/pages/billing/BillingPage';
-import { TeamPage } from '@/pages/team/TeamPage';
-import { BasWorkflowPage } from '@/pages/workflow/BasWorkflowPage';
-import { AtoMonitorPage } from '@/pages/monitor/AtoMonitorPage';
-import { LegalPage } from '@/pages/legal/LegalPage';
-import { NotFound } from '@/pages/NotFound';
 import { ScrollToTop } from '@/components/shared/ScrollToTop';
 import { RoleGuard } from '@/components/shared/RoleGuard';
+import { PageSkeleton } from '@/components/shared/PageSkeleton';
+import { DashboardSkeleton, TablePageSkeleton } from '@/components/shared/Skeleton';
+
+// --- Lazy-loaded page components ---
+
+// Auth pages (public)
+const LoginPage = lazy(() =>
+  import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
+);
+const SignupPage = lazy(() =>
+  import('./pages/auth/SignupPage').then((m) => ({ default: m.SignupPage })),
+);
+const MfaVerifyPage = lazy(() =>
+  import('./pages/auth/MfaVerifyPage').then((m) => ({ default: m.MfaVerifyPage })),
+);
+const XeroCallbackPage = lazy(() =>
+  import('./pages/auth/XeroCallbackPage').then((m) => ({ default: m.XeroCallbackPage })),
+);
+
+// Wizard
+const StartupWizard = lazy(() =>
+  import('./pages/wizard/StartupWizard').then((m) => ({ default: m.StartupWizard })),
+);
+
+// Dashboard
+const Dashboard = lazy(() =>
+  import('./pages/dashboard/Dashboard').then((m) => ({ default: m.Dashboard })),
+);
+
+// Table-heavy / data pages
+const PeriodsPage = lazy(() =>
+  import('./pages/periods/PeriodsPage').then((m) => ({ default: m.PeriodsPage })),
+);
+const PeriodDetailPage = lazy(() =>
+  import('./pages/periods/PeriodDetailPage').then((m) => ({ default: m.PeriodDetailPage })),
+);
+const LedgerPage = lazy(() =>
+  import('./pages/ledger/LedgerPage').then((m) => ({ default: m.LedgerPage })),
+);
+const AccountsPage = lazy(() =>
+  import('./pages/accounts/AccountsPage').then((m) => ({ default: m.AccountsPage })),
+);
+const AlertsPage = lazy(() =>
+  import('./pages/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })),
+);
+const ObligationsPage = lazy(() =>
+  import('./pages/obligations/ObligationsPage').then((m) => ({ default: m.ObligationsPage })),
+);
+const AllocationsPage = lazy(() =>
+  import('./pages/allocations/AllocationsPage').then((m) => ({ default: m.AllocationsPage })),
+);
+const ReconciliationPage = lazy(() =>
+  import('./pages/reconciliation/ReconciliationPage').then((m) => ({
+    default: m.ReconciliationPage,
+  })),
+);
+const IncidentsPage = lazy(() =>
+  import('./pages/incidents/IncidentsPage').then((m) => ({ default: m.IncidentsPage })),
+);
+const AuditPage = lazy(() =>
+  import('./pages/audit/AuditPage').then((m) => ({ default: m.AuditPage })),
+);
+const EvidencePage = lazy(() =>
+  import('./pages/evidence/EvidencePage').then((m) => ({ default: m.EvidencePage })),
+);
+const LearnPage = lazy(() =>
+  import('./pages/learn/LearnPage').then((m) => ({ default: m.LearnPage })),
+);
+const TeamPage = lazy(() => import('./pages/team/TeamPage').then((m) => ({ default: m.TeamPage })));
+const RegulatorTokensPage = lazy(() =>
+  import('./pages/tokens/RegulatorTokensPage').then((m) => ({ default: m.RegulatorTokensPage })),
+);
+
+// Other pages (use PageSkeleton)
+const BasPage = lazy(() => import('./pages/bas/BasPage').then((m) => ({ default: m.BasPage })));
+const BasWorkflowPage = lazy(() =>
+  import('./pages/workflow/BasWorkflowPage').then((m) => ({ default: m.BasWorkflowPage })),
+);
+const TaxCalculatorPage = lazy(() =>
+  import('./pages/tax/TaxCalculatorPage').then((m) => ({ default: m.TaxCalculatorPage })),
+);
+const IntegrationsPage = lazy(() =>
+  import('./pages/integrations/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })),
+);
+const PayToPage = lazy(() =>
+  import('./pages/payto/PayToPage').then((m) => ({ default: m.PayToPage })),
+);
+const TrustAccountsPage = lazy(() =>
+  import('./pages/trust/TrustAccountsPage').then((m) => ({ default: m.TrustAccountsPage })),
+);
+const AiPage = lazy(() => import('./pages/ai/AiPage').then((m) => ({ default: m.AiPage })));
+const RegulatorPortalPage = lazy(() =>
+  import('./pages/regulator/RegulatorPortalPage').then((m) => ({ default: m.RegulatorPortalPage })),
+);
+const SettingsPage = lazy(() =>
+  import('./pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
+const ProfilePage = lazy(() =>
+  import('./pages/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const AgentClientsPage = lazy(() =>
+  import('./pages/agents/AgentClientsPage').then((m) => ({ default: m.AgentClientsPage })),
+);
+const BillingPage = lazy(() =>
+  import('./pages/billing/BillingPage').then((m) => ({ default: m.BillingPage })),
+);
+const AtoMonitorPage = lazy(() =>
+  import('./pages/monitor/AtoMonitorPage').then((m) => ({ default: m.AtoMonitorPage })),
+);
+const LegalPage = lazy(() =>
+  import('./pages/legal/LegalPage').then((m) => ({ default: m.LegalPage })),
+);
+const HelpPage = lazy(() => import('./pages/help/HelpPage').then((m) => ({ default: m.HelpPage })));
+const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 // Capacitor native platforms (iOS/Android) use file:// or capacitor:// protocol
 // which doesn't support the History API. Use HashRouter for native, BrowserRouter for web/desktop.
@@ -67,9 +147,10 @@ const Router = isNativeMobile ? HashRouter : BrowserRouter;
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60, // 1 minute
+      staleTime: 30_000,
+      gcTime: 300_000,
       retry: 1,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
     },
     mutations: {
       retry: 0,
@@ -91,17 +172,47 @@ function App() {
                     <TourProvider>
                       <Routes>
                         {/* Public routes */}
-                        <Route path="/login" element={<LoginPage />} />
-                        <Route path="/signup" element={<SignupPage />} />
-                        <Route path="/mfa-verify" element={<MfaVerifyPage />} />
-                        <Route path="/auth/xero/callback" element={<XeroCallbackPage />} />
+                        <Route
+                          path="/login"
+                          element={
+                            <Suspense fallback={<PageSkeleton />}>
+                              <LoginPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/signup"
+                          element={
+                            <Suspense fallback={<PageSkeleton />}>
+                              <SignupPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/mfa-verify"
+                          element={
+                            <Suspense fallback={<PageSkeleton />}>
+                              <MfaVerifyPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/auth/xero/callback"
+                          element={
+                            <Suspense fallback={<PageSkeleton />}>
+                              <XeroCallbackPage />
+                            </Suspense>
+                          }
+                        />
 
                         {/* Wizard (protected, no Layout) */}
                         <Route
                           path="/wizard"
                           element={
                             <ProtectedRoute>
-                              <StartupWizard />
+                              <Suspense fallback={<PageSkeleton />}>
+                                <StartupWizard />
+                              </Suspense>
                             </ProtectedRoute>
                           }
                         />
@@ -115,19 +226,77 @@ function App() {
                             </ProtectedRoute>
                           }
                         >
-                          <Route index element={<Dashboard />} />
-                          <Route path="workflow" element={<BasWorkflowPage />} />
-                          <Route path="periods" element={<PeriodsPage />} />
-                          <Route path="periods/:periodId" element={<PeriodDetailPage />} />
-                          <Route path="ledger" element={<LedgerPage />} />
-                          <Route path="bas" element={<BasPage />} />
-                          <Route path="tax" element={<TaxCalculatorPage />} />
-                          <Route path="accounts" element={<AccountsPage />} />
+                          <Route
+                            index
+                            element={
+                              <Suspense fallback={<DashboardSkeleton />}>
+                                <Dashboard />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="workflow"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <BasWorkflowPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="periods"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <PeriodsPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="periods/:periodId"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <PeriodDetailPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="ledger"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <LedgerPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="bas"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <BasPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="tax"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <TaxCalculatorPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="accounts"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <AccountsPage />
+                              </Suspense>
+                            }
+                          />
                           <Route
                             path="allocations"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
-                                <AllocationsPage />
+                                <Suspense fallback={<TablePageSkeleton />}>
+                                  <AllocationsPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -135,7 +304,9 @@ function App() {
                             path="reconciliation"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN', 'AGENT']}>
-                                <ReconciliationPage />
+                                <Suspense fallback={<TablePageSkeleton />}>
+                                  <ReconciliationPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -143,7 +314,9 @@ function App() {
                             path="payto"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
-                                <PayToPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <PayToPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -151,31 +324,93 @@ function App() {
                             path="trust"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
-                                <TrustAccountsPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <TrustAccountsPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
-                          <Route path="evidence" element={<EvidencePage />} />
+                          <Route
+                            path="evidence"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <EvidencePage />
+                              </Suspense>
+                            }
+                          />
                           <Route
                             path="integrations"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
-                                <IntegrationsPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <IntegrationsPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
-                          <Route path="obligations" element={<ObligationsPage />} />
-                          <Route path="alerts" element={<AlertsPage />} />
-                          <Route path="incidents" element={<IncidentsPage />} />
-                          <Route path="ai" element={<AiPage />} />
-                          <Route path="learn" element={<LearnPage />} />
-                          <Route path="audit" element={<AuditPage />} />
-                          <Route path="regulator" element={<RegulatorPortalPage />} />
+                          <Route
+                            path="obligations"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <ObligationsPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="alerts"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <AlertsPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="incidents"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <IncidentsPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="ai"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <AiPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="learn"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <LearnPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="audit"
+                            element={
+                              <Suspense fallback={<TablePageSkeleton />}>
+                                <AuditPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="regulator"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <RegulatorPortalPage />
+                              </Suspense>
+                            }
+                          />
                           <Route
                             path="regulator/tokens"
                             element={
                               <RoleGuard roles={['OWNER']}>
-                                <RegulatorTokensPage />
+                                <Suspense fallback={<TablePageSkeleton />}>
+                                  <RegulatorTokensPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -183,16 +418,27 @@ function App() {
                             path="settings"
                             element={
                               <RoleGuard roles={['OWNER']}>
-                                <SettingsPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <SettingsPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
-                          <Route path="profile" element={<ProfilePage />} />
+                          <Route
+                            path="profile"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <ProfilePage />
+                              </Suspense>
+                            }
+                          />
                           <Route
                             path="clients"
                             element={
                               <RoleGuard roles={['AGENT']}>
-                                <AgentClientsPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <AgentClientsPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -200,7 +446,9 @@ function App() {
                             path="billing"
                             element={
                               <RoleGuard roles={['OWNER']}>
-                                <BillingPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <BillingPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -208,7 +456,9 @@ function App() {
                             path="team"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
-                                <TeamPage />
+                                <Suspense fallback={<TablePageSkeleton />}>
+                                  <TeamPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
@@ -216,13 +466,36 @@ function App() {
                             path="monitor"
                             element={
                               <RoleGuard roles={['OWNER']}>
-                                <AtoMonitorPage />
+                                <Suspense fallback={<PageSkeleton />}>
+                                  <AtoMonitorPage />
+                                </Suspense>
                               </RoleGuard>
                             }
                           />
-                          <Route path="legal" element={<LegalPage />} />
-                          <Route path="help" element={<HelpPage />} />
-                          <Route path="*" element={<NotFound />} />
+                          <Route
+                            path="legal"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <LegalPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="help"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <HelpPage />
+                              </Suspense>
+                            }
+                          />
+                          <Route
+                            path="*"
+                            element={
+                              <Suspense fallback={<PageSkeleton />}>
+                                <NotFound />
+                              </Suspense>
+                            }
+                          />
                         </Route>
                       </Routes>
                     </TourProvider>
