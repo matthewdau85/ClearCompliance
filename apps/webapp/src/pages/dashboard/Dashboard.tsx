@@ -38,7 +38,11 @@ import {
   useAiForecast,
   useIngestSweepStatus,
   useTriggerIngestSweep,
+  useOrgSettings,
+  useIntegrations,
 } from '@/api/hooks';
+import { useOnboardingProgress } from '@/hooks/useOnboardingProgress';
+import { OnboardingProgressCard } from '@/components/onboarding/OnboardingProgressCard';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import {
@@ -206,6 +210,13 @@ export function Dashboard() {
   const { data: forecastData } = useAiForecast(client);
   const { data: ingestStatus } = useIngestSweepStatus(client);
   const triggerIngest = useTriggerIngestSweep(client);
+  const { data: orgSettingsData } = useOrgSettings(client);
+  const { data: integrationsData } = useIntegrations(client);
+  const onboarding = useOnboardingProgress(
+    orgSettingsData?.settings,
+    integrationsData?.integrations?.length || 0,
+    periodsData?.periods?.length || 0,
+  );
 
   // Pull-to-refresh on mobile — targets the parent <main> scroll container
   const mainRef = useRef<HTMLElement | null>(null);
@@ -319,6 +330,9 @@ export function Dashboard() {
           />
         </div>
       )}
+      {/* Onboarding Progress */}
+      <OnboardingProgressCard progress={onboarding} />
+
       {/* Page Header */}
       <div className="flex items-start justify-between">
         <div>

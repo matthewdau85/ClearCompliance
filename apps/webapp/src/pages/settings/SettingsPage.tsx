@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { HelpPanel, useToast } from '@/components/shared';
 import { useAuth, useIsReadOnly } from '@/contexts/AuthContext';
+import { useTour } from '@/components/tour/TourProvider';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import {
   useDemoDatasets,
@@ -212,6 +213,7 @@ export function SettingsPage() {
   const [togglingPrototype, setTogglingPrototype] = useState(false);
   const [showTransitionWizard, setShowTransitionWizard] = useState(false);
   const { success: showSuccess, error: showError } = useToast();
+  const tour = useTour();
   const [selectedDataset, setSelectedDataset] = useState<string>('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
@@ -661,6 +663,21 @@ export function SettingsPage() {
       {(user.role === 'OWNER' || user.role === 'ADMIN' || user.role === 'MEMBER') && (
         <SimplifiedNavCard />
       )}
+
+      {/* Guided Tour */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Guided Tour</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Restart the interactive platform tour to learn about key features and navigation.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => tour.start()}>
+            Restart Tour
+          </Button>
+        </CardContent>
+      </Card>
 
       {/* Theme */}
       <Card>
