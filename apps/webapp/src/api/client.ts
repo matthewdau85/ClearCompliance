@@ -245,6 +245,7 @@ export interface OrgSettings {
   termsAcceptedAt: string | null;
   termsVersion: string | null;
   payToConsentAt: string | null;
+  aiDataConsentAt: string | null;
   paymentTimingStrategy: string;
   prototypeMode: boolean;
 }
@@ -688,6 +689,7 @@ export class ApiClient {
         | 'termsAcceptedAt'
         | 'termsVersion'
         | 'payToConsentAt'
+        | 'aiDataConsentAt'
         | 'prototypeMode'
       >
     >,

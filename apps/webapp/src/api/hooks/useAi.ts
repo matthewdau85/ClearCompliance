@@ -7,6 +7,16 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '../client';
 
+export function useAiConsent(client: ApiClient) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => client.aiConsent(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['orgSettings'] });
+    },
+  });
+}
+
 export function useAiChat(client: ApiClient) {
   return useMutation({
     mutationFn: (data: { message: string; sessionId?: string }) => client.aiChat(data),

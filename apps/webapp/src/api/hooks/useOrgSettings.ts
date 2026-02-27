@@ -38,6 +38,7 @@ export function useUpdateOrgSettings(client: ApiClient) {
           | 'termsAcceptedAt'
           | 'termsVersion'
           | 'payToConsentAt'
+          | 'aiDataConsentAt'
         >
       >,
     ) => client.updateOrgSettings(data),

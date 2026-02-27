@@ -75,6 +75,7 @@ export function StartupWizard() {
   // Step 5: Terms & Consent
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [aiConsentAccepted, setAiConsentAccepted] = useState(false);
 
   // Step 6: Education
   const [learnEnabled, setLearnEnabled] = useState(true);
@@ -106,6 +107,7 @@ export function StartupWizard() {
       ...(payToEnabled && trustAccountName ? { trustAccountName } : {}),
       ...(payToEnabled ? { paymentTimingStrategy } : {}),
       ...(payToConsent ? { payToConsentAt: new Date().toISOString() } : {}),
+      ...(aiConsentAccepted ? { aiDataConsentAt: new Date().toISOString() } : {}),
       autoIngestEnabled,
       sweepFrequency,
       enabledTaxTypes,
@@ -824,6 +826,34 @@ export function StartupWizard() {
                       I agree to the Privacy Policy
                     </label>
                   </div>
+                </div>
+
+                <div className="rounded-lg border border-dashed p-4 space-y-3">
+                  <h4 className="font-medium text-sm">AI Data Processing (Optional)</h4>
+                  <div className="max-h-32 overflow-y-auto rounded bg-muted/50 p-3 text-xs text-muted-foreground">
+                    <p>
+                      AI features (Chatbot, Search, Categorization) process data using Anthropic's
+                      Claude API, hosted in the United States. Only de-identified financial
+                      summaries are sent — no TFN, ABN, or personal information is transmitted. Data
+                      is encrypted in transit and not retained by Anthropic after processing.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <input
+                      id="aiConsentAccepted"
+                      type="checkbox"
+                      checked={aiConsentAccepted}
+                      onChange={(e) => setAiConsentAccepted(e.target.checked)}
+                      className="mt-1 h-4 w-4 rounded border"
+                    />
+                    <label htmlFor="aiConsentAccepted" className="text-sm">
+                      I consent to cross-border AI data processing under Australian Privacy
+                      Principle 8 (APP 8)
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Optional — you can enable AI features later from the AI Insights page.
+                  </p>
                 </div>
 
                 <div className="flex justify-between pt-4">

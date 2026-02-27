@@ -18,10 +18,13 @@ import {
   useAiAcknowledgeAnomaly,
   useAiForecast,
   useAiSearch,
+  useAiConsent,
   useApiClient,
+  useOrgSettings,
 } from '@/api/hooks';
 import { useToast, HelpPanel } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { AiConsentBanner } from '@/components/ai/AiConsentBanner';
 import { formatCurrency, formatLabel } from '@/lib/utils';
 import type { AiChatMessage } from '@/api/client';
 import {
@@ -43,6 +46,14 @@ export function AiPage() {
   const isReadOnly = useIsReadOnly();
   const { error: showError } = useToast();
   const [activeTab, setActiveTab] = useState<Tab>('chatbot');
+  const { data: orgSettingsData } = useOrgSettings(client);
+  const consentMutation = useAiConsent(client);
+
+  const hasConsented = !!orgSettingsData?.settings?.aiDataConsentAt;
+
+  const handleConsent = async () => {
+    await consentMutation.mutateAsync();
+  };
 
   return (
     <div className="space-y-8">
@@ -62,78 +73,88 @@ export function AiPage() {
         <HelpPanel pageId="ai" />
       </div>
 
-      {/* Advisory Disclaimer */}
-      <div
-        className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 dark:border-blue-800 p-4"
-        role="note"
-      >
-        <div className="flex items-start gap-3">
-          <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 mt-0.5">
-            <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+      {/* Cross-border consent gate */}
+      {!hasConsented && (
+        <AiConsentBanner onConsent={handleConsent} isSubmitting={consentMutation.isPending} />
+      )}
+
+      {/* AI features (shown after consent) */}
+      {hasConsented && (
+        <>
+          {/* Advisory Disclaimer */}
+          <div
+            className="rounded-xl border border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/20 dark:to-cyan-950/20 dark:border-blue-800 p-4"
+            role="note"
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 mt-0.5">
+                <AlertTriangle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              </div>
+              <p className="text-sm text-blue-900 dark:text-blue-200 flex-1">
+                <span className="font-semibold">Advisory only.</span> AI features provide automated
+                analysis based on your data. They do not constitute tax, financial, or legal advice.
+                Always consult a registered tax agent or qualified accountant before making
+                compliance decisions.
+              </p>
+            </div>
           </div>
-          <p className="text-sm text-blue-900 dark:text-blue-200 flex-1">
-            <span className="font-semibold">Advisory only.</span> AI features provide automated
-            analysis based on your data. They do not constitute tax, financial, or legal advice.
-            Always consult a registered tax agent or qualified accountant before making compliance
-            decisions.
-          </p>
-        </div>
-      </div>
 
-      {/* Tabs with icons */}
-      <div
-        className="flex gap-2 border-b border-gray-200 dark:border-gray-800 pb-2"
-        role="tablist"
-        aria-label="AI features"
-      >
-        {(
-          [
-            { key: 'chatbot', label: 'Chatbot', icon: MessageSquare },
-            { key: 'anomalies', label: 'Anomaly Detection', icon: Search },
-            { key: 'forecast', label: 'BAS Forecast', icon: TrendingUp },
-            { key: 'search', label: 'Search', icon: Sparkles },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.key;
-          return (
-            <Button
-              key={tab.key}
-              variant={isActive ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setActiveTab(tab.key)}
-              role="tab"
-              aria-selected={isActive}
-              aria-controls={`tabpanel-${tab.key}`}
-              data-tour={`ai-${tab.key === 'chatbot' ? 'chatbot' : tab.key === 'anomalies' ? 'anomaly' : 'forecast'}`}
-              className={isActive ? '' : 'opacity-70 hover:opacity-100'}
-            >
-              <Icon className="h-4 w-4 mr-2" />
-              {tab.label}
-            </Button>
-          );
-        })}
-      </div>
+          {/* Tabs with icons */}
+          <div
+            className="flex gap-2 border-b border-gray-200 dark:border-gray-800 pb-2"
+            role="tablist"
+            aria-label="AI features"
+          >
+            {(
+              [
+                { key: 'chatbot', label: 'Chatbot', icon: MessageSquare },
+                { key: 'anomalies', label: 'Anomaly Detection', icon: Search },
+                { key: 'forecast', label: 'BAS Forecast', icon: TrendingUp },
+                { key: 'search', label: 'Search', icon: Sparkles },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.key;
+              return (
+                <Button
+                  key={tab.key}
+                  variant={isActive ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setActiveTab(tab.key)}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`tabpanel-${tab.key}`}
+                  data-tour={`ai-${tab.key === 'chatbot' ? 'chatbot' : tab.key === 'anomalies' ? 'anomaly' : 'forecast'}`}
+                  className={isActive ? '' : 'opacity-70 hover:opacity-100'}
+                >
+                  <Icon className="h-4 w-4 mr-2" />
+                  {tab.label}
+                </Button>
+              );
+            })}
+          </div>
 
-      {activeTab === 'chatbot' && (
-        <div role="tabpanel" id="tabpanel-chatbot" aria-label="Chatbot">
-          <ChatbotSection client={client} showError={showError} isReadOnly={isReadOnly} />
-        </div>
-      )}
-      {activeTab === 'anomalies' && (
-        <div role="tabpanel" id="tabpanel-anomalies" aria-label="Anomaly Detection">
-          <AnomalySection client={client} />
-        </div>
-      )}
-      {activeTab === 'forecast' && (
-        <div role="tabpanel" id="tabpanel-forecast" aria-label="BAS Forecast">
-          <ForecastSection client={client} />
-        </div>
-      )}
-      {activeTab === 'search' && (
-        <div role="tabpanel" id="tabpanel-search" aria-label="AI Search">
-          <SearchSection client={client} />
-        </div>
+          {activeTab === 'chatbot' && (
+            <div role="tabpanel" id="tabpanel-chatbot" aria-label="Chatbot">
+              <ChatbotSection client={client} showError={showError} isReadOnly={isReadOnly} />
+            </div>
+          )}
+          {activeTab === 'anomalies' && (
+            <div role="tabpanel" id="tabpanel-anomalies" aria-label="Anomaly Detection">
+              <AnomalySection client={client} />
+            </div>
+          )}
+          {activeTab === 'forecast' && (
+            <div role="tabpanel" id="tabpanel-forecast" aria-label="BAS Forecast">
+              <ForecastSection client={client} />
+            </div>
+          )}
+          {activeTab === 'search' && (
+            <div role="tabpanel" id="tabpanel-search" aria-label="AI Search">
+              <SearchSection client={client} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );
