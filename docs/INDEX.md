@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-28
-**Version:** 1.42.0 | **Active documents:** 302 | **Archived:** 8 | **Total lines:** ~102,900
+**Version:** 1.42.0 | **Active documents:** 303 | **Archived:** 8 | **Total lines:** ~103,600
 
 ---
 
@@ -274,7 +274,7 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (73 docs)
+## Assessments (74 docs)
 
 Product evaluations, reviews, audits, and strategic analyses.
 
@@ -344,6 +344,7 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [PHASE_3_COMPLETION_REPORT.md](assessments/PHASE_3_COMPLETION_REPORT.md) | 99 | UX Phase 3 completion report |
 | [PHASE_2_COMPLETION_REPORT.md](assessments/PHASE_2_COMPLETION_REPORT.md) | 69 | UX Phase 2 completion report |
 | [PRICING_STRATEGY_ASSESSMENT_2026-02-25.md](assessments/PRICING_STRATEGY_ASSESSMENT_2026-02-25.md) | 796 | Pricing strategy specialist assessment |
+| [TECHNOLOGY_STACK_ASSESSMENT_2026-02-28.md](assessments/TECHNOLOGY_STACK_ASSESSMENT_2026-02-28.md) | 680 | Technology stack production suitability assessment |
 | [PRIVACY_APP_ASSESSMENT_2026-02-25.md](assessments/PRIVACY_APP_ASSESSMENT_2026-02-25.md) | 719 | Privacy (APP) specialist assessment |
 | [LIABILITY_INSURANCE_ASSESSMENT_2026-02-25.md](assessments/LIABILITY_INSURANCE_ASSESSMENT_2026-02-25.md) | 654 | Liability and insurance specialist assessment |
 | [CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md](assessments/CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md) | 646 | Customer success specialist assessment |
