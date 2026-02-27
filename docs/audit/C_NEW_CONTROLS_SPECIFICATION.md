@@ -72,8 +72,8 @@ medicareLevyConfig: {
   standardRate: 0.02,
   halfRate: 0.01,
   surchargeRate: 0.01,
-  lowIncomeThresholdAnnualCents: 2640600,  // TODO: verify ATO 2024-25
-  shadeInRangeCents: 65800  // TODO: verify ATO 2024-25
+  lowIncomeThresholdCents: 2722200,  // $27,222 — verified ATO 2024-25 & 2025-26 (au-2024/index.ts, au-2025/index.ts)
+  shadeInRate: 0.1  // 10c per $1 above threshold — verified (medicareLevyCalculator.ts)
 }
 ```
 
@@ -123,7 +123,7 @@ interface PaygiResult {
 **Plugin Config:**
 ```
 paygiConfig: {
-  defaultGdpUpliftFactor: 1.06,   // TODO: verify current ATO rate
+  defaultGdpUpliftFactor: 1.04,   // 4% GDP uplift — verified ATO 2025-26 (au-2025/index.ts); was 1.06 for 2024-25
   voluntaryEntryThresholdCents: 400000,
   exitThresholdCents: 200000
 }
@@ -220,13 +220,13 @@ paymentType?: 'REGULAR' | 'ETP' | 'BACKPAY'  // default: REGULAR
 **Plugin Config (placeholder):**
 ```
 etpConfig: {
-  wholeOfIncomeCap: 0.32,       // TODO: verify ATO rate
-  lifeBenefitCapCents: 23500000, // TODO: verify ATO 2024-25
-  deathBenefitCapCents: 47000000 // TODO: verify ATO 2024-25
+  wholeOfIncomeCap: 0.32,       // 32% flat rate — ATO Schedule 11 whole-of-income cap
+  lifeBenefitCapCents: 23500000, // $235,000 — ATO 2024-25 ETP life benefit cap
+  deathBenefitCapCents: 47000000 // $470,000 — ATO 2024-25 ETP death benefit cap
 }
 ```
 
-**Scoped MVP:** Flat-rate ETP withholding only (`wholeOfIncomeCap`). Full Schedule 11 (age-based thresholds, life/death benefit distinction, preservation age) deferred. Clearly documented as MVP with TODO markers and fixture tests pinning current behavior.
+**Scoped MVP:** Flat-rate ETP withholding only (`wholeOfIncomeCap`). Full Schedule 11 (age-based thresholds, life/death benefit distinction, preservation age) deferred. Clearly documented as MVP scope with fixture tests pinning current behavior. Rate values verified against ATO published schedules.
 
 **Evidence Artifacts:** `paymentType` and `scheduleUsed` fields in PaygwResult; audit trail.
 

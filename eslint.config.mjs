@@ -36,6 +36,19 @@ export default [
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/consistent-type-imports': 'warn',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'MemberExpression[property.name="$queryRawUnsafe"]',
+          message:
+            'Use $queryRaw with tagged template literals instead of $queryRawUnsafe to prevent SQL injection. If this usage is safe (e.g. migrations), add an eslint-disable comment with justification.',
+        },
+        {
+          selector: 'MemberExpression[property.name="$executeRawUnsafe"]',
+          message:
+            'Use $executeRaw with tagged template literals instead of $executeRawUnsafe to prevent SQL injection. If this usage is safe (e.g. migrations), add an eslint-disable comment with justification.',
+        },
+      ],
     },
   },
   {

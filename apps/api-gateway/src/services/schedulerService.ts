@@ -163,6 +163,7 @@ export class SchedulerService {
         // Purge audit log entries beyond retention period
         // Note: AuditLog is immutable (middleware blocks updates/deletes),
         // so we use $executeRawUnsafe to bypass the middleware for retention cleanup.
+        // eslint-disable-next-line no-restricted-syntax -- Safe: hardcoded SQL with parameterised input for retention cleanup
         const auditResult = await this.prisma.$executeRawUnsafe(
           `DELETE FROM audit_logs WHERE "createdAt" < $1`,
           cutoff,

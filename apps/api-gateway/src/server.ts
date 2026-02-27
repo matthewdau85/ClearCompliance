@@ -15,6 +15,7 @@ import { securityHeadersMiddleware } from './middleware/securityHeaders.js';
 import { rateLimitMiddleware, stopRateLimitCleanup } from './middleware/rateLimit.js';
 import { tenantContextMiddleware } from './middleware/tenantContext.js';
 import { requestLoggerMiddleware, getRequestLog } from './middleware/requestLogger.js';
+import { metricsMiddleware, metricsRegistry } from './middleware/metrics.js';
 import { periodsRoutes } from './routes/periods.js';
 import { accountsRoutes } from './routes/accounts.js';
 import { ledgersRoutes } from './routes/ledgers.js';
@@ -52,6 +53,7 @@ import { slaRoutes } from './routes/sla.js';
 import { ssoRoutes } from './routes/sso.js';
 import { stpRoutes } from './routes/stp.js';
 import { userPreferencesRoutes } from './routes/userPreferences.js';
+import { dsarExportRoutes } from './routes/dsarExport.js';
 import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
@@ -177,6 +179,7 @@ async function main() {
   app.addHook('preHandler', idempotencyMiddleware);
   app.addHook('onSend', securityHeadersMiddleware);
   app.addHook('onResponse', requestLoggerMiddleware);
+  app.addHook('onResponse', metricsMiddleware);
   app.addHook('onResponse', trackActivity);
 
   // Start background scheduler after Prisma is ready
@@ -198,6 +201,12 @@ async function main() {
   });
 
   app.get('/health', async () => ({ ok: true }));
+
+  // Prometheus metrics endpoint (scraped by Prometheus via k8s annotations)
+  app.get('/metrics', async (_request, reply) => {
+    const metrics = await metricsRegistry.metrics();
+    return reply.type(metricsRegistry.contentType).send(metrics);
+  });
 
   // Deep health check — verifies DB connectivity
   app.get('/health/ready', async (request, reply) => {
@@ -298,6 +307,7 @@ async function main() {
       await v1.register(ssoRoutes);
       await v1.register(stpRoutes);
       await v1.register(userPreferencesRoutes);
+      await v1.register(dsarExportRoutes);
       await v1.register(syncStatusRoutes);
     },
     { prefix: '/v1' },

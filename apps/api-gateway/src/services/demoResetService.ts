@@ -189,8 +189,10 @@ export class DemoResetService {
     await this.prisma.evidencePack.deleteMany({ where: orgFilter });
     // Use raw SQL to bypass Prisma immutability middleware + DB triggers
     await this.prisma.$transaction(async (tx) => {
+      // eslint-disable-next-line no-restricted-syntax -- Safe: hardcoded DDL to disable triggers during demo cleanup
       await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" DISABLE TRIGGER USER');
       await tx.$executeRaw`DELETE FROM "ledger_entries" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+      // eslint-disable-next-line no-restricted-syntax -- Safe: hardcoded DDL to re-enable triggers after demo cleanup
       await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" ENABLE TRIGGER USER');
     });
     await this.prisma.connectorAccountMapping.deleteMany({ where: orgFilter });

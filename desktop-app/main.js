@@ -148,6 +148,7 @@ const { spawn } = require('child_process');
 const http = require('http');
 const crypto = require('crypto');
 const pm = require('./lib/process-manager');
+const { initAutoUpdater } = require('./lib/autoUpdater');
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -1927,6 +1928,9 @@ app.whenReady().then(async () => {
 
     // Step 14: Start notification poller
     startNotificationPoller();
+
+    // Step 14b: Initialize auto-updater (checks GitHub Releases)
+    initAutoUpdater(mainWindow, { logDir: LOG_DIR });
 
     // Step 15: Start watchdog — monitors child processes and ports
     console.log('[Desktop] Starting process watchdog...');

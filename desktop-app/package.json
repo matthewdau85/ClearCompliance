@@ -23,6 +23,7 @@
     "package:linux": "npm run prepackage:linux && electron-builder --linux"
   },
   "dependencies": {
+    "electron-updater": "^6.3.0",
     "embedded-postgres": "16.11.0-beta.16"
   },
   "optionalDependencies": {
@@ -41,6 +42,11 @@
     "appId": "com.clearcompliance.apgms",
     "productName": "APGMS",
     "asar": true,
+    "publish": {
+      "provider": "github",
+      "owner": "matthewdau85",
+      "repo": "ClearCompliance"
+    },
     "directories": {
       "output": "dist"
     },
