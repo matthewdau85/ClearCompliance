@@ -23,33 +23,39 @@ const mockGetDecryptedTokens = vi.fn();
 const mockGetDecryptedSecret = vi.fn();
 
 vi.mock('../services/connectorCredentialService.js', () => ({
-  ConnectorCredentialService: vi.fn().mockImplementation(() => ({
-    createCredential: mockCreateCredential,
-    listCredentials: mockListCredentials,
-    deleteCredential: mockDeleteCredential,
-    getDecryptedSecret: mockGetDecryptedSecret,
-  })),
+  ConnectorCredentialService: vi.fn().mockImplementation(function () {
+    return {
+      createCredential: mockCreateCredential,
+      listCredentials: mockListCredentials,
+      deleteCredential: mockDeleteCredential,
+      getDecryptedSecret: mockGetDecryptedSecret,
+    };
+  }),
 }));
 
 vi.mock('../services/connectorIntegrationService.js', () => ({
-  ConnectorIntegrationService: vi.fn().mockImplementation(() => ({
-    listIntegrations: mockListIntegrations,
-    getIntegration: mockGetIntegration,
-    createIntegration: mockCreateIntegration,
-    disconnectIntegration: mockDisconnectIntegration,
-    getSyncHistory: mockGetSyncHistory,
-    addAccountMapping: mockAddAccountMapping,
-    getAccountMappings: mockGetAccountMappings,
-    deleteAccountMapping: mockDeleteAccountMapping,
-    updateExternalIds: mockUpdateExternalIds,
-    getDecryptedTokens: mockGetDecryptedTokens,
-  })),
+  ConnectorIntegrationService: vi.fn().mockImplementation(function () {
+    return {
+      listIntegrations: mockListIntegrations,
+      getIntegration: mockGetIntegration,
+      createIntegration: mockCreateIntegration,
+      disconnectIntegration: mockDisconnectIntegration,
+      getSyncHistory: mockGetSyncHistory,
+      addAccountMapping: mockAddAccountMapping,
+      getAccountMappings: mockGetAccountMappings,
+      deleteAccountMapping: mockDeleteAccountMapping,
+      updateExternalIds: mockUpdateExternalIds,
+      getDecryptedTokens: mockGetDecryptedTokens,
+    };
+  }),
 }));
 
 vi.mock('../services/transactionImportService.js', () => ({
-  TransactionImportService: vi.fn().mockImplementation(() => ({
-    getImportStats: mockGetImportStats,
-  })),
+  TransactionImportService: vi.fn().mockImplementation(function () {
+    return {
+      getImportStats: mockGetImportStats,
+    };
+  }),
 }));
 
 // Mock the connectors package

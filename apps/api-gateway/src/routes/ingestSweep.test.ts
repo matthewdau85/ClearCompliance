@@ -8,10 +8,12 @@ const mockRunForOrg = vi.fn();
 const mockIsDue = vi.fn();
 
 vi.mock('../services/ingestSweepService.js', () => ({
-  IngestSweepService: vi.fn().mockImplementation(() => ({
-    runForOrg: mockRunForOrg,
-    isDue: mockIsDue,
-  })),
+  IngestSweepService: vi.fn().mockImplementation(function () {
+    return {
+      runForOrg: mockRunForOrg,
+      isDue: mockIsDue,
+    };
+  }),
 }));
 
 // ── Type augmentation for test auth ─────────────────────────────────────────

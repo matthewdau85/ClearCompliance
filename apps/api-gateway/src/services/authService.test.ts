@@ -15,6 +15,7 @@ function createMockPrisma(overrides?: {
     user: {
       findUnique: overrides?.user?.findUnique ?? vi.fn().mockResolvedValue(null),
       create: overrides?.user?.create ?? vi.fn(),
+      update: overrides?.user?.update ?? vi.fn().mockResolvedValue({}),
     },
     organisation: {
       create: overrides?.organisation?.create ?? vi.fn(),

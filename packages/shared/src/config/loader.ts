@@ -96,7 +96,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
  * Convert Zod errors to ConfigValidationError format
  */
 function formatZodErrors(zodError: ZodError): ConfigValidationError[] {
-  return zodError.errors.map((err) => {
+  return (zodError.issues ?? zodError.errors).map((err: any) => {
     const field = err.path.join('.');
     const envVar = getEnvVarForField(field);
 

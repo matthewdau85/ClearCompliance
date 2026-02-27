@@ -52,17 +52,19 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
 });
 
 vi.mock('../services/mfaService.js', () => ({
-  MfaService: vi.fn().mockImplementation(() => ({
-    setupTotp: mockSetupTotp,
-    verifyTotpSetup: mockVerifyTotpSetup,
-    verifyTotpCode: mockVerifyTotpCode,
-    getMfaChallenge: mockGetMfaChallenge,
-    verifyRecoveryCode: mockVerifyRecoveryCode,
-    disableMfa: mockDisableMfa,
-    generateWebAuthnRegistrationOptions: mockGenerateWebAuthnRegOptions,
-    verifyWebAuthnRegistration: mockVerifyWebAuthnReg,
-    verifyWebAuthnAuth: mockVerifyWebAuthnAuth,
-  })),
+  MfaService: vi.fn().mockImplementation(function () {
+    return {
+      setupTotp: mockSetupTotp,
+      verifyTotpSetup: mockVerifyTotpSetup,
+      verifyTotpCode: mockVerifyTotpCode,
+      getMfaChallenge: mockGetMfaChallenge,
+      verifyRecoveryCode: mockVerifyRecoveryCode,
+      disableMfa: mockDisableMfa,
+      generateWebAuthnRegistrationOptions: mockGenerateWebAuthnRegOptions,
+      verifyWebAuthnRegistration: mockVerifyWebAuthnReg,
+      verifyWebAuthnAuth: mockVerifyWebAuthnAuth,
+    };
+  }),
   MfaError: class MfaError extends Error {
     readonly statusCode = 400;
     constructor(msg: string) {
@@ -74,9 +76,11 @@ vi.mock('../services/mfaService.js', () => ({
 }));
 
 vi.mock('../services/authService.js', () => ({
-  AuthService: vi.fn().mockImplementation(() => ({
-    generateAuthResult: mockGenerateAuthResult,
-  })),
+  AuthService: vi.fn().mockImplementation(function () {
+    return {
+      generateAuthResult: mockGenerateAuthResult,
+    };
+  }),
 }));
 
 vi.mock('../middleware/auth.js', () => ({

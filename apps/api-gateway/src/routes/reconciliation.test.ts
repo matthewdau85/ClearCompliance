@@ -10,19 +10,23 @@ const mockGetReconciliationHistory = vi.fn();
 const mockGetConfig = vi.fn();
 
 vi.mock('../services/reconciliationService.js', () => ({
-  ReconciliationService: vi.fn().mockImplementation(() => ({
-    reconcilePeriod: mockReconcilePeriod,
-    canLockPeriod: mockCanLockPeriod,
-    recordReconciliation: mockRecordReconciliation,
-    getReconciliationHistory: mockGetReconciliationHistory,
-    getConfig: mockGetConfig,
-  })),
+  ReconciliationService: vi.fn().mockImplementation(function () {
+    return {
+      reconcilePeriod: mockReconcilePeriod,
+      canLockPeriod: mockCanLockPeriod,
+      recordReconciliation: mockRecordReconciliation,
+      getReconciliationHistory: mockGetReconciliationHistory,
+      getConfig: mockGetConfig,
+    };
+  }),
 }));
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 declare module 'fastify' {

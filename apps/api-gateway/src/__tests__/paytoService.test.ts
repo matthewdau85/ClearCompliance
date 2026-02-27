@@ -903,10 +903,12 @@ describe('PayToService', () => {
         return { count: 1 };
       });
 
-      const findFirstMock = vi.fn().mockImplementation(() => ({
-        ...mockActiveAgreement,
-        status: currentStatus,
-      }));
+      const findFirstMock = vi.fn().mockImplementation(function () {
+        return {
+          ...mockActiveAgreement,
+          status: currentStatus,
+        };
+      });
 
       const prisma = createMockPrisma({
         payToAgreement: {

@@ -150,6 +150,7 @@ export class DemoApiClient extends ApiClient {
     payToConsentAt: '2024-06-15T00:00:00.000Z',
     paymentTimingStrategy: 'IMMEDIATE',
     prototypeMode: true,
+    aiDataConsentAt: '2024-06-15T00:00:00.000Z',
   };
 
   private orgSettings: OrgSettings;

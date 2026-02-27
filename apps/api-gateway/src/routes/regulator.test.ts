@@ -7,15 +7,19 @@ const mockGenerateEvidencePack = vi.fn();
 const mockVerifyChain = vi.fn();
 
 vi.mock('../services/evidenceService.js', () => ({
-  EvidenceService: vi.fn().mockImplementation(() => ({
-    generateEvidencePack: mockGenerateEvidencePack,
-  })),
+  EvidenceService: vi.fn().mockImplementation(function () {
+    return {
+      generateEvidencePack: mockGenerateEvidencePack,
+    };
+  }),
 }));
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    verifyChain: mockVerifyChain,
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      verifyChain: mockVerifyChain,
+    };
+  }),
 }));
 
 // Mock the regulatorAuth middleware so we can inject auth context directly

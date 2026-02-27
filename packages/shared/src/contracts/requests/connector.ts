@@ -10,7 +10,7 @@ export const CreateConnectorCredentialRequestSchema = z.object({
   name: z.string().min(1).max(100),
   connectorType: ConnectorTypeZod,
   secret: z.string().min(1), // Plaintext sent over HTTPS, encrypted in service
-  metadata: z.record(z.unknown()).optional().nullable(),
+  metadata: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 export type CreateConnectorCredentialRequest = z.infer<
   typeof CreateConnectorCredentialRequestSchema

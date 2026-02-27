@@ -8,11 +8,13 @@ const mockListTokens = vi.fn();
 const mockRevokeToken = vi.fn();
 
 vi.mock('../services/regulatorTokenService.js', () => ({
-  RegulatorTokenService: vi.fn().mockImplementation(() => ({
-    issueToken: mockIssueToken,
-    listTokens: mockListTokens,
-    revokeToken: mockRevokeToken,
-  })),
+  RegulatorTokenService: vi.fn().mockImplementation(function () {
+    return {
+      issueToken: mockIssueToken,
+      listTokens: mockListTokens,
+      revokeToken: mockRevokeToken,
+    };
+  }),
 }));
 
 declare module 'fastify' {

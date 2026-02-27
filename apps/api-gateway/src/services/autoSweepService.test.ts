@@ -3,17 +3,21 @@ import { AutoSweepService } from './autoSweepService.js';
 
 // Mock the AllocationService
 vi.mock('./allocationService.js', () => ({
-  AllocationService: vi.fn().mockImplementation(() => ({
-    calculateAllocations: vi.fn(),
-    executeAllocations: vi.fn(),
-  })),
+  AllocationService: vi.fn().mockImplementation(function () {
+    return {
+      calculateAllocations: vi.fn(),
+      executeAllocations: vi.fn(),
+    };
+  }),
 }));
 
 // Mock the AuditLogService
 vi.mock('./auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 function createMockPrisma(orgOverrides: Record<string, unknown> = {}) {
@@ -86,10 +90,12 @@ describe('AutoSweepService', () => {
     });
 
     // Replace the inner service's method
-    (AllocationService as any).mockImplementation(() => ({
-      calculateAllocations: mockCalc,
-      executeAllocations: vi.fn(),
-    }));
+    (AllocationService as any).mockImplementation(function () {
+      return {
+        calculateAllocations: mockCalc,
+        executeAllocations: vi.fn(),
+      };
+    });
 
     const service2 = new AutoSweepService(mockPrisma);
     const result = await service2.sweep('org-1', 'period-1', 'user-1');
@@ -135,10 +141,12 @@ describe('AutoSweepService', () => {
       entryIds: ['entry-1', 'entry-2'],
     });
 
-    (AllocationService as any).mockImplementation(() => ({
-      calculateAllocations: mockCalc,
-      executeAllocations: mockExec,
-    }));
+    (AllocationService as any).mockImplementation(function () {
+      return {
+        calculateAllocations: mockCalc,
+        executeAllocations: mockExec,
+      };
+    });
 
     const service = new AutoSweepService(mockPrisma);
     const result = await service.sweep('org-1', 'period-1', 'user-1', 'req-1');
@@ -200,10 +208,12 @@ describe('AutoSweepService', () => {
       entryIds: ['entry-gst'],
     });
 
-    (AllocationService as any).mockImplementation(() => ({
-      calculateAllocations: mockCalc,
-      executeAllocations: mockExec,
-    }));
+    (AllocationService as any).mockImplementation(function () {
+      return {
+        calculateAllocations: mockCalc,
+        executeAllocations: mockExec,
+      };
+    });
 
     const service = new AutoSweepService(mockPrisma);
     const result = await service.sweep('org-1', 'period-1', 'user-1');

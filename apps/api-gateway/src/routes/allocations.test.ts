@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { allocationRoutes } from './allocations.js';
 
 const mockCalculateAllocations = vi.fn();
@@ -9,13 +10,15 @@ const mockGetAllocationHistory = vi.fn();
 const mockValidateTaxAccountWithdrawal = vi.fn();
 
 vi.mock('../services/allocationService.js', () => ({
-  AllocationService: vi.fn().mockImplementation(() => ({
-    calculateAllocations: mockCalculateAllocations,
-    executeAllocations: mockExecuteAllocations,
-    getTaxAccountBalances: mockGetTaxAccountBalances,
-    getAllocationHistory: mockGetAllocationHistory,
-    validateTaxAccountWithdrawal: mockValidateTaxAccountWithdrawal,
-  })),
+  AllocationService: vi.fn().mockImplementation(function () {
+    return {
+      calculateAllocations: mockCalculateAllocations,
+      executeAllocations: mockExecuteAllocations,
+      getTaxAccountBalances: mockGetTaxAccountBalances,
+      getAllocationHistory: mockGetAllocationHistory,
+      validateTaxAccountWithdrawal: mockValidateTaxAccountWithdrawal,
+    };
+  }),
 }));
 
 declare module 'fastify' {

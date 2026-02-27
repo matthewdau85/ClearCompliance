@@ -8,11 +8,13 @@ const mockListPlugins = vi.fn();
 const mockGetEffectivePlugin = vi.fn();
 
 vi.mock('../services/taxCalculationService.js', () => ({
-  TaxCalculationService: vi.fn().mockImplementation(() => ({
-    calculate: mockCalculate,
-    listPlugins: mockListPlugins,
-    getEffectivePlugin: mockGetEffectivePlugin,
-  })),
+  TaxCalculationService: vi.fn().mockImplementation(function () {
+    return {
+      calculate: mockCalculate,
+      listPlugins: mockListPlugins,
+      getEffectivePlugin: mockGetEffectivePlugin,
+    };
+  }),
 }));
 
 declare module 'fastify' {

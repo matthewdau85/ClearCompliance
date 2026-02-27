@@ -116,7 +116,7 @@ const CreateIntegrationRequestSchema = z.object({
   connectorType: z.string(),
   displayName: z.string().min(1).max(100),
   credentialId: z.string().optional(),
-  settings: z.record(z.unknown()).optional(),
+  settings: z.record(z.string(), z.unknown()).optional(),
 });
 
 const UpdateIntegrationRequestSchema = z.object({
@@ -126,7 +126,7 @@ const UpdateIntegrationRequestSchema = z.object({
 
 const AuthorizeRequestSchema = z.object({
   redirectUri: z.string().url(),
-  settings: z.record(z.unknown()).optional(),
+  settings: z.record(z.string(), z.unknown()).optional(),
 });
 
 const SyncRequestSchema = z.object({

@@ -4,53 +4,61 @@ import Fastify from 'fastify';
 import { periodsRoutes } from './periods.js';
 
 vi.mock('../services/periodService.js', () => ({
-  PeriodService: vi.fn().mockImplementation(() => ({
-    createSnapshot: vi.fn().mockResolvedValue({
-      id: 'csnap000000000000001',
-      periodId: 'cperiod0000000000001',
-      version: 1,
-      canonicalJson: '{}',
-      rootHash: 'a'.repeat(64),
-      createdAt: new Date().toISOString(),
-    }),
-  })),
+  PeriodService: vi.fn().mockImplementation(function () {
+    return {
+      createSnapshot: vi.fn().mockResolvedValue({
+        id: 'csnap000000000000001',
+        periodId: 'cperiod0000000000001',
+        version: 1,
+        canonicalJson: '{}',
+        rootHash: 'a'.repeat(64),
+        createdAt: new Date().toISOString(),
+      }),
+    };
+  }),
 }));
 
 vi.mock('../services/reconciliationService.js', () => ({
-  ReconciliationService: vi.fn().mockImplementation(() => ({
-    canLockPeriod: vi.fn().mockResolvedValue({ canLock: true }),
-    reconcilePeriod: vi.fn().mockResolvedValue({
-      periodId: 'cperiod0000000000001',
-      status: 'BALANCED',
-      canLock: true,
-      variances: [],
-      totalExpectedCents: 0,
-      totalActualCents: 0,
-      totalVarianceCents: 0,
-      thresholdPercent: 0.01,
-      reconciledAt: new Date().toISOString(),
-    }),
-    recordReconciliation: vi.fn().mockResolvedValue(undefined),
-  })),
+  ReconciliationService: vi.fn().mockImplementation(function () {
+    return {
+      canLockPeriod: vi.fn().mockResolvedValue({ canLock: true }),
+      reconcilePeriod: vi.fn().mockResolvedValue({
+        periodId: 'cperiod0000000000001',
+        status: 'BALANCED',
+        canLock: true,
+        variances: [],
+        totalExpectedCents: 0,
+        totalActualCents: 0,
+        totalVarianceCents: 0,
+        thresholdPercent: 0.01,
+        reconciledAt: new Date().toISOString(),
+      }),
+      recordReconciliation: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 vi.mock('../services/autoSweepService.js', () => ({
-  AutoSweepService: vi.fn().mockImplementation(() => ({
-    sweep: vi.fn().mockResolvedValue({
-      periodId: 'cperiod0000000000001',
-      swept: true,
-      entriesCreated: 0,
-      entryIds: [],
-      sweepDetails: [],
-    }),
-    reverseSweep: vi.fn().mockResolvedValue({ reversed: false, reversalCount: 0 }),
-  })),
+  AutoSweepService: vi.fn().mockImplementation(function () {
+    return {
+      sweep: vi.fn().mockResolvedValue({
+        periodId: 'cperiod0000000000001',
+        swept: true,
+        entriesCreated: 0,
+        entryIds: [],
+        sweepDetails: [],
+      }),
+      reverseSweep: vi.fn().mockResolvedValue({ reversed: false, reversalCount: 0 }),
+    };
+  }),
 }));
 
 import { PeriodService } from '../services/periodService.js';
@@ -220,23 +228,22 @@ describe('Period Routes', () => {
 
     it('returns 422 when reconciliation blocks lock', async () => {
       prismaMock.period.findFirst.mockResolvedValue(makePeriod({ status: 'OPEN' }));
-      vi.mocked(ReconciliationService).mockImplementation(
-        () =>
-          ({
-            reconcilePeriod: vi.fn().mockResolvedValue({
-              periodId: 'cperiod0000000000001',
-              status: 'UNBALANCED',
-              canLock: false,
-              lockBlockReason: 'Under-allocated PAYGW',
-              variances: [],
-              totalExpectedCents: 0,
-              totalActualCents: 0,
-              totalVarianceCents: 0,
-              thresholdPercent: 0.01,
-              reconciledAt: new Date().toISOString(),
-            }),
-          }) as any,
-      );
+      vi.mocked(ReconciliationService).mockImplementation(function () {
+        return {
+          reconcilePeriod: vi.fn().mockResolvedValue({
+            periodId: 'cperiod0000000000001',
+            status: 'UNBALANCED',
+            canLock: false,
+            lockBlockReason: 'Under-allocated PAYGW',
+            variances: [],
+            totalExpectedCents: 0,
+            totalActualCents: 0,
+            totalVarianceCents: 0,
+            thresholdPercent: 0.01,
+            reconciledAt: new Date().toISOString(),
+          }),
+        } as any;
+      });
 
       const res = await app.inject({ method: 'POST', url: '/periods/cperiod0000000000001/lock' });
       expect(res.statusCode).toBe(422);
@@ -247,24 +254,23 @@ describe('Period Routes', () => {
       prismaMock.period.findFirst
         .mockResolvedValueOnce(makePeriod({ status: 'OPEN' }))
         .mockResolvedValueOnce(makePeriod({ status: 'LOCKED', lockedAt: MOCK_DATE, version: 2 }));
-      vi.mocked(ReconciliationService).mockImplementation(
-        () =>
-          ({
-            reconcilePeriod: vi.fn().mockResolvedValue({
-              periodId: 'cperiod0000000000001',
-              status: 'UNBALANCED',
-              canLock: false,
-              lockBlockReason: 'Issues',
-              variances: [],
-              totalExpectedCents: 0,
-              totalActualCents: 0,
-              totalVarianceCents: 0,
-              thresholdPercent: 0.01,
-              reconciledAt: new Date().toISOString(),
-            }),
-            recordReconciliation: vi.fn().mockResolvedValue(undefined),
-          }) as any,
-      );
+      vi.mocked(ReconciliationService).mockImplementation(function () {
+        return {
+          reconcilePeriod: vi.fn().mockResolvedValue({
+            periodId: 'cperiod0000000000001',
+            status: 'UNBALANCED',
+            canLock: false,
+            lockBlockReason: 'Issues',
+            variances: [],
+            totalExpectedCents: 0,
+            totalActualCents: 0,
+            totalVarianceCents: 0,
+            thresholdPercent: 0.01,
+            reconciledAt: new Date().toISOString(),
+          }),
+          recordReconciliation: vi.fn().mockResolvedValue(undefined),
+        } as any;
+      });
       prismaMock.period.updateMany.mockResolvedValue({ count: 1 });
 
       const res = await app.inject({

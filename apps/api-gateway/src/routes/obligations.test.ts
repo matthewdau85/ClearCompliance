@@ -4,9 +4,11 @@ import Fastify from 'fastify';
 import { obligationsRoutes } from './obligations.js';
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 // Extend FastifyRequest for auth

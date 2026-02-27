@@ -49,7 +49,7 @@ const CalculateTaxResponseSchema = z.object({
     effectiveRate: z.number(),
     pluginId: z.string(),
     calculatedAt: z.string(),
-    details: z.record(z.unknown()),
+    details: z.record(z.string(), z.unknown()),
   }),
 });
 

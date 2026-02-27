@@ -13,9 +13,11 @@ import Fastify from 'fastify';
 import { trustAccountsRoutes } from '../routes/trustAccounts.js';
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 declare module 'fastify' {

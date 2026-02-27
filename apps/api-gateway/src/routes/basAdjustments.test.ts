@@ -21,14 +21,16 @@ const mockGetBasReturn = vi.fn();
 const mockListBasReturns = vi.fn();
 
 vi.mock('../services/basService.js', () => ({
-  BasService: vi.fn().mockImplementation(() => ({
-    prepareBas: mockPrepareBas,
-    lodgeAndPay: mockLodgeAndPay,
-    confirmAtoLodgment: mockConfirmAtoLodgment,
-    getBasReturn: mockGetBasReturn,
-    listBasReturns: mockListBasReturns,
-    updateBasAdjustments: mockUpdateBasAdjustments,
-  })),
+  BasService: vi.fn().mockImplementation(function () {
+    return {
+      prepareBas: mockPrepareBas,
+      lodgeAndPay: mockLodgeAndPay,
+      confirmAtoLodgment: mockConfirmAtoLodgment,
+      getBasReturn: mockGetBasReturn,
+      listBasReturns: mockListBasReturns,
+      updateBasAdjustments: mockUpdateBasAdjustments,
+    };
+  }),
 }));
 
 declare module 'fastify' {

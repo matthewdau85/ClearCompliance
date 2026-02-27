@@ -15,19 +15,23 @@ vi.mock('../services/ledgerService.js', () => {
     }
   }
   return {
-    LedgerService: vi.fn().mockImplementation(() => ({
-      postEntry: mockPostEntry,
-      listEntries: mockListEntries,
-      recomputePeriodBalances: mockRecomputeBalances,
-    })),
+    LedgerService: vi.fn().mockImplementation(function () {
+      return {
+        postEntry: mockPostEntry,
+        listEntries: mockListEntries,
+        recomputePeriodBalances: mockRecomputeBalances,
+      };
+    }),
     LatePostingError,
   };
 });
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 declare module 'fastify' {

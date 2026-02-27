@@ -15,7 +15,7 @@ export const AuditLogSchema = z.object({
   previousHash: z.string().nullable(),
   currentHash: z.string(),
   changes: z.string().nullable(), // JSON string
-  metadata: z.union([z.string(), z.record(z.unknown())]).nullable(), // JSONB (object) or legacy string
+  metadata: z.union([z.string(), z.record(z.string(), z.unknown())]).nullable(), // JSONB (object) or legacy string
   createdAt: IsoUtcZod,
 });
 

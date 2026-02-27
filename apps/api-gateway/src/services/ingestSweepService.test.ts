@@ -41,35 +41,45 @@ vi.mock('../middleware/tenantIsolation.js', () => ({
 }));
 
 vi.mock('./connectorIntegrationService.js', () => ({
-  ConnectorIntegrationService: vi.fn().mockImplementation(() => ({
-    getDecryptedTokens: mockGetDecryptedTokens,
-    recordSyncResult: mockRecordSyncResult,
-  })),
+  ConnectorIntegrationService: vi.fn().mockImplementation(function () {
+    return {
+      getDecryptedTokens: mockGetDecryptedTokens,
+      recordSyncResult: mockRecordSyncResult,
+    };
+  }),
 }));
 
 vi.mock('./connectorCredentialService.js', () => ({
-  ConnectorCredentialService: vi.fn().mockImplementation(() => ({
-    getDecryptedSecret: mockGetDecryptedSecret,
-  })),
+  ConnectorCredentialService: vi.fn().mockImplementation(function () {
+    return {
+      getDecryptedSecret: mockGetDecryptedSecret,
+    };
+  }),
 }));
 
 vi.mock('./transactionImportService.js', () => ({
-  TransactionImportService: vi.fn().mockImplementation(() => ({
-    importTransactions: mockImportTransactions,
-  })),
+  TransactionImportService: vi.fn().mockImplementation(function () {
+    return {
+      importTransactions: mockImportTransactions,
+    };
+  }),
 }));
 
 vi.mock('./allocationService.js', () => ({
-  AllocationService: vi.fn().mockImplementation(() => ({
-    calculateAllocations: mockCalculateAllocations,
-    executeAllocations: mockExecuteAllocations,
-  })),
+  AllocationService: vi.fn().mockImplementation(function () {
+    return {
+      calculateAllocations: mockCalculateAllocations,
+      executeAllocations: mockExecuteAllocations,
+    };
+  }),
 }));
 
 vi.mock('./auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: mockEmitAuditEvent,
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: mockEmitAuditEvent,
+    };
+  }),
 }));
 
 vi.mock('@clearcompliance/connectors', () => ({

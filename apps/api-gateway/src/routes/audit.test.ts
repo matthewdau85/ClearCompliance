@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Fastify, { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { auditRoutes } from './audit.js';
 
 const mockListAuditLogs = vi.fn();
@@ -7,11 +8,13 @@ const mockGetAuditLog = vi.fn();
 const mockVerifyChain = vi.fn();
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    listAuditLogs: mockListAuditLogs,
-    getAuditLog: mockGetAuditLog,
-    verifyChain: mockVerifyChain,
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      listAuditLogs: mockListAuditLogs,
+      getAuditLog: mockGetAuditLog,
+      verifyChain: mockVerifyChain,
+    };
+  }),
 }));
 
 declare module 'fastify' {

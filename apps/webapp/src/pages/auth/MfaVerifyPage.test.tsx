@@ -35,11 +35,13 @@ const mockMfaVerify = vi.fn();
 const mockMfaChallenge = vi.fn();
 const mockMfaRecovery = vi.fn();
 vi.mock('@/api/client', () => ({
-  ApiClient: vi.fn().mockImplementation(() => ({
-    mfaVerify: mockMfaVerify,
-    mfaChallenge: mockMfaChallenge,
-    mfaRecovery: mockMfaRecovery,
-  })),
+  ApiClient: vi.fn().mockImplementation(function () {
+    return {
+      mfaVerify: mockMfaVerify,
+      mfaChallenge: mockMfaChallenge,
+      mfaRecovery: mockMfaRecovery,
+    };
+  }),
 }));
 
 function renderMfaVerify() {

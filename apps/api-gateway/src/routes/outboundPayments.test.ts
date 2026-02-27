@@ -17,21 +17,25 @@ const mockCancelPayment = vi.fn();
 const mockRetryFailedPayments = vi.fn();
 
 vi.mock('../services/outboundPaymentService.js', () => ({
-  OutboundPaymentService: vi.fn().mockImplementation(() => ({
-    listPayments: mockListPayments,
-    getPaymentWithEvents: mockGetPaymentWithEvents,
-    getSummary: mockGetSummary,
-    cancelPayment: mockCancelPayment,
-    retryFailedPayments: mockRetryFailedPayments,
-  })),
+  OutboundPaymentService: vi.fn().mockImplementation(function () {
+    return {
+      listPayments: mockListPayments,
+      getPaymentWithEvents: mockGetPaymentWithEvents,
+      getSummary: mockGetSummary,
+      cancelPayment: mockCancelPayment,
+      retryFailedPayments: mockRetryFailedPayments,
+    };
+  }),
 }));
 
 const mockReconcileAll = vi.fn();
 
 vi.mock('../services/paymentReconciliationService.js', () => ({
-  PaymentReconciliationService: vi.fn().mockImplementation(() => ({
-    reconcileAll: mockReconcileAll,
-  })),
+  PaymentReconciliationService: vi.fn().mockImplementation(function () {
+    return {
+      reconcileAll: mockReconcileAll,
+    };
+  }),
 }));
 
 vi.mock('../middleware/tenantIsolation.js', () => ({

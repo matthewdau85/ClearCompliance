@@ -27,16 +27,18 @@ const mockRevokeRefreshToken = vi.fn();
 const mockGetMe = vi.fn();
 
 vi.mock('../services/authService.js', () => ({
-  AuthService: vi.fn().mockImplementation(() => ({
-    signup: mockSignup,
-    login: mockLogin,
-    validateCredentials: mockValidateCredentials,
-    generateAuthResult: mockGenerateAuthResult,
-    generateMfaSessionToken: mockGenerateMfaSessionToken,
-    refreshAccessToken: mockRefreshAccessToken,
-    revokeRefreshToken: mockRevokeRefreshToken,
-    getMe: mockGetMe,
-  })),
+  AuthService: vi.fn().mockImplementation(function () {
+    return {
+      signup: mockSignup,
+      login: mockLogin,
+      validateCredentials: mockValidateCredentials,
+      generateAuthResult: mockGenerateAuthResult,
+      generateMfaSessionToken: mockGenerateMfaSessionToken,
+      refreshAccessToken: mockRefreshAccessToken,
+      revokeRefreshToken: mockRevokeRefreshToken,
+      getMe: mockGetMe,
+    };
+  }),
   ConflictError: class ConflictError extends Error {
     readonly statusCode = 409;
     constructor(msg: string) {

@@ -5,9 +5,11 @@ import { actionsRoutes } from './actions.js';
 
 // Mock ReconciliationService before importing
 vi.mock('../services/reconciliationService.js', () => ({
-  ReconciliationService: vi.fn().mockImplementation(() => ({
-    reconcilePeriod: vi.fn().mockResolvedValue({ canLock: true, variances: [] }),
-  })),
+  ReconciliationService: vi.fn().mockImplementation(function () {
+    return {
+      reconcilePeriod: vi.fn().mockResolvedValue({ canLock: true, variances: [] }),
+    };
+  }),
 }));
 
 import { ReconciliationService } from '../services/reconciliationService.js';
@@ -60,12 +62,11 @@ describe('GET /next-actions', () => {
 
     // Setup default reconciliation mock
     mockReconcilePeriod = vi.fn().mockResolvedValue({ canLock: true, variances: [] });
-    vi.mocked(ReconciliationService).mockImplementation(
-      () =>
-        ({
-          reconcilePeriod: mockReconcilePeriod,
-        }) as any,
-    );
+    vi.mocked(ReconciliationService).mockImplementation(function () {
+      return {
+        reconcilePeriod: mockReconcilePeriod,
+      } as any;
+    });
 
     await app.ready();
   });

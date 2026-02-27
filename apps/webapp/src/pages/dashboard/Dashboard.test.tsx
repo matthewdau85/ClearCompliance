@@ -35,7 +35,20 @@ vi.mock('@/api/hooks', () => ({
   useAiForecast: vi.fn(),
   useIngestSweepStatus: vi.fn(),
   useTriggerIngestSweep: vi.fn(),
+  useOrgSettings: vi.fn(),
+  useIntegrations: vi.fn(),
   useApiClient: vi.fn(() => ({})),
+}));
+
+vi.mock('@/hooks/useOnboardingProgress', () => ({
+  useOnboardingProgress: vi.fn(() => ({
+    steps: [],
+    completedCount: 0,
+    totalCount: 5,
+    percentComplete: 0,
+    isComplete: false,
+    dismissed: true,
+  })),
 }));
 
 import {
@@ -49,6 +62,8 @@ import {
   useAiForecast,
   useIngestSweepStatus,
   useTriggerIngestSweep,
+  useOrgSettings,
+  useIntegrations,
 } from '@/api/hooks';
 
 describe('Dashboard', () => {
@@ -138,6 +153,18 @@ describe('Dashboard', () => {
     vi.mocked(useTriggerIngestSweep).mockReturnValue({
       mutate: vi.fn(),
       isPending: false,
+    } as any);
+
+    vi.mocked(useOrgSettings).mockReturnValue({
+      data: { prototypeMode: false },
+      isLoading: false,
+      error: null,
+    } as any);
+
+    vi.mocked(useIntegrations).mockReturnValue({
+      data: { integrations: [] },
+      isLoading: false,
+      error: null,
     } as any);
   });
 

@@ -21,6 +21,6 @@ export const PostEntryRequestSchema = z.object({
   entryType: LedgerEntryTypeZod,
   amountCents: MoneyAmountZod,
   description: z.string().optional().nullable(),
-  metadata: z.record(z.unknown()).optional().nullable(),
+  metadata: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 export type PostEntryRequest = z.infer<typeof PostEntryRequestSchema>;

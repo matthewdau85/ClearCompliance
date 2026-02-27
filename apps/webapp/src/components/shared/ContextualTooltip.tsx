@@ -20,7 +20,7 @@ interface ContextualTooltipProps {
 export function ContextualTooltip({ fieldId, className }: ContextualTooltipProps) {
   const entry: TooltipEntry | undefined = TOOLTIP_CONTENT[fieldId];
   const [visible, setVisible] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const tooltipId = useId();
 
   useEffect(() => {

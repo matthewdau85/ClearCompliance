@@ -9,18 +9,22 @@ const mockGetAccount = vi.fn();
 const mockUpdateAccount = vi.fn();
 
 vi.mock('../services/accountService.js', () => ({
-  AccountService: vi.fn().mockImplementation(() => ({
-    listAccounts: mockListAccounts,
-    createAccount: mockCreateAccount,
-    getAccount: mockGetAccount,
-    updateAccount: mockUpdateAccount,
-  })),
+  AccountService: vi.fn().mockImplementation(function () {
+    return {
+      listAccounts: mockListAccounts,
+      createAccount: mockCreateAccount,
+      getAccount: mockGetAccount,
+      updateAccount: mockUpdateAccount,
+    };
+  }),
 }));
 
 vi.mock('../services/auditLogService.js', () => ({
-  AuditLogService: vi.fn().mockImplementation(() => ({
-    emitAuditEvent: vi.fn().mockResolvedValue(undefined),
-  })),
+  AuditLogService: vi.fn().mockImplementation(function () {
+    return {
+      emitAuditEvent: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 declare module 'fastify' {

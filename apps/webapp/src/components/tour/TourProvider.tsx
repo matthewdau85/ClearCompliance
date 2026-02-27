@@ -55,7 +55,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const [targetEl, setTargetEl] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const seekTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const seekTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const seekCountRef = useRef(0);
 
   const isActive = status !== 'idle';
