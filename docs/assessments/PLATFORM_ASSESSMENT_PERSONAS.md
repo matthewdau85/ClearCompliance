@@ -1,14 +1,14 @@
 # Multi-Disciplinary Platform Assessment Personas
 
-> ClearCompliance / APGMS — Reassessment 27 February 2026
-> Prior assessment: 25 February 2026 | Current: 27 February 2026 (v1.41.0, commit `2e47949`)
+> ClearCompliance / APGMS — Reassessment 28 February 2026
+> Prior assessment: 25 February 2026 | 27 February 2026 | Current: 28 February 2026 (v1.42.0)
 > Ground truth verified against source code: 49 actions, 6 roles, 34 tenant-scoped models, 45 Prisma models, 261 endpoints, 38 routes, 50 pages, 9 tax types, 17 connectors, 2,764 tests (159 files)
 
 ---
 
 ## Purpose
 
-This document defines 22 specialist personas, each representing a distinct professional discipline. Together they provide 360-degree coverage of the APGMS platform — from security and tax law through to ESG and disaster recovery. Each persona evaluates the platform from their unique vantage point, surfacing risks and opportunities that a single-discipline review would miss.
+This document defines 23 specialist personas, each representing a distinct professional discipline. Together they provide 360-degree coverage of the APGMS platform — from security and tax law through to ESG, disaster recovery, and GitHub/DevOps governance. Each persona evaluates the platform from their unique vantage point, surfacing risks and opportunities that a single-discipline review would miss.
 
 ---
 
@@ -953,6 +953,80 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 ---
 
+## 23. GitHub & DevOps Governance Expert
+
+**Name:** Alex Torres
+**Title:** Principal DevOps Engineer — Series B SaaS Platform (500+ Deployments/Year)
+
+**Background:** 14 years in platform engineering and DevOps across high-growth SaaS startups. Built CI/CD pipelines for three companies from seed to Series C. GitHub Advanced Security partner. Specialist in supply chain security (SLSA, Sigstore), deployment safety (canary, blue-green, progressive rollouts), and GitHub governance at scale. Maintainer of two open-source GitHub Actions. CKAD certified.
+
+**Assessment Focus:** GitHub repository governance, CI/CD pipeline maturity, deployment safety, supply chain security, branch protection, workflow security, release management.
+
+**Key Questions:**
+1. Are GitHub Actions workflows using SHA-pinned action references, or mutable version tags (`@v6`, `@master`) that are vulnerable to tag-overwrite attacks?
+2. Is branch protection enforced — required reviews, status checks, signed commits, force-push prevention?
+3. Does the release pipeline have a test gate before publishing artifacts?
+4. Are secrets managed properly — OIDC for cloud auth, scoped repository secrets, no long-lived credentials?
+5. Is there an SBOM generated for each release? Is it attached to the release artifacts?
+6. Are PR templates, issue templates, and CODEOWNERS configured for governance at scale?
+7. Is there a merge queue or auto-merge strategy to prevent broken-main scenarios?
+8. Are deployment approvals required for production environments?
+9. Is Dependabot or Renovate configured for automated dependency updates? Are updates grouped sensibly?
+10. Does the CI pipeline include SAST, DAST, secret scanning, container scanning, and licence compliance?
+
+**Likely Concerns:**
+
+**Strengths Found:**
+
+- **7 GitHub Actions workflows** covering build, test, deploy (K8s + AWS), release, security scanning, and Terraform plan — comprehensive pipeline coverage for a solo-dev project. *(Strong.)*
+- **SBOM generation** using Anchore `sbom-action` on both API and webapp container images, output in SPDX JSON format. *(Excellent — exceeds most startups.)*
+- **AWS OIDC authentication** via `aws-actions/configure-aws-credentials` with `role-to-assume` (no long-lived AWS keys in secrets). *(Best practice.)*
+- **Comprehensive security scanning:** CodeQL SAST, Snyk dependency scan, npm audit, Gitleaks + TruffleHog secret scanning, Trivy + Grype container scanning, licence compliance checking. Weekly scheduled security runs. *(Exceptional breadth — 6 distinct security tools across 5 CI jobs.)*
+- **Commitlint** enforced on PRs with conventional commit format and scoped categories. *(Good governance.)*
+- **Dependabot** configured for npm, Docker, and GitHub Actions ecosystems with grouped minor/patch updates, major update ignore rules for critical dependencies, and `chore(deps)` / `chore(ci)` commit prefixes. *(Well-configured.)*
+- **CODEOWNERS** file with path-specific ownership covering infrastructure, API, webapp, packages, and docs. *(Good structure.)*
+- **PR template** with summary, changes, test plan checklist, related issues, and security checklist. *(Good.)*
+- **Issue templates** for bug reports and feature requests. *(Standard governance.)*
+- **Concurrency controls** on all workflows preventing duplicate runs, with `cancel-in-progress: true` for non-deploy workflows and `cancel-in-progress: false` for deploy workflows. *(Correct — prevents deploy race conditions.)*
+- **Release pipeline with test gate:** Release workflow runs full lint + typecheck + test suite before creating GitHub release, then builds versioned container images. Uses git-cliff for automated changelog generation. *(Mature release process.)*
+- **Deployment pipeline maturity:** AWS deploy includes build → migrate → deploy-api (ECS) → deploy-webapp (S3/CloudFront) → smoke tests → Slack notification. Database migrations run as one-off ECS tasks. *(Production-grade.)*
+- **Terraform plan on PR** for infrastructure changes, scoped to `infra/terraform/**` path changes only. *(Good IaC governance.)*
+- **GitHub Environments** used for staging/production with `workflow_dispatch` manual deploy triggers. *(Good separation.)*
+
+**Gaps Found:**
+
+1. **Actions not SHA-pinned:** All workflow action references use mutable version tags (`actions/checkout@v6`, `snyk/actions/node@master`, `trufflesecurity/trufflehog@main`, `aquasecurity/trivy-action@master`). Tag-overwrite supply chain attacks are a real risk (ref: `actions/checkout` compromise scenario). Should pin to full commit SHA with version comment. **Severity: Medium-High.**
+
+2. **Single CODEOWNER:** All paths are owned by `@matthewdau85`. While appropriate for a solo developer, this means zero mandatory code review — every PR can be self-approved. As the team grows, distinct ownership per package is needed. **Severity: Low** (solo dev context) → **High** (post-hire).
+
+3. **No merge queue:** No GitHub merge queue configured. At current volume this is fine, but it's a prerequisite for safe multi-developer workflows. **Severity: Low** (solo dev) → **Medium** (post-hire).
+
+4. **No deployment approval gates:** Production deployments via `deploy-aws.yml` trigger on push to `main` without requiring environment protection rules (approval reviewers). Any push to main deploys to staging automatically. While `workflow_dispatch` provides manual production control, there's no enforced approval gate. **Severity: Medium.**
+
+5. **No auto-labeling:** Custom labels exist (api, webapp, security, etc.) but no automatic labeling workflow (e.g., `actions/labeler`) to apply them based on file paths. Labels are manually applied. **Severity: Low.**
+
+6. **Inconsistent `continue-on-error`:** Several security scans use `continue-on-error: true` (Snyk, TruffleHog, Trivy, npm audit, licence checker), meaning security failures don't break the build. While pragmatic for early-stage, this should be tightened before production. **Severity: Medium.**
+
+7. **No signed commits requirement:** Branch protection doesn't require commit signature verification. For a compliance platform handling tax data, signed commits provide a stronger audit trail. **Severity: Low-Medium.**
+
+8. **No artifact attestation:** SBOM is generated but not signed or attested (no Sigstore/cosign integration). SLSA Level 2+ requires provenance attestation on build artifacts. **Severity: Low** (pre-production) → **Medium** (post-SOC 2).
+
+**Verdict Framework:** GitHub DevOps Maturity Model — L1 (ad-hoc) → L2 (defined) → L3 (managed) → L4 (measured) → L5 (optimised).
+
+**Preliminary Assessment:** **Positive — strong foundation, needs hardening for scale.** *(First assessment.)* For a solo-developer compliance platform, the GitHub governance is surprisingly mature. 7 workflows, 6 security scanning tools, SBOM generation, OIDC cloud auth, Dependabot across 3 ecosystems, conventional commits, and a release pipeline with test gates — this exceeds the DevOps maturity of most seed-stage SaaS companies. The primary gaps are supply chain hardening (SHA-pinning actions, artifact attestation, tightening `continue-on-error`) and multi-developer readiness (merge queue, deployment approvals, expanded CODEOWNERS). Current maturity: **L3 (Managed)** — defined processes, automated pipelines, security scanning. Path to L4 requires: SHA-pinned actions, deployment approval gates, signed commits, and SLSA attestation.
+
+**Recommended Actions:**
+1. **SHA-pin all Actions** (1-2 hours): Replace `@v6`/`@master` with full commit SHAs + version comments across all 7 workflows.
+2. **Enable deployment approval gates** (15 minutes): Add environment protection rules requiring approval for production deployments.
+3. **Tighten `continue-on-error`** (30 minutes): Remove `continue-on-error` from critical security scans (CodeQL, Gitleaks). Keep it only for supplementary scans (Grype, TruffleHog).
+4. **Add auto-labeling** (30 minutes): Add `actions/labeler` workflow with path-based label rules.
+5. **Require signed commits** (15 minutes): Enable commit signature verification in branch protection settings.
+6. **Add artifact attestation** (1-2 hours): Integrate `actions/attest-build-provenance` for SLSA Level 2 compliance.
+
+**Changes Since Prior Assessment:** First assessment — no prior baseline.
+
+---
+
 ## Summary Matrix
 
 | # | Persona | Focus Area | Verdict (25 Feb) | Current Verdict (27 Feb) | Direction |
@@ -979,8 +1053,9 @@ This document defines 22 specialist personas, each representing a distinct profe
 | 20 | Competition Analyst | Market dynamics | No current concerns | **No current concerns** | Stable |
 | 21 | ESG Analyst | Sustainability | Neutral with positive signal | **Neutral with positive social signal** | Stable |
 | 22 | DR Specialist | Business continuity | Needs significant work | **Needs significant work** | Stable |
+| 23 | GitHub/DevOps Expert | CI/CD & supply chain | — | **Positive — strong foundation** | New persona (28 Feb) |
 
-**Movement summary (25 Feb → 27 Feb):** 1 upgraded (CISO: Positive → Strong Positive due to DB-level RLS confirmation), 21 stable. The 27 Feb reassessment is primarily a verification pass — confirming ground-truth metrics against source code, fixing documentation consistency, and hardening the desktop app. No major engineering changes were made; the assessment reflects increased confidence in the accuracy of reported metrics.
+**Movement summary (25 Feb → 28 Feb):** 1 upgraded (CISO: Positive → Strong Positive due to DB-level RLS confirmation), 21 stable, 1 new persona added (GitHub/DevOps Expert: Positive — strong foundation). The 27 Feb reassessment was primarily a verification pass. The 28 Feb update adds GitHub/DevOps governance assessment (Persona #23) and marks all 33 Phase A+B items as RESOLVED.
 
 ---
 
@@ -995,6 +1070,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 5. **Onboarding automation** — ABR lookup, account bootstrap, period bootstrap reduce time-to-value (cited by BAS Agent, SME Owner, Customer Success, UX Lead)
 6. **Audit trail comprehensiveness** — immutable mutation logging, evidence generation, BAS label mapping (cited by Tax Partner, ATO Auditor, Insurance, CISO)
 7. **AI graceful degradation** — all AI features fall back to deterministic methods when unavailable (cited by Architect, Ethics Researcher, DR Specialist)
+8. **CI/CD pipeline breadth** — 7 workflows, 6 security scanning tools, SBOM generation, OIDC auth, automated changelogs (cited by DevOps, CISO, GitHub/DevOps Expert, IT Director)
 
 ### Gaps (cited by 5+ personas)
 
