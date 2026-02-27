@@ -31,7 +31,7 @@ export function DesktopOnlyBanner({ feature = 'This feature', children }: Deskto
         {feature} works best on a larger screen.
       </p>
       <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
-        For full functionality, use APGMS on a tablet or desktop.
+        For full functionality, use ClearCompliance on a tablet or desktop.
       </p>
       <button
         onClick={() => setDismissed(true)}

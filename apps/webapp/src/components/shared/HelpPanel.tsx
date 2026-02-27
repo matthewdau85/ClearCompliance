@@ -61,11 +61,11 @@ const HELP_CONTENT: Record<string, HelpContent> = {
     ],
     definitions: {
       OPEN: 'Period accepts new ledger entries and can be modified.',
-      LOCKED: 'Period is sealed with an immutable cryptographic snapshot.',
-      Snapshot: 'Cryptographic record of all period data at the time of locking.',
+      LOCKED: 'Period is closed and its records cannot be changed.',
+      Snapshot: 'A permanent record of all period data taken when it was closed.',
       Version: 'Increments each time a period is reopened, creating an audit trail.',
-      'Auto-Sweep':
-        'When enabled in Settings, locking a period triggers automatic tax allocation before the snapshot is created.',
+      'Automatic Tax Transfer':
+        'When enabled in Settings, closing a period automatically moves tax funds to dedicated accounts before the snapshot is created.',
     },
     commonMistakes: [
       'Creating overlapping periods',
@@ -89,9 +89,8 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       { field: 'Reopen Action', description: 'Requires documented reason for audit trail' },
     ],
     definitions: {
-      Reconciliation: 'Comparison of expected tax obligations vs actual allocations.',
-      Variance:
-        'Difference between expected and actual amounts (positive = over, negative = under).',
+      'Balance Check': 'Comparison of expected tax obligations vs what was actually set aside.',
+      Difference: 'Gap between expected and actual amounts (positive = over, negative = under).',
       Threshold: 'Maximum acceptable variance percentage (typically 1%).',
       'Force Lock':
         'Override reconciliation checks - should only be used with documented approval.',
@@ -127,7 +126,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
       BAS_PAYMENT: 'Payment to ATO for BAS obligations.',
       ADJUSTMENT: 'Manual adjustment with documented reason.',
       REVERSAL: 'Correction of a prior entry (must reference original).',
-      'Designated Tax Account': 'Account reserved for tax holdings - withdrawals restricted.',
+      'Dedicated Tax Account': 'Account reserved for holding tax funds - withdrawals restricted.',
     },
     commonMistakes: [
       'Posting entries to locked periods (will be rejected)',

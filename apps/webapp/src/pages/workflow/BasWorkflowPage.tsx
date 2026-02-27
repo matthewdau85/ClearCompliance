@@ -274,7 +274,7 @@ export function BasWorkflowPage() {
       tooltipId: 'step-ingest',
       subtitle: 'Pull in your financial data',
       description:
-        'Connect your accounting software, bank feeds, and payroll system. Sync transactions into APGMS.',
+        'Connect your accounting software, bank feeds, and payroll system. Sync transactions into ClearCompliance.',
       detail: pullResult?.ok
         ? `${wf?.integrations.connectedCount ?? 0} integration${(wf?.integrations.connectedCount ?? 0) > 1 ? 's' : ''} synced — data imported successfully`
         : step1Status === 'complete'

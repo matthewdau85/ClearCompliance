@@ -92,7 +92,7 @@ export function AuditPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Audit Log</h1>
           <p className="text-muted-foreground">
-            Immutable, hash-chained audit trail for all compliance events.
+            A permanent, tamper-proof record of all activity in your account.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export function AuditPage() {
             loading={chainVerification.isFetching}
             variant="outline"
           >
-            Verify Chain
+            Check Integrity
           </Button>
         </div>
       </div>
@@ -133,7 +133,7 @@ export function AuditPage() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-3" role="status" aria-live="polite">
               <Badge variant={chainVerification.data.valid ? 'success' : 'destructive'}>
-                {chainVerification.data.valid ? 'CHAIN VALID' : 'CHAIN BROKEN'}
+                {chainVerification.data.valid ? 'RECORDS INTACT' : 'TAMPERING DETECTED'}
               </Badge>
               <span className="text-sm text-muted-foreground">
                 {chainVerification.data.verifiedEvents} / {chainVerification.data.totalEvents}{' '}
@@ -158,7 +158,7 @@ export function AuditPage() {
           <div className="flex flex-wrap gap-4">
             <div className="min-w-48">
               <label htmlFor="audit-entity-type" className="block text-sm font-medium mb-1">
-                Entity Type
+                Record Type
               </label>
               <select
                 id="audit-entity-type"
@@ -179,7 +179,7 @@ export function AuditPage() {
             </div>
             <div className="min-w-48">
               <label htmlFor="audit-entity-id" className="block text-sm font-medium mb-1">
-                Entity ID
+                Record ID
               </label>
               <input
                 id="audit-entity-id"
@@ -272,7 +272,7 @@ export function AuditPage() {
                       <th className="py-3 text-left font-medium">Action</th>
                       <th className="py-3 text-left font-medium">Entity</th>
                       <th className="py-3 text-left font-medium">Entity ID</th>
-                      <th className="py-3 text-left font-medium">Actor</th>
+                      <th className="py-3 text-left font-medium">Changed By</th>
                       <th className="py-3 text-left font-medium">Hash</th>
                     </tr>
                   </thead>
@@ -339,7 +339,7 @@ export function AuditPage() {
         {selectedLog && (
           <dl>
             <DetailRow label="Timestamp" value={formatDate(selectedLog.createdAt)} />
-            <DetailRow label="Actor" value={selectedLog.actorUserId || 'System'} />
+            <DetailRow label="Changed By" value={selectedLog.actorUserId || 'System'} />
             <DetailRow
               label="Action"
               value={

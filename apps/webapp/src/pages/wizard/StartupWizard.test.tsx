@@ -245,7 +245,7 @@ describe('StartupWizard', () => {
 
     await navigateToStep(container, 3);
 
-    expect(container.textContent).toContain('Automated Ingestion');
+    expect(container.textContent).toContain('Automatic Import');
   });
 
   it('should navigate to PayTo setup step', async () => {

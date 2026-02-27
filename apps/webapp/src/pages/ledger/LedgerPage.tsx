@@ -525,8 +525,8 @@ export function LedgerPage() {
         description: entryDescription || undefined,
       });
       showSuccess(
-        'Entry Posted',
-        `${entryType} entry of ${formatCurrency(amountCents)} posted. → Next: Review your ledger balance`,
+        'Transaction Recorded',
+        `${entryType} transaction of ${formatCurrency(amountCents)} saved. → Next: Check your account balance`,
       );
       markStepComplete('posted_ledger_entry');
       setShowPostEntry(false);
@@ -555,9 +555,9 @@ export function LedgerPage() {
       )}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Ledger</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Transaction Log</h1>
           <p className="text-muted-foreground">
-            View and manage ledger entries across all accounts.
+            View and manage your financial transactions across all accounts.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -588,7 +588,7 @@ export function LedgerPage() {
               </Button>
               <Button onClick={() => setShowPostEntry(true)}>
                 <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
-                Post Entry
+                Add Transaction
               </Button>
             </>
           )}
@@ -602,13 +602,13 @@ export function LedgerPage() {
         atoLink={ATO_PAGE_CONTEXT.ledger.atoLink}
       />
 
-      {/* Post Entry Modal */}
+      {/* Add Transaction Modal */}
       {showPostEntry && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
-          aria-label="Post Ledger Entry"
+          aria-label="Add Transaction"
         >
           <div
             className="absolute inset-0 bg-black/50"
@@ -619,7 +619,7 @@ export function LedgerPage() {
           />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
-              <CardTitle>Post Ledger Entry</CardTitle>
+              <CardTitle>Add Transaction</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {postError && (
@@ -654,7 +654,7 @@ export function LedgerPage() {
               </div>
               <div>
                 <label htmlFor="entry-type" className="block text-sm font-medium mb-1">
-                  Entry Type
+                  Transaction Type
                 </label>
                 <select
                   id="entry-type"
@@ -771,7 +771,7 @@ export function LedgerPage() {
                   disabled={postEntry.isPending}
                   loading={postEntry.isPending}
                 >
-                  Post Entry
+                  Add Transaction
                 </Button>
               </div>
             </CardContent>
@@ -790,7 +790,7 @@ export function LedgerPage() {
           <div className="absolute inset-0 bg-black/50" onClick={closeCsvModal} />
           <Card className="relative z-10 max-w-3xl w-full mx-4 max-h-[80vh] flex flex-col">
             <CardHeader>
-              <CardTitle>Import CSV to Ledger</CardTitle>
+              <CardTitle>Import Transactions from CSV</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 overflow-y-auto">
               {/* File Picker */}

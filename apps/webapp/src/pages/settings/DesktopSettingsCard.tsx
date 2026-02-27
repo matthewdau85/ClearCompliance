@@ -76,7 +76,7 @@ export function DesktopSettingsCard() {
           <div>
             <h4 className="text-sm font-medium">Launch at Startup</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Start APGMS automatically when you log in to your computer.
+              Start ClearCompliance automatically when you log in to your computer.
             </p>
           </div>
           <Button variant={autoLaunch ? 'default' : 'outline'} size="sm" onClick={toggleAutoLaunch}>
@@ -89,7 +89,7 @@ export function DesktopSettingsCard() {
           <div>
             <h4 className="text-sm font-medium">Minimize to Tray</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Keep APGMS running in the system tray when the window is closed.
+              Keep ClearCompliance running in the system tray when the window is closed.
             </p>
           </div>
           <Button

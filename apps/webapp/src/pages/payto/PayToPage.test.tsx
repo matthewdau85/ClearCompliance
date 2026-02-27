@@ -76,7 +76,9 @@ describe('PayToPage', () => {
     // Use queryAll to handle jsdom double-rendering
     const headings = screen.queryAllByRole('heading', { name: /PayTo Agreements/i });
     expect(headings.length).toBeGreaterThan(0);
-    const descriptions = screen.queryAllByText(/real-time payment mandates/i);
+    const descriptions = screen.queryAllByText(
+      /automatic payments.*ATO|Set up automatic payments/i,
+    );
     expect(descriptions.length).toBeGreaterThan(0);
   });
 

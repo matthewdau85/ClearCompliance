@@ -124,8 +124,8 @@ export function ReconciliationPage() {
     try {
       await reconcileMutation.mutateAsync(selectedPeriodId);
       showSuccess(
-        'Reconciliation Complete',
-        'Period has been reconciled and recorded in audit log. → Next: Submit your BAS',
+        'Balance Check Complete',
+        'Period figures have been verified and recorded. → Next: Submit your BAS',
       );
       markStepComplete('reconciled_period');
       if (searchParams.get('from') === 'workflow') {
@@ -170,7 +170,8 @@ export function ReconciliationPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Reconciliation</h1>
           <p className="text-muted-foreground">
-            Compare expected vs actual allocations and check lock eligibility.
+            Compare what was expected vs what was set aside, and check if the period is ready to
+            close.
           </p>
         </div>
         <HelpPanel pageId="reconciliation" />
@@ -221,7 +222,7 @@ export function ReconciliationPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle>Reconciliation Result</CardTitle>
+                <CardTitle>Balance Check Result</CardTitle>
                 <div className="flex gap-2">
                   {!isReadOnly && (
                     <Button
@@ -229,7 +230,7 @@ export function ReconciliationPage() {
                       disabled={reconcileMutation.isPending}
                       loading={reconcileMutation.isPending}
                     >
-                      Run Reconciliation
+                      Run Balance Check
                     </Button>
                   )}
                 </div>
@@ -242,7 +243,7 @@ export function ReconciliationPage() {
                 </p>
               ) : !recon ? (
                 <p className="text-muted-foreground">
-                  Run reconciliation to compare expected vs actual allocations.
+                  Run a balance check to compare expected vs actual amounts.
                 </p>
               ) : (
                 <div className="space-y-6">
@@ -269,7 +270,7 @@ export function ReconciliationPage() {
                       <p className="text-xl font-bold">{formatCurrency(recon.totalActualCents)}</p>
                     </div>
                     <div className="rounded-lg border p-4">
-                      <p className="text-sm text-muted-foreground">Total Variance</p>
+                      <p className="text-sm text-muted-foreground">Total Difference</p>
                       <p
                         className={`text-xl font-bold ${recon.totalVarianceCents !== 0 ? 'text-amber-600' : 'text-green-600'}`}
                       >
@@ -338,8 +339,8 @@ export function ReconciliationPage() {
                             <th className="py-3 text-left font-medium">Account</th>
                             <th className="py-3 text-right font-medium">Expected</th>
                             <th className="py-3 text-right font-medium">Actual</th>
-                            <th className="py-3 text-right font-medium">Variance</th>
-                            <th className="py-3 text-right font-medium">Variance %</th>
+                            <th className="py-3 text-right font-medium">Difference</th>
+                            <th className="py-3 text-right font-medium">Difference %</th>
                             <th className="py-3 text-left font-medium">Status</th>
                           </tr>
                         </thead>
@@ -383,13 +384,13 @@ export function ReconciliationPage() {
           {/* Lock Eligibility */}
           <Card>
             <CardHeader>
-              <CardTitle>Lock Eligibility</CardTitle>
+              <CardTitle>Ready to Close?</CardTitle>
             </CardHeader>
             <CardContent>
               {canLock ? (
                 <div className="flex items-center gap-3">
                   <Badge variant={canLock.canLock ? 'success' : 'warning'} role="status">
-                    {canLock.canLock ? 'Eligible' : 'Not Eligible'}
+                    {canLock.canLock ? 'Ready' : 'Not Ready'}
                   </Badge>
                   {canLock.reason && (
                     <p className="text-sm text-muted-foreground">{canLock.reason}</p>
@@ -397,7 +398,7 @@ export function ReconciliationPage() {
                 </div>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  Run reconciliation to check lock eligibility.
+                  Run a balance check to see if this period is ready to close.
                 </p>
               )}
             </CardContent>

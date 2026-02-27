@@ -196,7 +196,7 @@ export function TrustAccountsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Trust Accounts</h1>
           <p className="text-muted-foreground">
-            Designated tax trust accounts holding funds for ATO obligations.
+            Dedicated accounts where your tax funds are held until payment is due.
           </p>
         </div>
         {!isReadOnly && (

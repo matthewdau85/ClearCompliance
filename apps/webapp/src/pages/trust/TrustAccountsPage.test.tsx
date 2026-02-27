@@ -92,7 +92,7 @@ describe('TrustAccountsPage', () => {
     // Use queryAll to handle jsdom double-rendering
     const headings = screen.queryAllByRole('heading', { name: /Trust Accounts/i });
     expect(headings.length).toBeGreaterThan(0);
-    const descriptions = screen.queryAllByText(/Designated tax trust accounts/i);
+    const descriptions = screen.queryAllByText(/Dedicated accounts|tax funds are held/i);
     expect(descriptions.length).toBeGreaterThan(0);
   });
 

@@ -51,7 +51,7 @@ describe('EvidencePage', () => {
     // Multiple headings may exist (nav + page), use queryAllBy
     const headings = screen.queryAllByRole('heading', { name: /Evidence/i });
     expect(headings.length).toBeGreaterThan(0);
-    const signedTexts = screen.queryAllByText(/cryptographically signed/i);
+    const signedTexts = screen.queryAllByText(/tamper-proof|digitally signed/i);
     expect(signedTexts.length).toBeGreaterThan(0);
   });
 

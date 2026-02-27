@@ -526,21 +526,21 @@ export function StartupWizard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <RefreshCw className="h-5 w-5" />
-                  Automated Ingestion
+                  Automatic Import
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Automatically fetch transactions from connected software and sweep calculated tax
-                  obligations into designated trust accounts on a schedule.
+                  Automatically import transactions from your connected software and move calculated
+                  tax amounts into your trust accounts on a schedule.
                 </p>
 
                 <div className="rounded-lg border p-4 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium">Enable Auto-Ingest</h4>
+                      <h4 className="font-medium">Enable Automatic Import</h4>
                       <p className="text-xs text-muted-foreground">
-                        Sync connectors and sweep tax obligations automatically
+                        Automatically import data and transfer tax funds on a schedule
                       </p>
                     </div>
                     <Button
@@ -556,7 +556,7 @@ export function StartupWizard() {
                     <div className="space-y-4 pt-3 border-t">
                       <div>
                         <label className="text-xs font-medium text-muted-foreground">
-                          Ingestion Frequency
+                          How Often to Import
                         </label>
                         <select
                           className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
@@ -571,7 +571,7 @@ export function StartupWizard() {
 
                       <div>
                         <label className="text-xs font-medium text-muted-foreground">
-                          Tax Types to Auto-Sweep
+                          Tax Types to Transfer Automatically
                         </label>
                         <div className="flex flex-wrap gap-4 mt-2">
                           {[
@@ -603,7 +603,7 @@ export function StartupWizard() {
                           ))}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Leave all unchecked to sweep all tax types.
+                          Leave all unchecked to transfer all tax types.
                         </p>
                       </div>
                     </div>
@@ -630,8 +630,8 @@ export function StartupWizard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-muted-foreground text-sm">
-                  PayTo uses the NPP (New Payments Platform) to automatically pay your BAS
-                  obligations when they&apos;re due.
+                  PayTo is a real-time payment service that automatically pays your ATO tax bills
+                  directly from your nominated bank account.
                 </p>
 
                 <div className="rounded-lg border p-4 space-y-3">
@@ -639,7 +639,7 @@ export function StartupWizard() {
                     <div>
                       <h4 className="font-medium">Enable PayTo</h4>
                       <p className="text-xs text-muted-foreground">
-                        Automatic BAS payments via NPP mandate
+                        Automatic BAS payments via PayTo
                       </p>
                     </div>
                     <Button

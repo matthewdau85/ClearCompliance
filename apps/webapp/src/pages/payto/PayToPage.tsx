@@ -163,7 +163,7 @@ export function PayToPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">PayTo Agreements</h1>
         <p className="text-muted-foreground">
-          Manage real-time payment mandates for ATO tax obligations via PayTo.
+          Set up automatic payments for your ATO tax bills using PayTo.
         </p>
       </div>
 
@@ -203,12 +203,12 @@ export function PayToPage() {
                       <span>Provider: {formatLabel(agreement.provider)}</span>
                       <span className="hidden sm:inline">|</span>
                       <span>
-                        BSB: {agreement.debtorBSB} / Acct: {agreement.debtorAccountNumber}
+                        BSB: {agreement.debtorBSB} / Account: {agreement.debtorAccountNumber}
                       </span>
                       <span className="hidden sm:inline">|</span>
                       <span>Max: {formatCurrency(agreement.maxAmountCents)}</span>
                       <span className="hidden sm:inline">|</span>
-                      <span>Freq: {formatLabel(agreement.frequency)}</span>
+                      <span>Frequency: {formatLabel(agreement.frequency)}</span>
                     </div>
                   </div>
                   {!isReadOnly && agreement.status === 'ACTIVE' && (

@@ -99,7 +99,7 @@ export const navGroups: NavGroup[] = [
         roles: ['OWNER', 'ADMIN', 'AGENT'],
       },
       {
-        label: 'Tax Calc',
+        label: 'Tax Calculator',
         href: '/tax',
         icon: Calculator,
         roles: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
@@ -156,7 +156,7 @@ export const navGroups: NavGroup[] = [
         roles: ['OWNER', 'ADMIN', 'REGULATOR_READONLY'],
       },
       {
-        label: 'Reg. Tokens',
+        label: 'Access Tokens',
         href: '/regulator/tokens',
         icon: KeyRound,
         ownerOnly: true,

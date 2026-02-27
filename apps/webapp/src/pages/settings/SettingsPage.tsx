@@ -283,8 +283,8 @@ export function SettingsPage() {
     try {
       await updateOrgSettings.mutateAsync({ autoSweepEnabled: newValue });
       showSuccess(
-        'Auto Sweep Updated',
-        `Auto Tax Sweep has been ${newValue ? 'enabled' : 'disabled'}.`,
+        'Tax Transfer Updated',
+        `Automatic Tax Transfer has been ${newValue ? 'enabled' : 'disabled'}.`,
       );
     } catch (err) {
       showError('Update Failed', err instanceof Error ? err.message : 'Failed to update setting');
@@ -328,11 +328,11 @@ export function SettingsPage() {
               <dd className="mt-1 text-sm">{organisation.name}</dd>
             </div>
             <div>
-              <dt className="text-sm font-medium text-muted-foreground">Organisation ID</dt>
+              <dt className="text-sm font-medium text-muted-foreground">Account ID</dt>
               <dd className="mt-1 text-sm font-mono text-xs">{organisation.id}</dd>
             </div>
             <div>
-              <dt className="text-sm font-medium text-muted-foreground">Tenant</dt>
+              <dt className="text-sm font-medium text-muted-foreground">Company Account</dt>
               <dd className="mt-1 text-sm">{tenant.name}</dd>
             </div>
           </dl>
@@ -455,10 +455,10 @@ export function SettingsPage() {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-sm font-medium">Auto Tax Sweep</h4>
+                <h4 className="text-sm font-medium">Automatic Tax Transfer</h4>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Automatically allocate enabled tax types into designated tax accounts when a
-                  period is locked.
+                  Automatically move enabled tax types into dedicated tax accounts when a period is
+                  closed.
                 </p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {(orgSettingsData?.settings?.enabledTaxTypes ?? ['PAYGW', 'GST', 'SUPER']).map(
@@ -490,15 +490,15 @@ export function SettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <RefreshCw className="h-5 w-5" />
-              Automated Ingestion
+              Automatic Import
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium">Auto-Ingest & Tax Sweep</p>
+                <p className="text-sm font-medium">Automatic Import & Tax Transfer</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Automatically fetch transactions from connected software and sweep tax obligations
+                  Automatically import transactions from your connected software and move tax funds
                   to trust accounts on a schedule.
                 </p>
               </div>
@@ -513,8 +513,8 @@ export function SettingsPage() {
                         !orgSettingsData?.settings?.autoIngestEnabled ||
                         orgSettingsData?.settings?.autoSweepEnabled,
                     },
-                    'Automated Ingestion Updated',
-                    `Auto-ingest has been ${orgSettingsData?.settings?.autoIngestEnabled ? 'disabled' : 'enabled'}.`,
+                    'Automatic Import Updated',
+                    `Automatic import has been ${orgSettingsData?.settings?.autoIngestEnabled ? 'disabled' : 'enabled'}.`,
                   )
                 }
                 disabled={isReadOnly}
@@ -527,7 +527,7 @@ export function SettingsPage() {
               <div className="space-y-4 pt-3 border-t">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-medium text-muted-foreground">Frequency</label>
+                    <label className="text-xs font-medium text-muted-foreground">How Often</label>
                     <select
                       className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
                       value={orgSettingsData?.settings?.sweepFrequency ?? 'MONTHLY'}
@@ -536,8 +536,8 @@ export function SettingsPage() {
                           {
                             sweepFrequency: e.target.value as 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY',
                           },
-                          'Sweep Frequency Updated',
-                          `Sweep frequency set to ${e.target.value.toLowerCase()}.`,
+                          'Transfer Schedule Updated',
+                          `Transfer schedule set to ${e.target.value.toLowerCase()}.`,
                         )
                       }
                       disabled={isReadOnly}
@@ -590,7 +590,7 @@ export function SettingsPage() {
 
                 <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Last Ingest</span>
+                    <span className="text-muted-foreground">Last Import</span>
                     <span>
                       {orgSettingsData?.settings?.lastIngestAt
                         ? new Date(orgSettingsData.settings.lastIngestAt).toLocaleString()
@@ -620,7 +620,7 @@ export function SettingsPage() {
               <div>
                 <h4 className="text-sm font-medium">PayTo Automatic Payments</h4>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Automatically pay BAS obligations via NPP PayTo mandates.
+                  Automatically pay your BAS using PayTo real-time payments.
                 </p>
               </div>
               <Button

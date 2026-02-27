@@ -200,7 +200,7 @@ export function EvidencePage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
           <p className="text-muted-foreground">
-            Generate and download cryptographically signed evidence packs for compliance audits.
+            Generate and download tamper-proof evidence packs for compliance audits.
           </p>
         </div>
         <HelpPanel pageId="evidence" />
@@ -352,9 +352,10 @@ export function EvidencePage() {
             <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <Shield className="h-5 w-5 text-blue-600 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-medium text-blue-800">Cryptographically Signed</p>
+                <p className="font-medium text-blue-800">Digitally Verified</p>
                 <p className="text-sm text-blue-700">
-                  The evidence pack includes hash chains and signatures for audit verification.
+                  The evidence pack includes digital signatures to prove records haven't been
+                  changed.
                 </p>
               </div>
             </div>
@@ -431,7 +432,7 @@ export function EvidencePage() {
             {/* Generation Status */}
             <div className="flex items-center gap-4">
               <Badge variant="outline" role="status">
-                Hash Chain Signed
+                Digitally Verified
               </Badge>
               <Badge variant="outline" role="status">
                 Snapshot Created
@@ -496,20 +497,20 @@ export function EvidencePage() {
         </CardHeader>
         <CardContent className="prose prose-sm max-w-none">
           <p className="text-muted-foreground">
-            Evidence packs are cryptographically signed bundles that contain:
+            Evidence packs are digitally signed documents that contain:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground mt-4">
             <li>
               <strong>Ledger entries</strong> - All transactions for the period
             </li>
             <li>
-              <strong>Period snapshot</strong> - Immutable record of period state at lock
+              <strong>Period snapshot</strong> - Permanent record of the period when it was closed
             </li>
             <li>
-              <strong>Hash chain</strong> - Cryptographic proof of entry integrity
+              <strong>Verification chain</strong> - Digital proof that records haven't been altered
             </li>
             <li>
-              <strong>Manifest</strong> - Summary with verification hashes
+              <strong>Contents index</strong> - Summary with verification details
             </li>
           </ul>
           <p className="text-muted-foreground mt-4">

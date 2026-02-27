@@ -136,8 +136,8 @@ export function AllocationsPage() {
         })),
       });
       showSuccess(
-        'Allocations Executed',
-        `Created ${result.entriesCreated} ledger entries for tax allocations. → Next: Run reconciliation to verify`,
+        'Tax Funds Moved',
+        `Transferred ${result.entriesCreated} amounts to your tax accounts. → Next: Run a balance check to verify`,
       );
       markStepComplete('calculated_allocations');
       setShowConfirm(false);
@@ -165,9 +165,9 @@ export function AllocationsPage() {
       )}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Tax Allocations</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Set Aside Tax Funds</h1>
           <p className="text-muted-foreground">
-            Calculate and execute tax holding allocations for each period.
+            Calculate and transfer tax funds into your dedicated tax accounts for each period.
           </p>
         </div>
         <HelpPanel pageId="allocations" />
@@ -231,13 +231,11 @@ export function AllocationsPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Allocation Recommendations</CardTitle>
+              <CardTitle>Recommended Transfers</CardTitle>
               {allocation &&
                 allocation.totalGapCents > 0 &&
                 selectedPeriod?.status === 'OPEN' &&
-                !isReadOnly && (
-                  <Button onClick={() => setShowConfirm(true)}>Execute Allocations</Button>
-                )}
+                !isReadOnly && <Button onClick={() => setShowConfirm(true)}>Move Tax Funds</Button>}
             </div>
           </CardHeader>
           <CardContent>
@@ -264,7 +262,7 @@ export function AllocationsPage() {
                     </p>
                   </div>
                   <div className="rounded-lg border p-4">
-                    <p className="text-sm text-muted-foreground">Gap</p>
+                    <p className="text-sm text-muted-foreground">Shortfall</p>
                     <p
                       className={`text-xl font-bold ${allocation.totalGapCents > 0 ? 'text-amber-600' : 'text-green-600'}`}
                     >
@@ -335,7 +333,7 @@ export function AllocationsPage() {
                           <th className="py-3 text-right font-medium">Expected</th>
                           <th className="py-3 text-right font-medium">Allocated</th>
                           <th className="py-3 text-right font-medium">Recommended</th>
-                          <th className="py-3 text-right font-medium">Sources</th>
+                          <th className="py-3 text-right font-medium">Transactions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -382,13 +380,13 @@ export function AllocationsPage() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowConfirm(false)} />
           <Card className="relative z-10 max-w-md w-full mx-4">
             <CardHeader>
-              <CardTitle>Confirm Allocations</CardTitle>
+              <CardTitle>Confirm Transfer</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                This will create ledger entries to allocate{' '}
-                <span className="font-semibold">{formatCurrency(allocation.totalGapCents)}</span> to
-                designated tax accounts.
+                This will move{' '}
+                <span className="font-semibold">{formatCurrency(allocation.totalGapCents)}</span>{' '}
+                into your dedicated tax accounts.
               </p>
               <div className="space-y-2">
                 {allocation.recommendations
