@@ -5,8 +5,8 @@ const mockPrisma = {
   period: { findMany: vi.fn() },
   obligation: { findMany: vi.fn() },
   ledgerEntry: { findMany: vi.fn() },
-  connector: { findMany: vi.fn() },
-  syncLog: { findMany: vi.fn() },
+  connectorIntegration: { findMany: vi.fn() },
+  connectorSyncLog: { findMany: vi.fn() },
   alert: { findFirst: vi.fn(), create: vi.fn() },
 } as any;
 
@@ -134,10 +134,10 @@ describe('AlertGeneratorService', () => {
 
   describe('checkConnectorFailures', () => {
     it('should generate ERROR for 3+ consecutive failures', async () => {
-      mockPrisma.connector.findMany.mockResolvedValue([
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([
         { id: 'c1', name: 'Xero', connectorType: 'ACCOUNTING_SOFTWARE' },
       ]);
-      mockPrisma.syncLog.findMany.mockResolvedValue([
+      mockPrisma.connectorSyncLog.findMany.mockResolvedValue([
         { id: 's1', status: 'FAILED' },
         { id: 's2', status: 'FAILED' },
         { id: 's3', status: 'FAILED' },
@@ -151,10 +151,10 @@ describe('AlertGeneratorService', () => {
     });
 
     it('should NOT alert when latest sync succeeded', async () => {
-      mockPrisma.connector.findMany.mockResolvedValue([
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([
         { id: 'c1', name: 'Xero', connectorType: 'ACCOUNTING_SOFTWARE' },
       ]);
-      mockPrisma.syncLog.findMany.mockResolvedValue([
+      mockPrisma.connectorSyncLog.findMany.mockResolvedValue([
         { id: 's1', status: 'SUCCESS' },
         { id: 's2', status: 'FAILED' },
         { id: 's3', status: 'FAILED' },
@@ -165,10 +165,10 @@ describe('AlertGeneratorService', () => {
     });
 
     it('should NOT alert when fewer than 3 sync logs', async () => {
-      mockPrisma.connector.findMany.mockResolvedValue([
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([
         { id: 'c1', name: 'Xero', connectorType: 'ACCOUNTING_SOFTWARE' },
       ]);
-      mockPrisma.syncLog.findMany.mockResolvedValue([
+      mockPrisma.connectorSyncLog.findMany.mockResolvedValue([
         { id: 's1', status: 'FAILED' },
         { id: 's2', status: 'FAILED' },
       ]);
@@ -192,7 +192,7 @@ describe('AlertGeneratorService', () => {
           dueDate: pastDate,
         },
       ]);
-      mockPrisma.connector.findMany.mockResolvedValue([]);
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([]);
 
       // No existing alerts (dedup check)
       mockPrisma.alert.findFirst.mockResolvedValue(null);
@@ -218,7 +218,7 @@ describe('AlertGeneratorService', () => {
           dueDate: pastDate,
         },
       ]);
-      mockPrisma.connector.findMany.mockResolvedValue([]);
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([]);
 
       // Existing unacknowledged alert found
       mockPrisma.alert.findFirst.mockResolvedValue({ id: 'existing-alert' });
@@ -233,7 +233,7 @@ describe('AlertGeneratorService', () => {
     it('should return zero counts when no issues found', async () => {
       mockPrisma.period.findMany.mockResolvedValue([]);
       mockPrisma.obligation.findMany.mockResolvedValue([]);
-      mockPrisma.connector.findMany.mockResolvedValue([]);
+      mockPrisma.connectorIntegration.findMany.mockResolvedValue([]);
 
       const result = await service.evaluate('org-1');
 

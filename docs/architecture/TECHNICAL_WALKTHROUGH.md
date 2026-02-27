@@ -204,7 +204,7 @@ Logout → DELETE refresh token from DB
 | ADMIN | Operational control | BAS_LODGE, PAYTO_MANAGE, CONNECTOR_CREATE |
 | MEMBER | Read + limited write | LEDGER_CREATE, PERIOD_CREATE, EVIDENCE_GENERATE |
 | REGULATOR | Read-only compliance view | BAS_READ, AUDIT_READ, EVIDENCE_READ |
-| AUDITOR | Audit-specific access | AUDIT_READ, AUDIT_VERIFY, EVIDENCE_READ |
+| SYSTEM | System-level access | AUDIT_READ, AUDIT_VERIFY, EVIDENCE_READ |
 | AGENT | Multi-org agent access | Inherited from home org role, scoped to client |
 
 **Enforcement:** `requireRole(request, Action.XXX)` throws 403 if the user's role doesn't include the required action.
@@ -1162,8 +1162,8 @@ model OutboundPayment {
 ```
 Layer 1: Network        → HTTPS, CORS whitelist
 Layer 2: Authentication → JWT with rotation, MFA (TOTP/WebAuthn/Recovery)
-Layer 3: Authorisation  → 48 RBAC actions across 6 roles
-Layer 4: Tenant Isolation → Prisma middleware on 45 models + AsyncLocalStorage
+Layer 3: Authorisation  → 49 RBAC actions across 6 roles
+Layer 4: Tenant Isolation → Prisma middleware on 34 tenant-scoped models + AsyncLocalStorage
 Layer 5: Data Integrity → Immutable ledger + audit log at ORM level
 Layer 6: Audit Trail    → AuditLog (business) + SecurityAuditLog (auth events)
 ```

@@ -189,7 +189,7 @@ This benchmarks well against the execution plan's Business tier pricing of $29/o
 
 ### Feature-to-Tier Mapping
 
-The existing infrastructure provides 6 plan-level feature flags (`aiFeatures`, `payTo`, `evidencePacks`, `prioritySupport`, `apiAccess`, `customBranding`) and 4 org-level toggles (`learnModuleEnabled`, `payToEnabled`, `autoSweepEnabled`, `autoIngestEnabled`). The RBAC system has 48 capabilities across 6 roles.
+The existing infrastructure provides 6 plan-level feature flags (`aiFeatures`, `payTo`, `evidencePacks`, `prioritySupport`, `apiAccess`, `customBranding`) and 4 org-level toggles (`learnModuleEnabled`, `payToEnabled`, `autoSweepEnabled`, `autoIngestEnabled`). The RBAC system has 49 capabilities across 6 roles.
 
 Recommended feature gating by tier:
 

@@ -51,7 +51,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 | `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
-| `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2024) | Shared |
+| `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2025) | Shared |
 
 ## 4. API Gateway Architecture
 

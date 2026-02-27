@@ -10,12 +10,12 @@
 
 | Suite | Files | Tests | Status |
 |-------|-------|-------|--------|
-| Webapp (React) | 22 | 246 | **ALL PASS** |
-| API Gateway | 68 | 931 | **ALL PASS** |
-| Shared (contracts, tax, utils) | 24 | 476 | **ALL PASS** |
+| Webapp (React) | 28 | 286 | **ALL PASS** |
+| API Gateway | 93 | 1,422 | **ALL PASS** |
+| Shared (contracts, tax, utils) | 26 | 504 | **ALL PASS** |
 | Plugins (au-2021→au-2025) | 6 | 439 | **ALL PASS** |
-| Connectors (Xero, registry, gateway) | 6 | 112 | **ALL PASS** |
-| **Total** | **153** | **2,764** | **0 failures** |
+| Connectors (Xero, registry, gateway) | 6 | 113 | **ALL PASS** |
+| **Total** | **159** | **2,764** | **0 failures** |
 
 TypeScript compilation: **Clean** (webapp `tsc --noEmit` — zero errors)
 

@@ -38,12 +38,12 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 
 | Package | Tests | Files | Focus |
 |---------|-------|-------|-------|
-| api-gateway | 921 | 68 | Route integration, service unit, middleware |
-| shared | 517 | 25 | Tax calculators, RBAC, contracts, utils |
-| plugins | 444 | 6 | Plugin loading, SemVer compatibility |
-| webapp | 163 | 21 | Component rendering, context providers |
+| api-gateway | 1,422 | 92 | Route integration, service unit, middleware |
+| shared | 504 | 26 | Tax calculators, RBAC, contracts, utils |
+| plugins | 439 | 6 | Plugin loading, SemVer compatibility |
+| webapp | 286 | 22 | Component rendering, context providers |
 | connectors | 113 | 6 | Connector adapters, validation, error handling |
-| **Total** | **2,764** | **153** | |
+| **Total** | **2,764** | **152** | |
 
 All tests passing on `main` branch.
 

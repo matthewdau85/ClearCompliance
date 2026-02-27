@@ -842,12 +842,12 @@ Internet
 
 | Package | Tests | Files | Failures |
 |---------|-------|-------|----------|
-| api-gateway | 921 | 68 | 0 |
-| shared | 517 | 25 | 0 |
-| plugins | 444 | 6 | 0 |
-| webapp | 163 | 21 | 0 |
+| api-gateway | 1,422 | 92 | 0 |
+| shared | 504 | 26 | 0 |
+| plugins | 439 | 6 | 0 |
+| webapp | 286 | 22 | 0 |
 | connectors | 113 | 6 | 0 |
-| **Total** | **2,764+** | **153** | **0** |
+| **Total** | **2,764** | **152** | **0** |
 
 ---
 

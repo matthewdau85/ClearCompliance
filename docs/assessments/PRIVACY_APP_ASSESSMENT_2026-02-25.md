@@ -335,7 +335,7 @@ Before assessing each APP, the following personal information is held within the
 - 30-minute session inactivity timeout (production only): `SESSION_INACTIVITY_MS = 30 * 60 * 1000` in `apps/api-gateway/src/middleware/auth.ts`.
 - Header-based fallback auth disabled in production: `if (isProduction) { return reply.status(401).send({ ... 'Bearer token required...' }) }`.
 - MFA support: TOTP and WebAuthn/FIDO2, with per-user and per-organisation enforcement.
-- RBAC with 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM) and 48 granular permissions defined in `packages/shared/src/rbac/capabilities.ts`.
+- RBAC with 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM) and 49 granular permissions defined in `packages/shared/src/rbac/capabilities.ts`.
 - Role hierarchy enforcement: INVITABLE_ROLES and ASSIGNABLE_ROLES prevent privilege escalation.
 
 **Multi-Tenant Isolation:**

@@ -295,7 +295,7 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 | Cryptographic snapshots | SHA-256 hash chain for period integrity |
 | 7-year audit trail | Immutable audit log; data retention policy aligned with ATO requirements |
 | Multi-tenant isolation | AsyncLocalStorage + Prisma middleware on 30+ models |
-| Role-based access | 6 roles, 48 capabilities, enforced at API level |
+| Role-based access | 6 roles, 49 capabilities, enforced at API level |
 
 ---
 

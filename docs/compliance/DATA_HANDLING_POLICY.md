@@ -41,7 +41,7 @@ ClearCompliance classifies all data into four tiers, with handling requirements 
 | **Examples** | Financial transactions, ledger entries, tax calculations (PAYGW, GST, Super), payroll data (gross wages, tax withheld), ABNs, TFNs, BAS return data, PayTo agreements and payment records |
 | **Encryption** | Encrypted at rest (AWS EBS AES-256 volume encryption); encrypted in transit (TLS 1.3) |
 | **Isolation** | Multi-tenant isolation enforced by Prisma middleware on 27 database models; every query automatically scoped to the authenticated organisation |
-| **Access** | Role-based access control (6 roles, 48 granular permissions); cross-tenant access returns HTTP 404 to prevent enumeration |
+| **Access** | Role-based access control (6 roles, 49 granular permissions); cross-tenant access returns HTTP 404 to prevent enumeration |
 | **Retention** | 7 years from end of financial year (aligned with ATO record-keeping obligations under TAA 1953 s.262A) |
 
 ### Tier 3 — Internal
@@ -318,7 +318,7 @@ For data received under the Consumer Data Right regime (banking data from accred
 
 ### 10.1 Role-Based Access Control (RBAC)
 
-ClearCompliance enforces granular RBAC with 6 roles and 48 distinct permissions:
+ClearCompliance enforces granular RBAC with 6 roles and 49 distinct permissions:
 
 | Role | Description | Data Access |
 |------|-------------|-------------|

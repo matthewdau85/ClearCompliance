@@ -179,7 +179,7 @@ The Security Awareness Training Programme is reviewed annually (or sooner if tri
 | OWASP Top 10 (current) | Injection, broken access control, cryptographic failures, insecure design, security misconfiguration, vulnerable components, identification/authentication failures, software/data integrity failures, logging failures, SSRF |
 | Secure coding in TypeScript | Zod validation for all inputs; parameterised Prisma queries (no raw SQL); output encoding; CSP headers |
 | Authentication security | JWT implementation; refresh token rotation; bcrypt hashing; never store plaintext passwords |
-| Authorisation and tenant isolation | RBAC with 6 roles and 48 capabilities; Prisma middleware tenant scoping on 30+ models; AsyncLocalStorage |
+| Authorisation and tenant isolation | RBAC with 6 roles and 49 capabilities; Prisma middleware tenant scoping on 30+ models; AsyncLocalStorage |
 | Dependency management | Dependabot triage; SBOM generation; licence compliance; supply chain risk awareness |
 | Secrets management | Environment variables; never commit secrets; .env files in .gitignore; pre-commit hooks |
 | Code review security checklist | What to look for: injection, auth bypass, data exposure, tenant isolation, error information leakage |

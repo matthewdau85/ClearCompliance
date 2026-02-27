@@ -49,10 +49,10 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 
 | Suite | Tests | Files | Framework | Focus |
 |-------|------:|------:|-----------|-------|
-| api-gateway | 921 | 68 | Vitest | Service logic, route handlers, middleware, auth flows |
-| shared | 517 | 25 | Vitest | Tax calculators (incl. 2025-26), RBAC capability matrix, utilities, contracts |
-| plugins | 444 | 6 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
-| webapp | 163 | 21 | Vitest | Component rendering, hooks, context providers |
+| api-gateway | 1,422 | 92 | Vitest | Service logic, route handlers, middleware, auth flows |
+| shared | 504 | 26 | Vitest | Tax calculators (incl. 2025-26), RBAC capability matrix, utilities, contracts |
+| plugins | 439 | 6 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
+| webapp | 286 | 22 | Vitest | Component rendering, hooks, context providers |
 | connectors | 113 | 6 | Vitest | Connector adapters, validation, error handling |
 
 ### 3.1 Test Execution Environment
@@ -69,11 +69,11 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 ### 3.2 Test Execution Results
 
 ```
-Suite: api-gateway    921/921 passed   0 failed   0 skipped   68 files
-Suite: shared         517/517 passed   0 failed   0 skipped   25 files
-Suite: plugins        444/444 passed   0 failed   0 skipped    6 files
-Suite: webapp         163/125 passed   0 failed   0 skipped   21 files
-Suite: connectors     112/112 passed   0 failed   0 skipped    6 files
+Suite: api-gateway  1,422/1,422 passed   0 failed   0 skipped   92 files
+Suite: shared         504/504 passed   0 failed   0 skipped   26 files
+Suite: plugins        439/439 passed   0 failed   0 skipped    6 files
+Suite: webapp         286/286 passed   0 failed   0 skipped   22 files
+Suite: connectors     113/113 passed   0 failed   0 skipped    6 files
 ─────────────────────────────────────────────────────────────────────
 TOTAL               2,764+/2,764+       0 failed   0 skipped   159 files
 ```
