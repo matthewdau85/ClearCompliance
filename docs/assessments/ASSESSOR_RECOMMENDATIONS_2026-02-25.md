@@ -1,6 +1,6 @@
 # Consolidated Assessor Recommendations — 25 February 2026
 
-> **Platform Version:** v1.41.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
+> **Platform Version:** v1.42.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
 >
 > All recommendations below are deduplicated across assessors and ranked by consensus strength. Each item notes which assessors independently flagged it.
 

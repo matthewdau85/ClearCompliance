@@ -155,7 +155,7 @@ The preload runs in Electron's sandboxed environment (cannot require Node.js mod
 window.desktop = {
   isDesktop: true,
   platform: 'win32' | 'darwin' | 'linux',
-  version: '1.41.0',
+  version: '1.42.0',
   displayVersion: '1.0',
   apiPort: 3210,
   apiUrl: 'http://localhost:3210',

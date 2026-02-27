@@ -1,6 +1,6 @@
 # Git Workflow & Tagging Strategy
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
 
 ## Branching Strategy
 
@@ -152,4 +152,4 @@ git branch -d feature/add-new-calculator
 
 ---
 
-**Last Updated:** 2026-02-26 (v1.41.0)
+**Last Updated:** 2026-02-26 (v1.42.0)

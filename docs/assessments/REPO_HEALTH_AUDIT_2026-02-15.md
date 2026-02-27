@@ -46,7 +46,7 @@ All references to moved or deleted files have been updated:
 
 | File | Was | Now |
 |------|-----|-----|
-| `README.md` (root) | v1.13.0 | v1.41.0 |
+| `README.md` (root) | v1.13.0 | v1.42.0 |
 | `DISTRIBUTION.md` preload script | 1.13.0 | 1.37.0 |
 | `README.md` doc links | Old paths | Current paths |
 

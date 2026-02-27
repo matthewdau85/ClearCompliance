@@ -17,7 +17,7 @@
 | Field | Value |
 |-------|-------|
 | **Product Name** | ClearCompliance APGMS |
-| **Product Version** | v1.41.0 |
+| **Product Version** | v1.42.0 |
 | **Assessment Period** | 2025-02-17 to 2026-02-17 |
 | **Assessor** | ClearCompliance Engineering |
 | **Assessment Type** | Annual Self-Assessment |
@@ -711,7 +711,7 @@ Add-on providers must complete an annual self-assessment against the SSAM Common
 
 ### Implementation
 
-This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.41.0.
+This document constitutes the annual SSAM self-assessment for ClearCompliance APGMS v1.42.0.
 
 **Assessment Cycle:**
 

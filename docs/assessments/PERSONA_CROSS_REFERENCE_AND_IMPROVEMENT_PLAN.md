@@ -290,7 +290,7 @@ These items address **blocking legal risks** and **critical compliance gaps** th
 | A7 | ~~**Complete PIA sign-off**~~ (currently blank) | Privacy Officer (7) | Phase 1 #8 — Privacy Act compliance | 1 wk | **RESOLVED** — External review brief prepared (`docs/compliance/PIA_EXTERNAL_REVIEW_BRIEF.md`, PIA-EB-001); scoped for privacy lawyer review + sign-off |
 | A8 | ~~**Document TFN handling policy**~~ | Privacy Officer (7), Tax Law (3) | Phase 1 #5 — R-05 HIGH | 2 days | **RESOLVED** — `docs/compliance/TFN_HANDLING_POLICY.md` (TFN-001) |
 | A9 | ~~**Implement AI cross-border disclosure consent**~~ | Privacy Officer (7), AI Ethics (17), Financial Regulator (16) | Phase 1 #6 — R-06 HIGH | 1 wk | **RESOLVED** — `AiConsentBanner.tsx` with APP 8 disclosure; consent gate on AI page; optional wizard step 5 checkbox; calls `POST /v1/ai/consent` |
-| A10 | ~~**Remove "ATO-certified" claims**~~ from all materials | Tax Law (3), Financial Regulator (16), Competition (20) | Phase 1 #7 — R-07 HIGH | 1 day | **RESOLVED** — all instances replaced with "ATO-published NAT 1004" (v1.41.0) |
+| A10 | ~~**Remove "ATO-certified" claims**~~ from all materials | Tax Law (3), Financial Regulator (16), Competition (20) | Phase 1 #7 — R-07 HIGH | 1 day | **RESOLVED** — all instances replaced with "ATO-published NAT 1004" (v1.42.0) |
 | A11 | ~~**Complete Terms of Use**~~ | Insurance (15), Financial Regulator (16), Tax Law (3) | Phase 1 #10 — R-04 | 1 day | **RESOLVED** — `docs/legal/TERMS_OF_USE.md` (TOU-001) |
 | A12 | ~~**Document breach notification procedure**~~ (NDB) | Privacy Officer (7), CISO (1) | Phase 1 #9 — R-08 HIGH | 2 wks | **RESOLVED** — `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (BNP-001) |
 | A13 | ~~**Implement AI disclaimers**~~ on chatbot, forecasting, categorisation | Tax Law (3), AI Ethics (17), Insurance (15), Financial Regulator (16) | Phase 3.1 engineering actions | 2 days | **RESOLVED** — AI_DISCLAIMER in `routes/ai.ts` + LegalDisclaimer component on all relevant pages |
@@ -713,7 +713,7 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### 5.1 Current State (Reassessment 27 Feb 2026)
 
-The following table shows verdict movements based on **engineering work already completed** (v1.41.0 codebase, commit `2e47949`: 2,834 tests / 163 files, 254 source files, 158 endpoints, 61 services, 45 models, 34 tenant-scoped).
+The following table shows verdict movements based on **engineering work already completed** (v1.42.0 codebase, commit `2e47949`: 2,834 tests / 163 files, 254 source files, 158 endpoints, 61 services, 45 models, 34 tenant-scoped).
 
 | # | Persona | Reassessed (25 Feb) | Reassessed (27 Feb) | Delta | Key Changes (27 Feb) |
 |---|---|---|---|---|---|

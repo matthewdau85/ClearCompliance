@@ -3,7 +3,7 @@
 > **Document ID:** LIA-001
 > **Version:** 1.0
 > **Assessment Date:** 25 February 2026
-> **Codebase Version:** v1.41.0
+> **Codebase Version:** v1.42.0
 > **Assessor Persona:** Professional Indemnity Insurance & Liability Specialist
 > **Classification:** Confidential -- Legal Review Required
 
@@ -11,7 +11,7 @@
 
 ## Executive Summary
 
-This assessment examines ClearCompliance APGMS v1.41.0 through the lens of professional indemnity (PI) insurance liability for BAS agents who adopt the platform. It analyses the full liability chain from platform through practitioner to client and the ATO, and evaluates whether the platform's architecture, disclaimers, audit trails, and user confirmation gates adequately manage the risks inherent in automated tax calculation software.
+This assessment examines ClearCompliance APGMS v1.42.0 through the lens of professional indemnity (PI) insurance liability for BAS agents who adopt the platform. It analyses the full liability chain from platform through practitioner to client and the ATO, and evaluates whether the platform's architecture, disclaimers, audit trails, and user confirmation gates adequately manage the risks inherent in automated tax calculation software.
 
 **Overall finding:** ClearCompliance has built a materially sound liability management framework. The legal disclaimer architecture, audit trail infrastructure, and user-verification-required workflow are above-average for the Australian tax compliance software market. However, several gaps -- most critically the placeholder status of the in-app legal page and the absence of a signed Terms of Service acceptance gate -- create material legal exposure that must be addressed before production deployment.
 

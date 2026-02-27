@@ -1,6 +1,6 @@
 # Supplier Security Assessment Framework
 
-> **Last verified:** 28 February 2026 | **Codebase:** v1.41.0 | **Status:** All 8 assessments complete
+> **Last verified:** 28 February 2026 | **Codebase:** v1.42.0 | **Status:** All 8 assessments complete
 
 **Standard:** ISO 27001 A.15 (Supplier Relationships)
 **GitHub Issue:** #70

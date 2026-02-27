@@ -1,6 +1,6 @@
 # Full Legislative & Regulatory Compliance Audit
 
-**Subject:** ClearCompliance / APGMS v1.41.0
+**Subject:** ClearCompliance / APGMS v1.42.0
 **Date:** 24 February 2026
 **Classification:** Internal — formal compliance audit
 **Auditor Perspective:** Combined Tax Law Specialist, Regulatory Compliance Architect, Software Auditor, Digital Service Provider Certification Assessor
@@ -720,7 +720,7 @@ After Phase 4 completion (~12 months), the platform achieves **full compliance**
 
 ### Board-Level Summary
 
-> ClearCompliance APGMS v1.41.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,834 passing tests and 9 federal tax types implemented, the engineering quality is high.
+> ClearCompliance APGMS v1.42.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,834 passing tests and 9 federal tax types implemented, the engineering quality is high.
 >
 > However, the platform has **zero external validations** — no independent security audit, no ATO DSP registration, no ISO/SOC certification, and critically, no legal opinions confirming its regulatory status under AFSL, AML/CTF, Banking Act, or Tax Agent Services Act. The highest-severity risks are **criminal offences** (operating without AFSL, providing unregistered tax agent services) and **massive civil penalties** (AML/CTF: $22.2M per contravention; Privacy Act: $50M).
 >
@@ -730,7 +730,7 @@ After Phase 4 completion (~12 months), the platform achieves **full compliance**
 
 **Document Classification:** Internal compliance audit — not legal advice
 **Prepared:** 24 February 2026
-**Platform Version:** v1.41.0
+**Platform Version:** v1.42.0
 **Laws Identified:** 42+
 **Gaps Identified:** 32
 **Critical/P0 Risks:** 4

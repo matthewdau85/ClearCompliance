@@ -1,6 +1,6 @@
 # ISO 27001:2022 Gap Assessment
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
+> **Last verified:** 24 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
 
 **Standard:** ISO/IEC 27001:2022
 **GitHub Issue:** #72

@@ -3,7 +3,7 @@
 **Assessment Date:** 2026-02-25
 **Assessed Against:** ATO Compliance Audit 2025-26 (ATO_COMPLIANCE_AUDIT_2025-26.md)
 **Assessor:** Automated codebase analysis
-**Platform Version:** v1.41.0
+**Platform Version:** v1.42.0
 
 ---
 

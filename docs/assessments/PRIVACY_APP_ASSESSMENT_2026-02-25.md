@@ -1,6 +1,6 @@
 # Australian Privacy Principles (APP) Compliance Assessment
 
-**Platform:** ClearCompliance APGMS v1.41.0
+**Platform:** ClearCompliance APGMS v1.42.0
 **Assessment Date:** 25 February 2026
 **Assessor:** Australian Privacy Principles & Data Privacy Specialist
 **Classification:** Internal -- Requires Legal Review
@@ -714,6 +714,6 @@ This assessment does not include:
 
 ---
 
-*Privacy APP Assessment v1.0 -- ClearCompliance APGMS v1.41.0*
+*Privacy APP Assessment v1.0 -- ClearCompliance APGMS v1.42.0*
 *Document ID: APP-ASS-001*
 *Assessment Date: 25 February 2026*

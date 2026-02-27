@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Date:** 2026-02-25
 **Source:** UX_PHASED_DELIVERY_PLAN.md
-**Baseline:** v1.41.0 (2,834 tests, 50 pages, 158 endpoints)
+**Baseline:** v1.42.0 (2,834 tests, 50 pages, 158 endpoints)
 
 ---
 

@@ -1,6 +1,6 @@
 # Content & UX Copywriting Assessment
 
-**ClearCompliance APGMS v1.41.0**
+**ClearCompliance APGMS v1.42.0**
 **Assessment Date:** 25 February 2026
 **Assessor Role:** Content & UX Copywriting Specialist
 **Target User:** BAS agents (35-55, uses Xero/MYOB, not a developer, risk-averse)

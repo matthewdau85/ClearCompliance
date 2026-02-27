@@ -3,7 +3,7 @@
 ## ClearCompliance Platform Architecture
 
 **Document ID:** ARCH-SO-001
-**Version:** 1.41.0
+**Version:** 1.42.0
 **Date:** 2026-02-27
 
 ---

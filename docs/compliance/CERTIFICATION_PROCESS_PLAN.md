@@ -1,7 +1,7 @@
 # APGMS — Certification & Registration Process Plan
 
 **Document ID:** CERT-PLAN-001
-**Version:** 1.41.0
+**Version:** 1.42.0
 **Date:** 2026-02-27
 **Classification:** Commercial-in-Confidence
 
@@ -420,4 +420,4 @@ All internal governance documentation is complete and indexed:
 
 ---
 
-*Document prepared: 2026-02-27 | APGMS v1.41.0*
+*Document prepared: 2026-02-27 | APGMS v1.42.0*

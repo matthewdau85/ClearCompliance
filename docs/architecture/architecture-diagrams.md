@@ -1,6 +1,6 @@
 # ClearCompliance Architecture Diagrams
 
-> Updated for v1.41.0 — includes MFA, WebAuthn, PayTo, agent access,
+> Updated for v1.42.0 — includes MFA, WebAuthn, PayTo, agent access,
 > desktop app, JWT rotation, RLS, optimistic locking, and verification CLIs.
 
 ---

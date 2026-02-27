@@ -1,6 +1,6 @@
 # Employee Handbook
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.42.0 | **Status:** New document
 
 **Document ID:** EHB-001
 **Version:** 1.0

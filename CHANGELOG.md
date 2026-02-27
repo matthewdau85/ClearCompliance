@@ -2,6 +2,31 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.42.0] — 2026-02-28
+
+### Added
+
+- *(docs)* Master implementation plan from all assessment recommendations
+- *(docs)* Consolidated 20 overlapping docs (311 → 291 files)
+- *(webapp)* AI cross-border consent UI and wizard integration
+- *(webapp)* Onboarding progress card and restart tour button
+- *(plugins)* ATO conformance test suite with known scenarios
+- *(docs)* External engagement briefs (legal, pentest, WCAG, PIA, SOC2)
+- *(docs)* AWS KMS migration and backup immutability architecture
+- *(docs)* GitHub/DevOps expert persona #23 (all 33 persona items resolved)
+- *(docs)* Comprehensive issue register with 84 open items
+- *(docs)* Technology stack production suitability assessment
+
+### Fixed
+
+- *(webapp)* Replace jargon with plain language across 18 files
+- *(webapp)* BAS delete dialog upgraded to IrreversibleActionModal
+- *(webapp)* Add `prefers-reduced-motion` CSS for WCAG 2.1 SC 2.3.3
+- *(webapp)* Fix muted-foreground contrast ratio for WCAG AA compliance
+- *(docs)* Update stale metrics across 65+ files to v1.42.0 ground truth
+- *(docs)* Fix cross-references after doc consolidation (35 files updated)
+- *(deps)* Upgrade fastify 5, vitest 4, zod 4, react 19, vite 7
+
 ## [1.41.0] — 2026-02-27
 
 ### Added

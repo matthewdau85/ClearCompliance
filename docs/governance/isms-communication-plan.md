@@ -1,6 +1,6 @@
 # ISMS Communication Plan
 
-> **Last verified:** 25 February 2026 | **Codebase:** v1.41.0 | **Status:** New document
+> **Last verified:** 25 February 2026 | **Codebase:** v1.42.0 | **Status:** New document
 
 **Document ID:** ICP-001
 **Version:** 1.0

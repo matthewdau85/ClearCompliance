@@ -845,7 +845,7 @@ These are fixable in hours, not weeks.
 - CSF Offer Document: 27 `[NEED]` placeholders -- no founder names, no ACN/ABN, no financials, no valuation
 - Privacy Policy: ABN not inserted
 - Birchal Campaign: says "805+ tests" (actual: 2,834+), says "12% SG rate" (actual: 11.5%)
-- ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ -- **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.41.0)
+- ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ -- **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.42.0)
 - No financial projections exist anywhere -- no P&L, no burn rate, no runway, no break-even
 
 ### Market Viability

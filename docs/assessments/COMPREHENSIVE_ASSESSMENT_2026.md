@@ -1,7 +1,7 @@
 # ClearCompliance Comprehensive Assessment
 
 **Assessment Date:** 2026-02-13 (updated)
-**Codebase Version:** v1.41.0 (main branch)
+**Codebase Version:** v1.42.0 (main branch)
 **Assessor:** Claude Code (Automated Multi-Perspective Audit)
 **Previous Assessment:** 2026-02-08 (commit f9899bb)
 
