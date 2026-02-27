@@ -436,11 +436,36 @@ The 5 partial items are all remediable within the pre-engagement timeline (4-6 w
 
 ---
 
-## 12. Related Documents
+## 12. Auditor Selection Criteria
 
-- `docs/compliance/soc2-tsc-mapping.md` -- SOC 2 TSC control mapping (SOC2-001)
-- `docs/compliance/SOC2_SYSTEM_DESCRIPTION.md` -- SOC 2 system description
-- `docs/compliance/soc2-engagement.md` -- SOC 2 engagement plan
+- Licensed CPA firm with SOC 2 experience
+- Experience with SaaS / cloud-native platforms
+- Understanding of Australian regulatory context (ATO, Privacy Act)
+- Ability to conduct remote assessment
+- Reasonable timeline (3-6 months for Type II observation period)
+- References from comparable engagements
+
+---
+
+## 13. Engagement Timeline
+
+| Phase | Duration | Activities |
+|-------|----------|-----------|
+| Pre-Audit Remediation | 4-6 weeks | Address 5 partial items, formalise evidence |
+| Auditor Selection | 2-4 weeks | RFP, evaluate proposals, engage |
+| Type I Fieldwork | 4-6 weeks | Auditor testing and interviews |
+| Type I Report | 2-4 weeks | Draft review, management response, final report |
+| Type II Observation | 6-12 months | Continuous control operation and evidence collection |
+| Type II Fieldwork | 4-6 weeks | Auditor testing over observation period |
+| Type II Report | 2-4 weeks | Final Type II report |
+
+**Estimated budget:** AU$20-40K for Type I; AU$30-60K for Type II (includes auditor fees).
+
+---
+
+## 14. Related Documents
+
+- `docs/compliance/SOC2_SYSTEM_DESCRIPTION.md` -- SOC 2 system description (SSD-001)
 - `docs/compliance/iso27001-soa.md` -- ISO 27001 Statement of Applicability
 - `docs/compliance/iso27001-gap-assessment.md` -- ISO 27001 gap assessment
 - `docs/governance/information-security-policy.md` -- ISP-001
@@ -452,15 +477,18 @@ The 5 partial items are all remediable within the pre-engagement timeline (4-6 w
 - `docs/operations/SLO_DEFINITIONS.md` -- SLO-001
 - `docs/architecture/trust-boundaries.md` -- ARCH-TB-001
 
+> **Note:** This document consolidates the former SOC2-001 (TSC mapping) and SOC 2 engagement plan. The TSC mapping is fully integrated into Section 3.
+
 ---
 
-## 13. Revision History
+## 15. Revision History
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
 | 1.0 | 2026-02-28 | Compliance Lead | Initial readiness assessment |
+| 1.1 | 2026-02-28 | Compliance Lead | Absorbed TSC mapping (SOC2-001) and engagement plan; added auditor criteria and timeline |
 
 ---
 
-*SOC 2 Type I Readiness Assessment v1.0 -- ClearCompliance Pty Ltd*
+*SOC 2 Type I Readiness Assessment v1.1 -- ClearCompliance Pty Ltd*
 *Document ID: SOC2-RA-001*

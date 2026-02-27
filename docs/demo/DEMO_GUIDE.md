@@ -270,33 +270,103 @@ All demo fixtures use explicit dates that sit inside the seeded period. **Never 
 
 ## Stress Testing
 
-### Edge Case Validation
+Both stress and edge case scripts authenticate automatically:
+1. **JWT login** (preferred): Logs in as `admin@demo.clearcompliance.local` via `/v1/auth/login`
+2. **X-header fallback** (dev mode): Uses `X-Organisation-Id` + `X-User-Id` headers if JWT login fails
+
+### Stress Test Entry Points
+
+#### 1. Idempotency (Concurrent)
 ```bash
-# Run 9 negative test scenarios (cross-tenant access, immutability, etc.)
+./scripts/demo-stress.sh idempotency
+```
+Sends 20 concurrent POST `/v1/ledger/entries` with the same idempotency key + 10 sequential replays. Expected: exactly 1 entry per key, rest cached.
+
+#### 2. Evidence Determinism
+```bash
+./scripts/demo-stress.sh evidence
+```
+Generates evidence packs 10 times for a locked period. Expected: all `rootHash` values identical.
+
+#### 3. Concurrent Reads + Writes
+```bash
+./scripts/demo-stress.sh concurrent
+```
+50 concurrent reads + 20 concurrent writes with unique keys. Expected: ≥90% read success, all 20 writes return 201.
+
+#### 4. Rate Limit Saturation
+```bash
+./scripts/demo-stress.sh ratelimit
+```
+30 rapid POST `/v1/auth/login` (tier: 20/min). Expected: ≥5 return 429.
+
+#### Run All
+```bash
+./scripts/demo-stress.sh all
+```
+Produces `./stress-results.json` with per-test latency percentiles (p50/p95/p99).
+
+### k6 Load Tests
+
+For sustained load testing:
+```bash
+k6 run tests/load/baseline.js        # 5 VUs, 2 min
+k6 run tests/load/load-test.js       # Up to 100 VUs, ~18 min
+k6 run tests/load/stress-test.js     # Up to 400 VUs, ~40 min
+k6 run tests/load/spike-test.js      # Spike to 500 VUs
+```
+Targets: p50 < 100ms, p95 < 500ms, p99 < 1000ms, error rate < 0.1%.
+
+---
+
+## Edge Cases
+
+### Automated Edge Case Tests (13 scenarios)
+```bash
 ./scripts/demo-edgecases.sh
 ```
 
-### Comprehensive Stress Tests
-```bash
-# Run all stress tests (idempotency, evidence integrity, concurrency)
-./scripts/demo-stress.sh all
-```
+| # | Test | Endpoint | Expected |
+|---|------|----------|----------|
+| 1 | Missing required fields | POST `/v1/ledger/entries` | 400/422 |
+| 2 | Invalid JSON payload | POST `/v1/ledger/entries` | 400 |
+| 3 | Cross-tenant access | GET `/v1/periods/:fake-id` | 404 |
+| 4 | Rate limit trigger | 30x POST `/v1/auth/login` | ≥5x 429 |
+| 5 | Invalid HTTP method | DELETE `/v1/periods` | 404/405 |
+| 6 | Nonexistent endpoint | GET `/v1/nonexistent/...` | 404 |
+| 7 | Oversized payload (2MB) | POST `/v1/ledger/entries` | 413/400 |
+| 8 | SQL injection (query) | GET `/v1/periods?id=...` | NOT 500 |
+| 9 | SQL injection (body) | POST `/v1/ledger/entries` | NOT 500 |
+| 10 | XSS in input | POST `/v1/ledger/entries` | NOT 500 |
+| 11 | Path traversal | GET `/v1/periods/../../etc/passwd` | 400/404 |
+| 12 | Locked period mutation | POST `/v1/ledger/entries` | 400/422 |
+| 13 | RBAC violation | POST `/v1/regulator/tokens` (member) | 403 |
 
-Stress tests validate:
-- Idempotent seed re-runs (rerun seed and confirm no duplicates)
-- Duplicate submissions with same idempotency key
-- Cross-tenant access attempts (confirm 403/404)
-- Period lock immutability enforcement
-- Evidence pack checksum verification
-- Concurrent request handling at 10x load
+### Rate Limit Tiers
 
-## Edge Cases to Demonstrate
+| Category | Limit | Endpoints |
+|----------|-------|-----------|
+| Auth | 20/min | `/v1/auth/*` |
+| Regulator | 60/min | `/v1/regulator/*` |
+| Evidence | 30/min | `/v1/*/evidence/*` |
+| Default | 100/min | All other `/v1/*` |
+| Health | Excluded | `/health` only |
+
+### Additional Manual Edge Cases
 
 | Scenario | Expected Behaviour |
 |----------|--------------------|
 | Period rollover | New period created, previous period remains locked |
 | Lock/reopen cycle | Predictable version increment on re-lock |
 | Missing connector events | Obligations remain deterministic with empty inputs |
-| Redaction in stored responses | Sensitive fields masked in connector sync logs |
-| Rate limiting | 429 responses after rapid requests (100 req/min default) |
+| Duplicate webhook/import | First returns 201, subsequent returns 200 (no duplicate) |
+| Expired regulator token | 401 Unauthorized |
+| Invalid regulator scope | 403 Forbidden (evidence-only) |
+| Reopen already-open period | 400 Bad Request |
 | Cross-tenant isolation | Empty results returned (not errors) — no data leakage |
+
+### Results Output
+
+Both scripts produce JSON summaries:
+- `./stress-results.json` (with latency percentiles)
+- `./edgecase-results.json`
