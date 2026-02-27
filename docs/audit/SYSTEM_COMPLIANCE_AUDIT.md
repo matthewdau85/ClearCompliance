@@ -17,7 +17,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 
 | # | Domain | Score | Max | Status |
 |---|--------|-------|-----|--------|
-| 1 | Test Suite | 5 | 5 | 2,764 tests across 159 test files |
+| 1 | Test Suite | 5 | 5 | 2,834 tests across 163 test files |
 | 2 | CI Pipeline | 5 | 5 | 7 workflows: test, build, deploy, deploy-aws, security, release, terraform-plan |
 | 3 | Security Scanners | 5 | 5 | 7 scanners: npm audit, Snyk, CodeQL, Gitleaks, licence-checker, ESLint, SBOM |
 | 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 23 enums, 40+ indexes |
@@ -43,7 +43,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | plugins | 439 | 6 | Plugin loading, SemVer compatibility |
 | webapp | 286 | 22 | Component rendering, context providers |
 | connectors | 113 | 6 | Connector adapters, validation, error handling |
-| **Total** | **2,764** | **152** | |
+| **Total** | **2,834** | **152** | |
 
 All tests passing on `main` branch.
 
@@ -163,7 +163,7 @@ Total: **22 Terraform files**, 5 modules, 2 environments.
 | Metric | v2 (Post-Docs) | v3 (Post-AWS) | Change |
 |--------|----------------|---------------|--------|
 | System Score | 85/100 | 90/100 | +5 |
-| Test Count | 805 | 2,764 | +1,909 |
+| Test Count | 805 | 2,834 | +1,909 |
 | Route Modules | 16 | 35 | +19 |
 | Security Scanners | 7 | 7 | Stable |
 | CI Workflows | 5 | 7 | +2 (deploy-aws, terraform-plan) |

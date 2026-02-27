@@ -16,7 +16,7 @@ graph TB
         WEB_EMB["Bundled Webapp"]
     end
 
-    subgraph Frontend["Webapp (React 18 + Vite)"]
+    subgraph Frontend["Webapp (React 19 + Vite)"]
         APP[App.tsx Router]
         AUTH_CTX[AuthContext]
         PERIOD_CTX[PeriodContext]

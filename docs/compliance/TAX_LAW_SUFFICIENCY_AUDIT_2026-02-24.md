@@ -318,7 +318,7 @@ Privilege-sensitive actions logged with actor, role, org context, request ID.
 | Effective date switching | **Implemented** | `pluginLoader.getEffective(jurisdiction, date)` |
 | Integrity checksums | **Implemented** | SHA-256 per data set (PAYGW tables, GST config, etc.) |
 | ATO regulatory monitoring | **Implemented** | Daily hash-change detection on 5 ATO URLs |
-| Regression tests | **Strong** | 2,764 tests including per-plugin coefficient verification |
+| Regression tests | **Strong** | 2,834 tests including per-plugin coefficient verification |
 | Feature flags | **Not implemented** | No mid-year feature flag activation per org |
 | Automated PR pipeline | **Not implemented** | Monitor detects changes but doesn't create PRs |
 | SLA tracking | **Not implemented** | No measured time-to-deploy metrics |
@@ -459,7 +459,7 @@ The Anti-Money Laundering and Counter-Terrorism Financing Act 2006 applies to "d
 
 | Risk | Category | Likelihood | Impact | Current Control | Residual Risk | Action |
 |------|----------|-----------|--------|----------------|---------------|--------|
-| Incorrect PAYGW calculation | Tax | Low | High | NAT 1004 formula verified, 439 plugin tests | **Low** | Maintain test coverage |
+| Incorrect PAYGW calculation | Tax | Low | High | NAT 1004 formula verified, 509 plugin tests | **Low** | Maintain test coverage |
 | Late law update | Tax | Medium | High | ATO monitor (daily), plugin version system | **Medium** | Implement SLA pipeline (G-19) |
 | BAS refund retained by ATO | Tax | High | Medium | None | **High** | Implement refund retention flow (G-07) |
 | SBR lodgment failure | Operations | N/A (not built) | High | Manual lodgment fallback | **High** | Build SBR integration (G-16) |

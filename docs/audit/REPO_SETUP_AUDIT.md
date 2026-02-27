@@ -80,7 +80,7 @@ Two-stage validation: local (pre-commit) + CI (GitHub Actions commitlint job).
 - **pnpm-workspace.yaml** — 2 workspaces: `packages/*`, `apps/*`
 - **pnpm-lock.yaml** — Frozen lockfile (v9.0)
 - **.nvmrc** — Node 20
-- Key deps: Fastify 4.29.1, Prisma 5.22.0, React 18, Vite 5, Zod 3.25
+- Key deps: Fastify 5.7.4, Prisma 5.22.0, React 19, Vite 7, Zod 4.3
 - Terraform: AWS provider ~> 5.0, hashicorp/random ~> 3.0
 
 **Gap:** No Dependabot/Renovate. `pnpm audit` in CI continues on error.

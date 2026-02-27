@@ -2,7 +2,7 @@
 
 **Evaluator:** Claude (AI-assisted heuristic review)
 **Date:** 2026-02-24
-**Platform:** React 18 + Vite + Tailwind CSS + Recharts
+**Platform:** React 19 + Vite + Tailwind CSS + Recharts
 **Scope:** All pages in `apps/webapp/src/pages/` and components in `apps/webapp/src/components/`
 **Method:** Source-code inspection against Nielsen's 10 Usability Heuristics
 **Files reviewed:** 28+ source files across pages, layout, shared components, and UI primitives

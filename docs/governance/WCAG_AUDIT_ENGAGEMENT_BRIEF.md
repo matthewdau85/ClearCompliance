@@ -27,7 +27,7 @@ This engagement supports:
 
 | Component | Technology | Notes |
 |-----------|------------|-------|
-| Framework | React 18 + TypeScript | Single-page application with client-side routing |
+| Framework | React 19 + TypeScript | Single-page application with client-side routing |
 | Styling | Tailwind CSS | Utility-first CSS; custom colour palette; responsive design |
 | Build | Vite | Development and production builds |
 | State | React Context + custom hooks | AuthContext, TenantContext, ThemeContext |

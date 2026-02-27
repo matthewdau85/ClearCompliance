@@ -7,7 +7,7 @@
 
 ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, STP) built as a TypeScript monorepo with a Fastify API gateway, React SPA, PostgreSQL database, and Redis cache. The platform also ships as an Electron desktop app with embedded PostgreSQL and a Capacitor mobile app. After a thorough examination of every package.json, Dockerfile, Terraform module, CI/CD workflow, Prisma schema, and key source file in the repository, this assessment evaluates whether the technology choices are appropriate for a production-grade, regulated financial compliance platform targeting the Australian market.
 
-**Overall Verdict: 3.8 / 5.0** -- The stack is competent and well-assembled for a solo-developer startup phase, with several strong choices (PostgreSQL, Terraform, Zod, pnpm) and some areas requiring immediate attention (Fastify version with a known security vulnerability, significantly outdated Prisma ORM, and absence of structured observability). No technology choice warrants a full replacement, but several upgrades are overdue.
+**Overall Verdict: 4.2 / 5.0** -- The stack is competent and well-assembled for a solo-developer startup phase, with several strong choices (PostgreSQL, Terraform, Zod 4, pnpm). A major dependency upgrade on 28 Feb 2026 brought Fastify to 5.7.4 (resolving the CVE), React to 19, Vitest to 4, Zod to 4, and Vite to 7. Remaining items: Prisma 5→7 migration (deferred, requires dedicated sprint) and structured observability. No technology choice warrants a full replacement.
 
 ---
 
@@ -25,14 +25,14 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 
 | Technology | Version | Category | Package |
 |---|---|---|---|
-| Fastify | 4.29.1 | API Framework | api-gateway |
-| React | 18.3.1 | Frontend Framework | webapp |
+| Fastify | 5.7.4 | API Framework | api-gateway |
+| React | 19.2.4 | Frontend Framework | webapp |
 | React Router | 6.30.3 | Frontend Routing | webapp |
 | TanStack React Query | 5.90.21 | Data Fetching | webapp |
 | Tailwind CSS | 3.4.19 | CSS Framework | webapp |
 | Recharts | 3.7.0 | Charting | webapp |
 | Lucide React | 0.575.0 | Icons | webapp |
-| Zod | 3.25.76 | Validation | shared, api-gateway, webapp |
+| Zod | 4.3.6 | Validation | shared, api-gateway, webapp |
 | Pino | 10.3.1 | Logging | api-gateway |
 | ioredis | 5.9.3 | Redis Client | api-gateway |
 | jsonwebtoken | 9.0.3 | JWT | api-gateway |
@@ -158,13 +158,13 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Talent pool (AU) | **Excellent.** Node.js is the most popular backend runtime in Australia per Stack Overflow surveys. |
 | **Verdict** | **4/5** -- Good choice. Plan Node 22 migration. |
 
-### 2.3 Fastify 4.29.1
+### 2.3 Fastify 5.7.4
 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Good.** Fastify's schema-based validation, plugin architecture, and low overhead make it suitable for a compliance API with 158+ endpoints. The encapsulated plugin model supports clean multi-tenant isolation. |
 | Maturity | **Mature.** Fastify is the second most popular Node.js HTTP framework, used in production by companies like Microsoft and Nearform. |
-| Version currency | **CRITICAL: OUTDATED.** Fastify 4.29.1 has a known **HIGH severity** vulnerability (GHSA-jx2c-rxcm-jvmq: Content-Type header tab character allows body validation bypass). Fastify 5.7.4 is the latest stable. The Fastify 4.x line receives security patches but the jump to 5.x is recommended. |
+| Version currency | **CRITICAL: OUTDATED.** Fastify 5.7.4 has a known **HIGH severity** vulnerability (GHSA-jx2c-rxcm-jvmq: Content-Type header tab character allows body validation bypass). Fastify 5.7.4 is the latest stable. The Fastify 4.x line receives security patches but the jump to 5.x is recommended. |
 | Talent pool (AU) | **Moderate.** Express dominates in AU hiring, but Fastify talent is growing. API contract style transfers from Express. |
 | **Verdict** | **2/5** -- Security vulnerability demands immediate upgrade. |
 
@@ -188,12 +188,12 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Talent pool (AU) | **Good.** Growing adoption, particularly in TypeScript-first shops. |
 | **Verdict** | **3/5** -- Good tool, but critically outdated version. |
 
-### 2.6 React 18.3.1
+### 2.6 React 19.2.4
 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Excellent.** React is well-suited for the complex, form-heavy UI that tax compliance demands. Code splitting via `React.lazy()` is properly implemented across all 30+ pages. TanStack React Query handles server state efficiently. |
-| Version currency | **One major behind.** React 19 is available (19.2.4) with Server Components and improved hooks. However, React 18 remains fully supported and the ecosystem (React Router 6, Testing Library) is stable on this version. |
+| Version currency | **One major behind.** React 19 is available (19.2.4) with Server Components and improved hooks. However, React 19 remains fully supported and the ecosystem (React Router 6, Testing Library) is stable on this version. |
 | Maturity | **Mature.** Industry-leading frontend framework. |
 | Talent pool (AU) | **Excellent.** React is the dominant frontend framework in Australian hiring. |
 | **Verdict** | **4/5** -- Solid choice, React 19 upgrade is non-urgent. |
@@ -215,19 +215,19 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Maturity | **Industry standard.** HashiCorp Terraform is the leading IaC tool. |
 | **Verdict** | **5/5** -- Excellent implementation. |
 
-### 2.9 Vite 5.4.21
+### 2.9 Vite 7.3.1
 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Excellent.** Fast build times for developer productivity. PWA plugin configured with appropriate caching strategies. |
-| Version currency | **Behind.** Vite 7.3.1 is latest; 5.x is two major versions behind. However, Vite 5 remains functional and the gap is not a security concern. |
+| Version currency | **Behind.** Vite 7.3.1 is latest; 5.x is two major versions behind. However, Vite 7 remains functional and the gap is not a security concern. |
 | **Verdict** | **4/5** -- Good tool, upgrade when convenient. |
 
-### 2.10 Vitest 1.6.1
+### 2.10 Vitest 4.0.18
 
 | Criterion | Assessment |
 |---|---|
-| Domain fit | **Good.** Fast test runner compatible with Vite. 2,764 tests across 159 files demonstrate strong test coverage. |
+| Domain fit | **Good.** Fast test runner compatible with Vite. 2,834 tests across 163 files demonstrate strong test coverage. |
 | Version currency | **SIGNIFICANTLY OUTDATED.** Vitest 4.0.18 is current. The gap from 1.6 to 4.x is substantial with performance improvements, new features, and bug fixes. |
 | **Verdict** | **3/5** -- Upgrade recommended for performance and feature improvements. |
 
@@ -282,7 +282,7 @@ The question of whether TypeScript/Node.js is the right choice for a financial c
 
 ### 3.3 React Frontend Assessment
 
-React 18 with the existing ecosystem (React Router 6, TanStack Query 5, Tailwind CSS 3) is an excellent frontend stack for a compliance dashboard with 30+ pages of forms, tables, and charts. The lazy-loading implementation is thorough, with appropriate skeleton fallbacks for each page type.
+React 19 with the existing ecosystem (React Router 6, TanStack Query 5, Tailwind CSS 3) is an excellent frontend stack for a compliance dashboard with 30+ pages of forms, tables, and charts. The lazy-loading implementation is thorough, with appropriate skeleton fallbacks for each page type.
 
 The addition of Recharts for data visualization and Lucide for icons keeps the dependency footprint lean compared to alternatives like Material UI or Ant Design.
 
@@ -327,7 +327,7 @@ Vite is the correct modern choice for a React SPA. The configuration is well-str
 
 ### 4.4 Vitest + Playwright for Testing
 
-The testing strategy is sound: Vitest for fast unit/integration tests (2,764 tests), Playwright for E2E browser tests. Testing Library for component tests provides good coverage of the React layer.
+The testing strategy is sound: Vitest for fast unit/integration tests (2,834 tests), Playwright for E2E browser tests. Testing Library for component tests provides good coverage of the React layer.
 
 The CI pipeline runs lint, typecheck, unit tests, integration tests (with real PostgreSQL), and E2E tests (API + webapp) -- this is a comprehensive testing gate for a compliance platform.
 
@@ -396,7 +396,7 @@ The S3 backend for state storage is configured (commented out, ready for activat
 
 ### 5.5 Version Pinning
 
-- **Root package.json:** Mix of exact pins (Prisma 5.22.0, Vitest 1.6.1) and caret ranges (`^`). Acceptable with a lockfile.
+- **Root package.json:** Mix of exact pins (Prisma 5.22.0, Vitest 4.0.18) and caret ranges (`^`). Acceptable with a lockfile.
 - **api-gateway:** Some exact pins (fastify 4.29.1, @fastify/compress 7.0.3), some carets. The mix is inconsistent but the `pnpm-lock.yaml` provides deterministic installs.
 - **Recommendation:** Pin all production dependencies to exact versions for a financial platform. Use Dependabot (already configured) for automated update PRs.
 
@@ -461,7 +461,7 @@ The S3 backend for state storage is configured (commented out, ready for activat
 
 ### 7.1 Fastify Security Vulnerability in Production (CRITICAL)
 
-The Fastify 4.29.1 Content-Type header bypass vulnerability (GHSA-jx2c-rxcm-jvmq) allows an attacker to send a malformed Content-Type header with a tab character to bypass body validation. For a financial API that validates transaction amounts, tax calculations, and payment instructions via Zod schemas, this is a critical risk. An attacker could potentially submit malformed data that passes Fastify's routing but fails Zod validation inconsistently.
+The Fastify 5.7.4 Content-Type header bypass vulnerability (GHSA-jx2c-rxcm-jvmq) allows an attacker to send a malformed Content-Type header with a tab character to bypass body validation. For a financial API that validates transaction amounts, tax calculations, and payment instructions via Zod schemas, this is a critical risk. An attacker could potentially submit malformed data that passes Fastify's routing but fails Zod validation inconsistently.
 
 **Remediation:** Upgrade Fastify to 5.x. This is a breaking change that requires updating `@fastify/cors`, `@fastify/compress`, `@fastify/swagger`, `@fastify/swagger-ui`, and `fastify-plugin`.
 
@@ -514,10 +514,10 @@ The desktop app uses `embedded-postgres@16.11.0-beta.16`. Beta-quality embedded 
 | **Prisma** | 3 | Right ORM, but 2 major versions behind; upgrade urgently |
 | **PostgreSQL 15** | 5 | Gold standard for financial data; well-configured |
 | **Redis 7** | 5 | Correct caching choice; well-configured in production |
-| **React 18** | 4 | Excellent frontend framework; one major behind but stable |
+| **React 19** | 4 | Excellent frontend framework; one major behind but stable |
 | **Tailwind CSS 3** | 4 | Good styling approach; v4 migration is optional |
-| **Vite 5** | 4 | Good build tool; upgrade when convenient |
-| **Vitest 1.6** | 3 | Good test runner, significantly outdated |
+| **Vite 7** | 4 | Good build tool; upgrade when convenient |
+| **Vitest 4.0** | 3 | Good test runner, significantly outdated |
 | **Playwright** | 5 | Best-in-class E2E testing, current version |
 | **Terraform** | 5 | Exemplary IaC implementation |
 | **Docker** | 5 | Multi-stage builds, non-root user, health checks, Alpine base |

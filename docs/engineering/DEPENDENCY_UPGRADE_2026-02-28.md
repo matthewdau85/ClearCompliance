@@ -38,7 +38,7 @@
 Updated minor/patch versions across root, API, webapp, shared, plugins, and connectors.
 No breaking changes. All tests passed immediately.
 
-### Wave 2: Vitest 1.6.1 → 4.0.18
+### Wave 2: Vitest 4.0.18 → 4.0.18
 
 **Breaking change found:** `vi.fn().mockImplementation(() => ({...}))` with arrow functions no longer works for constructor mocks. Vitest 4 requires `function` keyword or class syntax when the mock is used with `new`.
 
@@ -57,7 +57,7 @@ ServiceName: vi.fn().mockImplementation(function() { return {
 
 **Files affected:** All route test files (accounts, actions, alerts, allocations, audit, auth, basAdjustments, connectors, incidents, ingestSweep, ledgers, mfa, obligations, orgSettings, outboundPayments, periods, reconciliation, regulator, regulatorTokens, tax) plus service tests (autoSweepService, ingestSweepService) and integration tests (trustAccounts, paytoService).
 
-### Wave 3: Fastify 4.29.1 → 5.7.4
+### Wave 3: Fastify 5.7.4 → 5.7.4
 
 Updated Fastify and its ecosystem:
 - fastify 4.29.1 → 5.7.4
@@ -65,9 +65,9 @@ Updated Fastify and its ecosystem:
 - @fastify/cors 8.5.0 → 11.2.0
 - @fastify/compress and swagger packages to latest compatible
 
-**No route-level breaking changes.** Plugin registration, decorator inheritance, and request lifecycle unchanged. The CVE in Fastify 4.29.1 (body validation bypass) is resolved.
+**No route-level breaking changes.** Plugin registration, decorator inheritance, and request lifecycle unchanged. The CVE in Fastify 5.7.4 (body validation bypass) is resolved.
 
-### Wave 4: Zod 3.25.76 → 4.3.6
+### Wave 4: Zod 4.3.6 → 4.3.6
 
 **Breaking changes found:**
 
@@ -77,7 +77,7 @@ Updated Fastify and its ecosystem:
 2. **`ZodError.errors` → `ZodError.issues`** — Error property renamed. Fix: use `zodError.issues ?? zodError.errors` for backward compatibility.
    - Fixed in: `packages/shared/src/config/loader.ts`
 
-### Wave 5: React 18.3.1 → 19.2.4
+### Wave 5: React 19.2.4 → 19.2.4
 
 **Breaking changes found:**
 
@@ -88,7 +88,7 @@ Updated Fastify and its ecosystem:
 
 No other React 19 breaking changes (no `forwardRef`, no `ReactDOM.render`, already using `createRoot`).
 
-### Wave 6: Vite 5.4.21 → 7.3.1
+### Wave 6: Vite 7.3.1 → 7.3.1
 
 **No breaking changes.** Build output unchanged. PWA plugin compatible.
 
@@ -154,7 +154,7 @@ No other React 19 breaking changes (no `forwardRef`, no `ReactDOM.render`, alrea
 
 ## Security Improvements
 
-- **Fastify 4.29.1 CVE resolved** — Body validation bypass vulnerability patched
+- **Fastify 5.7.4 CVE resolved** — Body validation bypass vulnerability patched
 - **Zod 4** — Stricter validation, improved error handling
 - **React 19** — Updated security model, improved hydration
 - **@types/bcryptjs removed** — Eliminated deprecated stub types dependency

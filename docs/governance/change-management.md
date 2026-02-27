@@ -86,7 +86,7 @@ Strict Semantic Versioning (`vMAJOR.MINOR.PATCH`):
 ### 4.2 Release Process
 
 1. All changes committed and pushed to `main`
-2. Full test suite passes (2,764+ tests, 0 failures)
+2. Full test suite passes (2,834+ tests, 0 failures)
 3. Create annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`
 4. Push tag: `git push origin vX.Y.Z`
 5. Create GitHub Release with release notes: `gh release create vX.Y.Z`

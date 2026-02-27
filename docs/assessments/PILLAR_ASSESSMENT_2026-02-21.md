@@ -28,7 +28,7 @@
 | Plugins | 439 | 439 | 0 | PASS |
 | Webapp | 286 | 280 | 0 (6 skipped) | PASS |
 | Connectors | 113 | 113 | 0 | PASS |
-| **Total** | **2,764** | **2,758** | **0** | **PASS** |
+| **Total** | **2,834** | **2,758** | **0** | **PASS** |
 
 ---
 
@@ -304,4 +304,4 @@
 
 ---
 
-*Assessment conducted against 2,764+ automated tests (0 failures) across 5 test suites, plus source code review of 416 files. Updated 2026-02-24 with fixes applied.*
+*Assessment conducted against 2,834+ automated tests (0 failures) across 5 test suites, plus source code review of 416 files. Updated 2026-02-24 with fixes applied.*

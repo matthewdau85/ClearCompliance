@@ -111,7 +111,7 @@ Code merged → CI/CD tests pass → Canary orgs (2-3) → Feature flag rollout 
 
 | Gate | Criteria | Enforced By |
 |------|----------|------------|
-| **CI tests** | All 2,764+ tests pass | GitHub Actions (test.yml) |
+| **CI tests** | All 2,834+ tests pass | GitHub Actions (test.yml) |
 | **Checksum integrity** | Plugin checksums match data | Plugin loader verification |
 | **Canary validation** | No anomaly alerts on canary orgs for 24h | AiAnomalyAlert monitoring |
 | **Steward sign-off** | Policy steward confirms encoding matches ATO source | Manual PR approval |

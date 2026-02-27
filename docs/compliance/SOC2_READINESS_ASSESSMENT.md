@@ -76,7 +76,7 @@ The AICPA Trust Services Criteria comprise five categories:
 
 | Criterion | Description | Platform Control | Evidence |
 |---|---|---|---|
-| CC4.1 | Ongoing and separate evaluations | 6-scanner CI pipeline (CodeQL SAST, Snyk SCA, Trivy container, ESLint security, npm audit, secret scanning); 2,764 automated tests across 159 test files; quarterly risk review scheduled | `.github/workflows/security.yml`, test suite |
+| CC4.1 | Ongoing and separate evaluations | 6-scanner CI pipeline (CodeQL SAST, Snyk SCA, Trivy container, ESLint security, npm audit, secret scanning); 2,834 automated tests across 163 test files; quarterly risk review scheduled | `.github/workflows/security.yml`, test suite |
 | CC4.2 | Timely communication of deficiencies | Vulnerability SLAs (Critical 24h, High 7d, Medium 30d, Low 90d); Dependabot active on npm/Docker/Actions; escalation path defined in incident response plan | `docs/governance/vulnerability-management-policy.md`, `docs/governance/incident-response.md` |
 
 **Evidence Status:** Exists
@@ -167,7 +167,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | PI1.5 | Storage of inputs, processing, outputs | 7-year retention (TAA 1953 s.262A); immutable audit log; period archival (OPEN -> LOCKED -> ARCHIVED); automated backups | `docs/governance/data-retention-policy.md`, Prisma middleware |
 
 **Evidence Status:** Exists
-**Gaps:** 2,764 tests provide strong coverage. ATO rates/rules verification documented. No gaps identified.
+**Gaps:** 2,834 tests provide strong coverage. ATO rates/rules verification documented. No gaps identified.
 
 ### C1: Confidentiality
 
@@ -284,7 +284,7 @@ The AICPA Trust Services Criteria comprise five categories:
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 28 | Tax calculation verification | Yes | 2,764 tests; golden fixtures; NAT 1004 coefficients |
+| 28 | Tax calculation verification | Yes | 2,834 tests; golden fixtures; NAT 1004 coefficients |
 | 29 | Audit log integrity verification | Yes | Hash-chained, immutable (Prisma middleware blocks updates/deletes) |
 | 30 | Ledger balance reconciliation | Yes | Reconciliation service; balance recomputation |
 | 31 | Input validation documentation | Yes | Zod schemas on all endpoints |

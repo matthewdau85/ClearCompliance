@@ -66,15 +66,15 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.41.0 — All gaps closed (100% spec alignment)
+**Current:** v1.42.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,764 tests passing across 159 files
+**Test Coverage:** 2,834 tests passing across 163 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
 | api-gateway | 1,422 | 93 |
 | shared | 504 | 26 |
-| plugins | 439 | 6 |
+| plugins | 509 | 6 |
 | webapp | 286 | 28 |
 | connectors | 113 | 6 |
 

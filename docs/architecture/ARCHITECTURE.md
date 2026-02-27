@@ -38,8 +38,8 @@ ClearCompliance is an Australian tax compliance automation platform covering all
 
 ### Webapp (`apps/webapp/`)
 
-React 18 single-page application with:
-- **Framework**: Vite 5, TailwindCSS 3.4
+React 19 single-page application with:
+- **Framework**: Vite 7, TailwindCSS 3.4
 - **State**: React Query (TanStack Query)
 - **Routing**: React Router v6
 
@@ -58,7 +58,7 @@ React 18 single-page application with:
 
 ### API Gateway (`apps/api-gateway/`)
 
-Fastify 4.29 REST API with:
+Fastify 5.7.4 REST API with:
 - **Validation**: Zod schemas for request/response
 - **Database**: Prisma 5.22 with PostgreSQL
 - **Security**: Rate limiting, CORS, input validation
@@ -268,7 +268,7 @@ Vitest for unit and integration tests:
 - 439 tests in plugins (6 files)
 - 286 tests in webapp (28 files)
 - 113 tests in connectors (6 files)
-- 2,764 tests total across 159 files
+- 2,834 tests total across 163 files
 - Mocked Prisma client
 
 ### E2E Tests

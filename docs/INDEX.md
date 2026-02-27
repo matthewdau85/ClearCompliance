@@ -30,7 +30,7 @@ System design, API surface, and technical specifications.
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 288 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All ~261 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All 158 HTTP endpoints |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [AWS_KMS_MIGRATION.md](architecture/AWS_KMS_MIGRATION.md) | 622 | AWS KMS envelope encryption migration architecture |
@@ -99,7 +99,7 @@ Authentication, authorization, cryptography, and threat modelling.
 | [permissions.md](security/permissions.md) | 458 | RBAC capability matrix (6 roles, 49 actions) |
 | [pentest-results-template.md](security/pentest-results-template.md) | 343 | Penetration test results template |
 | [SBOM.md](security/SBOM.md) | 341 | Software Bill of Materials |
-| [ATTACK_SURFACE_ANALYSIS.md](security/ATTACK_SURFACE_ANALYSIS.md) | 261 | Attack surface analysis |
+| [ATTACK_SURFACE_ANALYSIS.md](security/ATTACK_SURFACE_ANALYSIS.md) | 158 | Attack surface analysis |
 | [CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md) | 167 | Canonical JSON, SHA-256, Ed25519 signing spec |
 | [essential-eight-assessment.md](security/essential-eight-assessment.md) | 126 | ACSC Essential Eight maturity self-assessment |
 | [pentest-engagement.md](security/pentest-engagement.md) | 82 | Penetration testing engagement plan and RFP template |
@@ -281,7 +281,7 @@ Product evaluations, reviews, audits, and strategic analyses.
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [ASSESSOR_RECOMMENDATIONS_2026-02-25.md](assessments/ASSESSOR_RECOMMENDATIONS_2026-02-25.md) | 380 | Consolidated recommendations from all assessors — prioritised action plan |
-| [REASSESSMENT_2026-02-25.md](assessments/REASSESSMENT_2026-02-25.md) | 340 | Multi-assessor reassessment at v1.40.0 (all 22 personas + 12 panels) |
+| [REASSESSMENT_2026-02-25.md](assessments/REASSESSMENT_2026-02-25.md) | 340 | Multi-assessor reassessment at v1.40.0 (all 23 personas + 12 panels) |
 | [PLATFORM_ASSESSMENT_PERSONAS.md](assessments/PLATFORM_ASSESSMENT_PERSONAS.md) | 1,102 | Platform assessment — 23 persona deep-dives |
 | [INSTITUTIONAL_REVIEW_2026-02-27.md](assessments/INSTITUTIONAL_REVIEW_2026-02-27.md) | 1,022 | Unified institutional review (regulatory, investment, board, red team) |
 | [PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md](assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md) | 894 | Persona cross-reference and improvement plan (33/33 resolved) |

@@ -200,7 +200,7 @@ Add-on applications must demonstrate mitigation of the OWASP Top 10 web applicat
 |----------------|-----------|----------------|
 | **A01:2021 Broken Access Control** | RBAC with 6 roles and 47 granular action permissions; tenant isolation on 34 models via Prisma middleware; AsyncLocalStorage prevents cross-request contamination | `packages/shared/src/rbac/capabilities.ts`, `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 | **A02:2021 Cryptographic Failures** | AES-256-GCM for secrets; TLS 1.2+; HSTS; KMS-managed keys with rotation; bcrypt (cost 12) for passwords | `packages/shared/src/utils/encryption.ts`, `apps/api-gateway/src/routes/auth.ts` |
-| **A03:2021 Injection** | Prisma ORM with parameterised queries throughout; one `$queryRaw` call uses parameterised template literal syntax (line 420-422 of auth.ts); Zod schema validation on all 261 API endpoints | `apps/api-gateway/src/routes/*.ts` |
+| **A03:2021 Injection** | Prisma ORM with parameterised queries throughout; one `$queryRaw` call uses parameterised template literal syntax (line 420-422 of auth.ts); Zod schema validation on all 158 API endpoints | `apps/api-gateway/src/routes/*.ts` |
 | **A04:2021 Insecure Design** | Immutable ledger entries and audit logs enforced at middleware layer; hash-chained audit trail; Ed25519-signed evidence packs | `apps/api-gateway/src/plugins/prisma.ts`, `apps/api-gateway/src/services/auditLogService.ts` |
 | **A05:2021 Security Misconfiguration** | Security headers middleware (CSP, X-Frame-Options: DENY, X-Content-Type-Options, Permissions-Policy); Docker non-root user; 1MB body limit; server identification removed | `apps/api-gateway/src/middleware/securityHeaders.ts`, `apps/api-gateway/Dockerfile` |
 | **A06:2021 Vulnerable and Outdated Components** | Dependabot active on npm, Docker, GitHub Actions; automated PR triage | `.github/dependabot.yml` |
@@ -211,7 +211,7 @@ Add-on applications must demonstrate mitigation of the OWASP Top 10 web applicat
 
 **Input Validation (Zod):**
 
-All 261 API endpoints use Zod schemas for request body, query parameter, and path parameter validation. Invalid input is rejected before reaching business logic with descriptive error messages.
+All 158 API endpoints use Zod schemas for request body, query parameter, and path parameter validation. Invalid input is rejected before reaching business logic with descriptive error messages.
 
 **Content Security Policy:**
 
@@ -727,7 +727,7 @@ This document constitutes the annual SSAM self-assessment for ClearCompliance AP
 
 In addition to this annual self-assessment, ClearCompliance maintains continuous compliance through:
 
-- **Automated testing:** 2,764+ tests across 5 packages (0 failures)
+- **Automated testing:** 2,834+ tests across 5 packages (0 failures)
 - **CI/CD pipeline:** Lint, unit, E2E, integration, commitlint on every push
 - **Dependabot:** Automated dependency vulnerability scanning
 - **ECR image scanning:** Vulnerability scanning on every Docker image push
@@ -847,7 +847,7 @@ Internet
 | plugins | 439 | 6 | 0 |
 | webapp | 286 | 22 | 0 |
 | connectors | 113 | 6 | 0 |
-| **Total** | **2,764** | **152** | **0** |
+| **Total** | **2,834** | **152** | **0** |
 
 ---
 

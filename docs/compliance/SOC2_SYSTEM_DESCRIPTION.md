@@ -52,7 +52,7 @@ ClearCompliance provides the following services through the APGMS platform:
 | Web Application | React + Vite SPA | Primary interface accessed via modern web browsers |
 | Desktop Application | Electron | Standalone application with embedded PostgreSQL for offline-capable operation |
 | Mobile Application | Capacitor (iOS/Android) | Native mobile wrapper for on-the-go compliance monitoring |
-| REST API | Fastify | Programmatic access to all platform capabilities via ~261 HTTP endpoints |
+| REST API | Fastify | Programmatic access to all platform capabilities via 158 HTTP endpoints |
 
 ---
 
@@ -109,7 +109,7 @@ The system is designed to meet the following requirements:
 
 | Component | Technology | Source Files | Description |
 |-----------|-----------|-------------|-------------|
-| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 38 route files, ~261 endpoints |
+| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 38 route files, 158 endpoints |
 | Web Application | React + Vite + TypeScript | `apps/webapp/` | Single-page application for compliance management |
 | Desktop Application | Electron | `desktop-app/` | Standalone app with embedded PostgreSQL |
 | Mobile Application | Capacitor | `mobile-app/` | Native mobile wrapper (iOS/Android) |
@@ -283,7 +283,7 @@ The system is protected against unauthorised access through:
 - TLS 1.3 for all data in transit
 - Immutability controls on ledger entries and audit logs
 - Rate limiting and input validation (Zod schemas) on all endpoints
-- Comprehensive CI pipeline: lint, typecheck, 2,764 automated tests, E2E testing
+- Comprehensive CI pipeline: lint, typecheck, 2,834 automated tests, E2E testing
 
 ### 8.2 Availability (A1)
 
@@ -307,7 +307,7 @@ The system ensures processing integrity through:
 - SHA-256 hash chain verification on audit logs
 - Ed25519 digital signatures on evidence packs
 - Period lifecycle management (OPEN -> LOCKED -> ARCHIVED) preventing premature changes
-- 2,764 automated tests across 159 test files validating calculation accuracy
+- 2,834 automated tests across 163 test files validating calculation accuracy
 
 ### 8.4 Confidentiality (C1)
 

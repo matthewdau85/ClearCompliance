@@ -46,7 +46,7 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 38 route modules (~261 endpoints)
+│   │   │   ├── routes/       # 38 route modules (158 endpoints)
 │   │   │   ├── services/     # 41 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
@@ -355,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-38 route modules register ~261 HTTP endpoints under `/v1/`:
+38 route modules register 158 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -861,7 +861,7 @@ export const CreateAccountSchema = z.object({
 
 ### 18.1 Stack
 
-- **React 18** with TypeScript
+- **React 19** with TypeScript
 - **React Router v6** for navigation
 - **Vite** for build/dev server
 - **Tailwind CSS** for styling
@@ -1001,7 +1001,7 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,764 automated tests** across 159 test files:
+**2,834 automated tests** across 163 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.41.0*
-*Source: 254 files, 45 models, ~261 endpoints, 2,764 tests*
+*Source: 254 files, 45 models, 158 endpoints, 2,834 tests*

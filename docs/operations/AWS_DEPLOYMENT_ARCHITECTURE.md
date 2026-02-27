@@ -45,7 +45,7 @@
 
 ### 1.3 API Surface
 
-38 route files registering ~261 HTTP endpoints (204 business + 2 health) under `/v1/` prefix:
+38 route files registering 158 HTTP endpoints (204 business + 2 health) under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|
@@ -111,7 +111,7 @@ Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 |---------|---------|----------|
 | `pnpm install --frozen-lockfile` | Install dependencies | ~30s |
 | `pnpm -r build` | Build all packages | ~45s |
-| `pnpm -r test` | Run all 2,764+ tests | ~60s |
+| `pnpm -r test` | Run all 2,834+ tests | ~60s |
 | `pnpm exec prisma generate` | Generate Prisma client | ~10s |
 | `pnpm exec prisma migrate deploy` | Run migrations | ~5s |
 

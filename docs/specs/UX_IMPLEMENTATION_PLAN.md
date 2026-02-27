@@ -3,7 +3,7 @@
 **Version:** 1.0
 **Date:** 2026-02-25
 **Source:** UX_PHASED_DELIVERY_PLAN.md
-**Baseline:** v1.41.0 (2,764 tests, 50 pages, 261 endpoints)
+**Baseline:** v1.41.0 (2,834 tests, 50 pages, 158 endpoints)
 
 ---
 
@@ -49,7 +49,7 @@
 - Simplified mode toggle reduces to <= 9 items
 - Direct URL to `/billing` as MEMBER shows access-denied card (not blank page)
 - OWNER/ADMIN still see all 50 pages
-- All 2,764+ existing tests pass
+- All 2,834+ existing tests pass
 - New tests: ~15-20 test cases
 
 **Dependencies:** None. Can start immediately.
@@ -399,7 +399,7 @@ Total: ~10 weeks at solo dev pace (assumes 4-5 productive coding days/week).
 
 Run these before starting Sprint UX-1:
 
-- [ ] **Full test suite passes**: `pnpm test` across all workspaces -- confirm 2,764+ tests, 0 failures
+- [ ] **Full test suite passes**: `pnpm test` across all workspaces -- confirm 2,834+ tests, 0 failures
 - [ ] **Build succeeds**: `pnpm build` in `apps/webapp` and `apps/api-gateway` with zero errors
 - [ ] **Git state clean**: no uncommitted changes, `main` branch up to date
 - [ ] **Baseline bundle size**: run `pnpm build` in webapp, record output chunk sizes (for UX-6 before/after comparison)

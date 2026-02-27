@@ -19,7 +19,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | ATO / Tax Compliance | 93/100 | 2024-25 and 2025-26 rates correct; all calculators implemented |
 | Legal / Regulatory | 85/100 | Audit trail excellent; Medicare levy implemented |
 | Security & Privacy | 91/100 | JWT auth, tenant isolation, encryption |
-| Technical Quality | 92/100 | Clean architecture, 2,764 tests, TypeScript strict, 0 failures |
+| Technical Quality | 92/100 | Clean architecture, 2,834 tests, TypeScript strict, 0 failures |
 | Stakeholder / Business | 82/100 | Differentiated product; reporting gaps |
 | Operational Readiness | 79/100 | AWS IaC ready; monitoring gaps |
 
@@ -330,7 +330,7 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | TypeScript strict mode | Yes |
 | Source files | 254 total |
 | Route files | 38 |
-| HTTP endpoints | 261 |
+| HTTP endpoints | 158 |
 | Zod validation | All endpoints |
 | ESLint + Prettier | Enforced in CI |
 
@@ -343,7 +343,7 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Plugins | 439 | 6 |
 | Webapp | 286 | 28 |
 | Connectors | 113 | 6 |
-| **Total** | **2,764** | **159** |
+| **Total** | **2,834** | **159** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -537,7 +537,7 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | STP Phase 2 implemented (v1.37.0) |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
-| 5 | Technical Quality | **92/100** | 2,764 tests, 0 failures, strict TypeScript | No distributed tracing |
+| 5 | Technical Quality | **92/100** | 2,834 tests, 0 failures, strict TypeScript | No distributed tracing |
 | 6 | Stakeholder / Business | **82/100** | Unique crypto evidence + AI | Reporting limitations |
 | 7 | Operational Readiness | **79/100** | Terraform IaC complete | No distributed tracing |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 254 source files, 2,764 tests, 261 HTTP endpoints, 120+ documentation files*
+*Total codebase: 254 source files, 2,834 tests, 158 HTTP endpoints, 120+ documentation files*
