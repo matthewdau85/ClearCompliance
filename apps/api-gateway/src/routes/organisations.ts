@@ -32,78 +32,87 @@ export async function organisationsRoutes(fastify: FastifyInstance) {
    * - Their home organisation (always)
    * - Client organisations with active agent access (AGENT role only)
    */
-  fastify.get('/accessible', async (request, reply) => {
-    const auth = requireAuth(request);
-    const homeOrgId = auth.homeOrgId ?? auth.organisationId;
-
-    const homeOrg = await fastify.prisma.organisation.findUnique({
-      where: { id: homeOrgId },
-      select: {
-        id: true,
-        name: true,
-        organisationType: true,
-        abn: true,
-        acn: true,
+  fastify.get(
+    '/accessible',
+    {
+      schema: {
+        tags: ['organisations'],
+        summary: 'List accessible organisations for current user',
       },
-    });
+    },
+    async (request, reply) => {
+      const auth = requireAuth(request);
+      const homeOrgId = auth.homeOrgId ?? auth.organisationId;
 
-    if (!homeOrg) {
-      return reply.status(404).send({ error: 'Not Found', message: 'Organisation not found' });
-    }
-
-    const organisations: Array<{
-      id: string;
-      name: string;
-      organisationType: string;
-      abn: string | null;
-      acn: string | null;
-      isHomeOrganisation: boolean;
-      accessLevel: string | null;
-      accessGrantedAt: string | null;
-    }> = [
-      {
-        ...homeOrg,
-        isHomeOrganisation: true,
-        accessLevel: null,
-        accessGrantedAt: null,
-      },
-    ];
-
-    if (auth.role === 'AGENT') {
-      const agentAccess = await fastify.prisma.agentClientAccess.findMany({
-        where: {
-          agentOrganisationId: homeOrgId,
-          revokedAt: null,
+      const homeOrg = await fastify.prisma.organisation.findUnique({
+        where: { id: homeOrgId },
+        select: {
+          id: true,
+          name: true,
+          organisationType: true,
+          abn: true,
+          acn: true,
         },
-        include: {
-          clientOrganisation: {
-            select: {
-              id: true,
-              name: true,
-              organisationType: true,
-              abn: true,
-              acn: true,
-            },
-          },
-        },
-        orderBy: { grantedAt: 'desc' },
       });
 
-      for (const access of agentAccess) {
-        // Skip expired access
-        if (access.expiresAt && access.expiresAt < new Date()) continue;
-
-        organisations.push({
-          ...access.clientOrganisation,
-          isHomeOrganisation: false,
-          accessLevel: access.accessLevel,
-          accessGrantedAt: access.grantedAt.toISOString(),
-        });
+      if (!homeOrg) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Organisation not found' });
       }
-    }
 
-    return reply.send({ organisations });
-  });
+      const organisations: Array<{
+        id: string;
+        name: string;
+        organisationType: string;
+        abn: string | null;
+        acn: string | null;
+        isHomeOrganisation: boolean;
+        accessLevel: string | null;
+        accessGrantedAt: string | null;
+      }> = [
+        {
+          ...homeOrg,
+          isHomeOrganisation: true,
+          accessLevel: null,
+          accessGrantedAt: null,
+        },
+      ];
+
+      if (auth.role === 'AGENT') {
+        const agentAccess = await fastify.prisma.agentClientAccess.findMany({
+          where: {
+            agentOrganisationId: homeOrgId,
+            revokedAt: null,
+          },
+          include: {
+            clientOrganisation: {
+              select: {
+                id: true,
+                name: true,
+                organisationType: true,
+                abn: true,
+                acn: true,
+              },
+            },
+          },
+          orderBy: { grantedAt: 'desc' },
+        });
+
+        for (const access of agentAccess) {
+          // Skip expired access
+          if (access.expiresAt && access.expiresAt < new Date()) continue;
+
+          organisations.push({
+            ...access.clientOrganisation,
+            isHomeOrganisation: false,
+            accessLevel: access.accessLevel,
+            accessGrantedAt: access.grantedAt.toISOString(),
+          });
+        }
+      }
+
+      return reply.send({ organisations });
+    },
+  );
 
   /**
    * POST /organisations/switch/:targetOrgId
@@ -113,6 +122,19 @@ export async function organisationsRoutes(fastify: FastifyInstance) {
    */
   fastify.post<{ Params: { targetOrgId: string } }>(
     '/switch/:targetOrgId',
+    {
+      schema: {
+        tags: ['organisations'],
+        summary: 'Switch active organisation context',
+        params: {
+          type: 'object',
+          properties: {
+            targetOrgId: { type: 'string' },
+          },
+          required: ['targetOrgId'],
+        },
+      },
+    },
     async (request, reply) => {
       const auth = requireAuth(request);
       const homeOrgId = auth.homeOrgId ?? auth.organisationId;

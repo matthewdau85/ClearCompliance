@@ -65,7 +65,7 @@ describe('M2MCredentialService', () => {
     it('should retrieve and parse stored credential', async () => {
       mockPrisma.connectorCredential.findUnique.mockResolvedValue({
         id: 'cred-1',
-        encryptedCredentials: JSON.stringify({
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: 'DSP-12345',
           privateKeyPem: 'test-key',
           publicKeyFingerprint: 'fp-abc',
@@ -89,7 +89,7 @@ describe('M2MCredentialService', () => {
   describe('validateCredential', () => {
     it('should return valid for complete credential', async () => {
       mockPrisma.connectorCredential.findUnique.mockResolvedValue({
-        encryptedCredentials: JSON.stringify({
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: 'DSP-12345',
           privateKeyPem: 'test-key',
           publicKeyFingerprint: 'fp-abc',
@@ -111,7 +111,7 @@ describe('M2MCredentialService', () => {
 
     it('should return invalid for expired credential', async () => {
       mockPrisma.connectorCredential.findUnique.mockResolvedValue({
-        encryptedCredentials: JSON.stringify({
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: 'DSP-12345',
           privateKeyPem: 'test-key',
           publicKeyFingerprint: 'fp-abc',
@@ -129,7 +129,7 @@ describe('M2MCredentialService', () => {
   describe('getAccessToken', () => {
     it('should return sandbox token', async () => {
       mockPrisma.connectorCredential.findUnique.mockResolvedValue({
-        encryptedCredentials: JSON.stringify({
+        encryptedSecret: JSON.stringify({
           dspSoftwareId: 'DSP-12345',
           privateKeyPem: 'test-key',
           publicKeyFingerprint: 'fp-abc',
@@ -298,7 +298,7 @@ describe('M2MCredentialService', () => {
         tokenEndpoint: 'https://auth.ato.gov.au/token',
       };
       mockPrisma.connectorCredential.findUnique.mockResolvedValue({
-        encryptedCredentials: JSON.stringify(testCredential),
+        encryptedSecret: JSON.stringify(testCredential),
       });
 
       const token = await service.getAccessToken('org-1', 'production');
