@@ -114,7 +114,7 @@ async function main() {
     disableRequestLogging: false,
   });
 
-  await app.register(cors, { origin: parseCorsOrigin(config.cors.origin) });
+  await app.register(cors, { origin: parseCorsOrigin(config.cors.origin, config.nodeEnv) });
 
   // Enable response compression (gzip/brotli)
   await app.register(compress, {

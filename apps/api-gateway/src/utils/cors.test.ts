@@ -10,8 +10,14 @@ describe('parseCorsOrigin', () => {
     expect(parseCorsOrigin(config.origin)).toBe(false);
   });
 
-  it('should return true for "true"', () => {
+  it('should return true for "true" in non-production', () => {
     expect(parseCorsOrigin('true')).toBe(true);
+    expect(parseCorsOrigin('true', 'development')).toBe(true);
+    expect(parseCorsOrigin('true', 'test')).toBe(true);
+  });
+
+  it('should block CORS_ORIGIN=true in production and fall back to same-origin', () => {
+    expect(parseCorsOrigin('true', 'production')).toBe(false);
   });
 
   it('should return false for "false"', () => {

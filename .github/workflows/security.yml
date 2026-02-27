@@ -43,11 +43,9 @@ jobs:
 
       - name: Run npm audit
         run: pnpm audit --audit-level=high
-        continue-on-error: true
 
       - name: Run Snyk
         uses: snyk/actions/node@master
-        continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
@@ -58,7 +56,7 @@ jobs:
         if: always()
         with:
           sarif_file: snyk.sarif
-        continue-on-error: true
+        continue-on-error: true # SARIF upload is best-effort; scan itself gates above
 
   sast:
     name: Static Analysis (CodeQL)
@@ -103,7 +101,6 @@ jobs:
           base: ${{ github.event.repository.default_branch }}
           head: HEAD
           extra_args: --only-verified
-        continue-on-error: true
 
   container-scan:
     name: Container Scan
@@ -132,7 +129,6 @@ jobs:
           output: 'trivy-results-${{ matrix.image }}.sarif'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
-        continue-on-error: true
 
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v4
@@ -145,7 +141,7 @@ jobs:
         uses: anchore/scan-action@v3
         with:
           image: 'scan-target:${{ matrix.image }}'
-          fail-build: false
+          fail-build: true
           severity-cutoff: high
 
   license-scan:
@@ -172,7 +168,6 @@ jobs:
       - name: Check licenses
         run: |
           npx license-checker --summary --failOn "GPL;AGPL;LGPL;CPAL"
-        continue-on-error: true
 
       - name: Generate license report
         run: |
@@ -204,7 +199,8 @@ jobs:
           echo "| Secret Scan | ${{ needs.secret-scan.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| License Compliance | ${{ needs.license-scan.result }} |" >> $GITHUB_STEP_SUMMARY
 
-      - name: Check for failures
+      - name: Fail on security scan failures
         if: contains(needs.*.result, 'failure')
         run: |
-          echo "::warning::One or more security scans failed. Please review the results."
+          echo "::error::One or more security scans failed. Blocking deployment."
+          exit 1

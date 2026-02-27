@@ -75,9 +75,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:-clearcompliance}@db:5432/clearcompliance
-      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dGVzdC1lbmNyeXB0aW9uLWtleS0zMi1ieXRlcw==}
-      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-production-must-be-at-least-48-bytes-long}
+      CONNECTOR_SECRET_KEY: '${CONNECTOR_SECRET_KEY:?CONNECTOR_SECRET_KEY is required}'
+      ENCRYPTION_KEY: '${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}'
+      JWT_SECRET: '${JWT_SECRET:?JWT_SECRET is required}'
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CACHE_ENABLED: 'true'
