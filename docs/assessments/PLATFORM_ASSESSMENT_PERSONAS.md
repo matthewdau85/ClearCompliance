@@ -76,7 +76,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 1. What is the rationale for a monolithic Express API rather than microservices, given 261 endpoints and 45 data models?
 2. How does the system handle horizontal scaling — is the API stateless, and how is session/context state managed?
 3. What is the caching strategy (Redis, in-memory, CDN) and how are cache invalidation races handled?
-4. How do the 14 connectors handle rate limiting, backpressure, and partial failure from upstream providers?
+4. How do the 17 connectors handle rate limiting, backpressure, and partial failure from upstream providers?
 5. What is the data migration strategy as Prisma models evolve across versions?
 6. How does the Capacitor mobile app handle offline scenarios and data synchronisation?
 7. What observability stack is deployed (metrics, traces, structured logs)?
@@ -349,7 +349,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Likely Concerns:**
 - Xero and MYOB have massive installed bases and could add similar BAS automation as a feature rather than a standalone product. *(Unchanged — but the SBR2 electronic lodgment capability and STP Phase 2 widen the moat significantly.)*
-- 14 connectors is a maintenance burden — each integration breaks when the upstream provider changes their API. *(Unchanged.)*
+- 17 connectors is a maintenance burden — each integration breaks when the upstream provider changes their API. *(Unchanged.)*
 - AI categorisation powered by Claude is replicable — the moat needs to be in workflow and data network effects. *(Unchanged — but the compliance-specific features like SBR2, STP, SGC calculator, and GST apportionment are harder to replicate.)*
 - Desktop app with embedded database complicates support and updates — potential churn driver. *(Unchanged.)*
 - ~~No evidence of paying customers or revenue — still pre-revenue.~~ **IMPROVED** — billing service with 4-tier subscription plans is now implemented (Starter/Professional/Enterprise/Custom), providing revenue infrastructure.
@@ -564,7 +564,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - Reconciliation with per-line variance calculation across thousands of entries could be CPU-intensive. *(Unchanged.)*
 - 10+ query invalidations on a single mutation creates a waterfall of API calls — potential self-DDoS. *(Unchanged.)*
 - Prisma ORM with 45 models may generate suboptimal SQL for complex joins. *(Model count grew from 41 to 45.)*
-- The ingest-sweep pulling data from 14 connectors simultaneously could saturate API rate limits and database connections. *(Unchanged.)*
+- The ingest-sweep pulling data from 17 connectors simultaneously could saturate API rate limits and database connections. *(Unchanged.)*
 - Node.js single-threaded event loop is sensitive to CPU-bound operations (reconciliation, evidence PDF generation). *(Unchanged.)*
 - **RESOLVED:** N+1 query patterns have been identified and fixed across the codebase.
 - **IMPROVED:** Rate limiting on all endpoints provides backpressure protection against cascading load.
@@ -605,10 +605,10 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Likely Concerns:**
 - If proprietary, the dependency tree needs careful licence audit (GPL contamination risk). *(Unchanged.)*
-- Node.js ecosystem has high churn — 14 connector SDKs could become unmaintained. *(Unchanged.)*
+- Node.js ecosystem has high churn — 17 connector SDKs could become unmaintained. *(Unchanged.)*
 - The tax calculation logic is Australia-specific — limited global open source community interest. *(Unchanged.)*
 - Documentation exists but may be auto-generated boilerplate rather than genuinely useful. *(Unchanged.)*
-- **NEW:** The 5 tax year plugins (au-2021 through au-2025) with 8 tax types each represent a potentially valuable open source contribution — Australian tax calculation logic is poorly served by existing open source.
+- **NEW:** The 5 tax year plugins (au-2021 through au-2025) with 9 tax types each (including Medicare Levy) represent a potentially valuable open source contribution — Australian tax calculation logic is poorly served by existing open source.
 - **NEW:** 2,764 tests with 0 failures and conventional commit history suggest a well-maintained codebase suitable for external contribution.
 
 **Verdict Framework:** Dependency health score (Snyk/Socket), licence compatibility matrix, documentation coverage ratio.
@@ -619,7 +619,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - 253 production source files (up from ~200), 159 test files
 - 2,764 tests passing (up from 2,202 to 2,764)
 - SBR2 XML serialization could be a valuable open source contribution
-- Tax calculation plugins cover 5 tax years with 8 tax types each
+- Tax calculation plugins cover 5 tax years with 9 tax types each (including Medicare Levy)
 - Dependabot active for dependency management
 
 ---
@@ -769,7 +769,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - BAS compliance is inherently quarterly — 3-month gaps between usage create re-onboarding friction every quarter. *(Unchanged.)*
 - 50 pages with complex financial terminology is overwhelming for new users — needs progressive disclosure. *(Improved — simpler BAS engine provides a reduced-complexity path.)*
 - ~~Demo mode to live mode transition is a critical conversion point — if it's not seamless, users will abandon.~~ **IMPROVED** — prototype/production toggle (OWNER-only) provides a clear, controlled transition path.
-- The 14 connectors each have different setup complexity — Xero is OAuth click-through, but bank feeds may require manual configuration. *(Unchanged.)*
+- The 17 connectors each have different setup complexity — Xero is OAuth click-through, but bank feeds may require manual configuration. *(Unchanged.)*
 - No visible in-app help, knowledge base, or support chat integration. *(Unchanged.)*
 - **IMPROVED:** ABR lookup, account bootstrap, and period bootstrap significantly reduce time-to-first-BAS.
 - **IMPROVED:** ClearLearn education module with 5 courses provides self-serve learning (PAYGW, GST, Super, Evidence Packs, FBT).

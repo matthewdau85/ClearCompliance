@@ -240,7 +240,7 @@ For each control: implementation evidence (exact file paths), confirming test fi
 ## CC-016: Database-Level Tenant Isolation
 
 **Implementation Evidence:**
-- `apps/api-gateway/src/middleware/tenantIsolation.ts` — Prisma middleware: AsyncLocalStorage, default-deny, 32 tenant-scoped models
+- `apps/api-gateway/src/middleware/tenantIsolation.ts` — Prisma middleware: AsyncLocalStorage, default-deny, 34 tenant-scoped models
 - `apps/api-gateway/src/middleware/tenantContext.ts` — Sets context from auth
 - `infra/prisma/migrations/20260205100000_add_row_level_security/migration.sql` — PostgreSQL RLS on 8 tables
 
@@ -248,7 +248,7 @@ For each control: implementation evidence (exact file paths), confirming test fi
 - `apps/api-gateway/src/middleware/tenantIsolation.test.ts`
 - `apps/api-gateway/src/middleware/tenantContext.test.ts`
 
-**Residual Risks:** RLS covers 8 of 32 tenant-scoped models. Remaining 24 rely on Prisma middleware only. Direct SQL bypassing Prisma would be subject to RLS on covered tables only.
+**Residual Risks:** RLS covers 8 of 34 tenant-scoped models. Remaining 26 rely on Prisma middleware only. Direct SQL bypassing Prisma would be subject to RLS on covered tables only.
 
 ---
 

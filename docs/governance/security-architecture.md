@@ -82,7 +82,7 @@ This document supports:
                     │  │      (Account, Obligation,        │   │
                     │  │       Alert, Incident)            │   │
                     │  │   3. Tenant Isolation Filter      │   │
-                    │  │      (32 models auto-scoped)      │   │
+                    │  │      (34 models auto-scoped)      │   │
                     │  └──────────────────────────────────┘   │
                     │                                          │
                     │  ┌──────────────────────────────────┐   │

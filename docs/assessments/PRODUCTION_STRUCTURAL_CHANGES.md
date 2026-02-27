@@ -14,7 +14,7 @@
 
 ### Tenant Isolation
 
-- 32 models with auto-injected `organisationId` via Prisma middleware
+- 34 models with auto-injected `organisationId` via Prisma middleware
 - AsyncLocalStorage for request-scoped tenant context
 - Cross-tenant data leak fixes already applied
 - **Action:** Penetration test to verify, but no code changes needed
@@ -50,7 +50,7 @@
 
 ### RBAC System
 
-- 6 roles, 94 actions
+- 6 roles, 49 actions
 - Comprehensive permission checks on all routes
 - **Action:** No changes needed
 
@@ -271,8 +271,8 @@ SENTRY_DSN=<Sentry DSN>
 | Tailwind CSS | Consistent styling throughout |
 | Zod validation | All 23 validators working |
 | JWT auth flow | Well-tested, refresh token rotation working |
-| Tenant isolation middleware | 32 models covered, battle-tested |
-| RBAC permission system | 94 actions, comprehensive coverage |
+| Tenant isolation middleware | 34 models covered, battle-tested |
+| RBAC permission system | 49 actions, comprehensive coverage |
 | Evidence pack signing | Ed25519, chain hashing, tamper detection |
 | Tax calculation plugins | 5 years, 9 types, methodology based on ATO-published rates |
 

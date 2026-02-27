@@ -114,7 +114,7 @@ The system is designed to meet the following requirements:
 | Desktop Application | Electron | `desktop-app/` | Standalone app with embedded PostgreSQL |
 | Mobile Application | Capacitor | `mobile-app/` | Native mobile wrapper (iOS/Android) |
 | Shared Libraries | TypeScript | `packages/shared/` | Contracts, validators, utilities shared across applications |
-| Tax Plugins | TypeScript | `packages/plugins/` | 5 tax year plugins (au-2021 through au-2025), 8 tax types each |
+| Tax Plugins | TypeScript | `packages/plugins/` | 5 tax year plugins (au-2021 through au-2025), 9 tax types each (including Medicare Levy) |
 | Connectors | TypeScript | `packages/connectors/` | 17 mock-ready integration adapters |
 | Database ORM | Prisma | `infra/prisma/schema.prisma` | 45 models, 23 enums, migration-managed schema |
 
@@ -128,7 +128,7 @@ The system is designed to meet the following requirements:
 | Evidence Signing | Ed25519 | Digital signatures on compliance evidence packs |
 | Hash Chains | SHA-256 | Tamper-evident audit log integrity |
 | Input Validation | Zod schemas | Request validation on all API endpoints |
-| Tenant Isolation | 3-layer (app middleware + Prisma middleware + AsyncLocalStorage) | Cross-tenant data leak prevention across 30 tenant-scoped models |
+| Tenant Isolation | 3-layer (app middleware + Prisma middleware + AsyncLocalStorage) | Cross-tenant data leak prevention across 34 tenant-scoped models |
 | RBAC | 5 roles, 12+ permissions | Role-based access control with granular permission checks |
 
 ### 4.3 People

@@ -37,7 +37,7 @@
 | 5 | Immutable Audit Logs (1yr+) | **PASS** | 7-year retention, Prisma middleware enforcement |
 | 6 | Monitoring and Threat Detection | **PASS** | CloudWatch, Pino, Sentry, AI anomaly detection |
 | 7 | Server Hardening | **PASS** | Alpine Docker, non-root, Fargate, private subnets |
-| 8 | Minimum Data Access | **PASS** | 6 roles, 47 actions, 32 tenant-scoped models |
+| 8 | Minimum Data Access | **PASS** | 6 roles, 47 actions, 34 tenant-scoped models |
 | 9 | Breach Reporting (30 days) | **PASS** | Incident response plan, OAIC compliance |
 | 10 | Annual Self-Assessment | **PASS** | This document |
 
@@ -198,7 +198,7 @@ Add-on applications must demonstrate mitigation of the OWASP Top 10 web applicat
 
 | OWASP Category | Mitigation | Implementation |
 |----------------|-----------|----------------|
-| **A01:2021 Broken Access Control** | RBAC with 6 roles and 47 granular action permissions; tenant isolation on 32 models via Prisma middleware; AsyncLocalStorage prevents cross-request contamination | `packages/shared/src/rbac/capabilities.ts`, `apps/api-gateway/src/middleware/tenantIsolation.ts` |
+| **A01:2021 Broken Access Control** | RBAC with 6 roles and 47 granular action permissions; tenant isolation on 34 models via Prisma middleware; AsyncLocalStorage prevents cross-request contamination | `packages/shared/src/rbac/capabilities.ts`, `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 | **A02:2021 Cryptographic Failures** | AES-256-GCM for secrets; TLS 1.2+; HSTS; KMS-managed keys with rotation; bcrypt (cost 12) for passwords | `packages/shared/src/utils/encryption.ts`, `apps/api-gateway/src/routes/auth.ts` |
 | **A03:2021 Injection** | Prisma ORM with parameterised queries throughout; one `$queryRaw` call uses parameterised template literal syntax (line 420-422 of auth.ts); Zod schema validation on all 167 API endpoints | `apps/api-gateway/src/routes/*.ts` |
 | **A04:2021 Insecure Design** | Immutable ledger entries and audit logs enforced at middleware layer; hash-chained audit trail; Ed25519-signed evidence packs | `apps/api-gateway/src/plugins/prisma.ts`, `apps/api-gateway/src/services/auditLogService.ts` |
@@ -575,7 +575,7 @@ ClearCompliance implements a granular RBAC system (`packages/shared/src/rbac/cap
 
 **Tenant Isolation (Database Layer):**
 
-The tenant isolation middleware (`apps/api-gateway/src/middleware/tenantIsolation.ts`) enforces data segregation at the Prisma ORM layer for 32 tenant-scoped models:
+The tenant isolation middleware (`apps/api-gateway/src/middleware/tenantIsolation.ts`) enforces data segregation at the Prisma ORM layer for 34 tenant-scoped models:
 
 ```typescript
 export const TENANT_SCOPED_MODELS = [
@@ -624,7 +624,7 @@ if (isProduction) {
 | Item | Location |
 |------|----------|
 | RBAC capability map (6 roles, 47 actions) | `packages/shared/src/rbac/capabilities.ts` |
-| Tenant isolation middleware (32 models) | `apps/api-gateway/src/middleware/tenantIsolation.ts` |
+| Tenant isolation middleware (34 models) | `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 | Auth middleware (production JWT enforcement) | `apps/api-gateway/src/middleware/auth.ts` |
 | Xero API scopes (minimum required) | `packages/connectors/src/accounting/xero.ts` (lines 236-245) |
 | Agent access level enforcement | `apps/api-gateway/src/middleware/tenantIsolation.ts` (lines 117-136) |
@@ -833,7 +833,7 @@ Internet
 1. **Network:** Three-tier VPC (public/private/database), security group least-privilege
 2. **Transport:** TLS 1.2+ with HSTS, HTTP-to-HTTPS redirect
 3. **Application:** JWT auth, RBAC (6 roles, 47 actions), rate limiting, CSP, Zod validation
-4. **Data:** AES-256-GCM encryption, tenant isolation (32 models), immutable ledger + audit
+4. **Data:** AES-256-GCM encryption, tenant isolation (34 models), immutable ledger + audit
 5. **Infrastructure:** Non-root Docker, Fargate (no SSH), KMS key rotation, ECR scanning
 
 ---

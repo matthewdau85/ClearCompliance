@@ -1,6 +1,6 @@
 # Consolidated Assessor Recommendations — 25 February 2026
 
-> **Platform Version:** v1.40.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
+> **Platform Version:** v1.41.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
 >
 > All recommendations below are deduplicated across assessors and ranked by consensus strength. Each item notes which assessors independently flagged it.
 
@@ -96,7 +96,7 @@ Updated scope (beyond original PIA):
 - STP Phase 2 employee data
 - SSO/SAML identity data flows through external IdPs
 - AI cross-border data flows (Claude API → US)
-- Per-connector PIA (14 connectors, each involves personal information)
+- Per-connector PIA (17 connectors, each involves personal information)
 - Mobile/desktop local storage obligations
 
 ### 9. Define RTO/RPO and Write BCP

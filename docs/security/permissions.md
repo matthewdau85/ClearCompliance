@@ -369,7 +369,7 @@ Authorization is enforced at five distinct layers, providing defence-in-depth:
 ### 5.3 Layer 3: Database Tenant Isolation Middleware
 
 - **Location:** `apps/api-gateway/src/middleware/tenantIsolation.ts`
-- **Trigger:** Every Prisma query on 30 tenant-scoped models (registered as Prisma middleware)
+- **Trigger:** Every Prisma query on 34 tenant-scoped models (registered as Prisma middleware)
 - **Function:** Injects `organisationId` filter on reads, validates `organisationId` on writes, rejects cross-tenant queries
 - **Failure mode:** Throws `Error` (caught by error handler, returns `403 Access denied`)
 - **Design:** Default-deny. Queries without a tenant context on tenant-scoped models are rejected.

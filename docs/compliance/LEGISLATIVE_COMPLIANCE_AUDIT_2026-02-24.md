@@ -154,7 +154,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | Use/disclosure (APP 6) | **COMPLIANT** | No marketing/profiling use | Low | — |
 | Cross-border disclosure (APP 8) | **PARTIAL** | AI features send data to Anthropic (US) without explicit user consent or anonymization | **High** | P1 |
 | Government identifiers — TFN (APP 9) | **PARTIAL** | TFN used in calculation but no documented TFN handling policy per Privacy (TFN) Rule 2015 | **High** | P1 |
-| Security of personal information (APP 11) | **COMPLIANT** | AES-256-GCM encryption, RBAC, tenant isolation on 32 models, hash-chained audit | Low | — |
+| Security of personal information (APP 11) | **COMPLIANT** | AES-256-GCM encryption, RBAC, tenant isolation on 34 models, hash-chained audit | Low | — |
 | Access to personal information (APP 12) | **PARTIAL** | Users can view data via API but no formal "data export" endpoint for access requests | **Medium** | P2 |
 | Correction (APP 13) | **COMPLIANT** | Corrections via reversal entries maintain immutability | Low | — |
 | Notifiable Data Breaches (Part IIIC) | **PARTIAL** | Incident model exists; no formal breach assessment procedure documented with OAIC notification workflow | **High** | P1 |

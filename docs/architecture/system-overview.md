@@ -3,8 +3,8 @@
 ## ClearCompliance Platform Architecture
 
 **Document ID:** ARCH-SO-001
-**Version:** 1.37.0
-**Date:** 2026-02-13
+**Version:** 1.41.0
+**Date:** 2026-02-27
 
 ---
 
@@ -50,7 +50,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 | `api-gateway` | `apps/api-gateway` | Fastify REST API (~261 HTTP endpoints, 38 route files, 45 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
-| `connectors` | `packages/connectors` | Integration adapters — 14 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
+| `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
 | `plugins` | `packages/plugins` | Tax schedule coefficient tables (AU 2021-2024) | Shared |
 
 ## 4. API Gateway Architecture
@@ -159,7 +159,7 @@ Graceful degradation to in-memory stores when Redis unavailable.
 
 ## 7. External Integrations
 
-14 connectors across 6 categories, with SVG logos rendered on connector cards in the Integrations page UI:
+17 connectors across 6 categories (including MockData), with SVG logos rendered on connector cards in the Integrations page UI:
 
 | Category | Connectors | Auth Method |
 |----------|-----------|-------------|

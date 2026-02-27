@@ -283,7 +283,7 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 | Capability | Evidence |
 |-----------|---------|
 | NAT 1004 Schedule 1 | Coefficient-based calculator using ATO-published rates |
-| 5 tax year plugins | AU 2021, 2022, 2023, 2024, 2025 — each with 8 tax types |
+| 5 tax year plugins | AU 2021, 2022, 2023, 2024, 2025 — each with 9 tax types (including Medicare Levy) |
 | 9 tax types | PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy |
 | 2,764+ automated tests | Comprehensive test coverage including edge cases and rounding |
 

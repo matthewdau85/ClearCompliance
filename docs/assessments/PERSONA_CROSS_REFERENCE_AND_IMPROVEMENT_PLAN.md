@@ -75,7 +75,7 @@
 
 **Key Questions:** Personal information categories and APP 3 necessity, data storage location (APP 8), third-party disclosure consent (APP 6), retention policy (APP 11), access/correction requests (APP 12/13), NDB response plan, AI/Claude data processing, Electron local database Privacy Act interaction.
 
-**Main Concerns:** AI features sending financial data to Claude API is cross-border disclosure under APP 8. Employee payroll data with TFNs requires specific handling. 14 connectors each need PIAs. Audit log retention is indefinite. Local storage modes create privacy obligations.
+**Main Concerns:** AI features sending financial data to Claude API is cross-border disclosure under APP 8. Employee payroll data with TFNs requires specific handling. 17 connectors each need PIAs. Audit log retention is indefinite. Local storage modes create privacy obligations.
 
 **Initial Verdict:** *Cautious.* Sensitive financial and employment data handled. Multi-tenant architecture is good. AI integration, connectors, and local storage each need dedicated PIAs.
 
@@ -85,7 +85,7 @@
 
 **Key Questions:** TAM (BAS agents, accounting firms, SMEs), pricing model and unit economics, competitive landscape (Xero Tax, MYOB, LodgeiT), technical moat, time-to-value, Electron vs SaaS revenue model, regulatory approvals needed, AI defensibility.
 
-**Main Concerns:** Xero/MYOB could add similar BAS automation as a feature. 14 connectors are a maintenance burden. AI categorisation via Claude is replicable. Desktop app complicates support. Pre-revenue.
+**Main Concerns:** Xero/MYOB could add similar BAS automation as a feature. 17 connectors are a maintenance burden. AI categorisation via Claude is replicable. Desktop app complicates support. Pre-revenue.
 
 **Initial Verdict:** *Interested but cautious.* Australian BAS compliance market is real and underserved. Full-stack approach is differentiated. Key risk is platform incumbents. Needs early customer traction.
 
@@ -135,7 +135,7 @@
 
 **Key Questions:** Baseline p50/p95/p99 response times, concurrent organisation capacity, connection pool configuration, N+1 query patterns, AsyncLocalStorage concurrency performance, memory footprint under load, reconciliation with 10K+ entries, React Query invalidation storm.
 
-**Main Concerns:** Reconciliation CPU-intensive with thousands of entries. 10+ query invalidations per mutation is potential self-DDoS. Prisma may generate suboptimal SQL. 14 connectors simultaneously could saturate connections. Node.js single thread sensitive to CPU-bound operations.
+**Main Concerns:** Reconciliation CPU-intensive with thousands of entries. 10+ query invalidations per mutation is potential self-DDoS. Prisma may generate suboptimal SQL. 17 connectors simultaneously could saturate connections. Node.js single thread sensitive to CPU-bound operations.
 
 **Initial Verdict:** *Needs validation.* Architecture sound for moderate scale. Key risks: CPU-bound blocking, N+1 queries. Proper load test with production data essential.
 
@@ -185,7 +185,7 @@
 
 **Key Questions:** Onboarding flow (signup to first BAS), drop-off rate per stage, in-app guidance (tooltips, tours), demo-to-live transition, support channels, churn risk metrics, re-engagement between quarters, BAS readiness indicator.
 
-**Main Concerns:** Quarterly usage creates 3-month re-onboarding friction. 50 pages with complex terminology overwhelms new users. Demo-to-live transition is critical conversion point. 14 connectors have varying setup complexity. No visible in-app help or support chat.
+**Main Concerns:** Quarterly usage creates 3-month re-onboarding friction. 50 pages with complex terminology overwhelms new users. Demo-to-live transition is critical conversion point. 17 connectors have varying setup complexity. No visible in-app help or support chat.
 
 **Initial Verdict:** *Needs work.* Strong functionality but thin onboarding/education layer. BAS agents may tolerate initially, but SME self-serve needs significant guided experience investment.
 
@@ -195,9 +195,9 @@
 
 **Key Questions:** Tenant isolation at every endpoint (IDOR), privilege escalation (MEMBER→ADMIN), input validation (ledger descriptions, BAS adjustments), BAS lodgment replay/tampering, OAuth token exfiltration, audit log tamper-proofing, auth rate limiting, AI chatbot prompt injection.
 
-**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in ~261 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 32 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
+**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in ~261 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 34 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
 
-**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with ~261 endpoints, AI, and 14 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
+**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with ~261 endpoints, AI, and 17 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
 
 ---
 
@@ -225,7 +225,7 @@
 
 **Key Questions:** RPO/RTO targets, backup strategy (frequency, geo, encryption, tested recovery), documented BCP (outage, corruption, ransomware, key person), Electron DR, failover architecture, complete database loss recovery time, in-flight BAS during outage, degraded-mode operation.
 
-**Main Concerns:** Electron local PostgreSQL is single point of failure. No documented BCP or DR plan. Multi-tenant database affects all tenants simultaneously. BAS lodgment is time-sensitive near deadlines. 14 connectors each have own availability. AI depends on external API.
+**Main Concerns:** Electron local PostgreSQL is single point of failure. No documented BCP or DR plan. Multi-tenant database affects all tenants simultaneously. BAS lodgment is time-sensitive near deadlines. 17 connectors each have own availability. AI depends on external API.
 
 **Initial Verdict:** *Needs significant work.* No RPO/RTO, no BCP, Electron local-only database is data loss risk. Essential before enterprise or government adoption.
 

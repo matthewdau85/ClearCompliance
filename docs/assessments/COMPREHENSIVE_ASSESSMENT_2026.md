@@ -1,7 +1,7 @@
 # ClearCompliance Comprehensive Assessment
 
 **Assessment Date:** 2026-02-13 (updated)
-**Codebase Version:** dev branch
+**Codebase Version:** v1.41.0 (main branch)
 **Assessor:** Claude Code (Automated Multi-Perspective Audit)
 **Previous Assessment:** 2026-02-08 (commit f9899bb)
 
@@ -41,7 +41,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | BAS Preparation | Done | Auto-populate W1/W2/W4/1A/1B, lodge, auto-pay |
 | Obligations | Done | Track due dates, compliance status |
 | Alerts & Incidents | Done | Compliance alerts, security incidents |
-| Connectors | Done | 14 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
+| Connectors | Done | 17 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
 | ClearLearn | Done | 5 courses, progress tracking, certificates |
 | AI Features | Done | Anomaly detection, BAS forecasting, NL search, chatbot |
 | Audit Logs | Done | Hash-chained, immutable, filterable |
@@ -212,7 +212,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 
 | Requirement | Status | Details |
 |---|---|---|
-| Tenant data isolation | Done | Prisma middleware on 32 models, AsyncLocalStorage |
+| Tenant data isolation | Done | Prisma middleware on 34 models, AsyncLocalStorage |
 | Encryption at rest | Done | AES-256-GCM for credentials, DB encryption |
 | Encryption in transit | Done | TLS 1.3 required |
 | Data retention | Done | Soft deletes preserve history, no hard deletes |
@@ -338,12 +338,12 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 
 | Package | Tests | Files |
 |---|---|---|
-| API Gateway | 921 | 68 |
-| Shared | 517 | 25 |
-| Plugins | 444 | 6 |
-| Webapp | 125 | 19 |
-| Connectors | 112 | 6 |
-| **Total** | **2,764** | **153** |
+| API Gateway | 1,422 | 93 |
+| Shared | 504 | 26 |
+| Plugins | 439 | 6 |
+| Webapp | 286 | 28 |
+| Connectors | 113 | 6 |
+| **Total** | **2,764** | **159** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -384,7 +384,7 @@ Plus E2E tests (Playwright):
 | Deterministic tax calculations | Strong — same inputs always produce same outputs |
 | Cryptographic evidence packs | Strong — tamper-evident, offline-verifiable |
 | Regulator portal | Strong — read-only access for ATO auditors |
-| Multi-connector ecosystem | Strong — 14 connectors across 6 categories with logos |
+| Multi-connector ecosystem | Strong — 17 connectors across 6 categories with logos |
 | ClearLearn education | Good — built-in compliance training |
 | AI compliance features | Good — anomaly detection, forecasting, chatbot |
 
@@ -402,7 +402,7 @@ Plus E2E tests (Playwright):
 
 ### 6.3 Integration Readiness (85/100)
 
-14 connectors visible in UI with SVG logos, grouped by 6 categories:
+17 connectors visible in UI with SVG logos, grouped by 6 categories:
 
 | Category | Connectors | Status |
 |---|---|---|

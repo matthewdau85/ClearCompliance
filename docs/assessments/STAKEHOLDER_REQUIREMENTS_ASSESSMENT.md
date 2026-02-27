@@ -51,7 +51,7 @@
 | 11 | NPS > 40 from first 30 users | NOT MET | No users |
 | 12 | Activation rate > 60% (onboard + prepare first BAS) | NOT MET | No users |
 | 13 | Bus factor > 1 | NOT MET | Solo founder only |
-| 14 | Working Xero integration (real API, not mock) | NOT MET | All 14 connectors are mock implementations |
+| 14 | Working Xero integration (real API, not mock) | NOT MET | All 17 connectors are mock implementations |
 | 15 | Independent security assessment (automated pen test minimum) | NOT MET | No external assessment conducted |
 
 ---
@@ -106,7 +106,7 @@
 |---|-------------|--------|--------|
 | 1 | JWT authentication with 15-min access tokens, 7-day refresh tokens, bcrypt(12) | MET | SHA-256 hashed refresh tokens |
 | 2 | Header-based auth disabled in production | MET | Programmatically enforced |
-| 3 | RBAC with 6 roles and 94 actions; static capability matrix | MET | Compile-time constants, authorizeOrThrow() on all routes |
+| 3 | RBAC with 6 roles and 49 actions; static capability matrix | MET | Compile-time constants, authorizeOrThrow() on all routes |
 | 4 | Cross-tenant isolation on 24 tenant-scoped models | MET | AsyncLocalStorage + Prisma middleware; default-deny |
 | 5 | AES-256-GCM for connector credentials | MET | Per-encryption random IV |
 | 6 | TLS 1.3 in transit | MET | HTTPS enforced; HSTS headers |
@@ -186,7 +186,7 @@
 | 16 | JWT-based signup/login with wizard | MET | 6-step onboarding |
 | 17 | PayTo mandate management | MET | Create, activate, suspend, revoke |
 | 18 | Trust account management | MET | BSB/Account/Name with summary |
-| 19 | 14 connectors across 6 categories | PARTIAL | All mock implementations; no live API integrations |
+| 19 | 17 connectors across 6 categories | PARTIAL | All mock implementations; no live API integrations |
 | 20 | Multi-organisation agent access | PARTIAL | Model exists; limited UI for agent switching |
 | 21 | Regulator portal with read-only token | PARTIAL | Backend complete; no dedicated regulator UI |
 | 22 | User consent management (granular) | PARTIAL | Signup flow only; no granular consent |
@@ -208,7 +208,7 @@
 | # | Requirement | Status | Detail |
 |---|-------------|--------|--------|
 | 1 | 2,764+ automated tests (0 failures) | MET | 159 test files, 100% pass rate |
-| 2 | RBAC: 94 actions across 6 roles verified | MET | Unit tested |
+| 2 | RBAC: 49 actions across 6 roles verified | MET | Unit tested |
 | 3 | Determinism verification (100-run consistency) | MET | All calculators verified |
 | 4 | BAS field mapping traceable to source entries | MET | Full traceability |
 | 5 | Period state machine: invalid transitions blocked | MET | All invalid paths tested |
@@ -324,7 +324,7 @@
 ## Critical Gap Themes
 
 ### Theme 1: Nothing is live yet
-All 14 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely. Xero PKCE + webhook support and SSO have been added at the connector route level, but no live API calls are made.
+All 17 connectors are mock implementations. No live Xero, no live bank feeds, no live ATO submission. This blocks real-world use entirely. Xero PKCE + webhook support and SSO have been added at the connector route level, but no live API calls are made.
 
 ### Theme 2: Legal entity doesn't exist
 No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document has 73 placeholders making it legally unusable.

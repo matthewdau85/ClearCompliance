@@ -80,7 +80,7 @@ pnpm dev:mock
 
 Opens http://localhost:5173 with comprehensive mock data:
 - 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
-- 14 connectors, 3 active integrations, 10 obligations
+- 17 connectors, 3 active integrations, 10 obligations
 - AI anomaly alerts, BAS forecasts, compliance chatbot
 - 5 ClearLearn courses with progress and certificates
 - PayTo agreements, outbound payments, trust accounts

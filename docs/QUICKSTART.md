@@ -108,7 +108,7 @@ pnpm dev
 ```
 
 This uses `DemoApiClient` which returns comprehensive mock data for all pages
-including 6 periods, 8 accounts, 34 ledger entries, 14 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData), 3 integrations,
+including 6 periods, 8 accounts, 34 ledger entries, 17 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData), 3 integrations,
 alerts, obligations, BAS returns, AI features, ClearLearn courses, and more.
 
 ---
@@ -283,7 +283,7 @@ ClearCompliance/
 ├── packages/
 │   ├── shared/               # Tax calculators, types, contracts
 │   ├── plugins/              # Tax jurisdiction plugins (au-2021 through au-2025)
-│   └── connectors/           # External system connectors (14 connectors)
+│   └── connectors/           # External system connectors (17 connectors)
 ├── desktop-app/              # Electron desktop app (see DISTRIBUTION.md)
 ├── infra/prisma/             # Database schema + migrations
 ├── fixtures/demo/            # Demo data fixtures

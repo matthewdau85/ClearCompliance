@@ -114,7 +114,7 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 | Audit Trail | L3 | 95% | **IMPLEMENTED** — Hash-chained, request correlation |
 | Tax Calculation | L3 | 98% | **IMPLEMENTED** — PAYGW, GST, Super, HELP/SFSS |
 | Reconciliation | L3 | 95% | **IMPLEMENTED** — Expected vs actual, threshold config |
-| Multi-Tenancy | L3 | 95% | **IMPLEMENTED** — App + DB-level isolation (32 tenant-scoped models) |
+| Multi-Tenancy | L3 | 95% | **IMPLEMENTED** — App + DB-level isolation (34 tenant-scoped models) |
 | RBAC / Auth | L3 | 90% | **IMPLEMENTED** — 5 roles, capability matrix |
 | API Design | L3 | 90% | **IMPLEMENTED** — OpenAPI, /v1/, structured errors |
 | Data Lifecycle | L3 | 90% | **IMPLEMENTED** — Soft delete, archival, TTL cleanup |

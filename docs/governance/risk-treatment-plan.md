@@ -62,7 +62,7 @@ As defined in RMF-001 Section 3 (Risk Appetite Statement):
 
 | Risk ID | Risk Description | Inherent Risk | Treatment Option | Control(s) | Owner | Timeline | Status | Residual Risk |
 |---------|-----------------|---------------|-----------------|------------|-------|----------|--------|---------------|
-| R-001 | Cross-tenant data exposure via Prisma middleware bypass | High | **Mitigate** | (1) Implement PostgreSQL Row Level Security (RLS) policies mirroring application-level tenant isolation on all 32 tenant-scoped models; (2) Add database-level integration tests validating RLS enforcement; (3) Conduct periodic cross-tenant penetration testing | Engineering Lead | Q2 2026 | Planned | Low |
+| R-001 | Cross-tenant data exposure via Prisma middleware bypass | High | **Mitigate** | (1) Implement PostgreSQL Row Level Security (RLS) policies mirroring application-level tenant isolation on all 34 tenant-scoped models; (2) Add database-level integration tests validating RLS enforcement; (3) Conduct periodic cross-tenant penetration testing | Engineering Lead | Q2 2026 | Planned | Low |
 | R-002 | JWT signing secret compromise enabling token forgery | High | **Mitigate** | (1) Implement automated JWT secret rotation via AWS Secrets Manager with dual-key overlap (15-minute grace period); (2) Add rotation monitoring with CloudWatch alerting on rotation failure; (3) Reduce access token lifetime from 15min to 10min | Engineering Lead | Q2 2026 | Planned | Low |
 | R-003 | Authentication bypass allowing unauthorised API access | High | **Mitigate** | (1) Implement TOTP-based MFA for all user accounts; (2) Add WebAuthn support for elevated-privilege operations (BAS lodgment, org settings, agent access grants); (3) Implement token binding to client fingerprint; (4) Deploy rate limiting on authentication endpoints | Engineering Lead | Q2 2026 (TOTP), Q3 2026 (WebAuthn) | Implemented (TOTP + WebAuthn, v1.8.0+) | Low |
 | R-009 | Privilege escalation from MEMBER to OWNER role | Medium | **Monitor** | (1) Quarterly RBAC matrix review; (2) Ensure SYSTEM role cannot be assigned via any user-facing flow; (3) Add automated RBAC regression tests checking role boundary enforcement; (4) Audit log monitoring for privilege-sensitive operations | CISO | Ongoing | Active | Low |
@@ -101,7 +101,7 @@ As defined in RMF-001 Section 3 (Risk Appetite Statement):
 
 | Action ID | Risk(s) | Control | Owner | Target Date | Dependencies |
 |-----------|---------|---------|-------|-------------|--------------|
-| MA-001 | R-001 | PostgreSQL RLS policies for 32 tenant-scoped models | Engineering Lead | 30 Jun 2026 | Database migration; RLS policy design |
+| MA-001 | R-001 | PostgreSQL RLS policies for 34 tenant-scoped models | Engineering Lead | 30 Jun 2026 | Database migration; RLS policy design |
 | MA-002 | R-002 | Automated JWT secret rotation with dual-key overlap | Engineering Lead | 30 Jun 2026 | AWS Secrets Manager rotation Lambda |
 | MA-003 | R-003 | TOTP-based MFA implementation | Engineering Lead | 30 Jun 2026 | TOTP library selection; UI design |
 | MA-004 | R-005 | PostgreSQL immutability trigger on ledger_entry | Engineering Lead | 30 Jun 2026 | Database migration |

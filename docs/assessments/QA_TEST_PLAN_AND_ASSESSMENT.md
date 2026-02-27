@@ -220,7 +220,7 @@ pnpm typecheck
 
 | # | Element | Action | Expected Result | Pass? |
 |---|---------|--------|-----------------|-------|
-| 1 | Available Connectors | View | Shows 14 connectors with SVG logos grouped by 6 categories | |
+| 1 | Available Connectors | View | Shows 17 connectors with SVG logos grouped by 6 categories | |
 | 2 | Category groups | View | Accounting Software, Bank Feeds, Payroll Systems, POS, ATO Services, Payment Gateways | |
 | 3 | Connector logos | View | SVG logos rendered on connector cards and connected integration cards | |
 | 4 | Capability badges | View | Shows canFetchTransactions, canFetchAccounts, etc. | |
@@ -533,7 +533,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | **Period Lifecycle** | Production-ready | OPEN -> LOCKED -> ARCHIVED with reconciliation gating, force-lock override, and reopen with reason. |
 | **BAS Mapping** | Production-ready | Automatic mapping: W1 (salary), W2 (withholding), 1A (GST sales), 1B (GST purchases). |
 | **Compliance Alerts** | Production-ready | Auto-generated for reconciliation variances, overdue obligations, missing evidence. Severity escalation (INFO -> WARNING -> ERROR -> CRITICAL). |
-| **Integration Framework** | Production-ready | Connector framework with 14 connectors across 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway), 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), account mapping, sync history, encrypted credentials (AES-256-GCM), SVG logos. |
+| **Integration Framework** | Production-ready | Connector framework with 17 connectors across 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway), 3 auth methods (OAuth 2.0, API Key, Machine Credential/X.509), account mapping, sync history, encrypted credentials (AES-256-GCM), SVG logos. |
 | **REST API** | Production-ready | 261 HTTP endpoints, OpenAPI 3.1 documentation, idempotency keys, rate limiting. |
 | **Webapp** | Production-ready | 10 pages, 12+ components, React + Vite + TailwindCSS, responsive design. |
 | **Plugin System** | Production-ready | Versioned tax data per jurisdiction/year (au-2024), SHA-256 checksummed, effective-date routing. |
@@ -548,7 +548,7 @@ ClearCompliance is a **production-grade compliance management platform**. Here's
 | RBAC roles | 5 (Owner, Admin, Member, Regulator, System) |
 | Prisma models | 16+ (auto-isolated by tenant) |
 | Tax types supported | 5 (PAYGW, GST, SUPER, FBT, PAYG Instalments) |
-| Connector types | 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway) — 14 connectors total |
+| Connector types | 6 categories (Accounting Software, Bank Feed, Payroll System, POS, ATO Service, Payment Gateway) — 17 connectors total |
 | UI pages | 10 |
 | UI components | 12+ shared components |
 | Hash algorithm | SHA-256 (chains) + Ed25519 (signatures) |

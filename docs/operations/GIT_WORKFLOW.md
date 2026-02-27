@@ -6,31 +6,29 @@
 
 ### Branch Roles
 
-**`main` - Stable Releases**
-- Contains only vetted, production-ready releases
-- Merges from `dev` at milestone completions
-- Protected branch (requires PR reviews when collaborating)
-- Always deployable/stable
+**`main` - Default Branch (Active Development + Releases)**
+- Default branch; all daily development happens here
+- Always contains the latest production-ready code
+- Push directly to `main` (solo dev project — no PRs required)
+- Tagged at each release milestone
 
-**`dev` - Active Development**
-- All daily development happens here
-- Receives feature branches (when collaborating)
-- Tested and verified before merging to `main`
-- May contain work-in-progress
+**Feature Branches**
+- Created from `main` for discrete, isolated work items
+- Merged back to `main` when complete
+- Deleted after merge (auto-delete enabled on GitHub)
 
 ### Workflow
 
 ```
-Solo Development (Current):
-  dev <- work directly on dev
+Solo Development:
+  main <- work directly on main
 
-When Collaboration Starts:
-  feature/description <- create branch from dev
-  feature/description -> dev (via PR)
+Feature Branch Workflow:
+  feature/description <- create from main
+  feature/description -> main (merge, then delete branch)
 
-Milestone Releases:
-  dev -> main (merge at milestone completions)
-  main <- tag with version
+Releases:
+  main <- tag with version after tests pass
 ```
 
 ## Tagging Strategy
@@ -95,69 +93,62 @@ v1.0.0           GA release
 This creates a GitHub Release and builds Docker images. The workflow includes
 a `test-gate` job that must pass before publishing.
 
-## Merge Strategy
+## Release Workflow
 
-### When to Merge `dev` -> `main`
+### When to Tag a Release
 
 - GA releases (v1.0.0, v1.1.0, etc.)
 - Critical security patches
 - After full test suite passes (2,764+ tests)
 
-### How to Merge
+### How to Release
 
 ```bash
-# 1. Ensure dev is clean and tested
-git checkout dev
+# 1. Ensure main is clean and tested
+git checkout main
 pnpm test
 pnpm typecheck
 
-# 2. Switch to main and merge
-git checkout main
-git merge dev --no-edit
-
-# 3. Tag the release
+# 2. Tag the release
 git tag -a v1.0.1 -m "v1.0.1: description"
 
-# 4. Push main and tag
+# 3. Push main and tag
 git push origin main
 git push origin v1.0.1
 
-# 5. Back to dev
-git checkout dev
+# 4. Create GitHub Release
+gh release create v1.0.1 --generate-notes
 ```
 
-### When NOT to Merge
+### When NOT to Tag
 
-- Individual feature completions (stay on dev)
+- Individual feature completions (push to main, tag at milestone)
 - Experimental work
 - Work-in-progress features
 - Before tests pass
 
-## Future Workflow (When Collaboration Starts)
+## Feature Branch Workflow
 
-### Feature Branch Workflow
+Use feature branches for discrete, isolated work items:
 
 ```bash
-# 1. Create feature branch from dev
-git checkout dev
-git pull origin dev
+# 1. Create feature branch from main
+git checkout main
+git pull origin main
 git checkout -b feature/add-new-calculator
 
 # 2. Work on feature, commit, push
 git push origin feature/add-new-calculator
 
-# 3. Create PR: feature/add-new-calculator -> dev
-# 4. After review/approval, merge PR
-# 5. Delete feature branch
+# 3. Merge to main when complete
+git checkout main
+git merge feature/add-new-calculator
+git push origin main
+
+# 4. Delete feature branch
+git branch -d feature/add-new-calculator
+# (remote auto-deletes on GitHub)
 ```
-
-### Branch Protection (Future)
-
-When collaboration starts, enable on `main`:
-- Require PR reviews
-- Require status checks (CI)
-- No force pushes
-- No direct commits
 
 ---
 

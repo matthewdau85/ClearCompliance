@@ -154,7 +154,7 @@ For each objective, the organisation shall determine: what will be done, what re
 | **Risk Reference** | R-001 (Cross-tenant data exposure) |
 | **KPI** | Number of confirmed cross-tenant data exposure incidents |
 | **Target Value** | 0 |
-| **Baseline** | 0 incidents (32 tenant-scoped models with Prisma middleware enforcement; CI cross-tenant rejection tests) |
+| **Baseline** | 0 incidents (34 tenant-scoped models with Prisma middleware enforcement; CI cross-tenant rejection tests) |
 | **Measurement Method** | (1) Incident tracking for any cross-tenant exposure; (2) CI test suite pass rate for tenant isolation tests; (3) Penetration test findings related to tenant isolation |
 | **Measurement Frequency** | Continuous (CI); quarterly (pen test if applicable) |
 | **Owner** | Engineering Lead |
@@ -260,7 +260,7 @@ For each objective, the organisation shall determine: what will be done, what re
 | OBJ-003 | SOC 2 Type I | Planning | Readiness assessment being scoped | Yes |
 | OBJ-004 | MTTP < 24h | Planning | Emergency change process defined in GOV-CM-001 | Yes |
 | OBJ-005 | 100% security training | In progress | ClearLearn module exists; security-specific content in development | Yes |
-| OBJ-006 | Zero cross-tenant leaks | Active | 0 incidents; 32 models isolated; CI tests passing | Yes |
+| OBJ-006 | Zero cross-tenant leaks | Active | 0 incidents; 34 models isolated; CI tests passing | Yes |
 | OBJ-007 | RTO < 4h / RPO < 1h | Planning | DR/BCP plan documented; first test to be scheduled | Yes |
 | OBJ-008 | Pen test within SLA | Not started | First engagement to be procured | Yes (Q2/Q3 target) |
 | OBJ-009 | 99.9% availability | Planning | Health checks implemented; monitoring to be configured | Yes |

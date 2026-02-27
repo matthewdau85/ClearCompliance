@@ -103,7 +103,7 @@ Additionally, the commits fix 20 pre-existing test failures across 5 test files 
 
 - Progressive disclosure hides the entire Review group for new organisations (those without `wizardCompletedAt`). This means compliance-relevant pages (Audit Log, Evidence, Incidents) are not navigable via sidebar for newly created organisations. The practical impact is minimal --- a new org has no compliance data to review --- but the *principle* is questionable. Compliance surfaces should arguably always be accessible, even if empty, because their presence communicates "this system takes compliance seriously." Hiding them signals "compliance is an advanced feature," which is philosophically wrong for a compliance platform.
 
-- No regression in tenant isolation. The commit updates the tenant isolation test from 30 to 32 models (adding Subscription and BillingInvoice), which is a maintenance fix, not a compliance change.
+- No regression in tenant isolation. The commit updates the tenant isolation test from 30 to 34 models (adding Subscription and BillingInvoice), which is a maintenance fix, not a compliance change.
 
 - The workflow page itself does not introduce new compliance controls. It does not add new audit log entries for workflow step transitions, does not generate evidence for step completion, and does not enforce any compliance gates. This is fine --- the workflow is a UI convenience, not a compliance surface --- but it means the workflow page has no compliance *value* from a review perspective.
 
@@ -131,7 +131,7 @@ Additionally, the commits fix 20 pre-existing test failures across 5 test files 
 
 - The workflow page reuses existing hooks (`usePeriods`, `useIntegrations`, `useBasReturns`, `useObligations`) and requires no new API endpoints. This is zero backend surface area increase, which is the right architectural choice for a UI convenience page.
 
-- Test fixes address root causes: the tenant isolation test was updated from 30 to 32 models to reflect the billing models added in a prior commit; the auth test was missing `TooManyRequestsError` in its mock; the evidence and integrations tests were missing hooks in their mocks; the wizard test was using real timers for `setTimeout` transitions. All fixes are targeted at mock completeness or timer handling, not at papering over symptoms.
+- Test fixes address root causes: the tenant isolation test was updated from 30 to 34 models to reflect the billing models added in a prior commit; the auth test was missing `TooManyRequestsError` in its mock; the evidence and integrations tests were missing hooks in their mocks; the wizard test was using real timers for `setTimeout` transitions. All fixes are targeted at mock completeness or timer handling, not at papering over symptoms.
 
 - TypeScript strict mode: 0 errors reported.
 
@@ -186,9 +186,9 @@ The Panel Review recommendation #9 said: "Remove or Hide 50% of Sidebar Items fo
 
 ## Stakeholder 6: Regulator (ATO Perspective)
 
-**Before:** All regulatory surfaces accessible. Tenant isolation on 32 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
+**Before:** All regulatory surfaces accessible. Tenant isolation on 34 models. Tax calculation engines (PAYGW coefficient, GST, Super, FBT) unchanged.
 
-**After:** Same regulatory surfaces. Tenant isolation at 32 models (Subscription, BillingInvoice added --- billing models, not tax models). No calculation logic changed. No BAS field mappings changed. No evidence pack generation changed.
+**After:** Same regulatory surfaces. Tenant isolation at 34 models (Subscription, BillingInvoice added --- billing models, not tax models). No calculation logic changed. No BAS field mappings changed. No evidence pack generation changed.
 
 **Verdict:** No regulatory concern. This is a UI restructuring that does not touch any of the following:
 

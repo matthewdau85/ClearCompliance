@@ -227,7 +227,7 @@ The following endpoints do not require authentication:
 |-------|-----------|-------|
 | HTTP | Auth middleware (`authMiddleware`) | All non-public endpoints |
 | Application | `requireRole(request, action)` | Per-route capability check |
-| Database | Prisma tenant isolation middleware | All tenant-scoped models (32) |
+| Database | Prisma tenant isolation middleware | All tenant-scoped models (34) |
 | Database | Prisma immutability middleware | LedgerEntry, AuditLog |
 | Database | Prisma access level middleware | Agent READ_ONLY/LIMITED enforcement |
 

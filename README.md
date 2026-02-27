@@ -42,7 +42,7 @@ ClearCompliance/
 ├── packages/
 │   ├── shared/          # Shared types, contracts, tax calculators
 │   ├── plugins/         # Tax jurisdiction plugins (au-2021 through au-2025)
-│   └── connectors/      # External system connectors (14 connectors)
+│   └── connectors/      # External system connectors (17 connectors)
 ├── desktop-app/         # Electron desktop app (embedded PG + API + webapp)
 ├── mobile-app/          # Capacitor mobile app (iOS + Android)
 ├── infra/
@@ -72,11 +72,11 @@ ClearCompliance/
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 931 | 68 |
-| shared | 476 | 24 |
+| api-gateway | 1,422 | 93 |
+| shared | 504 | 26 |
 | plugins | 439 | 6 |
-| webapp | 246 | 23 |
-| connectors | 112 | 6 |
+| webapp | 286 | 28 |
+| connectors | 113 | 6 |
 
 ### Core Platform
 - Period management with locking, archival, and audit trail

@@ -117,7 +117,7 @@ D
 | **Likelihood** | Low |
 | **Impact** | Critical |
 | **Inherent Risk** | High |
-| **Existing Controls** | Prisma middleware auto-injects `organisationId` on all queries for 32 tenant-scoped models; AsyncLocalStorage propagates tenant context from authentication; cross-tenant rejection tests in CI |
+| **Existing Controls** | Prisma middleware auto-injects `organisationId` on all queries for 34 tenant-scoped models; AsyncLocalStorage propagates tenant context from authentication; cross-tenant rejection tests in CI |
 | **Residual Risk** | Medium |
 | **Residual Justification** | Application-level enforcement is comprehensive but no database-level Row Level Security (RLS) exists as defence-in-depth. A Prisma middleware bypass (e.g., raw query) could theoretically leak data |
 | **Treatment** | Mitigate: Implement PostgreSQL RLS policies mirroring application-level isolation |
@@ -171,7 +171,7 @@ D
 | **Likelihood** | Low |
 | **Impact** | High |
 | **Inherent Risk** | Medium |
-| **Existing Controls** | Static RBAC matrix compiled at build time (no dynamic privilege grants); 94 actions mapped to 6 roles; OWNER-only restrictions enforced for ORG_SETTINGS_MANAGE; privilege checks in middleware |
+| **Existing Controls** | Static RBAC matrix compiled at build time (no dynamic privilege grants); 49 actions mapped to 6 roles; OWNER-only restrictions enforced for ORG_SETTINGS_MANAGE; privilege checks in middleware |
 | **Residual Risk** | Low |
 | **Residual Justification** | SYSTEM role exists for internal operations; compromise of SYSTEM role would grant full access. SYSTEM role has no login credentials and is only used internally |
 | **Treatment** | Monitor: Regular review of RBAC matrix; ensure SYSTEM role cannot be assigned through any user-facing flow |

@@ -2,6 +2,58 @@
 
 All notable changes to ClearCompliance APGMS.
 
+## [1.41.0] — 2026-02-27
+
+### Added
+
+- *(docs)* Unified institutional review assessment (regulatory, investment, board, red team)
+- *(docs)* Reassessment, recommendations, and marketing positioning corrections
+
+## [1.40.0] — 2026-02-26
+
+### Added
+
+- *(webapp, api)* UX Phase 6 — performance and polish (lazy loading, skeleton states, optimistic updates)
+
+## [1.39.0] — 2026-02-26
+
+### Added
+
+- *(webapp, api)* UX Phase 5 — mobile optimisation (responsive layouts, touch targets, bottom tab bar)
+
+## [1.38.0] — 2026-02-25
+
+### Added
+
+- *(webapp, api)* WCAG 2.1 AA accessibility and PDF evidence export
+- *(webapp)* Re-engagement banner and production transition wizard
+- *(webapp)* Contextual tooltip component with field content map
+- *(webapp)* Role-based navigation and progressive disclosure
+- *(api, webapp)* Aggregated BAS workflow status endpoint and expandable stepper UI
+- *(api)* Track lastLoginAt and add user preferences endpoints
+- *(db)* Add lastLoginAt and preferences fields to User model
+- *(docs)* ATO compliance audit and platform assessment
+- *(docs)* Cryptographic, network security, and capacity management policies
+
+## [1.37.0] — 2026-02-22
+
+### Added
+
+- *(api, webapp)* Prototype/production mode toggle (OWNER-only)
+- *(api)* SBR XML serialization, ATO callbacks, M2M JWT signing
+- *(api)* STP config, account/period bootstrap, TFN encryption
+- *(api)* Simpler BAS engine, STP Phase 2, super fund management
+- *(api)* ABR lookup, tax registration profile, BAS label config
+- *(api)* Phases 4-10 tax law compliance — PAYG divisions, instalment variations, no-TFN withholding, GST apportionment, evidence hardening
+
+### Bug Fixes
+
+- *(api)* Resolve 11 pre-existing BasService test failures
+
+### Tests
+
+- *(api)* Add tests for 5 untested services
+
 ## [1.36.0] — 2026-02-21
 
 ### Added

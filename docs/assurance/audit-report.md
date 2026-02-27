@@ -89,7 +89,7 @@ TOTAL               2,764+/2,764+       0 failed   0 skipped   159 files
 - Each service method tested in isolation with mocked dependencies (Prisma client, external APIs)
 - Tax calculators verified against ATO published coefficient tables (NAT 1004)
 - Middleware chain tested for correct ordering: immutability, soft delete, tenant isolation
-- RBAC capability matrix tested for all 94 actions across 6 roles
+- RBAC capability matrix tested for all 49 actions across 6 roles
 
 ### 4.2 Integration Tests
 
@@ -168,20 +168,23 @@ TOTAL               2,764+/2,764+       0 failed   0 skipped   159 files
 
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
-| B.1 | Auto-injection on all tenant-scoped models | PASS | 32 models configured in `tenantIsolation.ts` |
+| B.1 | Auto-injection on all tenant-scoped models | PASS | 34 models configured in `tenantIsolation.ts` |
 | B.2 | AsyncLocalStorage context propagation | PASS | `setTenantContext()` called before all tenant-scoped queries |
 | B.3 | Cross-tenant query rejection | PASS | Queries without organisationId throw `TenantContextError` |
 | B.4 | Middleware ordering: tenant isolation last | PASS | Prisma middleware stack: immutability -> soft delete -> tenant isolation |
 | B.5 | PeriodSnapshot excluded (global scope) | PASS | Explicitly excluded from tenant isolation |
 
-**Tenant-Scoped Models (32):**
+**Tenant-Scoped Models (34):**
 
 ```
-Account, Alert, AiAnomalyAlert, AiChatMessage, Allocation, AuditLog,
-BASLodgment, BASPayment, BASPreparation, Connector, Employee,
-Incident, LearnCertificate, LearnProgress, LedgerEntry, Obligation,
-Organisation, PayToAgreement, PayToPayment, Period, Reconciliation,
-TaxWithholding, User
+Account, Alert, AiAnomalyAlert, AiChatMessage, AuditLog, BasReturn,
+BillingInvoice, ConnectorAccountMapping, ConnectorCredential,
+ConnectorIntegration, ConnectorSyncLog, EvidencePack, IdempotencyRecord,
+Incident, IngestSweepLog, LearnCertificate, LearnProgress, LedgerEntry,
+MfaRecoveryCode, MfaSecret, Obligation, OutboundPayment, PaymentEvent,
+PayToAgreement, PayToPayment, Period, RefundVerification, RegulatorToken,
+SbrSubmission, SecurityAuditLog, Subscription, TrustHold, User,
+WebAuthnCredential
 ```
 
 ### Section C: Privilege Governance
@@ -189,7 +192,7 @@ TaxWithholding, User
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
 | C.1 | Static RBAC matrix (no dynamic grants) | PASS | `capabilities.ts`: compile-time role-action mapping |
-| C.2 | 94 actions mapped to 6 roles | PASS | OWNER, ADMIN, ACCOUNTANT, MEMBER, REGULATOR, SYSTEM |
+| C.2 | 49 actions mapped to 6 roles | PASS | OWNER, ADMIN, ACCOUNTANT, MEMBER, REGULATOR, SYSTEM |
 | C.3 | ORG_SETTINGS_MANAGE restricted to OWNER | PASS | Only OWNER role has this capability |
 | C.4 | BAS_LODGE restricted to OWNER/ADMIN | PASS | MEMBER and REGULATOR cannot lodge |
 | C.5 | PAYTO_MANAGE restricted to OWNER/ADMIN | PASS | MEMBER has PAYTO_READ only |
@@ -266,10 +269,10 @@ TaxWithholding, User
 |----|---------|----------|----------|
 | F-001 | Tax calculators produce deterministic results (100 consecutive runs) | Informational | Compliance |
 | F-002 | Ledger immutability enforced at Prisma middleware level (blocks UPDATE/DELETE) | Informational | Data Integrity |
-| F-003 | Tenant isolation on 32 models via AsyncLocalStorage + Prisma middleware | Informational | Security |
+| F-003 | Tenant isolation on 34 models via AsyncLocalStorage + Prisma middleware | Informational | Security |
 | F-004 | Period state machine prevents all invalid transitions | Informational | Data Integrity |
 | F-005 | Evidence packs signed (Ed25519) with SHA-256 checksums | Informational | Data Integrity |
-| F-006 | RBAC: 94 actions across 6 roles with compile-time type safety | Informational | Security |
+| F-006 | RBAC: 49 actions across 6 roles with compile-time type safety | Informational | Security |
 | F-007 | BAS field mapping traceable from lodgment to source entries | Informational | Compliance |
 | F-008 | PayTo: double-submit prevention + agreement lifecycle | Informational | Operational |
 
@@ -287,7 +290,7 @@ TaxWithholding, User
 
 | ID | Risk | Severity | Current Mitigation | Treatment Plan |
 |----|------|----------|-------------------|----------------|
-| RR-001 | DB-level RLS not yet implemented | Medium | App-level tenant isolation via Prisma on 32 models | Planned: PostgreSQL RLS (QA-RA-001) |
+| RR-001 | DB-level RLS not yet implemented | Medium | App-level tenant isolation via Prisma on 34 models | Planned: PostgreSQL RLS (QA-RA-001) |
 | RR-002 | JWT secret rotation is manual | Medium | 32+ char secret in Secrets Manager | Planned: Automated rotation with key overlap |
 | RR-003 | SOC 2 Type II audit not completed | Medium | Internal audit (this report); controls implemented | Planned: External engagement (QA-CS-001) |
 | RR-004 | No DB-level encryption at rest | Low | AWS RDS AES-256; app-level AES-256-GCM | Accept: RDS encryption meets requirements |
@@ -300,7 +303,7 @@ TaxWithholding, User
 
 ClearCompliance v1.41.0 has been subjected to a comprehensive quality assurance audit encompassing 2,764+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
-1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 32 scoped models, and a static RBAC matrix covering 94 actions across 6 roles.
+1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 34 scoped models, and a static RBAC matrix covering 49 actions across 6 roles.
 
 2. **Compliance Correctness**: Tax calculations verified against ATO-published coefficient tables with determinism and boundary testing. BAS field mapping maintains full source traceability.
 

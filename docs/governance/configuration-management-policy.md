@@ -294,7 +294,7 @@ Author change → terraform plan → Review plan output → terraform apply (sta
 |--------|-------|
 | Models | 41 |
 | Enums | 17 |
-| Tenant-scoped models | 30 |
+| Tenant-scoped models | 34 |
 | Immutable models | 2 (LedgerEntry, AuditLog) |
 | Soft-delete models | 4 (Account, Obligation, Alert, Incident) |
 

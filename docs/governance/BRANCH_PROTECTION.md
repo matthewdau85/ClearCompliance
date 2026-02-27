@@ -43,29 +43,6 @@ main
 
 ---
 
-## Development Branch (`dev`)
-
-### Branch name pattern
-```
-dev
-```
-
-### Protection rules
-
-- [x] **Require a pull request before merging**
-  - [x] Require approvals: 1
-
-- [x] **Require status checks to pass before merging**
-  - Required status checks:
-    - `test / lint`
-    - `test / test-unit`
-
-- [ ] **Allow force pushes** - DISABLED
-
-- [ ] **Allow deletions** - DISABLED
-
----
-
 ## Feature Branches
 
 ### Branch name pattern

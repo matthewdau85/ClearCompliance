@@ -26,7 +26,7 @@
 
 **Trigger**: New features, bug fixes, or security patches ready for production release.
 
-**Prerequisites**: All tests passing on the `dev` branch. No unresolved P0/P1 incidents.
+**Prerequisites**: All tests passing on the `main` branch. No unresolved P0/P1 incidents.
 
 **Estimated Duration**: 15-30 minutes (excluding canary verification).
 
@@ -34,26 +34,22 @@
 
 | Step | Command / Action | Verification |
 |------|-----------------|--------------|
-| 1 | Verify all tests pass on `dev` branch. | CI pipeline shows green on latest commit. |
-| 2 | Merge `dev` to `main`: | Merge commit visible on `main`. |
-| | `git checkout main && git merge dev && git push` | |
-| 3 | Determine the release version (strict SemVer). | Follows `vMAJOR.MINOR.PATCH` convention. |
-| 4 | Create annotated tag: | Tag exists locally. |
+| 1 | Verify all tests pass on `main` branch. | CI pipeline shows green on latest commit. |
+| 2 | Determine the release version (strict SemVer). | Follows `vMAJOR.MINOR.PATCH` convention. |
+| 3 | Create annotated tag: | Tag exists locally. |
 | | `git tag -a vX.Y.Z -m "Release vX.Y.Z"` | |
-| 5 | Push tag to origin: | Tag visible on GitHub. |
+| 4 | Push tag to origin: | Tag visible on GitHub. |
 | | `git push origin vX.Y.Z` | |
-| 6 | Create GitHub Release: | Release page shows on GitHub. |
+| 5 | Create GitHub Release: | Release page shows on GitHub. |
 | | `gh release create vX.Y.Z --generate-notes` | |
-| 7 | Verify `release.yml` workflow triggers. | Actions tab: test gate green, release created, images pushed. |
-| 8 | Monitor deployment in AWS ECS console. | New task definition revision deployed. Tasks reach RUNNING state. |
-| 9 | Verify liveness probe: | Response: `{"ok": true}` |
+| 6 | Verify `release.yml` workflow triggers. | Actions tab: test gate green, release created, images pushed. |
+| 7 | Monitor deployment in AWS ECS console. | New task definition revision deployed. Tasks reach RUNNING state. |
+| 8 | Verify liveness probe: | Response: `{"ok": true}` |
 | | `curl -f https://api.clearcompliance.example.com/health` | |
-| 10 | Verify readiness probe: | Response: `{"ok": true, "db": "connected"}` |
+| 9 | Verify readiness probe: | Response: `{"ok": true, "db": "connected"}` |
 | | `curl -f https://api.clearcompliance.example.com/health/ready` | |
-| 11 | Verify webapp loads: | Response: HTTP 200 |
+| 10 | Verify webapp loads: | Response: HTTP 200 |
 | | `curl -f https://app.clearcompliance.example.com/health` | |
-| 12 | Sync `dev` branch with `main`: | `dev` and `main` are at the same commit. |
-| | `git checkout dev && git merge main && git push` | |
 
 ### Rollback
 

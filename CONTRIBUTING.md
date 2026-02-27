@@ -232,7 +232,7 @@ ClearCompliance/
 │   │   │   └── utils/        # Hashing, encryption, formatting
 │   │   └── vitest.config.ts
 │   ├── plugins/              # Tax jurisdiction plugins (au-2021 through au-2025)
-│   └── connectors/           # External system connectors (14 connectors)
+│   └── connectors/           # External system connectors (17 connectors)
 ├── desktop-app/              # Electron desktop app
 ├── mobile-app/               # Capacitor mobile app (iOS + Android)
 ├── infra/

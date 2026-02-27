@@ -57,7 +57,7 @@ ClearCompliance develops and operates the APGMS platform, a multi-tenant Softwar
 |-------|-------------|-------------|
 | **Early-stage startup** | Small team with limited dedicated security personnel; founder/CTO fulfils multiple roles including CISO | Resource constraints on security investment; need for proportionate controls |
 | **Rapid development pace** | Frequent releases (conventional commits, CI/CD pipeline) with 462+ source files across monorepo | Change management rigour required; risk of security regression |
-| **Multi-tenant architecture** | 32 tenant-scoped Prisma models with AsyncLocalStorage-based isolation; no database-level RLS yet | Cross-tenant data exposure is the highest-impact risk (R-001) |
+| **Multi-tenant architecture** | 34 tenant-scoped Prisma models with AsyncLocalStorage-based isolation; no database-level RLS yet | Cross-tenant data exposure is the highest-impact risk (R-001) |
 | **Mock connector ecosystem** | All 17 connectors are currently mock implementations awaiting production integrations | Reduced attack surface today, but production connectors will introduce new trust boundaries |
 | **Comprehensive test suite** | 2,764 automated tests across 159 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
 | **Technical debt inventory** | Known gaps documented: no RLS, manual key rotation (MFA implemented v1.8.0) | Prioritised remediation roadmap exists (risk treatment plan) |
@@ -122,7 +122,7 @@ The ISMS of ClearCompliance Pty Ltd covers the design, development, deployment, 
 | **APGMS Webapp** | React + Vite single-page application with 50 pages; user interface for all compliance operations | Internal |
 | **APGMS Desktop App** | Electron wrapper with embedded PostgreSQL; offline-capable desktop client | Confidential |
 | **APGMS Mobile App** | Capacitor-based iOS/Android application wrapping the React webapp | Internal |
-| **PostgreSQL Database** | Multi-tenant data store with 45 Prisma models, 23 enums, 32 tenant-scoped models; stores all financial, tax, and user data | Confidential |
+| **PostgreSQL Database** | Multi-tenant data store with 45 Prisma models, 23 enums, 34 tenant-scoped models; stores all financial, tax, and user data | Confidential |
 | **Tax Calculation Engines** | 5 tax year plugins (au-2021 through au-2025) covering 9 tax types (PAYGW, GST, SUPER, FBT, PAYGI, MEDICARE, FTC, WET, LCT) | Confidential |
 | **Evidence Pack System** | Ed25519-signed, SHA-256 checksummed compliance evidence bundles | Confidential |
 | **Audit Log System** | Immutable, hash-chained audit trail for all state-changing operations | Confidential |
@@ -245,7 +245,7 @@ The following are explicitly excluded from the ISMS scope, with justification:
 │  │  └────┬─────┘  └─────────┘  └─────────┘  └─────────┘  │              │
 │  │       │                                                   │              │
 │  │  ┌────▼──────────────────────────────────────────────┐   │              │
-│  │  │  PostgreSQL (45 models, 32 tenant-scoped)          │   │              │
+│  │  │  PostgreSQL (45 models, 34 tenant-scoped)          │   │              │
 │  │  └───────────────────────────────────────────────────┘   │              │
 │  └──────────────────────────────────────────────────────────┘              │
 │                                                                             │

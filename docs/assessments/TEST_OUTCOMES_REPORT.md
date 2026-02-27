@@ -172,7 +172,7 @@ All tests pass. The v1.41.0 UX workflow update introduced no regressions.
 | Progressive disclosure (mobile) | MobileTabBar filters tabs by wizard/learn state | PASS   |
 | Auth                   | JWT flow unchanged                                | PASS   |
 | RBAC                   | All permission checks preserved                   | PASS   |
-| Tenant isolation       | 32 models scoped                                  | PASS   |
+| Tenant isolation       | 34 models scoped                                  | PASS   |
 | BAS workflow           | 5 steps derive status from live data              | PASS   |
 | BAS workflow tests     | `deriveStepStatuses` pure function: 9 tests       | PASS   |
 | BAS workflow rendering | 15 component tests (loading, badges, progress)    | PASS   |

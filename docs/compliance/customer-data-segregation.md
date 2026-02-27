@@ -126,7 +126,7 @@ The Prisma middleware stack is ordered to ensure correctness:
 
 3. Tenant Isolation Filter
    └── Injects organisationId on all operations
-       for 32 models (last in chain, always applied)
+       for 34 models (last in chain, always applied)
 ```
 
 **Why this order matters:**

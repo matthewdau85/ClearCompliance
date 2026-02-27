@@ -55,7 +55,7 @@ ClearCompliance/
 │       ├── src/
 │       │   ├── App.tsx       # Root component + routing
 │       │   ├── api/          # ApiClient + DemoApiClient + demo data
-│       │   ├── pages/        # 33 page components
+│       │   ├── pages/        # 50 page components
 │       │   ├── components/   # Shared UI components
 │       │   └── contexts/     # AuthProvider, theme
 │       └── vite.config.ts
@@ -162,7 +162,7 @@ if (['LedgerEntry', 'AuditLog'].includes(params.model)) {
 ### Layer 3: Tenant Isolation
 
 ```typescript
-// For: 32 tenant-scoped models
+// For: 34 tenant-scoped models
 // On find: injects where.organisationId = getTenantContext()
 // On create: injects data.organisationId = getTenantContext()
 // On update/delete: injects where.organisationId = getTenantContext()
@@ -1005,11 +1005,11 @@ cd mobile-app && npx cap sync
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 931 | 68 |
-| shared | 476 | 24 |
+| api-gateway | 1,422 | 93 |
+| shared | 504 | 26 |
 | plugins | 439 | 6 |
-| webapp | 246 | 23 |
-| connectors | 112 | 6 |
+| webapp | 286 | 28 |
+| connectors | 113 | 6 |
 
 ### 21.2 Test Patterns
 

@@ -6,7 +6,7 @@
 
 ## Overview
 
-ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (32 models with auto-injected `organisationId`).
+ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** require a headless browser or per-customer file loading. All organisations share the same database with row-level tenant isolation (34 models with auto-injected `organisationId`).
 
 ---
 

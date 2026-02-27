@@ -22,7 +22,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | 3 | Security Scanners | 5 | 5 | 7 scanners: npm audit, Snyk, CodeQL, Gitleaks, licence-checker, ESLint, SBOM |
 | 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 23 enums, 40+ indexes |
 | 5 | RBAC | 5 | 5 | 5 roles, 80+ actions, authorizeOrThrow |
-| 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 32 tenant-scoped models |
+| 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 34 tenant-scoped models |
 | 7 | Cryptography | 5 | 5 | AES-256-GCM, ED25519, SHA-256 |
 | 8 | Rate Limiting | 4 | 5 | In-memory only; Redis store documented in architecture |
 | 9 | API Routes | 5 | 5 | 38 route files under /v1/ prefix |
@@ -95,7 +95,7 @@ Prisma middleware stack (`apps/api-gateway/src/plugins/prisma.ts`):
 
 1. **Immutability Guard** — Blocks update/delete on LedgerEntry + AuditLog (append-only)
 2. **Soft Delete** — Converts delete to update(deletedAt) for Account, Obligation, Alert, Incident
-3. **Tenant Isolation** — Auto-injects organisationId on all queries for 32 tenant-scoped models
+3. **Tenant Isolation** — Auto-injects organisationId on all queries for 34 tenant-scoped models
 
 Additional: `setTenantContext()`/`getTenantContext()`, cross-tenant returns 404 (not 403), integration tests verify boundaries.
 

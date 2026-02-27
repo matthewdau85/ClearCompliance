@@ -41,8 +41,7 @@ Each non-standard change must assess:
 
 | Branch | Purpose | Protection |
 |--------|---------|------------|
-| `main` | Production-ready code. Default branch. | Push protection, CI required |
-| `dev` | Integration branch for ongoing development | CI required |
+| `main` | Default branch. All development and releases. Push directly (solo dev). | CI required |
 | `feat/*` | Feature branches for discrete work items | Deleted after merge |
 
 ### 3.2 Commit Standards
@@ -86,13 +85,11 @@ Strict Semantic Versioning (`vMAJOR.MINOR.PATCH`):
 
 ### 4.2 Release Process
 
-1. All changes committed and pushed to `dev`
+1. All changes committed and pushed to `main`
 2. Full test suite passes (2,764+ tests, 0 failures)
-3. Merge `dev` to `main`
-4. Create annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`
-5. Push tag: `git push origin vX.Y.Z`
-6. Create GitHub Release with release notes: `gh release create vX.Y.Z`
-7. Sync dev: `git checkout dev && git merge main && git push`
+3. Create annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`
+4. Push tag: `git push origin vX.Y.Z`
+5. Create GitHub Release with release notes: `gh release create vX.Y.Z`
 
 ### 4.3 Release History
 

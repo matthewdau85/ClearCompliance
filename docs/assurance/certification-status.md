@@ -64,9 +64,9 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
-| CC5.1 | Logical access: RBAC (6 roles, 94 actions) | Implemented | `capabilities.ts`, 2,764+ tests |
+| CC5.1 | Logical access: RBAC (6 roles, 49 actions) | Implemented | `capabilities.ts`, 2,764+ tests |
 | CC5.2 | Auth: JWT (15min) + bcrypt (12) + refresh (7d) | Implemented | `authService.ts`, auth middleware |
-| CC5.3 | Tenant isolation: AsyncLocalStorage + Prisma on 32 models | Implemented | `tenantIsolation.ts` |
+| CC5.3 | Tenant isolation: AsyncLocalStorage + Prisma on 34 models | Implemented | `tenantIsolation.ts` |
 | CC5.4 | Access removal: token revocation, agent expiry | Implemented | Logout flow, AgentClientAccess |
 | CC5.5 | Least privilege: static capability matrix | Implemented | RBAC matrix, OWNER-only restrictions |
 
@@ -132,7 +132,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | Control | Description | Status | Evidence | Notes |
 |---------|------------|--------|----------|-------|
 | A.5 | Info Security Policies | Documented | Policy docs, threat model, risk assessment | Sign-off pending |
-| A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 94 actions |
+| A.6 | Organisation of Info Security | Implemented | RBAC roles, capability matrix | 6 roles, 49 actions |
 | A.7 | Human Resource Security | Partial | ClearLearn training, certification | Screening not documented |
 | A.8 | Asset Management | Implemented | Data classification, Prisma model inventory, asset register | [`asset-register.md`](../governance/asset-register.md) — 20 assets, 4 classification levels |
 | A.9 | Access Control | Implemented | JWT, RBAC, tenant isolation, refresh tokens | 2,764+ tests |

@@ -105,7 +105,7 @@
 
 **Boundary 1 (Network)**: Rate limiting, body size limit (1 MB), TLS termination.
 **Boundary 2 (Authentication)**: JWT verification (HS256), header auth disabled in production.
-**Boundary 3 (Authorization)**: Static RBAC capability matrix with 6 roles and 94 actions.
+**Boundary 3 (Authorization)**: Static RBAC capability matrix with 6 roles and 49 actions.
 **Boundary 4 (Data)**: AsyncLocalStorage-based tenant isolation on 21 models, immutability on LedgerEntry and AuditLog.
 
 ---
@@ -452,7 +452,7 @@ Elevation of privilege threats target authorization -- an attacker gains higher 
 | **Attack Vector**| Direct API calls bypassing UI restrictions |
 
 **Existing Mitigations:**
-- **Static capability matrix** with 6 roles and 94 actions defined in `packages/shared/src/rbac/capabilities.ts`
+- **Static capability matrix** with 6 roles and 49 actions defined in `packages/shared/src/rbac/capabilities.ts`
 - No dynamic permission grants (capabilities are compile-time constants)
 - `authorizeOrThrow()` called in every route handler before business logic executes
 - Role derived from database lookup on every request (not cached from JWT)
