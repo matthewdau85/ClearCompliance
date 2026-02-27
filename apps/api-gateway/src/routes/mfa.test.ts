@@ -401,7 +401,7 @@ describe('MFA Routes', () => {
 
       expect(res.statusCode).toBe(400);
       const body = JSON.parse(res.body);
-      expect(body.message).toContain('Invalid WebAuthn response');
+      expect(body.message).toContain("must have required property 'response'");
     });
   });
 
