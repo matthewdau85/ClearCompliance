@@ -288,7 +288,7 @@ For government clients concerned about cross-border data flows to Anthropic (US)
 | Privacy Policy | PP-001 (`docs/governance/privacy-policy.md`) |
 | Data Processing Agreement | DPA-001 (`docs/legal/DATA_PROCESSING_AGREEMENT.md`) |
 | Sub-processor List | SPL-001 (`docs/compliance/sub-processor-list.md`) |
-| AWS Deployment Architecture | (`docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md`) |
+| AWS Deployment & Architecture | (`docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md`) |
 | DSP OSF Mapping | DSP-001 (`docs/compliance/dsp-osf-mapping.md`) |
 | Customer Data Segregation | CDS-001 (`docs/compliance/customer-data-segregation.md`) |
 

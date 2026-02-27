@@ -59,13 +59,13 @@ Before starting, ensure you have:
 - [ ] Domain name (e.g., `clearcompliance.com.au`) with DNS managed in Route 53
 - [ ] SSL certificate via ACM for `api.clearcompliance.com.au` and `app.clearcompliance.com.au`
 - [ ] Docker installed (for building container images)
-- [ ] The AWS infrastructure deployed per `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md`
+- [ ] The AWS infrastructure deployed per `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md`
 
 ---
 
 ## 2. Server-Side Deployment
 
-Follow the existing `AWS_DEPLOYMENT_ARCHITECTURE.md` to deploy:
+Follow the existing `AWS_DEPLOYMENT_AND_ARCHITECTURE.md` to deploy:
 
 1. **VPC** — 3-tier subnets in `ap-southeast-2`
 2. **RDS PostgreSQL 15** — Multi-AZ in production
@@ -426,7 +426,7 @@ All three clients (desktop, mobile, web) use the same JWT authentication:
 
 ### 7.1 Phase 1: Deploy AWS Infrastructure (Day 0-1)
 
-Follow `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` sections 4.1 and 4.2.
+Follow `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` sections 3.5 (Implementation Plan).
 
 Result: API running at `https://api.clearcompliance.com.au`
 
@@ -513,7 +513,7 @@ psql $DATABASE_URL < backup.sql
 
 ### Server Costs (Shared)
 
-See `AWS_DEPLOYMENT_ARCHITECTURE.md` section 2.9:
+See `AWS_DEPLOYMENT_AND_ARCHITECTURE.md` section 7 (Cost Estimates):
 - **Staging:** ~$108/month
 - **Production:** ~$512/month
 

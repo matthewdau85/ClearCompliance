@@ -228,8 +228,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | ISO 27001 Statement of Applicability | `docs/compliance/iso27001-soa.md` | Current | 2026-02-06 |
 | ISO 27001 Gap Assessment | `docs/compliance/iso27001-gap-assessment.md` | Current | 2026-02-06 |
 | SLO Definitions (SLO-001) | `docs/operations/SLO_DEFINITIONS.md` | Current | 2026-02-27 |
-| AWS Deployment Architecture | `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` | Current | 2026-02-18 |
-| AWS Production Architecture | `docs/operations/AWS_PRODUCTION_ARCHITECTURE.md` | Current | 2026-02-17 |
+| AWS Deployment & Architecture | `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` | Current | 2026-02-28 |
 | Legislative Compliance Audit | `docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md` | Current | 2026-02-24 |
 | ATO Compliance Audit | `docs/compliance/ATO_COMPLIANCE_AUDIT_2025-26.md` | Current | 2026-02-24 |
 | Data Sovereignty Assessment | `docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md` | Current | 2026-02-24 |

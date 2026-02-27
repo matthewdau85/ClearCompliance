@@ -689,8 +689,7 @@ This procedure requires explicit executive approval and MFA authentication.
 - `docs/compliance/soc2-tsc-mapping.md` -- SOC2-001 (CC7, A1 mapping)
 - `docs/operations/SLO_DEFINITIONS.md` -- SLO-001 (backup success rate SLO)
 - `docs/architecture/AWS_KMS_MIGRATION.md` -- KMS-001 (CMK for backup encryption)
-- `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` -- AWS architecture reference
-- `docs/operations/AWS_PRODUCTION_ARCHITECTURE.md` -- Production deployment reference
+- `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` -- AWS deployment & architecture reference
 - `docs/architecture/trust-boundaries.md` -- ARCH-TB-001 (TB-2 database boundary)
 
 ---

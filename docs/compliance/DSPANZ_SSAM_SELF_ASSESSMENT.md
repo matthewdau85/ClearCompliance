@@ -305,7 +305,7 @@ The ClearCompliance desktop application (Electron) stores all data locally on th
 | ECS in private subnets | `infra/terraform/modules/ecs/main.tf` (line 241) |
 | Sentry data scrubbing | `apps/api-gateway/src/server.ts` (lines 86-93) |
 | Desktop app embedded DB | `desktop-app/main.js` |
-| AWS deployment architecture | `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` |
+| AWS deployment & architecture | `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` |
 
 ### Status: PASS
 

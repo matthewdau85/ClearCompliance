@@ -85,7 +85,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 | Threat Model | `docs/security/threat-model.md` | Present | 4.0 |
 | APGMS Threat Model | `docs/security/threat-model.md` | Present | 4.5 |
 | Deployment Guide | `docs/operations/deployment.md` | Present | 5.0 |
-| AWS Deployment Architecture | `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` | **NEW** | 4.8 |
+| AWS Deployment & Architecture | `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` | **NEW** | 4.8 |
 
 **Root/Architecture Average Quality: 4.7/5.0**
 

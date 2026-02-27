@@ -218,19 +218,17 @@ Deployment, monitoring, and day-to-day operations.
 |----------|------:|-------------|
 | [CONNECTOR_INTEGRATION_GUIDE.md](operations/CONNECTOR_INTEGRATION_GUIDE.md) | 887 | Connector integration procedures |
 | [deployment.md](operations/deployment.md) | 746 | Full deployment guide (Docker, AWS, K8s, GCP, Azure) |
-| [AWS_DEPLOYMENT_ARCHITECTURE.md](operations/AWS_DEPLOYMENT_ARCHITECTURE.md) | 583 | AWS ECS Fargate architecture deep-dive |
+| [AWS_DEPLOYMENT_AND_ARCHITECTURE.md](operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md) | 680 | AWS deployment, architecture, and production configuration (merged) |
 | [AWS_TRANSITION_GUIDE.md](operations/AWS_TRANSITION_GUIDE.md) | 557 | AWS transition and migration guide |
 | [failure-recovery.md](operations/failure-recovery.md) | 492 | Failure recovery procedures |
 | [PWA_SETUP.md](operations/PWA_SETUP.md) | 453 | Progressive Web App setup guide |
 | [monitoring.md](operations/monitoring.md) | 449 | Monitoring, alerting, and observability |
-| [AWS_DEPLOYMENT_GUIDE.md](operations/AWS_DEPLOYMENT_GUIDE.md) | 436 | AWS deployment step-by-step guide |
 | [runbooks.md](operations/runbooks.md) | 388 | 7 core operational runbooks (deploy, migrate, rotate, incident, restore, scale, demo) |
 | [MOBILE_APPS.md](operations/MOBILE_APPS.md) | 366 | iOS/Android Capacitor mobile app guide |
 | [manual-test-checklist.md](operations/manual-test-checklist.md) | 355 | Pre-release manual test checklist |
 | [GITHUB_SECRETS_SETUP.md](operations/GITHUB_SECRETS_SETUP.md) | 323 | GitHub Actions secrets configuration |
 | [postmortem-template.md](operations/postmortem-template.md) | 291 | Incident postmortem template |
 | [OPERATIONS.md](operations/OPERATIONS.md) | 300 | Operational procedures overview |
-| [AWS_PRODUCTION_ARCHITECTURE.md](operations/AWS_PRODUCTION_ARCHITECTURE.md) | 259 | AWS production architecture specification |
 | [PERFORMANCE.md](operations/PERFORMANCE.md) | 256 | Performance benchmarks and optimisation |
 | [DISTRIBUTION.md](operations/DISTRIBUTION.md) | 238 | Desktop app distribution guide |
 | [MIGRATIONS.md](operations/MIGRATIONS.md) | 228 | Database migration strategy |

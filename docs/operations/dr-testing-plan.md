@@ -82,4 +82,4 @@
 - [Failure Recovery Runbook](failure-recovery.md)
 - [Deployment Guide](deployment.md)
 - [Monitoring Setup](monitoring.md)
-- [AWS Deployment Architecture](AWS_DEPLOYMENT_ARCHITECTURE.md)
+- [AWS Deployment & Architecture](AWS_DEPLOYMENT_AND_ARCHITECTURE.md)

@@ -303,4 +303,4 @@ Before deploying to production:
 - [ ] Enable CSP and security headers (auto-applied by middleware)
 - [ ] Configure CORS for production domain only
 
-See also: [AWS Deployment Architecture](AWS_DEPLOYMENT_ARCHITECTURE.md) and [AWS Deployment Guide](AWS_DEPLOYMENT_GUIDE.md)
+See also: [AWS Deployment & Architecture](AWS_DEPLOYMENT_AND_ARCHITECTURE.md)

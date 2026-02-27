@@ -604,7 +604,7 @@ The dual-mode architecture enables safe rollback at any point during the migrati
 - `apps/api-gateway/src/services/mfaService.ts` -- MFA TOTP secret encryption
 - `docs/architecture/trust-boundaries.md` -- Trust boundary TB-2 (data at rest)
 - `docs/governance/cryptographic-controls-policy.md` -- Cryptographic controls policy
-- `docs/operations/AWS_DEPLOYMENT_ARCHITECTURE.md` -- AWS deployment architecture
+- `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` -- AWS deployment & architecture
 - `docs/compliance/soc2-tsc-mapping.md` -- SOC 2 TSC mapping (CC6, C1)
 - `docs/governance/disaster-recovery-bcp.md` -- DR/BCP (key material recovery)
 
