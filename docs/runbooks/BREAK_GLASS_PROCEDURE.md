@@ -149,8 +149,7 @@ Covers emergency access to:
 
 ## 8. Related Documents
 
-- `docs/governance/incident-response.md` — Incident response plan
-- `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md` — Breach notification
+- `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` — Incident response, breach notification, and data breach response plan
 - `docs/runbooks/key-rotation.md` — Key rotation procedures
 - `docs/governance/disaster-recovery-bcp.md` — Business continuity plan
 

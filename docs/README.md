@@ -19,7 +19,7 @@
 | RBAC permissions | [security/permissions.md](security/permissions.md) |
 | Deployment | [operations/deployment.md](operations/deployment.md) |
 | Operational runbooks | [operations/runbooks.md](operations/runbooks.md) |
-| Incident response | [governance/incident-response.md](governance/incident-response.md) |
+| Incident response | [governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md](governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md) |
 | Demo guide | [demo/DEMO_GUIDE.md](demo/DEMO_GUIDE.md) |
 | Desktop app | [operations/DISTRIBUTION.md](operations/DISTRIBUTION.md) |
 | Windows installer | [operations/WINDOWS_INSTALLER.md](operations/WINDOWS_INSTALLER.md) |
@@ -29,7 +29,7 @@
 
 - **[security/CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md)** is the authoritative canonicalisation and hashing specification. Other docs should reference it, not restate it.
 - **[security/threat-model.md](security/threat-model.md)** is the single threat model (STRIDE methodology, 19 threats).
-- **[governance/incident-response.md](governance/incident-response.md)** is the single incident response plan (GOV-IR-001).
+- **[governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md](governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md)** is the single incident response plan (GOV-IR-001).
 
 ## Learning Notes
 

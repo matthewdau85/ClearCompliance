@@ -102,7 +102,7 @@ ClearCompliance develops and operates the APGMS platform, a multi-tenant Softwar
 | ATO DSP OSF | 10 security domains (D1-D10) | DSP-001 |
 | Privacy Act 1988 | 13 APPs; TFN protection; NDB scheme | PP-001, TFN Handling Policy |
 | ISO 27001:2022 | Annex A controls; ISMS clauses 4-10 | ISO-SOA-001, this document |
-| SOC 2 TSC | CC1-CC9, A1, C1, PI1 | soc2-tsc-mapping.md |
+| SOC 2 TSC | CC1-CC9, A1, C1, PI1 | SOC2_READINESS_ASSESSMENT.md |
 | Cyber Security Act 2024 | Incident reporting; security standards | CYBER_SECURITY_ACT_2024_MAPPING.md |
 | Client contracts | Data confidentiality; SLA; data retention | [INPUT REQUIRED: Standard client agreement reference] |
 

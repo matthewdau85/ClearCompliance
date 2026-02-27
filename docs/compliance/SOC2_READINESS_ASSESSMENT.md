@@ -77,7 +77,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | Criterion | Description | Platform Control | Evidence |
 |---|---|---|---|
 | CC4.1 | Ongoing and separate evaluations | 6-scanner CI pipeline (CodeQL SAST, Snyk SCA, Trivy container, ESLint security, npm audit, secret scanning); 2,834 automated tests across 163 test files; quarterly risk review scheduled | `.github/workflows/security.yml`, test suite |
-| CC4.2 | Timely communication of deficiencies | Vulnerability SLAs (Critical 24h, High 7d, Medium 30d, Low 90d); Dependabot active on npm/Docker/Actions; escalation path defined in incident response plan | `docs/governance/vulnerability-management-policy.md`, `docs/governance/incident-response.md` |
+| CC4.2 | Timely communication of deficiencies | Vulnerability SLAs (Critical 24h, High 7d, Medium 30d, Low 90d); Dependabot active on npm/Docker/Actions; escalation path defined in incident response plan | `docs/governance/vulnerability-management-policy.md`, `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 **Evidence Status:** Exists
 **Gaps:** AI anomaly detection (z-score on PAYGW rates, GST amounts) is implemented but monitoring dashboards for operational metrics are not yet deployed to CloudWatch. Remediation: deploy CloudWatch dashboards as part of production launch.
@@ -104,7 +104,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | CC6.5 | Discontinues protections on physical assets | N/A (SaaS -- no on-premises assets) | -- |
 | CC6.6 | Protection against external threats | TLS 1.2+; CORS; rate limiting (4 tiers); security headers (CSP, HSTS, X-Frame-Options); input validation (Zod schemas); AES-256-GCM encryption at rest | `apps/api-gateway/src/plugins/security.ts`, `packages/shared/src/utils/encryption.ts` |
 | CC6.7 | Restricts transmission of information | CORS origin restriction; regulator read-only access (12 actions only); controlled API export | CORS config, regulator routes |
-| CC6.8 | Prevents/detects unauthorised access | Immutable audit logging; cross-tenant 404 masking; rate limiting; incident response plan | Audit service, `docs/governance/incident-response.md` |
+| CC6.8 | Prevents/detects unauthorised access | Immutable audit logging; cross-tenant 404 masking; rate limiting; incident response plan | Audit service, `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 **Evidence Status:** Exists
 **Gaps:** MFA is implemented but not enforced for all users (optional). Remediation: consider MFA enforcement policy for OWNER and ADMIN roles.
@@ -115,8 +115,8 @@ The AICPA Trust Services Criteria comprise five categories:
 |---|---|---|---|
 | CC7.1 | Detection and monitoring procedures | Structured logging (Pino); correlation IDs on all requests; immutable audit trail | Application logs, audit service |
 | CC7.2 | Monitors system components for anomalies | Audit log review; CI scanner alerts; Dependabot dependency monitoring; AI anomaly detection (z-score analysis) | `docs/governance/vulnerability-management-policy.md` |
-| CC7.3 | Evaluates security events for failures | Incident response Phase 1 (Detection and Triage); severity classification (P0-P3) | `docs/governance/incident-response.md` |
-| CC7.4 | Responds to security incidents | 5-phase incident response; compliance notification procedures; escalation path; breach notification per NDB scheme | `docs/governance/incident-response.md`, `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md` |
+| CC7.3 | Evaluates security events for failures | Incident response Phase 1 (Detection and Triage); severity classification (P0-P3) | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
+| CC7.4 | Responds to security incidents | 5-phase incident response; compliance notification procedures; escalation path; breach notification per NDB scheme | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | CC7.5 | Recovery from incidents | BCP/DR plan (DRBCP-001): RTO 4h standard, 1h filing windows; RPO 1h; key rotation runbook; database PITR | `docs/governance/disaster-recovery-bcp.md`, `docs/operations/failure-recovery.md` |
 
 **Evidence Status:** Exists
@@ -190,7 +190,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | P5.1 | Retains only as long as necessary | Retention schedules per data class; 7 years for tax records, 90 days for session data | `docs/governance/data-retention-policy.md` |
 | P6.1 | Provides individuals access to their data | APP 12 access rights; API-based data access; data export capability | PP-001 Section 8, DSAR procedure |
 | P7.1 | Discloses only as described in notice | Disclosure limited to ATO (regulatory), cloud provider (operational), law enforcement (legal) | PP-001 Section 5 |
-| P8.1 | Informs individuals about privacy incidents | NDB (Notifiable Data Breach) scheme compliance; breach notification procedure | `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md`, `docs/governance/DATA_BREACH_RESPONSE_PLAN.md` |
+| P8.1 | Informs individuals about privacy incidents | NDB (Notifiable Data Breach) scheme compliance; breach notification procedure | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 **Evidence Status:** Exists
 **Gaps:** PIA prepared but requires formal sign-off. DSAR (Data Subject Access Request) procedure documented but not yet tested with a real request.
@@ -204,8 +204,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | Information Security Policy (ISP-001) | `docs/governance/information-security-policy.md` | Current | 2026-02-06 |
 | Risk Management Framework (RMF-001) | `docs/governance/risk-management-framework.md` | Current | 2026-02-06 |
 | Risk Treatment Plan | `docs/governance/risk-treatment-plan.md` | Current | 2026-02-06 |
-| Incident Response Plan | `docs/governance/incident-response.md` | Current | 2026-02-06 |
-| Breach Notification Procedure | `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md` | Current | 2026-02-24 |
+| Incident Response & Breach Plan | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` | Current | 2026-02-28 |
 | Disaster Recovery / BCP (DRBCP-001) | `docs/governance/disaster-recovery-bcp.md` | Current | 2026-02-06 |
 | DR Testing Plan | `docs/operations/dr-testing-plan.md` | Current (test pending) | 2026-02-24 |
 | Privacy Policy (PP-001) | `docs/governance/privacy-policy.md` | Current | 2026-02-06 |
@@ -223,7 +222,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | Physical Security Statement | `docs/governance/physical-security-statement.md` | Current | 2026-02-06 |
 | Security Architecture | `docs/governance/security-architecture.md` | Current | 2026-02-06 |
 | Trust Boundaries (ARCH-TB-001) | `docs/architecture/trust-boundaries.md` | Current | 2026-02-13 |
-| SOC 2 TSC Mapping (SOC2-001) | `docs/compliance/soc2-tsc-mapping.md` | Current | 2026-02-06 |
+| SOC 2 TSC Mapping (SOC2-001) | `docs/compliance/SOC2_READINESS_ASSESSMENT.md` (Section 2) | Current | 2026-02-28 |
 | SOC 2 System Description | `docs/compliance/SOC2_SYSTEM_DESCRIPTION.md` | Current | 2026-02-24 |
 | ISO 27001 Statement of Applicability | `docs/compliance/iso27001-soa.md` | Current | 2026-02-06 |
 | ISO 27001 Gap Assessment | `docs/compliance/iso27001-gap-assessment.md` | Current | 2026-02-06 |

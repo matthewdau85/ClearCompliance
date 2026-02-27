@@ -448,7 +448,7 @@ ClearCompliance includes built-in AI anomaly detection:
 - **BAS forecasting** using linear regression on historical locked periods
 - Anomaly alerts are stored in the `AiAnomalyAlert` model with tenant isolation
 
-**Incident Detection Mechanisms (from `docs/governance/incident-response.md`):**
+**Incident Detection Mechanisms (from `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md`):**
 
 | Mechanism | What It Detects |
 |-----------|----------------|
@@ -470,7 +470,7 @@ ClearCompliance includes built-in AI anomaly detection:
 | AI anomaly detection | `apps/api-gateway/src/routes/ai.ts` |
 | Rate limit middleware | `apps/api-gateway/src/middleware/rateLimit.ts` |
 | Request logger middleware | `apps/api-gateway/src/middleware/requestLogger.ts` |
-| Incident response plan | `docs/governance/incident-response.md` |
+| Incident response plan | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 ### Status: PASS
 
@@ -645,7 +645,7 @@ Add-on providers must report any data breach involving platform partner data wit
 
 **Incident Response Plan:**
 
-ClearCompliance maintains a comprehensive incident response plan (`docs/governance/incident-response.md`, Document ID: GOV-IR-001) covering:
+ClearCompliance maintains a comprehensive incident response plan (`docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md`, Document ID: GOV-IR-001) covering:
 
 - **Severity classification:** P0 (Critical), P1 (High), P2 (Medium), P3 (Low)
 - **Response times:** P0 < 15 minutes, P1 < 1 hour, P2 < 4 hours, P3 next business day
@@ -692,7 +692,7 @@ Immutable audit logs and hash-chained records ensure forensic evidence cannot be
 
 | Item | Location |
 |------|----------|
-| Incident response plan | `docs/governance/incident-response.md` |
+| Incident response plan | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Data retention policy | `docs/governance/data-retention-policy.md` |
 | Privacy impact assessment | `docs/compliance/privacy-impact-assessment.md` |
 | Privacy policy | `docs/governance/privacy-policy.md` |

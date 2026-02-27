@@ -570,7 +570,7 @@ The following documents support all provider certification applications:
 | Data Retention Policy | DRP-001 | `docs/governance/data-retention-policy.md` |
 | Security Architecture | -- | `docs/governance/security-architecture.md` |
 | ISO 27001 SoA | -- | `docs/compliance/iso27001-soa.md` |
-| SOC 2 TSC Mapping | -- | `docs/compliance/soc2-tsc-mapping.md` |
+| SOC 2 TSC Mapping | -- | `docs/compliance/SOC2_READINESS_ASSESSMENT.md` (Section 2) |
 | Customer Data Segregation | -- | `docs/compliance/customer-data-segregation.md` |
 | Privacy Policy | PP-001 | `docs/governance/privacy-policy.md` |
 

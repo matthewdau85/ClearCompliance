@@ -47,7 +47,7 @@ Architecture docs, API specs, ADRs, security architecture, test plans, technical
 - **Specs** (2): `BAS_WORKFLOW_ENHANCEMENT.md`, `UX_PHASED_DELIVERY_PLAN.md`
 - **Technical assessments** (32): Backend/frontend audits, UX audits, test reports, etc.
 - **Audit** (14): Control catalogue, gap traceability, delivery plan, etc.
-- **Demo/testing** (3): `DEMO_GUIDE.md`, `DEMO-SCRIPT.md`, `STRESS_AND_EDGE_CASES.md`
+- **Demo/testing** (2): `DEMO_GUIDE.md`, `DEMO-SCRIPT.md`
 - **Misc technical** (7): `AUDIT-react-mutations-context.md`, `STRESS_TEST_REPORT.md`, GitHub tooling files
 
 ---
@@ -142,8 +142,7 @@ Architecture docs, API specs, ADRs, security architecture, test plans, technical
 | `PATENT_IP_ASSESSMENT_2026-02-21.md` | Patentable features assessment |
 | `VIBE_CODING_IMPACT_ASSESSMENT_2026-02-21.md` | AI-assisted development impact on valuation |
 | `VALUATION_ASSESSMENT_2026-02-21.md` | Specific valuation figures |
-| `COMPETITIVE_FEATURE_ANALYSIS.md` | Named competitor comparisons |
-| `COMPETITIVE_GAP_ANALYSIS_2026-02-21.md` | Competitive moat assessment |
+| `COMPETITIVE_LANDSCAPE_AND_DIFFERENTIATION.md` | Competitive landscape, feature analysis, and gap analysis (merged) |
 | `DEVELOPMENT_EFFORT_ESTIMATE.md` | Resource constraints, burn rate |
 | `STRATEGIC-SYNTHESIS.md` | Unified decision-grade strategic analysis |
 | `PILLAR_ASSESSMENT_2026-02-21.md` | Strengths and weaknesses |
@@ -155,7 +154,7 @@ Architecture docs, API specs, ADRs, security architecture, test plans, technical
 | `CERTIFICATION_AUDIT_2026-02-20.md` | Specific deficiencies |
 | `TAX_KNOWLEDGE_ASSESSMENT_2026-02-21.md` | Knowledge completeness gaps |
 | `ASSESSMENT_CURRENCY_REPORT_2026-02-24.md` | Staleness of all assessments |
-| `CONSOLIDATED_GAP_IMPLEMENTATION_PLAN_2026-02-24.md` | All known gaps |
+| `UNIFIED_GAP_REMEDIATION_PLAN_2026-02-24.md` | All known gaps (superseded CONSOLIDATED_GAP_IMPLEMENTATION_PLAN) |
 | `UNIFIED_GAP_REMEDIATION_PLAN_2026-02-24.md` | All deficiencies |
 | `USER_INPUT_REQUIRED_REGISTER.md` | Pending founder decisions |
 

@@ -321,7 +321,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 **What:** Implement formal NDB procedure compliant with Privacy Act Part IIIC.
 
 **Implementation:**
-- **Policy document:** Create `docs/governance/DATA_BREACH_RESPONSE_PLAN.md`:
+- **Policy document:** `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (created):
   - Step 1: Contain breach (within 1 hour)
   - Step 2: Assess likelihood of serious harm (within 24 hours)
   - Step 3: If eligible breach → notify OAIC (within 30 days, recommend 72 hours)

@@ -374,7 +374,7 @@ The following practices are strictly prohibited. Violations MUST be reported as 
 |--------------------------------------------------|---------------------------------------------------------------------|
 | `docs/governance/access-policy.md`               | Defines RBAC roles that control access to encrypted data            |
 | `docs/governance/data-retention-policy.md`        | Defines retention periods for encrypted evidence packs and audit logs |
-| `docs/governance/incident-response.md`            | Procedures for responding to key compromise or crypto failures      |
+| `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` | Procedures for responding to key compromise or crypto failures |
 | `docs/governance/cloud-security-policy.md`        | AWS KMS, RDS encryption, S3 SSE configuration requirements         |
 | `docs/governance/secure-sdlc-policy.md`           | Code review requirements for crypto changes; prohibited patterns    |
 | `docs/governance/change-management.md`            | Change approval process for key rotation and algorithm changes      |
@@ -402,7 +402,7 @@ Any deviation from this policy requires:
 Violations of this policy may result in:
 
 - Immediate reversion of non-compliant code changes
-- Security incident classification per `docs/governance/incident-response.md`
+- Security incident classification per `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md`
 - For repeated or intentional violations: disciplinary action per `docs/governance/employee-handbook.md`
 
 Automated enforcement mechanisms include:

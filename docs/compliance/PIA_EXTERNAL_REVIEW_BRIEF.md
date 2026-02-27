@@ -35,7 +35,7 @@ This brief seeks engagement of an external privacy law specialist to:
 | Data Handling Policy | N/A | `docs/compliance/DATA_HANDLING_POLICY.md` | Drafted |
 | TFN Handling Policy | TFN-001 | `docs/compliance/TFN_HANDLING_POLICY.md` | Completed |
 | Data Retention Policy | DRP-001 | `docs/governance/data-retention-policy.md` | Drafted |
-| Breach Notification Procedure | BNP-001 | `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md` | Completed |
+| Breach Notification Procedure | BNP-001 | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` | Completed |
 | Data Sovereignty Assessment | N/A | `docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md` | Completed |
 | Sub-Processor List | N/A | `docs/compliance/sub-processor-list.md` | Completed |
 
@@ -306,7 +306,7 @@ A statement confirming ClearCompliance's compliance status against each of the 1
 | TFN Handling Policy | TFN-001 | `docs/compliance/TFN_HANDLING_POLICY.md` |
 | Data Handling Policy | N/A | `docs/compliance/DATA_HANDLING_POLICY.md` |
 | Data Retention Policy | DRP-001 | `docs/governance/data-retention-policy.md` |
-| Breach Notification Procedure | BNP-001 | `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md` |
+| Breach Notification Procedure | BNP-001 | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Data Sovereignty Assessment | N/A | `docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md` |
 | Sub-Processor List | N/A | `docs/compliance/sub-processor-list.md` |
 | Data Processing Agreement | N/A | `docs/legal/DATA_PROCESSING_AGREEMENT.md` |

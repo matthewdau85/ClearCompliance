@@ -133,7 +133,7 @@ All users must acknowledge this policy:
 | Information Security Policy | ISP-001 |
 | Personnel Security Policy | PSP-001 |
 | Privacy Policy | PP-001 |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 ## 10. Review and Approval
 

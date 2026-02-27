@@ -51,7 +51,7 @@ All ClearCompliance documents use **Markdown** (`.md`) format. This is a deliber
 
 | Rule | Convention | Example |
 |------|-----------|---------|
-| **Governance/compliance policies** | `kebab-case.md` (lowercase, hyphens) | `incident-response.md`, `privacy-policy.md` |
+| **Governance/compliance policies** | `kebab-case.md` (lowercase, hyphens) or `UPPER_SNAKE_CASE.md` | `privacy-policy.md`, `INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | **Assessments/reports** | `UPPER_SNAKE_CASE.md` | `COMPREHENSIVE_ASSESSMENT_2026.md` |
 | **Legal documents** | `UPPER_SNAKE_CASE.md` | `TERMS_OF_USE.md`, `DATA_PROCESSING_AGREEMENT.md` |
 | **Executive/investor docs** | `UPPER_SNAKE_CASE.md` or `kebab-case.md` | `INVESTOR-EVALUATION.md`, `board-briefing.md` |
@@ -321,7 +321,7 @@ Privacy-related documents must:
 | Privacy policy publicly available and up to date (APP 1) | PP-001, published to website at launch |
 | Describe types of information collected, how, and why | PP-001 §3-5, Data Handling Policy |
 | Include TFN handling in accordance with Privacy (Tax File Number) Rule 2015 | Dedicated TFN_HANDLING_POLICY.md |
-| Have data breach response procedures (NDB scheme) | DATA_BREACH_RESPONSE_PLAN.md, BREACH_NOTIFICATION_PROCEDURE.md |
+| Have data breach response procedures (NDB scheme) | INCIDENT_AND_BREACH_RESPONSE_PLAN.md |
 | Provide individuals access and correction procedures (APPs 12-13) | DSAR-001 |
 
 ### 6.5 CSF / Corporations Act Documents

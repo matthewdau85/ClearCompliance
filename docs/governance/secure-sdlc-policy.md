@@ -165,7 +165,7 @@ Exceptions to this policy (e.g., bypassing pre-commit hooks, deploying with know
 | Risk Management Framework | RMF-001 |
 | Vulnerability Management Policy | VMP-001 |
 | Penetration Testing Process | PTP-001 |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
 | Git Workflow | `docs/operations/GIT_WORKFLOW.md` |
 

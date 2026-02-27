@@ -62,10 +62,8 @@ Example: `docs/operations/postmortems/2026-03-15-INC-042-api-gateway-timeout.md`
 
 ### 3.3 Cross-References
 
-- **Incident Response Plan:** `docs/governance/incident-response.md` (GOV-IR-001)
+- **Incident Response Plan:** `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (GOV-IR-001)
 - **Change Management Policy:** `docs/governance/change-management.md` (GOV-CM-001)
-- **Breach Notification Procedure:** `docs/governance/BREACH_NOTIFICATION_PROCEDURE.md`
-- **Data Breach Response Plan:** `docs/governance/DATA_BREACH_RESPONSE_PLAN.md`
 
 ---
 

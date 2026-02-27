@@ -686,7 +686,7 @@ This procedure requires explicit executive approval and MFA authentication.
 - `docs/governance/data-retention-policy.md` -- DRP-001 (retention schedules)
 - `docs/operations/dr-testing-plan.md` -- DR testing plan and schedule
 - `docs/operations/failure-recovery.md` -- Failure recovery runbook
-- `docs/compliance/soc2-tsc-mapping.md` -- SOC2-001 (CC7, A1 mapping)
+- `docs/compliance/SOC2_READINESS_ASSESSMENT.md` -- SOC2-001 (CC7, A1 mapping)
 - `docs/operations/SLO_DEFINITIONS.md` -- SLO-001 (backup success rate SLO)
 - `docs/architecture/AWS_KMS_MIGRATION.md` -- KMS-001 (CMK for backup encryption)
 - `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` -- AWS deployment & architecture reference

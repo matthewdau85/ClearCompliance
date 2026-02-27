@@ -120,7 +120,7 @@ MONTH 9–12 (November 2026–February 2027) — Scale
 **Evidence required (12 control domains):**
 - Threat model — DONE (`docs/security/threat-model.md`)
 - Information Security Policy — DONE (`docs/governance/information-security-policy.md`)
-- Incident Response Plan — DONE (`docs/governance/incident-response.md`)
+- Incident Response Plan — DONE (`docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md`)
 - Risk assessment — DONE (`docs/assurance/risk-assessment.md`)
 - Security testing evidence — PENDING (penetration test)
 - Annual review process — DONE
@@ -399,8 +399,7 @@ All internal governance documentation is complete and indexed:
 |--------|------------|----------|
 | Information Security Policy | ISP-001 | `docs/governance/information-security-policy.md` |
 | Risk Management Framework | RMF-001 | `docs/governance/risk-management-framework.md` |
-| Incident Response Plan | IRP-001 | `docs/governance/incident-response.md` |
-| Data Breach Response Plan | — | `docs/governance/DATA_BREACH_RESPONSE_PLAN.md` |
+| Incident & Breach Response Plan | IRP-001 | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Data Retention Policy | DRP-001 | `docs/governance/data-retention-policy.md` |
 | Secure SDLC Policy | SDLC-001 | `docs/governance/secure-sdlc-policy.md` |
 | Vulnerability Management | VMP-001 | `docs/governance/vulnerability-management.md` |
@@ -412,7 +411,7 @@ All internal governance documentation is complete and indexed:
 | ISMS Scope Statement | — | `docs/compliance/ISMS_SCOPE_STATEMENT.md` |
 | ISO 27001 Gap Assessment | — | `docs/compliance/iso27001-gap-assessment.md` |
 | ISO 27001 Statement of Applicability | — | `docs/compliance/iso27001-soa.md` |
-| SOC 2 TSC Mapping | — | `docs/compliance/soc2-tsc-mapping.md` |
+| SOC 2 TSC Mapping | — | `docs/compliance/SOC2_READINESS_ASSESSMENT.md` (Section 2) |
 | DSPANZ SSAM Self-Assessment | SSAM-001 | `docs/compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md` |
 | ATO DSP Preparation | — | `docs/compliance/ATO_PRODUCT_REGISTER_PREPARATION.md` |
 | DSP OSF Mapping | — | `docs/compliance/dsp-osf-mapping.md` |

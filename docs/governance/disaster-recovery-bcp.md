@@ -106,7 +106,7 @@ BAS filing windows (quarterly: 28th of month following quarter end) and STP repo
 | **Recovery** | Follow Incident Response Plan; contain, investigate, remediate |
 | **RTO** | Dependent on breach scope |
 | **RPO** | 0 (containment, not data recovery) |
-| **Procedure** | See `docs/governance/incident-response.md` |
+| **Procedure** | See `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 ### Scenario 6: CI/CD Pipeline Compromise
 
@@ -231,7 +231,7 @@ This plan must be updated when:
 | Document | Reference |
 |----------|-----------|
 | Backup & Restore Runbook | `docs/runbooks/BACKUP_RESTORE_RUNBOOK.md` |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
 | Deployment Guide | `docs/operations/deployment.md` |
 | Information Security Policy | ISP-001 |

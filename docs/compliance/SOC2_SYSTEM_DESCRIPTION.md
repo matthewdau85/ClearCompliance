@@ -151,7 +151,7 @@ The system is designed to meet the following requirements:
 |-----------|-------------------|-------------|
 | Software Development Lifecycle | `docs/governance/secure-sdlc-policy.md` | Secure coding standards, peer review, CI/CD pipeline |
 | Change Management | `docs/governance/change-management.md` (GOV-CM-001) | Change classification, approval workflows, rollback procedures |
-| Incident Response | `docs/governance/incident-response.md` (GOV-IR-001) | P0-P3 severity classification, response timelines, escalation paths |
+| Incident Response | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (GOV-IR-001) | P0-P3 severity classification, response timelines, escalation paths |
 | Vulnerability Management | `docs/governance/vulnerability-management-policy.md` (VMP-001) | Vulnerability identification, CVSS scoring, remediation SLAs |
 | Access Control | `docs/governance/access-policy.md` | Least privilege, role-based access, periodic access reviews |
 | Backup and Recovery | `docs/governance/disaster-recovery-bcp.md` | RDS automated backups, recovery procedures, DR testing |

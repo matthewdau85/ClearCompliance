@@ -167,7 +167,7 @@ Findings not remediable within SLA must be:
 | Risk Management Framework | RMF-001 |
 | Vulnerability Management Policy | VMP-001 |
 | Secure SDLC Policy | SDLC-001 |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 ## 12. Review and Approval
 

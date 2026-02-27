@@ -21,7 +21,7 @@
 | C-01 | Zero customers, no revenue, no market validation | HOSTILE-STRESS-TEST.md, PANEL-REVIEW.md | OPEN | Founder |
 | C-02 | No ATO DSP registration — cannot electronically lodge BAS or STP | PROVIDER_CERTIFICATION_READINESS.md | OPEN | Founder + ATO |
 | C-03 | No formal legal opinions (TASA/AFSL/AML-CTF) — internal assessments only | EXTERNAL_LEGAL_ENGAGEMENT_BRIEF.md | PENDING EXTERNAL | Legal counsel |
-| C-04 | PayTo is mock-only — no real payment gateway integration | PRODUCTION-READINESS.md | OPEN | Engineering |
+| C-04 | PayTo is mock-only — no real payment gateway integration | PRODUCTION_READINESS_ASSESSMENT.md | OPEN | Engineering |
 | C-05 | SBR/STP integration is framework-only — no real ATO submission code | ATO_COMPLIANCE_AUDIT_2025-26.md | OPEN | Engineering |
 | C-06 | Solo founder risk — bus factor of 1 | HOSTILE-STRESS-TEST.md | OPEN | Founder |
 
@@ -38,7 +38,7 @@
 | H-05 | WCAG 2.2 AA not achieved (currently ~80% 2.1 AA) | ACCESSIBILITY_ASSESSMENT_2026-02-25.md | OPEN | 10 accessibility issues remain (~30-40h) |
 | H-06 | AWS KMS not implemented (env var encryption key) | AWS_KMS_MIGRATION.md | DEFERRED | Architecture documented; Phase 5 |
 | H-07 | No Infrastructure as Code (Terraform drafted only) | REPO_HEALTH_AUDIT_2026-02-15.md | DEFERRED | Phase 5 |
-| H-08 | No production monitoring/alerting stack | PRODUCTION-READINESS.md | OPEN | Health endpoints exist; dashboards/SLOs missing |
+| H-08 | No production monitoring/alerting stack | PRODUCTION_READINESS_ASSESSMENT.md | OPEN | Health endpoints exist; dashboards/SLOs missing |
 | H-09 | No backup immutability (S3 Object Lock) | BACKUP_IMMUTABILITY_ARCHITECTURE.md | DEFERRED | Architecture documented; Phase 5 |
 | H-10 | No external PIA sign-off | PIA_EXTERNAL_REVIEW_BRIEF.md | PENDING EXTERNAL | Internal PIA complete; lawyer review needed ($3-5K) |
 | H-11 | No WCAG external audit | WCAG_AUDIT_ENGAGEMENT_BRIEF.md | PENDING EXTERNAL | Internal assessment complete ($5-10K) |
@@ -68,25 +68,25 @@
 
 | ID | Issue | Source Document | Status | Notes |
 |----|-------|-----------------|--------|-------|
-| P-01 | No visual brand identity (raw Tailwind defaults) | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~10h design work |
-| P-02 | Settings page: 15+ cards in single scroll | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | Needs tab-based redesign |
-| P-03 | Dashboard: 6-8 scrolls to see all data | UX_AUDIT_PART2_IA_FLOWS.md | OPEN | Needs collapsible sections |
-| P-04 | Typography lacks hierarchy (inconsistent headings) | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~5h |
-| P-05 | Form inputs inconsistent (no shared primitives) | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~8h |
-| P-06 | Chart styling generic (no brand colours) | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~5h |
-| P-07 | Empty states inconsistent across pages | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~4h |
-| P-08 | Modal widths vary randomly | APP_DESIGN_ASSESSMENT_2026-02-25.md | OPEN | ~2h |
+| P-01 | No visual brand identity (raw Tailwind defaults) | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~10h design work |
+| P-02 | Settings page: 15+ cards in single scroll | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | Needs tab-based redesign |
+| P-03 | Dashboard: 6-8 scrolls to see all data | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | Needs collapsible sections |
+| P-04 | Typography lacks hierarchy (inconsistent headings) | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~5h |
+| P-05 | Form inputs inconsistent (no shared primitives) | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~8h |
+| P-06 | Chart styling generic (no brand colours) | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~5h |
+| P-07 | Empty states inconsistent across pages | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~4h |
+| P-08 | Modal widths vary randomly | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~2h |
 | P-09 | 23 jargon terms in user-facing UI | CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md | OPEN | 15 of 20 rewrites pending |
 | P-10 | Error messages mixed quality (some generic, some helpful) | CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md | OPEN | ~8h |
-| P-11 | No command palette / keyboard shortcuts | UX_AUDIT_PART1_HEURISTICS.md | DEFERRED | Phase 6 |
+| P-11 | No command palette / keyboard shortcuts | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | DEFERRED | Phase 6 |
 | P-12 | Chart colour-blindness: colour-only data series | ACCESSIBILITY_ASSESSMENT_2026-02-25.md | OPEN | ~6h |
 | P-13 | Disabled button opacity fails WCAG 1.4.11 contrast | ACCESSIBILITY_ASSESSMENT_2026-02-25.md | OPEN | ~2h |
 | P-14 | Toast notifications lack screen reader support | ACCESSIBILITY_ASSESSMENT_2026-02-25.md | OPEN | ~4h |
-| P-15 | Period selector duplicated across 3 locations | UX_AUDIT_PART2_IA_FLOWS.md | OPEN | ~3h |
-| P-16 | No loading skeleton states (just spinners) | UX_AUDIT_PART1_HEURISTICS.md | OPEN | ~6h |
+| P-15 | Period selector duplicated across 3 locations | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~3h |
+| P-16 | No loading skeleton states (just spinners) | UX_COMPREHENSIVE_AUDIT_2026-02-28.md | OPEN | ~6h |
 | P-17 | Multi-client dashboard not sorted by due date | CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md | OPEN | ~2h |
 | P-18 | Reconciliation variance attribution unclear | CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md | OPEN | ~4h |
-| P-19 | Email verification missing in wizard | WIZARD_PRODUCTION_GAPS.md | OPEN | ~8h |
+| P-19 | Email verification missing in wizard | PRODUCTION_READINESS_ASSESSMENT.md | OPEN | ~8h |
 | P-20 | No dark mode refinement (defaults only) | DESIGN_STRATEGY_ADVICE_2026-02-25.md | DEFERRED | Phase 6 |
 
 ---
@@ -124,7 +124,7 @@
 | CN-05 | KeyPay connector: 50% ready (payroll import partial) | BACKEND_SERVICES_AUDIT_2026-02-21.md | OPEN | Phase 5 |
 | CN-06 | Employment Hero connector: 40% ready (basic skeleton) | BACKEND_SERVICES_AUDIT_2026-02-21.md | DEFERRED | Phase 6 |
 | CN-07 | ATO Portal connector: Framework only (no real submission) | ATO_COMPLIANCE_AUDIT_2025-26.md | OPEN | P0 blocker |
-| CN-08 | PayTo gateway: Mock only (Monoova/Zepto not integrated) | PRODUCTION-READINESS.md | OPEN | P0 blocker |
+| CN-08 | PayTo gateway: Mock only (Monoova/Zepto not integrated) | PRODUCTION_READINESS_ASSESSMENT.md | OPEN | P0 blocker |
 
 ---
 

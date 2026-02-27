@@ -65,8 +65,8 @@ ClearCompliance will seek registration in the following ATO Product Register cat
 | 2 | DSPANZ SSAM self-assessment completed | **DONE** | `docs/compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md` (SSAM-001) — all 8 domains PASS |
 | 3 | Provider certification readiness confirmed | **DONE** | `docs/compliance/PROVIDER_CERTIFICATION_READINESS.md` (PCR-001) — 17 connectors assessed |
 | 4 | Information Security Policy documented | **DONE** | `docs/governance/information-security-policy.md` (ISP-001) |
-| 5 | Incident Response Plan documented | **DONE** | `docs/governance/incident-response.md` (IRP-001) |
-| 6 | Data Breach Response Plan documented | **DONE** | `docs/governance/DATA_BREACH_RESPONSE_PLAN.md` |
+| 5 | Incident Response Plan documented | **DONE** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (IRP-001) |
+| 6 | Data Breach Response Plan documented | **DONE** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (included) |
 | 7 | Privacy Impact Assessment completed | **DONE** | `docs/compliance/privacy-impact-assessment.md` |
 | 8 | ISMS Scope Statement defined | **DONE** | `docs/compliance/ISMS_SCOPE_STATEMENT.md` |
 
@@ -74,7 +74,7 @@ ClearCompliance will seek registration in the following ATO Product Register cat
 
 | # | Prerequisite | Status | Notes |
 |---|-------------|--------|-------|
-| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | SOC 2 Type I engagement planned; see `docs/compliance/soc2-engagement.md`. ISO 27001 gap assessment completed (`docs/compliance/iso27001-gap-assessment.md`). ATO accepts either as evidence of security posture. |
+| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | SOC 2 Type I engagement planned; see `docs/compliance/SOC2_READINESS_ASSESSMENT.md`. ISO 27001 gap assessment completed (`docs/compliance/iso27001-gap-assessment.md`). ATO accepts either as evidence of security posture. |
 | 10 | Penetration test completed by qualified assessor | **PENDING** | Process defined in `docs/governance/penetration-testing-process.md`. Must be completed before production deployment. |
 
 ### 3.3 Technical Implementation

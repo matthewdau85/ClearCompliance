@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-28
-**Version:** 1.42.0 | **Active documents:** 303 | **Archived:** 8 | **Total lines:** ~103,600
+**Version:** 1.42.0 | **Active documents:** 282 | **Archived:** 8 | **Total lines:** ~103,600
 
 ---
 
@@ -66,7 +66,7 @@ Formal records of significant architectural decisions.
 
 ---
 
-## Analysis (11 docs)
+## Analysis (10 docs)
 
 Strategic analyses, market evaluations, and readiness reviews.
 
@@ -75,12 +75,11 @@ Strategic analyses, market evaluations, and readiness reviews.
 | [GAP_CLOSURE_PLAN.md](analysis/GAP_CLOSURE_PLAN.md) | 860 | Gap closure phased plan |
 | [LEGAL_RISK_ANALYSIS.md](analysis/LEGAL_RISK_ANALYSIS.md) | 847 | Comprehensive legal risk analysis |
 | [PRICING_STRATEGY.md](analysis/PRICING_STRATEGY.md) | 832 | Pricing strategy |
-| [PRODUCTION_READINESS_REVIEW.md](analysis/PRODUCTION_READINESS_REVIEW.md) | 697 | Production readiness review |
 | [INVESTMENT_ANALYSIS.md](analysis/INVESTMENT_ANALYSIS.md) | 553 | Series A investment analysis |
 | [PROCUREMENT_ANALYSIS.md](analysis/PROCUREMENT_ANALYSIS.md) | 413 | Multi-organisation procurement evaluation |
 | [PRODUCT_ROADMAP.md](analysis/PRODUCT_ROADMAP.md) | 410 | Product roadmap |
 | [PURPOSE_DRIFT_ANALYSIS.md](analysis/PURPOSE_DRIFT_ANALYSIS.md) | 386 | Purpose drift analysis |
-| [COMPETITIVE_ANALYSIS.md](analysis/COMPETITIVE_ANALYSIS.md) | 281 | Market comparative analysis |
+| [COMPETITIVE_LANDSCAPE_AND_DIFFERENTIATION.md](analysis/COMPETITIVE_LANDSCAPE_AND_DIFFERENTIATION.md) | 329 | Competitive landscape, feature analysis, and gap analysis (merged) |
 | [CRITICAL_ADOPTION_BLOCKERS.md](analysis/CRITICAL_ADOPTION_BLOCKERS.md) | 229 | Critical adoption blockers |
 | [EXECUTIVE_ASSESSMENT.md](analysis/EXECUTIVE_ASSESSMENT.md) | 99 | Executive assessment |
 
@@ -116,7 +115,7 @@ AI transparency and governance.
 
 ---
 
-## Compliance (33 docs)
+## Compliance (31 docs)
 
 Regulatory standards mapping, tax rules, and privacy.
 
@@ -142,23 +141,21 @@ Regulatory standards mapping, tax rules, and privacy.
 | [dsp-osf-mapping.md](compliance/dsp-osf-mapping.md) | 249 | ATO Digital Service Provider framework mapping |
 | [sub-processor-list.md](compliance/sub-processor-list.md) | 219 | Sub-processor list |
 | [customer-data-segregation.md](compliance/customer-data-segregation.md) | 206 | Multi-tenant data isolation controls |
-| [soc2-tsc-mapping.md](compliance/soc2-tsc-mapping.md) | 178 | SOC 2 Trust Services Criteria mapping |
 | [iso27001-soa.md](compliance/iso27001-soa.md) | 161 | ISO 27001 Statement of Applicability |
 | [TFN_HANDLING_POLICY.md](compliance/TFN_HANDLING_POLICY.md) | 116 | TFN handling and security policy |
 | [privacy-impact-assessment.md](compliance/privacy-impact-assessment.md) | 114 | Privacy Act 1988 impact assessment |
 | [iso27001-gap-assessment.md](compliance/iso27001-gap-assessment.md) | 104 | ISO 27001:2022 clause-by-clause gap assessment |
 | [CYBER_SECURITY_ACT_2024_MAPPING.md](compliance/CYBER_SECURITY_ACT_2024_MAPPING.md) | 93 | Cyber Security Act 2024 mapping |
-| [soc2-engagement.md](compliance/soc2-engagement.md) | 82 | SOC 2 Type II engagement plan |
 | [pia-signoff-checklist.md](compliance/pia-signoff-checklist.md) | 71 | Privacy Impact Assessment signoff checklist (APPs) |
 | [TAX_SPEC_CONTENTS.md](compliance/TAX_SPEC_CONTENTS.md) | 63 | Tax specification table of contents |
-| [SOC2_READINESS_ASSESSMENT.md](compliance/SOC2_READINESS_ASSESSMENT.md) | 466 | SOC 2 Type I readiness assessment (TSC criteria mapping) |
+| [SOC2_READINESS_ASSESSMENT.md](compliance/SOC2_READINESS_ASSESSMENT.md) | 493 | SOC 2 readiness assessment (TSC mapping, engagement plan merged) |
 | [CERTIFICATION_PROCESS_PLAN.md](compliance/CERTIFICATION_PROCESS_PLAN.md) | 424 | Certification process plan (SOC 2, ISO 27001, ATO DSP) |
 | [PIA_EXTERNAL_REVIEW_BRIEF.md](compliance/PIA_EXTERNAL_REVIEW_BRIEF.md) | 337 | PIA external review engagement brief |
 | [annual-regulatory-review.md](compliance/annual-regulatory-review.md) | 62 | Annual regulatory review calendar |
 
 ---
 
-## Governance (43 docs)
+## Governance (41 docs)
 
 Internal policies, frameworks, and access controls.
 
@@ -168,7 +165,7 @@ Internal policies, frameworks, and access controls.
 | [capacity-management-plan.md](governance/capacity-management-plan.md) | 512 | Capacity management plan (CMP-001) |
 | [employee-handbook.md](governance/employee-handbook.md) | 486 | Employee handbook |
 | [DOCUMENT_FORMAT_AND_STANDARDS_GUIDE.md](governance/DOCUMENT_FORMAT_AND_STANDARDS_GUIDE.md) | 446 | Document format and standards guide |
-| [BREACH_NOTIFICATION_PROCEDURE.md](governance/BREACH_NOTIFICATION_PROCEDURE.md) | 430 | Breach notification procedure (NDB scheme) |
+| [INCIDENT_AND_BREACH_RESPONSE_PLAN.md](governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md) | 505 | Incident response, breach notification, and data breach response plan (merged) |
 | [cryptographic-controls-policy.md](governance/cryptographic-controls-policy.md) | 423 | Cryptographic controls policy (CCP-001) |
 | [configuration-management-policy.md](governance/configuration-management-policy.md) | 422 | Configuration management policy |
 | [dsar-procedure.md](governance/dsar-procedure.md) | 405 | Data Subject Access Request procedure |
@@ -187,7 +184,6 @@ Internal policies, frameworks, and access controls.
 | [access-policy.md](governance/access-policy.md) | 245 | Access management policy |
 | [risk-treatment-plan.md](governance/risk-treatment-plan.md) | 230 | Risk treatment plan |
 | [information-security-policy.md](governance/information-security-policy.md) | 223 | Information security policy |
-| [incident-response.md](governance/incident-response.md) | 211 | GOV-IR-001: Incident response plan with compliance playbooks |
 | [data-retention-policy.md](governance/data-retention-policy.md) | 187 | Data retention and disposal policy |
 | [change-management.md](governance/change-management.md) | 185 | Change management procedures |
 | [penetration-testing-process.md](governance/penetration-testing-process.md) | 183 | Penetration testing process |
@@ -196,7 +192,6 @@ Internal policies, frameworks, and access controls.
 | [vulnerability-management-policy.md](governance/vulnerability-management-policy.md) | 172 | Vulnerability management |
 | [vendor-management-policy.md](governance/vendor-management-policy.md) | 168 | Third-party vendor management |
 | [personnel-security-policy.md](governance/personnel-security-policy.md) | 164 | Personnel security policy |
-| [DATA_BREACH_RESPONSE_PLAN.md](governance/DATA_BREACH_RESPONSE_PLAN.md) | 162 | Data breach response plan |
 | [acceptable-use-policy.md](governance/acceptable-use-policy.md) | 150 | Acceptable use policy |
 | [BRANCH_PROTECTION.md](governance/BRANCH_PROTECTION.md) | 123 | Branch protection rules |
 | [physical-security-statement.md](governance/physical-security-statement.md) | 118 | Physical security controls statement |
@@ -210,7 +205,7 @@ Internal policies, frameworks, and access controls.
 
 ---
 
-## Operations (26 docs)
+## Operations (25 docs)
 
 Deployment, monitoring, and day-to-day operations.
 
@@ -237,7 +232,6 @@ Deployment, monitoring, and day-to-day operations.
 | [POLICY_CHANGE_PIPELINE.md](operations/POLICY_CHANGE_PIPELINE.md) | 203 | Tax policy change monitoring pipeline |
 | [CODE_SIGNING.md](operations/CODE_SIGNING.md) | 179 | Code signing procedures |
 | [GIT_WORKFLOW.md](operations/GIT_WORKFLOW.md) | 164 | Git workflow and tagging strategy |
-| [PRODUCTION_READINESS.md](operations/PRODUCTION_READINESS.md) | 102 | Production readiness checklist |
 | [SLO_DEFINITIONS.md](operations/SLO_DEFINITIONS.md) | 121 | Service Level Objective definitions |
 | [dr-testing-plan.md](operations/dr-testing-plan.md) | 85 | Disaster recovery testing plan (ISO 27001 A.17) |
 
@@ -272,7 +266,7 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (74 docs)
+## Assessments (63 docs)
 
 Product evaluations, reviews, audits, and strategic analyses.
 
@@ -285,13 +279,9 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md](assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md) | 894 | Persona cross-reference and improvement plan (33/33 resolved) |
 | [QA_TEST_PLAN_AND_ASSESSMENT.md](assessments/QA_TEST_PLAN_AND_ASSESSMENT.md) | 762 | QA test plan and quality assessment |
 | [**USER_INPUT_REQUIRED_REGISTER.md**](assessments/USER_INPUT_REQUIRED_REGISTER.md) | **667** | **Master index of ~608 placeholder fields across 43 files needing owner input** |
-| [UX_AUDIT_PART3_A11Y_PERF.md](assessments/UX_AUDIT_PART3_A11Y_PERF.md) | 666 | UX audit part 3 — accessibility and performance |
+| [UX_COMPREHENSIVE_AUDIT_2026-02-28.md](assessments/UX_COMPREHENSIVE_AUDIT_2026-02-28.md) | 1,114 | UX comprehensive audit — heuristics, IA, a11y, workflows, design (merged) |
 | [COMPREHENSIVE_ASSESSMENT_2026.md](assessments/COMPREHENSIVE_ASSESSMENT_2026.md) | 606 | Comprehensive product assessment |
-| [CONSOLIDATED_GAP_IMPLEMENTATION_PLAN_2026-02-24.md](assessments/CONSOLIDATED_GAP_IMPLEMENTATION_PLAN_2026-02-24.md) | 587 | Consolidated gap implementation plan |
-| [UX_WORKFLOW_ASSESSMENT.md](assessments/UX_WORKFLOW_ASSESSMENT.md) | 549 | UX workflow assessment |
 | [UNIFIED_GAP_REMEDIATION_PLAN_2026-02-24.md](assessments/UNIFIED_GAP_REMEDIATION_PLAN_2026-02-24.md) | 545 | Unified gap remediation plan |
-| [UX_AUDIT_PART2_IA_FLOWS.md](assessments/UX_AUDIT_PART2_IA_FLOWS.md) | 526 | UX audit part 2 — information architecture and flows |
-| [PRODUCTION-READINESS.md](assessments/PRODUCTION-READINESS.md) | 434 | Production readiness build guide |
 | [PROTOTYPE_READINESS_2026-02-17.md](assessments/PROTOTYPE_READINESS_2026-02-17.md) | 415 | Prototype readiness assessment |
 | [PANEL-REVIEW.md](assessments/PANEL-REVIEW.md) | 412 | Independent critical panel review |
 | [STAKEHOLDER_ASSESSMENT.md](assessments/STAKEHOLDER_ASSESSMENT.md) | 411 | Stakeholder assessment |
@@ -302,10 +292,8 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [HOSTILE-STRESS-TEST.md](assessments/HOSTILE-STRESS-TEST.md) | 346 | Hostile red-team stress test |
 | [TRADE_SECRET_AND_DEBT_MANAGEMENT_STRATEGY_2026-02-21.md](assessments/TRADE_SECRET_AND_DEBT_MANAGEMENT_STRATEGY_2026-02-21.md) | 343 | Trade secret and tech debt management strategy |
 | [INTEGRATION_CONNECTIVITY_ASSESSMENT.md](assessments/INTEGRATION_CONNECTIVITY_ASSESSMENT.md) | 341 | Integration connectivity assessment |
-| [UX_AUDIT_PART1_HEURISTICS.md](assessments/UX_AUDIT_PART1_HEURISTICS.md) | 339 | UX audit part 1 — heuristic evaluation |
 | [CERTIFICATION_AUDIT_2026-02-20.md](assessments/CERTIFICATION_AUDIT_2026-02-20.md) | 337 | Certification readiness audit |
 | [PLACEHOLDER_TEXT_AUDIT.md](assessments/PLACEHOLDER_TEXT_AUDIT.md) | 330 | Placeholder text audit |
-| [PRODUCTION_STRUCTURAL_CHANGES.md](assessments/PRODUCTION_STRUCTURAL_CHANGES.md) | 310 | Production structural changes register |
 | [PILLAR_ASSESSMENT_2026-02-21.md](assessments/PILLAR_ASSESSMENT_2026-02-21.md) | 307 | Pillar assessment |
 | [SECURITY_PRIVACY_LEGAL_ASSESSMENT.md](assessments/SECURITY_PRIVACY_LEGAL_ASSESSMENT.md) | 305 | Security, privacy, and legal assessment |
 | [PROCESS_MECHANICS_AUDIT.md](assessments/PROCESS_MECHANICS_AUDIT.md) | 283 | APGMS process mechanics audit (business logic, tax formulas) |
@@ -322,14 +310,11 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [STRESS_TEST_REPORT.md](assessments/STRESS_TEST_REPORT.md) | 232 | Full-stack stress test report |
 | [GIT_AND_GITHUB_PRACTICES_AUDIT.md](assessments/GIT_AND_GITHUB_PRACTICES_AUDIT.md) | 222 | Git and GitHub practices audit |
 | [AUDIT-react-mutations-context.md](assessments/AUDIT-react-mutations-context.md) | 218 | React mutations and context audit |
-| [UX_AUDIT_2026-02-18.md](assessments/UX_AUDIT_2026-02-18.md) | 215 | UX audit (18 Feb 2026) |
 | [VALUATION_ASSESSMENT_2026-02-21.md](assessments/VALUATION_ASSESSMENT_2026-02-21.md) | 210 | Valuation assessment |
-| [COMPETITIVE_FEATURE_ANALYSIS.md](assessments/COMPETITIVE_FEATURE_ANALYSIS.md) | 207 | Competitive feature analysis |
-| [COMPETITIVE_GAP_ANALYSIS_2026-02-21.md](assessments/COMPETITIVE_GAP_ANALYSIS_2026-02-21.md) | 200 | Competitive gap analysis |
 | [DEVELOPMENT_EFFORT_ESTIMATE.md](assessments/DEVELOPMENT_EFFORT_ESTIMATE.md) | 196 | Development effort estimate |
 | [TEST_OUTCOMES_REPORT.md](assessments/TEST_OUTCOMES_REPORT.md) | 195 | Test outcomes report |
 | [TESTING_CONFIDENCE_FRAMEWORK.md](assessments/TESTING_CONFIDENCE_FRAMEWORK.md) | 188 | Testing confidence framework |
-| [PRODUCTION_READINESS_ASSESSMENT.md](assessments/PRODUCTION_READINESS_ASSESSMENT.md) | 186 | Market viability assessment |
+| [PRODUCTION_READINESS_ASSESSMENT.md](assessments/PRODUCTION_READINESS_ASSESSMENT.md) | 1,632 | Production readiness assessment (merged from 5 sources) |
 | [EVIDENCE_PACK_VERIFIER_EXPLAINED_2026-02-21.md](assessments/EVIDENCE_PACK_VERIFIER_EXPLAINED_2026-02-21.md) | 169 | Evidence pack verifier explained |
 | [ASSESSMENT_CURRENCY_REPORT_2026-02-24.md](assessments/ASSESSMENT_CURRENCY_REPORT_2026-02-24.md) | 150 | Assessment currency report |
 | [REPO_HEALTH_AUDIT_2026-02-15.md](assessments/REPO_HEALTH_AUDIT_2026-02-15.md) | 127 | Repository health audit (8.5/10) |
@@ -338,7 +323,6 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [URL_REPLACEMENTS_2026-02-18.md](assessments/URL_REPLACEMENTS_2026-02-18.md) | 112 | URL replacements register |
 | [DOCUMENTATION_GAP_ANALYSIS.md](assessments/DOCUMENTATION_GAP_ANALYSIS.md) | 111 | Documentation gap analysis |
 | [PHASE_1_COMPLETION_REPORT.md](assessments/PHASE_1_COMPLETION_REPORT.md) | 102 | UX Phase 1 completion report |
-| [WIZARD_PRODUCTION_GAPS.md](assessments/WIZARD_PRODUCTION_GAPS.md) | 102 | Wizard production gaps |
 | [PHASE_3_COMPLETION_REPORT.md](assessments/PHASE_3_COMPLETION_REPORT.md) | 99 | UX Phase 3 completion report |
 | [PHASE_2_COMPLETION_REPORT.md](assessments/PHASE_2_COMPLETION_REPORT.md) | 69 | UX Phase 2 completion report |
 | [PRICING_STRATEGY_ASSESSMENT_2026-02-25.md](assessments/PRICING_STRATEGY_ASSESSMENT_2026-02-25.md) | 796 | Pricing strategy specialist assessment |
@@ -348,7 +332,6 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md](assessments/CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md) | 646 | Customer success specialist assessment |
 | [CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md](assessments/CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md) | 610 | Content and copywriting specialist assessment |
 | [ACCESSIBILITY_ASSESSMENT_2026-02-25.md](assessments/ACCESSIBILITY_ASSESSMENT_2026-02-25.md) | 604 | Accessibility specialist assessment |
-| [APP_DESIGN_ASSESSMENT_2026-02-25.md](assessments/APP_DESIGN_ASSESSMENT_2026-02-25.md) | 239 | App design specialist assessment |
 | [DESIGN_STRATEGY_ADVICE_2026-02-25.md](assessments/DESIGN_STRATEGY_ADVICE_2026-02-25.md) | 51 | Design strategy advice |
 | [url-report.md](assessments/url-report.md) | 65 | URL audit report |
 
@@ -410,15 +393,14 @@ Strategic documents for leadership and investors.
 
 ---
 
-## Demo (3 docs)
+## Demo (2 docs)
 
 Demo environment setup, scripts, and test scenarios.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
 | [DEMO-SCRIPT.md](demo/DEMO-SCRIPT.md) | 823 | Full demo recording script (48 scenes, OBS Studio) |
-| [DEMO_GUIDE.md](demo/DEMO_GUIDE.md) | 302 | Demo setup guide (full stack and client-only modes) |
-| [STRESS_AND_EDGE_CASES.md](demo/STRESS_AND_EDGE_CASES.md) | 226 | Stress test and edge case scenarios |
+| [DEMO_GUIDE.md](demo/DEMO_GUIDE.md) | 372 | Demo setup guide, stress tests, and edge cases (merged) |
 
 ---
 

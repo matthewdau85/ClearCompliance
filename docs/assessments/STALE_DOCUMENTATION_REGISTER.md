@@ -96,7 +96,7 @@
 
 ---
 
-### 5. `docs/assessments/PRODUCTION_STRUCTURAL_CHANGES.md`
+### 5. `docs/assessments/PRODUCTION_READINESS_ASSESSMENT.md` (was PRODUCTION_STRUCTURAL_CHANGES.md)
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
@@ -173,7 +173,7 @@
 
 ---
 
-### 12. `docs/assessments/UX_WORKFLOW_ASSESSMENT.md`
+### 12. `docs/assessments/UX_COMPREHENSIVE_AUDIT_2026-02-28.md` (was UX_WORKFLOW_ASSESSMENT.md)
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
@@ -392,7 +392,7 @@ None of the 24 stale files mention these recently implemented features:
 18. **STRATEGIC-SYNTHESIS.md**
 19. **CODEBASE_AUDIT_FIX_PLAN.md**
 20. **TEST_OUTCOMES_REPORT.md**
-21. **UX_WORKFLOW_ASSESSMENT.md**
+21. **UX_COMPREHENSIVE_AUDIT_2026-02-28.md** (was UX_WORKFLOW_ASSESSMENT.md)
 22. **REPO_HEALTH_AUDIT_2026-02-15.md**
-23. **PRODUCTION_STRUCTURAL_CHANGES.md**
+23. **PRODUCTION_READINESS_ASSESSMENT.md** (was PRODUCTION_STRUCTURAL_CHANGES.md)
 24. **STAKEHOLDER_ASSESSMENT.md**

@@ -198,7 +198,7 @@ Violations of this policy may result in:
 | Privacy Impact Assessment | PIA-001 |
 | Secure SDLC Policy | SDLC-001 |
 | Data Retention & Destruction Policy | DRP-001 |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Key Rotation Runbook | `docs/runbooks/key-rotation.md` |
 | Threat Model (Baseline) | `docs/security/threat-model.md` |
 | Threat Model (APGMS) | `docs/security/threat-model.md` |

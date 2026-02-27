@@ -38,7 +38,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.2 | Information security roles and responsibilities | Implemented | Roles defined in ISP-001 Section 6 | ISP-001 |
 | A.5.3 | Segregation of duties | Implemented | RBAC with 6 roles; no unrestricted access | RBAC capability map |
 | A.5.4 | Management responsibilities | Implemented | Executive commitment in ISP-001 Section 5 | ISP-001 |
-| A.5.5 | Contact with authorities | Implemented | Regulator notification templates in IR runbook | `docs/governance/incident-response.md` |
+| A.5.5 | Contact with authorities | Implemented | Regulator notification templates in IR runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | A.5.6 | Contact with special interest groups | Partially Implemented | Dependabot for CVE feeds; no formal CERT membership | Dependabot config |
 | A.5.7 | Threat intelligence | Partially Implemented | Automated CVE scanning (6 scanners); manual advisory review | `.github/workflows/security.yml` |
 | A.5.8 | Information security in project management | Implemented | Secure SDLC Policy with gates at each phase | SDLC-001 |

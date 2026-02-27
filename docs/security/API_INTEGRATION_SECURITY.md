@@ -582,7 +582,7 @@ ClearCompliance maps controls to SOC 2 Trust Services Criteria across all five c
 | Confidentiality | Sections 3, 4, 8 (encryption, TLS, isolation) |
 | Privacy        | Section 8, 10 (tenant isolation, breach notification) |
 
-Full mapping: `docs/assurance/soc2-tsc-mapping.md`.
+Full mapping: `docs/compliance/SOC2_READINESS_ASSESSMENT.md`.
 
 ### 11.5 Privacy Act 1988 / Australian Privacy Principles
 

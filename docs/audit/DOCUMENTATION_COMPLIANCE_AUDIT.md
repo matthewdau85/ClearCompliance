@@ -55,7 +55,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 |--------|-------|------|--------|---------|
 | DSP-001 | DSP OSF Mapping Matrix | `docs/compliance/dsp-osf-mapping.md` | Present | 4.6 |
 | ISO-SOA-001 | ISO 27001 Statement of Applicability | `docs/compliance/iso27001-soa.md` | Present | 4.6 |
-| SOC2-001 | SOC 2 TSC Mapping | `docs/compliance/soc2-tsc-mapping.md` | Present | 4.6 |
+| SOC2-001 | SOC 2 TSC Mapping | `docs/compliance/SOC2_READINESS_ASSESSMENT.md` | Present | 4.6 |
 | PIA-001 | Privacy Impact Assessment | `docs/compliance/privacy-impact-assessment.md` | Present | 4.0 |
 | CDS-001 | Customer Data Segregation | `docs/compliance/customer-data-segregation.md` | Present | 4.6 |
 
@@ -65,7 +65,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 
 | Title | File | Status | Quality |
 |-------|------|--------|---------|
-| Incident Response | `docs/governance/incident-response.md` | Present | 4.5 |
+| Incident Response | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` | Present | 4.5 |
 | Key Rotation | `docs/runbooks/key-rotation.md` | Present | 4.0 |
 | Scaling | `docs/runbooks/scaling.md` | Present | 4.0 |
 | Database Maintenance | `docs/runbooks/database-maintenance.md` | Present | 5.0 |
@@ -134,7 +134,7 @@ ClearCompliance APGMS maintains **Level 4 (Managed) documentation maturity** wit
 | D8: Supplier Management | **Compliant** | VMP-001, vendor register |
 | D9: Asset Management | **Compliant** | DRP-001 |
 | D10: Business Continuity | **Compliant** | DRBCP-001, AWS DR runbook (RTO 1h, RPO 1h) |
-| D11: Incident Response | **Compliant** | incident-response.md, aws-operations.md |
+| D11: Incident Response | **Compliant** | INCIDENT_AND_BREACH_RESPONSE_PLAN.md, aws-operations.md |
 | D12: Compliance & Audit | **Compliant** | DSP-001, ISO-SOA-001, SOC2-001 |
 
 ### DSP OSF Summary

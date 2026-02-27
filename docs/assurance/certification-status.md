@@ -41,7 +41,7 @@ SOC 2 Type II evaluates controls across five Trust Service Criteria (TSC). The f
 | Criterion | Control Description | Status | Evidence |
 |-----------|-------------------|--------|----------|
 | CC2.1 | Information quality: Structured logging with correlation IDs | Implemented | Pino logger configuration in `server.ts` |
-| CC2.2 | Internal communication: Incident response plan with severity classification | Documented | `docs/governance/incident-response.md` |
+| CC2.2 | Internal communication: Incident response plan with severity classification | Documented | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | CC2.3 | External communication: API error responses follow RFC 7807 Problem Details | Implemented | `errorHandler.ts`, API response schemas |
 
 #### CC3: Risk Assessment
@@ -263,7 +263,7 @@ The following table provides a cross-reference of evidence artefacts supporting 
 | EV-009 | Dependabot configuration | `.github/dependabot.yml` | CC4.2, A.15 |
 | EV-010 | Infrastructure as Code | `infra/terraform/` | CC6.4, CC9.1 |
 | EV-011 | Encryption module | `packages/shared/src/crypto/encryption.ts` | CC7.3, A.10 |
-| EV-012 | Incident response plan | `docs/governance/incident-response.md` | CC7.2, A.16 |
+| EV-012 | Incident response plan | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` | CC7.2, A.16 |
 | EV-013 | Audit log model | `infra/prisma/schema.prisma` (AuditLog) | CC1.5, CC8.1, A.12 |
 | EV-014 | Tax coefficient tables | `packages/plugins/src/coefficients/` | CC8.1, A.18 |
 | EV-015 | Audit report | `docs/assurance/audit-report.md` (QA-AR-001) | CC1.2, CC3.1 |

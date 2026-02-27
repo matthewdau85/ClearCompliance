@@ -106,7 +106,7 @@ This PIA must be reviewed:
 | Privacy Policy | PP-001 (`docs/governance/privacy-policy.md`) |
 | Information Security Policy | ISP-001 (`docs/governance/information-security-policy.md`) |
 | Data Retention & Destruction Policy | DRP-001 (`docs/governance/data-retention-policy.md`) |
-| Incident Response Runbook | `docs/governance/incident-response.md` |
+| Incident Response Runbook | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 | Customer Data Segregation | `docs/compliance/customer-data-segregation.md` |
 
 ---
