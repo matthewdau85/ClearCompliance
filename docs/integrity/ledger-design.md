@@ -193,7 +193,7 @@ The Prisma middleware stack executes in registration order. The immutability mid
 |----------|-----------|---------|
 | 1 (first) | Immutability | Blocks update/delete on LedgerEntry and AuditLog |
 | 2 | Soft Delete | Converts hard delete to `SET deletedAt` for Account, Obligation, Alert, Incident |
-| 3 (last) | Tenant Isolation | Auto-injects `organisationId` filter on 24 tenant-scoped models |
+| 3 (last) | Tenant Isolation | Auto-injects `organisationId` filter on 34 tenant-scoped models |
 
 ### 3.4 Correction Mechanism
 

@@ -6,7 +6,7 @@ This roadmap shows the high-level phases for the APGMS MVP. For detailed impleme
 - ✅ Docs pack present (DECISIONS.md, CRYPTO_CANONICALIZATION.md, THREAT_MODEL.md, APGMS docs)
 - ✅ No CI until deterministic commands exist
 - ✅ Plan file for bootstrap choices (`.repo-bootstrap/plan.json`)
-- ✅ Git repo initialized on `dev` branch
+- ✅ Git repo initialized on `main` branch
 
 ## Phase 1: Core skeleton ✅ COMPLETE
 - ✅ Shared utils (canonical JSON, SHA-256 hashing) - **Phase A complete**

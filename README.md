@@ -124,7 +124,7 @@ ClearCompliance/
 
 ### Webapp
 - React 18 + Vite 5 + TailwindCSS + Recharts visualizations
-- 31 pages with collapsible sidebar navigation
+- 50 pages with collapsible sidebar navigation
 - JWT auth (login/signup) with 5-step startup wizard (progress indicator, skip links, sample data)
 - Client-side demo mode (DemoApiClient with 25+ data categories, no backend required)
 - Interactive guided tour with spotlight overlay

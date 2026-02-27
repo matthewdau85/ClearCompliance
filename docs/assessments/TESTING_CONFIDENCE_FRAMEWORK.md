@@ -40,7 +40,7 @@
 - **Immutability is enforced** — middleware correctly blocks update/delete on ledger entries and audit logs
 - **Tenant isolation works** — cross-tenant reads/writes are detected and rejected
 - **Auth middleware is correct** — JWT verification, header fallback disabled in production, agent switching
-- **RBAC is correct** — 48 actions mapped to 6 roles with explicit capability sets
+- **RBAC is correct** — 49 actions mapped to 6 roles with explicit capability sets
 - **State machines enforce transitions** — invalid period transitions are rejected
 - **BAS field mapping is correct** — ledger entry types map to correct BAS fields
 - **Idempotency keys prevent duplicates** — deterministic keys for financial operations
@@ -136,7 +136,7 @@ If any quarter has a discrepancy:
 | **Hash-chained audit trail** | Proves what happened when | Every action recorded with hash chain — tamper-evident record |
 | **Evidence pack signing** | Proves data integrity | Ed25519 digital signatures on period snapshots |
 | **Two-step BAS lodgment** | Prevents accidental filing | "Record BAS" → separate "Confirm ATO Lodgment" with manual reference entry |
-| **Role-based access** | Prevents unauthorized actions | 6 roles, 48 permissions, privilege-sensitive action logging |
+| **Role-based access** | Prevents unauthorized actions | 6 roles, 49 actions, privilege-sensitive action logging |
 | **Tenant isolation** | Prevents data leakage | 3-layer isolation with default-deny semantics |
 
 ### Must add before real clients

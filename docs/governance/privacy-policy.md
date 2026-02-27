@@ -95,7 +95,7 @@ All personal information is stored in PostgreSQL databases hosted within Austral
 |---------|-------------|
 | Encryption at rest | AES-256-GCM for sensitive credentials; database-level encryption |
 | Encryption in transit | TLS 1.3 for all connections; HSTS enforced |
-| Access control | Role-Based Access Control with 5 roles and capability mapping |
+| Access control | Role-Based Access Control with 6 roles and capability mapping |
 | Tenant isolation | Server-side organisation scoping on all database queries (45 models) |
 | Audit trail | Hash-chained, immutable audit log of all data access and modifications |
 | Evidence integrity | ED25519 digital signatures and SHA-256 checksums on evidence packs |

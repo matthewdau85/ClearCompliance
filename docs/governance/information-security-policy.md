@@ -100,7 +100,7 @@ The ClearCompliance executive leadership commits to:
 ## 8. Security Controls Framework
 
 ### 8.1 Access Control
-- Role-Based Access Control (RBAC) with capability mapping across 5 roles
+- Role-Based Access Control (RBAC) with capability mapping across 6 roles
 - Multi-tenant data isolation via Prisma middleware (45 models)
 - Server-side organisation scoping — tenant ID derived from authentication context, never from client input
 - Cross-tenant access returns HTTP 404 (not 403) to prevent enumeration

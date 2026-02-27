@@ -333,7 +333,7 @@ The Prisma middleware stack (registered in `prisma.ts`) enforces:
 
 1. **Immutability**: Blocks `update` and `delete` operations on `LedgerEntry` and `AuditLog` models.
 2. **Soft Delete**: Converts `delete` to `update(deletedAt)` for `Account`, `Obligation`, `Alert`, and `Incident` models.
-3. **Tenant Isolation**: Auto-injects `organisationId` filter on all queries for 24 tenant-scoped models.
+3. **Tenant Isolation**: Auto-injects `organisationId` filter on all queries for 34 tenant-scoped models.
 
 Any attempt to bypass these constraints generates an error that should be logged and investigated.
 

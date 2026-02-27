@@ -107,7 +107,7 @@
 | 1 | JWT authentication with 15-min access tokens, 7-day refresh tokens, bcrypt(12) | MET | SHA-256 hashed refresh tokens |
 | 2 | Header-based auth disabled in production | MET | Programmatically enforced |
 | 3 | RBAC with 6 roles and 49 actions; static capability matrix | MET | Compile-time constants, authorizeOrThrow() on all routes |
-| 4 | Cross-tenant isolation on 24 tenant-scoped models | MET | AsyncLocalStorage + Prisma middleware; default-deny |
+| 4 | Cross-tenant isolation on 34 tenant-scoped models | MET | AsyncLocalStorage + Prisma middleware; default-deny |
 | 5 | AES-256-GCM for connector credentials | MET | Per-encryption random IV |
 | 6 | TLS 1.3 in transit | MET | HTTPS enforced; HSTS headers |
 | 7 | Ed25519 digital signatures on evidence packs | MET | EVIDENCE_SIGNING_KEY required at production startup |

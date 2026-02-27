@@ -99,7 +99,7 @@ The following schedule ensures all ISO 27001 clauses and Annex A control groups 
 | Audit ID | Area | ISO Reference | Scope | Auditor | Target Date |
 |----------|------|--------------|-------|---------|-------------|
 | AUD-2026-Q1-01 | ISMS establishment | Clause 4, 5 | Verify ISMS scope, context analysis, leadership commitment, policy approval | CISO | Mar 2026 |
-| AUD-2026-Q1-02 | Access control | A.5.15-A.5.18, A.8.2-A.8.5 | RBAC implementation (6 roles, 48 actions); tenant isolation (34 models); JWT authentication; refresh token security | External consultant | Mar 2026 |
+| AUD-2026-Q1-02 | Access control | A.5.15-A.5.18, A.8.2-A.8.5 | RBAC implementation (6 roles, 49 actions); tenant isolation (34 models); JWT authentication; refresh token security | External consultant | Mar 2026 |
 | AUD-2026-Q1-03 | Cryptographic controls | A.8.24 | Ed25519 evidence signing; SHA-256 hashing; bcrypt password storage; TLS configuration; key management practices | External consultant | Mar 2026 |
 | AUD-2026-Q1-04 | Information security policies | A.5.1-A.5.4 | Review all governance documents for completeness, currency, and approval | CISO | Mar 2026 |
 

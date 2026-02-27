@@ -66,7 +66,7 @@ Reversal:  { id: "def", amountCents: -50000, entryType: "REVERSAL", metadata: { 
 Node.js `AsyncLocalStorage` maintains a request-scoped `organisationId` via `setTenantContext()`. This is set by the auth middleware after JWT verification or header-based auth. `AsyncLocalStorage` guarantees that concurrent requests on the same Node.js thread cannot contaminate each other's tenant context.
 
 **Level 2 -- Query Injection:**
-The Prisma middleware intercepts all database operations. For the 21 tenant-scoped models listed below, the middleware automatically injects `organisationId` into query `where` clauses (reads) and `data` payloads (creates):
+The Prisma middleware intercepts all database operations. For the 34 tenant-scoped models listed below, the middleware automatically injects `organisationId` into query `where` clauses (reads) and `data` payloads (creates):
 
 | # | Model | # | Model |
 |---|---|---|---|
@@ -266,7 +266,7 @@ The `verifyChain(organisationId)` method walks all events in chronological order
 
 | Role | Description | Approximate Grant Count |
 |---|---|---|
-| `OWNER` | Organisation owner, full access | 40 actions |
+| `OWNER` | Organisation owner, full access | 49 actions |
 | `ADMIN` | Administrative user, most access except ownership actions | 36 actions |
 | `MEMBER` | Standard user, read + limited write | 24 actions |
 | `AGENT` | Tax agent, client management + scoped write | 34 actions |

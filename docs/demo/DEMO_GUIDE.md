@@ -62,7 +62,7 @@ pnpm dev
 # → http://localhost:5173 with full mock data
 ```
 
-The webapp's `DemoApiClient` provides comprehensive mock data for all 25+ pages:
+The webapp's `DemoApiClient` provides comprehensive mock data for all 50 pages:
 - 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
 - 17 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData)
 - 3 active integrations, 8 alerts, 10 obligations

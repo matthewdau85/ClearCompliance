@@ -129,7 +129,7 @@ Plus: `GET /health` (unauthenticated), `GET /health/ready` (rate-limited).
 |---------|---------------|
 | Authentication | JWT HS256 access tokens (15min) + SHA-256 hashed refresh tokens (7 days) |
 | MFA | TOTP (otplib, AES-256-GCM encrypted secrets) + WebAuthn (FIDO2 hardware keys) |
-| RBAC | 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR, AUDITOR), 48 actions, `authorizeOrThrow()` on every route |
+| RBAC | 6 roles (OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM), 49 actions, `authorizeOrThrow()` on every route |
 | Tenant isolation | Prisma middleware auto-injects `organisationId` on 45 models via AsyncLocalStorage |
 | Immutability | LedgerEntry + AuditLog: update/delete blocked at middleware |
 | Soft delete | Account, Obligation, Alert, Incident: `deletedAt` pattern |

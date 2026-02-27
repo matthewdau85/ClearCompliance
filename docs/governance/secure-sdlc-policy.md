@@ -78,7 +78,7 @@ This policy applies to all software developed, maintained, or deployed by ClearC
 | Tax determinism tests | Tax calculators | Vitest golden fixtures | Every commit (CI) |
 | Tenant isolation tests | Cross-tenant access | Vitest integration | Every commit (CI) |
 | RBAC tests | Role-capability enforcement | Vitest unit | Every commit (CI) |
-| SAST | Source code analysis | CodeQL | Every push to dev/main |
+| SAST | Source code analysis | CodeQL | Every push to main |
 | SCA | Dependency vulnerabilities | Snyk | Every push + weekly scan |
 | Secret scanning | Leaked credentials | Gitleaks, TruffleHog | Every push |
 | Container scanning | Docker image CVEs | Trivy, Grype | Every build |

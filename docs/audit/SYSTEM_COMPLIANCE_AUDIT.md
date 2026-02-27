@@ -21,7 +21,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | 2 | CI Pipeline | 5 | 5 | 7 workflows: test, build, deploy, deploy-aws, security, release, terraform-plan |
 | 3 | Security Scanners | 5 | 5 | 7 scanners: npm audit, Snyk, CodeQL, Gitleaks, licence-checker, ESLint, SBOM |
 | 4 | Prisma Schema | 5 | 5 | 45 Prisma models, 23 enums, 40+ indexes |
-| 5 | RBAC | 5 | 5 | 5 roles, 80+ actions, authorizeOrThrow |
+| 5 | RBAC | 5 | 5 | 6 roles, 49 actions, authorizeOrThrow |
 | 6 | Tenant Isolation | 5 | 5 | 3-layer Prisma middleware, 34 tenant-scoped models |
 | 7 | Cryptography | 5 | 5 | AES-256-GCM, ED25519, SHA-256 |
 | 8 | Rate Limiting | 4 | 5 | In-memory only; Redis store documented in architecture |
@@ -45,7 +45,7 @@ ClearCompliance APGMS demonstrates strong system-level compliance maturity with 
 | connectors | 113 | 6 | Connector adapters, validation, error handling |
 | **Total** | **2,764** | **153** | |
 
-All tests passing on `dev` branch.
+All tests passing on `main` branch.
 
 ### 2. CI Pipeline (5/5)
 
@@ -83,7 +83,7 @@ Features: PostgreSQL service container with health checks, Codecov uploads, GHA 
 
 ### 5. RBAC (5/5)
 
-- **5 roles:** OWNER, ADMIN, MEMBER, REGULATOR_READONLY, SYSTEM
+- **6 roles:** OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM
 - **80+ capability actions** in `CAPABILITY_MAP`
 - **Functions:** `authorizeOrThrow()`, `AuthorizationError`
 - **Enforcement:** Route-level middleware on all mutation endpoints

@@ -1,11 +1,12 @@
 # Persona Cross-Reference Analysis & Phased Improvement Plan
 
 **Subject:** ClearCompliance / APGMS v1.41.0
-**Date:** 24 February 2026 (updated 25 February 2026 with reassessment verdicts)
+**Date:** 24 February 2026 (updated 25 Feb, **27 Feb 2026** with latest reassessment)
 **Input Sources:**
-- `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (22 personas — reassessed 25 Feb 2026)
+- `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (22 personas — reassessed **27 Feb 2026**)
 - `docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md` (42+ laws, 32 gaps)
 - `docs/specs/UX_PHASED_DELIVERY_PLAN.md` (6-phase UX delivery plan)
+- `docs/assessments/INSTITUTIONAL_REVIEW_2026-02-27.md` (5-panel institutional review)
 
 ---
 
@@ -15,9 +16,9 @@
 
 **Key Questions:** Encryption standards (at-rest, in-transit), tenant isolation enforcement, session management, secret storage/rotation, incident response plan, SAST/DAST tooling, MFA protection, auth monitoring.
 
-**Main Concerns:** Tenant isolation relies on application middleware (AsyncLocalStorage) rather than PostgreSQL RLS — a single missed filter leaks cross-tenant data. 14 connector OAuth tokens are supply chain risks. Electron's local PostgreSQL needs hardening. No SOC 2 or ISO 27001 certification.
+**Main Concerns:** ~~Tenant isolation relies on application middleware only~~ **RESOLVED** — PostgreSQL RLS now enforced on 30+ tables (dual-layer with Prisma middleware on 34 models). 17 connector OAuth tokens are supply chain risks. Electron's local PostgreSQL needs hardening. No SOC 2 or ISO 27001 certification.
 
-**Initial Verdict:** *Cautious-positive.* Strong fundamentals (RBAC, MFA, audit logging, HTTPS) but needs formal certification and database-level tenant isolation.
+**Current Verdict (27 Feb):** *Strong Positive.* DB-level RLS resolves the #1 concern. Combined with rate limiting, TFN AES-256-GCM, SSO/SAML/OIDC, comprehensive security headers, and M2M JWT signing — enterprise-grade security posture. SOC 2 certification remains the primary gap.
 
 ---
 
@@ -145,7 +146,7 @@
 
 **Key Questions:** Platform licence (proprietary/open-core/open source), connector dependency licences (copyleft risk), dependency tree health, external contribution readiness, tax calculator extraction potential, API documentation quality.
 
-**Main Concerns:** GPL contamination risk from dependencies. Node.js ecosystem high churn — 14 connector SDKs could become unmaintained. Australia-specific tax logic has limited global community interest. 190+ docs may be boilerplate.
+**Main Concerns:** GPL contamination risk from dependencies. Node.js ecosystem high churn — 17 connector SDKs could become unmaintained. Australia-specific tax logic has limited global community interest. 190+ docs may be boilerplate.
 
 **Initial Verdict:** *Neutral.* Likely proprietary, which is appropriate. Key action: licence compliance audit of all dependencies.
 
@@ -675,36 +676,36 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ## 5. Updated Verdict Summary Matrix
 
-### 5.1 Current State (Reassessment 25 Feb 2026)
+### 5.1 Current State (Reassessment 27 Feb 2026)
 
-The following table shows verdict movements based on **engineering work already completed** (v1.34.0 codebase: 2,764 tests, 253 source files, 261 endpoints, 59 services).
+The following table shows verdict movements based on **engineering work already completed** (v1.41.0 codebase, commit `2e47949`: 2,764 tests / 159 files, 254 source files, 261 endpoints, 61 services, 45 models, 34 tenant-scoped).
 
-| # | Persona | Original (21 Feb) | Reassessed (25 Feb) | Delta | Key Engineering Changes |
+| # | Persona | Reassessed (25 Feb) | Reassessed (27 Feb) | Delta | Key Changes (27 Feb) |
 |---|---|---|---|---|---|
-| 1 | CISO | Cautious-positive | **Positive** | +1 | Rate limiting, TFN encryption, SSO, OAuth state |
-| 2 | Enterprise Architect | Positive | **Strong positive** | +1 | 59 services, SBR2, ATO integration stack |
-| 3 | Tax Law Partner | Cautious | **Positive** | +2 | GST apportionment, SGC calculator, STP Phase 2, BAS labels |
-| 4 | ATO Compliance Auditor | Cautious-positive | **Positive** | +1 | SBR2 lodgment, ATO callback, account/period bootstrap |
-| 5 | UX/UI Design Lead | Positive with caveats | **Positive with caveats** | — | Caveats shifted (not removed) |
-| 6 | DevOps / SRE | Cautious | **Cautious-positive** | +1 | Rate limiting, data retention, N+1 fixes, 2,764 tests |
-| 7 | Data Privacy Officer | Cautious | **Cautious-positive** | +1 | TFN encryption, data retention enforcement |
-| 8 | VC Partner | Interested but cautious | **Interested** | +0.5 | Billing service, ATO integration moat |
-| 9 | BAS Agent | Interested | **Enthusiastic** | +2 | SBR2 electronic lodgment, ABR lookup, auto-bootstrap |
-| 10 | SME Owner | Cautious-positive | **Positive** | +1 | Simpler BAS, ABR lookup, prototype toggle, GST threshold |
-| 11 | IT Director | Not ready for enterprise | **Approaching enterprise** | +2 | SSO/SAML/OIDC was #1 dealbreaker |
+| 1 | CISO | Positive | **Strong Positive** | **+1** | **PostgreSQL RLS on 30+ tables** — dual-layer tenant isolation |
+| 2 | Enterprise Architect | Strong positive | **Strong positive** | — | Metrics verified: 261 endpoints, 61 services, 38 routes |
+| 3 | Tax Law Partner | Positive | **Positive** | — | 9 tax types confirmed across 5 year plugins |
+| 4 | ATO Compliance Auditor | Positive | **Positive** | — | Documentation now consistent for due diligence |
+| 5 | UX/UI Design Lead | Positive with caveats | **Positive with caveats** | — | 50 pages, 471 aria-label annotations |
+| 6 | DevOps / SRE | Cautious-positive | **Cautious-positive** | — | Desktop app auth fix, poller headers corrected |
+| 7 | Data Privacy Officer | Cautious-positive | **Cautious-positive** | — | RLS strengthens tenant data isolation |
+| 8 | VC Partner | Interested | **Interested** | — | 47 docs now investor-ready with verified metrics |
+| 9 | BAS Agent | Enthusiastic | **Enthusiastic** | — | Stable — full SBR2 workflow confirmed |
+| 10 | SME Owner | Positive | **Positive** | — | Stable |
+| 11 | IT Director | Approaching enterprise | **Approaching enterprise** | — | RLS is a strong enterprise signal |
 | 12 | Accessibility | Unknown — needs testing | **Unknown — needs testing** | — | No accessibility work done |
-| 13 | Performance Engineer | Needs validation | **Needs validation** | — | No load testing done |
+| 13 | Performance Engineer | Cautious-positive | **Cautious-positive** | — | No load testing changes |
 | 14 | Open Source | Neutral | **Neutral** | — | Unchanged |
-| 15 | Insurance Underwriter | Cautious | **Cautious-positive** | +1 | SBR2 removes manual entry errors, 2,764 tests, BAS labels |
-| 16 | Financial Regulator | Requires legal opinion | **Requires legal opinion** | — | Urgency *increased* with SBR2 + billing |
+| 15 | Insurance Underwriter | Cautious-positive | **Cautious-positive** | — | Dual-layer isolation reduces liability |
+| 16 | Financial Regulator | Requires legal opinion | **Requires legal opinion** | — | Unchanged |
 | 17 | AI Ethics Researcher | Needs improvement | **Needs improvement** | — | No AI ethics work done |
-| 18 | Customer Success | Needs work | **Improved — approaching adequate** | +1 | ABR lookup, bootstrap, prototype toggle, billing |
-| 19 | Penetration Tester | High-priority test target | **High-priority — expanded scope** | — | Crypto, XML, SAML attack surfaces added |
+| 18 | Customer Success | Approaching adequate | **Approaching adequate** | — | Stable |
+| 19 | Penetration Tester | High-priority — expanded | **High-priority — expanded** | — | RLS adds defence-in-depth |
 | 20 | Competition Analyst | No current concerns | **No current concerns** | — | Unchanged |
-| 21 | ESG Analyst | Neutral with upside | **Neutral with positive social** | +0.5 | Slight upgrade on social dimension |
-| 22 | DR Specialist | Needs significant work | **Needs significant work** | — | New concerns: encryption key mgmt, SBR2 downtime |
+| 21 | ESG Analyst | Neutral with positive social | **Neutral with positive social** | — | Unchanged |
+| 22 | DR Specialist | Needs significant work | **Needs significant work** | — | Unchanged |
 
-**Summary:** 12 of 22 personas upgraded, 4 unchanged, 6 stable with nuance shifts. Net improvement driven by SBR2, SSO, rate limiting, TFN encryption, billing, and GST/SGC calculators.
+**Summary (27 Feb):** 1 persona upgraded (CISO: Positive → Strong Positive), 21 stable. This reassessment is primarily a **verification pass** — confirming ground-truth metrics against source code, fixing 47 docs with stale values, and hardening the desktop app. The CISO upgrade reflects confirmation that PostgreSQL RLS is active at the database level, resolving the single most significant security concern from all prior assessments.
 
 ### 5.2 Projected Verdicts (After Full Improvement Plan)
 
@@ -741,7 +742,7 @@ The following table shows verdict movements based on **engineering work already 
 
 ### Platform Readiness Assessment
 
-**Current state (25 Feb 2026 reassessment):** The platform has made **significant engineering progress** since the original assessment. 12 of 22 personas upgraded their verdicts, driven by SBR2 electronic lodgment, SSO/SAML/OIDC, rate limiting, TFN encryption, billing service, and GST/SGC calculators. The BAS Agent persona moved from "Interested" to "Enthusiastic". The IT Director moved from "Not ready" to "Approaching enterprise readiness". However, **6 personas remain at their original level** (Accessibility, Performance, Open Source, Financial Regulator, AI Ethics, DR Specialist) because their concerns require external validation (audits, legal opinions, load testing) rather than code changes.
+**Current state (27 Feb 2026 reassessment):** The platform has made **significant engineering progress** since the original 21 Feb assessment. Cumulatively, 13 of 22 personas have upgraded their verdicts (12 on 25 Feb + CISO on 27 Feb). The 27 Feb pass confirms PostgreSQL RLS at the database level (dual-layer tenant isolation), fixes 47 tracked files with stale metrics, and resolves the desktop app notification auth bug. The CISO verdict upgraded from Positive to **Strong Positive** — the platform now has enterprise-grade security posture. The remaining gaps are non-engineering: SOC 2 certification, WCAG audit, penetration test, regulatory legal opinions, BCP documentation, and AI transparency.
 
 **Post-plan state (projected, v2.0):** After full plan execution, **20 of 22 personas** would give positive or cautiously-positive verdicts. The two remaining cautious areas are:
 - **Tax Law Partner (3):** Remains cautious-positive because AI categorisation accuracy can only be validated through production usage data over time

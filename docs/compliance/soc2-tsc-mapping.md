@@ -71,7 +71,7 @@ The SOC 2 boundary includes:
 
 | Criterion | Description | Control | Evidence |
 |-----------|-------------|---------|----------|
-| CC6.1 | Logical access security software | RBAC (5 roles); `authorizeOrThrow()` on all routes | RBAC, route handlers |
+| CC6.1 | Logical access security software | RBAC (6 roles); `authorizeOrThrow()` on all routes | RBAC, route handlers |
 | CC6.2 | Registers and authorises new users | User-org binding; role assignment by OWNER/ADMIN | Auth context, RBAC |
 | CC6.3 | Authorises, modifies, or removes access | Token revocation; soft delete; role modification | RegulatorToken routes |
 | CC6.4 | Restricts physical access | Cloud-hosted; provider responsibility | Physical Security Statement |

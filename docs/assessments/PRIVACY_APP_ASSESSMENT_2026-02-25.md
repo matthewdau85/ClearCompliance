@@ -646,7 +646,7 @@ Before assessing each APP, the following personal information is held within the
 
 1. **Exceptional TFN handling.** The zero-storage, zero-logging approach with automated verification exceeds Privacy (TFN) Rule 2015 requirements. This is a standout control.
 
-2. **Robust multi-tenant isolation.** 31 models with AsyncLocalStorage-backed Prisma middleware, default-deny enforcement, and cross-tenant violation detection provide strong data segregation. The use of 404 responses (rather than 403) for cross-tenant access prevents resource enumeration.
+2. **Robust multi-tenant isolation.** 34 models with AsyncLocalStorage-backed Prisma middleware, default-deny enforcement, and cross-tenant violation detection provide strong data segregation. The use of 404 responses (rather than 403) for cross-tenant access prevents resource enumeration.
 
 3. **Comprehensive security controls.** Defence-in-depth with AES-256-GCM encryption, bcrypt password hashing, JWT with short expiry, MFA support, rate limiting, OWASP security headers, and session inactivity timeout.
 

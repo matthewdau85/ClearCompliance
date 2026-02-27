@@ -299,7 +299,7 @@ Data is stored in `%APPDATA%/apgms-desktop/`:
 | Authentication (JWT + refresh tokens) | 9/10 | Excellent |
 | Credential Encryption (AES-256-GCM) | 9.5/10 | Excellent |
 | Tenant Isolation (AsyncLocalStorage + Prisma middleware) | 9/10 | Excellent |
-| RBAC (48 actions, 6 roles) | 9.5/10 | Excellent |
+| RBAC (49 actions, 6 roles) | 9.5/10 | Excellent |
 | Input Validation (Zod schemas) | 8.5/10 | Strong |
 | Security Headers (CSP, HSTS, X-Frame-Options) | 8.5/10 | Strong |
 | Error Handling (no info leakage) | 9/10 | Excellent |
@@ -374,7 +374,7 @@ Immutability:   Prisma middleware + PostgreSQL triggers block update/delete
 ### RBAC Capability Matrix
 
 ```
-OWNER:              Full control (all 48 actions)
+OWNER:              Full control (all 49 actions)
 ADMIN:              All except org transfer, period reopen/delete, regulator tokens
 MEMBER:             Read most, create ledger/accounts, calculate allocations
 REGULATOR_READONLY: Evidence + audit read/verify only

@@ -36,7 +36,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 |---------|-------|--------|----------------|----------|
 | A.5.1 | Policies for information security | Implemented | ISP-001 with 6-monthly review cycle | `docs/governance/information-security-policy.md` |
 | A.5.2 | Information security roles and responsibilities | Implemented | Roles defined in ISP-001 Section 6 | ISP-001 |
-| A.5.3 | Segregation of duties | Implemented | RBAC with 5 roles; no unrestricted access | RBAC capability map |
+| A.5.3 | Segregation of duties | Implemented | RBAC with 6 roles; no unrestricted access | RBAC capability map |
 | A.5.4 | Management responsibilities | Implemented | Executive commitment in ISP-001 Section 5 | ISP-001 |
 | A.5.5 | Contact with authorities | Implemented | Regulator notification templates in IR runbook | `docs/governance/incident-response.md` |
 | A.5.6 | Contact with special interest groups | Partially Implemented | Dependabot for CVE feeds; no formal CERT membership | Dependabot config |
@@ -51,7 +51,7 @@ The ISMS scope covers the ClearCompliance APGMS platform: API Gateway, Webapp, s
 | A.5.15 | Access control | Implemented | RBAC + tenant isolation on 45 models | RBAC, Prisma middleware |
 | A.5.16 | Identity management | Partially Implemented | User-org binding; header auth (MVP) | Auth middleware |
 | A.5.17 | Authentication information | Partially Implemented | Regulator tokens hashed (SHA-256) | Token storage, auth middleware |
-| A.5.18 | Access rights | Implemented | 5 roles: OWNER, ADMIN, MEMBER, REG, SYS | RBAC implementation |
+| A.5.18 | Access rights | Implemented | 6 roles: OWNER, ADMIN, MEMBER, AGENT, REGULATOR_READONLY, SYSTEM | RBAC implementation |
 | A.5.19 | Supplier security | Implemented | VMP with assessment framework | VMP-001 |
 | A.5.20 | Supplier agreement security | Implemented | Standard security clauses | VMP-001 s4 |
 | A.5.21 | ICT supply chain security | Implemented | Snyk, Dependabot; licence compliance | CI pipeline |

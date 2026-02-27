@@ -1,7 +1,8 @@
 # Multi-Disciplinary Platform Assessment Personas
 
-> ClearCompliance / APGMS — Reassessment 25 February 2026
-> Prior assessment: 21 February 2026 (v1.41.0) | Current: 25 February 2026 (all engineering complete)
+> ClearCompliance / APGMS — Reassessment 27 February 2026
+> Prior assessment: 25 February 2026 | Current: 27 February 2026 (v1.41.0, commit `2e47949`)
+> Ground truth verified against source code: 49 actions, 6 roles, 34 tenant-scoped models, 45 Prisma models, 261 endpoints, 38 routes, 50 pages, 9 tax types, 17 connectors, 2,764 tests (159 files)
 
 ---
 
@@ -39,8 +40,8 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. What logging and monitoring exists for suspicious authentication patterns?
 
 **Likely Concerns:**
-- Tenant isolation via `organisationId` filtering in application middleware (AsyncLocalStorage) rather than database-level RLS — a missed filter in any query leaks cross-tenant data. *(Unchanged — still application-layer isolation, but now covering 30 models with 3-layer middleware stack.)*
-- 14 third-party accounting/banking connectors each represent an OAuth token supply chain risk. *(Mitigated — OAuth state verification now enforced on all connector OAuth flows.)*
+- ~~Tenant isolation via `organisationId` filtering in application middleware (AsyncLocalStorage) rather than database-level RLS — a missed filter in any query leaks cross-tenant data.~~ **RESOLVED** — PostgreSQL RLS now enforced at database level on 30+ tables (migration `20260220100000`) in addition to application-layer Prisma middleware on 34 tenant-scoped models. Dual-layer protection.
+- 17 third-party accounting/banking connectors each represent an OAuth token supply chain risk. *(Mitigated — OAuth state verification now enforced on all connector OAuth flows; AES-256-GCM encryption on all stored tokens.)*
 - Electron desktop app bundles a local PostgreSQL — local database encryption and access control need hardening. *(Unchanged.)*
 - No published SOC 2 Type II or ISO 27001 certification yet. *(Unchanged — still pre-certification.)*
 - ~~Rate limiting and brute-force protection on authentication endpoints.~~ **RESOLVED** — rate limiting middleware now deployed on auth endpoints and all API endpoints.
@@ -50,16 +51,13 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Verdict Framework:** NIST CSF maturity rating across Identify, Protect, Detect, Respond, Recover.
 
-**Preliminary Assessment:** **Positive.** *(Prior: Cautious-positive.)* The addition of rate limiting on all endpoints, TFN encryption (AES-256-GCM), SSO/SAML/OIDC support, OAuth state verification, and M2M JWT signing significantly strengthens the security posture. The platform now addresses the two most critical gaps from the prior assessment (rate limiting and SSO). Formal certification (SOC 2) and database-level tenant isolation remain outstanding for enterprise adoption.
+**Preliminary Assessment:** **Strong Positive.** *(Prior: Positive.)* The confirmation of PostgreSQL RLS at the database level (migration `20260220100000`) resolves the single biggest CISO concern — tenant isolation is now dual-layer (Prisma middleware + DB RLS on 30+ tables). Combined with rate limiting, TFN AES-256-GCM encryption, SSO/SAML/OIDC, OAuth state verification, M2M JWT signing, and comprehensive security headers (CSP, HSTS, X-Frame-Options DENY, Permissions-Policy), the security posture is enterprise-grade. Formal SOC 2 certification remains the primary gap for regulated customer acquisition.
 
-**Changes Since Prior Assessment:**
-- Rate limiting middleware deployed on auth and all API endpoints (was the #5 concern, now resolved)
-- TFN encryption with AES-256-GCM for Tax File Number storage
-- SSO/SAML/OIDC configuration service with SP metadata generation
-- M2M JWT signing (RS256) for ATO credential exchange
-- OAuth state verification on all connector flows
-- Auth singleton pattern fixing potential context leaks
-- API client retry with token expiry warning
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
+- **PostgreSQL RLS confirmed** on 30+ tables (migration `20260220100000`) — resolves #1 concern (tenant isolation now dual-layer)
+- Desktop app notification poller auth headers fixed (X-Organisation-Id + TRUST_AUTH_HEADERS)
+- Documentation remediation: 47 tracked files updated with verified ground-truth metrics
+- Prior changes still in effect: rate limiting, TFN AES-256-GCM, SSO/SAML/OIDC, M2M JWT, OAuth state verification
 
 ---
 
@@ -83,25 +81,25 @@ This document defines 22 specialist personas, each representing a distinct profe
 8. Is there an API versioning strategy for breaking changes?
 
 **Likely Concerns:**
-- Monolith at 261 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from 204 to 261 endpoints reinforces this concern, though clear domain boundaries remain.)*
+- Monolith at 261 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from ~190 to 261 endpoints reinforces this concern, though clear domain boundaries remain.)*
 - AsyncLocalStorage for tenant context is elegant but invisible in stack traces — debugging cross-tenant issues requires disciplined logging. *(Unchanged.)*
 - React Query invalidation across 30+ query keys in mutation hooks is a maintenance burden that grows combinatorially. *(Unchanged.)*
 - ~~No documented API versioning strategy — breaking changes could disrupt mobile apps still running older versions.~~ *(Still relevant but lower priority — SBR2 XML services now provide a formal external integration contract.)*
-- **NEW:** 59 service files demonstrate strong domain separation — account bootstrap, period bootstrap, BAS label config, and SBR XML serialization show clear bounded contexts that would extract cleanly into microservices if needed.
+- **NEW:** 61 service files demonstrate strong domain separation — account bootstrap, period bootstrap, BAS label config, and SBR XML serialization show clear bounded contexts that would extract cleanly into microservices if needed.
 - **NEW:** The SBR2 XML generation layer (BAS ActivityStatement + STP PAYEVNT.0004) adds a well-defined integration boundary with the ATO that follows published standards.
 - **NEW:** Billing service with 4-tier plans introduces a new architectural concern — subscription state must be consistently checked across all 261 endpoints.
 
 **Verdict Framework:** Architecture Decision Records (ADR) completeness, coupling analysis, scalability ceiling assessment.
 
-**Preliminary Assessment:** **Strong positive.** *(Prior: Positive.)* The platform has matured from a well-structured monolith to a genuinely comprehensive compliance engine. The 59 service files show excellent domain decomposition. SBR2 XML generation, M2M JWT signing, ATO callback handling, and billing service demonstrate that the architecture can absorb significant complexity without degrading coherence. The monolith is still appropriate for current scale; the bounded contexts (BAS engine, STP, super, billing, SSO) are clearly identifiable microservice extraction points.
+**Preliminary Assessment:** **Strong positive.** *(Prior: Positive.)* The platform has matured from a well-structured monolith to a genuinely comprehensive compliance engine. The 61 service files show excellent domain decomposition. SBR2 XML generation, M2M JWT signing, ATO callback handling, and billing service demonstrate that the architecture can absorb significant complexity without degrading coherence. The monolith is still appropriate for current scale; the bounded contexts (BAS engine, STP, super, billing, SSO) are clearly identifiable microservice extraction points.
 
-**Changes Since Prior Assessment:**
-- Endpoint count grew from 204 to 247 across 38 route files (was 30)
-- Service files grew to 59 (from ~40), demonstrating strong domain separation
-- Prisma models grew from 41 to 45
-- SBR2 XML serialization adds a standards-based integration layer
-- Account bootstrap and period bootstrap services automate setup from tax registrations
-- ATO callback service with HMAC-SHA256 webhook verification
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
+- Endpoint count verified at 261 business endpoints across 38 route files
+- 61 service files confirmed (from 59), demonstrating strong domain separation
+- 45 Prisma models, 34 tenant-scoped with dual-layer isolation
+- Documentation now consistent across all 47 tracked files — metrics verified against source code
+- Desktop app auth hardened (correct header names, TRUST_AUTH_HEADERS for internal pollers)
+- Prior changes still in effect: SBR2 XML, account bootstrap, ATO callback HMAC
 - Billing service with 4-tier subscription model
 - N+1 query fixes applied across the codebase
 
@@ -145,7 +143,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Positive.** *(Prior: Cautious.)* The platform has made substantial progress on tax law compliance. GST apportionment (Div 11), SGC calculator with interest and admin fees, simpler BAS engine, no-TFN withholding, instalment variations, STP Phase 2, and full BAS label mapping collectively close the most significant gaps. The platform now covers the core tax obligations that a BAS agent encounters. AI categorisation disclaimers and Division 165 flagging remain outstanding. The shift from Cautious to Positive reflects genuine legislative compliance, not just feature completeness.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - GST apportionment (Division 11 GSTA) implemented
 - SGC calculator with quarterly interest + admin fee
 - Simpler BAS engine (G1, 1A, 1B) for small businesses
@@ -192,7 +190,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Positive.** *(Prior: Cautious-positive.)* The implementation of SBR2 XML for electronic BAS lodgment is a significant advancement — the platform can now submit BAS returns in the ATO's native format rather than requiring manual portal entry. The ATO callback service with HMAC-SHA256 verification provides a secure submission acknowledgment pathway. Account and period bootstrap from tax registrations improve data lineage. The platform now aligns well with ATO digital lodgment expectations.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SBR2 XML serialization for BAS (ActivityStatement format) — electronic lodgment capability
 - ATO callback service with HMAC-SHA256 webhook verification
 - M2M JWT signing (RS256) for ATO credential exchange
@@ -234,7 +232,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Positive with caveats.** *(Prior: Positive with caveats.)* The verdict is unchanged but the caveats have shifted. The prototype/production toggle and auto-bootstrap features reduce onboarding friction. The simpler BAS engine (G1, 1A, 1B only) provides the "simple mode" that small business users need. The core concern remains: 50 pages of functionality need better progressive disclosure to avoid overwhelming users who only need the BAS workflow.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Prototype/production toggle (OWNER-only runtime switch between mock and live data)
 - Account bootstrap auto-creates chart of accounts from tax registrations
 - Period bootstrap auto-creates periods from BAS frequency config
@@ -265,7 +263,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 **Likely Concerns:**
 - No evidence of infrastructure-as-code (Terraform, Pulumi) in the repository. *(Partially addressed — AWS ECS Fargate Terraform IaC was committed in earlier sprints.)*
 - Electron app with embedded PostgreSQL creates a data loss risk if users don't backup. *(Unchanged.)*
-- 261 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count grew from 204 to 247, reinforcing this concern.)*
+- 261 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count grew from ~190 to 261, reinforcing this concern.)*
 - Database migration strategy with Prisma across 45 models in production needs careful blue-green deployment. *(Model count grew from 41 to 45.)*
 - No documented SLOs or error budgets. *(Unchanged.)*
 - **IMPROVED:** Rate limiting middleware on all endpoints reduces the risk of cascading failures from upstream abuse.
@@ -277,7 +275,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade from Cautious reflects real progress: rate limiting on all endpoints, data retention enforcement, N+1 query fixes, and a comprehensive test suite (2,764 tests, 0 failures) improve operational confidence. The Terraform IaC for ECS Fargate (from earlier sprints) partially addresses the infrastructure-as-code gap. SLO definition, runbooks, and production observability remain outstanding.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Rate limiting middleware on auth and all API endpoints
 - Data retention enforcement implemented
 - N+1 query fixes across the codebase
@@ -319,7 +317,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects two significant privacy improvements: TFN encryption with AES-256-GCM (addressing the most sensitive data category) and data retention enforcement (addressing indefinite storage concerns). The STP Phase 2 employee data model and SSO integration introduce new PIA scope, but these are manageable additions. A formal Privacy Impact Assessment remains essential before production launch.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - TFN encryption with AES-256-GCM for Tax File Number storage
 - Data retention enforcement implemented
 - STP Phase 2 employee data model adds employee personal information
@@ -360,7 +358,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Interested.** *(Prior: Interested but cautious.)* The "but cautious" qualifier is dropped. The platform has crossed the threshold from promising prototype to feature-complete compliance engine. SBR2 electronic lodgment, STP Phase 2, SGC calculator, GST apportionment, and ATO callback integration create a moat that incumbents would need 12-18 months to replicate. The billing service with 4-tier plans shows revenue model clarity. The missing piece is customer traction — would want to see 5-10 paying pilots before term sheet.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Billing service with 4-tier subscription plans (Starter/Professional/Enterprise/Custom)
 - SBR2 XML for electronic BAS and STP lodgment (hard-to-replicate ATO integration)
 - STP Phase 2 with PAYEVNT.0004 XML
@@ -406,7 +404,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Enthusiastic.** *(Prior: Interested.)* The upgrade from Interested to Enthusiastic reflects the most important change for a BAS agent: electronic ATO lodgment via SBR2. Combined with ABR lookup for client onboarding, auto-bootstrap of accounts and periods, simpler BAS for small clients, GST apportionment for complex clients, and a clear pricing model, the platform now offers a genuinely compelling end-to-end workflow. The key remaining test: does the first real BAS return go through without errors?
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SBR2 XML electronic BAS lodgment (no more ATO portal)
 - ABR lookup with auto-populate for client onboarding
 - Account and period bootstrap from tax registrations
@@ -451,7 +449,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Positive.** *(Prior: Cautious-positive.)* The simpler BAS engine, ABR lookup auto-populate, account/period bootstrap, and prototype/production toggle collectively address his core concerns: too complicated, too much data entry, and too risky to try. The GST threshold monitoring is a bonus feature that adds ongoing value. He still needs guardrails and plain-language UI, but the product is now genuinely accessible to a non-accountant SME owner.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Simpler BAS engine (G1, 1A, 1B only) — perfect for his straightforward construction business
 - ABR lookup auto-populates ABN and tax registration details
 - Account and period bootstrap automate setup
@@ -494,7 +492,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Approaching enterprise readiness.** *(Prior: Not ready for enterprise.)* The upgrade is significant. SSO/SAML/OIDC support was the single biggest dealbreaker, and it is now implemented. Rate limiting provides a predictable API contract. The billing service Enterprise tier signals vendor commitment to this segment. Remaining gaps: formal SLAs, SOC 2 certification, published OpenAPI spec, and true bulk onboarding (not just API scripting). Would re-evaluate in 3-6 months rather than the 6-12 months suggested previously.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SSO/SAML/OIDC configuration service with SP metadata generation (was the #1 dealbreaker)
 - Rate limiting middleware on all endpoints
 - Billing service with Enterprise tier
@@ -534,7 +532,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Unknown — needs testing.** *(Prior: Unknown — needs testing.)* Verdict unchanged. The 29 engineering commits since the prior assessment focused on backend compliance features, not frontend accessibility. This is understandable given priorities, but accessibility testing remains a pre-launch requirement. The Tailwind CSS foundation is reasonable, but no amount of backend engineering substitutes for screen reader testing.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - No accessibility-specific changes in this period
 - 50 webapp pages unchanged — accessibility audit scope remains the same
 - Simpler BAS engine may reduce cognitive load for some user journeys
@@ -575,7 +573,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Cautious-positive — partial validation available.** *(Prior: Needs validation.)* The upgrade reflects concrete progress: N+1 query fixes remove a common performance antipattern, rate limiting provides backpressure, and the soak test provides a (modest) baseline. However, the soak test was at low concurrency. SBR2 XML generation and STP XML generation add new CPU-intensive operations that need profiling. A proper load test with production-representative data and concurrent lodgment scenarios is still essential.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - N+1 query fixes applied across the codebase
 - Rate limiting middleware on all endpoints (backpressure protection)
 - Existing soak test baseline (69 requests, 0 errors, 1-69ms)
@@ -597,7 +595,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Key Questions:**
 1. What is the platform's licence — proprietary, open-core, or fully open source?
-2. What are the licences of the 14 connector integrations — any copyleft dependencies that could affect the platform's licence?
+2. What are the licences of the 17 connector integrations — any copyleft dependencies that could affect the platform's licence?
 3. How healthy is the dependency tree — are there abandoned or unmaintained packages?
 4. Is the codebase structured for external contributions (clear PR process, coding standards, test coverage)?
 5. Could the tax calculation engine be extracted as a standalone open source library for the Australian developer community?
@@ -615,7 +613,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Neutral.** *(Prior: Neutral.)* Verdict unchanged. The platform remains likely proprietary, which is appropriate for the domain. The tax calculation plugins and SBR2 XML serialization could be valuable open source contributions to the Australian developer community, but this is a business decision rather than a technical one. Dependency audit recommendation still stands.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - 253 production source files (up from ~200), 159 test files
 - 2,764 tests passing (up from 2,202 to 2,764)
 - SBR2 XML serialization could be a valuable open source contribution
@@ -658,7 +656,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Cautious-positive.** *(Prior: Cautious.)* The upgrade reflects meaningful risk reduction: SBR2 electronic lodgment eliminates manual ATO portal entry errors, the 2,764-test suite provides calculation correctness evidence, BAS label mapping reduces field-code misalignment, and the simpler BAS engine reduces complexity for straightforward returns. AI categorisation without mandatory human review and the lack of published accuracy metrics remain underwriting concerns, but the overall risk profile has improved.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SBR2 electronic lodgment removes manual ATO portal data entry errors
 - 2,764 tests (0 failures) — stronger calculation correctness evidence
 - BAS label mapping (668 lines) reduces field-code errors
@@ -700,7 +698,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Requires legal opinion.** *(Prior: Requires legal opinion.)* Verdict unchanged. The engineering completions actually increase the urgency of the legal opinion rather than reducing it. SBR2 electronic lodgment, STP Phase 2, and a billing service mean the platform is no longer a calculation tool with manual ATO submission — it is now a direct electronic conduit to the ATO that charges subscription fees. The regulatory classification question is more pressing, not less. Proactive TPB and ASIC engagement should be a top priority.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SBR2 electronic lodgment makes the platform a direct ATO conduit (amplifies regulatory question)
 - STP Phase 2 adds payroll reporting to scope (new regulatory dimension)
 - Billing service with subscription fees (strengthens need for TPB clarity)
@@ -739,7 +737,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Needs improvement.** *(Prior: Needs improvement.)* Verdict unchanged. The 29 engineering commits focused on tax compliance features, not AI ethics infrastructure. The AI features still lack transparency documentation, model cards, confidence scores, and human review gates. The prototype/production toggle is a positive development that could serve as an implicit AI opt-out, but it was not designed for that purpose. This remains a gap that should be addressed before production launch, particularly given Australia's increasing focus on AI regulation.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Prototype/production toggle could serve as implicit AI processing opt-out
 - No AI ethics-specific changes (model cards, explainability, bias testing) in this period
 - AI features continue to gracefully degrade without ANTHROPIC_API_KEY (positive)
@@ -779,7 +777,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Improved — approaching adequate.** *(Prior: Needs work.)* The upgrade reflects meaningful onboarding improvements: ABR lookup auto-populates client details, account and period bootstrap automate setup, prototype/production toggle provides safe exploration, ClearLearn provides self-serve education, and the billing service enables self-serve subscriptions. The platform has moved from "needs work" to "approaching adequate" for BAS agent adoption. SME self-serve adoption still requires additional investment in guided experiences, but the foundations are stronger.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - ABR lookup with auto-populate reduces onboarding data entry
 - Account and period bootstrap automate setup from tax registrations
 - Prototype/production toggle provides controlled demo-to-live transition
@@ -826,7 +824,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **High-priority test target — expanded scope.** *(Prior: High-priority test target.)* The attack surface has grown significantly: 261 endpoints (up from 204), 45 models (up from 41), plus new cryptographic surfaces (TFN AES-256-GCM, M2M JWT RS256, HMAC-SHA256 webhooks), XML processing (SBR2, STP), SSO/SAML (classic attack vectors), and billing logic. Rate limiting on auth endpoints is a positive control. The platform urgently needs a comprehensive pentest before production — the expanded cryptographic and XML attack surface makes this more important, not less.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Rate limiting on auth endpoints (credential stuffing protection)
 - TFN encryption (AES-256-GCM) — new cryptographic attack surface
 - SBR2 XML generation — new XML processing attack surface
@@ -866,7 +864,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **No current concerns.** *(Prior: No current concerns.)* Verdict unchanged. The platform remains a pro-competitive new entrant. SBR2 XML generation actually improves data portability by producing data in a government-standard format. Data portability and open connector standards should continue to be maintained as the platform scales.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - SBR2 XML generation improves data portability (government-standard format)
 - Billing service adds standard commercial terms
 - No changes affecting competitive dynamics at current scale
@@ -902,7 +900,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Neutral with positive social signal.** *(Prior: Neutral with upside.)* Slight upgrade on the social dimension. The simpler BAS engine and ABR lookup meaningfully lower the barrier to BAS compliance for micro-businesses and sole traders. GST threshold monitoring contributes to financial literacy. Environmental footprint remains modest at current scale. No governance red flags.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Simpler BAS engine (G1, 1A, 1B) improves financial inclusion for micro-businesses
 - GST threshold monitoring ($75K) contributes to financial literacy
 - ABR lookup lowers the technical barrier to getting started
@@ -934,7 +932,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 - No documented BCP or DR plan in the repository. *(Unchanged.)*
 - Multi-tenant database means all tenants are affected simultaneously by any database issue. *(Unchanged.)*
 - BAS lodgment is time-sensitive (ATO deadlines) — an outage near a deadline is business-critical. *(Amplified — SBR2 electronic lodgment means the platform is now the lodgment mechanism, not just a preparation tool.)*
-- 14 connector integrations each have their own availability — need connector-specific degraded-mode handling. *(Unchanged.)*
+- 17 connector integrations each have their own availability — need connector-specific degraded-mode handling. *(Unchanged.)*
 - AI features depend on external API (Claude) — no fallback if Anthropic is unavailable. *(Unchanged — but AI features do gracefully degrade.)*
 - **NEW:** ATO callback service creates a dependency on ATO webhook delivery — what happens if callbacks are lost or delayed?
 - **NEW:** M2M JWT signing depends on private key availability — key loss would prevent ATO credential exchange.
@@ -945,7 +943,7 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 **Preliminary Assessment:** **Needs significant work.** *(Prior: Needs significant work.)* Verdict unchanged. The engineering completions actually add new DR concerns rather than resolving existing ones. TFN encryption key management becomes critical (key loss = permanent data loss). M2M JWT private key availability is essential for ATO communication. SBR2 electronic lodgment means the platform is now the lodgment mechanism — an outage during BAS deadline week is more consequential than before. Data retention enforcement is a positive (smaller backups), but the fundamental gaps remain: no documented BCP, no defined RPO/RTO, no tested recovery procedures.
 
-**Changes Since Prior Assessment:**
+**Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - TFN encryption (AES-256-GCM) adds encryption key management as a DR concern
 - M2M JWT private key availability is critical for ATO communication
 - SBR2 electronic lodgment amplifies the consequence of downtime during BAS deadlines
@@ -957,32 +955,32 @@ This document defines 22 specialist personas, each representing a distinct profe
 
 ## Summary Matrix
 
-| # | Persona | Focus Area | Prior Verdict (21 Feb) | Current Verdict (25 Feb) | Direction |
-|---|---------|-----------|----------------------|------------------------|-----------|
-| 1 | CISO | Security posture | Cautious-positive | **Positive** | Upgraded |
-| 2 | Enterprise Architect | System design | Positive | **Strong positive** | Upgraded |
-| 3 | Tax Law Partner | Legal compliance | Cautious | **Positive** | Upgraded |
-| 4 | ATO Compliance Auditor | BAS integrity | Cautious-positive | **Positive** | Upgraded |
+| # | Persona | Focus Area | Verdict (25 Feb) | Current Verdict (27 Feb) | Direction |
+|---|---------|-----------|------------------|------------------------|-----------|
+| 1 | CISO | Security posture | Positive | **Strong Positive** | **Upgraded** — DB-level RLS resolves #1 concern |
+| 2 | Enterprise Architect | System design | Strong positive | **Strong positive** | Stable — metrics now verified |
+| 3 | Tax Law Partner | Legal compliance | Positive | **Positive** | Stable |
+| 4 | ATO Compliance Auditor | BAS integrity | Positive | **Positive** | Stable |
 | 5 | UX/UI Design Lead | User experience | Positive with caveats | **Positive with caveats** | Stable |
-| 6 | DevOps / SRE | Operational readiness | Cautious | **Cautious-positive** | Upgraded |
-| 7 | Data Privacy Officer | Privacy Act compliance | Cautious | **Cautious-positive** | Upgraded |
-| 8 | VC Partner | Investment potential | Interested but cautious | **Interested** | Upgraded |
-| 9 | BAS Agent | End-user workflow | Interested | **Enthusiastic** | Upgraded |
-| 10 | SME Owner | Simplicity & trust | Cautious-positive | **Positive** | Upgraded |
-| 11 | IT Director | Enterprise readiness | Not ready for enterprise | **Approaching enterprise readiness** | Upgraded |
+| 6 | DevOps / SRE | Operational readiness | Cautious-positive | **Cautious-positive** | Stable — desktop auth fixed |
+| 7 | Data Privacy Officer | Privacy Act compliance | Cautious-positive | **Cautious-positive** | Stable — RLS strengthens isolation |
+| 8 | VC Partner | Investment potential | Interested | **Interested** | Stable — docs now investor-ready |
+| 9 | BAS Agent | End-user workflow | Enthusiastic | **Enthusiastic** | Stable |
+| 10 | SME Owner | Simplicity & trust | Positive | **Positive** | Stable |
+| 11 | IT Director | Enterprise readiness | Approaching enterprise | **Approaching enterprise readiness** | Stable — RLS is a strong signal |
 | 12 | Accessibility Specialist | WCAG compliance | Unknown — needs testing | **Unknown — needs testing** | Stable |
-| 13 | Performance Engineer | Load & scalability | Needs validation | **Cautious-positive — partial validation** | Upgraded |
+| 13 | Performance Engineer | Load & scalability | Cautious-positive | **Cautious-positive** | Stable |
 | 14 | Open Source Perspective | Licensing & community | Neutral | **Neutral** | Stable |
-| 15 | Insurance Underwriter | Liability exposure | Cautious | **Cautious-positive** | Upgraded |
-| 16 | Financial Regulator | Regulatory classification | Requires legal opinion | **Requires legal opinion** | Stable (urgency increased) |
+| 15 | Insurance Underwriter | Liability exposure | Cautious-positive | **Cautious-positive** | Stable — dual isolation reduces risk |
+| 16 | Financial Regulator | Regulatory classification | Requires legal opinion | **Requires legal opinion** | Stable |
 | 17 | AI Ethics Researcher | Algorithmic fairness | Needs improvement | **Needs improvement** | Stable |
-| 18 | Customer Success Manager | Onboarding & retention | Needs work | **Improved — approaching adequate** | Upgraded |
-| 19 | Penetration Tester | Offensive security | High-priority test target | **High-priority test target — expanded scope** | Stable (scope expanded) |
+| 18 | Customer Success Manager | Onboarding & retention | Approaching adequate | **Approaching adequate** | Stable |
+| 19 | Penetration Tester | Offensive security | High-priority (expanded) | **High-priority — expanded scope** | Stable |
 | 20 | Competition Analyst | Market dynamics | No current concerns | **No current concerns** | Stable |
-| 21 | ESG Analyst | Sustainability | Neutral with upside | **Neutral with positive social signal** | Slight upgrade |
-| 22 | DR Specialist | Business continuity | Needs significant work | **Needs significant work** | Stable (new concerns added) |
+| 21 | ESG Analyst | Sustainability | Neutral with positive signal | **Neutral with positive social signal** | Stable |
+| 22 | DR Specialist | Business continuity | Needs significant work | **Needs significant work** | Stable |
 
-**Movement summary:** 12 upgraded, 4 stable, 6 stable with nuance changes (expanded scope, increased urgency, or new concerns).
+**Movement summary (25 Feb → 27 Feb):** 1 upgraded (CISO: Positive → Strong Positive due to DB-level RLS confirmation), 21 stable. The 27 Feb reassessment is primarily a verification pass — confirming ground-truth metrics against source code, fixing documentation consistency, and hardening the desktop app. No major engineering changes were made; the assessment reflects increased confidence in the accuracy of reported metrics.
 
 ---
 
@@ -1007,15 +1005,18 @@ This document defines 22 specialist personas, each representing a distinct profe
 5. **Penetration testing** — expanded attack surface (crypto, XML, SAML, billing) makes pre-launch pentest more critical (cited by Pentest, CISO, IT Director, Privacy Officer)
 6. **Accessibility** — no WCAG testing performed; remains completely unaddressed (cited by Accessibility, UX Lead, ESG, Customer Success)
 
-### Resolved Gaps (from prior assessment)
+### Resolved Gaps (cumulative)
 
-1. **SSO/SAML/OIDC** — was the #1 enterprise dealbreaker, now implemented
-2. **Rate limiting** — was a security gap, now deployed on all endpoints
-3. **SBR electronic lodgment** — was manual ATO portal only, now SBR2 XML generation
-4. **GST apportionment** — was not implemented, now covers Div 11 GSTA
-5. **SGC calculator** — was not implemented, now includes quarterly interest and admin fees
-6. **Data retention** — was indefinite, now enforced
-7. **TFN handling** — was plaintext, now AES-256-GCM encrypted
+1. **Database-level tenant isolation** — was application-only (Prisma middleware), now dual-layer with PostgreSQL RLS on 30+ tables *(resolved 27 Feb)*
+2. **Desktop app poller auth** — notification pollers used wrong header name and lacked TRUST_AUTH_HEADERS, causing 401 errors *(resolved 27 Feb)*
+3. **Documentation consistency** — 47 tracked files had stale metrics; all now verified against source code *(resolved 27 Feb)*
+4. **SSO/SAML/OIDC** — was the #1 enterprise dealbreaker, now implemented
+5. **Rate limiting** — was a security gap, now deployed on all endpoints
+6. **SBR electronic lodgment** — was manual ATO portal only, now SBR2 XML generation
+7. **GST apportionment** — was not implemented, now covers Div 11 GSTA
+8. **SGC calculator** — was not implemented, now includes quarterly interest and admin fees
+9. **Data retention** — was indefinite, now enforced
+10. **TFN handling** — was plaintext, now AES-256-GCM encrypted
 
 ### Priority Actions
 

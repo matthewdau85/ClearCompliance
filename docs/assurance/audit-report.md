@@ -253,7 +253,7 @@ WebAuthnCredential
 | Security Vulnerabilities (Critical) | 0 | 0 | PASS |
 | Security Vulnerabilities (High) | 0 | 0 | PASS |
 | Source Files | 416 | -- | Informational |
-| HTTP Endpoints | 167 | -- | Informational |
+| HTTP Endpoints | 261 | -- | Informational |
 | Route Files | 55 | -- | Informational |
 | Prisma Models | 45 | -- | Informational |
 | RBAC Actions | 94 | -- | Informational |

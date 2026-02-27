@@ -129,7 +129,7 @@ The system is designed to meet the following requirements:
 | Hash Chains | SHA-256 | Tamper-evident audit log integrity |
 | Input Validation | Zod schemas | Request validation on all API endpoints |
 | Tenant Isolation | 3-layer (app middleware + Prisma middleware + AsyncLocalStorage) | Cross-tenant data leak prevention across 34 tenant-scoped models |
-| RBAC | 5 roles, 12+ permissions | Role-based access control with granular permission checks |
+| RBAC | 6 roles, 49 actions | Role-based access control with granular permission checks |
 
 ### 4.3 People
 

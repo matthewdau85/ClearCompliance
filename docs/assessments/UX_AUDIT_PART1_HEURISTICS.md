@@ -250,7 +250,7 @@ The primary risks centre on information density in core workflows (the BAS page 
 ### H10. Help and Documentation — 9 / 10
 
 **What the system does well:**
-- **HelpPanel** provides contextual help for 25+ pages, accessible via a button in the page header. Each page's help content includes: purpose, required inputs, key definitions, common mistakes, and acceptance conditions. This is exceptionally thorough.
+- **HelpPanel** provides contextual help for 50 pages, accessible via a button in the page header. Each page's help content includes: purpose, required inputs, key definitions, common mistakes, and acceptance conditions. This is exceptionally thorough.
 - **22-step guided tour** (tourSteps.ts) covers Dashboard (6 steps), Periods (2), Ledger (1), BAS (3), Alerts (2), Obligations (1), Evidence (1), AI (3), Learn (1), and Settings (2). Tour steps reference specific `data-tour` attributes on UI elements.
 - **HelpPage** serves as a comprehensive help centre with searchable topics, a "Getting Started" guide (4 steps: Connect, Review, Reconcile, Lodge), keyboard shortcuts section, and expandable feature documentation that reuses HelpPanel content.
 - **ATOBanner** on every compliance page provides contextual ATO guidance with direct links to official ATO pages.

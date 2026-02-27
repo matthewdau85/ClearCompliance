@@ -196,7 +196,7 @@ Logout → DELETE refresh token from DB
 
 ### 4.2 RBAC System
 
-6 roles with 48 actions:
+6 roles with 49 actions:
 
 | Role | Description | Example Actions |
 |------|-------------|-----------------|

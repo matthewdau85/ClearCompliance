@@ -92,7 +92,7 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| RBAC implementation | 5 roles with capability mapping | `rbac/`, `permissions.md` | Compliant |
+| RBAC implementation | 6 roles with capability mapping | `rbac/`, `permissions.md` | Compliant |
 | Tenant isolation | Org-scoped queries via Prisma middleware (45 models) | `prisma.ts` middleware | Compliant |
 | Cross-tenant prevention | 404 for cross-tenant; orgId from auth context only | Tenant isolation tests | Compliant |
 | Regulator access model | Time-limited tokens (7d/30d max); revocable; read-only | `regulator.ts` routes | Compliant |

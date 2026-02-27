@@ -41,7 +41,7 @@ The system defines six roles. Roles are static and assigned at the user level. T
 
 ## 2. Action Catalogue
 
-48 actions organised into 17 categories.
+49 actions organised into 17 categories.
 
 ### 2.1 Period Actions (6)
 
@@ -299,7 +299,7 @@ Legend: Y = Permitted, -- = Denied
 | AGENT              | 34                | 14             |
 | SYSTEM             | 48                | 0              |
 
-**Note:** The 48 distinct actions shown above map to the 48 entries in the `Action` constant. The system contains these 48 action identifiers which are referenced across the 94 route-level authorization checks (multiple routes may check the same action). The SYSTEM role has access to all 48 actions.
+**Note:** The 49 distinct actions shown above map to the 49 entries in the `Action` constant. The system contains these 49 action identifiers which are referenced across the route-level authorization checks (multiple routes may check the same action). The SYSTEM role has access to all 49 actions.
 
 ---
 

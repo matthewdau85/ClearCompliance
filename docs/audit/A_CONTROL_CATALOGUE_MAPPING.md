@@ -255,7 +255,7 @@ For each control: implementation evidence (exact file paths), confirming test fi
 ## CC-017: Capability-Based Role Authorization
 
 **Implementation Evidence:**
-- `packages/shared/src/rbac/capabilities.ts` — `CAPABILITY_MAP`: 5 roles mapped to 43 actions
+- `packages/shared/src/rbac/capabilities.ts` — `CAPABILITY_MAP`: 6 roles mapped to 49 actions
 - `packages/shared/src/rbac/authorize.ts` — `authorizeOrThrow()`, `AuthorizationError`
 - `apps/api-gateway/src/middleware/auth.ts` — `requireRole(request, action)` used in route handlers
 

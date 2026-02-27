@@ -89,7 +89,7 @@ This document defines the scope, methodology, cadence, vendor selection criteria
 | Step | Responsibility | Timeline |
 |------|---------------|----------|
 | Define scope and rules of engagement | CISO + Vendor | T-20 days |
-| Provision test accounts (all 5 roles) | Engineering Lead | T-10 days |
+| Provision test accounts (all 6 roles) | Engineering Lead | T-10 days |
 | Configure staging environment | Operations Lead | T-10 days |
 | Notify relevant stakeholders | CISO | T-5 days |
 | Enable enhanced logging | Operations Lead | T-1 day |

@@ -115,7 +115,7 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 | Tax Calculation | L3 | 98% | **IMPLEMENTED** — PAYGW, GST, Super, HELP/SFSS |
 | Reconciliation | L3 | 95% | **IMPLEMENTED** — Expected vs actual, threshold config |
 | Multi-Tenancy | L3 | 95% | **IMPLEMENTED** — App + DB-level isolation (34 tenant-scoped models) |
-| RBAC / Auth | L3 | 90% | **IMPLEMENTED** — 5 roles, capability matrix |
+| RBAC / Auth | L3 | 90% | **IMPLEMENTED** — 6 roles, capability matrix |
 | API Design | L3 | 90% | **IMPLEMENTED** — OpenAPI, /v1/, structured errors |
 | Data Lifecycle | L3 | 90% | **IMPLEMENTED** — Soft delete, archival, TTL cleanup |
 
@@ -157,7 +157,7 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 **IMPLEMENTED** — Zod-validated config schema. `loadConfigOrExit()` fail-fast. Environment variable driven.
 
 ### L. RBAC
-**IMPLEMENTED** — 5 roles. Capability matrix (25+ actions). `authorizeOrThrow()`. Route-level `requireRole()`.
+**IMPLEMENTED** — 6 roles. Capability matrix (49 actions). `authorizeOrThrow()`. Route-level `requireRole()`.
 
 ### M. Reconciliation
 **IMPLEMENTED** — Expected vs actual comparison. Per-org threshold. Force lock with audit. Period lock gating.
@@ -183,7 +183,7 @@ The master prompt is well-structured for a compliance-focused audit. No critical
 | Control | Status |
 |---------|--------|
 | Authentication | **IMPLEMENTED** — JWT authentication (15-min access + 7-day refresh tokens, v1.3.0+). Returns 401 for unknown users. |
-| Authorization (RBAC) | **IMPLEMENTED** — All mutation routes gated. 5 roles, 25+ capabilities. |
+| Authorization (RBAC) | **IMPLEMENTED** — All mutation routes gated. 6 roles, 49 capabilities. |
 | Input validation | **IMPLEMENTED** — Zod schemas on all route inputs. |
 | SQL injection prevention | **IMPLEMENTED** — Prisma ORM (parameterized queries). |
 | XSS prevention | **IMPLEMENTED** — Security headers middleware (CSP, X-XSS-Protection). |

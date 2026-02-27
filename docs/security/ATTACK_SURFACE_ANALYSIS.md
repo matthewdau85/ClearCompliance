@@ -237,7 +237,7 @@ If deployed as designed on AWS, the system presents a **moderate attack surface*
 | Category | Score | Justification |
 |----------|------:|---------------|
 | Authentication | 7/10 | JWT + refresh tokens, bcrypt. MFA built but not mandatory. Tokens in localStorage (XSS risk). |
-| Authorization | 9/10 | 6 roles, 48 actions, privilege logging. Hierarchy-restricted team management. |
+| Authorization | 9/10 | 6 roles, 49 actions, privilege logging. Hierarchy-restricted team management. |
 | Tenant isolation | 9/10 | 3-layer with default-deny. Cross-tenant detection. No database-level RLS yet. |
 | Data encryption | 7/10 | Connector credentials encrypted (AES-256-GCM). Passwords hashed. TLS in transit. No column-level encryption on tax data. |
 | Infrastructure | 6/10 | Designed for AWS best practices but not yet deployed or hardened. |

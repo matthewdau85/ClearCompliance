@@ -1361,6 +1361,7 @@ function startApi() {
     CACHE_ENABLED: 'false',
     CORS_ORIGIN: 'true',
     DEMO_MODE: 'true',
+    TRUST_AUTH_HEADERS: 'true',
   };
 
   if (process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
@@ -1673,7 +1674,7 @@ function pollAlerts() {
   if (!desktopSettings?.notifications?.enabled) return;
 
   const url = `http://127.0.0.1:${API_PORT}/v1/alerts?acknowledged=false&limit=20`;
-  const req = http.get(url, { headers: { 'X-Org-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
+  const req = http.get(url, { headers: { 'X-Organisation-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
     let data = '';
     res.on('data', (chunk) => { data += chunk; });
     res.on('end', () => {
@@ -1707,7 +1708,7 @@ function pollObligations() {
   if (!desktopSettings?.notifications?.basDeadlines) return;
 
   const url = `http://127.0.0.1:${API_PORT}/v1/obligations?status=PENDING&limit=20`;
-  const req = http.get(url, { headers: { 'X-Org-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
+  const req = http.get(url, { headers: { 'X-Organisation-Id': 'default', 'X-User-Id': 'system', 'X-User-Role': 'OWNER' } }, (res) => {
     let data = '';
     res.on('data', (chunk) => { data += chunk; });
     res.on('end', () => {

@@ -27,7 +27,7 @@
 
 **Overall Verdict: AMBER — Not ready for unqualified commercial deployment.**
 
-The platform implements correct tax calculation logic for all 8 federal tax types and has strong security primitives. However, critical gaps exist in: (1) SBR/ATO integration; (2) BAS refund retention handling; (3) TASA/TPB compliance posture; (4) payments licensing clarity; (5) update pipeline governance with measured SLAs.
+The platform implements correct tax calculation logic for all 9 federal tax types and has strong security primitives. However, critical gaps exist in: (1) SBR/ATO integration; (2) BAS refund retention handling; (3) TASA/TPB compliance posture; (4) payments licensing clarity; (5) update pipeline governance with measured SLAs.
 
 ---
 
@@ -294,7 +294,7 @@ The system calculates standard due dates (28th for quarterly, 21st for monthly).
 
 #### A8.2 RBAC
 
-5 roles with 48+ capability checks at every route handler:
+6 roles with 49 capability checks at every route handler:
 
 | Role | Key Capabilities | Restrictions |
 |------|-----------------|--------------|

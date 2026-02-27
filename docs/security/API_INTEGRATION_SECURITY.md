@@ -396,7 +396,7 @@ Tenant isolation is enforced at three layers:
 
 The `tenantIsolationMiddleware` (`apps/api-gateway/src/middleware/tenantIsolation.ts`) is registered as a Prisma middleware and executes on every database operation:
 
-**24 tenant-scoped models:**
+**34 tenant-scoped models:**
 
 `Period`, `Account`, `LedgerEntry`, `ConnectorCredential`, `ConnectorIntegration`, `ConnectorSyncLog`, `ConnectorAccountMapping`, `RegulatorToken`, `AuditLog`, `SecurityAuditLog`, `IdempotencyRecord`, `EvidencePack`, `Obligation`, `Alert`, `Incident`, `User`, `BasReturn`, `LearnProgress`, `LearnCertificate`, `AiAnomalyAlert`, `AiChatMessage`, `PayToAgreement`, `PayToPayment`, `IngestSweepLog`, `MfaSecret`, `MfaRecoveryCode`, `WebAuthnCredential`.
 

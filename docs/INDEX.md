@@ -94,7 +94,7 @@ Authentication, authorization, cryptography, and threat modelling.
 | [threat-model.md](security/threat-model.md) | 547 | STRIDE threat model (19 threats, risk matrix) |
 | [logging.md](security/logging.md) | 540 | Security audit logging and privilege monitoring |
 | [auth-model.md](security/auth-model.md) | 483 | JWT auth, refresh tokens, regulator tokens |
-| [permissions.md](security/permissions.md) | 458 | RBAC capability matrix (6 roles, 48 actions) |
+| [permissions.md](security/permissions.md) | 458 | RBAC capability matrix (6 roles, 49 actions) |
 | [pentest-results-template.md](security/pentest-results-template.md) | 343 | Penetration test results template |
 | [SBOM.md](security/SBOM.md) | 341 | Software Bill of Materials |
 | [ATTACK_SURFACE_ANALYSIS.md](security/ATTACK_SURFACE_ANALYSIS.md) | 261 | Attack surface analysis |

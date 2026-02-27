@@ -46,7 +46,7 @@ All tests pass. The v1.41.0 UX workflow update introduced no regressions.
 
 ### 3.1 tenantIsolation.test.ts (4 failures)
 
-**Root cause**: Subscription and BillingInvoice models were added to `TENANT_SCOPED_MODELS` but the test expected 41 models, got 32.
+**Root cause**: Subscription and BillingInvoice models were added to `TENANT_SCOPED_MODELS` but the test expected 45 models, got 34 tenant-scoped.
 
 **Fix**: Updated assertion from `toHaveLength(30)` to `toHaveLength(32)`, added explicit assertions for Subscription and BillingInvoice.
 

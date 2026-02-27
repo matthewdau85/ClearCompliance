@@ -37,7 +37,7 @@
 | 5 | Immutable Audit Logs (1yr+) | **PASS** | 7-year retention, Prisma middleware enforcement |
 | 6 | Monitoring and Threat Detection | **PASS** | CloudWatch, Pino, Sentry, AI anomaly detection |
 | 7 | Server Hardening | **PASS** | Alpine Docker, non-root, Fargate, private subnets |
-| 8 | Minimum Data Access | **PASS** | 6 roles, 47 actions, 34 tenant-scoped models |
+| 8 | Minimum Data Access | **PASS** | 6 roles, 49 actions, 34 tenant-scoped models |
 | 9 | Breach Reporting (30 days) | **PASS** | Incident response plan, OAIC compliance |
 | 10 | Annual Self-Assessment | **PASS** | This document |
 
@@ -200,7 +200,7 @@ Add-on applications must demonstrate mitigation of the OWASP Top 10 web applicat
 |----------------|-----------|----------------|
 | **A01:2021 Broken Access Control** | RBAC with 6 roles and 47 granular action permissions; tenant isolation on 34 models via Prisma middleware; AsyncLocalStorage prevents cross-request contamination | `packages/shared/src/rbac/capabilities.ts`, `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 | **A02:2021 Cryptographic Failures** | AES-256-GCM for secrets; TLS 1.2+; HSTS; KMS-managed keys with rotation; bcrypt (cost 12) for passwords | `packages/shared/src/utils/encryption.ts`, `apps/api-gateway/src/routes/auth.ts` |
-| **A03:2021 Injection** | Prisma ORM with parameterised queries throughout; one `$queryRaw` call uses parameterised template literal syntax (line 420-422 of auth.ts); Zod schema validation on all 167 API endpoints | `apps/api-gateway/src/routes/*.ts` |
+| **A03:2021 Injection** | Prisma ORM with parameterised queries throughout; one `$queryRaw` call uses parameterised template literal syntax (line 420-422 of auth.ts); Zod schema validation on all 261 API endpoints | `apps/api-gateway/src/routes/*.ts` |
 | **A04:2021 Insecure Design** | Immutable ledger entries and audit logs enforced at middleware layer; hash-chained audit trail; Ed25519-signed evidence packs | `apps/api-gateway/src/plugins/prisma.ts`, `apps/api-gateway/src/services/auditLogService.ts` |
 | **A05:2021 Security Misconfiguration** | Security headers middleware (CSP, X-Frame-Options: DENY, X-Content-Type-Options, Permissions-Policy); Docker non-root user; 1MB body limit; server identification removed | `apps/api-gateway/src/middleware/securityHeaders.ts`, `apps/api-gateway/Dockerfile` |
 | **A06:2021 Vulnerable and Outdated Components** | Dependabot active on npm, Docker, GitHub Actions; automated PR triage | `.github/dependabot.yml` |
@@ -211,7 +211,7 @@ Add-on applications must demonstrate mitigation of the OWASP Top 10 web applicat
 
 **Input Validation (Zod):**
 
-All 167 API endpoints use Zod schemas for request body, query parameter, and path parameter validation. Invalid input is rejected before reaching business logic with descriptive error messages.
+All 261 API endpoints use Zod schemas for request body, query parameter, and path parameter validation. Invalid input is rejected before reaching business logic with descriptive error messages.
 
 **Content Security Policy:**
 
@@ -562,12 +562,12 @@ Add-on applications must follow the principle of least privilege. Only the minim
 
 **Role-Based Access Control (RBAC):**
 
-ClearCompliance implements a granular RBAC system (`packages/shared/src/rbac/capabilities.ts`) with 6 roles and 47 discrete action permissions:
+ClearCompliance implements a granular RBAC system (`packages/shared/src/rbac/capabilities.ts`) with 6 roles and 49 discrete action permissions:
 
 | Role | Description | Permission Level |
 |------|-------------|-----------------|
-| `OWNER` | Organisation owner | Full access (47 actions) |
-| `ADMIN` | Administrator | Most actions except org ownership (41 actions) |
+| `OWNER` | Organisation owner | Full access (49 actions) |
+| `ADMIN` | Administrator | Most actions except org ownership (49 actions) |
 | `MEMBER` | Standard user | Read + limited write (28 actions) |
 | `AGENT` | Tax/BAS agent (cross-org) | Client data read + calculation write (35 actions) |
 | `REGULATOR_READONLY` | ATO/regulator access | Read-only for evidence and audit (13 actions) |
@@ -623,7 +623,7 @@ if (isProduction) {
 
 | Item | Location |
 |------|----------|
-| RBAC capability map (6 roles, 47 actions) | `packages/shared/src/rbac/capabilities.ts` |
+| RBAC capability map (6 roles, 49 actions) | `packages/shared/src/rbac/capabilities.ts` |
 | Tenant isolation middleware (34 models) | `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 | Auth middleware (production JWT enforcement) | `apps/api-gateway/src/middleware/auth.ts` |
 | Xero API scopes (minimum required) | `packages/connectors/src/accounting/xero.ts` (lines 236-245) |
@@ -832,7 +832,7 @@ Internet
 
 1. **Network:** Three-tier VPC (public/private/database), security group least-privilege
 2. **Transport:** TLS 1.2+ with HSTS, HTTP-to-HTTPS redirect
-3. **Application:** JWT auth, RBAC (6 roles, 47 actions), rate limiting, CSP, Zod validation
+3. **Application:** JWT auth, RBAC (6 roles, 49 actions), rate limiting, CSP, Zod validation
 4. **Data:** AES-256-GCM encryption, tenant isolation (34 models), immutable ledger + audit
 5. **Infrastructure:** Non-root Docker, Fargate (no SSH), KMS key rotation, ECR scanning
 

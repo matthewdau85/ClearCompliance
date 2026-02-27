@@ -268,7 +268,7 @@ Note: Medicare levy is already embedded in PAYGW NAT 1004 coefficients. The stan
 
 | Control | Status | Details |
 |---|---|---|
-| RBAC | Done | 6 roles, 48 actions, capability map |
+| RBAC | Done | 6 roles, 49 actions, capability map |
 | Tenant isolation | Done | Prisma middleware, AsyncLocalStorage, default-deny |
 | Cross-tenant prevention | Done | 404 for cross-tenant access attempts |
 | Regulator scoping | Done | REGULATOR_READONLY role, evidence-only access |

@@ -129,7 +129,7 @@ The ISMS of ClearCompliance Pty Ltd covers the design, development, deployment, 
 | **Connector Framework** | 17 connector adapters (mock) for banks, accounting software, payroll systems, ATO portal, payment gateways | Confidential |
 | **AI/ML Features** | Anomaly detection, BAS forecasting, NL search, smart categorisation, compliance chatbot (Anthropic Claude API) | Confidential |
 | **ClearLearn Module** | 5 built-in compliance training courses with progress tracking and certification | Internal |
-| **Authentication System** | JWT access tokens (15min) + refresh tokens (7 days); bcrypt password hashing; 6 RBAC roles with 48 actions | Confidential |
+| **Authentication System** | JWT access tokens (15min) + refresh tokens (7 days); bcrypt password hashing; 6 RBAC roles with 49 actions | Confidential |
 | **PayTo/Trust Accounts** | Payment agreement management, trust account operations, outbound payment automation | Confidential |
 | **CI/CD Pipeline** | GitHub Actions workflows (lint, unit, E2E, integration, security scanning with CodeQL, Snyk, Gitleaks, TruffleHog, Trivy, Grype) | Internal |
 | **AWS Infrastructure** | ECS Fargate, RDS PostgreSQL, VPC, ALB, Secrets Manager, CloudWatch, S3 (target architecture in ap-southeast-2) | Confidential |
