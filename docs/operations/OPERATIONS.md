@@ -1,6 +1,6 @@
 # Operations Guide
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
+> **Last verified:** 28 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
 
 This guide covers deployment, monitoring, and maintenance of ClearCompliance.
 
@@ -224,7 +224,15 @@ Never commit keys to version control.
 Required for production:
 - `DATABASE_URL` - PostgreSQL connection string
 - `CONNECTOR_SECRET_KEY` - 32-byte hex encryption key
+- `JWT_SECRET` - JWT signing secret
+- `REFRESH_TOKEN_SECRET` - Refresh token signing secret
 - `NODE_ENV=production`
+
+Optional:
+- `ANTHROPIC_API_KEY` - Claude API key (AI features degrade gracefully without)
+- `LOG_LEVEL` - Logging level (default: info)
+- `RATE_LIMIT_MAX` - Max requests per window (default: 100)
+- `RATE_LIMIT_WINDOW` - Window in milliseconds (default: 60000)
 
 ### Rate Limiting
 
@@ -274,12 +282,25 @@ pnpm evidence:verify path/to/evidence-pack.json
 
 Before deploying to production:
 
+**Environment:**
 - [ ] Set `NODE_ENV=production`
-- [ ] Configure secure `DATABASE_URL`
-- [ ] Generate and set `CONNECTOR_SECRET_KEY`
-- [ ] Enable HTTPS via reverse proxy
-- [ ] Configure rate limiting
-- [ ] Set up log aggregation
-- [ ] Configure database backups
-- [ ] Set up health check monitoring
-- [ ] Review and test all endpoints
+- [ ] Configure secure `DATABASE_URL` (connection pooling recommended)
+- [ ] Generate and set `CONNECTOR_SECRET_KEY` (`pnpm generate-key`)
+- [ ] Generate and set `JWT_SECRET` and `REFRESH_TOKEN_SECRET`
+- [ ] Set `ANTHROPIC_API_KEY` if AI features required
+
+**Infrastructure:**
+- [ ] Enable HTTPS via reverse proxy (ALB or nginx)
+- [ ] Configure rate limiting (Redis store for multi-instance)
+- [ ] Set up log aggregation (CloudWatch or equivalent)
+- [ ] Configure automated database backups (RDS or pg_dump cron)
+- [ ] Set up health check monitoring on `/health` endpoint
+- [ ] Review and test all 158 business endpoints
+
+**Security:**
+- [ ] Run security scanning (CodeQL, Snyk, Trivy)
+- [ ] Rotate default encryption keys
+- [ ] Enable CSP and security headers (auto-applied by middleware)
+- [ ] Configure CORS for production domain only
+
+See also: [AWS Deployment Architecture](AWS_DEPLOYMENT_ARCHITECTURE.md) and [AWS Deployment Guide](AWS_DEPLOYMENT_GUIDE.md)

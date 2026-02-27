@@ -1,8 +1,8 @@
 # Architecture
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.41.0 | **Status:** Content verified
+> **Last verified:** 28 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
 
-ClearCompliance is an Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and compliance-focused evidence packs.
+ClearCompliance is an Australian tax compliance automation platform covering all 9 tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy) with deterministic calculations, period locking, and compliance-focused evidence packs.
 
 ## System Overview
 
@@ -22,7 +22,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform with determin
 │                      ▼                 ▼                 ▼                 │
 │  ┌─────────────────────┐ ┌─────────────────┐ ┌─────────────────────────┐   │
 │  │   Tax Calculators   │ │     Ledger      │ │    Evidence Generator   │   │
-│  │  (PAYGW/GST/Super)  │ │  (Hash-chained) │ │  (Crypto-signed packs)  │   │
+│  │    (9 tax types)    │ │  (Hash-chained) │ │  (ED25519-signed packs) │   │
 │  └─────────────────────┘ └─────────────────┘ └─────────────────────────┘   │
 │                                        │                                    │
 │                                        ▼                                    │
@@ -43,12 +43,18 @@ React 18 single-page application with:
 - **State**: React Query (TanStack Query)
 - **Routing**: React Router v6
 
-Key pages:
-- Dashboard - Overview with stats and quick actions
-- Periods - List and manage accounting periods
-- Period Detail - Lock/reopen, reconciliation status
-- Ledger - View entries with filtering
-- Evidence - Generate and download evidence packs
+50+ pages including:
+- Dashboard with onboarding progress, stats, and quick actions
+- Periods — list, create, lock, reopen, archive
+- Period Detail — reconciliation, BAS, evidence, allocations
+- Ledger — entries with filtering, sorting, export
+- BAS Workflow — multi-step BAS preparation and lodgement
+- AI — anomaly detection, forecasting, chatbot, NL search, categorization
+- Integrations — connector management with OAuth flows
+- Settings — org settings, team management, SSO, MFA, billing
+- Startup Wizard — 6-step guided onboarding
+- ClearLearn — education courses, certificates, progress tracking
+- Outbound Payments — PayTo agreements, trust accounts, payment automation
 
 ### API Gateway (`apps/api-gateway/`)
 
@@ -57,26 +63,39 @@ Fastify 4.29 REST API with:
 - **Database**: Prisma 5.22 with PostgreSQL
 - **Security**: Rate limiting, CORS, input validation
 
+158 business endpoints across 38 route files.
+
 Services:
-- `periodService` - Period CRUD, locking, reopening
-- `ledgerService` - Entry posting with tax account rules
-- `allocationService` - Calculate and execute allocations
-- `reconciliationService` - Compare expected vs actual
-- `evidenceService` - Generate evidence packs
-- `taxCalculationService` - PAYGW/GST/Super calculations
+- `authService` - JWT authentication, refresh tokens, MFA (TOTP), session management
+- `periodService` - Period CRUD, locking, reopening, archival
+- `ledgerService` - Entry posting with tax account rules, hash chaining
+- `allocationService` - Calculate and execute allocations from payroll
+- `reconciliationService` - Compare expected vs actual tax balances
+- `evidenceService` - Generate cryptographically signed evidence packs
+- `taxCalculationService` - PAYGW/GST/Super/FBT calculations
+- `basService` - BAS return lifecycle (DRAFT/LODGED/PAID), 14-field manual overrides
 - `auditLogService` - Hash-chained audit trail
+- `connectorService` - 17 integration connectors (Xero, MYOB, KeyPay, banks, ATO)
+- `organisationService` - Org settings, team management, SSO
+- `billingService` - Plans, subscriptions, invoicing
+- `outboundPaymentService` - PayTo agreements, trust accounts, ATO payment routing
+- `aiService` - Anomaly detection, BAS forecasting, NL search, chatbot, categorization
+- `learnService` - ClearLearn education courses, certificates, progress
+- `sbrService` - STP Phase 2, SBR2 XML serialization
+- `notificationService` - Alerts, notification preferences, polling
 
 ### Shared Package (`packages/shared/`)
 
 Shared TypeScript code:
-- **Tax Calculators**: PAYGW, GST, Super with ATO tables
-- **Contracts**: Zod schemas for API validation
-- **Evidence**: Verifier for evidence pack integrity
+- **Tax Calculators**: PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy
+- **Contracts**: Zod schemas for API request/response validation
+- **RBAC**: 6 roles, 49 actions capability matrix
+- **Evidence**: Verifier for evidence pack integrity (ED25519 signatures)
 - **Utils**: Hashing, canonical JSON, money formatting
 
 ## Data Model
 
-### Core Entities
+### Core Entities (45 Prisma models)
 
 ```
 Organisation (tenant)
@@ -84,31 +103,38 @@ Organisation (tenant)
        └── LedgerEntry (transactions)
   └── Period (accounting period)
        └── PeriodSnapshot (immutable lock state)
-  └── AuditLog (hash-chained events)
+       └── BasReturn (BAS lifecycle)
   └── ConnectorCredential (encrypted)
+  └── PayToAgreement / PayToPayment
+  └── OutboundPayment / TrustHold
+  └── AuditLog (hash-chained events)
 ```
 
 ### Key Tables
 
 | Table | Purpose |
 |-------|---------|
-| Organisation | Multi-tenant isolation |
+| Organisation | Multi-tenant isolation (34 models tenant-scoped) |
 | Account | Chart of accounts with tax designation |
 | Period | Accounting periods (QUARTERLY/MONTHLY) |
-| LedgerEntry | Double-entry transactions |
+| LedgerEntry | Double-entry transactions (immutable) |
+| BasReturn | BAS return lifecycle (DRAFT/LODGED/PAID) |
 | PeriodSnapshot | Immutable state at period lock |
-| AuditLog | Hash-chained audit events |
+| AuditLog | Hash-chained audit events (immutable) |
 | IdempotencyRecord | Duplicate request detection |
-| ConnectorCredential | Encrypted external credentials |
+| ConnectorCredential | AES-256-GCM encrypted credentials |
+| PayToAgreement | PayTo bilateral agreement management |
+| OutboundPayment | ATO payment automation |
 
 ## Key Patterns
 
 ### Multi-Tenancy
 
-Server-enforced organisation scoping:
-- All queries filtered by `organisationId`
-- Extracted from auth context (headers in dev)
+Server-enforced organisation scoping via Prisma middleware:
+- 34 models auto-scoped by `organisationId`
+- Extracted from JWT auth context (header fallback in dev)
 - No endpoint accepts orgId from clients
+- Middleware stack: immutability -> soft delete -> tenant isolation
 
 ### One-Way Tax Accounts
 
@@ -224,9 +250,13 @@ docker-compose --profile migrate up migrate
 |----------|----------|-------------|
 | DATABASE_URL | Yes | PostgreSQL connection string |
 | CONNECTOR_SECRET_KEY | Yes | 32-byte hex encryption key |
+| JWT_SECRET | Yes | JWT signing secret |
+| REFRESH_TOKEN_SECRET | Yes | Refresh token signing secret |
+| ANTHROPIC_API_KEY | No | Claude API key (AI features degrade gracefully without) |
 | PORT | No | API port (default: 3000) |
 | HOST | No | API host (default: 0.0.0.0) |
 | NODE_ENV | No | Environment (development/production) |
+| LOG_LEVEL | No | Logging level (default: info) |
 
 ## Testing
 
@@ -247,22 +277,17 @@ Playwright for end-to-end:
 - Smoke tests for critical paths
 - Full flow tests for compliance scenarios
 
-## Future Considerations
+## Roadmap
+
+### Near-Term
+
+- AWS KMS envelope encryption (migration architecture documented)
+- SOC 2 Type I audit (readiness assessment complete)
+- External penetration test (RFP prepared)
+- S3 Object Lock for backup immutability (architecture documented)
 
 ### Scalability
 
-- Read replicas for reporting
-- Redis for session/cache
-- Queue for async processing
-
-### Compliance
-
-- SOC 2 Type II controls
-- GDPR data residency
-- Audit log retention
-
-### Integrations
-
-- Xero connector
-- MYOB connector
-- ATO API integration
+- Read replicas for reporting queries
+- Redis for distributed rate limiting and session cache
+- Queue-based async processing for evidence generation

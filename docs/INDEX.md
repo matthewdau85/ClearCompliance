@@ -1,7 +1,7 @@
 # Documentation Index
 
-**Last updated:** 2026-02-25
-**Version:** 1.41.0 | **Active documents:** 282 | **Archived:** 8 | **Total lines:** ~92,700
+**Last updated:** 2026-02-28
+**Version:** 1.42.0 | **Active documents:** 302 | **Archived:** 8 | **Total lines:** ~102,900
 
 ---
 
@@ -22,17 +22,19 @@
 
 ---
 
-## Architecture (10 docs)
+## Architecture (12 docs)
 
 System design, API surface, and technical specifications.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
-| [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 262 | High-level system architecture |
+| [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 288 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
 | [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All ~261 HTTP endpoints |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
+| [AWS_KMS_MIGRATION.md](architecture/AWS_KMS_MIGRATION.md) | 622 | AWS KMS envelope encryption migration architecture |
+| [BACKUP_IMMUTABILITY_ARCHITECTURE.md](architecture/BACKUP_IMMUTABILITY_ARCHITECTURE.md) | 707 | S3 Object Lock backup immutability architecture |
 | [trust-boundaries.md](architecture/trust-boundaries.md) | 447 | Trust boundary analysis (network → auth → RBAC → data) |
 | [invariants.md](architecture/invariants.md) | 412 | Ledger immutability, period locking, idempotency |
 | [AI_ML_ROADMAP.md](architecture/AI_ML_ROADMAP.md) | 339 | AI/ML feature roadmap |
@@ -104,7 +106,17 @@ Authentication, authorization, cryptography, and threat modelling.
 
 ---
 
-## Compliance (30 docs)
+## AI (1 doc)
+
+AI transparency and governance.
+
+| Document | Lines | Description |
+|----------|------:|-------------|
+| [AI_TRANSPARENCY_REPORT.md](ai/AI_TRANSPARENCY_REPORT.md) | 180 | AI feature transparency report (APP 8 disclosure) |
+
+---
+
+## Compliance (33 docs)
 
 Regulatory standards mapping, tax rules, and privacy.
 
@@ -139,11 +151,14 @@ Regulatory standards mapping, tax rules, and privacy.
 | [soc2-engagement.md](compliance/soc2-engagement.md) | 82 | SOC 2 Type II engagement plan |
 | [pia-signoff-checklist.md](compliance/pia-signoff-checklist.md) | 71 | Privacy Impact Assessment signoff checklist (APPs) |
 | [TAX_SPEC_CONTENTS.md](compliance/TAX_SPEC_CONTENTS.md) | 63 | Tax specification table of contents |
+| [SOC2_READINESS_ASSESSMENT.md](compliance/SOC2_READINESS_ASSESSMENT.md) | 466 | SOC 2 Type I readiness assessment (TSC criteria mapping) |
+| [CERTIFICATION_PROCESS_PLAN.md](compliance/CERTIFICATION_PROCESS_PLAN.md) | 424 | Certification process plan (SOC 2, ISO 27001, ATO DSP) |
+| [PIA_EXTERNAL_REVIEW_BRIEF.md](compliance/PIA_EXTERNAL_REVIEW_BRIEF.md) | 337 | PIA external review engagement brief |
 | [annual-regulatory-review.md](compliance/annual-regulatory-review.md) | 62 | Annual regulatory review calendar |
 
 ---
 
-## Governance (40 docs)
+## Governance (43 docs)
 
 Internal policies, frameworks, and access controls.
 
@@ -186,13 +201,16 @@ Internal policies, frameworks, and access controls.
 | [BRANCH_PROTECTION.md](governance/BRANCH_PROTECTION.md) | 123 | Branch protection rules |
 | [physical-security-statement.md](governance/physical-security-statement.md) | 118 | Physical security controls statement |
 | [asset-register.md](governance/asset-register.md) | 115 | ISO 27001 A.8 information asset register (20 assets) |
-| [supplier-security-assessments.md](governance/supplier-security-assessments.md) | 84 | Supplier security assessment framework (ISO 27001 A.15) |
+| [EXTERNAL_LEGAL_ENGAGEMENT_BRIEF.md](governance/EXTERNAL_LEGAL_ENGAGEMENT_BRIEF.md) | 425 | External legal engagement brief (AFSL, AML, Banking, TASA) |
+| [PENTEST_RFP.md](governance/PENTEST_RFP.md) | 354 | Penetration test RFP (CREST-certified vendor shortlist) |
+| [WCAG_AUDIT_ENGAGEMENT_BRIEF.md](governance/WCAG_AUDIT_ENGAGEMENT_BRIEF.md) | 324 | WCAG 2.2 AA audit engagement brief |
+| [supplier-security-assessments.md](governance/supplier-security-assessments.md) | 489 | Supplier security assessments — 8 vendors (ISO 27001 A.15) |
 | [DECISIONS.md](governance/DECISIONS.md) | 76 | Architecture decision records |
 | [external-assessments.md](governance/external-assessments.md) | 39 | External assessment tracker (master schedule) |
 
 ---
 
-## Operations (25 docs)
+## Operations (26 docs)
 
 Deployment, monitoring, and day-to-day operations.
 
@@ -211,7 +229,7 @@ Deployment, monitoring, and day-to-day operations.
 | [manual-test-checklist.md](operations/manual-test-checklist.md) | 355 | Pre-release manual test checklist |
 | [GITHUB_SECRETS_SETUP.md](operations/GITHUB_SECRETS_SETUP.md) | 323 | GitHub Actions secrets configuration |
 | [postmortem-template.md](operations/postmortem-template.md) | 291 | Incident postmortem template |
-| [OPERATIONS.md](operations/OPERATIONS.md) | 285 | Operational procedures overview |
+| [OPERATIONS.md](operations/OPERATIONS.md) | 300 | Operational procedures overview |
 | [AWS_PRODUCTION_ARCHITECTURE.md](operations/AWS_PRODUCTION_ARCHITECTURE.md) | 259 | AWS production architecture specification |
 | [PERFORMANCE.md](operations/PERFORMANCE.md) | 256 | Performance benchmarks and optimisation |
 | [DISTRIBUTION.md](operations/DISTRIBUTION.md) | 238 | Desktop app distribution guide |
@@ -222,11 +240,12 @@ Deployment, monitoring, and day-to-day operations.
 | [CODE_SIGNING.md](operations/CODE_SIGNING.md) | 179 | Code signing procedures |
 | [GIT_WORKFLOW.md](operations/GIT_WORKFLOW.md) | 164 | Git workflow and tagging strategy |
 | [PRODUCTION_READINESS.md](operations/PRODUCTION_READINESS.md) | 102 | Production readiness checklist |
+| [SLO_DEFINITIONS.md](operations/SLO_DEFINITIONS.md) | 121 | Service Level Objective definitions |
 | [dr-testing-plan.md](operations/dr-testing-plan.md) | 85 | Disaster recovery testing plan (ISO 27001 A.17) |
 
 ---
 
-## Runbooks (7 docs)
+## Runbooks (8 docs)
 
 Specialised operational procedures.
 
@@ -238,6 +257,7 @@ Specialised operational procedures.
 | [certificate-renewal.md](runbooks/certificate-renewal.md) | 161 | TLS certificate renewal |
 | [failover.md](runbooks/failover.md) | 155 | Failover procedures |
 | [scaling.md](runbooks/scaling.md) | 151 | Scaling procedures |
+| [BREAK_GLASS_PROCEDURE.md](runbooks/BREAK_GLASS_PROCEDURE.md) | 160 | Break-glass emergency access procedure |
 | [key-rotation.md](runbooks/key-rotation.md) | 71 | Cryptographic key rotation |
 
 ---
@@ -254,7 +274,7 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (63 docs)
+## Assessments (73 docs)
 
 Product evaluations, reviews, audits, and strategic analyses.
 
@@ -262,8 +282,9 @@ Product evaluations, reviews, audits, and strategic analyses.
 |----------|------:|-------------|
 | [ASSESSOR_RECOMMENDATIONS_2026-02-25.md](assessments/ASSESSOR_RECOMMENDATIONS_2026-02-25.md) | 380 | Consolidated recommendations from all assessors — prioritised action plan |
 | [REASSESSMENT_2026-02-25.md](assessments/REASSESSMENT_2026-02-25.md) | 340 | Multi-assessor reassessment at v1.40.0 (all 22 personas + 12 panels) |
-| [PLATFORM_ASSESSMENT_PERSONAS.md](assessments/PLATFORM_ASSESSMENT_PERSONAS.md) | 1,025 | Platform assessment — persona deep-dives |
-| [PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md](assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md) | 782 | Persona cross-reference and improvement plan |
+| [PLATFORM_ASSESSMENT_PERSONAS.md](assessments/PLATFORM_ASSESSMENT_PERSONAS.md) | 1,102 | Platform assessment — 23 persona deep-dives |
+| [INSTITUTIONAL_REVIEW_2026-02-27.md](assessments/INSTITUTIONAL_REVIEW_2026-02-27.md) | 1,022 | Unified institutional review (regulatory, investment, board, red team) |
+| [PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md](assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md) | 894 | Persona cross-reference and improvement plan (33/33 resolved) |
 | [QA_TEST_PLAN_AND_ASSESSMENT.md](assessments/QA_TEST_PLAN_AND_ASSESSMENT.md) | 762 | QA test plan and quality assessment |
 | [**USER_INPUT_REQUIRED_REGISTER.md**](assessments/USER_INPUT_REQUIRED_REGISTER.md) | **667** | **Master index of ~608 placeholder fields across 43 files needing owner input** |
 | [UX_AUDIT_PART3_A11Y_PERF.md](assessments/UX_AUDIT_PART3_A11Y_PERF.md) | 666 | UX audit part 3 — accessibility and performance |
@@ -322,6 +343,14 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [WIZARD_PRODUCTION_GAPS.md](assessments/WIZARD_PRODUCTION_GAPS.md) | 102 | Wizard production gaps |
 | [PHASE_3_COMPLETION_REPORT.md](assessments/PHASE_3_COMPLETION_REPORT.md) | 99 | UX Phase 3 completion report |
 | [PHASE_2_COMPLETION_REPORT.md](assessments/PHASE_2_COMPLETION_REPORT.md) | 69 | UX Phase 2 completion report |
+| [PRICING_STRATEGY_ASSESSMENT_2026-02-25.md](assessments/PRICING_STRATEGY_ASSESSMENT_2026-02-25.md) | 796 | Pricing strategy specialist assessment |
+| [PRIVACY_APP_ASSESSMENT_2026-02-25.md](assessments/PRIVACY_APP_ASSESSMENT_2026-02-25.md) | 719 | Privacy (APP) specialist assessment |
+| [LIABILITY_INSURANCE_ASSESSMENT_2026-02-25.md](assessments/LIABILITY_INSURANCE_ASSESSMENT_2026-02-25.md) | 654 | Liability and insurance specialist assessment |
+| [CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md](assessments/CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md) | 646 | Customer success specialist assessment |
+| [CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md](assessments/CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md) | 610 | Content and copywriting specialist assessment |
+| [ACCESSIBILITY_ASSESSMENT_2026-02-25.md](assessments/ACCESSIBILITY_ASSESSMENT_2026-02-25.md) | 604 | Accessibility specialist assessment |
+| [APP_DESIGN_ASSESSMENT_2026-02-25.md](assessments/APP_DESIGN_ASSESSMENT_2026-02-25.md) | 239 | App design specialist assessment |
+| [DESIGN_STRATEGY_ADVICE_2026-02-25.md](assessments/DESIGN_STRATEGY_ADVICE_2026-02-25.md) | 51 | Design strategy advice |
 | [url-report.md](assessments/url-report.md) | 65 | URL audit report |
 
 ---

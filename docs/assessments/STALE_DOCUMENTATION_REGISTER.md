@@ -1,7 +1,7 @@
 # Stale Documentation Register
 
 **System:** ClearCompliance APGMS
-**Date:** 27 February 2026 (originally 18 February 2026, updated 24 Feb, 27 Feb)
+**Date:** 28 February 2026 (originally 18 February 2026, updated 24 Feb, 27 Feb, 28 Feb)
 **Branch:** `main`
 **Assessor:** Claude Opus 4.6
 
@@ -9,7 +9,9 @@
 
 ## Resolution Status
 
-> **ALL 24 FILES RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.41.0 ground truth across 96 documents. The tables below are preserved as a historical record of what was found and fixed.
+> **24 original files RESOLVED** — Bulk metric remediation completed 24 February 2026 (commit `2d06198`). All stale version numbers, endpoint counts, model counts, test counts, RBAC values, and tenant-scoped model counts updated to v1.41.0 ground truth across 96 documents.
+>
+> **v1.42.0 audit (28 February 2026):** 3 additional staleness issues identified and fixed during doc audit — ARCHITECTURE.md understated services/features, OPERATIONS.md had incomplete production checklist, DATA_HANDLING_POLICY.md had internal inconsistency (27 vs 34 tenant models). All fixed in same session. INDEX.md updated with 20 missing documents.
 
 ---
 
@@ -32,9 +34,10 @@
 | RBAC | 6 roles, 49 actions |
 | Tax types | 9 |
 | Connectors | 17 |
-| Version | v1.41.0 (display: 1.0) |
+| Version | v1.42.0 (display: 1.0) |
 | Source files | 254 |
-| Pages | 50 |
+| Pages | 50+ |
+| Active documents | 302 |
 
 ---
 

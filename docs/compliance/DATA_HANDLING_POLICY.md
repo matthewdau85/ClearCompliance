@@ -40,7 +40,7 @@ ClearCompliance classifies all data into four tiers, with handling requirements 
 |-----------|--------|
 | **Examples** | Financial transactions, ledger entries, tax calculations (PAYGW, GST, Super), payroll data (gross wages, tax withheld), ABNs, TFNs, BAS return data, PayTo agreements and payment records |
 | **Encryption** | Encrypted at rest (AWS EBS AES-256 volume encryption); encrypted in transit (TLS 1.3) |
-| **Isolation** | Multi-tenant isolation enforced by Prisma middleware on 27 database models; every query automatically scoped to the authenticated organisation |
+| **Isolation** | Multi-tenant isolation enforced by Prisma middleware on 34 database models; every query automatically scoped to the authenticated organisation |
 | **Access** | Role-based access control (6 roles, 49 granular permissions); cross-tenant access returns HTTP 404 to prevent enumeration |
 | **Retention** | 7 years from end of financial year (aligned with ATO record-keeping obligations under TAA 1953 s.262A) |
 
@@ -136,7 +136,7 @@ ClearCompliance uses a shared-database, shared-schema multi-tenancy model with a
 
 | Control | Detail |
 |---------|--------|
-| **Scoped models** | 27 database models have tenant isolation enforced via `organisationId` |
+| **Scoped models** | 34 database models have tenant isolation enforced via `organisationId` |
 | **Query injection** | Prisma middleware automatically injects `organisationId` into every `CREATE`, `READ`, `UPDATE`, and `DELETE` operation |
 | **Organisation ID source** | Derived exclusively from the authenticated session (JWT claim); never accepted from client input |
 | **Cross-tenant behaviour** | Queries for resources belonging to another organisation return HTTP 404 (not 403), preventing resource enumeration |
