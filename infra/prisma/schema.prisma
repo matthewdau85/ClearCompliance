@@ -665,6 +665,8 @@ enum ObligationType {
   PAYGI_QUARTERLY
   WET_PERIODIC
   LCT_EVENT
+  FTC_PERIODIC
+  MEDICARE_LEVY
 }
 
 enum ObligationStatus {
