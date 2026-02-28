@@ -1,10 +1,10 @@
 # Mock vs Production Behaviour Assessment
 
-> Generated: 2026-02-20
+> Generated: 2026-02-28
 
 ## Executive Summary
 
-The ClearCompliance webapp ships with a complete `DemoApiClient` that overrides **139 async methods** from `ApiClient`. In demo mode (`VITE_DEMO_MODE=true`) the entire frontend runs against in-memory data arrays — zero network traffic, zero database.
+The ClearCompliance webapp ships with a complete `DemoApiClient` that overrides **154 async methods** from `ApiClient`. In demo mode (`VITE_DEMO_MODE=true`) the entire frontend runs against in-memory data arrays — zero network traffic, zero database. The platform is available as a web app, desktop app (Windows/macOS/Linux via Electron), and mobile app (iOS/Android via Capacitor).
 
 In production the same frontend talks to the Fastify API gateway + PostgreSQL, and every mocked method has a **real server-side endpoint** already implemented. This document maps each functional area to its production readiness status.
 
@@ -53,6 +53,7 @@ In production the same frontend talks to the Fastify API gateway + PostgreSQL, a
 | **Team members** | In-memory `DEMO_USERS` | Full Prisma CRUD with RBAC role assignment | None |
 | **Billing / Subscriptions** | Returns canned plans + subscription | Full Prisma CRUD with plan features | Needs Stripe/payment provider integration |
 | **Ingest & sweep** | Returns canned status | Full scheduler with connector pull + trust account sweep | None |
+| **Real-time tax set-aside** | Simulated auto-sweep on import | Auto-sweep on every transaction import, calculates obligations across 9 tax types and sweeps to trust accounts | None |
 | **ATO monitoring** | Returns canned monitor status | Real URL monitoring with scheduled checks | None |
 | **Demo data management** | Full reset/load of 7 datasets | N/A (dev-only feature) | N/A |
 
@@ -113,4 +114,4 @@ The `BillingPlan.features` object gates specific capabilities:
 
 ## Summary
 
-**~90% of mocked behaviour has a fully functional production counterpart** with real database persistence, RBAC, tenant isolation, and audit logging. The remaining ~10% consists of external integrations (OAuth2 providers, ATO SBR, payment gateways, Stripe billing) where the mock provides the complete user experience but production needs third-party credentials. No mock behaviour is "fake" in the sense of simulating something that can't be built — every mocked feature maps 1:1 to implemented server-side logic.
+**~90% of mocked behaviour has a fully functional production counterpart** with real database persistence, RBAC, tenant isolation, and audit logging. The platform now includes 154 mocked methods covering 20 ClearLearn courses (62 lessons), real-time tax set-aside, and all 9 tax types. The remaining ~10% consists of external integrations (OAuth2 providers, ATO SBR, payment gateways, Stripe billing) where the mock provides the complete user experience but production needs third-party credentials. No mock behaviour is "fake" in the sense of simulating something that can't be built — every mocked feature maps 1:1 to implemented server-side logic.

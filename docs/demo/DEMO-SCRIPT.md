@@ -56,6 +56,7 @@ Examples: `01-login-page.png`, `09-dashboard-overview.png`, `20-mfa-setup.png`
 
 1. Start the app in demo mode:
    - **Desktop app**: Launch `APGMS.exe` (demo mode is default)
+   - **Mobile app**: Install via Capacitor build (iOS/Android) — demo mode is default
    - **Local dev**: Run `./scripts/demo-up.sh` or set `VITE_DEMO_MODE=true` then `pnpm --filter webapp dev`
 2. Load the **full-compliance** dataset:
    - Navigate to Settings > Demo Data Management
@@ -90,10 +91,10 @@ Estimated total recording time: **15-18 minutes** (final edit: 10-12 minutes).
 |---|---|
 | **Screenshot** | `01-login-page.png` — Full login page with logo visible |
 | **On Screen** | Browser at `/login`. Logo, tagline, email/password fields, "Sign In" button. |
-| **Narration** | "This is ClearCompliance — an automated PAYGW and GST management system for Australian businesses." |
+| **Narration** | "This is ClearCompliance — an automated tax compliance platform for Australian businesses." |
 | **Action** | Click "Create one" link at the bottom to navigate to Signup. |
 
-Full narration: "This is ClearCompliance — an automated PAYGW and GST management system built for Australian businesses. The platform handles tax withholding, BAS preparation, evidence packs, compliance monitoring, and multi-factor authentication, all in one place. Let's start by creating an account."
+Full narration: "This is ClearCompliance — an automated tax compliance platform built for Australian businesses. The platform handles all 9 tax types — PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, and Medicare Levy — with real-time tax set-aside, BAS preparation, evidence packs, AI-powered compliance monitoring, PayTo payments, and multi-factor authentication, all in one place. Available on desktop and mobile. Let's start by creating an account."
 
 ---
 
@@ -139,11 +140,11 @@ Full narration: "Step two connects your existing business software. All 17 conne
 | | |
 |---|---|
 | **Screenshot** | `05-wizard-autoingest.png` — Auto-ingest toggle, frequency, tax types |
-| **On Screen** | "Automated Ingestion" heading. Toggle, frequency dropdown, three tax type checkboxes. |
-| **Narration** | "Step three configures automated data ingestion on a schedule." |
-| **Action** | Toggle "Enabled", select "Monthly", check all three tax types. Click "Continue". |
+| **On Screen** | "Automated Ingestion" heading. Toggle, frequency dropdown, tax type checkboxes for all 9 types. |
+| **Narration** | "Step three configures automated data ingestion with real-time tax set-aside." |
+| **Action** | Toggle "Enabled", select "Monthly", check the desired tax types. Click "Continue". |
 
-Full narration: "Step three configures automated data ingestion. When enabled, ClearCompliance automatically syncs data from your connected integrations on a schedule — weekly, fortnightly, or monthly. It calculates tax obligations from the ingested transactions and allocates funds to your designated tax holding accounts. You choose which tax types to sweep."
+Full narration: "Step three configures automated data ingestion. When enabled, ClearCompliance automatically syncs data from your connected integrations on a schedule — weekly, fortnightly, or monthly. Real-time tax set-aside runs on every transaction import, automatically sweeping the correct tax amounts to your designated trust accounts as transactions arrive. It calculates obligations across all 9 tax types — PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, and Medicare Levy — and allocates funds to your designated tax holding accounts. You choose which tax types to sweep."
 
 ---
 
@@ -164,12 +165,12 @@ Full narration: "Step four sets up PayTo — Australia's New Payments Platform f
 
 | | |
 |---|---|
-| **Screenshot** | `07-wizard-learn.png` — ClearLearn toggle and 5 course badges |
-| **On Screen** | "ClearLearn Education Module" heading. Toggle "Enabled". Five course badges. |
-| **Narration** | "Step five enables ClearLearn, our built-in compliance education module with five courses." |
+| **Screenshot** | `07-wizard-learn.png` — ClearLearn toggle and course module badges |
+| **On Screen** | "ClearLearn Education Module" heading. Toggle "Enabled". Four module badges (ATO Debt Prevention, Tax Fundamentals, Compliance Operations, Advanced Topics). |
+| **Narration** | "Step five enables ClearLearn, our built-in compliance education module with 20 courses across four modules." |
 | **Action** | Leave enabled. Click "Continue". |
 
-Full narration: "Step five enables ClearLearn, our built-in compliance education module. It includes five courses covering PAYGW withholding fundamentals, GST compliance, superannuation guarantee, evidence pack generation, and fringe benefits tax. Each course has interactive lessons with quizzes and completion certificates."
+Full narration: "Step five enables ClearLearn, our built-in compliance education module. It includes 20 courses with 62 lessons across four modules. ATO Debt Prevention courses are featured prominently at the top — covering payment plans, hardship provisions, director penalty notices, and early warning systems. The remaining modules cover Tax Fundamentals (PAYGW, GST, Super, FBT), Compliance Operations (evidence packs, BAS workflow, reconciliation), and Advanced Topics (FTC, WET, LCT, Medicare Levy). Each course has interactive lessons with quizzes and completion certificates."
 
 ---
 
@@ -210,7 +211,7 @@ Full narration: "The dashboard is your central compliance hub. Four cards show y
 | **Narration** | "The AI Insights card shows real-time anomaly detection and a BAS forecast for your next period." |
 | **Action** | Scroll down past these cards. |
 
-Full narration: "The AI Insights card shows real-time anomaly detection — our Z-score analysis flags unusual PAYGW rates or GST amounts — and a linear regression forecast for your next BAS period. The Automated Ingestion card shows when your connectors last synced, the next scheduled run, and lets you trigger a manual run. Notice all three tax types are active: PAYGW, GST, and Super."
+Full narration: "The AI Insights card shows real-time anomaly detection — our Z-score analysis flags unusual PAYGW rates or GST amounts — and a linear regression forecast for your next BAS period. The Automated Ingestion card shows when your connectors last synced, the next scheduled run, and lets you trigger a manual run. Real-time tax set-aside automatically sweeps the correct amounts to trust accounts as transactions are imported. Notice the active tax types: PAYGW, GST, Super, and more — the platform supports all 9 Australian tax types."
 
 ---
 
@@ -376,11 +377,11 @@ Full narration: "The Accounts page is your chart of accounts. Tax holding accoun
 | | |
 |---|---|
 | **Screenshot** | `21-tax-calculator.png` — PAYGW calculator with result |
-| **On Screen** | "Tax Calculator" page. PAYGW, GST, Super, and FBT calculators. |
-| **Narration** | "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all four tax types." |
+| **On Screen** | "Tax Calculator" page. Calculators for all 9 tax types: PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy. |
+| **Narration** | "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all 9 tax types." |
 | **Action** | Enter a gross salary (e.g. $75,000), click Calculate. Navigate to BAS via sidebar. |
 
-Full narration: "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all four tax types. The PAYGW calculator implements the coefficient formula exactly as specified — enter a gross salary amount, select the tax scale, and get the precise withholding amount. The GST calculator handles inclusive and exclusive calculations at 10%. The Super calculator applies the current 12% SG rate with quarterly cap. And the FBT calculator supports both Type 1 and Type 2 gross-up at the 47% rate."
+Full narration: "The Tax Calculator provides ATO-published NAT 1004 Schedule 1 calculations for all 9 tax types. The PAYGW calculator implements the coefficient formula exactly as specified — enter a gross salary amount, select the tax scale, and get the precise withholding amount. The GST calculator handles inclusive and exclusive calculations at 10%. The Super calculator applies the current 12% SG rate with quarterly cap. The FBT calculator supports both Type 1 and Type 2 gross-up at the 47% rate. Additional calculators cover PAYG Instalments, Fuel Tax Credits, Wine Equalisation Tax, Luxury Car Tax, and Medicare Levy — all based on current ATO-published rates."
 
 ---
 
@@ -531,7 +532,7 @@ Full narration: "The Integrations page shows all 17 connectors with SVG logos, g
 | **Narration** | "The Ingest Sweep History shows every automated and manual data ingestion run." |
 | **Action** | Navigate to PayTo via sidebar. |
 
-Full narration: "The Ingest Sweep History shows every automated and manual data ingestion run. Each sweep syncs connected integrations, imports transactions, creates tax allocations, and sweeps funds to holding accounts. The history shows mixed results — most succeed, but you can see a partial sweep where one bank feed timed out, and a failed sweep where OAuth tokens expired. The system tracks integrations synced, transaction counts, and total swept amounts for full auditability."
+Full narration: "The Ingest Sweep History shows every automated and manual data ingestion run. Each sweep syncs connected integrations, imports transactions, and triggers real-time tax set-aside — automatically calculating tax obligations and sweeping the correct amounts to designated trust accounts as transactions arrive. The history shows mixed results — most succeed, but you can see a partial sweep where one bank feed timed out, and a failed sweep where OAuth tokens expired. The system tracks integrations synced, transaction counts, and total swept amounts for full auditability."
 
 ---
 
@@ -619,12 +620,12 @@ Full narration: "Anomaly Detection uses Z-score statistical analysis to flag unu
 
 | | |
 |---|---|
-| **Screenshot** | `39-clearlearn.png` — ClearLearn course cards with progress bars |
-| **On Screen** | "ClearLearn" page. Five course cards with progress bars. |
-| **Narration** | "ClearLearn is the built-in compliance education module with five Australian tax courses." |
+| **Screenshot** | `39-clearlearn.png` — ClearLearn course cards with progress bars across 4 modules |
+| **On Screen** | "ClearLearn" page. 20 course cards organised by module (ATO Debt Prevention at top), progress bars. |
+| **Narration** | "ClearLearn is the built-in compliance education module with 20 courses and 62 lessons across four modules." |
 | **Action** | Navigate to Audit via sidebar. |
 
-Full narration: "ClearLearn is the built-in compliance education module. Five courses cover key areas of Australian tax compliance. Progress bars track completion — when a course is fully completed with passing scores, you earn a downloadable certificate. This demonstrates ongoing compliance knowledge to the ATO."
+Full narration: "ClearLearn is the built-in compliance education module with 20 courses and 62 lessons across four modules. ATO Debt Prevention courses are featured at the top — these cover payment plans, hardship provisions, director penalty notices, and early warning systems, helping businesses avoid ATO enforcement action. The remaining modules cover Tax Fundamentals, Compliance Operations, and Advanced Topics spanning all 9 tax types. Progress bars track completion — when a course is fully completed with passing scores, you earn a downloadable certificate. This demonstrates ongoing compliance knowledge to the ATO."
 
 ---
 
@@ -770,7 +771,7 @@ Full narration: "The Billing page shows your current subscription plan, invoice 
 | **On Screen** | Dashboard page, scrolled to top. All four stat cards and "What Needs Doing" section. |
 | **Narration** | "That's ClearCompliance version 1.0 — a complete compliance platform for Australian businesses." |
 
-Full closing narration: "That's ClearCompliance version 1.0 — a complete, production-grade compliance platform for Australian businesses. From the guided BAS Workflow and automated data ingestion, through ATO-published tax calculations and BAS preparation with 14 manual override fields, to cryptographically signed evidence packs and outbound payment automation. Multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection, multi-organisation agent access with row-level security, team management, subscription billing, and built-in education. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled."
+Full closing narration: "That's ClearCompliance version 1.0 — a complete, production-grade compliance platform for Australian businesses. From the guided BAS Workflow and automated data ingestion with real-time tax set-aside on every transaction, through ATO-published tax calculations across all 9 tax types and BAS preparation with 14 manual override fields, to cryptographically signed evidence packs and outbound payment automation. Multi-factor authentication with TOTP and WebAuthn, AI-powered anomaly detection and BAS forecasting, multi-organisation agent access with row-level security, team management, subscription billing, and 20 ClearLearn courses across four modules. Available on desktop — Windows, macOS, and Linux — and mobile via iOS and Android. Every action is audited in a hash-chained immutable log. Every record is protected by optimistic concurrency control. Every organisation is fully isolated at the application and database layers. Tax obligations — clearly handled."
 
 ---
 

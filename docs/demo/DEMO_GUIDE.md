@@ -1,6 +1,6 @@
 # ClearCompliance Demo Guide
 
-This guide provides step-by-step instructions for demonstrating the ClearCompliance PAYGW/GST compliance platform.
+This guide provides step-by-step instructions for demonstrating the ClearCompliance automated tax compliance platform (v1.42.0).
 
 ## Preconditions
 
@@ -67,7 +67,8 @@ The webapp's `DemoApiClient` provides comprehensive mock data for all 50 pages:
 - 17 connectors (Xero, MYOB, QuickBooks, Reckon, ANZ, CBA, Westpac, NAB, Basiq, KeyPay, Employment Hero, Square, Lightspeed, ATO STP, ATO BAS, PayTo, MockData)
 - 3 active integrations, 8 alerts, 10 obligations
 - AI anomaly alerts, BAS forecasts, compliance chat
-- 5 ClearLearn courses with lessons, progress, and certificates
+- 20 ClearLearn courses (62 lessons) across 4 modules — ATO debt prevention courses featured at top
+- Real-time tax set-aside on every transaction import (auto-sweep to trust accounts)
 - Recharts visualizations on Dashboard, Alerts, Allocations, BAS, Ledger, Obligations, Reconciliation
 - BAS Workflow guided 5-step lodgment process with global period/BAS selector and auto-return navigation
 - Team management with RBAC roles
@@ -75,6 +76,7 @@ The webapp's `DemoApiClient` provides comprehensive mock data for all 50 pages:
 - Outbound payment automation (PayTo, BPAY, NPP, EFT routing)
 - Progressive disclosure sidebar (hides advanced features until wizard is complete)
 - Connector settings panel (click any connected integration to view/edit settings)
+- Desktop app (Windows/macOS/Linux via Electron) and mobile app (iOS/Android via Capacitor)
 
 ## Short Demo Path (5-8 minutes)
 

@@ -82,7 +82,8 @@ Opens http://localhost:5173 with comprehensive mock data:
 - 6 periods, 8 accounts, 34 ledger entries, 4 BAS returns
 - 17 connectors, 3 active integrations, 10 obligations
 - AI anomaly alerts, BAS forecasts, compliance chatbot
-- 5 ClearLearn courses with progress and certificates
+- 20 ClearLearn courses (62 lessons) across 4 modules, with progress and certificates
+- Real-time tax set-aside on every transaction import (auto-sweep to trust accounts)
 - PayTo agreements, outbound payments, trust accounts
 - Full BAS workflow (5-step guided lodgment)
 - Team management, billing, audit logs

@@ -64,7 +64,7 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
   if (error instanceof ZodError) {
     reply
       .status(400)
-      .send(errorResponse(ErrorCode.VALIDATION_ERROR, 'Request validation failed', error.errors));
+      .send(errorResponse(ErrorCode.VALIDATION_ERROR, 'Request validation failed', error.issues));
     return;
   }
 
