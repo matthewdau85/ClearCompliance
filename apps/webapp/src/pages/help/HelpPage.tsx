@@ -340,7 +340,7 @@ export function HelpPage() {
       {/* Footer */}
       <div className="text-center py-8 border-t">
         <p className="text-sm text-muted-foreground">
-          ClearCompliance v1.2.0 &mdash; Tax obligations. Clearly handled.
+          ClearCompliance v1.0 &mdash; Tax obligations. Clearly handled.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           Need more help? Each page has a contextual help button (
