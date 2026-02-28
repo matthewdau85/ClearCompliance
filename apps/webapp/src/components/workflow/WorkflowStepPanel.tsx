@@ -69,9 +69,20 @@ export function WorkflowStepPanel({
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = useState(0);
 
+  // Use ResizeObserver to track actual content height so dynamic children
+  // (e.g. InlineBasReview adjustments toggle) are never clipped.
   useEffect(() => {
-    if (contentRef.current) {
-      setContentHeight(contentRef.current.scrollHeight);
+    const el = contentRef.current;
+    if (!el) return;
+
+    const update = () => setContentHeight(el.scrollHeight);
+    update();
+
+    // ResizeObserver is unavailable in jsdom/test environments
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
     }
   }, [expanded, children]);
 
