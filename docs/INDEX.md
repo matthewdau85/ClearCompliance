@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-28
-**Version:** 1.42.0 | **Active documents:** 282 | **Archived:** 8 | **Total lines:** ~103,600
+**Version:** 1.43.0 | **Active documents:** 286 | **Archived:** 8 | **Total lines:** ~104,500
 
 ---
 
@@ -266,12 +266,13 @@ Ledger design, determinism proofs, and reconciliation.
 
 ---
 
-## Assessments (63 docs)
+## Assessments (64 docs)
 
 Product evaluations, reviews, audits, and strategic analyses.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
+| [BEST_PRACTICES_ASSESSMENT_2026-02-28.md](assessments/BEST_PRACTICES_ASSESSMENT_2026-02-28.md) | 376 | Codebase best practice assessment — code quality, patterns, security (4.1/5) |
 | [ASSESSOR_RECOMMENDATIONS_2026-02-25.md](assessments/ASSESSOR_RECOMMENDATIONS_2026-02-25.md) | 380 | Consolidated recommendations from all assessors — prioritised action plan |
 | [REASSESSMENT_2026-02-25.md](assessments/REASSESSMENT_2026-02-25.md) | 340 | Multi-assessor reassessment at v1.40.0 (all 23 personas + 12 panels) |
 | [PLATFORM_ASSESSMENT_PERSONAS.md](assessments/PLATFORM_ASSESSMENT_PERSONAS.md) | 1,102 | Platform assessment — 23 persona deep-dives |
@@ -404,13 +405,16 @@ Demo environment setup, scripts, and test scenarios.
 
 ---
 
-## Legal (9 docs)
+## Legal (12 docs)
 
 Legal agreements, regulatory assessments, and compliance opinions.
 
 | Document | Lines | Description |
 |----------|------:|-------------|
+| [PATENT_FORTRESS_ANALYSIS.md](legal/PATENT_FORTRESS_ANALYSIS.md) | 1,003 | 9-section patent fortress analysis — claims, trade secrets, filing strategy |
+| [PATENT_FORTRESS_IMPLEMENTATION_PLAN.md](legal/PATENT_FORTRESS_IMPLEMENTATION_PLAN.md) | 519 | Patent fortress implementation plan — actionable engineering tasks (4 phases) |
 | [PATENT_SPECIFICATION.md](legal/PATENT_SPECIFICATION.md) | 612 | Patent specification |
+| [NDA_TEMPLATE.md](legal/NDA_TEMPLATE.md) | ~200 | Non-disclosure agreement template |
 | [LEGAL_REQUIREMENTS_GUIDE.md](legal/LEGAL_REQUIREMENTS_GUIDE.md) | 549 | Australian legal and regulatory requirements |
 | [DATA_PROCESSING_AGREEMENT.md](legal/DATA_PROCESSING_AGREEMENT.md) | 483 | Data Processing Agreement template (INPUT REQUIRED) |
 | [EULA.md](legal/EULA.md) | 434 | End User License Agreement (INPUT REQUIRED) |
