@@ -13,7 +13,6 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
-import { AllocationService } from './allocationService.js';
 import { AuditLogService } from './auditLogService.js';
 import { ConnectorIntegrationService } from './connectorIntegrationService.js';
 import { ConnectorCredentialService } from './connectorCredentialService.js';
@@ -201,6 +200,13 @@ export class IngestSweepService {
             totalFetched += importResult.fetchedCount;
             totalImported += importResult.importedCount;
 
+            // Aggregate sweep results from real-time post-import sweep
+            if (importResult.sweepResult) {
+              allocationsCreated += importResult.sweepResult.allocationsCreated;
+              totalSweptCents += importResult.sweepResult.totalSweptCents;
+              sweepDetails.push(...importResult.sweepResult.sweepDetails);
+            }
+
             if (importResult.errors.length > 0) {
               errors.push(
                 ...importResult.errors
@@ -222,77 +228,24 @@ export class IngestSweepService {
           }
         }
 
-        // ── Step 2: Allocate tax obligations to trust accounts ──
-        const period = await this.prisma.period.findFirst({
-          where: { organisationId, status: 'OPEN' },
-          orderBy: { startDate: 'desc' },
-          select: { id: true },
-        });
-
-        if (period && org.autoSweepEnabled) {
-          try {
-            const allocationService = new AllocationService(this.prisma);
-            const calcResult = await allocationService.calculateAllocations(
-              organisationId,
-              period.id,
-            );
-
-            // Filter by enabled tax types (empty = all)
-            const enabledTypes =
-              org.enabledTaxTypes.length > 0
-                ? org.enabledTaxTypes
-                : ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'];
-
-            const toAllocate = calcResult.recommendations
-              .filter((r) => enabledTypes.includes(r.taxType))
-              .filter((r) => r.recommendedAllocationCents > 0);
-
-            if (toAllocate.length > 0) {
-              const execResult = await allocationService.executeAllocations(organisationId, {
-                periodId: period.id,
-                allocations: toAllocate.map((r) => ({
-                  taxType: r.taxType,
-                  amountCents: r.recommendedAllocationCents,
-                  targetAccountId: r.targetAccountId,
-                })),
-                actorUserId: 'SYSTEM',
-              });
-
-              allocationsCreated = execResult.entriesCreated;
-
-              for (const rec of toAllocate) {
-                totalSweptCents += rec.recommendedAllocationCents;
-                sweepDetails.push({
-                  taxType: rec.taxType,
-                  amountCents: rec.recommendedAllocationCents,
-                  accountCode: rec.targetAccountCode,
-                });
-              }
-            }
-
-            // Audit the ingest-sweep
-            const auditService = new AuditLogService(this.prisma);
-            await auditService.emitAuditEvent({
-              organisationId,
-              entityType: 'IngestSweep',
-              entityId: log.id,
-              action: 'CREATE',
-              actorUserId: 'SYSTEM',
-              metadata: {
-                triggeredBy,
-                integrationsSynced,
-                totalFetched,
-                totalImported,
-                allocationsCreated,
-                totalSweptCents,
-              },
-            });
-          } catch (err) {
-            const msg = err instanceof Error ? err.message : 'Allocation failed';
-            errors.push(`Allocation: ${msg}`);
-          }
-        } else if (!period) {
-          errors.push('No open period found — skipped allocation');
+        // Audit the ingest-sweep cycle
+        if (integrationsSynced > 0) {
+          const auditService = new AuditLogService(this.prisma);
+          await auditService.emitAuditEvent({
+            organisationId,
+            entityType: 'IngestSweep',
+            entityId: log.id,
+            action: 'CREATE',
+            actorUserId: 'SYSTEM',
+            metadata: {
+              triggeredBy,
+              integrationsSynced,
+              totalFetched,
+              totalImported,
+              allocationsCreated,
+              totalSweptCents,
+            },
+          });
         }
 
         // Update org.lastIngestAt

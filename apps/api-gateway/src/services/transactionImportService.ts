@@ -10,6 +10,7 @@
 
 import type { PrismaClient, LedgerEntryType } from '@prisma/client';
 import type { Transaction, SyncResult } from '@clearcompliance/connectors';
+import { AllocationService } from './allocationService.js';
 import { AuditLogService } from './auditLogService.js';
 
 /**
@@ -27,7 +28,33 @@ interface TransactionProcessResult {
   status: 'imported' | 'skipped' | 'failed';
   externalId: string;
   ledgerEntryId?: string;
+  periodId?: string;
   reason?: string;
+}
+
+/**
+ * Detail of a single tax type sweep allocation
+ */
+export interface ImportSweepDetail {
+  taxType: string;
+  amountCents: number;
+  accountCode: string;
+}
+
+/**
+ * Result of the post-import tax sweep
+ */
+export interface ImportSweepResult {
+  allocationsCreated: number;
+  totalSweptCents: number;
+  sweepDetails: ImportSweepDetail[];
+}
+
+/**
+ * Extended import result that includes optional sweep data
+ */
+export interface ImportResult extends SyncResult {
+  sweepResult?: ImportSweepResult;
 }
 
 /**
@@ -115,7 +142,7 @@ export class TransactionImportService {
     organisationId: string,
     actorUserId: string,
     input: ImportTransactionsInput,
-  ): Promise<SyncResult> {
+  ): Promise<ImportResult> {
     const startTime = Date.now();
     const results: TransactionProcessResult[] = [];
     const errors: string[] = [];
@@ -194,6 +221,8 @@ export class TransactionImportService {
       results.push(...batchResults);
     }
 
+    const importedCount = results.filter((r) => r.status === 'imported').length;
+
     // Emit audit event for the import
     const auditService = new AuditLogService(this.prisma);
     await auditService.emitAuditEvent({
@@ -205,20 +234,39 @@ export class TransactionImportService {
       metadata: {
         operation: 'transaction_import',
         fetchedCount: input.transactions.length,
-        importedCount: results.filter((r) => r.status === 'imported').length,
+        importedCount,
         skippedCount: results.filter((r) => r.status === 'skipped').length,
         failedCount: results.filter((r) => r.status === 'failed').length,
       },
     });
 
+    // Real-time tax set-aside: sweep after import if entries were created
+    let sweepResult: ImportSweepResult | undefined;
+    if (importedCount > 0) {
+      const affectedPeriodIds = [
+        ...new Set(
+          results.filter((r) => r.status === 'imported' && r.periodId).map((r) => r.periodId!),
+        ),
+      ];
+      if (affectedPeriodIds.length > 0) {
+        try {
+          sweepResult = await this.sweepAfterImport(organisationId, actorUserId, affectedPeriodIds);
+        } catch {
+          // Sweep failure should not break the import — log via audit
+          errors.push('Post-import sweep failed');
+        }
+      }
+    }
+
     return {
       fetchedCount: input.transactions.length,
-      importedCount: results.filter((r) => r.status === 'imported').length,
+      importedCount,
       skippedCount: results.filter((r) => r.status === 'skipped').length,
       failedCount: results.filter((r) => r.status === 'failed').length,
       errors,
       syncedAt: new Date(),
       durationMs: Date.now() - startTime,
+      sweepResult,
     };
   }
 
@@ -388,7 +436,74 @@ export class TransactionImportService {
       status: 'imported',
       externalId: transaction.externalId,
       ledgerEntryId: entry.id,
+      periodId: period.id,
     };
+  }
+
+  /**
+   * Sweep tax obligations to designated trust accounts after an import.
+   *
+   * Checks org.autoSweepEnabled, calculates allocation gaps for each
+   * affected period, and executes allocations. Returns undefined if
+   * sweep is disabled or nothing needed allocation.
+   */
+  private async sweepAfterImport(
+    organisationId: string,
+    actorUserId: string,
+    affectedPeriodIds: string[],
+  ): Promise<ImportSweepResult | undefined> {
+    const org = await this.prisma.organisation.findUnique({
+      where: { id: organisationId },
+      select: { autoSweepEnabled: true, enabledTaxTypes: true },
+    });
+
+    if (!org?.autoSweepEnabled) return undefined;
+
+    const allocationService = new AllocationService(this.prisma);
+    let totalAllocationsCreated = 0;
+    let totalSweptCents = 0;
+    const sweepDetails: ImportSweepDetail[] = [];
+
+    const enabledTypes =
+      org.enabledTaxTypes.length > 0
+        ? org.enabledTaxTypes
+        : ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'];
+
+    for (const periodId of affectedPeriodIds) {
+      const calcResult = await allocationService.calculateAllocations(organisationId, periodId);
+
+      const toAllocate = calcResult.recommendations
+        .filter((r) => enabledTypes.includes(r.taxType))
+        .filter((r) => r.recommendedAllocationCents > 0);
+
+      if (toAllocate.length > 0) {
+        const runId = `import_${new Date().toISOString()}_${periodId}`;
+        const execResult = await allocationService.executeAllocations(organisationId, {
+          periodId,
+          allocations: toAllocate.map((r) => ({
+            taxType: r.taxType,
+            amountCents: r.recommendedAllocationCents,
+            targetAccountId: r.targetAccountId,
+          })),
+          actorUserId,
+          runId,
+        });
+
+        totalAllocationsCreated += execResult.entriesCreated;
+        for (const rec of toAllocate) {
+          totalSweptCents += rec.recommendedAllocationCents;
+          sweepDetails.push({
+            taxType: rec.taxType,
+            amountCents: rec.recommendedAllocationCents,
+            accountCode: rec.targetAccountCode,
+          });
+        }
+      }
+    }
+
+    if (totalAllocationsCreated === 0) return undefined;
+
+    return { allocationsCreated: totalAllocationsCreated, totalSweptCents, sweepDetails };
   }
 
   /**

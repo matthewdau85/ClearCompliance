@@ -19,8 +19,6 @@ const {
   mockRecordSyncResult,
   mockGetDecryptedSecret,
   mockImportTransactions,
-  mockCalculateAllocations,
-  mockExecuteAllocations,
   mockConnectorCreate,
   mockEmitAuditEvent,
 } = vi.hoisted(() => ({
@@ -28,8 +26,6 @@ const {
   mockRecordSyncResult: vi.fn(),
   mockGetDecryptedSecret: vi.fn(),
   mockImportTransactions: vi.fn(),
-  mockCalculateAllocations: vi.fn(),
-  mockExecuteAllocations: vi.fn(),
   mockConnectorCreate: vi.fn(),
   mockEmitAuditEvent: vi.fn().mockResolvedValue(undefined),
 }));
@@ -65,15 +61,6 @@ vi.mock('./transactionImportService.js', () => ({
   }),
 }));
 
-vi.mock('./allocationService.js', () => ({
-  AllocationService: vi.fn().mockImplementation(function () {
-    return {
-      calculateAllocations: mockCalculateAllocations,
-      executeAllocations: mockExecuteAllocations,
-    };
-  }),
-}));
-
 vi.mock('./auditLogService.js', () => ({
   AuditLogService: vi.fn().mockImplementation(function () {
     return {
@@ -102,7 +89,6 @@ vi.mock('../utils/logger.js', () => ({
 
 const ORG_ID = 'org_sweep_001';
 const LOG_ID = 'log_001';
-const PERIOD_ID = 'period_001';
 
 function createMockPrisma(overrides: Record<string, any> = {}) {
   const mock: Record<string, any> = {
@@ -122,9 +108,6 @@ function createMockPrisma(overrides: Record<string, any> = {}) {
     connectorIntegration: {
       findMany: vi.fn().mockResolvedValue([]),
       update: vi.fn().mockResolvedValue({}),
-    },
-    period: {
-      findFirst: vi.fn().mockResolvedValue({ id: PERIOD_ID }),
     },
     ...overrides,
   };
@@ -239,7 +222,7 @@ describe('IngestSweepService', () => {
   // ────────────────────────────────────────────
 
   describe('runForOrg', () => {
-    it('should sync connected integrations and create allocations', async () => {
+    it('should sync connected integrations and aggregate sweep results from import', async () => {
       const integration = makeIntegration();
       const prisma = createMockPrisma({
         connectorIntegration: {
@@ -262,30 +245,17 @@ describe('IngestSweepService', () => {
       };
       mockConnectorCreate.mockReturnValue(mockConnector);
 
-      mockImportTransactions.mockResolvedValue(makeImportResult());
-      mockRecordSyncResult.mockResolvedValue(undefined);
-
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [
-          {
-            taxType: 'PAYGW',
-            expectedAmountCents: 5000,
-            currentAllocatedCents: 0,
-            recommendedAllocationCents: 5000,
-            targetAccountId: 'acc_paygw',
-            targetAccountCode: 'TAX-PAYGW',
-            sourceEntryIds: ['e1'],
+      // Import result includes sweep data from real-time post-import sweep
+      mockImportTransactions.mockResolvedValue(
+        makeImportResult({
+          sweepResult: {
+            allocationsCreated: 1,
+            totalSweptCents: 5000,
+            sweepDetails: [{ taxType: 'PAYGW', amountCents: 5000, accountCode: 'TAX-PAYGW' }],
           },
-        ],
-        totalExpectedCents: 5000,
-        totalAllocatedCents: 0,
-        totalGapCents: 5000,
-      });
-      mockExecuteAllocations.mockResolvedValue({
-        entriesCreated: 1,
-        entryIds: ['entry_001'],
-      });
+        }),
+      );
+      mockRecordSyncResult.mockResolvedValue(undefined);
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -305,19 +275,12 @@ describe('IngestSweepService', () => {
       expect(runWithTenantContext).toHaveBeenCalledWith(ORG_ID, expect.any(Function));
     });
 
-    it('should filter allocations by enabledTaxTypes when set', async () => {
-      const integration = makeIntegration();
+    it('should aggregate sweep results from multiple integrations', async () => {
+      const int1 = makeIntegration({ id: 'int_bank', connectorType: 'BANK_FEED' });
+      const int2 = makeIntegration({ id: 'int_payroll', connectorType: 'PAYROLL_SYSTEM' });
       const prisma = createMockPrisma({
         connectorIntegration: {
-          findMany: vi.fn().mockResolvedValue([integration]),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        organisation: {
-          findUnique: vi.fn().mockResolvedValue({
-            autoIngestEnabled: true,
-            enabledTaxTypes: ['GST'], // Only GST enabled
-            autoSweepEnabled: true,
-          }),
+          findMany: vi.fn().mockResolvedValue([int1, int2]),
           update: vi.fn().mockResolvedValue({}),
         },
       });
@@ -331,55 +294,37 @@ describe('IngestSweepService', () => {
         }),
       };
       mockConnectorCreate.mockReturnValue(mockConnector);
-      mockImportTransactions.mockResolvedValue(makeImportResult());
       mockRecordSyncResult.mockResolvedValue(undefined);
 
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [
-          {
-            taxType: 'PAYGW',
-            expectedAmountCents: 5000,
-            currentAllocatedCents: 0,
-            recommendedAllocationCents: 5000,
-            targetAccountId: 'acc_paygw',
-            targetAccountCode: 'TAX-PAYGW',
-            sourceEntryIds: [],
-          },
-          {
-            taxType: 'GST',
-            expectedAmountCents: 2000,
-            currentAllocatedCents: 0,
-            recommendedAllocationCents: 2000,
-            targetAccountId: 'acc_gst',
-            targetAccountCode: 'TAX-GST',
-            sourceEntryIds: [],
-          },
-        ],
-        totalExpectedCents: 7000,
-        totalAllocatedCents: 0,
-        totalGapCents: 7000,
-      });
-      mockExecuteAllocations.mockResolvedValue({
-        entriesCreated: 1,
-        entryIds: ['entry_gst'],
-      });
+      // First import returns GST sweep, second returns PAYGW sweep
+      mockImportTransactions
+        .mockResolvedValueOnce(
+          makeImportResult({
+            sweepResult: {
+              allocationsCreated: 1,
+              totalSweptCents: 2000,
+              sweepDetails: [{ taxType: 'GST', amountCents: 2000, accountCode: 'TAX-GST' }],
+            },
+          }),
+        )
+        .mockResolvedValueOnce(
+          makeImportResult({
+            sweepResult: {
+              allocationsCreated: 1,
+              totalSweptCents: 5000,
+              sweepDetails: [{ taxType: 'PAYGW', amountCents: 5000, accountCode: 'TAX-PAYGW' }],
+            },
+          }),
+        );
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
 
-      // Only GST should be allocated (PAYGW is filtered out)
-      expect(result.totalSweptCents).toBe(2000);
-      expect(result.sweepDetails).toHaveLength(1);
-      expect(result.sweepDetails[0].taxType).toBe('GST');
-
-      // executeAllocations should only receive GST
-      expect(mockExecuteAllocations).toHaveBeenCalledWith(
-        ORG_ID,
-        expect.objectContaining({
-          allocations: [expect.objectContaining({ taxType: 'GST', amountCents: 2000 })],
-        }),
-      );
+      expect(result.integrationsSynced).toBe(2);
+      expect(result.allocationsCreated).toBe(2);
+      expect(result.totalSweptCents).toBe(7000);
+      expect(result.sweepDetails).toHaveLength(2);
+      expect(result.sweepDetails.map((d) => d.taxType).sort()).toEqual(['GST', 'PAYGW']);
     });
 
     it('should handle MANUAL triggeredBy', async () => {
@@ -404,13 +349,6 @@ describe('IngestSweepService', () => {
         makeImportResult({ fetchedCount: 0, importedCount: 0, skippedCount: 0 }),
       );
       mockRecordSyncResult.mockResolvedValue(undefined);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'MANUAL');
@@ -466,13 +404,6 @@ describe('IngestSweepService', () => {
 
       mockImportTransactions.mockResolvedValue(makeImportResult());
       mockRecordSyncResult.mockResolvedValue(undefined);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -484,23 +415,20 @@ describe('IngestSweepService', () => {
       expect(result.errors.some((e) => e.includes('Connection timeout'))).toBe(true);
     });
 
-    it('should return FAILED when no connected integrations found', async () => {
+    it('should return SUCCESS when no connected integrations found (nothing to do)', async () => {
       const prisma = createMockPrisma({
         connectorIntegration: {
           findMany: vi.fn().mockResolvedValue([]), // No integrations
           update: vi.fn().mockResolvedValue({}),
-        },
-        period: {
-          findFirst: vi.fn().mockResolvedValue(null), // No open period
         },
       });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
 
-      // No integrations synced + errors about no period => FAILED
-      expect(result.status).toBe('FAILED');
+      expect(result.status).toBe('SUCCESS');
       expect(result.integrationsSynced).toBe(0);
+      expect(result.allocationsCreated).toBe(0);
     });
 
     it('should return FAILED when autoIngestEnabled is false', async () => {
@@ -522,19 +450,11 @@ describe('IngestSweepService', () => {
       expect(result.errors).toContain('Auto-ingest is disabled');
     });
 
-    it('should skip allocation when autoSweepEnabled is false', async () => {
+    it('should report zero allocations when import returns no sweep result', async () => {
       const integration = makeIntegration();
       const prisma = createMockPrisma({
         connectorIntegration: {
           findMany: vi.fn().mockResolvedValue([integration]),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        organisation: {
-          findUnique: vi.fn().mockResolvedValue({
-            autoIngestEnabled: true,
-            enabledTaxTypes: [],
-            autoSweepEnabled: false,
-          }),
           update: vi.fn().mockResolvedValue({}),
         },
       });
@@ -548,6 +468,7 @@ describe('IngestSweepService', () => {
         }),
       };
       mockConnectorCreate.mockReturnValue(mockConnector);
+      // Import returns no sweepResult (e.g. autoSweep disabled at import level)
       mockImportTransactions.mockResolvedValue(makeImportResult());
       mockRecordSyncResult.mockResolvedValue(undefined);
 
@@ -556,38 +477,8 @@ describe('IngestSweepService', () => {
 
       expect(result.status).toBe('SUCCESS');
       expect(result.allocationsCreated).toBe(0);
-      // AllocationService should not have been called
-      expect(mockCalculateAllocations).not.toHaveBeenCalled();
-    });
-
-    it('should add error when no open period found', async () => {
-      const integration = makeIntegration();
-      const prisma = createMockPrisma({
-        connectorIntegration: {
-          findMany: vi.fn().mockResolvedValue([integration]),
-          update: vi.fn().mockResolvedValue({}),
-        },
-        period: {
-          findFirst: vi.fn().mockResolvedValue(null),
-        },
-      });
-
-      mockGetDecryptedTokens.mockResolvedValue({ accessToken: 'tok' });
-      const mockConnector = {
-        initialize: vi.fn().mockResolvedValue(undefined),
-        fetchTransactions: vi.fn().mockResolvedValue({
-          transactions: [],
-          nextCursor: null,
-        }),
-      };
-      mockConnectorCreate.mockReturnValue(mockConnector);
-      mockImportTransactions.mockResolvedValue(makeImportResult());
-      mockRecordSyncResult.mockResolvedValue(undefined);
-
-      const service = new IngestSweepService(prisma);
-      const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
-
-      expect(result.errors).toContain('No open period found — skipped allocation');
+      expect(result.totalSweptCents).toBe(0);
+      expect(result.sweepDetails).toHaveLength(0);
     });
 
     it('should skip integration when getDecryptedTokens returns null', async () => {
@@ -600,13 +491,6 @@ describe('IngestSweepService', () => {
       });
 
       mockGetDecryptedTokens.mockResolvedValue(null);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -637,13 +521,6 @@ describe('IngestSweepService', () => {
       mockConnectorCreate.mockReturnValue(mockConnector);
       mockImportTransactions.mockResolvedValue(makeImportResult());
       mockRecordSyncResult.mockResolvedValue(undefined);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -673,13 +550,6 @@ describe('IngestSweepService', () => {
         initialize: vi.fn().mockRejectedValue(new Error('Token expired')),
       };
       mockConnectorCreate.mockReturnValue(mockConnector);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -697,13 +567,6 @@ describe('IngestSweepService', () => {
           findMany: vi.fn().mockResolvedValue([]),
           update: vi.fn().mockResolvedValue({}),
         },
-      });
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
       });
 
       const service = new IngestSweepService(prisma);
@@ -737,13 +600,6 @@ describe('IngestSweepService', () => {
         makeImportResult({ fetchedCount: 5, importedCount: 3, skippedCount: 2 }),
       );
       mockRecordSyncResult.mockResolvedValue(undefined);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -791,13 +647,6 @@ describe('IngestSweepService', () => {
         }),
       );
       mockRecordSyncResult.mockResolvedValue(undefined);
-      mockCalculateAllocations.mockResolvedValue({
-        periodId: PERIOD_ID,
-        recommendations: [],
-        totalExpectedCents: 0,
-        totalAllocatedCents: 0,
-        totalGapCents: 0,
-      });
 
       const service = new IngestSweepService(prisma);
       const result = await service.runForOrg(ORG_ID, 'SCHEDULED');
@@ -830,9 +679,6 @@ describe('IngestSweepService', () => {
         connectorIntegration: {
           findMany: vi.fn().mockResolvedValue([]),
           update: vi.fn().mockResolvedValue({}),
-        },
-        period: {
-          findFirst: vi.fn().mockResolvedValue(null),
         },
       });
 
@@ -875,9 +721,6 @@ describe('IngestSweepService', () => {
         connectorIntegration: {
           findMany: vi.fn().mockResolvedValue([]),
           update: vi.fn().mockResolvedValue({}),
-        },
-        period: {
-          findFirst: vi.fn().mockResolvedValue(null),
         },
       });
 
@@ -933,9 +776,6 @@ describe('IngestSweepService', () => {
         connectorIntegration: {
           findMany: vi.fn().mockResolvedValue([]),
           update: vi.fn().mockResolvedValue({}),
-        },
-        period: {
-          findFirst: vi.fn().mockResolvedValue(null),
         },
       });
 
