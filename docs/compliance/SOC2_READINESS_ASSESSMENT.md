@@ -126,7 +126,7 @@ The AICPA Trust Services Criteria comprise five categories:
 
 | Criterion | Description | Platform Control | Evidence |
 |---|---|---|---|
-| CC8.1 | Manages changes to system components | Git-based versioning; conventional commits with commitlint; semantic versioning (v1.0.0-rc1 through v1.42.0); CI gates prevent merge without passing tests; release workflow triggered on tag push | `docs/operations/GIT_WORKFLOW.md`, `.github/workflows/release.yml` |
+| CC8.1 | Manages changes to system components | Git-based versioning; conventional commits with commitlint; semantic versioning (v1.0.0-rc1 through v1.43.0); CI gates prevent merge without passing tests; release workflow triggered on tag push | `docs/operations/GIT_WORKFLOW.md`, `.github/workflows/release.yml` |
 
 **Evidence Status:** Exists
 **Gaps:** None identified. Change management is fully automated and auditable.

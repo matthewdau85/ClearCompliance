@@ -420,4 +420,4 @@ All internal governance documentation is complete and indexed:
 
 ---
 
-*Document prepared: 2026-02-27 | APGMS v1.42.0*
+*Document prepared: 2026-02-27 | APGMS v1.43.0*

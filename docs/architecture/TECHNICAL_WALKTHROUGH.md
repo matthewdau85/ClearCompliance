@@ -1,6 +1,6 @@
 # APGMS Technical Walkthrough
 
-**Version:** v1.42.0 | **Date:** 2026-02-20
+**Version:** v1.43.0 | **Date:** 2026-02-20
 **A comprehensive guide to how every part of the codebase works**
 **Status:** Functional prototype — architecture and business logic implemented, running in demo mode
 
@@ -46,8 +46,8 @@ ClearCompliance/
 │   │   │   ├── server.ts     # App entry point + route registration
 │   │   │   ├── plugins/      # Fastify plugins (prisma.ts)
 │   │   │   ├── middleware/    # Auth, RBAC, tenant isolation, soft delete
-│   │   │   ├── routes/       # 38 route modules (158 endpoints)
-│   │   │   ├── services/     # 41 business logic services
+│   │   │   ├── routes/       # 38 route modules (244 endpoints)
+│   │   │   ├── services/     # 61 business logic services
 │   │   │   ├── events/       # Domain event system + subscribers
 │   │   │   └── utils/        # Logger, helpers
 │   │   └── vitest.config.ts
@@ -315,7 +315,7 @@ Organisation ─┬── User
 
 ## 7. Service Layer
 
-45 services encapsulate all business logic. Every service follows this pattern:
+61 services encapsulate all business logic. Every service follows this pattern:
 
 ```typescript
 export class FooService {
@@ -355,7 +355,7 @@ export class FooService {
 
 ## 8. Route Layer
 
-38 route modules register 158 HTTP endpoints under `/v1/`:
+38 route modules register 244 HTTP endpoints under `/v1/`:
 
 ```typescript
 // server.ts
@@ -1221,5 +1221,5 @@ app.setErrorHandler((error, request, reply) => {
 
 ---
 
-*Technical walkthrough generated: 2026-02-17 | Platform version: v1.42.0*
-*Source: 254 files, 45 models, 158 endpoints, 2,853 tests*
+*Technical walkthrough generated: 2026-02-17 | Platform version: v1.43.0*
+*Source: 259 files, 45 models, 244 endpoints, 2,853 tests*

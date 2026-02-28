@@ -4,7 +4,7 @@
 >
 > **Scope:** All actionable items from all assessments, deduplicated and prioritised. External engagements (legal, insurance, pen test, SOC2) are listed but marked as out-of-scope for engineering.
 >
-> **Platform:** v1.42.0 | 2,853 tests | 158 endpoints | 165 test files
+> **Platform:** v1.43.0 | 2,853 tests | 244 endpoints | 165 test files
 
 ---
 

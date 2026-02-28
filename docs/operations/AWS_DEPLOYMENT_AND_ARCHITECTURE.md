@@ -103,7 +103,7 @@ ClearCompliance is a standard multi-tenant web SaaS stack. It does **not** requi
 
 ### 1.6 API Surface
 
-38 route files registering 158 HTTP endpoints (156 business + 2 health) under `/v1/` prefix:
+38 route files registering 244 HTTP endpoints (156 business + 2 health) under `/v1/` prefix:
 
 | Module | Path Prefix | Auth | Mutation |
 |--------|-------------|------|----------|
@@ -1112,6 +1112,6 @@ aws ec2 describe-security-groups \
 
 ---
 
-*AWS Deployment & Architecture v1.42.0 — ClearCompliance APGMS*
+*AWS Deployment & Architecture v1.43.0 — ClearCompliance APGMS*
 *Date: 2026-02-28*
 *Related files: `scripts/deploy-aws.sh`, `infra/terraform/`, `.github/workflows/deploy-aws.yml`*

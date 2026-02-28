@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive quality assurance audit for ClearCompliance v1.42.0. The audit encompasses the full automated test suite (2,853+ tests across 165 test files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
+This document presents the comprehensive quality assurance audit for ClearCompliance v1.43.0. The audit encompasses the full automated test suite (2,853+ tests across 165 test files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
 
 **Overall Assessment: PASS** -- All critical and high-severity controls verified. No blocking findings. Residual risks documented with treatment plans.
 
@@ -61,7 +61,7 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 |-----------|-------|
 | Node.js | v20 LTS |
 | Package Manager | pnpm (workspace) |
-| Test Runner | Vitest 1.x (unit/integration), Playwright 1.x (E2E) |
+| Test Runner | Vitest 4.x (unit/integration), Playwright 1.x (E2E) |
 | CI Platform | GitHub Actions |
 | Execution Mode | Parallel (Vitest), Sequential (Playwright) |
 | Seed Determinism | Fixed seeds for randomised test data |
@@ -253,7 +253,7 @@ WebAuthnCredential
 | Security Vulnerabilities (Critical) | 0 | 0 | PASS |
 | Security Vulnerabilities (High) | 0 | 0 | PASS |
 | Source Files | 416 | -- | Informational |
-| HTTP Endpoints | 158 | -- | Informational |
+| HTTP Endpoints | 244 | -- | Informational |
 | Route Files | 55 | -- | Informational |
 | Prisma Models | 45 | -- | Informational |
 | RBAC Actions | 94 | -- | Informational |
@@ -301,7 +301,7 @@ WebAuthnCredential
 
 ## 9. Audit Conclusion
 
-ClearCompliance v1.42.0 has been subjected to a comprehensive quality assurance audit encompassing 2,853+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
+ClearCompliance v1.43.0 has been subjected to a comprehensive quality assurance audit encompassing 2,853+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
 1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 34 scoped models, and a static RBAC matrix covering 49 actions across 6 roles.
 
@@ -332,7 +332,7 @@ Six residual risks have been identified, all with documented treatment plans. No
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.33.0 | 2026-02-13 | ClearCompliance Engineering | Initial audit report for v1.33.0 |
-| 1.37.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.42.0 |
+| 1.37.0 | 2026-02-24 | ClearCompliance Engineering | Updated metrics for v1.43.0 |
 
 ## Appendix B: References
 

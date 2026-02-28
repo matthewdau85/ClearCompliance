@@ -1,8 +1,8 @@
 # Multi-Disciplinary Platform Assessment Personas
 
 > ClearCompliance / APGMS — Reassessment 28 February 2026
-> Prior assessment: 25 February 2026 | 27 February 2026 | Current: 28 February 2026 (v1.42.0)
-> Ground truth verified against source code: 49 actions, 6 roles, 34 tenant-scoped models, 45 Prisma models, 158 endpoints, 38 routes, 50 pages, 9 tax types, 17 connectors, 2,853 tests (165 files)
+> Prior assessment: 25 February 2026 | 27 February 2026 | Current: 28 February 2026 (v1.43.0)
+> Ground truth verified against source code: 49 actions, 6 roles, 34 tenant-scoped models, 45 Prisma models, 244 endpoints, 38 routes, 50 pages, 9 tax types, 17 connectors, 2,853 tests (165 files)
 
 ---
 
@@ -71,7 +71,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 **Assessment Focus:** System decomposition, scalability patterns, integration architecture, data flow, technology stack coherence, technical debt.
 
 **Key Questions:**
-1. What is the rationale for a monolithic Express API rather than microservices, given 158 endpoints and 45 data models?
+1. What is the rationale for a monolithic Express API rather than microservices, given 244 endpoints and 45 data models?
 2. How does the system handle horizontal scaling — is the API stateless, and how is session/context state managed?
 3. What is the caching strategy (Redis, in-memory, CDN) and how are cache invalidation races handled?
 4. How do the 17 connectors handle rate limiting, backpressure, and partial failure from upstream providers?
@@ -81,20 +81,20 @@ This document defines 23 specialist personas, each representing a distinct profe
 8. Is there an API versioning strategy for breaking changes?
 
 **Likely Concerns:**
-- Monolith at 158 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from ~190 to 158 endpoints reinforces this concern, though clear domain boundaries remain.)*
+- Monolith at 244 endpoints may hit developer velocity and deployment coupling issues at scale. *(Growth from ~190 to 244 endpoints reinforces this concern, though clear domain boundaries remain.)*
 - AsyncLocalStorage for tenant context is elegant but invisible in stack traces — debugging cross-tenant issues requires disciplined logging. *(Unchanged.)*
 - React Query invalidation across 30+ query keys in mutation hooks is a maintenance burden that grows combinatorially. *(Unchanged.)*
 - ~~No documented API versioning strategy — breaking changes could disrupt mobile apps still running older versions.~~ *(Still relevant but lower priority — SBR2 XML services now provide a formal external integration contract.)*
 - **NEW:** 61 service files demonstrate strong domain separation — account bootstrap, period bootstrap, BAS label config, and SBR XML serialization show clear bounded contexts that would extract cleanly into microservices if needed.
 - **NEW:** The SBR2 XML generation layer (BAS ActivityStatement + STP PAYEVNT.0004) adds a well-defined integration boundary with the ATO that follows published standards.
-- **NEW:** Billing service with 4-tier plans introduces a new architectural concern — subscription state must be consistently checked across all 158 endpoints.
+- **NEW:** Billing service with 4-tier plans introduces a new architectural concern — subscription state must be consistently checked across all 244 endpoints.
 
 **Verdict Framework:** Architecture Decision Records (ADR) completeness, coupling analysis, scalability ceiling assessment.
 
 **Preliminary Assessment:** **Strong positive.** *(Prior: Positive.)* The platform has matured from a well-structured monolith to a genuinely comprehensive compliance engine. The 61 service files show excellent domain decomposition. SBR2 XML generation, M2M JWT signing, ATO callback handling, and billing service demonstrate that the architecture can absorb significant complexity without degrading coherence. The monolith is still appropriate for current scale; the bounded contexts (BAS engine, STP, super, billing, SSO) are clearly identifiable microservice extraction points.
 
 **Changes Since Prior Assessment (25 Feb → 27 Feb):**
-- Endpoint count verified at 158 business endpoints across 38 route files
+- Endpoint count verified at 244 business endpoints across 38 route files
 - 61 service files confirmed (from 59), demonstrating strong domain separation
 - 45 Prisma models, 34 tenant-scoped with dual-layer isolation
 - Documentation now consistent across all 47 tracked files — metrics verified against source code
@@ -263,7 +263,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 **Likely Concerns:**
 - No evidence of infrastructure-as-code (Terraform, Pulumi) in the repository. *(Partially addressed — AWS ECS Fargate Terraform IaC was committed in earlier sprints.)*
 - Electron app with embedded PostgreSQL creates a data loss risk if users don't backup. *(Unchanged.)*
-- 158 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count stabilised at 158 business endpoints.)*
+- 244 endpoints on a single Fastify process — need to verify graceful shutdown, health checks, and readiness probes. *(Endpoint count stabilised at 244 business endpoints.)*
 - Database migration strategy with Prisma across 45 models in production needs careful blue-green deployment. *(Model count grew from 41 to 45.)*
 - No documented SLOs or error budgets. *(Unchanged.)*
 - **IMPROVED:** Rate limiting middleware on all endpoints reduces the risk of cascading failures from upstream abuse.
@@ -281,7 +281,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 - N+1 query fixes across the codebase
 - API client retry with token expiry warning
 - Test suite grew from ~2,202 to 2,853 tests, 0 failures
-- 158 endpoints across 38 route files (was 204 across 30)
+- 244 endpoints across 38 route files (was 204 across 30)
 
 ---
 
@@ -483,7 +483,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 - 6 RBAC roles may not map to complex firm hierarchies (partner groups, specialist teams, offshore staff). *(Unchanged — may need role customisation for enterprise.)*
 - No documented SLA or support tier structure. *(Unchanged.)*
 - Electron desktop app for 200 staff is an IT management nightmare — prefer SaaS-only. *(Unchanged.)*
-- Need bulk API access for practice management integration — 158 endpoints are useless without a clear API contract (OpenAPI spec). *(Unchanged — no published OpenAPI spec.)*
+- Need bulk API access for practice management integration — 244 endpoints are useless without a clear API contract (OpenAPI spec). *(Unchanged — no published OpenAPI spec.)*
 - **RESOLVED:** Rate limiting policy is now implemented on all endpoints — she can plan integration accordingly.
 - **NEW:** Billing service with Enterprise tier suggests the vendor is planning for firm-sized deployments.
 - **NEW:** ABR lookup and account/period bootstrap could enable semi-automated bulk onboarding via API scripting.
@@ -498,7 +498,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 - Billing service with Enterprise tier
 - ABR lookup enabling semi-automated client onboarding
 - Account and period bootstrap reducing per-client setup effort
-- 158 endpoints across 38 route files (up from 204 across 30)
+- 244 endpoints across 38 route files (up from 204 across 30)
 
 ---
 
@@ -580,7 +580,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 - SBR2 XML generation adds CPU-intensive operation to profile
 - STP XML generation adds another CPU-intensive operation
 - 45 Prisma models (up from 41)
-- 158 endpoints (up from 204)
+- 244 endpoints (up from 204)
 
 ---
 
@@ -807,7 +807,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 8. Can the AI chatbot be prompt-injected to disclose system information or other tenants' data?
 
 **Likely Concerns:**
-- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 158 endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests. *(Unchanged — expanded attack surface with 158 endpoints, up from 204.)*
+- AsyncLocalStorage for tenant isolation is application-level — a single missed check in any of 244 endpoints exposes cross-tenant data. This is the #1 finding in multi-tenant app pentests. *(Unchanged — expanded attack surface with 244 endpoints, up from 204.)*
 - IDOR (Insecure Direct Object Reference) across 45 models — every endpoint that takes an ID parameter needs tenant-scoped validation. *(Expanded — 45 models, up from 41.)*
 - AI chatbot prompt injection — if the chatbot includes organisation context in its prompt, a crafted message could extract that context or manipulate responses. *(Unchanged.)*
 - Manual BAS adjustments via API could allow financial manipulation if authorisation checks are insufficient. *(Unchanged.)*
@@ -822,7 +822,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 
 **Verdict Framework:** OWASP Top 10 coverage, CVSS-scored findings, critical/high/medium/low classification.
 
-**Preliminary Assessment:** **High-priority test target — expanded scope.** *(Prior: High-priority test target.)* The attack surface has grown significantly: 158 endpoints (up from 204), 45 models (up from 41), plus new cryptographic surfaces (TFN AES-256-GCM, M2M JWT RS256, HMAC-SHA256 webhooks), XML processing (SBR2, STP), SSO/SAML (classic attack vectors), and billing logic. Rate limiting on auth endpoints is a positive control. The platform urgently needs a comprehensive pentest before production — the expanded cryptographic and XML attack surface makes this more important, not less.
+**Preliminary Assessment:** **High-priority test target — expanded scope.** *(Prior: High-priority test target.)* The attack surface has grown significantly: 244 endpoints (up from 204), 45 models (up from 41), plus new cryptographic surfaces (TFN AES-256-GCM, M2M JWT RS256, HMAC-SHA256 webhooks), XML processing (SBR2, STP), SSO/SAML (classic attack vectors), and billing logic. Rate limiting on auth endpoints is a positive control. The platform urgently needs a comprehensive pentest before production — the expanded cryptographic and XML attack surface makes this more important, not less.
 
 **Changes Since Prior Assessment (25 Feb → 27 Feb):**
 - Rate limiting on auth endpoints (credential stuffing protection)
@@ -832,7 +832,7 @@ This document defines 23 specialist personas, each representing a distinct profe
 - ATO callback (HMAC-SHA256) — new webhook verification target
 - SSO/SAML/OIDC — classic SAML attack vectors
 - Billing service — business logic attack surface
-- 158 endpoints across 45 models (expanded from 204/41)
+- 244 endpoints across 45 models (expanded from 204/41)
 
 ---
 

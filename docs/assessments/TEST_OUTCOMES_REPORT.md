@@ -1,4 +1,4 @@
-# Test Outcomes Report — v1.42.0 UX Workflow Update (Rev 2)
+# Test Outcomes Report — v1.43.0 UX Workflow Update (Rev 2)
 
 | Field    | Value                        |
 |----------|------------------------------|
@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary
 
-All tests pass. The v1.42.0 UX workflow update introduced no regressions.
+All tests pass. The v1.43.0 UX workflow update introduced no regressions.
 
 - **Total tests**: 2,853+ passed, 2 skipped, 0 failures *(+38 new tests in `dfc7108`)*
 - **Total test files**: 99 passed (98 passing, 1 OOM worker — pre-existing)

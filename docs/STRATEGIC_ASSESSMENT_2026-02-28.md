@@ -2,7 +2,7 @@
 
 **Date:** 28 February 2026
 **Assessor:** Claude Opus 4.6 (Senior Staff Engineer + Product Architect + Systems Auditor)
-**Codebase:** v1.42.0 | 508 commits | 31 days | Solo developer
+**Codebase:** v1.43.0 | 509 commits | 31 days | Solo developer
 
 ---
 
@@ -114,7 +114,7 @@
 | # | Task | Outcome | Why First |
 |---|------|---------|-----------|
 | 1 | End-to-end BAS accuracy test | Test that creates 20+ ledger entries and asserts exact W1-W5, 1A, 1B, Label 9 values | Domain correctness is existential risk |
-| 2 | Bump version + fix stale docs | All refs say v1.42.0 | **DONE** (commit `6db5759`) |
+| 2 | Bump version + fix stale docs | All refs say v1.43.0 | **DONE** (commit `6db5759`) |
 | 3 | Accessibility CSS fixes | `prefers-reduced-motion` + contrast fix | **DONE** (commit `6db5759`) |
 | 4 | BAS delete → IrreversibleActionModal | Proper destructive action UX | **DONE** (commit `6db5759`) |
 | 5 | Remove dev secrets from docker-compose | No hardcoded credentials | Security P0 |

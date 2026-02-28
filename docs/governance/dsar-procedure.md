@@ -1,6 +1,6 @@
 # Data Subject Access Request (DSAR) Procedure
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.42.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
 
 **Document ID:** DSAR-001
 **Version:** 1.0

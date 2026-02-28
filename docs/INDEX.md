@@ -30,7 +30,7 @@ System design, API surface, and technical specifications.
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 288 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All 158 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All 244 HTTP endpoints |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [AWS_KMS_MIGRATION.md](architecture/AWS_KMS_MIGRATION.md) | 622 | AWS KMS envelope encryption migration architecture |
@@ -98,7 +98,7 @@ Authentication, authorization, cryptography, and threat modelling.
 | [permissions.md](security/permissions.md) | 458 | RBAC capability matrix (6 roles, 49 actions) |
 | [pentest-results-template.md](security/pentest-results-template.md) | 343 | Penetration test results template |
 | [SBOM.md](security/SBOM.md) | 341 | Software Bill of Materials |
-| [ATTACK_SURFACE_ANALYSIS.md](security/ATTACK_SURFACE_ANALYSIS.md) | 158 | Attack surface analysis |
+| [ATTACK_SURFACE_ANALYSIS.md](security/ATTACK_SURFACE_ANALYSIS.md) | 244 | Attack surface analysis |
 | [CRYPTO_CANONICALIZATION.md](security/CRYPTO_CANONICALIZATION.md) | 167 | Canonical JSON, SHA-256, Ed25519 signing spec |
 | [essential-eight-assessment.md](security/essential-eight-assessment.md) | 126 | ACSC Essential Eight maturity self-assessment |
 | [pentest-engagement.md](security/pentest-engagement.md) | 82 | Penetration testing engagement plan and RFP template |

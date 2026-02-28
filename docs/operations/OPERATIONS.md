@@ -1,6 +1,6 @@
 # Operations Guide
 
-> **Last verified:** 28 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
+> **Last verified:** 28 February 2026 | **Codebase:** v1.43.0 | **Status:** Content verified
 
 This guide covers deployment, monitoring, and maintenance of ClearCompliance.
 
@@ -295,7 +295,7 @@ Before deploying to production:
 - [ ] Set up log aggregation (CloudWatch or equivalent)
 - [ ] Configure automated database backups (RDS or pg_dump cron)
 - [ ] Set up health check monitoring on `/health` endpoint
-- [ ] Review and test all 158 business endpoints
+- [ ] Review and test all 244 business endpoints
 
 **Security:**
 - [ ] Run security scanning (CodeQL, Snyk, Trivy)

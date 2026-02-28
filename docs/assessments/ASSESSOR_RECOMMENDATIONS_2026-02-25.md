@@ -1,6 +1,6 @@
 # Consolidated Assessor Recommendations — 25 February 2026
 
-> **Platform Version:** v1.42.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
+> **Platform Version:** v1.43.0 | **Sources:** 12 assessment panels, 22 specialist personas, 9 strategic analyses
 >
 > All recommendations below are deduplicated across assessors and ranked by consensus strength. Each item notes which assessors independently flagged it.
 
@@ -84,7 +84,7 @@ Expanded scope required:
 - SBR2 XML: injection, XXE, SSRF via crafted BAS data
 - M2M JWT RS256: key theft, algorithm confusion, token replay
 - SSO/SAML/OIDC: signature wrapping, XML exclusion, state manipulation
-- IDOR across 158 endpoints: tenant-scoped validation verification
+- IDOR across 244 endpoints: tenant-scoped validation verification
 - AI chatbot: prompt injection, cross-tenant data extraction
 - Electron local PostgreSQL: local privilege escalation
 

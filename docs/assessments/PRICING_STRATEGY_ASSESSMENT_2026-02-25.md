@@ -1,4 +1,4 @@
-# ClearCompliance APGMS v1.42.0 -- Pricing & Monetisation Strategy Assessment
+# ClearCompliance APGMS v1.43.0 -- Pricing & Monetisation Strategy Assessment
 
 > **Date:** 2026-02-25
 > **Assessor:** Pricing & Monetisation Strategist

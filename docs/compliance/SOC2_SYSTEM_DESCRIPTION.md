@@ -1,6 +1,6 @@
 # SOC 2 Type II System Description
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.42.0 | **Status:** New document
+> **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
 
 **Document ID:** SSD-001
 **Version:** 1.0
@@ -52,7 +52,7 @@ ClearCompliance provides the following services through the APGMS platform:
 | Web Application | React + Vite SPA | Primary interface accessed via modern web browsers |
 | Desktop Application | Electron | Standalone application with embedded PostgreSQL for offline-capable operation |
 | Mobile Application | Capacitor (iOS/Android) | Native mobile wrapper for on-the-go compliance monitoring |
-| REST API | Fastify | Programmatic access to all platform capabilities via 158 HTTP endpoints |
+| REST API | Fastify | Programmatic access to all platform capabilities via 244 HTTP endpoints |
 
 ---
 
@@ -109,7 +109,7 @@ The system is designed to meet the following requirements:
 
 | Component | Technology | Source Files | Description |
 |-----------|-----------|-------------|-------------|
-| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 38 route files, 158 endpoints |
+| API Gateway | Fastify + TypeScript | `apps/api-gateway/` | REST API with 38 route files, 244 endpoints |
 | Web Application | React + Vite + TypeScript | `apps/webapp/` | Single-page application for compliance management |
 | Desktop Application | Electron | `desktop-app/` | Standalone app with embedded PostgreSQL |
 | Mobile Application | Capacitor | `mobile-app/` | Native mobile wrapper (iOS/Android) |
@@ -340,7 +340,7 @@ The system protects personal information through:
 
 This is the first SOC 2 Type II examination for ClearCompliance. There are no significant changes to report during the initial observation period.
 
-The platform was developed through structured phases (A-AC) and ten development sprints, reaching general availability at v1.1.0 and continuing through to v1.42.0 at the time of this description.
+The platform was developed through structured phases (A-AC) and ten development sprints, reaching general availability at v1.1.0 and continuing through to v1.43.0 at the time of this description.
 
 ---
 

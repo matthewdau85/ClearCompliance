@@ -605,7 +605,7 @@ The following features are better protected by defensive publication than by pat
 | TS-15 | Complete RBAC permission matrix (BAS_PREPARE, BAS_LODGE, BAS_READ, PAYTO_MANAGE, PAYTO_READ) and role-permission assignments | Business Logic | Auth middleware configuration | MEDIUM -- business rule encoding |
 | TS-16 | Real-time tax set-aside calculation logic on transaction import | Algorithm | Tax calculation service, data ingestion module | HIGH -- newly implemented, competitive differentiator |
 | TS-17 | Optimistic concurrency control implementation for period locking (`WHERE version = period.version AND status = 'OPEN'`) | Architecture | `apps/api-gateway/src/services/periodService.ts` | MEDIUM -- prevents concurrent modification |
-| TS-18 | Complete integration test suite (2,764 tests across 159 files) | Business Logic | Test files across all packages | HIGH -- encodes domain knowledge and edge cases |
+| TS-18 | Complete integration test suite (2,853 tests across 165 files) | Business Logic | Test files across all packages | HIGH -- encodes domain knowledge and edge cases |
 | TS-19 | AI prompt engineering for compliance chatbot, NL search, and smart categorisation | Algorithm | `apps/api-gateway/src/services/aiService.ts` | MEDIUM -- prompt structures and context gathering |
 | TS-20 | Embedded PostgreSQL desktop deployment configuration (port probing, fallback, ASAR unpacking) | Architecture | `desktop-app/main.js`, build scripts | MEDIUM -- operational knowledge for desktop packaging |
 
@@ -972,8 +972,8 @@ These multiples are illustrative based on Australian fintech acquisition compara
 | 11 | Plugin manifest + per-component checksums | **Defensive Publication** | Technical blog post | LOW | $0 | Q2-Q3 2026 |
 | 12 | AI prompt engineering (chatbot, NL search, categorisation) | **Trade Secret** | Access control | MEDIUM | $0 | Ongoing |
 | 13 | Desktop embedded PostgreSQL deployment configuration | **Trade Secret** | Access control (low priority) | LOW | $0 | Ongoing |
-| 14 | Full source code (254 files) | **Copyright** | Automatic under Copyright Act 1968 (Cth) | Done | $0 | Automatic |
-| 15 | Test suite (2,764 tests, 159 files) | **Copyright** + **Trade Secret** | Automatic copyright; access control protects domain knowledge | Done | $0 | Automatic |
+| 14 | Full source code (259 files) | **Copyright** | Automatic under Copyright Act 1968 (Cth) | Done | $0 | Automatic |
+| 15 | Test suite (2,853 tests, 165 files) | **Copyright** + **Trade Secret** | Automatic copyright; access control protects domain knowledge | Done | $0 | Automatic |
 | 16 | UI layouts (BAS Workflow, Dashboard, Evidence Pack viewer) | **Registered Design** (optional) | AU Design Registration | LOW | $450/design | Optional; consider at Series A |
 | 17 | "ClearCompliance" brand name | **Trademark** | File AU trademark if not already registered | MEDIUM | $330 (1 class) or $550 (2 classes) | Q2 2026 |
 | 18 | Code obfuscation for desktop distribution | **Trade Secret Protection** | Implement JS obfuscation in build pipeline | MEDIUM | $0 (open-source tools) | Q2 2026 |

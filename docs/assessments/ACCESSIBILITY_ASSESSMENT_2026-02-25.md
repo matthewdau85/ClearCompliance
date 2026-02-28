@@ -1,6 +1,6 @@
 # Accessibility & Inclusive Design Assessment
 
-**Platform:** ClearCompliance APGMS v1.42.0
+**Platform:** ClearCompliance APGMS v1.43.0
 **Assessment Date:** 25 February 2026
 **Assessor Role:** Accessibility & Inclusive Design Specialist
 **Standards:** WCAG 2.1 AA (minimum), WCAG 2.2 (target), Australian DDA, COGA, EN 301 549

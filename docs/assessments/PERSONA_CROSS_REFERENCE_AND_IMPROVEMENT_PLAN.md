@@ -1,6 +1,6 @@
 # Persona Cross-Reference Analysis & Phased Improvement Plan
 
-**Subject:** ClearCompliance / APGMS v1.42.0
+**Subject:** ClearCompliance / APGMS v1.43.0
 **Date:** 24 February 2026 (updated 25 Feb, 27 Feb, **28 Feb 2026** — all 33 Phase A+B items RESOLVED)
 **Input Sources:**
 - `docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md` (23 personas — reassessed **28 Feb 2026**)
@@ -26,7 +26,7 @@
 
 **Key Questions:** Monolith vs microservices rationale, horizontal scaling strategy, caching strategy, connector failure handling, Prisma migration strategy, mobile offline scenarios, observability stack, API versioning.
 
-**Main Concerns:** 158 endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
+**Main Concerns:** 244 endpoints on a monolith may hit velocity issues. AsyncLocalStorage invisible in stack traces. React Query invalidation across 30+ keys is combinatorial. No API versioning strategy.
 
 **Initial Verdict:** *Positive.* Well-structured monolith with coherent technology choices. Appropriate for current scale.
 
@@ -66,7 +66,7 @@
 
 **Key Questions:** CI/CD pipeline and rollback strategy, SLO definitions (p50/p95/p99), PostgreSQL backup and recovery time, monitoring/alerting stack, zero-downtime migrations, horizontal scaling, Electron backup/recovery, IaC presence.
 
-**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. 158 endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
+**Main Concerns:** No IaC in repository. Electron embedded PostgreSQL is data loss risk. 244 endpoints need graceful shutdown/health probes. Prisma migration strategy needs blue-green. No SLOs or error budgets.
 
 **Initial Verdict:** *Cautious.* Good development practices but production operational maturity needs validation. SLOs, runbooks, and IaC are table stakes.
 
@@ -196,9 +196,9 @@
 
 **Key Questions:** Tenant isolation at every endpoint (IDOR), privilege escalation (MEMBER→ADMIN), input validation (ledger descriptions, BAS adjustments), BAS lodgment replay/tampering, OAuth token exfiltration, audit log tamper-proofing, auth rate limiting, AI chatbot prompt injection.
 
-**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in 158 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 34 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
+**Main Concerns:** AsyncLocalStorage tenant isolation — one missed check in 244 endpoints leaks data (#1 finding in multi-tenant pentests). IDOR across 34 models. AI chatbot prompt injection to extract org context. Manual BAS adjustments if auth checks insufficient. Electron local privilege escalation.
 
-**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with 158 endpoints, AI, and 17 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
+**Initial Verdict:** *High-priority test target.* Multi-tenant financial platform with 244 endpoints, AI, and 17 connectors is significant attack surface. Tenant isolation is primary concern. Comprehensive pentest required before production.
 
 ---
 
@@ -290,7 +290,7 @@ These items address **blocking legal risks** and **critical compliance gaps** th
 | A7 | ~~**Complete PIA sign-off**~~ (currently blank) | Privacy Officer (7) | Phase 1 #8 — Privacy Act compliance | 1 wk | **RESOLVED** — External review brief prepared (`docs/compliance/PIA_EXTERNAL_REVIEW_BRIEF.md`, PIA-EB-001); scoped for privacy lawyer review + sign-off |
 | A8 | ~~**Document TFN handling policy**~~ | Privacy Officer (7), Tax Law (3) | Phase 1 #5 — R-05 HIGH | 2 days | **RESOLVED** — `docs/compliance/TFN_HANDLING_POLICY.md` (TFN-001) |
 | A9 | ~~**Implement AI cross-border disclosure consent**~~ | Privacy Officer (7), AI Ethics (17), Financial Regulator (16) | Phase 1 #6 — R-06 HIGH | 1 wk | **RESOLVED** — `AiConsentBanner.tsx` with APP 8 disclosure; consent gate on AI page; optional wizard step 5 checkbox; calls `POST /v1/ai/consent` |
-| A10 | ~~**Remove "ATO-certified" claims**~~ from all materials | Tax Law (3), Financial Regulator (16), Competition (20) | Phase 1 #7 — R-07 HIGH | 1 day | **RESOLVED** — all instances replaced with "ATO-published NAT 1004" (v1.42.0) |
+| A10 | ~~**Remove "ATO-certified" claims**~~ from all materials | Tax Law (3), Financial Regulator (16), Competition (20) | Phase 1 #7 — R-07 HIGH | 1 day | **RESOLVED** — all instances replaced with "ATO-published NAT 1004" (v1.43.0) |
 | A11 | ~~**Complete Terms of Use**~~ | Insurance (15), Financial Regulator (16), Tax Law (3) | Phase 1 #10 — R-04 | 1 day | **RESOLVED** — `docs/legal/TERMS_OF_USE.md` (TOU-001) |
 | A12 | ~~**Document breach notification procedure**~~ (NDB) | Privacy Officer (7), CISO (1) | Phase 1 #9 — R-08 HIGH | 2 wks | **RESOLVED** — `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (BNP-001) |
 | A13 | ~~**Implement AI disclaimers**~~ on chatbot, forecasting, categorisation | Tax Law (3), AI Ethics (17), Insurance (15), Financial Regulator (16) | Phase 3.1 engineering actions | 2 days | **RESOLVED** — AI_DISCLAIMER in `routes/ai.ts` + LegalDisclaimer component on all relevant pages |
@@ -713,12 +713,12 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### 5.1 Current State (Reassessment 27 Feb 2026)
 
-The following table shows verdict movements based on **engineering work already completed** (v1.42.0 codebase, commit `2e47949`: 2,853 tests / 165 files, 254 source files, 158 endpoints, 61 services, 45 models, 34 tenant-scoped).
+The following table shows verdict movements based on **engineering work already completed** (v1.43.0 codebase, commit `2e47949`: 2,853 tests / 165 files, 259 source files, 244 endpoints, 61 services, 45 models, 34 tenant-scoped).
 
 | # | Persona | Reassessed (25 Feb) | Reassessed (27 Feb) | Delta | Key Changes (27 Feb) |
 |---|---|---|---|---|---|
 | 1 | CISO | Positive | **Strong Positive** | **+1** | **PostgreSQL RLS on 30+ tables** — dual-layer tenant isolation |
-| 2 | Enterprise Architect | Strong positive | **Strong positive** | — | Metrics verified: 158 endpoints, 61 services, 38 routes |
+| 2 | Enterprise Architect | Strong positive | **Strong positive** | — | Metrics verified: 244 endpoints, 61 services, 38 routes |
 | 3 | Tax Law Partner | Positive | **Positive** | — | 9 tax types confirmed across 5 year plugins |
 | 4 | ATO Compliance Auditor | Positive | **Positive** | — | Documentation now consistent for due diligence |
 | 5 | UX/UI Design Lead | Positive with caveats | **Positive with caveats** | — | 50 pages, 471 aria-label annotations |

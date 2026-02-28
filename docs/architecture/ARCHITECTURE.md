@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last verified:** 28 February 2026 | **Codebase:** v1.42.0 | **Status:** Content verified
+> **Last verified:** 28 February 2026 | **Codebase:** v1.43.0 | **Status:** Content verified
 
 ClearCompliance is an Australian tax compliance automation platform covering all 9 tax types (PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy) with deterministic calculations, period locking, and compliance-focused evidence packs.
 
@@ -63,7 +63,7 @@ Fastify 5.7.4 REST API with:
 - **Database**: Prisma 5.22 with PostgreSQL
 - **Security**: Rate limiting, CORS, input validation
 
-158 business endpoints across 38 route files.
+244 business endpoints across 38 route files.
 
 Services:
 - `authService` - JWT authentication, refresh tokens, MFA (TOTP), session management

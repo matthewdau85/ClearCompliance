@@ -1,6 +1,6 @@
 # ClearCompliance Demo Guide
 
-This guide provides step-by-step instructions for demonstrating the ClearCompliance automated tax compliance platform (v1.42.0).
+This guide provides step-by-step instructions for demonstrating the ClearCompliance automated tax compliance platform (v1.43.0).
 
 ## Preconditions
 

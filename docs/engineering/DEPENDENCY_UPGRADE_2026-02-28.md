@@ -110,7 +110,7 @@ No other React 19 breaking changes (no `forwardRef`, no `ReactDOM.render`, alrea
 2. Update `prisma generate` output configuration
 3. Test all 34 tenant-isolated models
 4. Verify middleware stack (immutability, soft delete, tenant isolation)
-5. Update all repository patterns across 158 endpoints
+5. Update all repository patterns across 244 endpoints
 
 ### react-router-dom 6.30.3 → 7.13.1
 

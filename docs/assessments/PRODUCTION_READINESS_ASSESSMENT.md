@@ -1,6 +1,6 @@
 # ClearCompliance APGMS -- Production Readiness Assessment
 
-**Version:** v1.42.0
+**Version:** v1.43.0
 **Date:** 2026-02-28
 **Classification:** Internal -- Consolidated Engineering Review
 **Review Type:** Go-Live Production Readiness Assessment
@@ -46,7 +46,7 @@
 
 ### Go / No-Go Decision: NO-GO (Conditional -- 3 P0 categories must be resolved)
 
-The platform demonstrates exceptional engineering quality for a single-developer product. The architecture, security controls, test suite (2,853 tests, 165 test files, 100% pass rate), and feature breadth (158 HTTP endpoints, 34 tenant-scoped models, 6 roles, 49 actions) are impressive.
+The platform demonstrates exceptional engineering quality for a single-developer product. The architecture, security controls, test suite (2,853 tests, 165 test files, 100% pass rate), and feature breadth (244 HTTP endpoints, 34 tenant-scoped models, 6 roles, 49 actions) are impressive.
 
 However, three categories of critical gaps prevent a Go decision:
 
@@ -56,7 +56,7 @@ However, three categories of critical gaps prevent a Go decision:
 
 ### The Hard Truth
 
-You've built an **impressive technical prototype** -- 2,853 tests, 158 HTTP endpoints, 50+ fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days.
+You've built an **impressive technical prototype** -- 2,853 tests, 244 HTTP endpoints, 50+ fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days.
 
 The single biggest issue: **Every connector is a mock.** Every bank feed, every accounting integration, every payroll system, every payment gateway -- all fake. A customer signs up, completes the beautiful 5-step wizard, connects their "accounting software"... and nothing happens. No data flows in. The ledger is empty. The BAS has nothing to calculate.
 
@@ -86,16 +86,16 @@ That's 6-8 weeks of focused work, not 6-8 months. The foundation is there.
 
 | Metric | Value |
 |--------|-------|
-| Version | v1.42.0 |
+| Version | v1.43.0 |
 | Total tests | 2,853 |
 | Test files | 165 |
 | Pass rate | 100% |
-| HTTP endpoints | 158 (156 business under /v1/, 2 health checks) |
+| HTTP endpoints | 244 (242 business under /v1/, 2 health checks) |
 | Tenant-scoped models | 34 |
 | RBAC roles | 6 |
 | RBAC actions | 49 |
-| Prisma schema | 1,627 lines |
-| Source files | 254+ |
+| Prisma schema | 1,629 lines |
+| Source files | 259+ |
 | Tax year plugins | 5 (au-2021 through au-2025) |
 | Tax types per plugin | 9 |
 | Prisma migrations | 34+ |
@@ -126,7 +126,7 @@ That's 6-8 weeks of focused work, not 6-8 months. The foundation is there.
 
 | # | Strength | Evidence |
 |---|----------|----------|
-| 1 | **Clean separation of concerns** | 114 service files, middleware pipeline (immutability -> soft delete -> tenant isolation), route/service separation |
+| 1 | **Clean separation of concerns** | 117 service files, middleware pipeline (immutability -> soft delete -> tenant isolation), route/service separation |
 | 2 | **Middleware-first security** | Auth, tenant isolation, rate limiting, security headers, request logging all as Fastify hooks |
 | 3 | **Immutable financial records** | LedgerEntry and AuditLog blocked from update/delete at Prisma middleware layer |
 | 4 | **Plugin architecture for tax rules** | 5 tax year plugins (au-2021 through au-2025) with versioned rate tables; new years additive |
@@ -845,7 +845,7 @@ These are fixable in hours, not weeks.
 - CSF Offer Document: 27 `[NEED]` placeholders -- no founder names, no ACN/ABN, no financials, no valuation
 - Privacy Policy: ABN not inserted
 - Birchal Campaign: says "805+ tests" (actual: 2,853+), says "12% SG rate" (actual: 11.5%)
-- ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ -- **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.42.0)
+- ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ -- **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.43.0)
 - No financial projections exist anywhere -- no P&L, no burn rate, no runway, no break-even
 
 ### Market Viability
@@ -1031,8 +1031,8 @@ The security posture is above average for a startup. Auth, RBAC, tenant isolatio
 
 | Dimension | Assessment | Rating |
 |-----------|------------|--------|
-| **Test-to-source ratio** | 2,853 tests / 254+ source files = ~11 tests per file | GOOD |
-| **Service coverage** | 114 service files, majority have corresponding .test.ts | GOOD |
+| **Test-to-source ratio** | 2,853 tests / 259+ source files = ~11 tests per file | GOOD |
+| **Service coverage** | 117 service files, majority have corresponding .test.ts | GOOD |
 | **Middleware coverage** | auth, errorHandler, rateLimit, requestLogger, securityHeaders, softDelete, tenantContext, tenantIsolation all have tests | GOOD |
 | **Route coverage** | accounts, actions, alerts, allocations, audit, auth, basAdjustments, connectors, evidence, incidents, ingestSweep, ledgers, mfa, obligations, orgSettings, outboundPayments, periods, reconciliation, regulator, regulatorTokens, search, tax, userPreferences all have tests | GOOD |
 | **Connector coverage** | Xero connector has tests; registry has tests; connector integration tested | ADEQUATE |
@@ -1046,7 +1046,7 @@ The security posture is above average for a startup. Auth, RBAC, tenant isolatio
 |---|---------|----------|
 | 1 | **No line/branch coverage reporting** -- test count is high but code coverage percentage is unknown. Untested code paths may exist. | HIGH |
 | 2 | **Mocked Prisma** -- majority of service tests likely mock Prisma client, meaning actual database queries are not tested at the unit level. Integration tests with real DB are needed. | MEDIUM |
-| 3 | **No contract/API schema tests** -- no evidence of consumer-driven contract testing for the 158 API endpoints. Breaking API changes could go undetected. | MEDIUM |
+| 3 | **No contract/API schema tests** -- no evidence of consumer-driven contract testing for the 244 API endpoints. Breaking API changes could go undetected. | MEDIUM |
 | 4 | **Webapp test depth** -- ~286 tests across ~28 files averages ~10 tests/file. Given the complexity of BAS workflow pages and dashboard components, this may not cover all user interaction paths. | MEDIUM |
 | 5 | **No load/stress testing** -- soak test was 69 requests at 10x concurrency. Production load testing with hundreds of concurrent users has not been performed. | HIGH |
 | 6 | **No chaos/failure testing** -- no evidence of testing for database failure, Redis unavailability, or Anthropic API timeout scenarios under realistic conditions. | MEDIUM |
@@ -1623,10 +1623,10 @@ The ordering is correct. Immutability is checked first (preventing any modificat
 | Total migrations | 34+ | High volume |
 | Time span | ~5 weeks (Jan 28 - Mar 5 2026) | Rapid development |
 | Average | ~1 migration per day | Active schema evolution |
-| Schema size | 1,627 lines | Substantial |
+| Schema size | 1,629 lines | Substantial |
 
 The migration velocity indicates the schema was under active development until recently. For production readiness, the schema should be stable (no migrations) for at least 2-4 weeks before GA launch. Each migration after launch carries risk of downtime or data corruption if not properly tested.
 
 ---
 
-*This consolidated Production Readiness Assessment merges content from: PRODUCTION-READINESS.md, PRODUCTION_READINESS_ASSESSMENT.md, PRODUCTION_STRUCTURAL_CHANGES.md, WIZARD_PRODUCTION_GAPS.md, and PRODUCTION_READINESS_REVIEW.md. Version v1.42.0, dated 2026-02-28.*
+*This consolidated Production Readiness Assessment merges content from: PRODUCTION-READINESS.md, PRODUCTION_READINESS_ASSESSMENT.md, PRODUCTION_STRUCTURAL_CHANGES.md, WIZARD_PRODUCTION_GAPS.md, and PRODUCTION_READINESS_REVIEW.md. Version v1.43.0, dated 2026-02-28.*

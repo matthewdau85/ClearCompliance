@@ -1,8 +1,8 @@
-# Comprehensive UX Audit: ClearCompliance v1.42.0
+# Comprehensive UX Audit: ClearCompliance v1.43.0
 
 **Date**: 28 February 2026
 **Platform**: React 19 + Vite + Tailwind CSS + Recharts
-**Scope**: 50+ pages, 158 API endpoints, desktop + mobile (Capacitor)
+**Scope**: 50+ pages, 244 API endpoints, desktop + mobile (Capacitor)
 **Methodology**: Source-code inspection, heuristic evaluation, accessibility review, competitive benchmarking
 **Standard**: Nielsen's 10 Usability Heuristics, WCAG 2.1 AA, ARIA Authoring Practices
 
@@ -1111,4 +1111,4 @@ Each step depends on the prior step being complete. This enforces a linear progr
 
 ---
 
-*This audit consolidates findings from six independent assessments conducted between 18-28 February 2026. It covers 50+ page components, 158 API endpoints, and cross-cutting patterns across the `apps/webapp/src/` directory. Total identified gaps: 42 open items. Estimated total remediation effort: ~176 hours across P0-P3 priorities.*
+*This audit consolidates findings from six independent assessments conducted between 18-28 February 2026. It covers 50+ page components, 244 API endpoints, and cross-cutting patterns across the `apps/webapp/src/` directory. Total identified gaps: 42 open items. Estimated total remediation effort: ~176 hours across P0-P3 priorities.*

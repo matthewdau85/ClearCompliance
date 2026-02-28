@@ -1,4 +1,4 @@
-# Multi-Stakeholder Assessment --- UX Workflow Update v1.42.0 (Rev 2)
+# Multi-Stakeholder Assessment --- UX Workflow Update v1.43.0 (Rev 2)
 
 **System:** ClearCompliance APGMS
 **Date:** 18 February 2026

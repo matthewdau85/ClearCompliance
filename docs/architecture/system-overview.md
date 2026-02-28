@@ -24,13 +24,13 @@ Monorepo with a service-oriented backend and single-page application frontend.
                        │ HTTPS / JSON
 ┌──────────────────────┴──────────────────────────┐
 │                   API Gateway                     │
-│  Fastify 4 + Middleware Chain + Route Handlers   │
+│  Fastify 5 + Middleware Chain + Route Handlers   │
 │  ┌───────────┬──────────┬──────────────────┐    │
 │  │ Auth      │ Tenant   │ Rate Limit       │    │
 │  │ Middleware │ Context  │ Idempotency      │    │
 │  └───────────┴──────────┴──────────────────┘    │
 │  ┌───────────────────────────────────────────┐  │
-│  │         Service Layer (45 services)        │  │
+│  │         Service Layer (61 services)        │  │
 │  └───────────────────────┬───────────────────┘  │
 │  ┌───────────────────────┴───────────────────┐  │
 │  │       Prisma ORM + Middleware Stack        │  │
@@ -47,7 +47,7 @@ Monorepo with a service-oriented backend and single-page application frontend.
 
 | Workspace | Path | Purpose | Runtime |
 |-----------|------|---------|---------|
-| `api-gateway` | `apps/api-gateway` | Fastify REST API (158 HTTP endpoints, 38 route files, 45 services) | Node.js |
+| `api-gateway` | `apps/api-gateway` | Fastify REST API (244 HTTP endpoints, 38 route files, 61 services) | Node.js |
 | `webapp` | `apps/webapp` | React SPA (50 pages, 40+ components) | Browser |
 | `shared` | `packages/shared` | RBAC, tax calculators, contracts, utilities, configuration | Shared |
 | `connectors` | `packages/connectors` | Integration adapters — 17 connectors across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) | Node.js |
@@ -85,7 +85,7 @@ Database operations are intercepted in fixed order:
 
 ### 4.3 Service Layer
 
-45 services encapsulate business logic. Key patterns:
+61 services encapsulate business logic. Key patterns:
 
 - **Constructor injection**: Services accept `PrismaClient` instance
 - **Transaction support**: Atomic operations via `prisma.$transaction()`

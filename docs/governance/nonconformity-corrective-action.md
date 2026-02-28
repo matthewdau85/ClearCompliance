@@ -1,6 +1,6 @@
 # Nonconformity and Corrective Action Procedure
 
-> **Last verified:** 25 February 2026 | **Codebase:** v1.42.0 | **Status:** New document
+> **Last verified:** 25 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
 
 **Document ID:** NCA-001
 **Version:** 1.0

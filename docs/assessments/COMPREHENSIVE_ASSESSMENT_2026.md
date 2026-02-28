@@ -1,7 +1,7 @@
 # ClearCompliance Comprehensive Assessment
 
 **Assessment Date:** 2026-02-13 (updated)
-**Codebase Version:** v1.42.0 (main branch)
+**Codebase Version:** v1.43.0 (main branch)
 **Assessor:** Claude Code (Automated Multi-Perspective Audit)
 **Previous Assessment:** 2026-02-08 (commit f9899bb)
 
@@ -328,9 +328,9 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 | Metric | Value |
 |---|---|
 | TypeScript strict mode | Yes |
-| Source files | 254 total |
+| Source files | 259 total |
 | Route files | 38 |
-| HTTP endpoints | 158 |
+| HTTP endpoints | 244 |
 | Zod validation | All endpoints |
 | ESLint + Prettier | Enforced in CI |
 
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 254 source files, 2,853 tests, 158 HTTP endpoints, 120+ documentation files*
+*Total codebase: 259 source files, 2,853 tests, 244 HTTP endpoints, 120+ documentation files*

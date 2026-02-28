@@ -1,5 +1,5 @@
 # Technology Stack Production Assessment
-> **Date:** 28 February 2026 | **Version:** v1.42.0 | **Assessor:** Technology Evaluator
+> **Date:** 28 February 2026 | **Version:** v1.43.0 | **Assessor:** Technology Evaluator
 
 ---
 
@@ -76,7 +76,7 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Technology | Version | Category |
 |---|---|---|
 | pnpm | 9.15.9 | Package Manager |
-| Vite | 5.4.21 | Frontend Build |
+| Vite | 7.3.1 | Frontend Build |
 | tsx | 4.21.0 | TS Execution (dev) |
 | ESLint | 9.39.2 | Linting |
 | Prettier | 3.8.1 | Formatting |
@@ -88,7 +88,7 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 
 | Technology | Version | Category |
 |---|---|---|
-| Vitest | 1.6.1 | Unit/Integration Tests |
+| Vitest | 4.0.18 | Unit/Integration Tests |
 | Playwright | 1.58.2 | E2E Tests |
 | Testing Library (React) | 16.3.2 | Component Tests |
 | jsdom | 28.1.0 | DOM Simulation |
@@ -162,11 +162,11 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 
 | Criterion | Assessment |
 |---|---|
-| Domain fit | **Good.** Fastify's schema-based validation, plugin architecture, and low overhead make it suitable for a compliance API with 158+ endpoints. The encapsulated plugin model supports clean multi-tenant isolation. |
+| Domain fit | **Good.** Fastify's schema-based validation, plugin architecture, and low overhead make it suitable for a compliance API with 244+ endpoints. The encapsulated plugin model supports clean multi-tenant isolation. |
 | Maturity | **Mature.** Fastify is the second most popular Node.js HTTP framework, used in production by companies like Microsoft and Nearform. |
-| Version currency | **CRITICAL: OUTDATED.** Fastify 5.7.4 has a known **HIGH severity** vulnerability (GHSA-jx2c-rxcm-jvmq: Content-Type header tab character allows body validation bypass). Fastify 5.7.4 is the latest stable. The Fastify 4.x line receives security patches but the jump to 5.x is recommended. |
+| Version currency | **CURRENT.** Running Fastify 5.7.4 (latest stable). Upgraded from 4.x in v1.43.0. |
 | Talent pool (AU) | **Moderate.** Express dominates in AU hiring, but Fastify talent is growing. API contract style transfers from Express. |
-| **Verdict** | **2/5** -- Security vulnerability demands immediate upgrade. |
+| **Verdict** | **4/5** -- Good choice. Running latest stable. |
 
 ### 2.4 PostgreSQL 15
 
@@ -193,10 +193,10 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Excellent.** React is well-suited for the complex, form-heavy UI that tax compliance demands. Code splitting via `React.lazy()` is properly implemented across all 30+ pages. TanStack React Query handles server state efficiently. |
-| Version currency | **One major behind.** React 19 is available (19.2.4) with Server Components and improved hooks. However, React 19 remains fully supported and the ecosystem (React Router 6, Testing Library) is stable on this version. |
+| Version currency | **CURRENT.** Running React 19.2.4 (latest stable). Upgraded from 18.3.1 in v1.43.0. |
 | Maturity | **Mature.** Industry-leading frontend framework. |
 | Talent pool (AU) | **Excellent.** React is the dominant frontend framework in Australian hiring. |
-| **Verdict** | **4/5** -- Solid choice, React 19 upgrade is non-urgent. |
+| **Verdict** | **5/5** -- Excellent choice, running latest. |
 
 ### 2.7 Redis 7.0
 
@@ -220,16 +220,16 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Excellent.** Fast build times for developer productivity. PWA plugin configured with appropriate caching strategies. |
-| Version currency | **Behind.** Vite 7.3.1 is latest; 5.x is two major versions behind. However, Vite 7 remains functional and the gap is not a security concern. |
-| **Verdict** | **4/5** -- Good tool, upgrade when convenient. |
+| Version currency | **CURRENT.** Running Vite 7.3.1 (latest stable). Upgraded from 5.4.21 in v1.43.0. |
+| **Verdict** | **5/5** -- Excellent, running latest. |
 
 ### 2.10 Vitest 4.0.18
 
 | Criterion | Assessment |
 |---|---|
 | Domain fit | **Good.** Fast test runner compatible with Vite. 2,853 tests across 165 files demonstrate strong test coverage. |
-| Version currency | **SIGNIFICANTLY OUTDATED.** Vitest 4.0.18 is current. The gap from 1.6 to 4.x is substantial with performance improvements, new features, and bug fixes. |
-| **Verdict** | **3/5** -- Upgrade recommended for performance and feature improvements. |
+| Version currency | **CURRENT.** Running Vitest 4.0.18 (latest stable). Upgraded from 1.6.1 in v1.43.0. |
+| **Verdict** | **5/5** -- Current version. |
 
 ### 2.11 Playwright 1.58.2
 
@@ -301,7 +301,7 @@ The addition of Recharts for data visualization and Lucide for icons keeps the d
 | NestJS | Enterprise-grade DI, decorators, GraphQL support, very structured | Heavy framework overhead, steep learning curve, opinionated structure may not suit existing architecture |
 | Hono | Ultra-fast, Edge-compatible, small footprint | Too new for regulated production, smaller ecosystem |
 
-**Assessment:** Fastify is a strong choice. Its schema-first validation approach aligns well with a compliance platform where API contracts must be strict. The plugin encapsulation model cleanly supports the 33+ route modules registered in `server.ts`. Express would have been acceptable but less type-safe. NestJS would have been viable but adds decorator/DI complexity inappropriate for a small team. The immediate priority is upgrading from 4.29.1 to 5.x to address the security vulnerability.
+**Assessment:** Fastify is a strong choice. Its schema-first validation approach aligns well with a compliance platform where API contracts must be strict. The plugin encapsulation model cleanly supports the 33+ route modules registered in `server.ts`. Express would have been acceptable but less type-safe. NestJS would have been viable but adds decorator/DI complexity inappropriate for a small team. Now running Fastify 5.7.4 (latest stable, upgraded in v1.43.0).
 
 ### 4.2 Prisma vs Alternatives
 
@@ -352,13 +352,13 @@ The S3 backend for state storage is configured (commented out, ready for activat
 
 ### 5.1 Known Security Vulnerabilities
 
-| Severity | Package | Current | Fixed In | Risk |
-|---|---|---|---|---|
-| **HIGH** | **fastify** | 4.29.1 | >= 5.7.2 | Content-Type header bypass allows body validation circumvention. **Production risk for a financial API.** |
-| HIGH | rollup | 4.57.0 (transitive via vitest/vite) | >= 4.59.0 | Arbitrary file write via path traversal. Dev dependency only -- lower production risk. |
-| HIGH | minimatch | 3.1.2 (transitive via eslint) | >= 3.1.3 | ReDoS. Dev dependency only -- no production risk. |
+| Severity | Package | Status | Notes |
+|---|---|---|---|
+| ~~**HIGH**~~ | ~~**fastify**~~ | **RESOLVED (v1.43.0)** | Upgraded from 4.29.1 to 5.7.4. Content-Type header bypass fixed. |
+| ~~HIGH~~ | ~~rollup~~ | **RESOLVED (v1.43.0)** | Upgraded transitively via Vite 7.3.1. |
+| HIGH | minimatch | 3.1.2 (transitive via eslint) | ReDoS. Dev dependency only -- no production risk. |
 
-**Action required:** The Fastify vulnerability is the only production-impacting issue and demands immediate remediation.
+**No production-impacting security vulnerabilities remain.**
 
 ### 5.2 Deprecated Packages
 
@@ -368,23 +368,23 @@ The S3 backend for state storage is configured (commented out, ready for activat
 
 ### 5.3 Significantly Outdated Dependencies
 
-| Package | Current | Latest | Major Versions Behind | Priority |
-|---|---|---|---|---|
-| Prisma | 5.22.0 | 7.4.2 | 2 | **High** -- performance improvements, new features |
-| Fastify | 4.29.1 | 5.7.4 | 1 | **Critical** -- security vulnerability |
-| Vitest | 1.6.1 | 4.0.18 | 3 | **Medium** -- dev tooling improvement |
-| Vite | 5.4.21 | 7.3.1 | 2 | **Low** -- build tool, no security impact |
-| React | 18.3.1 | 19.2.4 | 1 | **Low** -- stable on current version |
-| React Router | 6.30.3 | 7.13.1 | 1 | **Low** -- significant API changes in v7 |
-| Tailwind CSS | 3.4.19 | 4.2.1 | 1 | **Low** -- major rewrite in v4, large migration |
-| ESLint | 9.39.2 | 10.0.2 | 1 | **Low** -- dev tooling |
-| Zod | 3.25.76 | 4.3.6 | 1 | **Medium** -- API changes, affects all packages |
+| Package | Current | Latest | Major Versions Behind | Priority | Status |
+|---|---|---|---|---|---|
+| Prisma | 5.22.0 | 7.4.2 | 2 | **High** -- performance improvements, new features | Deferred (requires dedicated sprint) |
+| React Router | 6.30.3 | 7.13.1 | 1 | **Low** -- significant API changes in v7 | Deferred |
+| Tailwind CSS | 3.4.19 | 4.2.1 | 1 | **Low** -- major rewrite in v4, large migration | Deferred |
+| ~~Fastify~~ | ~~4.29.1~~ → 5.7.4 | 5.7.4 | 0 | ~~Critical~~ | **DONE (v1.43.0)** |
+| ~~Vitest~~ | ~~1.6.1~~ → 4.0.18 | 4.0.18 | 0 | ~~Medium~~ | **DONE (v1.43.0)** |
+| ~~Vite~~ | ~~5.4.21~~ → 7.3.1 | 7.3.1 | 0 | ~~Low~~ | **DONE (v1.43.0)** |
+| ~~React~~ | ~~18.3.1~~ → 19.2.4 | 19.2.4 | 0 | ~~Low~~ | **DONE (v1.43.0)** |
+| ~~Zod~~ | ~~3.25.76~~ → 4.3.6 | 4.3.6 | 0 | ~~Medium~~ | **DONE (v1.43.0)** |
+| ~~ESLint~~ | ~~9.39.2~~ → 9.39.2 | 10.0.2 | 1 | **Low** -- dev tooling | Current on 9.x |
 
 ### 5.4 Dependency Count Assessment
 
 | Workspace | Direct Dependencies | Dev Dependencies | Assessment |
 |---|---|---|---|
-| api-gateway | 15 | 7 | **Lean.** Appropriate for 158 endpoints. |
+| api-gateway | 15 | 7 | **Lean.** Appropriate for 244 endpoints. |
 | webapp | 10 | 12 | **Lean.** No bloated UI library. |
 | shared | 1 (zod) | 2 | **Minimal.** Excellent. |
 | connectors | 1 (shared) | 2 | **Minimal.** |
@@ -397,7 +397,7 @@ The S3 backend for state storage is configured (commented out, ready for activat
 ### 5.5 Version Pinning
 
 - **Root package.json:** Mix of exact pins (Prisma 5.22.0, Vitest 4.0.18) and caret ranges (`^`). Acceptable with a lockfile.
-- **api-gateway:** Some exact pins (fastify 4.29.1, @fastify/compress 7.0.3), some carets. The mix is inconsistent but the `pnpm-lock.yaml` provides deterministic installs.
+- **api-gateway:** Some exact pins (fastify 5.7.4, @fastify/compress 8.3.1), some carets. The mix is inconsistent but the `pnpm-lock.yaml` provides deterministic installs.
 - **Recommendation:** Pin all production dependencies to exact versions for a financial platform. Use Dependabot (already configured) for automated update PRs.
 
 ---
@@ -459,11 +459,9 @@ The S3 backend for state storage is configured (commented out, ready for activat
 
 ## 7. Anti-patterns
 
-### 7.1 Fastify Security Vulnerability in Production (CRITICAL)
+### 7.1 ~~Fastify Security Vulnerability in Production~~ (RESOLVED in v1.43.0)
 
-The Fastify 5.7.4 Content-Type header bypass vulnerability (GHSA-jx2c-rxcm-jvmq) allows an attacker to send a malformed Content-Type header with a tab character to bypass body validation. For a financial API that validates transaction amounts, tax calculations, and payment instructions via Zod schemas, this is a critical risk. An attacker could potentially submit malformed data that passes Fastify's routing but fails Zod validation inconsistently.
-
-**Remediation:** Upgrade Fastify to 5.x. This is a breaking change that requires updating `@fastify/cors`, `@fastify/compress`, `@fastify/swagger`, `@fastify/swagger-ui`, and `fastify-plugin`.
+~~The Fastify 4.x Content-Type header bypass vulnerability (GHSA-jx2c-rxcm-jvmq) has been resolved by upgrading to Fastify 5.7.4 in v1.43.0. All related plugins (@fastify/cors, @fastify/compress, @fastify/swagger, @fastify/swagger-ui, fastify-plugin) were upgraded simultaneously.~~
 
 ### 7.2 Dual Deployment Targets Without Clear Primary
 
@@ -587,21 +585,20 @@ ClearCompliance aligns with industry norms on most dimensions. The notable gap i
 
 ## 10. Recommendations
 
-### Priority 1: CRITICAL (This Sprint)
+### Priority 1: CRITICAL — ~~COMPLETED in v1.43.0~~
 
-| # | Recommendation | Effort | Impact |
-|---|---|---|---|
-| 1.1 | **Upgrade Fastify from 4.29.1 to 5.x** -- Address GHSA-jx2c-rxcm-jvmq body validation bypass. Update all `@fastify/*` plugins concurrently. | 2-3 days | Eliminates known HIGH vulnerability in production API |
-| 1.2 | **Remove deprecated `@types/bcryptjs`** -- Types are bundled in bcryptjs 3.x. | 5 minutes | Dependency hygiene |
+| # | Recommendation | Status |
+|---|---|---|
+| ~~1.1~~ | ~~**Upgrade Fastify from 4.29.1 to 5.x**~~ | **DONE** — Upgraded to 5.7.4 with all `@fastify/*` plugins |
+| 1.2 | **Remove deprecated `@types/bcryptjs`** -- Types are bundled in bcryptjs 3.x. | Open |
 
-### Priority 2: HIGH (Next 2 Sprints)
+### Priority 2: HIGH (Next Sprint)
 
 | # | Recommendation | Effort | Impact |
 |---|---|---|---|
 | 2.1 | **Upgrade Prisma from 5.22.0 to latest 6.x or 7.x** -- New query compiler in Prisma 6 significantly improves performance. Test all 45 models and middleware stack thoroughly. | 3-5 days | Performance improvement, accumulated security patches |
 | 2.2 | **Add OpenTelemetry for distributed tracing** -- Install `@opentelemetry/sdk-node` with AWS X-Ray exporter. Instrument Prisma, HTTP, and Redis. | 2-3 days | Production debugging capability for multi-component issues |
-| 2.3 | **Upgrade Vitest from 1.6.1 to 3.x or 4.x** -- Significant performance improvements will speed up CI pipeline. | 1-2 days | Faster CI, better developer experience |
-| 2.4 | **Pin all production dependencies to exact versions** -- Replace caret ranges (`^`) with exact versions in api-gateway and webapp package.json files. | 1 hour | Deterministic builds for regulated platform |
+| 2.3 | **Pin all production dependencies to exact versions** -- Replace caret ranges (`^`) with exact versions in api-gateway and webapp package.json files. | 1 hour | Deterministic builds for regulated platform |
 
 ### Priority 3: MEDIUM (Next Quarter)
 
@@ -617,11 +614,18 @@ ClearCompliance aligns with industry norms on most dimensions. The notable gap i
 
 | # | Recommendation | Effort | Impact |
 |---|---|---|---|
-| 4.1 | Upgrade Vite to 6.x or 7.x | 1 day | Build tool currency |
-| 4.2 | Evaluate React 19 upgrade after ecosystem stabilizes | 2-3 days | Access to Server Components, improved hooks |
-| 4.3 | Upgrade Tailwind CSS to 4.x (significant rewrite) | 2-3 days | Modern utility-first CSS |
-| 4.4 | Upgrade Zod to 4.x (API changes) | 1-2 days | Validation library currency |
-| 4.5 | Replace embedded-postgres beta with stable release when available | 1 day | Desktop app stability |
+| 4.1 | Upgrade Tailwind CSS to 4.x (significant rewrite) | 2-3 days | Modern utility-first CSS |
+| 4.2 | Upgrade React Router to 7.x | 2-3 days | Significant API changes |
+| 4.3 | Replace embedded-postgres beta with stable release when available | 1 day | Desktop app stability |
+
+### ~~Completed in v1.43.0~~
+
+| # | Recommendation | Status |
+|---|---|---|
+| ~~4.1~~ | ~~Upgrade Vite to 7.x~~ | **DONE** — 5.4.21 → 7.3.1 |
+| ~~4.2~~ | ~~Upgrade React to 19.x~~ | **DONE** — 18.3.1 → 19.2.4 |
+| ~~4.4~~ | ~~Upgrade Zod to 4.x~~ | **DONE** — 3.25.76 → 4.3.6 |
+| ~~2.3~~ | ~~Upgrade Vitest to 4.x~~ | **DONE** — 1.6.1 → 4.0.18 |
 
 ### Not Recommended (No Action Needed)
 
@@ -632,7 +636,7 @@ ClearCompliance aligns with industry norms on most dimensions. The notable gap i
 | Replace React with Next.js | The SPA architecture with S3/CloudFront hosting is appropriate. Next.js would require a server-rendered deployment model. |
 | Add Elasticsearch | Per-tenant data volumes are too small to justify a search cluster. PostgreSQL full-text search is sufficient. |
 | Replace pnpm with Bun | pnpm is mature and stable; Bun's package manager is still evolving. |
-| Add GraphQL | REST with Zod validation provides adequate type safety for this API surface. GraphQL would add complexity without clear benefit for 158 endpoints that are already well-structured. |
+| Add GraphQL | REST with Zod validation provides adequate type safety for this API surface. GraphQL would add complexity without clear benefit for 244 endpoints that are already well-structured. |
 
 ---
 
@@ -643,17 +647,17 @@ ClearCompliance aligns with industry norms on most dimensions. The notable gap i
 | Node.js | 20.19.6 | 22.x LTS | EOL approaching (Apr 2026) |
 | TypeScript | 5.9.3 | 5.9.3 | **Current** |
 | pnpm | 9.15.9 | 9.x | **Current** |
-| Fastify | 4.29.1 | 5.7.4 | **VULNERABLE** |
+| Fastify | 5.7.4 | 5.7.4 | **Current** |
 | Prisma | 5.22.0 | 7.4.2 | 2 major behind |
-| React | 18.3.1 | 19.2.4 | 1 major behind |
-| Vite | 5.4.21 | 7.3.1 | 2 major behind |
-| Vitest | 1.6.1 | 4.0.18 | 3 major behind |
+| React | 19.2.4 | 19.2.4 | **Current** |
+| Vite | 7.3.1 | 7.3.1 | **Current** |
+| Vitest | 4.0.18 | 4.0.18 | **Current** |
+| Zod | 4.3.6 | 4.3.6 | **Current** |
 | Playwright | 1.58.2 | ~1.58.x | **Current** |
 | PostgreSQL | 15 | 17 | Supported until Nov 2027 |
 | Redis | 7.0 | 7.4 | **Current major** |
 | Terraform | 1.7.0 | 1.10.x | Minor behind |
 | Electron | 33.4.0 | 35.x | 2 major behind |
-| Zod | 3.25.76 | 4.3.6 | 1 major behind |
 | Tailwind CSS | 3.4.19 | 4.2.1 | 1 major behind |
 
 ## Appendix B: Security Posture Summary

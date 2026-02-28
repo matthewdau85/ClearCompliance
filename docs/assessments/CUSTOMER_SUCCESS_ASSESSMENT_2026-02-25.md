@@ -1,6 +1,6 @@
 # Customer Success & Onboarding Assessment
 
-**ClearCompliance APGMS v1.42.0**
+**ClearCompliance APGMS v1.43.0**
 **Date:** 2026-02-25
 **Assessor Role:** Customer Success & Onboarding Specialist
 **Target Persona:** BAS Agent (35-55, manages 20-100 SME clients, Xero/MYOB daily, evaluates tools in <3 minutes)
