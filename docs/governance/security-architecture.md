@@ -297,7 +297,7 @@ Developer ──▶ git push ──▶ GitHub Actions Pipeline
                    │                │                 │
             ┌──────▼──────┐ ┌──────▼──────┐ ┌───────▼──────┐
             │  Test Suite │ │  Security   │ │   Build      │
-            │  (2,834+ tests)│ │  Scanners   │ │   (Docker)   │
+            │  (2,853+ tests)│ │  Scanners   │ │   (Docker)   │
             │             │ │  • CodeQL   │ │              │
             │  • Unit     │ │  • Snyk     │ │  • Trivy     │
             │  • Integ    │ │  • Gitleaks │ │  • Grype     │

@@ -191,7 +191,7 @@ Every commercial assessor agrees on these language changes:
 | "Like Plaid/Stripe for tax" | Remove entirely | "Dangerously aspirational" — compare to LodgeiT, Rounded, Tax Tally |
 | Lead with architecture | Lead with outcomes: "BAS in minutes", "audit-ready always" | Users buy outcomes, not architecture |
 | Target SMEs directly | Target BAS agents who serve SMEs | B2B2C, not B2C |
-| "2,834 tests" as selling point | Don't mention to customers | "Tests written by same person who wrote the code — quality assurance theatre" |
+| "2,853 tests" as selling point | Don't mention to customers | "Tests written by same person who wrote the code — quality assurance theatre" |
 | Evidence packs as headline feature | Deprioritise in marketing | "Cryptographically elegant and commercially irrelevant to the primary buyer" |
 
 ---

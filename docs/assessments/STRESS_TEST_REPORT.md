@@ -11,11 +11,11 @@
 | Suite | Files | Tests | Status |
 |-------|-------|-------|--------|
 | Webapp (React) | 28 | 286 | **ALL PASS** |
-| API Gateway | 93 | 1,422 | **ALL PASS** |
+| API Gateway | 95 | 1,441 | **ALL PASS** |
 | Shared (contracts, tax, utils) | 26 | 504 | **ALL PASS** |
 | Plugins (au-2021→au-2025) | 6 | 439 | **ALL PASS** |
 | Connectors (Xero, registry, gateway) | 6 | 113 | **ALL PASS** |
-| **Total** | **159** | **2,834** | **0 failures** |
+| **Total** | **159** | **2,853** | **0 failures** |
 
 TypeScript compilation: **Clean** (webapp `tsc --noEmit` — zero errors)
 
@@ -219,7 +219,7 @@ Features:
 
 | Dimension | Confidence | Rationale |
 |-----------|------------|-----------|
-| **Unit test correctness** | 99% | 2,834 tests, 0 failures, comprehensive tax plugin coverage |
+| **Unit test correctness** | 99% | 2,853 tests, 0 failures, comprehensive tax plugin coverage |
 | **TypeScript safety** | 99% | Clean `tsc --noEmit` across workspace |
 | **Demo mode fidelity** | 85% | 25 issues found (2 HIGH, 10 MEDIUM); most mutations work but some don't persist |
 | **API security** | 92% | Tenant isolation solid, RBAC consistent; gaps are audit logging and 2 billing validation routes |

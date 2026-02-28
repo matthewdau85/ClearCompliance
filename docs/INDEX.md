@@ -145,7 +145,7 @@ Regulatory standards mapping, tax rules, and privacy.
 | [TFN_HANDLING_POLICY.md](compliance/TFN_HANDLING_POLICY.md) | 116 | TFN handling and security policy |
 | [privacy-impact-assessment.md](compliance/privacy-impact-assessment.md) | 114 | Privacy Act 1988 impact assessment |
 | [iso27001-gap-assessment.md](compliance/iso27001-gap-assessment.md) | 104 | ISO 27001:2022 clause-by-clause gap assessment |
-| [CYBER_SECURITY_ACT_2024_MAPPING.md](compliance/CYBER_SECURITY_ACT_2024_MAPPING.md) | 93 | Cyber Security Act 2024 mapping |
+| [CYBER_SECURITY_ACT_2024_MAPPING.md](compliance/CYBER_SECURITY_ACT_2024_MAPPING.md) | 95 | Cyber Security Act 2024 mapping |
 | [pia-signoff-checklist.md](compliance/pia-signoff-checklist.md) | 71 | Privacy Impact Assessment signoff checklist (APPs) |
 | [TAX_SPEC_CONTENTS.md](compliance/TAX_SPEC_CONTENTS.md) | 63 | Tax specification table of contents |
 | [SOC2_READINESS_ASSESSMENT.md](compliance/SOC2_READINESS_ASSESSMENT.md) | 493 | SOC 2 readiness assessment (TSC mapping, engagement plan merged) |
@@ -502,7 +502,7 @@ End-user documentation.
 | [investor-comms/QUARTERLY_UPDATE_TEMPLATE.md](csf/investor-comms/QUARTERLY_UPDATE_TEMPLATE.md) | 199 | Quarterly investor update template |
 | [data-room/GOVERNANCE_SUMMARY_TEMPLATE.md](csf/data-room/GOVERNANCE_SUMMARY_TEMPLATE.md) | 193 | Governance summary (data room) |
 | [campaign/BIRCHAL_CAMPAIGN_COPY.md](csf/campaign/BIRCHAL_CAMPAIGN_COPY.md) | 168 | Birchal campaign copy |
-| [investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md](csf/investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md) | 153 | Adverse event update template |
+| [investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md](csf/investor-comms/BAD_NEWS_UPDATE_TEMPLATE.md) | 165 | Adverse event update template |
 | [investor-comms/MONTHLY_UPDATE_TEMPLATE.md](csf/investor-comms/MONTHLY_UPDATE_TEMPLATE.md) | 99 | Monthly investor update template |
 | [data-room/RISK_REGISTER_TEMPLATE.md](csf/data-room/RISK_REGISTER_TEMPLATE.md) | 80 | Risk register template |
 | [data-room/USE_OF_FUNDS_TEMPLATE.md](csf/data-room/USE_OF_FUNDS_TEMPLATE.md) | 73 | Use of funds template |

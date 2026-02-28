@@ -72,7 +72,7 @@
 | **Security Posture** | 4/5 | JWT + refresh, RBAC (6 roles, 49 actions), tenant isolation, tiered rate limiting, AES-256-GCM, evidence signing. Missing: pen test, KMS migration, DAST. |
 | **Data Integrity** | 4/5 | Hash-chained audit, immutable ledger, period snapshots, idempotency, optimistic locking. Missing: BullMQ (in-memory scheduler), circuit breaker, backup verification. |
 | **Observability** | 2.5/5 | Pino logging, health endpoints (4 variants), Sentry. Missing: OTel traces, Prometheus, CloudWatch, Grafana. |
-| **Test Maturity** | 4/5 | ~2,834 tests, 7 CI workflows, Playwright E2E, integration tests, soak tests. Webapp tests weaker (286/28 files). |
+| **Test Maturity** | 4/5 | ~2,853 tests, 7 CI workflows, Playwright E2E, integration tests, soak tests. Webapp tests weaker (286/28 files). |
 | **DX/Onboarding** | 3.5/5 | `.env.example`, Docker Compose, `pnpm dev`, demo mode, QUICKSTART.md. No second contributor has ever onboarded. |
 
 **Average: 3.6/5**

@@ -41,7 +41,7 @@ ClearCompliance provides the following services through the APGMS platform:
 | **Financial Ledger** | Double-entry compliance ledger with immutable entries, period management (OPEN/LOCKED/ARCHIVED), and automated reconciliation |
 | **Connector Integrations** | Data ingestion from external accounting software, payroll systems, bank feeds, and the ATO Portal via 17 mock-ready connector adapters |
 | **AI-Assisted Compliance** | Anomaly detection (Z-score analysis), BAS forecasting (linear regression), natural language search, smart categorisation, and compliance chatbot |
-| **Education Module (ClearLearn)** | Built-in courses covering PAYGW fundamentals, GST compliance, Superannuation Guarantee, evidence packs, and FBT overview |
+| **Education Module (ClearLearn)** | 20 built-in courses (62 lessons) across 4 modules: Tax Debt Prevention, Platform Mastery, Tax Fundamentals, and Compliance & Best Practices |
 | **PayTo Payment Processing** | Agreement management and payment processing for ATO obligations via the PayTo real-time payments framework |
 | **Outbound Payment Automation** | Event-driven payment processing triggered by BAS lodgment, with ATO routing (PayTo, BPAY, NPP, EFT) and trust account management |
 
@@ -283,7 +283,7 @@ The system is protected against unauthorised access through:
 - TLS 1.3 for all data in transit
 - Immutability controls on ledger entries and audit logs
 - Rate limiting and input validation (Zod schemas) on all endpoints
-- Comprehensive CI pipeline: lint, typecheck, 2,834 automated tests, E2E testing
+- Comprehensive CI pipeline: lint, typecheck, 2,853 automated tests, E2E testing
 
 ### 8.2 Availability (A1)
 
@@ -307,7 +307,7 @@ The system ensures processing integrity through:
 - SHA-256 hash chain verification on audit logs
 - Ed25519 digital signatures on evidence packs
 - Period lifecycle management (OPEN -> LOCKED -> ARCHIVED) preventing premature changes
-- 2,834 automated tests across 163 test files validating calculation accuracy
+- 2,853 automated tests across 165 test files validating calculation accuracy
 
 ### 8.4 Confidentiality (C1)
 

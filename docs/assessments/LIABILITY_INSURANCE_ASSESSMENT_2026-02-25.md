@@ -352,7 +352,7 @@ The Tax Practitioners Board (TPB) Code of Professional Conduct (TASA s30-10) req
 | (d) Have adequate arrangements for managing conflicts of interest | Multi-org agent architecture supports client segregation | **Adequate** |
 | (e) Act in a timely manner | Obligation tracking with due date countdown and overdue alerts (GIC interest accruing warning) | **Strong** |
 | (f) Keep client information confidential | Tenant isolation (30 models), RBAC, encrypted credentials | **Strong** |
-| (g) Manage ongoing competence | ClearLearn education module with 5 courses covering key compliance areas | **Adequate** |
+| (g) Manage ongoing competence | ClearLearn education module with 20 courses (62 lessons) covering key compliance areas | **Adequate** |
 | (h) Not do anything that brings the profession into disrepute | Not directly applicable to platform | N/A |
 
 ### 8.2 Detailed Analysis

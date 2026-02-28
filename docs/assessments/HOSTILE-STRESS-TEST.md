@@ -82,7 +82,7 @@ Self-assessed. A solo founder who wrote all the code, all the tests, and all the
 
 "Compliance-grade" is a certification, not a self-description. You don't get to call your building earthquake-proof because you used thick concrete. A structural engineer has to sign off. Similarly, you don't get to call your software compliance-grade because you used AES-256-GCM and hash chains. An independent security assessor has to sign off. SOC 2. ISO 27001. CREST penetration test. Any of these.
 
-The 2,834+ automated tests are impressive until you realise the same person who wrote the code also wrote the tests. There is no adversarial verification. The tests verify that the system does what the developer intended, not that what the developer intended is correct. Test coverage is not correctness. A system with 100% test coverage and wrong assumptions has 100% coverage of wrong behaviour.
+The 2,853+ automated tests are impressive until you realise the same person who wrote the code also wrote the tests. There is no adversarial verification. The tests verify that the system does what the developer intended, not that what the developer intended is correct. Test coverage is not correctness. A system with 100% test coverage and wrong assumptions has 100% coverage of wrong behaviour.
 
 The 8.8/10 security score in the self-assessment is not a security score. It's a confidence score. It measures how confident the developer is in their own code. An actual security assessment would find issues — they always do, in every system, regardless of how good the developer is.
 
@@ -186,11 +186,11 @@ The $34B number means nothing to me. My tax debt was $11,000. I didn't owe $34 b
 
 ---
 
-## Challenge 7: "2,834+ Automated Tests"
+## Challenge 7: "2,853+ Automated Tests"
 
 ### Competitor Founder
 
-2,834+ tests written by the same person who wrote the code. This is quality assurance theatre. The tests verify the developer's assumptions about their own code. They do not verify that the code is correct in the real world.
+2,853+ tests written by the same person who wrote the code. This is quality assurance theatre. The tests verify the developer's assumptions about their own code. They do not verify that the code is correct in the real world.
 
 I can write 10,000 tests for a calculator that adds 2+2 and returns 5. All tests will pass. The calculator is still wrong. Test count is a vanity metric. What matters is:
 
@@ -199,11 +199,11 @@ I can write 10,000 tests for a calculator that adds 2+2 and returns 5. All tests
 3. **Are there mutation tests that verify the tests themselves catch bugs?** (not mentioned)
 4. **Has any independent person reviewed the test coverage for gaps?** (no)
 
-The 2,834+ number is designed to impress non-technical investors. A technical due diligence process would ask about test quality, not test quantity.
+The 2,853+ number is designed to impress non-technical investors. A technical due diligence process would ask about test quality, not test quantity.
 
 ### Short Seller Analyst
 
-The test count has increased from 1,577 to 2,834+ in recent documentation. The number keeps growing, which suggests the founder is adding tests to bolster the metric rather than in response to discovered defects. In a healthy development process, test count grows because bugs are found and regression tests are added. In a solo-developer process, test count grows because the developer is self-validating.
+The test count has increased from 1,577 to 2,853+ in recent documentation. The number keeps growing, which suggests the founder is adding tests to bolster the metric rather than in response to discovered defects. In a healthy development process, test count grows because bugs are found and regression tests are added. In a solo-developer process, test count grows because the developer is self-validating.
 
 We would need to see:
 - Bug discovery rate (how many bugs have been found by external users?)
@@ -211,7 +211,7 @@ We would need to see:
 - Coverage of edge cases identified by domain experts (accountants)
 - Comparison of outputs against ATO's own calculation tools
 
-Without these, "2,834+ tests" is a meaningless number.
+Without these, "2,853+ tests" is a meaningless number.
 
 ---
 

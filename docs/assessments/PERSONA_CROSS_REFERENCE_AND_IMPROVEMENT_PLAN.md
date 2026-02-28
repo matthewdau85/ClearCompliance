@@ -255,7 +255,7 @@
 | **Coherent technology stack** (Node/Fastify, Prisma, React, TypeScript) | Enterprise Architect, DevOps, Open Source, Performance | Mainstream, maintainable, well-structured 【L742】 |
 | **Multi-tenant architecture with RBAC** | CISO, Enterprise Architect, Privacy Officer, Pen Tester, IT Director | 6 roles, 34-model tenant isolation + PostgreSQL RLS, default-deny 【L743】 |
 | **AI graceful degradation** (rule-based fallback) | Tax Law, AI Ethics, Enterprise Architect, BAS Agent | All features degrade without ANTHROPIC_API_KEY 【L744】 |
-| **Deterministic tax calculators with 2,834 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 509 plugin tests |
+| **Deterministic tax calculators with 2,853 tests** | Tax Law, ATO Auditor, Insurance, Performance, VC Partner | NAT 1004 coefficients verified, 9 tax types, 509 plugin tests |
 | **Ed25519-signed evidence packs** | Tax Law, ATO Auditor, CISO, Insurance | Cryptographic integrity proof for audit defense |
 
 ### 2.2 Gaps (cited by 5+ personas)
@@ -713,7 +713,7 @@ After applying the phased improvement plan, each persona's original questions ar
 
 ### 5.1 Current State (Reassessment 27 Feb 2026)
 
-The following table shows verdict movements based on **engineering work already completed** (v1.42.0 codebase, commit `2e47949`: 2,834 tests / 163 files, 254 source files, 158 endpoints, 61 services, 45 models, 34 tenant-scoped).
+The following table shows verdict movements based on **engineering work already completed** (v1.42.0 codebase, commit `2e47949`: 2,853 tests / 165 files, 254 source files, 158 endpoints, 61 services, 45 models, 34 tenant-scoped).
 
 | # | Persona | Reassessed (25 Feb) | Reassessed (27 Feb) | Delta | Key Changes (27 Feb) |
 |---|---|---|---|---|---|

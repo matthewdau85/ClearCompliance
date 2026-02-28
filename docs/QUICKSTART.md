@@ -214,7 +214,7 @@ To switch users, change the `X-User-Id` header or log in with email/password. Th
 ## Running Tests
 
 ```bash
-# All tests (2,834 across 163 test files)
+# All tests (2,853 across 165 test files)
 pnpm test
 
 # Specific packages

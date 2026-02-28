@@ -36,10 +36,10 @@
 | Perspective | Previous | Updated | Delta | Rationale |
 |-------------|---------|---------|-------|-----------|
 | Customer / End-User | 83 | **85** | +2 | Accessibility, mobile views, pull-to-refresh, offline indicator |
-| ATO / Tax Compliance | 93 | 93 | 0 | No tax engine changes |
+| ATO / Tax Compliance | 95 | 93 | 0 | No tax engine changes |
 | Legal / Regulatory | 85 | 85 | 0 | No regulatory progress |
 | Security & Privacy | 91 | 91 | 0 | No security changes |
-| Technical Quality | 92 | **93** | +1 | Code splitting, error boundaries, prefetch |
+| Technical Quality | 95 | **93** | +1 | Code splitting, error boundaries, prefetch |
 | Stakeholder / Business | 82 | 82 | 0 | Still zero users |
 | Operational Readiness | 79 | **80** | +1 | Health/detailed endpoint, better error handling |
 

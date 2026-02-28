@@ -191,7 +191,7 @@ The demo chatbot (`demoClient.ts:1428-1467`) returns hardcoded responses for key
 
 ## 7. ClearLearn Education Content (P2 — Subject Matter Review)
 
-5 courses with truncated lesson content in `demoData.ts:2220-2500`:
+20 courses with truncated lesson content in `demoData.ts:2220-2500`:
 
 | Course | Lessons | Content State |
 |---|---|---|

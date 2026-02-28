@@ -263,12 +263,12 @@ docker-compose --profile migrate up migrate
 ### Unit Tests
 
 Vitest for unit and integration tests:
-- 1,422 tests in api-gateway (93 files)
+- 1,441 tests in api-gateway (95 files)
 - 504 tests in shared (26 files)
-- 439 tests in plugins (6 files)
+- 509 tests in plugins (10 files)
 - 286 tests in webapp (28 files)
 - 113 tests in connectors (6 files)
-- 2,834 tests total across 163 files
+- 2,853 tests total across 165 files
 - Mocked Prisma client
 
 ### E2E Tests

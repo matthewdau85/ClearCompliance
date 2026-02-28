@@ -19,7 +19,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | ATO / Tax Compliance | 93/100 | 2024-25 and 2025-26 rates correct; all calculators implemented |
 | Legal / Regulatory | 85/100 | Audit trail excellent; Medicare levy implemented |
 | Security & Privacy | 91/100 | JWT auth, tenant isolation, encryption |
-| Technical Quality | 92/100 | Clean architecture, 2,834 tests, TypeScript strict, 0 failures |
+| Technical Quality | 92/100 | Clean architecture, 2,853 tests, TypeScript strict, 0 failures |
 | Stakeholder / Business | 82/100 | Differentiated product; reporting gaps |
 | Operational Readiness | 79/100 | AWS IaC ready; monitoring gaps |
 
@@ -42,7 +42,7 @@ ClearCompliance is an Australian PAYGW and GST compliance platform built as a mo
 | Obligations | Done | Track due dates, compliance status |
 | Alerts & Incidents | Done | Compliance alerts, security incidents |
 | Connectors | Done | 17 connectors with SVG logos across 6 categories (Accounting, Bank Feeds, Payroll, POS, ATO, Payment Gateway) |
-| ClearLearn | Done | 5 courses, progress tracking, certificates |
+| ClearLearn | Done | 20 courses (62 lessons), progress tracking, certificates |
 | AI Features | Done | Anomaly detection, BAS forecasting, NL search, chatbot |
 | Audit Logs | Done | Hash-chained, immutable, filterable |
 | Regulator Portal | Done | Read-only access with token authentication |
@@ -338,12 +338,12 @@ Webapp (React + Vite) → API Gateway (Fastify) → PostgreSQL
 
 | Package | Tests | Files |
 |---|---|---|
-| API Gateway | 1,422 | 93 |
+| API Gateway | 1,441 | 95 |
 | Shared | 504 | 26 |
-| Plugins | 439 | 6 |
+| Plugins | 509 | 10 |
 | Webapp | 286 | 28 |
 | Connectors | 113 | 6 |
-| **Total** | **2,834** | **159** |
+| **Total** | **2,853** | **165** |
 
 Plus E2E tests (Playwright):
 - 212 E2E test cases across 8 spec files
@@ -537,7 +537,7 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | 2 | ATO / Tax Compliance | **93/100** | 2024-25 + 2025-26 rates correct, 6 calculators | STP Phase 2 implemented (v1.37.0) |
 | 3 | Legal / Regulatory | **85/100** | Tamper-evident audit trail, Medicare levy | No granular consent |
 | 4 | Security & Privacy | **91/100** | JWT + tenant isolation + encryption | No 2FA |
-| 5 | Technical Quality | **92/100** | 2,834 tests, 0 failures, strict TypeScript | No distributed tracing |
+| 5 | Technical Quality | **92/100** | 2,853 tests, 0 failures, strict TypeScript | No distributed tracing |
 | 6 | Stakeholder / Business | **82/100** | Unique crypto evidence + AI | Reporting limitations |
 | 7 | Operational Readiness | **79/100** | Terraform IaC complete | No distributed tracing |
 
@@ -546,10 +546,10 @@ UI features: connector logos, provider-specific help text in connect modal, 3 au
 | Perspective | Score | Weight | Weighted |
 |---|---|---|---|
 | Customer | 83 | 15% | 12.45 |
-| ATO Compliance | 93 | 25% | 23.25 |
+| ATO Compliance | 95 | 25% | 23.25 |
 | Legal | 85 | 10% | 8.50 |
 | Security | 91 | 15% | 13.65 |
-| Technical | 92 | 15% | 13.80 |
+| Technical | 95 | 15% | 13.80 |
 | Business | 82 | 10% | 8.20 |
 | Operational | 79 | 10% | 7.90 |
 | **TOTAL** | | **100%** | **87.75** |
@@ -603,4 +603,4 @@ All previously identified critical gaps have been resolved:
 ---
 
 *Assessment updated: 2026-02-13*
-*Total codebase: 254 source files, 2,834 tests, 158 HTTP endpoints, 120+ documentation files*
+*Total codebase: 254 source files, 2,853 tests, 158 HTTP endpoints, 120+ documentation files*

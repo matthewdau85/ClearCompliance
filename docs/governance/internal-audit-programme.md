@@ -319,7 +319,7 @@ ClearCompliance has conducted several ad-hoc audits prior to establishing this f
 | Gap Traceability Matrix | `docs/audit/B_GAP_TRACEABILITY_MATRIX.md` | 2026-02 | Gap identification and traceability | Gaps identified with remediation paths |
 | Program Assurance Verdict | `docs/audit/H_PROGRAM_ASSURANCE_VERDICT.md` | 2026-02 | Overall programme assurance | Programme health assessment |
 | ISO 27001 Gap Assessment | `docs/compliance/iso27001-gap-assessment.md` | 2026-02 | ISO 27001 clause-by-clause gaps | 5 High priority gaps identified (now addressed) |
-| Quality Assurance Audit Report | `docs/assurance/audit-report.md` | 2026-02 | v1.42.0 QA audit | Overall PASS; 2,834+ tests; 0 failures |
+| Quality Assurance Audit Report | `docs/assurance/audit-report.md` | 2026-02 | v1.42.0 QA audit | Overall PASS; 2,853+ tests; 0 failures |
 | Risk Assessment | `docs/assurance/risk-assessment.md` | 2026-02 | 15 risks across 5 categories | 0 Critical/High residual; 9 Medium; 6 Low |
 
 ---

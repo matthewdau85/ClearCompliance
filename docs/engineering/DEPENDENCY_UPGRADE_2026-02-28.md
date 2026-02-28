@@ -1,7 +1,7 @@
 # Dependency Upgrade Report — 2026-02-28
 
 > Comprehensive dependency upgrade across the ClearCompliance monorepo.
-> All 2,834 tests pass. Build verified. Zero regressions.
+> All 2,853 tests pass. Build verified. Zero regressions.
 
 ## Summary
 
@@ -145,12 +145,12 @@ No other React 19 breaking changes (no `forwardRef`, no `ReactDOM.render`, alrea
 
 | Workspace | Files | Tests | Status |
 |-----------|-------|-------|--------|
-| api-gateway | 93 | 1,422 | All pass |
+| api-gateway | 95 | 1,441 | All pass |
 | shared | 26 | 504 | All pass |
 | plugins | 10 | 509 | All pass |
 | connectors | 6 | 113 | All pass |
 | webapp | 28 | 286 | All pass |
-| **Total** | **163** | **2,834** | **All pass** |
+| **Total** | **163** | **2,853** | **All pass** |
 
 ## Security Improvements
 

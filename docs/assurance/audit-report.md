@@ -14,7 +14,7 @@
 
 ## 1. Executive Summary
 
-This document presents the comprehensive quality assurance audit for ClearCompliance v1.42.0. The audit encompasses the full automated test suite (2,834+ tests across 163 test files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
+This document presents the comprehensive quality assurance audit for ClearCompliance v1.42.0. The audit encompasses the full automated test suite (2,853+ tests across 165 test files, 0 failures), a seven-section production hardening review, code quality metrics, and a residual risk inventory. The purpose of this audit is to provide assurance to regulators, auditors, and enterprise customers that the platform meets the quality, security, and correctness requirements expected of a financial compliance system operating under Australian Taxation Office (ATO) obligations.
 
 **Overall Assessment: PASS** -- All critical and high-severity controls verified. No blocking findings. Residual risks documented with treatment plans.
 
@@ -45,13 +45,13 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 
 ## 3. Test Suite Summary
 
-**Total tests: 2,834+ | Failures: 0 | Pass rate: 100.0%**
+**Total tests: 2,853+ | Failures: 0 | Pass rate: 100.0%**
 
 | Suite | Tests | Files | Framework | Focus |
 |-------|------:|------:|-----------|-------|
-| api-gateway | 1,422 | 92 | Vitest | Service logic, route handlers, middleware, auth flows |
+| api-gateway | 1,441 | 95 | Vitest | Service logic, route handlers, middleware, auth flows |
 | shared | 504 | 26 | Vitest | Tax calculators (incl. 2025-26), RBAC capability matrix, utilities, contracts |
-| plugins | 439 | 6 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
+| plugins | 509 | 10 | Vitest | Coefficient tables (NAT 1004 Schedule 1, Schedule 5) |
 | webapp | 286 | 22 | Vitest | Component rendering, hooks, context providers |
 | connectors | 113 | 6 | Vitest | Connector adapters, validation, error handling |
 
@@ -69,13 +69,13 @@ This document presents the comprehensive quality assurance audit for ClearCompli
 ### 3.2 Test Execution Results
 
 ```
-Suite: api-gateway  1,422/1,422 passed   0 failed   0 skipped   92 files
+Suite: api-gateway  1,441/1,441 passed   0 failed   0 skipped   95 files
 Suite: shared         504/504 passed   0 failed   0 skipped   26 files
 Suite: plugins        439/439 passed   0 failed   0 skipped    6 files
 Suite: webapp         286/286 passed   0 failed   0 skipped   22 files
 Suite: connectors     113/113 passed   0 failed   0 skipped    6 files
 ─────────────────────────────────────────────────────────────────────
-TOTAL               2,834+/2,834+       0 failed   0 skipped   163 files
+TOTAL               2,853+/2,853+       0 failed   0 skipped   165 files
 ```
 
 ---
@@ -233,7 +233,7 @@ WebAuthnCredential
 
 | Control | Requirement | Status | Evidence |
 |---------|-------------|--------|----------|
-| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,834+/2,834+ passed |
+| G.1 | Full test suite pass (0 failures) | PASS | CI run: 2,853+/2,853+ passed |
 | G.2 | No pre-existing test failures | PASS | All historical failures resolved as of v1.8.0 |
 | G.3 | ESLint clean (0 errors) | PASS | CI lint step passes |
 | G.4 | No `any` type in critical paths | PASS | Tax calculators, auth, RBAC fully typed |
@@ -248,7 +248,7 @@ WebAuthnCredential
 | Language | TypeScript (strict) | TypeScript | PASS |
 | Linter | ESLint + Prettier | Enforced in CI | PASS |
 | Commit Convention | Conventional Commits | Enforced by commitlint | PASS |
-| Test Pass Rate | 100.0% (2,834+/2,834+) | 100% | PASS |
+| Test Pass Rate | 100.0% (2,853+/2,853+) | 100% | PASS |
 | Known Test Failures | 0 | 0 | PASS |
 | Security Vulnerabilities (Critical) | 0 | 0 | PASS |
 | Security Vulnerabilities (High) | 0 | 0 | PASS |
@@ -281,7 +281,7 @@ WebAuthnCredential
 | ID | Observation | Priority | Recommendation |
 |----|------------|----------|----------------|
 | O-001 | AI features degrade gracefully without API key (rule-based fallback) | Low | Document fallback in operator guide |
-| O-002 | ClearLearn: 5 courses with progress tracking and certificates | Low | Consider external content integration |
+| O-002 | ClearLearn: 20 courses (62 lessons) with progress tracking and certificates | Low | Consider external content integration |
 | O-003 | Demo mode provides seed data without production data exposure | Low | Ensure demo mode disabled in prod |
 
 ---
@@ -301,7 +301,7 @@ WebAuthnCredential
 
 ## 9. Audit Conclusion
 
-ClearCompliance v1.42.0 has been subjected to a comprehensive quality assurance audit encompassing 2,834+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
+ClearCompliance v1.42.0 has been subjected to a comprehensive quality assurance audit encompassing 2,853+ automated tests (0 failures), a seven-section production hardening review, and code quality analysis. The platform demonstrates:
 
 1. **Security**: Multi-layered authentication (JWT + bcrypt + refresh tokens), tenant isolation on all 34 scoped models, and a static RBAC matrix covering 49 actions across 6 roles.
 

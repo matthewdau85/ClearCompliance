@@ -59,7 +59,7 @@ ClearCompliance develops and operates the APGMS platform, a multi-tenant Softwar
 | **Rapid development pace** | Frequent releases (conventional commits, CI/CD pipeline) with 462+ source files across monorepo | Change management rigour required; risk of security regression |
 | **Multi-tenant architecture** | 34 tenant-scoped Prisma models with AsyncLocalStorage-based isolation; no database-level RLS yet | Cross-tenant data exposure is the highest-impact risk (R-001) |
 | **Mock connector ecosystem** | All 17 connectors are currently mock implementations awaiting production integrations | Reduced attack surface today, but production connectors will introduce new trust boundaries |
-| **Comprehensive test suite** | 2,834 automated tests across 163 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
+| **Comprehensive test suite** | 2,853 automated tests across 165 files with 100% pass rate | Strong regression detection capability; supports secure SDLC |
 | **Technical debt inventory** | Known gaps documented: no RLS, manual key rotation (MFA implemented v1.8.0) | Prioritised remediation roadmap exists (risk treatment plan) |
 | **AI feature integration** | Anthropic Claude API for anomaly detection, NL search, categorisation, chatbot | Third-party data processing dependency; graceful degradation implemented |
 
@@ -128,7 +128,7 @@ The ISMS of ClearCompliance Pty Ltd covers the design, development, deployment, 
 | **Audit Log System** | Immutable, hash-chained audit trail for all state-changing operations | Confidential |
 | **Connector Framework** | 17 connector adapters (mock) for banks, accounting software, payroll systems, ATO portal, payment gateways | Confidential |
 | **AI/ML Features** | Anomaly detection, BAS forecasting, NL search, smart categorisation, compliance chatbot (Anthropic Claude API) | Confidential |
-| **ClearLearn Module** | 5 built-in compliance training courses with progress tracking and certification | Internal |
+| **ClearLearn Module** | 20 built-in compliance training courses (62 lessons) with progress tracking and certification | Internal |
 | **Authentication System** | JWT access tokens (15min) + refresh tokens (7 days); bcrypt password hashing; 6 RBAC roles with 49 actions | Confidential |
 | **PayTo/Trust Accounts** | Payment agreement management, trust account operations, outbound payment automation | Confidential |
 | **CI/CD Pipeline** | GitHub Actions workflows (lint, unit, E2E, integration, security scanning with CodeQL, Snyk, Gitleaks, TruffleHog, Trivy, Grype) | Internal |

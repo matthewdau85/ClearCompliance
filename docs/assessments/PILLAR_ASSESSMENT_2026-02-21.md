@@ -23,12 +23,12 @@
 
 | Suite | Tests | Passed | Failed | Status |
 |-------|------:|-------:|-------:|--------|
-| API Gateway | 1,422 | 1,422 | 0 | PASS |
+| API Gateway | 1,441 | 1,441 | 0 | PASS |
 | Shared | 504 | 504 | 0 | PASS |
-| Plugins | 439 | 439 | 0 | PASS |
+| Plugins | 509 | 509 | 0 | PASS |
 | Webapp | 286 | 280 | 0 (6 skipped) | PASS |
 | Connectors | 113 | 113 | 0 | PASS |
-| **Total** | **2,834** | **2,758** | **0** | **PASS** |
+| **Total** | **2,853** | **2,777** | **0** | **PASS** |
 
 ---
 
@@ -229,7 +229,7 @@
 
 | Criterion | Result | Evidence |
 |-----------|--------|----------|
-| 5 built-in courses | PASS | PAYGW Fundamentals, GST Compliance, Super Guarantee, Evidence Packs, FBT Overview. |
+| 20 built-in courses (62 lessons) | PASS | 4 modules: Tax Debt Prevention, Platform Mastery, Tax Fundamentals, Compliance & Best Practices. |
 | Lesson progress tracking | PASS | `LearnProgress` model with per-lesson status. |
 | Quiz scoring | PASS | `QuizPanel` component with score tracking. |
 | Certificate generation | PASS | `LearnCertificate` model with certificate numbers and average quiz scores. |
@@ -304,4 +304,4 @@
 
 ---
 
-*Assessment conducted against 2,834+ automated tests (0 failures) across 5 test suites, plus source code review of 416 files. Updated 2026-02-24 with fixes applied.*
+*Assessment conducted against 2,853 automated tests (0 failures) across 5 test suites, plus source code review of 416 files. Updated 2026-02-24 with fixes applied.*

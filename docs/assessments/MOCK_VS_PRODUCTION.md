@@ -37,7 +37,7 @@ In production the same frontend talks to the Fastify API gateway + PostgreSQL, a
 | **AI — Categorization** | Returns canned category | Claude API with rule-based fallback | Needs `ANTHROPIC_API_KEY` |
 | **AI — Anomaly detection** | Returns `DEMO_AI_ANOMALIES` | Z-score analysis on real PAYGW rates + GST amounts | None |
 | **AI — BAS forecast** | Returns `DEMO_AI_FORECAST` | Linear regression on locked periods | None |
-| **ClearLearn courses** | Returns `DEMO_LEARN_COURSES` (5 courses) | Prisma seed + full progress tracking | None |
+| **ClearLearn courses** | Returns `DEMO_LEARN_COURSES` (20 courses) | Prisma seed + full progress tracking | None |
 | **ClearLearn progress** | In-memory mutations | Full Prisma CRUD with completion tracking | None |
 | **ClearLearn certificates** | Returns canned certificates | Real certificate generation on course completion | None |
 | **Audit logs** | Returns `DEMO_AUDIT_LOGS` | Immutable append-only log with SHA-256 chain verification | None |

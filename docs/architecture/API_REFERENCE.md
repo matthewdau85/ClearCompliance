@@ -981,7 +981,7 @@ curl -X GET http://localhost:3000/v1/periods \
 - JWT authentication (signup, login, refresh, logout)
 - Auth endpoints documented
 - Header-based auth retained as dev/test fallback
-- ClearLearn education module (5 courses)
+- ClearLearn education module (20 courses, 62 lessons)
 - AI compliance features (anomaly detection, forecasting, chatbot)
 - Expanded connectors (QuickBooks, Reckon, KeyPay, Employment Hero)
 - Collapsible sidebar navigation

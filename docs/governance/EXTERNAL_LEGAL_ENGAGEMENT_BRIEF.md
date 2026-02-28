@@ -36,7 +36,7 @@ ClearCompliance has completed comprehensive internal legal assessments (AFSL-001
 | AI anomaly detection | Z-score analysis on PAYGW withholding rates and GST amounts to flag statistical outliers |
 | AI chatbot | Claude API-powered compliance Q&A with factual-only system prompt, mandatory disclaimers, and rule-based fallback |
 | Evidence packs | Cryptographically signed (Ed25519) compliance evidence bundles with SHA-256 file checksums |
-| Education | 5 built-in courses on PAYGW, GST, Super, FBT, and Evidence Packs (disclaimer: "Educational only, not tax advice") |
+| Education | 20 built-in courses (62 lessons) across 4 modules covering tax debt prevention, platform mastery, tax fundamentals, and compliance best practices (disclaimer: "Educational only, not tax advice") |
 
 ### 2.2 What the Platform Does Not Do
 
@@ -241,7 +241,7 @@ Internal preliminary conclusion: ClearCompliance is a software tool within the m
 
 3. Does the AI compliance chatbot -- which answers natural language questions about tax obligations using Claude API with a factual-only system prompt and mandatory "general information only, not tax advice" disclaimer -- constitute providing a "tax agent service" by virtue of providing information that users "can reasonably be expected to rely on" for satisfying tax obligations (s90-5(1)(c))?
 
-4. Does the ClearLearn education module (5 courses covering PAYGW, GST, Super, FBT, and Evidence Packs) create a risk of being characterised as providing tax agent services, given that it educates users on how to satisfy tax obligations?
+4. Does the ClearLearn education module (20 courses across 4 modules covering tax debt prevention, platform mastery, tax fundamentals, and compliance best practices) create a risk of being characterised as providing tax agent services, given that it educates users on how to satisfy tax obligations?
 
 5. Does ClearCompliance's positioning as a tool used BY registered BAS agents (rather than a tool replacing them) affect the TASA analysis? The platform's multi-tenant model includes agent organisations managing multiple client organisations.
 

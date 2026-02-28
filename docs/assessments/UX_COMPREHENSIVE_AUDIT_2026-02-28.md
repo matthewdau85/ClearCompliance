@@ -269,7 +269,7 @@ The engineering quality is ahead of the design quality. The component system, ac
 - ATOBanner on every compliance page provides contextual ATO guidance with direct links to official ATO pages.
 - Startup Wizard (8 steps) provides onboarding guidance.
 - BAS Workflow acts as procedural documentation.
-- ClearLearn module provides 5 built-in educational courses on tax compliance topics.
+- ClearLearn module provides 20 built-in educational courses (62 lessons) across 4 modules on tax compliance topics.
 - ATO Resources card on BasPage links to official ATO BAS guidance.
 
 **Gaps:**

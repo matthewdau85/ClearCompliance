@@ -88,7 +88,7 @@ Worst offenders (>90 chars):
 |------|-------|---|
 | feat | 139 | 32.9% |
 | fix | 127 | 30.0% |
-| docs | 93 | 22.0% |
+| docs | 95 | 22.0% |
 | chore | 51 | 12.1% |
 | test | 5 | 1.2% |
 | refactor | 2 | 0.5% |

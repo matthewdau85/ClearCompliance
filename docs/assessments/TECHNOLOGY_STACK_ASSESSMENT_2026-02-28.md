@@ -227,7 +227,7 @@ ClearCompliance is an Australian tax compliance SaaS platform (PAYGW, GST, BAS, 
 
 | Criterion | Assessment |
 |---|---|
-| Domain fit | **Good.** Fast test runner compatible with Vite. 2,834 tests across 163 files demonstrate strong test coverage. |
+| Domain fit | **Good.** Fast test runner compatible with Vite. 2,853 tests across 165 files demonstrate strong test coverage. |
 | Version currency | **SIGNIFICANTLY OUTDATED.** Vitest 4.0.18 is current. The gap from 1.6 to 4.x is substantial with performance improvements, new features, and bug fixes. |
 | **Verdict** | **3/5** -- Upgrade recommended for performance and feature improvements. |
 
@@ -327,7 +327,7 @@ Vite is the correct modern choice for a React SPA. The configuration is well-str
 
 ### 4.4 Vitest + Playwright for Testing
 
-The testing strategy is sound: Vitest for fast unit/integration tests (2,834 tests), Playwright for E2E browser tests. Testing Library for component tests provides good coverage of the React layer.
+The testing strategy is sound: Vitest for fast unit/integration tests (2,853 tests), Playwright for E2E browser tests. Testing Library for component tests provides good coverage of the React layer.
 
 The CI pipeline runs lint, typecheck, unit tests, integration tests (with real PostgreSQL), and E2E tests (API + webapp) -- this is a comprehensive testing gate for a compliance platform.
 

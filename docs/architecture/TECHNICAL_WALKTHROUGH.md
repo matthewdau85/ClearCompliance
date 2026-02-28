@@ -1001,13 +1001,13 @@ cd mobile-app && npx cap sync
 
 ### 21.1 Overview
 
-**2,834 automated tests** across 163 test files:
+**2,853 automated tests** across 165 test files:
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 1,422 | 93 |
+| api-gateway | 1,441 | 95 |
 | shared | 504 | 26 |
-| plugins | 439 | 6 |
+| plugins | 509 | 10 |
 | webapp | 286 | 28 |
 | connectors | 113 | 6 |
 
@@ -1222,4 +1222,4 @@ app.setErrorHandler((error, request, reply) => {
 ---
 
 *Technical walkthrough generated: 2026-02-17 | Platform version: v1.42.0*
-*Source: 254 files, 45 models, 158 endpoints, 2,834 tests*
+*Source: 254 files, 45 models, 158 endpoints, 2,853 tests*

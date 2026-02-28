@@ -4,7 +4,7 @@
 >
 > **Scope:** All actionable items from all assessments, deduplicated and prioritised. External engagements (legal, insurance, pen test, SOC2) are listed but marked as out-of-scope for engineering.
 >
-> **Platform:** v1.42.0 | 2,834 tests | 158 endpoints | 163 test files
+> **Platform:** v1.42.0 | 2,853 tests | 158 endpoints | 165 test files
 
 ---
 
@@ -165,7 +165,7 @@ These items are already covered by engagement briefs in the docs:
 | "Like Plaid/Stripe for tax" | Remove entirely | "Dangerously aspirational" |
 | Lead with architecture | Lead with outcomes: "BAS in minutes", "audit-ready always" | Users buy outcomes |
 | Target SMEs directly | Target BAS agents who serve SMEs | B2B2C, not B2C |
-| "2,834 tests" as selling point | Don't mention to customers | Same-person QA concern |
+| "2,853 tests" as selling point | Don't mention to customers | Same-person QA concern |
 | Evidence packs as headline | Deprioritise in marketing | "Commercially irrelevant to primary buyer" |
 
 ---
@@ -175,7 +175,7 @@ These items are already covered by engagement briefs in the docs:
 | Item | Why | Action |
 |------|-----|--------|
 | Desktop app new features | Maintenance burden, accountants use web | Freeze after current build |
-| ClearLearn new courses | Not a buying decision driver | Freeze current 5 courses |
+| ClearLearn new courses | Not a buying decision driver | Freeze current 20 courses |
 | AI features beyond chatbot | Need historical data; valuable at month 6+ | Freeze; revisit with real users |
 | CSF/Birchal campaign | Don't raise until 1 customer + 1 connector | Defer |
 | Patent filing | $5-11K before product-market fit is premature | Defer |

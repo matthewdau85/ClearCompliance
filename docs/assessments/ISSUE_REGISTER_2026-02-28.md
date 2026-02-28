@@ -141,7 +141,7 @@
 | D-07 | react-router-dom 6→7 migration pending | DEPENDENCY_UPGRADE_2026-02-28.md | DEFERRED | 50+ file changes |
 | D-08 | tailwindcss 3→4 migration pending | DEPENDENCY_UPGRADE_2026-02-28.md | DEFERRED | Full CSS rewrite |
 | D-09 | ESLint 9→10 migration pending | DEPENDENCY_UPGRADE_2026-02-28.md | DEFERRED | Plugin ecosystem |
-| D-10 | Stale test counts in ~13 internal audit/governance docs | STALE_DOCUMENTATION_REGISTER.md | OPEN | Now 2,834 tests |
+| D-10 | Stale test counts in ~13 internal audit/governance docs | STALE_DOCUMENTATION_REGISTER.md | OPEN | Now 2,853 tests |
 | D-11 | GitHub Actions not SHA-pinned | PLATFORM_ASSESSMENT_PERSONAS.md (#23) | OPEN | ~2h |
 | D-12 | No merge queue enabled on GitHub | PLATFORM_ASSESSMENT_PERSONAS.md (#23) | OPEN | ~1h |
 

@@ -286,7 +286,7 @@ Dependabot is active on the ClearCompliance repository with the following config
 
 1. **Detection** -- Dependabot creates a PR or a vulnerability alert is raised
 2. **Assessment** -- Review the changelog, breaking changes, and CVE details (if applicable)
-3. **Testing** -- CI pipeline runs lint, typecheck, and 2,834+ automated tests
+3. **Testing** -- CI pipeline runs lint, typecheck, and 2,853+ automated tests
 4. **Review** -- Engineering Lead reviews for compatibility and risk
 5. **Merge** -- Merge to `main` following change management policy (GOV-CM-001)
 6. **Verification** -- Post-merge CI confirms no regressions

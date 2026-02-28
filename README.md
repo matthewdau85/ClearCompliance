@@ -1,7 +1,7 @@
 # ClearCompliance
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-2764%20passing-brightgreen.svg)](apps/api-gateway/src)
+[![Tests](https://img.shields.io/badge/tests-2853%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
@@ -68,13 +68,13 @@ ClearCompliance/
 
 **Current:** v1.42.0 — All gaps closed (100% spec alignment)
 
-**Test Coverage:** 2,834 tests passing across 163 files
+**Test Coverage:** 2,853 tests passing across 165 files
 
 | Package | Tests | Files |
 |---------|-------|-------|
-| api-gateway | 1,422 | 93 |
+| api-gateway | 1,441 | 95 |
 | shared | 504 | 26 |
-| plugins | 509 | 6 |
+| plugins | 509 | 10 |
 | webapp | 286 | 28 |
 | connectors | 113 | 6 |
 
@@ -118,7 +118,8 @@ ClearCompliance/
 - All features gracefully degrade without ANTHROPIC_API_KEY
 
 ### ClearLearn Education Module
-- 5 built-in courses (PAYGW, GST, Super, Evidence Packs, FBT)
+- 20 built-in courses (62 lessons) covering ATO debt prevention, platform mastery, tax fundamentals, and compliance best practices
+- ATO tax debt prevention courses prominently placed (DPNs, GIC, payment plans, set-aside best practices)
 - Lesson progress tracking with quiz scoring
 - Certificate generation on course completion
 
@@ -161,7 +162,7 @@ ClearCompliance/
 
 ## API Endpoints
 
-~261 HTTP endpoints across 38 route files, all under the `/v1/` prefix.
+158 HTTP endpoints across 38 route files, all under the `/v1/` prefix.
 
 **Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo
 

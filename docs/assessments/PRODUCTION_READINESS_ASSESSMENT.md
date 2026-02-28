@@ -46,7 +46,7 @@
 
 ### Go / No-Go Decision: NO-GO (Conditional -- 3 P0 categories must be resolved)
 
-The platform demonstrates exceptional engineering quality for a single-developer product. The architecture, security controls, test suite (2,834 tests, 163 test files, 100% pass rate), and feature breadth (158 HTTP endpoints, 34 tenant-scoped models, 6 roles, 49 actions) are impressive.
+The platform demonstrates exceptional engineering quality for a single-developer product. The architecture, security controls, test suite (2,853 tests, 165 test files, 100% pass rate), and feature breadth (158 HTTP endpoints, 34 tenant-scoped models, 6 roles, 49 actions) are impressive.
 
 However, three categories of critical gaps prevent a Go decision:
 
@@ -56,7 +56,7 @@ However, three categories of critical gaps prevent a Go decision:
 
 ### The Hard Truth
 
-You've built an **impressive technical prototype** -- 2,834 tests, 158 HTTP endpoints, 50+ fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days.
+You've built an **impressive technical prototype** -- 2,853 tests, 158 HTTP endpoints, 50+ fully-functional pages, cryptographic evidence packs, multi-tenant isolation. The engineering is genuinely strong. But if you shipped this tomorrow and tried to charge money for it, you'd have zero paying customers within 90 days.
 
 The single biggest issue: **Every connector is a mock.** Every bank feed, every accounting integration, every payroll system, every payment gateway -- all fake. A customer signs up, completes the beautiful 5-step wizard, connects their "accounting software"... and nothing happens. No data flows in. The ledger is empty. The BAS has nothing to calculate.
 
@@ -87,8 +87,8 @@ That's 6-8 weeks of focused work, not 6-8 months. The foundation is there.
 | Metric | Value |
 |--------|-------|
 | Version | v1.42.0 |
-| Total tests | 2,834 |
-| Test files | 163 |
+| Total tests | 2,853 |
+| Test files | 165 |
 | Pass rate | 100% |
 | HTTP endpoints | 158 (156 business under /v1/, 2 health checks) |
 | Tenant-scoped models | 34 |
@@ -844,7 +844,7 @@ These are fixable in hours, not weeks.
 - Terms of Use: no effective date, no jurisdiction, no contact email
 - CSF Offer Document: 27 `[NEED]` placeholders -- no founder names, no ACN/ABN, no financials, no valuation
 - Privacy Policy: ABN not inserted
-- Birchal Campaign: says "805+ tests" (actual: 2,834+), says "12% SG rate" (actual: 11.5%)
+- Birchal Campaign: says "805+ tests" (actual: 2,853+), says "12% SG rate" (actual: 11.5%)
 - ~~Marketing copy uses "ATO-certified" and "regulator-grade"~~ -- **FIXED**: replaced with "ATO-published" and "compliance-focused" (v1.42.0)
 - No financial projections exist anywhere -- no P&L, no burn rate, no runway, no break-even
 
@@ -1022,16 +1022,16 @@ The security posture is above average for a startup. Auth, RBAC, tenant isolatio
 
 | Scope | Tests | Files | Pass Rate |
 |-------|-------|-------|-----------|
-| API Gateway (services + routes + middleware) | ~1,422 | ~93 | 100% |
+| API Gateway (services + routes + middleware) | ~1,441 | ~93 | 100% |
 | Shared + Plugins + Connectors | ~1,056 | ~38 | 100% |
 | Webapp (components + pages) | ~286 | ~28 | 100% |
-| **Total** | **2,834** | **163** | **100%** |
+| **Total** | **2,853** | **163** | **100%** |
 
 #### Test Coverage Analysis
 
 | Dimension | Assessment | Rating |
 |-----------|------------|--------|
-| **Test-to-source ratio** | 2,834 tests / 254+ source files = ~11 tests per file | GOOD |
+| **Test-to-source ratio** | 2,853 tests / 254+ source files = ~11 tests per file | GOOD |
 | **Service coverage** | 114 service files, majority have corresponding .test.ts | GOOD |
 | **Middleware coverage** | auth, errorHandler, rateLimit, requestLogger, securityHeaders, softDelete, tenantContext, tenantIsolation all have tests | GOOD |
 | **Route coverage** | accounts, actions, alerts, allocations, audit, auth, basAdjustments, connectors, evidence, incidents, ingestSweep, ledgers, mfa, obligations, orgSettings, outboundPayments, periods, reconciliation, regulator, regulatorTokens, search, tax, userPreferences all have tests | GOOD |
@@ -1055,7 +1055,7 @@ The security posture is above average for a startup. Auth, RBAC, tenant isolatio
 
 **Rating: CONDITIONAL PASS**
 
-The test suite is impressive in breadth (2,834 tests, 0 failures, 163 files). This demonstrates a culture of quality and testing discipline. However, the absence of code coverage reporting, load testing, and contract testing are gaps that should be addressed before handling financial transactions at scale.
+The test suite is impressive in breadth (2,853 tests, 0 failures, 165 files). This demonstrates a culture of quality and testing discipline. However, the absence of code coverage reporting, load testing, and contract testing are gaps that should be addressed before handling financial transactions at scale.
 
 ### 8.3 Reliability and Availability
 

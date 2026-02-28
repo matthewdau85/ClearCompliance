@@ -19,10 +19,10 @@
 
 | Metric | Correct Value |
 |--------|---------------|
-| Total tests | 2,834 |
-| Total test files | 159 |
+| Total tests | 2,853 |
+| Total test files | 165 |
 | Webapp tests | 286 / 28 files |
-| API Gateway tests | 1,422 / 93 files |
+| API Gateway tests | 1,441 / 93 files |
 | Shared tests | 504 / 26 files |
 | Plugin tests | 439 / 6 files |
 | Connector tests | 113 / 6 files |
@@ -52,7 +52,7 @@
 | 331 | 200 source files | 254 | Nice to have |
 | 332 | 22 route files | 38 | Nice to have |
 | 333 | 101 endpoints (99+2) | 263 (261+2) | **Compulsory** |
-| 341-345 | Per-package test breakdown (921/517/125/112) | 1,422/504/286/113 | **Compulsory** |
+| 341-345 | Per-package test breakdown (921/517/125/112) | 1,441/504/286/113 | **Compulsory** |
 
 **Verdict:** Compulsory — this is a flagship assessment document referenced by investor docs.
 
@@ -63,7 +63,7 @@
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
 | 4 | v1.30.0 | v1.42.0 | **Compulsory** |
-| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,834 tests / 163 files | **Compulsory** |
+| 11, 80, 210, 380 | 2,044 tests / 117 files | 2,853 tests / 165 files | **Compulsory** |
 | 110, 179 | 24 tenant-scoped models | 34 | **Compulsory** |
 
 **Verdict:** Compulsory — investor-adjacent, traces requirements against implementation.
@@ -121,7 +121,7 @@
 
 | Line | Stale Value | Correct Value | Priority |
 |------|-------------|---------------|----------|
-| 35-39 | Per-package breakdown (447/265/79/63/15) | 1,422/504/439/286/113 | **Compulsory** |
+| 35-39 | Per-package breakdown (447/265/79/63/15) | 1,441/504/439/286/113 | **Compulsory** |
 | 530 | 5 roles, 43 actions | 6 roles, 49 actions | **Compulsory** |
 | 531 | Prisma on 41 models | 34 tenant-scoped models | **Compulsory** |
 | 537, 546 | 169 / 72 endpoints | 158 | **Compulsory** |
@@ -343,7 +343,7 @@
 | 43/41/40+ RBAC actions | 49 | 8+ | 6 files |
 | 5 roles | 6 roles | 4+ | 3 files |
 | Per-package test breakdowns | Updated values | 6+ | 4 files |
-| 2,044/2,213 tests / 99-127 files | 2,834 / 159 | 4+ | 3 files |
+| 2,044/2,213 tests / 99-127 files | 2,853 / 159 | 4+ | 3 files |
 | 290/416 source files | 254 | 3+ | 2 files |
 
 ### Missing Feature Mentions (Across All Stale Files)

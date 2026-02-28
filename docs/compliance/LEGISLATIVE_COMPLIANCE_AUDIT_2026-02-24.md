@@ -493,7 +493,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | D4 Physical Security | 5/10 | Cloud-only; shared responsibility model not formalized |
 | D5 Communications Security | 9/10 | TLS 1.2+, HSTS, comprehensive security headers |
 | D6 Access Control | 8/10 | RBAC with 6 roles, 19+ capabilities; needs review cadence |
-| D7 Development & Maintenance | 7/10 | CI/CD pipeline, 2,834 tests; no peer review requirement |
+| D7 Development & Maintenance | 7/10 | CI/CD pipeline, 2,853 tests; no peer review requirement |
 | D8 Supplier Management | 4/10 | Framework exists; 0/8 suppliers assessed |
 | D9 Incident Management | 6/10 | SecurityAuditLog model; no formal IR procedure |
 | D10 Business Continuity | 2/10 | No BCP, no RTO/RPO, no failover; single operator |
@@ -534,7 +534,7 @@ Every applicable Australian law, regulation, instrument, ruling category, or reg
 | Aspect | Score | Justification |
 |---|---|---|
 | Terms of Use completeness | 7/15 | Exists with proper disclaimers but has placeholder fields |
-| Calculation accuracy evidence | 12/15 | 2,834 tests; deterministic; ATO coefficients verified internally |
+| Calculation accuracy evidence | 12/15 | 2,853 tests; deterministic; ATO coefficients verified internally |
 | Audit trail integrity | 10/15 | Hash-chained, immutable at app layer; no DB-level enforcement |
 | Evidence pack admissibility | 8/15 | Ed25519 signed but no RFC 3161 timestamp; no independent verifier |
 | Regulatory positioning | 8/15 | Positioned as tool; no formal legal opinion confirming status |
@@ -720,7 +720,7 @@ After Phase 4 completion (~12 months), the platform achieves **full compliance**
 
 ### Board-Level Summary
 
-> ClearCompliance APGMS v1.42.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,834 passing tests and 9 federal tax types implemented, the engineering quality is high.
+> ClearCompliance APGMS v1.42.0 is a technically sophisticated Australian tax compliance platform with strong architectural foundations: deterministic tax calculators verified against ATO-published coefficients, immutable hash-chained audit trails, Ed25519-signed evidence packs, multi-tenant isolation, and comprehensive RBAC. With 2,853 passing tests and 9 federal tax types implemented, the engineering quality is high.
 >
 > However, the platform has **zero external validations** — no independent security audit, no ATO DSP registration, no ISO/SOC certification, and critically, no legal opinions confirming its regulatory status under AFSL, AML/CTF, Banking Act, or Tax Agent Services Act. The highest-severity risks are **criminal offences** (operating without AFSL, providing unregistered tax agent services) and **massive civil penalties** (AML/CTF: $22.2M per contravention; Privacy Act: $50M).
 >

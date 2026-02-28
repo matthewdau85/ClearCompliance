@@ -256,7 +256,7 @@ This timeline aligns with the ClearCompliance Unified Gap Remediation Plan and P
 |---|------|-----------|--------|------------|
 | R1 | ATO rejects registration due to insufficient security certification | Medium | High | Pursue SOC 2 Type I as minimum; ISO 27001 gap assessment already completed; maintain comprehensive policy documentation |
 | R2 | SBR2 implementation takes longer than estimated | Medium | High | Allocate buffer time; engage with ATO developer support early; review SBR2 reference implementations |
-| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | 2,834+ tests validate calculations; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
+| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | 2,853+ tests validate calculations; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
 | R4 | ATO processing delays extend timeline | Medium | Medium | Apply early; maintain regular contact with ATO liaison; prepare all documentation in advance |
 | R5 | Security certification cost exceeds budget | Medium | Medium | Obtain quotes from multiple SOC 2 auditors; consider ISO 27001 if more cost-effective; budget $20-50K |
 | R6 | Production deployment not ready when ATO grants access | Low | High | Parallel-track infrastructure and ATO registration; Terraform IaC already defined |
@@ -285,7 +285,7 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 | NAT 1004 Schedule 1 | Coefficient-based calculator using ATO-published rates |
 | 5 tax year plugins | AU 2021, 2022, 2023, 2024, 2025 — each with 9 tax types (including Medicare Levy) |
 | 9 tax types | PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy |
-| 2,834+ automated tests | Comprehensive test coverage including edge cases and rounding |
+| 2,853+ automated tests | Comprehensive test coverage including edge cases and rounding |
 
 ### 9.3 Tax Record-Keeping
 

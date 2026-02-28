@@ -663,7 +663,7 @@ Verifies everything is working and prints the final summary.
 |---------|---------|----------|
 | `pnpm install --frozen-lockfile` | Install dependencies | ~30s |
 | `pnpm -r build` | Build all packages | ~45s |
-| `pnpm -r test` | Run all 2,834+ tests | ~60s |
+| `pnpm -r test` | Run all 2,853+ tests | ~60s |
 | `pnpm exec prisma generate` | Generate Prisma client | ~10s |
 | `pnpm exec prisma migrate deploy` | Run migrations | ~5s |
 

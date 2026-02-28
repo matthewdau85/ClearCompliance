@@ -137,7 +137,7 @@ For each objective, the organisation shall determine: what will be done, what re
 | **Risk Reference** | General human factor risk |
 | **KPI** | Percentage of personnel who completed security training within the calendar year |
 | **Target Value** | 100% |
-| **Baseline** | ClearLearn module exists with 5 courses; formal security training programme not yet established |
+| **Baseline** | ClearLearn module exists with 20 courses (62 lessons); formal security training programme not yet established |
 | **Measurement Method** | ClearLearn progress tracking: count of personnel with completed security course / total personnel with system access |
 | **Measurement Frequency** | Quarterly |
 | **Owner** | CISO |
