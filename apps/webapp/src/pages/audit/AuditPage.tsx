@@ -266,6 +266,9 @@ export function AuditPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full" aria-label="Audit events">
+                  <caption className="sr-only">
+                    Audit log events with timestamps, actions, and hash verification
+                  </caption>
                   <thead>
                     <tr className="border-b">
                       <th className="py-3 text-left font-medium">Timestamp</th>

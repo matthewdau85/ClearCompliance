@@ -580,6 +580,9 @@ export function BillingPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Invoice history">
+                <caption className="sr-only">
+                  Invoice history with amounts, GST, and payment status
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium text-sm">Invoice #</th>

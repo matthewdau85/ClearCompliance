@@ -46,3 +46,4 @@ export { DesktopOnlyBanner } from './DesktopOnlyBanner';
 export { ScrollToTop } from './ScrollToTop';
 export { PageSkeleton } from './PageSkeleton';
 export { ApiErrorBoundary } from './ApiErrorBoundary';
+export { EmptyState } from './EmptyState';

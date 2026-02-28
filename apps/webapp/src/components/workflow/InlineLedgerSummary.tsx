@@ -31,7 +31,8 @@ export function InlineLedgerSummary({
   isAllocationComplete,
 }: InlineLedgerSummaryProps) {
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-label="Ledger summary">
+      <h3 className="sr-only">Ledger Summary</h3>
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-lg border bg-background p-3">
@@ -92,6 +93,6 @@ export function InlineLedgerSummary({
           </Button>
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

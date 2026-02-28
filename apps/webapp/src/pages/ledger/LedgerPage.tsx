@@ -60,18 +60,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  red: '#ef4444',
-  purple: '#a855f7',
-  cyan: '#06b6d4',
-  indigo: '#6366f1',
-  rose: '#f43f5e',
-  slate: '#64748b',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 
 const ENTRY_TYPE_COLORS: Record<string, string> = {
   FUNDING_ALLOCATED: COLORS.blue,
@@ -260,6 +249,7 @@ export function LedgerPage() {
   const [entryAmountDollars, setEntryAmountDollars] = useState('');
   const [entryDescription, setEntryDescription] = useState('');
   const [postError, setPostError] = useState('');
+  const [postFieldErrors, setPostFieldErrors] = useState<Record<string, string>>({});
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: ledgerData, isLoading: ledgerLoading } = useLedgerEntries(client, selectedPeriodId);
@@ -502,19 +492,24 @@ export function LedgerPage() {
   }, []);
 
   const handlePostEntry = async () => {
+    const pfErrors: Record<string, string> = {};
     if (!entryAccountId) {
-      setPostError('Please select an account for this entry.');
-      return;
+      pfErrors.account = 'Please select an account for this entry.';
     }
     if (!entryAmountDollars) {
-      setPostError('Please enter an amount.');
+      pfErrors.amount = 'Please enter an amount.';
+    } else {
+      const parsed = Math.round(parseFloat(entryAmountDollars) * 100);
+      if (isNaN(parsed) || parsed === 0) {
+        pfErrors.amount = 'Amount must be a non-zero numeric value (e.g. 1500.00 or -500.00).';
+      }
+    }
+    setPostFieldErrors(pfErrors);
+    if (Object.keys(pfErrors).length > 0) {
+      setPostError(Object.values(pfErrors)[0]);
       return;
     }
     const amountCents = Math.round(parseFloat(entryAmountDollars) * 100);
-    if (isNaN(amountCents) || amountCents === 0) {
-      setPostError('Amount must be a non-zero numeric value (e.g. 1500.00 or -500.00).');
-      return;
-    }
     setPostError('');
     try {
       await postEntry.mutateAsync({
@@ -640,9 +635,13 @@ export function LedgerPage() {
                   onChange={(e) => {
                     setEntryAccountId(e.target.value);
                     if (postError) setPostError('');
+                    if (postFieldErrors.account)
+                      setPostFieldErrors((prev) => ({ ...prev, account: '' }));
                   }}
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
+                  aria-invalid={!!postFieldErrors.account || undefined}
+                  aria-describedby={postFieldErrors.account ? 'entry-account-error' : undefined}
                 >
                   <option value="">Select account...</option>
                   {accounts.map((acc) => (
@@ -651,6 +650,11 @@ export function LedgerPage() {
                     </option>
                   ))}
                 </select>
+                {postFieldErrors.account && (
+                  <p id="entry-account-error" role="alert" className="text-xs text-red-500 mt-1">
+                    {postFieldErrors.account}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="entry-type" className="block text-sm font-medium mb-1">
@@ -682,11 +686,20 @@ export function LedgerPage() {
                   onChange={(e) => {
                     setEntryAmountDollars(e.target.value);
                     if (postError) setPostError('');
+                    if (postFieldErrors.amount)
+                      setPostFieldErrors((prev) => ({ ...prev, amount: '' }));
                   }}
                   placeholder="e.g. 1500.00 or -500.00"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
+                  aria-invalid={!!postFieldErrors.amount || undefined}
+                  aria-describedby={postFieldErrors.amount ? 'entry-amount-error' : undefined}
                 />
+                {postFieldErrors.amount && (
+                  <p id="entry-amount-error" role="alert" className="text-xs text-red-500 mt-1">
+                    {postFieldErrors.amount}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="entry-description" className="block text-sm font-medium mb-1">
@@ -847,6 +860,7 @@ export function LedgerPage() {
               {csvRows.length > 0 && (
                 <div className="overflow-x-auto border rounded-lg">
                   <table className="w-full text-sm" aria-label="CSV preview">
+                    <caption className="sr-only">Preview of CSV import data</caption>
                     <thead>
                       <tr className="border-b bg-muted/50">
                         <th className="py-2 px-3 text-left font-medium">Status</th>
@@ -1153,6 +1167,9 @@ export function LedgerPage() {
                 <>
                   <div className="overflow-x-auto">
                     <table className="w-full" aria-label="Ledger entries">
+                      <caption className="sr-only">
+                        Ledger entries with date, type, account, description, and amount
+                      </caption>
                       <thead>
                         <tr className="border-b">
                           <th

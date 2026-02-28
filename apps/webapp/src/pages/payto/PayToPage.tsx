@@ -43,15 +43,7 @@ import {
   Legend,
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  red: '#ef4444',
-  purple: '#a855f7',
-  slate: '#64748b',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 
 const STATUS_PIE_COLORS = [COLORS.green, COLORS.amber, COLORS.red, COLORS.slate, COLORS.purple];
 
@@ -332,7 +324,10 @@ export function PayToPage() {
             <p className="text-muted-foreground text-sm">No PayTo payments found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="PayTo payments">
+                <caption className="sr-only">
+                  PayTo payment history with date, amount, BAS reference, and status
+                </caption>
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-2 font-medium">Date</th>

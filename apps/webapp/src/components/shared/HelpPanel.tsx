@@ -11,10 +11,11 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState, type ReactNode } from 'react';
+import { useState, useRef, useCallback, type ReactNode } from 'react';
 import { HelpCircle, X, BookOpen, AlertCircle, CheckCircle, List, Info } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface HelpContent {
   title: string;
@@ -782,6 +783,9 @@ interface HelpPanelProps {
 
 export function HelpPanel({ pageId, className }: HelpPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closePanel = useCallback(() => setIsOpen(false), []);
+  useFocusTrap(panelRef, isOpen, closePanel);
   const content = HELP_CONTENT[pageId];
 
   if (!content) {
@@ -805,10 +809,16 @@ export function HelpPanel({ pageId, className }: HelpPanelProps) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/20" onClick={() => setIsOpen(false)} />
+          <div className="absolute inset-0 bg-black/20" onClick={closePanel} />
 
           {/* Panel */}
-          <div className="relative w-full max-w-md bg-background border-l shadow-xl overflow-y-auto">
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Help: ${content.title}`}
+            className="relative w-full max-w-md bg-background border-l shadow-xl overflow-y-auto"
+          >
             {/* Header */}
             <div className="sticky top-0 bg-background border-b px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">

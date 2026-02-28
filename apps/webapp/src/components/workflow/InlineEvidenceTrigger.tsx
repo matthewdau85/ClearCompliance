@@ -48,7 +48,8 @@ export function InlineEvidenceTrigger({
   };
 
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-label="Evidence and lodgement">
+      <h3 className="sr-only">Evidence and Lodgement</h3>
       {/* Lodge status */}
       <div className="flex items-center gap-3">
         {hasBasLodged ? (
@@ -131,6 +132,6 @@ export function InlineEvidenceTrigger({
           <ArrowRight className="ml-1.5 h-3 w-3" />
         </Button>
       </Link>
-    </div>
+    </section>
   );
 }

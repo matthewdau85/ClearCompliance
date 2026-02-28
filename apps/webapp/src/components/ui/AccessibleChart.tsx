@@ -23,6 +23,7 @@ export function AccessibleChart({ label, summary, tableData, children }: Accessi
   return (
     <div role="figure" aria-label={label}>
       {children}
+      {/* Screen-reader-only data table */}
       <table className="sr-only">
         <caption>{summary || label}</caption>
         <thead>
@@ -40,6 +41,33 @@ export function AccessibleChart({ label, summary, tableData, children }: Accessi
           ))}
         </tbody>
       </table>
+      {/* Visible data table disclosure for keyboard/non-visual users */}
+      <details className="mt-2">
+        <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
+          View chart data
+        </summary>
+        <table className="w-full text-xs mt-1 border-collapse">
+          <caption className="sr-only">{summary || label}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="text-left py-1 px-2 border-b font-medium">
+                Category
+              </th>
+              <th scope="col" className="text-right py-1 px-2 border-b font-medium">
+                Value
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {tableData.map((row, i) => (
+              <tr key={i} className="hover:bg-muted/50">
+                <td className="py-1 px-2 border-b">{row.label}</td>
+                <td className="py-1 px-2 border-b text-right">{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </div>
   );
 }

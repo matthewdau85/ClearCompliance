@@ -173,7 +173,8 @@ export function InlineBasReview({
   };
 
   return (
-    <div className="space-y-4">
+    <section className="space-y-4" aria-label="BAS review">
+      <h3 className="sr-only">BAS Review</h3>
       {/* Key BAS fields — 2-column grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {keyFieldValues.map((field) => (
@@ -266,6 +267,6 @@ export function InlineBasReview({
           <ArrowRight className="ml-1.5 h-3 w-3" />
         </Button>
       </Link>
-    </div>
+    </section>
   );
 }

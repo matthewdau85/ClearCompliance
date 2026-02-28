@@ -375,6 +375,9 @@ export function PeriodDetailPage() {
                 <div>
                   <h4 className="font-medium mb-3">Variance Breakdown</h4>
                   <table className="w-full" aria-label="Variance breakdown">
+                    <caption className="sr-only">
+                      Variance breakdown showing expected vs. actual amounts by tax type
+                    </caption>
                     <thead>
                       <tr className="border-b">
                         <th className="py-2 text-left">Tax Type</th>
@@ -418,6 +421,9 @@ export function PeriodDetailPage() {
           </CardHeader>
           <CardContent>
             <table className="w-full" aria-label="Allocation recommendations">
+              <caption className="sr-only">
+                Allocation recommendations with expected and recommended amounts
+              </caption>
               <thead>
                 <tr className="border-b">
                   <th className="py-2 text-left">Tax Type</th>

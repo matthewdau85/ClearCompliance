@@ -156,6 +156,9 @@ export function RegulatorTokensPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label="Active regulator tokens">
+                <caption className="sr-only">
+                  Active regulator tokens with issue date and expiration
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Name</th>
@@ -205,6 +208,7 @@ export function RegulatorTokensPage() {
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label="Revoked and expired tokens">
+                <caption className="sr-only">Revoked and expired tokens with usage history</caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Name</th>

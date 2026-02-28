@@ -15,7 +15,8 @@ describe('ContextualTooltip', () => {
     const { container } = renderWithProviders(
       <ContextualTooltip fieldId="nonexistent-field-xyz" />,
     );
-    expect(container.innerHTML).toBe('');
+    // ContextualTooltip renders nothing; container may include provider wrappers (e.g. Toast aria-live regions)
+    expect(container.querySelector('button')).toBeNull();
   });
 
   it('should show tooltip content on hover', async () => {

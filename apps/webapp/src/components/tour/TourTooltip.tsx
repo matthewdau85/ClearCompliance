@@ -61,8 +61,8 @@ export function TourTooltip({
 
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-3 pb-1">
-        <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-          {stepIndex + 1} of {totalSteps}
+        <span className="text-xs font-medium text-blue-600 dark:text-blue-400" aria-live="polite">
+          Step {stepIndex + 1} of {totalSteps}
         </span>
         <button
           onClick={onSkip}
@@ -94,6 +94,7 @@ export function TourTooltip({
             <button
               onClick={onPrev}
               className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              aria-label={`Previous step: go back to step ${stepIndex}`}
             >
               <ChevronLeft className="h-3 w-3" />
               Back
@@ -102,6 +103,7 @@ export function TourTooltip({
           <button
             onClick={onNext}
             className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 text-white hover:bg-blue-700"
+            aria-label={isLast ? 'Finish tour' : `Next step: go to step ${stepIndex + 2}`}
           >
             {isLast ? 'Finish' : 'Next'}
             {!isLast && <ChevronRight className="h-3 w-3" />}

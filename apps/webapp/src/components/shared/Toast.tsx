@@ -111,34 +111,62 @@ function ToastContainer({
   toasts: Toast[];
   removeToast: (id: string) => void;
 }) {
-  if (toasts.length === 0) return null;
+  const errorToasts = toasts.filter((t) => t.type === 'error');
+  const otherToasts = toasts.filter((t) => t.type !== 'error');
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
-      {toasts.map((toast) => {
-        const Icon = toastIcons[toast.type];
-        return (
-          <div
-            key={toast.id}
-            className={cn(
-              'flex items-start gap-3 p-4 rounded-lg border shadow-lg animate-in slide-in-from-right-full',
-              toastStyles[toast.type],
-            )}
-          >
-            <Icon className={cn('h-5 w-5 flex-shrink-0 mt-0.5', iconStyles[toast.type])} />
-            <div className="flex-1 min-w-0">
-              <p className="font-medium">{toast.title}</p>
-              {toast.message && <p className="text-sm opacity-90 mt-1">{toast.message}</p>}
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="flex-shrink-0 opacity-60 hover:opacity-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        );
-      })}
+    <>
+      {/* Assertive region for error toasts — announced immediately */}
+      <div
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"
+        aria-live="assertive"
+        role="alert"
+      >
+        {errorToasts.map((toast) => (
+          <ToastItem key={toast.id} toast={toast} removeToast={removeToast} />
+        ))}
+      </div>
+      {/* Polite region for non-error toasts — announced at next pause */}
+      <div
+        className={cn(
+          'fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm',
+          errorToasts.length > 0 && 'bottom-20',
+        )}
+        aria-live="polite"
+        role="status"
+      >
+        {otherToasts.map((toast) => (
+          <ToastItem key={toast.id} toast={toast} removeToast={removeToast} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ToastItem({ toast, removeToast }: { toast: Toast; removeToast: (id: string) => void }) {
+  const Icon = toastIcons[toast.type];
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-3 p-4 rounded-lg border shadow-lg animate-in slide-in-from-right-full',
+        toastStyles[toast.type],
+      )}
+    >
+      <Icon
+        className={cn('h-5 w-5 flex-shrink-0 mt-0.5', iconStyles[toast.type])}
+        aria-hidden="true"
+      />
+      <div className="flex-1 min-w-0">
+        <p className="font-medium">{toast.title}</p>
+        {toast.message && <p className="text-sm opacity-90 mt-1">{toast.message}</p>}
+      </div>
+      <button
+        onClick={() => removeToast(toast.id)}
+        className="flex-shrink-0 opacity-60 hover:opacity-100"
+        aria-label="Dismiss notification"
+      >
+        <X className="h-4 w-4" />
+      </button>
     </div>
   );
 }

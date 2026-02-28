@@ -241,6 +241,9 @@ export function PeriodsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Periods">
+                <caption className="sr-only">
+                  Financial periods with type, date range, status, and version
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>

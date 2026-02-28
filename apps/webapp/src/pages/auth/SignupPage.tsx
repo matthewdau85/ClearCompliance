@@ -50,6 +50,7 @@ export function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
   if (isAuthenticated || isDemoMode) {
@@ -59,39 +60,39 @@ export function SignupPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const errors: Record<string, string> = {};
 
     if (!orgName.trim()) {
-      setError('Please enter your organisation name.');
-      return;
+      errors.orgName = 'Please enter your organisation name.';
     }
 
     if (!name.trim()) {
-      setError('Please enter your full name.');
-      return;
+      errors.name = 'Please enter your full name.';
     }
 
     if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address (e.g. you@company.com).');
-      return;
+      errors.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Please enter a valid email address (e.g. you@company.com).';
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
-      return;
+      errors.password = 'Password must be at least 8 characters.';
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match. Please re-enter your confirmation password.');
-      return;
+      errors.confirmPassword =
+        'Passwords do not match. Please re-enter your confirmation password.';
     }
 
     if (!acceptTerms) {
-      setError('You must accept the Terms of Service to create an account.');
+      errors.acceptTerms = 'You must accept the Terms of Service to create an account.';
+    }
+
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors)[0]);
       return;
     }
 
@@ -140,12 +141,22 @@ export function SignupPage() {
                 id="orgName"
                 type="text"
                 value={orgName}
-                onChange={(e) => setOrgName(e.target.value)}
+                onChange={(e) => {
+                  setOrgName(e.target.value);
+                  if (fieldErrors.orgName) setFieldErrors((prev) => ({ ...prev, orgName: '' }));
+                }}
                 placeholder="Your Company Pty Ltd"
                 required
                 autoFocus
+                aria-invalid={!!fieldErrors.orgName || undefined}
+                aria-describedby={fieldErrors.orgName ? 'orgName-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.orgName && (
+                <p id="orgName-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.orgName}
+                </p>
+              )}
             </div>
 
             <div>
@@ -156,11 +167,21 @@ export function SignupPage() {
                 id="name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
+                }}
                 placeholder="Jane Smith"
                 required
+                aria-invalid={!!fieldErrors.name || undefined}
+                aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.name && (
+                <p id="name-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
 
             <div>
@@ -171,11 +192,21 @@ export function SignupPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
+                }}
                 placeholder="you@company.com"
                 required
+                aria-invalid={!!fieldErrors.email || undefined}
+                aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.email && (
+                <p id="email-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -186,12 +217,22 @@ export function SignupPage() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+                }}
                 placeholder="At least 8 characters"
                 required
                 minLength={8}
+                aria-invalid={!!fieldErrors.password || undefined}
+                aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.password && (
+                <p id="password-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.password}
+                </p>
+              )}
               {password.length > 0 && (
                 <div className="mt-1.5 space-y-1">
                   <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
@@ -215,11 +256,22 @@ export function SignupPage() {
                 id="confirmPassword"
                 type="password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (fieldErrors.confirmPassword)
+                    setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                }}
                 placeholder="Re-enter your password"
                 required
+                aria-invalid={!!fieldErrors.confirmPassword || undefined}
+                aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.confirmPassword && (
+                <p id="confirmPassword-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.confirmPassword}
+                </p>
+              )}
             </div>
 
             <div className="flex items-start gap-2">

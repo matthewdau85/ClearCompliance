@@ -45,18 +45,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  red: '#ef4444',
-  purple: '#a855f7',
-  cyan: '#06b6d4',
-  indigo: '#6366f1',
-  rose: '#f43f5e',
-  slate: '#64748b',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 
 const OBLIGATION_COLORS: Record<string, string> = {
   PENDING: COLORS.blue,
@@ -541,6 +530,9 @@ export function ObligationsPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" aria-label="Tax obligations">
+                  <caption className="sr-only">
+                    Tax obligations with type, period, amount, due date, and status
+                  </caption>
                   <thead>
                     <tr className="border-b">
                       <th className="text-left py-3 px-2 font-medium">Type</th>

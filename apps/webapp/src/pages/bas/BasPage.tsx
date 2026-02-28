@@ -55,18 +55,7 @@ import {
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  red: '#ef4444',
-  purple: '#a855f7',
-  cyan: '#06b6d4',
-  indigo: '#6366f1',
-  rose: '#f43f5e',
-  slate: '#64748b',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 
 const statusColors: Record<string, 'default' | 'success' | 'warning' | 'secondary'> = {
   DRAFT: 'warning',
@@ -339,9 +328,11 @@ function ConfirmAtoModal({
             placeholder="e.g. BAS-2024Q1-78432"
             className="w-full rounded-md border px-3 py-2 text-sm bg-background"
             autoFocus
+            aria-invalid={!!error || undefined}
+            aria-describedby={error ? 'ato-ref-error' : undefined}
           />
           {error && (
-            <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+            <p id="ato-ref-error" className="text-xs text-red-500 mt-1" role="alert">
               {error}
             </p>
           )}
@@ -1771,6 +1762,9 @@ export function BasPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="BAS history">
+                <caption className="sr-only">
+                  BAS return history with status, lodgement, and liability amounts
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Period</th>

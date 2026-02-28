@@ -7,7 +7,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useRef, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Calendar,
@@ -20,6 +20,7 @@ import {
   Sparkles,
   RefreshCw,
   Loader2,
+  ChevronDown,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { PeriodStatusBadge } from '@/components/ui/Badge';
@@ -61,22 +62,8 @@ import {
   Area,
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
-
-// ============================================================================
-// Colour palette
-// ============================================================================
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  red: '#ef4444',
-  purple: '#a855f7',
-  cyan: '#06b6d4',
-  indigo: '#6366f1',
-  rose: '#f43f5e',
-  slate: '#64748b',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
+import { cn } from '@/lib/utils';
 
 const PERIOD_COLORS: Record<string, string> = {
   OPEN: COLORS.blue,
@@ -179,12 +166,78 @@ function ChartTooltip({
 }
 
 // ============================================================================
+// Collapsible Section
+// ============================================================================
+
+const DASHBOARD_SECTIONS_KEY = 'cc-dashboard-sections';
+
+function getInitialSections(): Record<string, boolean> {
+  try {
+    const stored = localStorage.getItem(DASHBOARD_SECTIONS_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch {
+    // ignore
+  }
+  return { actions: true, ai: true, ingest: true, charts1: true, charts2: true, bottom: true };
+}
+
+function CollapsibleHeader({
+  title,
+  icon: Icon,
+  expanded,
+  onToggle,
+  className,
+  children,
+}: {
+  title: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  expanded: boolean;
+  onToggle: () => void;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <CardHeader className={cn('pb-3', className)}>
+      <div className="flex items-center justify-between">
+        <button
+          onClick={onToggle}
+          className="flex items-center gap-2 text-left"
+          aria-expanded={expanded}
+        >
+          {Icon && <Icon className="h-5 w-5 text-primary" />}
+          <CardTitle className="text-lg">{title}</CardTitle>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 text-muted-foreground transition-transform',
+              !expanded && '-rotate-90',
+            )}
+          />
+        </button>
+        {children}
+      </div>
+    </CardHeader>
+  );
+}
+
+// ============================================================================
 // Dashboard
 // ============================================================================
 
 export function Dashboard() {
   const tour = useTour();
   const navigate = useNavigate();
+  const [sections, setSectionsRaw] = useState(getInitialSections);
+  const toggleSection = useCallback((key: string) => {
+    setSectionsRaw((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem(DASHBOARD_SECTIONS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
   const client = useApiClient();
   const {
     data: periodsData,
@@ -424,152 +477,155 @@ export function Dashboard() {
       {/* WHAT NEEDS DOING — Central Compliance Timeline                 */}
       {/* ============================================================== */}
       <Card className="border-2 border-primary/20" data-tour="dashboard-actions">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">What Needs Doing</CardTitle>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Upcoming deadlines and actions requiring your attention.
-          </p>
-        </CardHeader>
-        <CardContent>
-          {coreDataLoading ? (
-            <div className="space-y-3" role="status" aria-busy="true">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
-                  <span className="animate-pulse bg-muted rounded-full h-3 w-3 inline-block" />
-                  <div className="flex-1 space-y-2">
-                    <span className="animate-pulse bg-muted rounded h-4 w-48 block" />
-                    <span className="animate-pulse bg-muted rounded h-3 w-32 block" />
+        <CollapsibleHeader
+          title="What Needs Doing"
+          icon={Clock}
+          expanded={sections.actions !== false}
+          onToggle={() => toggleSection('actions')}
+        />
+        {sections.actions !== false && (
+          <CardContent>
+            {coreDataLoading ? (
+              <div className="space-y-3" role="status" aria-busy="true">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
+                    <span className="animate-pulse bg-muted rounded-full h-3 w-3 inline-block" />
+                    <div className="flex-1 space-y-2">
+                      <span className="animate-pulse bg-muted rounded h-4 w-48 block" />
+                      <span className="animate-pulse bg-muted rounded h-3 w-32 block" />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : upcomingObligations.length === 0 &&
-            openPeriods.length === 0 &&
-            unacknowledgedAlerts === 0 ? (
-            periods.length === 0 ? (
-              <div className="flex items-center gap-2 text-primary">
-                <ArrowRight className="h-5 w-5" />
-                <p className="font-medium">
-                  Get started —{' '}
-                  <Link to="/workflow" className="underline hover:text-primary/80">
-                    head to the BAS Workflow to begin
-                  </Link>
-                  .
-                </p>
+                ))}
               </div>
+            ) : upcomingObligations.length === 0 &&
+              openPeriods.length === 0 &&
+              unacknowledgedAlerts === 0 ? (
+              periods.length === 0 ? (
+                <div className="flex items-center gap-2 text-primary">
+                  <ArrowRight className="h-5 w-5" />
+                  <p className="font-medium">
+                    Get started —{' '}
+                    <Link to="/workflow" className="underline hover:text-primary/80">
+                      head to the BAS Workflow to begin
+                    </Link>
+                    .
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-green-600">
+                  <CheckCircle className="h-5 w-5" />
+                  <p className="font-medium">All clear! No pending actions.</p>
+                </div>
+              )
             ) : (
-              <div className="flex items-center gap-2 text-green-600">
-                <CheckCircle className="h-5 w-5" />
-                <p className="font-medium">All clear! No pending actions.</p>
+              <div className="space-y-3">
+                {/* Overdue items first */}
+                {obligations
+                  .filter((o: any) => o.status === 'OVERDUE')
+                  .map((o: any) => (
+                    <div
+                      key={o.id}
+                      className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
+                        <div>
+                          <p className="font-medium text-red-700 dark:text-red-400">
+                            OVERDUE: {formatLabel(o.obligationType)}
+                          </p>
+                          <p className="text-sm text-red-700 dark:text-red-400">
+                            Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
+                          </p>
+                        </div>
+                      </div>
+                      <Link to="/obligations">
+                        <Button size="sm" variant="outline" className="text-red-600 border-red-300">
+                          Action <ArrowRight className="ml-1 h-3 w-3" />
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+
+                {/* Unacknowledged alerts */}
+                {unacknowledgedAlerts > 0 && (
+                  <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+                    <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 rounded-full bg-amber-500" />
+                      <div>
+                        <p className="font-medium text-amber-700 dark:text-amber-400">
+                          {unacknowledgedAlerts} Unacknowledged Alert
+                          {unacknowledgedAlerts > 1 ? 's' : ''}
+                        </p>
+                        <p className="text-sm text-amber-700 dark:text-amber-400">
+                          Review and acknowledge compliance alerts
+                        </p>
+                      </div>
+                    </div>
+                    <Link to="/alerts">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-amber-600 border-amber-300"
+                      >
+                        Review <ArrowRight className="ml-1 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+
+                {/* Open periods needing lock */}
+                {openPeriods.map((p: any) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-3 w-3 rounded-full bg-blue-500" />
+                      <div>
+                        <p className="font-medium text-blue-700 dark:text-blue-400">
+                          Period needs finalizing: {p.periodType}
+                        </p>
+                        <p className="text-sm text-blue-700 dark:text-blue-400">
+                          {formatDate(p.startDate)} — {formatDate(p.endDate)}
+                        </p>
+                      </div>
+                    </div>
+                    <Link to={`/periods/${p.id}`}>
+                      <Button size="sm" variant="outline" className="text-blue-600 border-blue-300">
+                        View <ArrowRight className="ml-1 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                ))}
+
+                {/* Upcoming pending obligations */}
+                {upcomingObligations
+                  .filter((o: any) => o.status === 'PENDING')
+                  .map((o: any) => (
+                    <div
+                      key={o.id}
+                      className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="h-3 w-3 rounded-full bg-blue-400" />
+                        <div>
+                          <p className="font-medium">{formatLabel(o.obligationType)}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
+                          </p>
+                        </div>
+                      </div>
+                      <Link to="/obligations">
+                        <Button size="sm" variant="ghost">
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
               </div>
-            )
-          ) : (
-            <div className="space-y-3">
-              {/* Overdue items first */}
-              {obligations
-                .filter((o: any) => o.status === 'OVERDUE')
-                .map((o: any) => (
-                  <div
-                    key={o.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-3 w-3 rounded-full bg-red-500 animate-pulse" />
-                      <div>
-                        <p className="font-medium text-red-700 dark:text-red-400">
-                          OVERDUE: {formatLabel(o.obligationType)}
-                        </p>
-                        <p className="text-sm text-red-700 dark:text-red-400">
-                          Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
-                        </p>
-                      </div>
-                    </div>
-                    <Link to="/obligations">
-                      <Button size="sm" variant="outline" className="text-red-600 border-red-300">
-                        Action <ArrowRight className="ml-1 h-3 w-3" />
-                      </Button>
-                    </Link>
-                  </div>
-                ))}
-
-              {/* Unacknowledged alerts */}
-              {unacknowledgedAlerts > 0 && (
-                <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
-                  <div className="flex items-center gap-3">
-                    <div className="h-3 w-3 rounded-full bg-amber-500" />
-                    <div>
-                      <p className="font-medium text-amber-700 dark:text-amber-400">
-                        {unacknowledgedAlerts} Unacknowledged Alert
-                        {unacknowledgedAlerts > 1 ? 's' : ''}
-                      </p>
-                      <p className="text-sm text-amber-700 dark:text-amber-400">
-                        Review and acknowledge compliance alerts
-                      </p>
-                    </div>
-                  </div>
-                  <Link to="/alerts">
-                    <Button size="sm" variant="outline" className="text-amber-600 border-amber-300">
-                      Review <ArrowRight className="ml-1 h-3 w-3" />
-                    </Button>
-                  </Link>
-                </div>
-              )}
-
-              {/* Open periods needing lock */}
-              {openPeriods.map((p: any) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="h-3 w-3 rounded-full bg-blue-500" />
-                    <div>
-                      <p className="font-medium text-blue-700 dark:text-blue-400">
-                        Period needs finalizing: {p.periodType}
-                      </p>
-                      <p className="text-sm text-blue-700 dark:text-blue-400">
-                        {formatDate(p.startDate)} — {formatDate(p.endDate)}
-                      </p>
-                    </div>
-                  </div>
-                  <Link to={`/periods/${p.id}`}>
-                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-300">
-                      View <ArrowRight className="ml-1 h-3 w-3" />
-                    </Button>
-                  </Link>
-                </div>
-              ))}
-
-              {/* Upcoming pending obligations */}
-              {upcomingObligations
-                .filter((o: any) => o.status === 'PENDING')
-                .map((o: any) => (
-                  <div
-                    key={o.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-3 w-3 rounded-full bg-blue-400" />
-                      <div>
-                        <p className="font-medium">{formatLabel(o.obligationType)}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Due {formatDate(o.dueDate)} — {formatCurrency(o.amountCents)}
-                        </p>
-                      </div>
-                    </div>
-                    <Link to="/obligations">
-                      <Button size="sm" variant="ghost">
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                ))}
-            </div>
-          )}
-        </CardContent>
+            )}
+          </CardContent>
+        )}
       </Card>
 
       {/* Next Actions (UX-C6) */}
@@ -579,73 +635,72 @@ export function Dashboard() {
       {/* AI INSIGHTS                                                     */}
       {/* ============================================================== */}
       <Card className="border-indigo-200 dark:border-indigo-800">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-indigo-500" />
-            <CardTitle className="text-lg">AI Insights</CardTitle>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Anomaly detection and forecasting powered by AI analysis.
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            {/* Anomalies summary */}
-            <div className="rounded-lg border p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Anomalies Detected</span>
-                {unacknowledgedAnomalies.length > 0 ? (
-                  <span className="inline-flex items-center rounded-full bg-orange-100 text-orange-800 px-2.5 py-0.5 text-xs font-semibold">
-                    {unacknowledgedAnomalies.length} unacknowledged
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
-                    All clear
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {unacknowledgedAnomalies.length > 0
-                  ? `Z-score analysis found ${unacknowledgedAnomalies.length} unusual pattern${unacknowledgedAnomalies.length > 1 ? 's' : ''} in your tax data.`
-                  : 'No unusual patterns detected in recent periods.'}
-              </p>
-            </div>
-
-            {/* Forecast summary */}
-            <div className="rounded-lg border p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Next Period Forecast</span>
-                {forecast && (
-                  <span className="inline-flex items-center rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-xs font-semibold">
-                    {forecast.confidence.toLowerCase()} confidence
-                  </span>
-                )}
-              </div>
-              {forecast ? (
-                <>
-                  <p className="text-xl font-bold" style={{ color: COLORS.indigo }}>
-                    {formatCurrency(forecast.nextPeriod.totalCents)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    PAYGW {forecast.trends.paygw.toLowerCase()} / GST{' '}
-                    {forecast.trends.gst.toLowerCase()}
-                  </p>
-                </>
-              ) : (
+        <CollapsibleHeader
+          title="AI Insights"
+          icon={Sparkles}
+          expanded={sections.ai !== false}
+          onToggle={() => toggleSection('ai')}
+        />
+        {sections.ai !== false && (
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* Anomalies summary */}
+              <div className="rounded-lg border p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Anomalies Detected</span>
+                  {unacknowledgedAnomalies.length > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-orange-100 text-orange-800 px-2.5 py-0.5 text-xs font-semibold">
+                      {unacknowledgedAnomalies.length} unacknowledged
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
+                      All clear
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-muted-foreground">
-                  Insufficient historical data for forecasting.
+                  {unacknowledgedAnomalies.length > 0
+                    ? `Z-score analysis found ${unacknowledgedAnomalies.length} unusual pattern${unacknowledgedAnomalies.length > 1 ? 's' : ''} in your tax data.`
+                    : 'No unusual patterns detected in recent periods.'}
                 </p>
-              )}
+              </div>
+
+              {/* Forecast summary */}
+              <div className="rounded-lg border p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Next Period Forecast</span>
+                  {forecast && (
+                    <span className="inline-flex items-center rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-xs font-semibold">
+                      {forecast.confidence.toLowerCase()} confidence
+                    </span>
+                  )}
+                </div>
+                {forecast ? (
+                  <>
+                    <p className="text-xl font-bold" style={{ color: COLORS.indigo }}>
+                      {formatCurrency(forecast.nextPeriod.totalCents)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      PAYGW {forecast.trends.paygw.toLowerCase()} / GST{' '}
+                      {forecast.trends.gst.toLowerCase()}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Insufficient historical data for forecasting.
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="mt-4">
-            <Link to="/ai">
-              <Button variant="outline" size="sm" className="text-indigo-600 border-indigo-300">
-                View AI Insights <ArrowRight className="ml-1 h-3 w-3" />
-              </Button>
-            </Link>
-          </div>
-        </CardContent>
+            <div className="mt-4">
+              <Link to="/ai">
+                <Button variant="outline" size="sm" className="text-indigo-600 border-indigo-300">
+                  View AI Insights <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        )}
       </Card>
 
       {/* ============================================================== */}
@@ -734,276 +789,289 @@ export function Dashboard() {
       {/* ============================================================== */}
       {/* CHARTS ROW 1: Period Status + Alert Severity + Obligation Status */}
       {/* ============================================================== */}
-      <div className="grid gap-4 md:grid-cols-3" data-tour="dashboard-charts">
-        {/* Period Status Pie */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Period Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {periodsLoading || periods.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                {periodsLoading ? 'Loading...' : 'No periods yet'}
-              </p>
-            ) : (
-              <AccessibleChart
-                label="Period Status Distribution"
-                tableData={periodStatusData.map((d) => ({ label: d.name, value: d.value }))}
-              >
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie
-                      data={periodStatusData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={70}
-                      paddingAngle={3}
-                      dataKey="value"
-                      label={({ name, percent }: any) => {
-                        const p = ((percent ?? 0) * 100).toFixed(0);
-                        const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                        return `${n} ${p}%`;
-                      }}
-                      style={{ fontSize: 10 }}
-                      cursor="pointer"
-                      onClick={(_: any, index: number) => {
-                        const entry = periodStatusData[index];
-                        if (entry) navigate(`/periods?status=${entry.name.toUpperCase()}`);
-                      }}
-                    >
-                      {periodStatusData.map((entry, index) => (
-                        <Cell key={index} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip content={<ChartTooltip />} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </AccessibleChart>
-            )}
-          </CardContent>
-        </Card>
+      <Card>
+        <CollapsibleHeader
+          title="Compliance Charts"
+          expanded={sections.charts1 !== false}
+          onToggle={() => toggleSection('charts1')}
+        />
+      </Card>
+      {sections.charts1 !== false && (
+        <div className="grid gap-4 md:grid-cols-3" data-tour="dashboard-charts">
+          {/* Period Status Pie */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Period Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {periodsLoading || periods.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  {periodsLoading ? 'Loading...' : 'No periods yet'}
+                </p>
+              ) : (
+                <AccessibleChart
+                  label="Period Status Distribution"
+                  tableData={periodStatusData.map((d) => ({ label: d.name, value: d.value }))}
+                >
+                  <ResponsiveContainer width="100%" height={200}>
+                    <PieChart>
+                      <Pie
+                        data={periodStatusData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={70}
+                        paddingAngle={3}
+                        dataKey="value"
+                        label={({ name, percent }: any) => {
+                          const p = ((percent ?? 0) * 100).toFixed(0);
+                          const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                          return `${n} ${p}%`;
+                        }}
+                        style={{ fontSize: 10 }}
+                        cursor="pointer"
+                        onClick={(_: any, index: number) => {
+                          const entry = periodStatusData[index];
+                          if (entry) navigate(`/periods?status=${entry.name.toUpperCase()}`);
+                        }}
+                      >
+                        {periodStatusData.map((entry, index) => (
+                          <Cell key={index} fill={entry.fill} />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<ChartTooltip />} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </AccessibleChart>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* Alert Severity Distribution */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Alert Severity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {alertSeverityData.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8">
-                <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
-                <p className="text-sm text-muted-foreground">No active alerts</p>
-              </div>
-            ) : (
-              <AccessibleChart
-                label="Alert Severity Distribution"
-                tableData={alertSeverityData.map((d) => ({ label: d.name, value: d.value }))}
-              >
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={alertSeverityData} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
-                    <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
-                    <Tooltip content={<ChartTooltip />} />
-                    <Bar
-                      dataKey="value"
-                      name="Alerts"
-                      radius={[0, 4, 4, 0]}
-                      cursor="pointer"
-                      onClick={() => navigate('/alerts')}
-                    >
-                      {alertSeverityData.map((entry, index) => (
-                        <Cell key={index} fill={entry.fill} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </AccessibleChart>
-            )}
-          </CardContent>
-        </Card>
+          {/* Alert Severity Distribution */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Alert Severity</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {alertSeverityData.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8">
+                  <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
+                  <p className="text-sm text-muted-foreground">No active alerts</p>
+                </div>
+              ) : (
+                <AccessibleChart
+                  label="Alert Severity Distribution"
+                  tableData={alertSeverityData.map((d) => ({ label: d.name, value: d.value }))}
+                >
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={alertSeverityData} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <YAxis type="category" dataKey="name" width={85} tick={{ fontSize: 12 }} />
+                      <Tooltip content={<ChartTooltip />} />
+                      <Bar
+                        dataKey="value"
+                        name="Alerts"
+                        radius={[0, 4, 4, 0]}
+                        cursor="pointer"
+                        onClick={() => navigate('/alerts')}
+                      >
+                        {alertSeverityData.map((entry, index) => (
+                          <Cell key={index} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </AccessibleChart>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* Obligation Status Pie */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Obligation Status</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {obligationStatusData.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No obligations</p>
-            ) : (
-              <AccessibleChart
-                label="Obligation Status Distribution"
-                tableData={obligationStatusData.map((d) => ({
-                  label: d.name,
-                  value: formatCurrency(d.value),
-                }))}
-              >
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie
-                      data={obligationStatusData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={70}
-                      paddingAngle={3}
-                      dataKey="value"
-                      label={({ name, percent }: any) => {
-                        const p = ((percent ?? 0) * 100).toFixed(0);
-                        const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
-                        return `${n} ${p}%`;
-                      }}
-                      style={{ fontSize: 10 }}
-                      cursor="pointer"
-                      onClick={() => navigate('/obligations')}
-                    >
-                      {obligationStatusData.map((entry, index) => (
-                        <Cell key={index} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      content={<ChartTooltip />}
-                      formatter={(value: any, name: any) => [formatCurrency(value), name]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </AccessibleChart>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          {/* Obligation Status Pie */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Obligation Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {obligationStatusData.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">No obligations</p>
+              ) : (
+                <AccessibleChart
+                  label="Obligation Status Distribution"
+                  tableData={obligationStatusData.map((d) => ({
+                    label: d.name,
+                    value: formatCurrency(d.value),
+                  }))}
+                >
+                  <ResponsiveContainer width="100%" height={200}>
+                    <PieChart>
+                      <Pie
+                        data={obligationStatusData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={70}
+                        paddingAngle={3}
+                        dataKey="value"
+                        label={({ name, percent }: any) => {
+                          const p = ((percent ?? 0) * 100).toFixed(0);
+                          const n = name.length > 10 ? name.slice(0, 9) + '\u2026' : name;
+                          return `${n} ${p}%`;
+                        }}
+                        style={{ fontSize: 10 }}
+                        cursor="pointer"
+                        onClick={() => navigate('/obligations')}
+                      >
+                        {obligationStatusData.map((entry, index) => (
+                          <Cell key={index} fill={entry.fill} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        content={<ChartTooltip />}
+                        formatter={(value: any, name: any) => [formatCurrency(value), name]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </AccessibleChart>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* CHARTS ROW 2: Tax Holdings Bar + BAS Trend Area                */}
       {/* ============================================================== */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Tax Account Balances Bar Chart */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-sm font-medium">Tax Account Balances</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {balancesLoading || balanceChartData.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                {balancesLoading ? 'Loading...' : 'No tax accounts'}
-              </p>
-            ) : (
-              <AccessibleChart
-                label="Tax Account Balances"
-                tableData={balanceChartData.map((d) => ({
-                  label: d.name,
-                  value: formatCurrency(d.balance),
-                }))}
-              >
-                <ResponsiveContainer width="100%" height={260}>
-                  <BarChart
-                    data={balanceChartData}
-                    margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fontSize: 9 }}
-                      angle={-45}
-                      textAnchor="end"
-                      interval={0}
-                      height={70}
-                    />
-                    <YAxis
-                      tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                      tick={{ fontSize: 11 }}
-                    />
-                    <Tooltip formatter={(value: any) => [formatCurrency(value), 'Balance']} />
-                    <Bar
-                      dataKey="balance"
-                      name="Balance"
-                      fill={COLORS.purple}
-                      radius={[4, 4, 0, 0]}
-                      cursor="pointer"
-                      onClick={() => navigate('/accounts')}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </AccessibleChart>
-            )}
-          </CardContent>
-        </Card>
+      {sections.charts1 !== false && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Tax Account Balances Bar Chart */}
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">Tax Account Balances</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {balancesLoading || balanceChartData.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  {balancesLoading ? 'Loading...' : 'No tax accounts'}
+                </p>
+              ) : (
+                <AccessibleChart
+                  label="Tax Account Balances"
+                  tableData={balanceChartData.map((d) => ({
+                    label: d.name,
+                    value: formatCurrency(d.balance),
+                  }))}
+                >
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart
+                      data={balanceChartData}
+                      margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis
+                        dataKey="name"
+                        tick={{ fontSize: 9 }}
+                        angle={-45}
+                        textAnchor="end"
+                        interval={0}
+                        height={70}
+                      />
+                      <YAxis
+                        tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                        tick={{ fontSize: 11 }}
+                      />
+                      <Tooltip formatter={(value: any) => [formatCurrency(value), 'Balance']} />
+                      <Bar
+                        dataKey="balance"
+                        name="Balance"
+                        fill={COLORS.purple}
+                        radius={[4, 4, 0, 0]}
+                        cursor="pointer"
+                        onClick={() => navigate('/accounts')}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </AccessibleChart>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* BAS Historical Trend */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-sm font-medium">BAS Payment Trend</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {basChartData.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
-            ) : (
-              <AccessibleChart
-                label="BAS Payment Trend"
-                tableData={basChartData.map((d) => ({
-                  label: d.period,
-                  value: `PAYGW: ${formatCurrency(d.PAYGW)}, GST: ${formatCurrency(d.GST)}`,
-                }))}
-              >
-                <ResponsiveContainer width="100%" height={260}>
-                  <AreaChart
-                    data={basChartData}
-                    margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
-                  >
-                    <defs>
-                      <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="gradGST" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis
-                      dataKey="period"
-                      tick={{ fontSize: 9 }}
-                      angle={-45}
-                      textAnchor="end"
-                      interval={0}
-                      height={70}
-                    />
-                    <YAxis
-                      tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
-                      tick={{ fontSize: 11 }}
-                    />
-                    <Tooltip formatter={(value: any, name: any) => [formatCurrency(value), name]} />
-                    <Legend />
-                    <Area
-                      type="monotone"
-                      dataKey="PAYGW"
-                      stroke={COLORS.blue}
-                      fill="url(#gradPAYGW)"
-                      strokeWidth={2}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="GST"
-                      stroke={COLORS.green}
-                      fill="url(#gradGST)"
-                      strokeWidth={2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </AccessibleChart>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          {/* BAS Historical Trend */}
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">BAS Payment Trend</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {basChartData.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">No BAS history yet</p>
+              ) : (
+                <AccessibleChart
+                  label="BAS Payment Trend"
+                  tableData={basChartData.map((d) => ({
+                    label: d.period,
+                    value: `PAYGW: ${formatCurrency(d.PAYGW)}, GST: ${formatCurrency(d.GST)}`,
+                  }))}
+                >
+                  <ResponsiveContainer width="100%" height={260}>
+                    <AreaChart
+                      data={basChartData}
+                      margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
+                    >
+                      <defs>
+                        <linearGradient id="gradPAYGW" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={COLORS.blue} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={COLORS.blue} stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="gradGST" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor={COLORS.green} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={COLORS.green} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis
+                        dataKey="period"
+                        tick={{ fontSize: 9 }}
+                        angle={-45}
+                        textAnchor="end"
+                        interval={0}
+                        height={70}
+                      />
+                      <YAxis
+                        tickFormatter={(v) => `$${(v / 100).toLocaleString()}`}
+                        tick={{ fontSize: 11 }}
+                      />
+                      <Tooltip
+                        formatter={(value: any, name: any) => [formatCurrency(value), name]}
+                      />
+                      <Legend />
+                      <Area
+                        type="monotone"
+                        dataKey="PAYGW"
+                        stroke={COLORS.blue}
+                        fill="url(#gradPAYGW)"
+                        strokeWidth={2}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="GST"
+                        stroke={COLORS.green}
+                        fill="url(#gradGST)"
+                        strokeWidth={2}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </AccessibleChart>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* BOTTOM: Recent Periods + Quick Actions                         */}

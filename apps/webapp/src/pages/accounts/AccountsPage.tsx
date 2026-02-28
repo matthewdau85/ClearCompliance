@@ -45,12 +45,14 @@ export function AccountsPage() {
   const [newIsTax, setNewIsTax] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
+  const [createFieldErrors, setCreateFieldErrors] = useState<Record<string, string>>({});
   const [expandedAccountId, setExpandedAccountId] = useState<string | null>(null);
   const [editingAccount, setEditingAccount] = useState<(typeof accounts)[0] | null>(null);
   const [editName, setEditName] = useState('');
   const [editIsTax, setEditIsTax] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<(typeof accounts)[0] | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -72,12 +74,16 @@ export function AccountsPage() {
   const taxAccounts = accounts.filter((a) => a.isDesignatedTaxAccount);
 
   const handleCreate = async () => {
+    const cfErrors: Record<string, string> = {};
     if (!newCode.trim()) {
-      setCreateError('Please enter an account code (e.g. 4100).');
-      return;
+      cfErrors.code = 'Please enter an account code (e.g. 4100).';
     }
     if (!newName.trim()) {
-      setCreateError('Please enter an account name (e.g. Salary Expense).');
+      cfErrors.name = 'Please enter an account name (e.g. Salary Expense).';
+    }
+    setCreateFieldErrors(cfErrors);
+    if (Object.keys(cfErrors).length > 0) {
+      setCreateError(Object.values(cfErrors)[0]);
       return;
     }
     setCreateError('');
@@ -105,8 +111,13 @@ export function AccountsPage() {
 
   const handleEdit = async () => {
     if (!editingAccount) return;
+    const efErrors: Record<string, string> = {};
     if (!editName.trim()) {
-      setEditError('Please enter an account name.');
+      efErrors.name = 'Please enter an account name.';
+    }
+    setEditFieldErrors(efErrors);
+    if (Object.keys(efErrors).length > 0) {
+      setEditError(Object.values(efErrors)[0]);
       return;
     }
     setEditError('');
@@ -274,6 +285,9 @@ export function AccountsPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" aria-label="Accounts">
+                  <caption className="sr-only">
+                    List of chart of accounts with type and tax designation
+                  </caption>
                   <thead>
                     <tr className="border-b">
                       <th className="py-3 text-left font-medium">Code</th>
@@ -430,11 +444,20 @@ export function AccountsPage() {
                   onChange={(e) => {
                     setNewCode(e.target.value);
                     if (createError) setCreateError('');
+                    if (createFieldErrors.code)
+                      setCreateFieldErrors((prev) => ({ ...prev, code: '' }));
                   }}
                   placeholder="e.g. 4100"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
+                  aria-invalid={!!createFieldErrors.code || undefined}
+                  aria-describedby={createFieldErrors.code ? 'account-code-error' : undefined}
                 />
+                {createFieldErrors.code && (
+                  <p id="account-code-error" role="alert" className="text-xs text-red-500 mt-1">
+                    {createFieldErrors.code}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="account-name" className="block text-sm font-medium mb-1">
@@ -447,11 +470,20 @@ export function AccountsPage() {
                   onChange={(e) => {
                     setNewName(e.target.value);
                     if (createError) setCreateError('');
+                    if (createFieldErrors.name)
+                      setCreateFieldErrors((prev) => ({ ...prev, name: '' }));
                   }}
                   placeholder="e.g. Salary Expense"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
+                  aria-invalid={!!createFieldErrors.name || undefined}
+                  aria-describedby={createFieldErrors.name ? 'account-name-error' : undefined}
                 />
+                {createFieldErrors.name && (
+                  <p id="account-name-error" role="alert" className="text-xs text-red-500 mt-1">
+                    {createFieldErrors.name}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="account-type" className="block text-sm font-medium mb-1">
@@ -527,11 +559,23 @@ export function AccountsPage() {
                   onChange={(e) => {
                     setEditName(e.target.value);
                     if (editError) setEditError('');
+                    if (editFieldErrors.name) setEditFieldErrors((prev) => ({ ...prev, name: '' }));
                   }}
                   placeholder="e.g. Salary Expense"
                   className="w-full rounded-md border px-3 py-2 text-sm bg-background"
                   aria-required="true"
+                  aria-invalid={!!editFieldErrors.name || undefined}
+                  aria-describedby={editFieldErrors.name ? 'edit-account-name-error' : undefined}
                 />
+                {editFieldErrors.name && (
+                  <p
+                    id="edit-account-name-error"
+                    role="alert"
+                    className="text-xs text-red-500 mt-1"
+                  >
+                    {editFieldErrors.name}
+                  </p>
+                )}
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <input

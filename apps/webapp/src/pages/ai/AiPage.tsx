@@ -525,6 +525,9 @@ function ForecastSection({ client }: { client: ReturnType<typeof useApiClient> }
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm" aria-label="Historical BAS data">
+                    <caption className="sr-only">
+                      Historical BAS data showing period-over-period PAYGW and GST amounts
+                    </caption>
                     <thead>
                       <tr className="border-b">
                         <th className="py-2 text-left font-medium">Period</th>

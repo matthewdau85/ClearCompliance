@@ -239,7 +239,10 @@ export function EvidencePage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Evidence packs">
+                <caption className="sr-only">
+                  Evidence packs with period, format, file count, and verification status
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="text-left py-2 px-3 font-medium text-muted-foreground">

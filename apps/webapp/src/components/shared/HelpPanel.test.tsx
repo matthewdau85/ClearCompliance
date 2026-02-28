@@ -15,7 +15,8 @@ describe('HelpPanel', () => {
   it('should not render for invalid pageId', () => {
     const { container } = renderWithProviders(<HelpPanel pageId="nonexistent-page" />);
 
-    expect(container.innerHTML).toBe('');
+    // HelpPanel renders null; container may include provider wrappers (e.g. Toast aria-live regions)
+    expect(container.querySelector('button')).toBeNull();
   });
 
   it('should open panel on button click and show title', async () => {

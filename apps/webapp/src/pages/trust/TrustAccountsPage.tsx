@@ -32,13 +32,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
-
-const COLORS = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  amber: '#f59e0b',
-  purple: '#a855f7',
-};
+import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 
 interface StatCardProps {
   icon: React.ComponentType<{ className?: string }>;
@@ -418,7 +412,10 @@ export function TrustAccountsPage() {
             <p className="text-muted-foreground text-sm">No trust accounts found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Trust accounts">
+                <caption className="sr-only">
+                  Trust account details with account code, name, and balance
+                </caption>
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-2 font-medium">Code</th>

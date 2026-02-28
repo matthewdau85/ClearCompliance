@@ -14,7 +14,8 @@ describe('ReadOnlyBanner', () => {
       },
     });
 
-    expect(container.innerHTML).toBe('');
+    // ReadOnlyBanner renders null; container may include provider wrappers (e.g. Toast aria-live regions)
+    expect(within(container).queryByText('Read-Only Mode')).toBeNull();
   });
 
   it('should render banner when user is REGULATOR_READONLY', () => {

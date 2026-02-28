@@ -103,7 +103,10 @@ export function AgentClientsPage() {
         </div>
       ) : (
         <div className="border rounded-lg overflow-hidden">
-          <table className="w-full">
+          <table className="w-full" aria-label="Client organisations">
+            <caption className="sr-only">
+              Client organisations with access level, grant date, and status
+            </caption>
             <thead className="bg-muted/50">
               <tr>
                 <th className="text-left px-4 py-3 text-sm font-medium">Organisation</th>

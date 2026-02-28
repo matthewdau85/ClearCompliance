@@ -32,7 +32,8 @@ export function InlineReconciliationStatus({
   topVariances,
 }: InlineReconciliationStatusProps) {
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-label="Reconciliation status">
+      <h3 className="sr-only">Reconciliation Status</h3>
       {/* Status badge */}
       <div className="flex items-center gap-3">
         {status === 'BALANCED' ? (
@@ -60,29 +61,49 @@ export function InlineReconciliationStatus({
 
       {/* Top variances table */}
       {topVariances.length > 0 && (
-        <div className="rounded-lg border bg-background">
-          <div className="grid grid-cols-3 gap-2 px-3 py-2 border-b text-xs font-medium text-muted-foreground">
-            <span>Tax Type</span>
-            <span className="text-right">Variance</span>
-            <span className="text-right">Status</span>
-          </div>
-          {topVariances.map((v) => (
-            <div
-              key={v.taxType}
-              className="grid grid-cols-3 gap-2 px-3 py-2 text-sm border-b last:border-0"
-            >
-              <span className="font-medium">{formatLabel(v.taxType)}</span>
-              <span className="text-right">{formatCurrency(v.varianceCents)}</span>
-              <span
-                className={`text-right ${
-                  v.status === 'MATCHED' ? 'text-green-600' : 'text-amber-600'
-                }`}
+        <table
+          className="w-full text-sm rounded-lg border bg-background"
+          aria-label="Top variances"
+        >
+          <caption className="sr-only">Top reconciliation variances by tax type</caption>
+          <thead>
+            <tr className="border-b">
+              <th
+                scope="col"
+                className="text-left px-3 py-2 text-xs font-medium text-muted-foreground"
               >
-                {formatLabel(v.status)}
-              </span>
-            </div>
-          ))}
-        </div>
+                Tax Type
+              </th>
+              <th
+                scope="col"
+                className="text-right px-3 py-2 text-xs font-medium text-muted-foreground"
+              >
+                Variance
+              </th>
+              <th
+                scope="col"
+                className="text-right px-3 py-2 text-xs font-medium text-muted-foreground"
+              >
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {topVariances.map((v) => (
+              <tr key={v.taxType} className="border-b last:border-0">
+                <td className="px-3 py-2 font-medium">{formatLabel(v.taxType)}</td>
+                <td className="px-3 py-2 text-right">{formatCurrency(v.varianceCents)}</td>
+                <td
+                  className={`px-3 py-2 text-right ${
+                    v.status === 'MATCHED' ? 'text-green-600' : 'text-amber-600'
+                  }`}
+                >
+                  {formatLabel(v.status)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       {/* Link to full reconciliation */}
@@ -93,6 +114,6 @@ export function InlineReconciliationStatus({
           <ArrowRight className="ml-1.5 h-3 w-3" />
         </Button>
       </Link>
-    </div>
+    </section>
   );
 }

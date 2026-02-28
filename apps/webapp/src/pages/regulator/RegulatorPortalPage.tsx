@@ -100,6 +100,7 @@ export function RegulatorPortalPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Period status">
+                <caption className="sr-only">Period status overview with dates and version</caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>
@@ -147,6 +148,9 @@ export function RegulatorPortalPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Obligations">
+                <caption className="sr-only">
+                  Tax obligations with type, due date, amount, and status
+                </caption>
                 <thead>
                   <tr className="border-b">
                     <th className="py-3 text-left font-medium">Type</th>

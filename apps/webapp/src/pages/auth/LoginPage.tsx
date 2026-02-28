@@ -16,6 +16,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
   // Redirect if already authenticated
@@ -31,17 +32,21 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const errors: Record<string, string> = {};
 
     if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address (e.g. you@company.com).');
-      return;
+      errors.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Please enter a valid email address (e.g. you@company.com).';
     }
     if (!password) {
-      setError('Please enter your password.');
+      errors.password = 'Please enter your password.';
+    }
+
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      setError(Object.values(errors)[0]);
       return;
     }
 
@@ -95,12 +100,22 @@ export function LoginPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: '' }));
+                }}
                 placeholder="you@company.com"
                 required
                 autoFocus
+                aria-invalid={!!fieldErrors.email || undefined}
+                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.email && (
+                <p id="login-email-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -111,11 +126,21 @@ export function LoginPage() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+                }}
                 placeholder="Enter your password"
                 required
+                aria-invalid={!!fieldErrors.password || undefined}
+                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                 className="w-full rounded-md border px-3 py-2 text-sm bg-background"
               />
+              {fieldErrors.password && (
+                <p id="login-password-error" role="alert" className="text-xs text-red-500 mt-1">
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
             <Button type="submit" className="w-full" disabled={loading} loading={loading}>
