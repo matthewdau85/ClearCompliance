@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';

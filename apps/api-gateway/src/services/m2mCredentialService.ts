@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 /**
  * myGovID M2M Credential Service (5.1c)
  *

@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import { type ReactElement, type ReactNode } from 'react';
 import { render, type RenderOptions } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

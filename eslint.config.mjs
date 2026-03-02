@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import eslintConfigPrettier from 'eslint-config-prettier';

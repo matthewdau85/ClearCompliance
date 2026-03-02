@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 /**
  * React Query hooks for Next Actions API (UX-C6)
  *
@@ -5,7 +8,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { ApiClient } from '../client';
+import type { ApiClient } from '../client';
 
 export type { NextAction } from '../client';
 

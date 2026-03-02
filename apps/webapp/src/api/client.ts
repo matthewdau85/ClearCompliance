@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 /**
  * API Client for ClearCompliance
  *
@@ -5,6 +8,10 @@
  *
  * @module @clearcompliance/webapp
  */
+
+// Re-exported types from shared contracts (single source of truth)
+export type { BasReturn } from '@clearcompliance/shared';
+export type { ChainVerificationResponse as AuditChainVerification } from '@clearcompliance/shared';
 
 // Types for API responses
 export interface Period {
@@ -1924,110 +1931,6 @@ export interface SearchResult {
 }
 
 // ============================================================================
-// BAS Types
-// ============================================================================
-
-export interface BasReturn {
-  id: string;
-  organisationId: string;
-  periodId: string;
-  status: string;
-  periodType: string;
-  periodStart: string;
-  periodEnd: string;
-
-  // PAYGW (W labels)
-  w1TotalSalaryWagesCents: number;
-  w2AmountWithheldCents: number;
-  w3AbnWithholdingCents: number;
-  w4TotalPAYGWCents: number;
-  w5VoluntaryAgreementCents: number;
-
-  // GST on Sales (G1-G9, 1A)
-  g1TotalSalesCents: number;
-  g2ExportSalesCents: number;
-  g3OtherGSTFreeCents: number;
-  g4InputTaxedSalesCents: number;
-  g5GSTFreeSubtotalCents: number;
-  g6TotalSalesSubjectCents: number;
-  g7AdjustmentsCents: number;
-  g8TotalSalesAfterAdjCents: number;
-  g9ExportWithGSTCents: number;
-  label1AGSTOnSalesCents: number;
-
-  // GST on Purchases (G10-G20, 1B)
-  g10CapitalPurchasesCents: number;
-  g11NonCapitalPurchasesCents: number;
-  g12TotalPurchasesCents: number;
-  g13InputTaxedPurchasesCents: number;
-  g14SubtotalPurchasesCents: number;
-  g15PrivateUsePurchasesCents: number;
-  g16SubtotalPurchases2Cents: number;
-  g17TotalPurchasesSubjectCents: number;
-  g18AdjustmentsPurchCents: number;
-  g19TotalPurchasesAfterAdjCents: number;
-  g20PurchasesGSTCents: number;
-  label1BGSTPurchasesCents: number;
-
-  // PAYG Instalment (T labels)
-  t1InstalmentIncomeCents: number;
-  t2InstalmentRateBasisPts: number;
-  t4EstimatedTaxCents: number;
-  t7VariedAmountCents: number;
-  t8ReasonCode: string | null;
-  t9InstalmentAmountCents: number;
-
-  // FBT Instalment (F labels)
-  f1AtoInstalmentCents: number;
-  f2EstimatedTotalFBTCents: number;
-  f3VariedAmountCents: number;
-  f4ReasonCode: string | null;
-
-  // PAYG Credits — Label 4 (Division 18)
-  label4PaygCreditCents: number;
-
-  // Credits (5A-5B, 6A-6B)
-  label5AInstalmentCreditCents: number;
-  label5BVariationCreditCents: number;
-  label6ADeferredInstalmentCents: number;
-  label6BDeferredCreditCents: number;
-
-  // Wine Equalisation Tax (1C)
-  label1CNetWETPayableCents: number;
-
-  // Fuel Tax Credits (7C-7D)
-  label7CEligibleLitres: number;
-  label7DFuelTaxCreditCents: number;
-
-  // Luxury Car Tax (7A-7B)
-  label7ALCTPayableCents: number;
-  label7BLCTRefundableCents: number;
-
-  // Calculated
-  gstPayableCents: number;
-  totalPayableCents: number;
-
-  // Source mapping
-  fieldMapping: Record<string, unknown> | null;
-
-  // Auto-pay
-  autoPayOnLodge?: boolean;
-
-  // Lodgment tracking
-  lodgedAt: string | null;
-  lodgedByUserId: string | null;
-  atoReferenceNumber: string | null;
-  paymentDueDate: string | null;
-
-  // Payment tracking
-  paidAt: string | null;
-  paymentEntryIds: string[] | null;
-
-  createdAt: string;
-  updatedAt: string;
-}
-
-// ============================================================================
 // BAS Workflow Status Types
 // ============================================================================
 
@@ -2116,17 +2019,6 @@ export interface AuditLogItem {
   changes: string | null;
   metadata: string | null;
   createdAt: string;
-}
-
-export interface AuditChainVerification {
-  valid: boolean;
-  totalEvents: number;
-  verifiedEvents: number;
-  brokenAt?: {
-    eventId: string;
-    expectedHash: string;
-    actualHash: string;
-  };
 }
 
 // ============================================================================

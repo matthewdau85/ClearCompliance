@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { PeriodService } from '../services/periodService.js';

@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import compress from '@fastify/compress';
@@ -7,6 +10,7 @@ import * as Sentry from '@sentry/node';
 import { loadConfigOrExit } from '@clearcompliance/shared';
 
 import prismaPlugin from './plugins/prisma.js';
+import servicesPlugin from './plugins/services.js';
 import { authMiddleware, trackActivity } from './middleware/auth.js';
 import { idempotencyMiddleware } from './middleware/idempotency.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
@@ -31,7 +35,7 @@ import { searchRoutes } from './routes/search.js';
 import { obligationsRoutes } from './routes/obligations.js';
 import { alertsRoutes } from './routes/alerts.js';
 import { incidentsRoutes } from './routes/incidents.js';
-import { basRoutes } from './routes/bas.js';
+import { basRoutes } from './routes/bas/index.js';
 import { learnRoutes } from './routes/learn.js';
 import { aiRoutes } from './routes/ai.js';
 import { demoRoutes } from './routes/demo.js';
@@ -169,6 +173,7 @@ async function main() {
   await app.register(swaggerUi, { routePrefix: '/docs' });
 
   await app.register(prismaPlugin);
+  await app.register(servicesPlugin);
 
   app.addHook('preHandler', requestIdMiddleware);
   app.addHook('preHandler', authMiddleware);

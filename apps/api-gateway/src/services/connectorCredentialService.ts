@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import type { PrismaClient } from '@prisma/client';
 import { encryptSecret, decryptSecret, validateEncryptionKey } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';

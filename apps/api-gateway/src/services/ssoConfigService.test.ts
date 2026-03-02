@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 import { describe, it, expect, vi } from 'vitest';
 import { SsoConfigService } from './ssoConfigService.js';
 import type { PrismaClient } from '@prisma/client';

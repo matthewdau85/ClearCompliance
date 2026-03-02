@@ -1,3 +1,6 @@
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 /**
  * BAS Adjustments Route Tests (Phase 8)
  *
@@ -10,7 +13,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
-import { basRoutes } from './bas.js';
+import { basRoutes } from './bas/index.js';
 import { errorHandler } from '../middleware/errorHandler.js';
 
 const mockUpdateBasAdjustments = vi.fn();
@@ -20,18 +23,14 @@ const mockConfirmAtoLodgment = vi.fn();
 const mockGetBasReturn = vi.fn();
 const mockListBasReturns = vi.fn();
 
-vi.mock('../services/basService.js', () => ({
-  BasService: vi.fn().mockImplementation(function () {
-    return {
-      prepareBas: mockPrepareBas,
-      lodgeAndPay: mockLodgeAndPay,
-      confirmAtoLodgment: mockConfirmAtoLodgment,
-      getBasReturn: mockGetBasReturn,
-      listBasReturns: mockListBasReturns,
-      updateBasAdjustments: mockUpdateBasAdjustments,
-    };
-  }),
-}));
+const mockBasService = {
+  prepareBas: mockPrepareBas,
+  lodgeAndPay: mockLodgeAndPay,
+  confirmAtoLodgment: mockConfirmAtoLodgment,
+  getBasReturn: mockGetBasReturn,
+  listBasReturns: mockListBasReturns,
+  updateBasAdjustments: mockUpdateBasAdjustments,
+};
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -103,6 +102,13 @@ const mockBasReturn = {
 function createApp(role: string = 'ADMIN'): FastifyInstance {
   const app = Fastify();
   app.decorate('prisma', {});
+  app.decorate('services', {
+    bas: mockBasService,
+    auditLog: {},
+    refundVerification: {},
+    basWorkflow: {},
+    basLabels: {},
+  } as any);
   app.setErrorHandler(errorHandler);
   app.addHook('preHandler', async (request) => {
     request.auth = { organisationId: ORG_ID, userId: USER_ID, role };

@@ -1,0 +1,17 @@
+# Dataset Generation (required)
+anthropic>=0.40.0
+
+# Training (install when ready to fine-tune)
+# Option A: Unsloth (recommended — 2x faster, 60% less memory)
+# pip install "unsloth[colab-new]"
+# Option B: Standard stack
+# transformers>=4.44.0
+# peft>=0.12.0
+# trl>=0.9.0
+# datasets>=3.0.0
+# accelerate>=0.33.0
+# bitsandbytes>=0.43.0
+# torch>=2.4.0
+
+# Evaluation
+# No additional deps beyond anthropic (for judge mode)

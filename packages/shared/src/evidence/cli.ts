@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
 /**
  * Evidence Pack Verification CLI (Phase G)
  *
