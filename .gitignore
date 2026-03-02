@@ -122,3 +122,9 @@ docs/governance/competency-matrix.md
 
 # Sensitive compliance file
 docs/compliance/REGULATORY-AUDIT.md
+
+# Standalone Python tools (not part of TS monorepo)
+clearcomp-dataset-pipeline/
+
+# Standalone Python tools (not part of TS monorepo)
+clearcomp-dataset-pipeline/
