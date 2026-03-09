@@ -239,10 +239,10 @@ If deployed as designed on AWS, the system presents a **moderate attack surface*
 | Authentication | 8/10 | JWT + refresh tokens, bcrypt. MFA step-up enforced on privilege-sensitive actions (15-min window). Tokens in localStorage (XSS risk). |
 | Authorization | 9/10 | 6 roles, 49 actions, privilege logging. Hierarchy-restricted team management. |
 | Tenant isolation | 9/10 | 3-layer with default-deny. Cross-tenant detection. No database-level RLS yet. |
-| Data encryption | 7/10 | Connector credentials encrypted (AES-256-GCM). Passwords hashed. TLS in transit. No column-level encryption on tax data. |
+| Data encryption | 8/10 | Connector credentials + financial field encryption (AES-256-GCM). Passwords hashed. TLS in transit. |
 | Infrastructure | 6/10 | Designed for AWS best practices but not yet deployed or hardened. |
 | Supply chain | 6/10 | Dependabot active, lockfile pins versions. No automated vulnerability scanning in CI. |
-| Monitoring | 5/10 | Audit logs with hash chains. No real-time alerting, no SIEM integration. |
+| Monitoring | 7/10 | Hash-chained audit logs, external log shipping (S3 WORM/CloudWatch), break-glass superuser monitoring, RLS context verification. |
 | Incident response | 4/10 | Plan documented but never tested. No automated alerting pipeline. |
 | **Overall** | **6.6/10** | Strong application-layer security. Weak operational security (expected for a pre-deployment prototype). |
 

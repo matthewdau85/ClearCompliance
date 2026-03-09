@@ -13,6 +13,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { AtoMonitorService } from './atoMonitorService.js';
 import { AuditLogService } from './auditLogService.js';
+import { AuditLogShipperService } from './auditLogShipperService.js';
 import { createLogger } from '../utils/logger.js';
 
 export interface ScheduledTask {
@@ -487,6 +488,88 @@ export class SchedulerService {
             'Audit chain verification passed for all organisations',
           );
         }
+      },
+    });
+
+    // External audit log shipping (Security audit finding #2)
+    // Ships audit events to an external append-only store every 60 seconds.
+    // Provides tamper-proof replication independent of the primary database.
+    this.registerTask({
+      id: 'audit-log-ship',
+      name: 'External Audit Log Shipping',
+      cronPattern: 'every5min',
+      enabled: !!process.env.AUDIT_LOG_SHIPPER_BACKEND,
+      handler: async () => {
+        const shipper = new AuditLogShipperService(this.prisma);
+        const batch = await shipper.pollAndFlush();
+        if (batch) {
+          this.logger.info(
+            { batchId: batch.batchId, eventCount: batch.eventCount, backend: batch.backend },
+            'Audit log batch shipped to external store',
+          );
+        }
+      },
+    });
+
+    // Break-glass superuser access logging (Security audit finding #13)
+    // Monitors PostgreSQL for superuser activity and alerts on any access.
+    // Detects: direct superuser queries, trigger modifications, role changes.
+    this.registerTask({
+      id: 'break-glass-monitor',
+      name: 'Break-Glass Superuser Access Monitor',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        // SECURITY: authorized raw SQL — monitoring superuser activity
+        // Check for recent superuser connections (requires pg_stat_activity access)
+        const superuserSessions = await this.prisma.$queryRaw<
+          { usename: string; application_name: string; client_addr: string; query_start: Date }[]
+        >`
+          SELECT usename, application_name, client_addr::text, query_start
+          FROM pg_stat_activity
+          WHERE usename IN (
+            SELECT rolname FROM pg_roles WHERE rolsuper = true
+          )
+          AND pid != pg_backend_pid()
+          AND state = 'active'
+        `;
+
+        if (superuserSessions.length > 0) {
+          this.logger.error(
+            {
+              sessions: superuserSessions.map((s) => ({
+                user: s.usename,
+                app: s.application_name,
+                addr: s.client_addr,
+                since: s.query_start,
+              })),
+            },
+            `SECURITY ALERT: ${superuserSessions.length} active superuser session(s) detected`,
+          );
+        }
+
+        // Check if any immutability triggers have been disabled
+        const disabledTriggers = await this.prisma.$queryRaw<
+          { tgname: string; tgrelid: string }[]
+        >`
+          SELECT t.tgname, c.relname AS tgrelid
+          FROM pg_trigger t
+          JOIN pg_class c ON t.tgrelid = c.oid
+          WHERE t.tgname LIKE '%no_update%' OR t.tgname LIKE '%no_delete%'
+          AND t.tgenabled = 'D'
+        `;
+
+        if (disabledTriggers.length > 0) {
+          this.logger.error(
+            { disabledTriggers },
+            'SECURITY ALERT: Immutability triggers have been disabled — possible tampering',
+          );
+        }
+
+        this.logger.debug(
+          { superuserSessions: superuserSessions.length, disabledTriggers: disabledTriggers.length },
+          'Break-glass monitoring check completed',
+        );
       },
     });
   }

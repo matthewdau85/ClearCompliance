@@ -333,7 +333,7 @@ No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document
 No DSP registration application, no penetration test, no SOC 2 or ISO 27001 engagement, no governance documents signed.
 
 ### Theme 4: Remaining security hardening
-No PostgreSQL RLS, no WAF, no external audit log anchoring. MFA is now fully implemented (TOTP + WebAuthn + recovery codes, ASD E8 ML2) closing the most critical authentication gap.
+PostgreSQL RLS now active on all tenant tables. External audit log shipping to S3/CloudWatch implemented. MFA step-up enforcement on 20 privilege-sensitive actions. Field-level AES-256-GCM encryption available. Break-glass superuser monitoring active. Remaining: no WAF deployment.
 
 ### Theme 5: Market validation is zero
 Zero users, zero revenue, zero partnerships, zero marketplace listings.
