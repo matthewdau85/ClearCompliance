@@ -398,6 +398,43 @@ export class SchedulerService {
         this.logger.debug('Health check passed');
       },
     });
+
+    // RLS context verification (Security audit finding #9)
+    // Verifies that RLS policies are active and enforcing tenant isolation
+    // at the database level. Alerts if app.current_org is unset and rows
+    // are unexpectedly accessible.
+    this.registerTask({
+      id: 'rls-context-verify',
+      name: 'RLS Context Verification',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        // SECURITY: authorized raw SQL — RLS enforcement verification
+        const result = await this.prisma.$queryRaw<{ rls_active: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_policies WHERE tablename = 'audit_logs'
+          ) AS rls_active
+        `;
+        const rlsActive = result[0]?.rls_active ?? false;
+        if (!rlsActive) {
+          this.logger.error('SECURITY ALERT: RLS policies not found on audit_logs table');
+        }
+
+        // Verify current_org is not set (should be unset in scheduler context)
+        const contextResult = await this.prisma.$queryRaw<{ current_org: string }[]>`
+          SELECT COALESCE(NULLIF(current_setting('app.current_org', true), ''), 'UNSET') AS current_org
+        `;
+        const currentOrg = contextResult[0]?.current_org ?? 'UNSET';
+        if (currentOrg !== 'UNSET') {
+          this.logger.error(
+            { currentOrg },
+            'SECURITY ALERT: app.current_org unexpectedly set in scheduler context',
+          );
+        }
+
+        this.logger.debug({ rlsActive, currentOrg }, 'RLS context verification passed');
+      },
+    });
   }
 
   /**

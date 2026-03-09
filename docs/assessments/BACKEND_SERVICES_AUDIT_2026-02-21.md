@@ -14,7 +14,7 @@ Three middlewares applied in order (lines 35-53):
 
 **Layer 1 — Immutability (lines 35-47):**
 ```typescript
-const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog', 'SecurityAuditLog'];
 // Blocks: update, updateMany, delete, deleteMany, upsert
 ```
 Correctly throws on all mutation operations. `upsert` is included, which is important since upsert could silently update an existing immutable record.

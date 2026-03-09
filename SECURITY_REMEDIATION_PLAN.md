@@ -102,8 +102,8 @@
 |---|---------|----------|--------|--------|
 | 5b | Add DB immutability trigger for SecurityAuditLog | MEDIUM | 30 min | DONE |
 | 6 | Restrict ADMIN peer invitation | MEDIUM | 10 min | DONE |
-| 8 | Raw SQL usage linting rule | MEDIUM | 1 hour | TODO |
-| 9 | Monitor unset RLS context in production | MEDIUM | 2 hours | TODO |
+| 8 | Raw SQL usage linting rule | MEDIUM | 1 hour | DONE |
+| 9 | Monitor unset RLS context in production | MEDIUM | 2 hours | DONE |
 
 #### #5b — SecurityAuditLog DB Trigger
 
@@ -140,7 +140,7 @@ CREATE TRIGGER security_audit_logs_no_delete BEFORE DELETE ON security_audit_log
 
 | # | Finding | Severity | Effort | Status |
 |---|---------|----------|--------|--------|
-| 10 | Gate DemoResetService behind production check | LOW | 10 min | TODO |
+| 10 | Gate DemoResetService behind production check | LOW | 10 min | DONE |
 | 11 | Field-level encryption for financial data | LOW | 1+ week | TODO |
 | 12 | Automated audit chain verification job | LOW | 2 hours | TODO |
 | 13 | Break-glass superuser access logging | LOW | 1 day | TODO |

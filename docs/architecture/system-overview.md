@@ -79,7 +79,7 @@ Database operations are intercepted in fixed order:
 
 | Order | Middleware | Models | Effect |
 |-------|-----------|--------|--------|
-| 1 | Immutability | LedgerEntry, AuditLog | Block update/delete/upsert |
+| 1 | Immutability | LedgerEntry, AuditLog, SecurityAuditLog | Block update/delete/upsert |
 | 2 | Soft Delete | Account, Obligation, Alert, Incident | Convert delete to `deletedAt` update |
 | 3 | Tenant Isolation | 45 models | Auto-inject organisationId, reject cross-tenant access |
 

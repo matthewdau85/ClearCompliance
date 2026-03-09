@@ -161,7 +161,7 @@ All database access is mediated through the Prisma ORM with three middleware lay
 |---|---|---|---|
 | 1 | Immutability | Blocks update/delete on `LedgerEntry` and `AuditLog` | `apps/api-gateway/src/plugins/prisma.ts` |
 | 2 | Soft Delete | Converts physical deletes to timestamp-based soft deletes on `Account`, `Obligation`, `Alert`, `Incident` | `apps/api-gateway/src/middleware/softDelete.ts` |
-| 3 | Tenant Isolation | Auto-injects `organisationId` filter on 34 tenant-scoped models; rejects cross-tenant access | `apps/api-gateway/src/middleware/tenantIsolation.ts` |
+| 3 | Tenant Isolation | Auto-injects `organisationId` filter on 36 tenant-scoped models; rejects cross-tenant access | `apps/api-gateway/src/middleware/tenantIsolation.ts` |
 
 **No raw SQL except authentication flows:**
 

@@ -90,7 +90,15 @@ export interface ResetResult {
 }
 
 export class DemoResetService {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'DemoResetService must not be instantiated in production. ' +
+          'This service disables database triggers and deletes data. ' +
+          'See SECURITY_REMEDIATION_PLAN.md #10.',
+      );
+    }
+  }
 
   /**
    * List available demo datasets

@@ -316,7 +316,7 @@ Information disclosure threats target confidentiality -- sensitive data is expos
 
 **Existing Mitigations:**
 - **AsyncLocalStorage-based tenant isolation**: each HTTP request gets its own tenant context via `AsyncLocalStorage`, preventing cross-request contamination in concurrent environments
-- **Prisma middleware** automatically injects `organisationId` filter on all queries for 34 tenant-scoped models:
+- **Prisma middleware** automatically injects `organisationId` filter on all queries for 36 tenant-scoped models:
   `Period`, `Account`, `LedgerEntry`, `ConnectorCredential`, `ConnectorIntegration`, `ConnectorSyncLog`, `ConnectorAccountMapping`, `RegulatorToken`, `AuditLog`, `SecurityAuditLog`, `IdempotencyRecord`, `EvidencePack`, `Obligation`, `Alert`, `Incident`, `User`, `BasReturn`, `LearnProgress`, `LearnCertificate`, `AiAnomalyAlert`, `AiChatMessage`, `PayToAgreement`, `PayToPayment`
 - **Default-deny**: queries on tenant-scoped models without a tenant context are rejected
 - **Cross-tenant write rejection**: explicit `organisationId` mismatch on create/update throws error
@@ -389,7 +389,7 @@ Denial of service threats target availability -- an attacker prevents legitimate
 | **Attack Vector**| Automated request tools, botnet |
 
 **Existing Mitigations:**
-- **4-tier rate limiting** by endpoint category (IP-based):
+- **5-tier rate limiting by endpoint category (auth, regulator, evidence, ai, default)** (IP-based):
 
 | Category   | Limit     | Window  |
 |------------|-----------|---------|

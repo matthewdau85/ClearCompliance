@@ -113,7 +113,7 @@
 | 7 | Ed25519 digital signatures on evidence packs | MET | EVIDENCE_SIGNING_KEY required at production startup |
 | 8 | Idempotency enforcement on all mutation endpoints | MET | SHA-256 fingerprint checked at middleware |
 | 9 | Input validation (Zod) on all API endpoints | MET | Zod validation before business logic |
-| 10 | Rate limiting per endpoint category | MET | 4-tier: auth 20/min, regulator 60/min, evidence 30/min, default 100/min |
+| 10 | Rate limiting per endpoint category | MET | 5-tier: auth 20/min, regulator 60/min, evidence 30/min, ai 40/min, default 100/min |
 | 11 | Audit log hash chain with tamper detection | MET | Per-org advisory lock; verifyChain() function |
 | 12 | Security headers (CSP, HSTS, X-Frame, X-Content-Type) | MET | Helmet middleware configured |
 | 13 | Refresh token rotation on each use | MET | Old token invalidated, new token issued |

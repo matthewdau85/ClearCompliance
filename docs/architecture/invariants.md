@@ -37,7 +37,7 @@ Each invariant is documented with five attributes:
 
 **Where:** `apps/api-gateway/src/plugins/prisma.ts` (lines 17-39)
 
-**Enforcement Mechanism:** Prisma middleware intercepts all database operations before they reach PostgreSQL. The middleware maintains an `IMMUTABLE_MODELS` array containing `['LedgerEntry', 'AuditLog']`. For any operation matching `update`, `updateMany`, `delete`, `deleteMany`, or `upsert` on these models, the middleware throws before the query is sent to the database. This is the first middleware in the Prisma middleware stack, executing before soft-delete and tenant isolation middleware.
+**Enforcement Mechanism:** Prisma middleware intercepts all database operations before they reach PostgreSQL. The middleware maintains an `IMMUTABLE_MODELS` array containing `['LedgerEntry', 'AuditLog', 'SecurityAuditLog']`. For any operation matching `update`, `updateMany`, `delete`, `deleteMany`, or `upsert` on these models, the middleware throws before the query is sent to the database. This is the first middleware in the Prisma middleware stack, executing before soft-delete and tenant isolation middleware.
 
 **Violation Behaviour:** Throws `Error` with message: `"Immutability violation: {action} is not allowed on {Model}. {Model} records are append-only."` The HTTP error handler translates this to a `500 Internal Server Error` response. The operation is never forwarded to PostgreSQL.
 
@@ -66,7 +66,7 @@ Reversal:  { id: "def", amountCents: -50000, entryType: "REVERSAL", metadata: { 
 Node.js `AsyncLocalStorage` maintains a request-scoped `organisationId` via `setTenantContext()`. This is set by the auth middleware after JWT verification or header-based auth. `AsyncLocalStorage` guarantees that concurrent requests on the same Node.js thread cannot contaminate each other's tenant context.
 
 **Level 2 -- Query Injection:**
-The Prisma middleware intercepts all database operations. For the 34 tenant-scoped models listed below, the middleware automatically injects `organisationId` into query `where` clauses (reads) and `data` payloads (creates):
+The Prisma middleware intercepts all database operations. For the 36 tenant-scoped models listed below, the middleware automatically injects `organisationId` into query `where` clauses (reads) and `data` payloads (creates):
 
 | # | Model | # | Model |
 |---|---|---|---|

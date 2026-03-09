@@ -135,6 +135,33 @@ describe('rateLimitMiddleware', () => {
     expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.evidence.requests);
   });
 
+  it('should use AI limits for /v1/ai endpoints', async () => {
+    mockRequest.url = '/v1/ai/chat';
+
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+    expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.ai.requests);
+    expect(headers['X-RateLimit-Remaining']).toBe(RATE_LIMITS.ai.requests - 1);
+  });
+
+  it('should use AI limits for /ai endpoints without v1 prefix', async () => {
+    mockRequest.url = '/ai/anomaly';
+
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+    expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.ai.requests);
+  });
+
+  it('should block AI requests after 15', async () => {
+    mockRequest.url = '/v1/ai/chat';
+
+    for (let i = 0; i <= RATE_LIMITS.ai.requests; i++) {
+      await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+    }
+
+    expect(statusCode).toBe(429);
+  });
+
   // -----------------------------------------------------------------------
   // Health check exclusion
   // -----------------------------------------------------------------------

@@ -157,7 +157,7 @@ This document specifies the complete ledger architecture of the ClearCompliance 
 Immutability is enforced at the Prisma middleware layer, which intercepts all database operations before they reach PostgreSQL.
 
 ```typescript
-const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog', 'SecurityAuditLog'];
 
 prisma.$use(async (params, next) => {
   if (

@@ -44,5 +44,24 @@ export default [
       'no-console': 'off',
     },
   },
+  {
+    // Flag raw SQL bypass of Prisma middleware — requires security review comment.
+    // $executeRaw, $executeRawUnsafe, $queryRaw, $queryRawUnsafe bypass tenant
+    // isolation and immutability middleware. Each usage must be explicitly justified.
+    files: ['apps/**/*.ts', 'packages/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector:
+            'CallExpression[callee.property.name=/^\\$(executeRaw|executeRawUnsafe|queryRaw|queryRawUnsafe)$/]',
+          message:
+            'Raw SQL bypasses Prisma tenant isolation and immutability middleware. ' +
+            'Add a "// SECURITY: authorized raw SQL — <reason>" comment and ensure ' +
+            'organisationId scoping where applicable. See SECURITY_REMEDIATION_PLAN.md #8.',
+        },
+      ],
+    },
+  },
   eslintConfigPrettier,
 ];

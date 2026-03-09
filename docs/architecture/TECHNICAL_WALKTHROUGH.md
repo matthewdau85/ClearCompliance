@@ -162,7 +162,7 @@ if (['LedgerEntry', 'AuditLog'].includes(params.model)) {
 ### Layer 3: Tenant Isolation
 
 ```typescript
-// For: 34 tenant-scoped models
+// For: 36 tenant-scoped models
 // On find: injects where.organisationId = getTenantContext()
 // On create: injects data.organisationId = getTenantContext()
 // On update/delete: injects where.organisationId = getTenantContext()

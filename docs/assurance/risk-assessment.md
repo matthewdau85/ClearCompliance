@@ -117,7 +117,7 @@ D
 | **Likelihood** | Low |
 | **Impact** | Critical |
 | **Inherent Risk** | High |
-| **Existing Controls** | Prisma middleware auto-injects `organisationId` on all queries for 34 tenant-scoped models; AsyncLocalStorage propagates tenant context from authentication; cross-tenant rejection tests in CI |
+| **Existing Controls** | Prisma middleware auto-injects `organisationId` on all queries for 36 tenant-scoped models; AsyncLocalStorage propagates tenant context from authentication; cross-tenant rejection tests in CI |
 | **Residual Risk** | Medium |
 | **Residual Justification** | Application-level enforcement is comprehensive but no database-level Row Level Security (RLS) exists as defence-in-depth. A Prisma middleware bypass (e.g., raw query) could theoretically leak data |
 | **Treatment** | Mitigate: Implement PostgreSQL RLS policies mirroring application-level isolation |

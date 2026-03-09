@@ -331,7 +331,7 @@ A healthy system reports all migrations as applied. Any pending migrations indic
 
 The Prisma middleware stack (registered in `prisma.ts`) enforces:
 
-1. **Immutability**: Blocks `update` and `delete` operations on `LedgerEntry` and `AuditLog` models.
+1. **Immutability**: Blocks `update` and `delete` operations on `LedgerEntry`, `AuditLog`, and `SecurityAuditLog` models.
 2. **Soft Delete**: Converts `delete` to `update(deletedAt)` for `Account`, `Obligation`, `Alert`, and `Incident` models.
 3. **Tenant Isolation**: Auto-injects `organisationId` filter on all queries for 34 tenant-scoped models.
 

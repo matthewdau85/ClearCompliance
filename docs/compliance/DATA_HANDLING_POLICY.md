@@ -334,7 +334,7 @@ ClearCompliance enforces granular RBAC with 6 roles and 49 distinct permissions:
 Every database query is automatically scoped to the authenticated organisation by Prisma middleware. The `organisationId` is:
 - Extracted from the authenticated JWT token
 - Never accepted from client-supplied headers, query parameters, or request bodies
-- Injected into all 34 tenant-scoped models at the ORM layer
+- Injected into all 36 tenant-scoped models at the ORM layer
 
 ### 10.3 Authentication
 
