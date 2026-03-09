@@ -176,6 +176,7 @@ export const RATE_LIMITS = {
   auth: { requests: 20, windowMs: 60000 }, // 20/min
   regulator: { requests: 60, windowMs: 60000 }, // 60/min
   evidence: { requests: 30, windowMs: 60000 }, // 30/min
+  ai: { requests: 15, windowMs: 60000 }, // 15/min — external API cost control
   default: { requests: 100, windowMs: 60000 }, // 100/min
 } as const;
 
@@ -212,6 +213,7 @@ function getCategory(url: string): RateLimitCategory {
   if (path.startsWith('/regulator')) return 'regulator';
   if (path.includes('/evidence')) return 'evidence';
   if (path.startsWith('/auth')) return 'auth';
+  if (path.startsWith('/ai')) return 'ai';
   return 'default';
 }
 

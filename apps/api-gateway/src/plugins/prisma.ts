@@ -16,7 +16,7 @@ declare module 'fastify' {
  * Immutable models — update and delete operations are blocked at the
  * Prisma middleware layer to enforce append-only semantics.
  */
-const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog', 'SecurityAuditLog'];
 
 const prismaPlugin: FastifyPluginAsync = async (fastify) => {
   const config = loadConfigOrExit();

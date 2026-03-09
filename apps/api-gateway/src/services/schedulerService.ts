@@ -160,9 +160,13 @@ export class SchedulerService {
           },
         });
 
-        // Purge audit log entries beyond retention period
-        // Note: AuditLog is immutable (middleware blocks updates/deletes),
-        // so we use $executeRawUnsafe to bypass the middleware for retention cleanup.
+        // Purge audit log entries beyond retention period.
+        // AUTHORIZED BYPASS: This intentionally uses $executeRawUnsafe to bypass
+        // both the Prisma immutability middleware and tenant isolation middleware.
+        // The deletion is system-wide (all tenants) by design — data retention
+        // enforcement is a global operational concern, not a per-tenant action.
+        // The 7-year retention period exceeds ATO requirements (5 years).
+        // Security audit ref: SECURITY_ARCHITECTURE_AUDIT.md §4 Finding #1.
         const auditResult = await this.prisma.$executeRawUnsafe(
           `DELETE FROM audit_logs WHERE "createdAt" < $1`,
           cutoff,
