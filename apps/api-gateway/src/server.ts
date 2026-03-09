@@ -91,6 +91,25 @@ if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
   );
 }
 
+// Fail-safe: TRUST_AUTH_HEADERS must never be enabled in production (Security finding #3/auth)
+if (config.nodeEnv === 'production' && process.env.TRUST_AUTH_HEADERS === 'true') {
+  console.error(
+    'FATAL: TRUST_AUTH_HEADERS=true is set in production. This bypasses all authentication ' +
+      'and allows arbitrary role impersonation via X-User-Role header. ' +
+      'Remove TRUST_AUTH_HEADERS from the production environment immediately.',
+  );
+  process.exit(1);
+}
+
+// Fail-safe: CORS_ORIGIN must not allow all origins in production
+if (config.nodeEnv === 'production' && config.cors.origin === 'true') {
+  console.error(
+    'FATAL: CORS_ORIGIN=true allows all origins in production. ' +
+      'Set CORS_ORIGIN to a comma-separated list of allowed origins (e.g., https://app.clearcompliance.com.au).',
+  );
+  process.exit(1);
+}
+
 // Initialize Sentry error monitoring (only if DSN is configured)
 const sentryDsn = process.env.SENTRY_DSN;
 if (sentryDsn) {

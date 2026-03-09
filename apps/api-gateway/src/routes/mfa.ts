@@ -225,8 +225,11 @@ export const mfaRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(401).send({ error: 'Unauthorized', message: 'MFA verification failed' });
     }
 
-    // MFA passed — issue full tokens via AuthService
-    return authService.generateAuthResult(userId, user.email, user.role, user.organisationId);
+    // MFA passed — issue full tokens with mfaVerifiedAt timestamp for step-up enforcement
+    const mfaVerifiedAt = Math.floor(Date.now() / 1000);
+    return authService.generateAuthResult(userId, user.email, user.role, user.organisationId, {
+      mfaVerifiedAt,
+    });
   });
 
   // ─── Recovery Code ───────────────────────────────────────────────
@@ -267,8 +270,11 @@ export const mfaRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(401).send({ error: 'Unauthorized', message: 'User not found' });
     }
 
-    // Recovery code valid — issue full tokens via AuthService
-    return authService.generateAuthResult(userId, user.email, user.role, user.organisationId);
+    // Recovery code valid — issue full tokens with mfaVerifiedAt for step-up enforcement
+    const mfaVerifiedAt = Math.floor(Date.now() / 1000);
+    return authService.generateAuthResult(userId, user.email, user.role, user.organisationId, {
+      mfaVerifiedAt,
+    });
   });
 
   // ─── Disable MFA ─────────────────────────────────────────────────

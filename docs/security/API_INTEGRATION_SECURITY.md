@@ -307,6 +307,7 @@ The ClearCompliance API applies per-IP rate limiting via custom middleware (`app
 | `auth`        | 20 requests | 1 minute |
 | `regulator`   | 60 requests | 1 minute |
 | `evidence`    | 30 requests | 1 minute |
+| `ai`          | 40 requests | 1 minute |
 | `default`     | 100 requests| 1 minute |
 
 Rate limit state is stored in-memory by default or in Redis (when `REDIS_URL` is configured) for distributed deployments. Standard rate limit headers are returned on every response:
@@ -446,7 +447,7 @@ Every API integration action generates an immutable audit log entry:
 Audit log records are immutable. The Prisma immutability middleware (`apps/api-gateway/src/plugins/prisma.ts`, lines 27--39) blocks `update`, `updateMany`, `delete`, `deleteMany`, and `upsert` operations on the `AuditLog` model:
 
 ```typescript
-const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog', 'SecurityAuditLog'];
 
 prisma.$use(async (params, next) => {
   if (

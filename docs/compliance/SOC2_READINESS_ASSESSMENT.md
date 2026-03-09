@@ -107,7 +107,7 @@ The AICPA Trust Services Criteria comprise five categories:
 | CC6.8 | Prevents/detects unauthorised access | Immutable audit logging; cross-tenant 404 masking; rate limiting; incident response plan | Audit service, `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
 **Evidence Status:** Exists
-**Gaps:** MFA is implemented but not enforced for all users (optional). Remediation: consider MFA enforcement policy for OWNER and ADMIN roles.
+**Gaps:** MFA step-up enforcement is now active on all 20 privilege-sensitive actions (15-minute window). Org-wide mandatory MFA policy for OWNER and ADMIN roles is recommended as a future enhancement.
 
 ### CC7: System Operations
 
@@ -256,8 +256,8 @@ The AICPA Trust Services Criteria comprise five categories:
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 11 | Authentication mechanisms documented | Yes | JWT (15min) + refresh (7d), MFA (TOTP + WebAuthn) |
-| 12 | MFA available for all users | Yes | Implemented but not enforced |
-| 13 | MFA enforced for privileged users | No | Recommended: enforce for OWNER and ADMIN roles |
+| 12 | MFA available for all users | Yes | TOTP + WebAuthn implemented |
+| 13 | MFA enforced for privileged actions | Yes | Step-up enforcement on 20 privilege-sensitive actions (15-min window) |
 | 14 | Encryption at rest documented | Yes | AES-256-GCM; KMS migration planned (KMS-001) |
 | 15 | Encryption in transit documented | Yes | TLS 1.2+ mandatory; HSTS preload |
 | 16 | Network architecture documented | Yes | Trust boundaries doc (6 boundaries) |

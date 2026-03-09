@@ -113,7 +113,7 @@
 | 7 | Ed25519 digital signatures on evidence packs | MET | EVIDENCE_SIGNING_KEY required at production startup |
 | 8 | Idempotency enforcement on all mutation endpoints | MET | SHA-256 fingerprint checked at middleware |
 | 9 | Input validation (Zod) on all API endpoints | MET | Zod validation before business logic |
-| 10 | Rate limiting per endpoint category | MET | 4-tier: auth 20/min, regulator 60/min, evidence 30/min, default 100/min |
+| 10 | Rate limiting per endpoint category | MET | 5-tier: auth 20/min, regulator 60/min, evidence 30/min, ai 40/min, default 100/min |
 | 11 | Audit log hash chain with tamper detection | MET | Per-org advisory lock; verifyChain() function |
 | 12 | Security headers (CSP, HSTS, X-Frame, X-Content-Type) | MET | Helmet middleware configured |
 | 13 | Refresh token rotation on each use | MET | Old token invalidated, new token issued |
@@ -217,7 +217,7 @@
 | 8 | SOC 2 Type II external audit | NOT MET | Planned Q3 2026; internal audit only |
 | 9 | ISO 27001 gap assessment by external body | NOT MET | Planned Q3 2026 |
 | 10 | ASD Essential Eight: MFA at Maturity Level 2 | MET | TOTP + WebAuthn with recovery codes; 88 tests |
-| 11 | Automated daily hash chain verification | NOT MET | Manual only |
+| 11 | Automated daily hash chain verification | MET | Daily `audit-chain-verify` scheduled task verifies SHA-256 chain integrity for all orgs |
 | 12 | Backup restoration testing (quarterly) | NOT MET | No restore tests performed |
 | 13 | DR/BCP testing with formal RTO/RPO | NOT MET | BCP exists but untested |
 | 14 | Tabletop incident response exercise | NOT MET | IR plan documented; no exercises |
@@ -333,7 +333,7 @@ No ACN, ABN, incorporation, insurance, or legal opinions. The CSF Offer Document
 No DSP registration application, no penetration test, no SOC 2 or ISO 27001 engagement, no governance documents signed.
 
 ### Theme 4: Remaining security hardening
-No PostgreSQL RLS, no WAF, no external audit log anchoring. MFA is now fully implemented (TOTP + WebAuthn + recovery codes, ASD E8 ML2) closing the most critical authentication gap.
+PostgreSQL RLS now active on all tenant tables. External audit log shipping to S3/CloudWatch implemented. MFA step-up enforcement on 20 privilege-sensitive actions. Field-level AES-256-GCM encryption available. Break-glass superuser monitoring active. Remaining: no WAF deployment.
 
 ### Theme 5: Market validation is zero
 Zero users, zero revenue, zero partnerships, zero marketplace listings.

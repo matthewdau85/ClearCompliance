@@ -339,7 +339,7 @@ Before assessing each APP, the following personal information is held within the
 - Role hierarchy enforcement: INVITABLE_ROLES and ASSIGNABLE_ROLES prevent privilege escalation.
 
 **Multi-Tenant Isolation:**
-- 31 database models are tenant-scoped via Prisma middleware (`apps/api-gateway/src/middleware/tenantIsolation.ts`).
+- 36 database models are tenant-scoped via Prisma middleware (`apps/api-gateway/src/middleware/tenantIsolation.ts`).
 - AsyncLocalStorage ensures concurrent request isolation.
 - Default-deny: queries on tenant-scoped models without a tenant context are rejected.
 - Cross-tenant reads/writes with mismatched organisationId throw explicit errors.

@@ -12,6 +12,7 @@ export * from './utils/canonicalJson.js';
 export * from './utils/hash.js';
 export * from './utils/money.js';
 export * from './utils/encryption.js';
+export * from './utils/fieldEncryption.js';
 export * from './utils/signing.js';
 export * from './utils/dueDateCalculator.js';
 

@@ -3,7 +3,11 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { AuthorizationError, Role, Action } from '@clearcompliance/shared';
+
+// Mock verifyAccessTokenStandalone for JWT verification
+const { mockVerifyAccessToken } = vi.hoisted(() => ({
+  mockVerifyAccessToken: vi.fn(),
+}));
 
 // Mock loadConfigOrExit before importing auth middleware
 vi.mock('@clearcompliance/shared', async (importOriginal) => {
@@ -19,14 +23,11 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   };
 });
 
-// Mock verifyAccessTokenStandalone for JWT verification
-const { mockVerifyAccessToken } = vi.hoisted(() => ({
-  mockVerifyAccessToken: vi.fn(),
-}));
 vi.mock('../services/authService.js', () => ({
   verifyAccessTokenStandalone: mockVerifyAccessToken,
 }));
 
+import { AuthorizationError, Role, Action } from '@clearcompliance/shared';
 import { authMiddleware, requireAuth, requireRole } from './auth.js';
 
 describe('authMiddleware', () => {
@@ -456,3 +457,6 @@ describe('requireRole', () => {
     expect(() => requireRole(mockRequest, Action.PERIOD_READ)).toThrow('Auth context not found');
   });
 });
+
+// MFA step-up enforcement tests are in mfaEnforcement.test.ts
+// (separate file to avoid vitest mock interference with @clearcompliance/shared)

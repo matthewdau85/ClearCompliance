@@ -9,6 +9,8 @@ import {
   getCapabilities,
   isValidRole,
   CAPABILITY_MAP,
+  INVITABLE_ROLES,
+  ASSIGNABLE_ROLES,
 } from './capabilities.js';
 import { isPrivilegeSensitive, PRIVILEGE_SENSITIVE_ACTIONS } from './authorize.js';
 
@@ -168,6 +170,49 @@ describe('AGENT role scoped permissions (Section C: Privilege Governance)', () =
     expect(agentCaps.has(Action.TAX_CALCULATE)).toBe(true);
     expect(agentCaps.has(Action.ALLOCATION_CALCULATE)).toBe(true);
     expect(agentCaps.has(Action.RECONCILIATION_RECONCILE)).toBe(true);
+  });
+});
+
+describe('INVITABLE_ROLES — privilege escalation prevention', () => {
+  it('OWNER can invite ADMIN and subordinate roles', () => {
+    expect(INVITABLE_ROLES[Role.OWNER]).toContain(Role.ADMIN);
+    expect(INVITABLE_ROLES[Role.OWNER]).toContain(Role.MEMBER);
+    expect(INVITABLE_ROLES[Role.OWNER]).toContain(Role.AGENT);
+    expect(INVITABLE_ROLES[Role.OWNER]).toContain(Role.REGULATOR_READONLY);
+  });
+
+  it('ADMIN cannot invite peer ADMINs (prevents horizontal privilege proliferation)', () => {
+    expect(INVITABLE_ROLES[Role.ADMIN]).not.toContain(Role.ADMIN);
+  });
+
+  it('ADMIN can invite subordinate roles', () => {
+    expect(INVITABLE_ROLES[Role.ADMIN]).toContain(Role.MEMBER);
+    expect(INVITABLE_ROLES[Role.ADMIN]).toContain(Role.AGENT);
+    expect(INVITABLE_ROLES[Role.ADMIN]).toContain(Role.REGULATOR_READONLY);
+  });
+
+  it('OWNER cannot be invited (set at signup only)', () => {
+    for (const roles of Object.values(INVITABLE_ROLES)) {
+      expect(roles).not.toContain(Role.OWNER);
+    }
+  });
+
+  it('MEMBER and below cannot invite anyone', () => {
+    expect(INVITABLE_ROLES[Role.MEMBER]).toBeUndefined();
+    expect(INVITABLE_ROLES[Role.AGENT]).toBeUndefined();
+    expect(INVITABLE_ROLES[Role.REGULATOR_READONLY]).toBeUndefined();
+  });
+});
+
+describe('ASSIGNABLE_ROLES — role change restrictions', () => {
+  it('ADMIN cannot assign ADMIN role (no self-promotion)', () => {
+    expect(ASSIGNABLE_ROLES[Role.ADMIN]).not.toContain(Role.ADMIN);
+  });
+
+  it('OWNER cannot be assigned through the platform', () => {
+    for (const roles of Object.values(ASSIGNABLE_ROLES)) {
+      expect(roles).not.toContain(Role.OWNER);
+    }
   });
 });
 

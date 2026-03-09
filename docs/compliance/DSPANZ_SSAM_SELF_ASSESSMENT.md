@@ -326,7 +326,7 @@ ClearCompliance implements a cryptographically-chained, immutable audit log syst
 The Prisma middleware stack (`apps/api-gateway/src/plugins/prisma.ts`, lines 27-39) blocks all update and delete operations on the `AuditLog` model:
 
 ```typescript
-const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog'];
+const IMMUTABLE_MODELS = ['LedgerEntry', 'AuditLog', 'SecurityAuditLog'];
 
 prisma.$use(async (params, next) => {
   if (

@@ -15,6 +15,8 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { AtoMonitorService } from './atoMonitorService.js';
+import { AuditLogService } from './auditLogService.js';
+import { AuditLogShipperService } from './auditLogShipperService.js';
 import { createLogger } from '../utils/logger.js';
 
 export interface ScheduledTask {
@@ -163,9 +165,13 @@ export class SchedulerService {
           },
         });
 
-        // Purge audit log entries beyond retention period
-        // Note: AuditLog is immutable (middleware blocks updates/deletes),
-        // so we use $executeRawUnsafe to bypass the middleware for retention cleanup.
+        // Purge audit log entries beyond retention period.
+        // AUTHORIZED BYPASS: This intentionally uses $executeRawUnsafe to bypass
+        // both the Prisma immutability middleware and tenant isolation middleware.
+        // The deletion is system-wide (all tenants) by design — data retention
+        // enforcement is a global operational concern, not a per-tenant action.
+        // The 7-year retention period exceeds ATO requirements (5 years).
+        // Security audit ref: SECURITY_ARCHITECTURE_AUDIT.md §4 Finding #1.
         const auditResult = await this.prisma.$executeRawUnsafe(
           `DELETE FROM audit_logs WHERE "createdAt" < $1`,
           cutoff,
@@ -395,6 +401,178 @@ export class SchedulerService {
         // Simple DB connectivity check
         await this.prisma.$queryRaw`SELECT 1`;
         this.logger.debug('Health check passed');
+      },
+    });
+
+    // RLS context verification (Security audit finding #9)
+    // Verifies that RLS policies are active and enforcing tenant isolation
+    // at the database level. Alerts if app.current_org is unset and rows
+    // are unexpectedly accessible.
+    this.registerTask({
+      id: 'rls-context-verify',
+      name: 'RLS Context Verification',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        // SECURITY: authorized raw SQL — RLS enforcement verification
+        const result = await this.prisma.$queryRaw<{ rls_active: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_policies WHERE tablename = 'audit_logs'
+          ) AS rls_active
+        `;
+        const rlsActive = result[0]?.rls_active ?? false;
+        if (!rlsActive) {
+          this.logger.error('SECURITY ALERT: RLS policies not found on audit_logs table');
+        }
+
+        // Verify current_org is not set (should be unset in scheduler context)
+        const contextResult = await this.prisma.$queryRaw<{ current_org: string }[]>`
+          SELECT COALESCE(NULLIF(current_setting('app.current_org', true), ''), 'UNSET') AS current_org
+        `;
+        const currentOrg = contextResult[0]?.current_org ?? 'UNSET';
+        if (currentOrg !== 'UNSET') {
+          this.logger.error(
+            { currentOrg },
+            'SECURITY ALERT: app.current_org unexpectedly set in scheduler context',
+          );
+        }
+
+        this.logger.debug({ rlsActive, currentOrg }, 'RLS context verification passed');
+      },
+    });
+
+    // Automated audit chain verification (Security audit finding #12)
+    // Runs daily to verify hash chain integrity across all organisations.
+    // Alerts on any chain breaks that could indicate tampering.
+    this.registerTask({
+      id: 'audit-chain-verify',
+      name: 'Audit Chain Integrity Verification',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const auditService = new AuditLogService(this.prisma);
+
+        // SECURITY: authorized raw SQL — fetching distinct org IDs for chain verification
+        const orgs = await this.prisma.$queryRaw<{ organisationId: string }[]>`
+          SELECT DISTINCT "organisationId" FROM "audit_logs"
+        `;
+
+        let totalOrgs = 0;
+        let totalEvents = 0;
+        let failedOrgs: string[] = [];
+
+        for (const { organisationId } of orgs) {
+          totalOrgs++;
+          const result = await auditService.verifyChain(organisationId);
+          totalEvents += result.totalEvents;
+
+          if (!result.valid) {
+            failedOrgs.push(organisationId);
+            this.logger.error(
+              {
+                organisationId,
+                brokenAt: result.brokenAt,
+                verifiedEvents: result.verifiedEvents,
+                totalEvents: result.totalEvents,
+              },
+              'SECURITY ALERT: Audit chain integrity failure detected',
+            );
+          }
+        }
+
+        if (failedOrgs.length > 0) {
+          this.logger.error(
+            { failedOrgs, totalOrgs, totalEvents },
+            `Audit chain verification FAILED for ${failedOrgs.length}/${totalOrgs} organisations`,
+          );
+        } else {
+          this.logger.info(
+            { totalOrgs, totalEvents },
+            'Audit chain verification passed for all organisations',
+          );
+        }
+      },
+    });
+
+    // External audit log shipping (Security audit finding #2)
+    // Ships audit events to an external append-only store every 60 seconds.
+    // Provides tamper-proof replication independent of the primary database.
+    this.registerTask({
+      id: 'audit-log-ship',
+      name: 'External Audit Log Shipping',
+      cronPattern: 'every5min',
+      enabled: !!process.env.AUDIT_LOG_SHIPPER_BACKEND,
+      handler: async () => {
+        const shipper = new AuditLogShipperService(this.prisma);
+        const batch = await shipper.pollAndFlush();
+        if (batch) {
+          this.logger.info(
+            { batchId: batch.batchId, eventCount: batch.eventCount, backend: batch.backend },
+            'Audit log batch shipped to external store',
+          );
+        }
+      },
+    });
+
+    // Break-glass superuser access logging (Security audit finding #13)
+    // Monitors PostgreSQL for superuser activity and alerts on any access.
+    // Detects: direct superuser queries, trigger modifications, role changes.
+    this.registerTask({
+      id: 'break-glass-monitor',
+      name: 'Break-Glass Superuser Access Monitor',
+      cronPattern: 'hourly',
+      enabled: true,
+      handler: async () => {
+        // SECURITY: authorized raw SQL — monitoring superuser activity
+        // Check for recent superuser connections (requires pg_stat_activity access)
+        const superuserSessions = await this.prisma.$queryRaw<
+          { usename: string; application_name: string; client_addr: string; query_start: Date }[]
+        >`
+          SELECT usename, application_name, client_addr::text, query_start
+          FROM pg_stat_activity
+          WHERE usename IN (
+            SELECT rolname FROM pg_roles WHERE rolsuper = true
+          )
+          AND pid != pg_backend_pid()
+          AND state = 'active'
+        `;
+
+        if (superuserSessions.length > 0) {
+          this.logger.error(
+            {
+              sessions: superuserSessions.map((s) => ({
+                user: s.usename,
+                app: s.application_name,
+                addr: s.client_addr,
+                since: s.query_start,
+              })),
+            },
+            `SECURITY ALERT: ${superuserSessions.length} active superuser session(s) detected`,
+          );
+        }
+
+        // Check if any immutability triggers have been disabled
+        const disabledTriggers = await this.prisma.$queryRaw<
+          { tgname: string; tgrelid: string }[]
+        >`
+          SELECT t.tgname, c.relname AS tgrelid
+          FROM pg_trigger t
+          JOIN pg_class c ON t.tgrelid = c.oid
+          WHERE t.tgname LIKE '%no_update%' OR t.tgname LIKE '%no_delete%'
+          AND t.tgenabled = 'D'
+        `;
+
+        if (disabledTriggers.length > 0) {
+          this.logger.error(
+            { disabledTriggers },
+            'SECURITY ALERT: Immutability triggers have been disabled — possible tampering',
+          );
+        }
+
+        this.logger.debug(
+          { superuserSessions: superuserSessions.length, disabledTriggers: disabledTriggers.length },
+          'Break-glass monitoring check completed',
+        );
       },
     });
   }

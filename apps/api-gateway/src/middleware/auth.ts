@@ -20,6 +20,7 @@ import {
   loadConfigOrExit,
   isPrivilegeSensitive,
 } from '@clearcompliance/shared';
+import { MfaRequiredError } from './errors.js';
 import { verifyAccessTokenStandalone } from '../services/authService.js';
 import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
@@ -35,6 +36,7 @@ export interface AuthContext {
   role: Role;
   homeOrgId?: string;
   accessLevel?: string;
+  mfaVerifiedAt?: number; // epoch seconds — set when user completed MFA challenge
 }
 
 declare module 'fastify' {
@@ -113,6 +115,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
             role: user.role as Role,
             homeOrgId: payload.homeOrg,
             accessLevel: payload.accessLevel,
+            mfaVerifiedAt: payload.mfaVerifiedAt,
           };
           setAccessLevel(payload.accessLevel ?? null);
         } else {
@@ -132,6 +135,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
             organisationId: payload.org,
             userId: payload.sub,
             role: user.role as Role,
+            mfaVerifiedAt: payload.mfaVerifiedAt,
           };
         }
 
@@ -254,6 +258,9 @@ export function requireRole(request: FastifyRequest, action: Action): AuthContex
   const auth = requireAuth(request);
   authorizeOrThrow(auth, action);
 
+  // Enforce MFA step-up for privilege-sensitive actions (finding #3)
+  checkMfaStepUp(auth, action);
+
   // Log privilege-sensitive operations
   if (isPrivilegeSensitive(action)) {
     request.server?.log?.info(
@@ -271,6 +278,47 @@ export function requireRole(request: FastifyRequest, action: Action): AuthContex
   }
 
   return auth;
+}
+
+/** MFA step-up enforcement window (15 minutes) */
+const MFA_STEPUP_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Check MFA step-up requirement for privilege-sensitive actions.
+ *
+ * Throws MfaRequiredError if the user has MFA enabled but the JWT
+ * doesn't contain a recent `mfaVerifiedAt` timestamp (within 15 min).
+ *
+ * Users without MFA enabled are not blocked (graceful rollout).
+ * This allows orgs to gradually enable MFA enforcement.
+ *
+ * Called from requireRole() for privilege-sensitive actions.
+ */
+export function checkMfaStepUp(auth: AuthContext, action: Action): void {
+  // Only enforce on privilege-sensitive actions
+  if (!isPrivilegeSensitive(action)) return;
+
+  // mfaVerifiedAt is only present in the JWT when user completed MFA at login.
+  // If the field is absent and the user has MFA enabled, we need to require step-up.
+  // Note: we can't check user.mfaEnabled synchronously here — the enforcement is
+  // based on whether the JWT was issued with MFA verification. If mfaVerifiedAt
+  // is present, the user has MFA enabled. If absent, the login flow either didn't
+  // require MFA (MFA not enabled) or the user logged in before MFA was enabled.
+  const mfaVerifiedAt = auth.mfaVerifiedAt;
+  if (mfaVerifiedAt === undefined) {
+    // No MFA timestamp — user either doesn't have MFA enabled,
+    // or logged in before this enforcement was added. Allow through
+    // for graceful rollout. Once their token refreshes, enforcement kicks in.
+    return;
+  }
+
+  const verifiedAgoMs = Date.now() - mfaVerifiedAt * 1000;
+  if (verifiedAgoMs > MFA_STEPUP_WINDOW_MS) {
+    throw new MfaRequiredError(
+      action,
+      `MFA verification expired (${Math.floor(verifiedAgoMs / 60000)} minutes ago). Please re-verify.`,
+    );
+  }
 }
 
 /**

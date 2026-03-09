@@ -49,6 +49,7 @@ export interface JwtPayload {
   role: Role;
   homeOrg?: string; // agent's home org when switched to client org
   accessLevel?: string; // agent's access level on client org
+  mfaVerifiedAt?: number; // epoch seconds when MFA was last verified (step-up auth)
 }
 
 export interface TokenPair {
@@ -299,6 +300,7 @@ export class AuthService {
     email: string,
     role: string,
     organisationId: string,
+    options?: { mfaVerifiedAt?: number },
   ): Promise<AuthResult> {
     const organisation = await this.prisma.organisation.findUnique({
       where: { id: organisationId },
@@ -318,7 +320,9 @@ export class AuthService {
       .update({ where: { id: userId }, data: { lastLoginAt: new Date() } })
       .catch(() => {});
 
-    const tokens = await this.generateTokenPair(userId, organisationId, role as Role);
+    const tokens = await this.generateTokenPair(userId, organisationId, role as Role, {
+      mfaVerifiedAt: options?.mfaVerifiedAt,
+    });
 
     return {
       user: { id: userId, email, role: role as Role, organisationId },
@@ -459,17 +463,25 @@ export class AuthService {
     userId: string,
     organisationId: string,
     role: Role,
-    options?: { homeOrg?: string; accessLevel?: string },
+    options?: { homeOrg?: string; accessLevel?: string; mfaVerifiedAt?: number },
   ): string {
     const payload: JwtPayload = { sub: userId, org: organisationId, role };
     if (options?.homeOrg) payload.homeOrg = options.homeOrg;
     if (options?.accessLevel) payload.accessLevel = options.accessLevel;
+    if (options?.mfaVerifiedAt) payload.mfaVerifiedAt = options.mfaVerifiedAt;
     const expiresInSeconds = parseExpiry(this.jwtExpiresIn);
     return jwt.sign(payload, this.jwtSecret, { expiresIn: expiresInSeconds });
   }
 
-  async generateTokenPair(userId: string, organisationId: string, role: Role): Promise<TokenPair> {
-    const accessToken = this.generateAccessToken(userId, organisationId, role);
+  async generateTokenPair(
+    userId: string,
+    organisationId: string,
+    role: Role,
+    options?: { mfaVerifiedAt?: number },
+  ): Promise<TokenPair> {
+    const accessToken = this.generateAccessToken(userId, organisationId, role, {
+      mfaVerifiedAt: options?.mfaVerifiedAt,
+    });
 
     // Generate opaque refresh token
     const refreshToken = crypto.randomBytes(48).toString('base64url');

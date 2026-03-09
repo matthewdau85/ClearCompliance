@@ -102,7 +102,7 @@ The only minor observation is the `emitAuditEventInTx` accepting `tx: any` (line
 The middleware stack is well-ordered and compact:
 1. **Immutability enforcement**: Blocks update/delete on LedgerEntry and AuditLog — fundamental for financial compliance
 2. **Soft delete**: Converts hard deletes to `deletedAt` updates on 4 models
-3. **Tenant isolation**: Auto-injects `organisationId` on 31 models
+3. **Tenant isolation**: Auto-injects `organisationId` on 36 models
 
 **`apps/api-gateway/src/middleware/tenantIsolation.ts`** (269 lines)
 

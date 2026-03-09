@@ -317,7 +317,7 @@ No retrieval quality monitoring exists. NL search results are returned directly 
 ### Disaster 5: Multi-Tenant Data Breach
 
 **Scenario:** Bug in tenant isolation middleware allows cross-tenant read.
-**Current state:** 31 tenant-scoped models enforced via Prisma middleware. Default-deny. Cross-tenant mismatch explicitly rejected.
+**Current state:** 36 tenant-scoped models enforced via Prisma middleware. Default-deny. Cross-tenant mismatch explicitly rejected.
 **Impact:** Exposure of one organisation's financial data to another. Regulatory notification required under Privacy Act 1988.
 **Required:** Continuous tenant isolation testing. Canary accounts with monitored data. Security audit of all raw SQL paths (auth flows bypass tenant isolation by design).
 
