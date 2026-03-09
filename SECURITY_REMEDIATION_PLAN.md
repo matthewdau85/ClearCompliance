@@ -49,7 +49,7 @@
 |---|---------|----------|--------|-------|--------|
 | 2 | External audit log shipping (S3/SIEM) | HIGH | 2-3 days | Infra | TODO |
 | 3 | MFA enforcement on privilege-sensitive actions | HIGH | 2-3 days | Backend | TODO |
-| 4b | Add RLS policies for Employee and StpEvent tables | HIGH | 1 hour | Backend | TODO |
+| 4b | Add RLS policies for Employee and StpEvent tables | HIGH | 1 hour | Backend | DONE |
 
 #### #2 — External Audit Log Shipping
 
@@ -100,8 +100,8 @@
 
 | # | Finding | Severity | Effort | Status |
 |---|---------|----------|--------|--------|
-| 5b | Add DB immutability trigger for SecurityAuditLog | MEDIUM | 30 min | TODO |
-| 6 | Restrict ADMIN peer invitation | MEDIUM | 10 min | TODO |
+| 5b | Add DB immutability trigger for SecurityAuditLog | MEDIUM | 30 min | DONE |
+| 6 | Restrict ADMIN peer invitation | MEDIUM | 10 min | DONE |
 | 8 | Raw SQL usage linting rule | MEDIUM | 1 hour | TODO |
 | 9 | Monitor unset RLS context in production | MEDIUM | 2 hours | TODO |
 

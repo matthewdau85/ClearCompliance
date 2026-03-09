@@ -392,11 +392,12 @@ export function isValidRole(role: string): role is Role {
 /**
  * Which roles each role can invite to the organisation.
  * OWNER is a locked role (set at signup only) — it cannot be invited.
- * OWNER can invite ADMIN and below; ADMIN can invite peers and below.
+ * OWNER can invite ADMIN and below; ADMIN can invite subordinates only
+ * (no peer ADMIN invitation — prevents horizontal privilege proliferation).
  */
 export const INVITABLE_ROLES: Record<string, readonly string[]> = {
   [Role.OWNER]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
-  [Role.ADMIN]: [Role.ADMIN, Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
+  [Role.ADMIN]: [Role.MEMBER, Role.AGENT, Role.REGULATOR_READONLY],
 };
 
 /**
