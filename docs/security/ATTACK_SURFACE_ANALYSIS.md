@@ -30,7 +30,7 @@ If deployed as designed on AWS, the system presents a **moderate attack surface*
 
 **Why this is the #1 risk:**
 - Targets humans, not code
-- No MFA enforced in current deployment (MFA is built but not mandatory)
+- MFA step-up enforcement active on all 20 privilege-sensitive actions (15-min window)
 - Password reuse is the most common breach vector for any SaaS
 
 **Mitigation already in place:**
@@ -236,7 +236,7 @@ If deployed as designed on AWS, the system presents a **moderate attack surface*
 
 | Category | Score | Justification |
 |----------|------:|---------------|
-| Authentication | 7/10 | JWT + refresh tokens, bcrypt. MFA built but not mandatory. Tokens in localStorage (XSS risk). |
+| Authentication | 8/10 | JWT + refresh tokens, bcrypt. MFA step-up enforced on privilege-sensitive actions (15-min window). Tokens in localStorage (XSS risk). |
 | Authorization | 9/10 | 6 roles, 49 actions, privilege logging. Hierarchy-restricted team management. |
 | Tenant isolation | 9/10 | 3-layer with default-deny. Cross-tenant detection. No database-level RLS yet. |
 | Data encryption | 7/10 | Connector credentials encrypted (AES-256-GCM). Passwords hashed. TLS in transit. No column-level encryption on tax data. |

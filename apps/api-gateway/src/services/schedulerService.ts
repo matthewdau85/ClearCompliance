@@ -12,6 +12,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { AtoMonitorService } from './atoMonitorService.js';
+import { AuditLogService } from './auditLogService.js';
 import { createLogger } from '../utils/logger.js';
 
 export interface ScheduledTask {
@@ -433,6 +434,59 @@ export class SchedulerService {
         }
 
         this.logger.debug({ rlsActive, currentOrg }, 'RLS context verification passed');
+      },
+    });
+
+    // Automated audit chain verification (Security audit finding #12)
+    // Runs daily to verify hash chain integrity across all organisations.
+    // Alerts on any chain breaks that could indicate tampering.
+    this.registerTask({
+      id: 'audit-chain-verify',
+      name: 'Audit Chain Integrity Verification',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const auditService = new AuditLogService(this.prisma);
+
+        // SECURITY: authorized raw SQL — fetching distinct org IDs for chain verification
+        const orgs = await this.prisma.$queryRaw<{ organisationId: string }[]>`
+          SELECT DISTINCT "organisationId" FROM "audit_logs"
+        `;
+
+        let totalOrgs = 0;
+        let totalEvents = 0;
+        let failedOrgs: string[] = [];
+
+        for (const { organisationId } of orgs) {
+          totalOrgs++;
+          const result = await auditService.verifyChain(organisationId);
+          totalEvents += result.totalEvents;
+
+          if (!result.valid) {
+            failedOrgs.push(organisationId);
+            this.logger.error(
+              {
+                organisationId,
+                brokenAt: result.brokenAt,
+                verifiedEvents: result.verifiedEvents,
+                totalEvents: result.totalEvents,
+              },
+              'SECURITY ALERT: Audit chain integrity failure detected',
+            );
+          }
+        }
+
+        if (failedOrgs.length > 0) {
+          this.logger.error(
+            { failedOrgs, totalOrgs, totalEvents },
+            `Audit chain verification FAILED for ${failedOrgs.length}/${totalOrgs} organisations`,
+          );
+        } else {
+          this.logger.info(
+            { totalOrgs, totalEvents },
+            'Audit chain verification passed for all organisations',
+          );
+        }
       },
     });
   }

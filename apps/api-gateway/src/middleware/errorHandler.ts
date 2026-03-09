@@ -10,6 +10,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { ZodError } from 'zod';
 import * as Sentry from '@sentry/node';
 import { AuthorizationError } from '@clearcompliance/shared';
+import { MfaRequiredError } from './errors.js';
 import { VersionConflictError } from '../services/periodService.js';
 
 /**
@@ -20,6 +21,7 @@ export const ErrorCode = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   AUTHORIZATION_ERROR: 'AUTHORIZATION_ERROR',
   AUTHENTICATION_ERROR: 'AUTHENTICATION_ERROR',
+  MFA_REQUIRED: 'MFA_REQUIRED',
   NOT_FOUND: 'NOT_FOUND',
   CONFLICT: 'CONFLICT',
   RATE_LIMITED: 'RATE_LIMITED',
@@ -57,6 +59,12 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
     reply
       .status(error.statusCode)
       .send(errorResponse(ErrorCode.AUTHORIZATION_ERROR, error.message));
+    return;
+  }
+
+  // MFA step-up required (privilege-sensitive actions)
+  if (error instanceof MfaRequiredError) {
+    reply.status(403).send(errorResponse(ErrorCode.MFA_REQUIRED, error.message));
     return;
   }
 
@@ -150,3 +158,6 @@ export function errorHandler(error: unknown, _request: FastifyRequest, reply: Fa
   Sentry.captureException(error);
   reply.status(500).send(errorResponse(ErrorCode.INTERNAL_ERROR, 'Unexpected error'));
 }
+
+// Re-export for backward compatibility
+export { MfaRequiredError } from './errors.js';

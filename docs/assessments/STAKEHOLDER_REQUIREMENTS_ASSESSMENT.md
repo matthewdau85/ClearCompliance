@@ -217,7 +217,7 @@
 | 8 | SOC 2 Type II external audit | NOT MET | Planned Q3 2026; internal audit only |
 | 9 | ISO 27001 gap assessment by external body | NOT MET | Planned Q3 2026 |
 | 10 | ASD Essential Eight: MFA at Maturity Level 2 | MET | TOTP + WebAuthn with recovery codes; 88 tests |
-| 11 | Automated daily hash chain verification | NOT MET | Manual only |
+| 11 | Automated daily hash chain verification | MET | Daily `audit-chain-verify` scheduled task verifies SHA-256 chain integrity for all orgs |
 | 12 | Backup restoration testing (quarterly) | NOT MET | No restore tests performed |
 | 13 | DR/BCP testing with formal RTO/RPO | NOT MET | BCP exists but untested |
 | 14 | Tabletop incident response exercise | NOT MET | IR plan documented; no exercises |

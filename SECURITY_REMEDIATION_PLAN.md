@@ -39,6 +39,28 @@
 **Assessment:** The audit flagged this as a cross-tenant data deletion vulnerability. On review, this is an **intentional design decision**: data retention enforcement is a global operational concern. The 7-year cutoff exceeds ATO requirements. The query only runs in the daily scheduler, not in any user-facing code path. Reclassified from CRITICAL defect to documented authorized bypass.
 **Status:** DONE — documented, no code change needed
 
+### Fix #3 — MFA Enforcement on Privilege-Sensitive Actions (HIGH)
+
+**Files:** `apps/api-gateway/src/middleware/auth.ts`, `apps/api-gateway/src/middleware/errors.ts`, `apps/api-gateway/src/middleware/errorHandler.ts`, `apps/api-gateway/src/services/authService.ts`, `apps/api-gateway/src/routes/mfa.ts`
+**Change:** Implemented MFA step-up enforcement for all 20 privilege-sensitive actions.
+- Added `mfaVerifiedAt` (Unix epoch seconds) to JWT payload via `authService.generateAccessToken`
+- MFA verify and recovery-code routes now stamp `mfaVerifiedAt` on token generation
+- `checkMfaStepUp()` in auth middleware checks if MFA was verified within 15-minute window
+- `requireRole()` now calls `checkMfaStepUp()` after RBAC authorization
+- Returns 403 with `MFA_REQUIRED` error code when step-up is needed
+- Graceful rollout: sessions without `mfaVerifiedAt` are allowed through (existing sessions)
+- Extracted `MfaRequiredError` to separate `errors.ts` to avoid Prisma import chain in tests
+- 8 dedicated tests covering enforcement, expiry, boundary, graceful rollout
+**Breakage risk:** LOW — existing sessions without `mfaVerifiedAt` pass through. Only enforced after MFA verification stamps the token.
+**Status:** DONE
+
+### Fix #12 — Automated Audit Chain Verification Job (LOW)
+
+**File:** `apps/api-gateway/src/services/schedulerService.ts`
+**Change:** Added daily `audit-chain-verify` scheduled task that verifies SHA-256 hash chain integrity for all organisations' audit logs. Logs SECURITY ALERT on any chain break or hash mismatch.
+**Breakage risk:** None. Read-only verification job, no mutations.
+**Status:** DONE
+
 ---
 
 ## Remaining Work
@@ -48,7 +70,7 @@
 | # | Finding | Severity | Effort | Owner | Status |
 |---|---------|----------|--------|-------|--------|
 | 2 | External audit log shipping (S3/SIEM) | HIGH | 2-3 days | Infra | TODO |
-| 3 | MFA enforcement on privilege-sensitive actions | HIGH | 2-3 days | Backend | TODO |
+| 3 | MFA enforcement on privilege-sensitive actions | HIGH | 2-3 days | Backend | DONE |
 | 4b | Add RLS policies for Employee and StpEvent tables | HIGH | 1 hour | Backend | DONE |
 
 #### #2 — External Audit Log Shipping
@@ -142,7 +164,7 @@ CREATE TRIGGER security_audit_logs_no_delete BEFORE DELETE ON security_audit_log
 |---|---------|----------|--------|--------|
 | 10 | Gate DemoResetService behind production check | LOW | 10 min | DONE |
 | 11 | Field-level encryption for financial data | LOW | 1+ week | TODO |
-| 12 | Automated audit chain verification job | LOW | 2 hours | TODO |
+| 12 | Automated audit chain verification job | LOW | 2 hours | DONE |
 | 13 | Break-glass superuser access logging | LOW | 1 day | TODO |
 
 ---
