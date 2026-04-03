@@ -350,6 +350,12 @@ export class ApiClient {
       (typeof window !== 'undefined' && window.desktop?.apiUrl) ||
       (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
       '';
+    if (!this.baseUrl) {
+      console.warn(
+        '[ApiClient] No API base URL configured. ' +
+          'Set VITE_API_URL in your .env or ensure window.desktop.apiUrl is provided.',
+      );
+    }
   }
 
   setToken(token: string | null) {

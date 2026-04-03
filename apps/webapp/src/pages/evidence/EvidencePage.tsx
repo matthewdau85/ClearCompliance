@@ -158,7 +158,7 @@ export function EvidencePage() {
       setIsDownloading(true);
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL || ''}/v1/periods/${targetPeriodId}/evidence/download`,
+          `${(typeof window !== 'undefined' && window.desktop?.apiUrl) || import.meta.env.VITE_API_URL || ''}/v1/periods/${targetPeriodId}/evidence/download`,
           { credentials: 'include' },
         );
         if (!response.ok) throw new Error('ZIP download failed');
