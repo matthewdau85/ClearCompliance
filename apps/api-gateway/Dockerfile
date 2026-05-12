@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Install OpenSSL (required by Prisma for engine detection during migrations)
 RUN apk add --no-cache openssl
@@ -50,7 +50,7 @@ RUN node -e " \
   });"
 
 # Production stage
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 
 # Install OpenSSL (required by Prisma query engine for platform detection)
 RUN apk add --no-cache openssl
