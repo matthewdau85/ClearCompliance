@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "./scripts/run-vitest-sequential.sh",
@@ -13,6 +14,7 @@
     "test:e2e:setup": "playwright install chromium"
   },
   "dependencies": {
+    "@clearcompliance/shared": "workspace:*",
     "@simplewebauthn/browser": "^13.2.2",
     "@tanstack/react-query": "^5.90.21",
     "class-variance-authority": "^0.7.1",
