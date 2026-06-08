@@ -1,24 +1,17 @@
--- Remove PAYROLL_TAX_PAID from LedgerEntryType enum
--- Platform is federal tax only; payroll tax (state-level) has been removed.
-
--- Verify no rows use this value before removing
--- DELETE FROM "ledger_entries" WHERE "entryType" = 'PAYROLL_TAX_PAID';
-
-ALTER TYPE "LedgerEntryType" RENAME TO "LedgerEntryType_old";
-
-CREATE TYPE "LedgerEntryType" AS ENUM (
-  'GST_COLLECTED',
-  'GST_PAID',
-  'PAYGW_WITHHELD',
-  'SUPER_CONTRIBUTION',
-  'FBT_PAID',
-  'BANK_TRANSACTION',
-  'MANUAL_ADJUSTMENT',
-  'ALLOCATION'
-);
-
-ALTER TABLE "ledger_entries"
-  ALTER COLUMN "entryType" TYPE "LedgerEntryType"
-  USING ("entryType"::text::"LedgerEntryType");
-
-DROP TYPE "LedgerEntryType_old";
+-- Remove PAYROLL_TAX_PAID from LedgerEntryType enum — NO-OP.
+--
+-- HISTORY REPAIR (2026-06-08): the original body of this migration recreated
+-- "LedgerEntryType" with an INCORRECT 8-value list (SUPER_CONTRIBUTION, FBT_PAID,
+-- BANK_TRANSACTION, MANUAL_ADJUSTMENT, ALLOCATION) that does not match the real
+-- enum — it dropped FUNDING_ALLOCATED / PAYROLL_GROSS / REVERSAL / BAS_PAYMENT and
+-- ~12 other in-use values, and it FAILED to apply on a fresh database (the
+-- ledger_entries.entryType column default could not be cast into the bogus enum).
+--
+-- PAYROLL_TAX_PAID was never a member of LedgerEntryType (see 20260128, which
+-- created it as FUNDING_ALLOCATED, PAYROLL_GROSS, PAYGW_WITHHELD, GST_COLLECTED,
+-- GST_PAID, BAS_PAYMENT, ADJUSTMENT, REVERSAL), so there is nothing to remove.
+-- The body is therefore replaced with a no-op so the migration history is
+-- replayable on a fresh database. Enum membership is governed by 20260128 plus the
+-- later `ALTER TYPE ... ADD VALUE` migrations, and is reconciled to schema.prisma
+-- by a final baseline-reconcile migration.
+SELECT 1;
