@@ -117,7 +117,12 @@ describe('Auth Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/auth/signup',
-        payload: { orgName: 'My Company', email: 'me@company.com', password: 'securepass' },
+        payload: {
+          orgName: 'My Company',
+          email: 'me@company.com',
+          password: 'securepass',
+          acceptTerms: true,
+        },
       });
 
       expect(res.statusCode).toBe(201);
@@ -138,7 +143,12 @@ describe('Auth Routes', () => {
       const res = await app.inject({
         method: 'POST',
         url: '/auth/signup',
-        payload: { orgName: 'Org', email: 'dupe@test.com', password: 'password1' },
+        payload: {
+          orgName: 'Org',
+          email: 'dupe@test.com',
+          password: 'password1',
+          acceptTerms: true,
+        },
       });
 
       expect(res.statusCode).toBe(409);
@@ -161,6 +171,31 @@ describe('Auth Routes', () => {
         method: 'POST',
         url: '/auth/signup',
         payload: { orgName: 'Org', email: 'a@b.com', password: 'short' },
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('should return 400 when acceptTerms is missing (APP 5 enforcement)', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/auth/signup',
+        payload: { orgName: 'Org', email: 'noterms@test.com', password: 'password1' },
+      });
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('should return 400 when acceptTerms is false (APP 5 enforcement)', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/auth/signup',
+        payload: {
+          orgName: 'Org',
+          email: 'falseterms@test.com',
+          password: 'password1',
+          acceptTerms: false,
+        },
       });
 
       expect(res.statusCode).toBe(400);

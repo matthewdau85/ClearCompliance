@@ -45,6 +45,8 @@ import {
   usePrepareBas,
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
+import { useTaxSpec } from '@/contexts/TaxSpecContext';
+import { SIMULATION_MODE } from '@/lib/trialConfig';
 import type { Period, BasReturn } from '@/api/client';
 
 export type StepStatus = 'complete' | 'current' | 'pending';
@@ -150,6 +152,7 @@ function formatPeriodLabel(period: Period, bas?: BasReturn | null): string {
 
 export function BasWorkflowPage() {
   const client = useApiClient();
+  const { penaltyConfig } = useTaxSpec();
   const [searchParams] = useSearchParams();
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>(
     () => searchParams.get('periodId') || '',
@@ -341,11 +344,14 @@ export function BasWorkflowPage() {
     },
     {
       number: 5,
-      title: 'Lodge & Pay',
+      title: SIMULATION_MODE ? 'Lodge & Pay (simulated)' : 'Lodge & Pay',
       tooltipId: 'step-pay',
-      subtitle: 'Submit to the ATO and pay',
-      description:
-        'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
+      subtitle: SIMULATION_MODE
+        ? 'Simulated submission to the ATO — nothing is actually lodged'
+        : 'Submit to the ATO and pay',
+      description: SIMULATION_MODE
+        ? 'Walk through lodging your BAS and processing payment. During the simulation trial nothing is lodged with the ATO and no money moves. Generate an evidence pack for your records.'
+        : 'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
       detail: hasBasLodged
         ? `BAS lodged${wf?.bas?.atoReferenceNumber ? ` — ATO Ref: ${wf.bas.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
@@ -372,7 +378,7 @@ export function BasWorkflowPage() {
   };
 
   return (
-    <div className="space-y-6" role="main" aria-label="BAS Workflow" data-tour="workflow-stepper">
+    <div className="space-y-6" aria-label="BAS Workflow" data-tour="workflow-stepper">
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">BAS Workflow</h1>
@@ -485,8 +491,11 @@ export function BasWorkflowPage() {
             <p className="text-red-700 dark:text-red-400 font-medium">BAS lodgment is overdue</p>
             <p className="text-sm text-red-700 dark:text-red-400">
               The ATO charges General Interest Charge (GIC) on overdue amounts from the due date. A
-              Failure to Lodge (FTL) penalty of $313 per 28-day period may also apply. Lodge and pay
-              promptly to minimise charges.
+              Failure to Lodge (FTL) penalty
+              {penaltyConfig
+                ? ` of ${formatCurrency(penaltyConfig.ftlPenaltyUnitDollars * 100)} per 28-day period (up to ${penaltyConfig.ftlMaxPeriods} periods)`
+                : ' (charged per 28-day period the lodgment is overdue)'}{' '}
+              may also apply. Lodge and pay promptly to minimise charges.
             </p>
           </div>
           <Link to="/obligations">

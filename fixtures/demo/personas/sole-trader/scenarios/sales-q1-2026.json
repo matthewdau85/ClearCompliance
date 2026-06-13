@@ -1,0 +1,44 @@
+{
+  "id": "demo_org_soletrader_scenario_sales_q1_2026",
+  "name": "Q1 2026 Sales",
+  "description": "Deterministic sales with GST for demo_org_soletrader",
+  "periodId": "demo_org_soletrader_period_2026_q1",
+  "events": [
+    {
+      "id": "demo_org_soletrader_ev_sales_001",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-01-18T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_soletrader-S1",
+        "grossSalesCents": 1650000,
+        "gstCollectedCents": 150000,
+        "netSalesCents": 1500000
+      }
+    },
+    {
+      "id": "demo_org_soletrader_ev_sales_002",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-02-15T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_soletrader-S2",
+        "grossSalesCents": 1980000,
+        "gstCollectedCents": 180000,
+        "netSalesCents": 1800000
+      }
+    },
+    {
+      "id": "demo_org_soletrader_ev_sales_003",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-03-12T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_soletrader-S3",
+        "grossSalesCents": 1430000,
+        "gstCollectedCents": 130000,
+        "netSalesCents": 1300000
+      }
+    }
+  ]
+}

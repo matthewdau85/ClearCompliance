@@ -12,8 +12,12 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { isSimulationMode } from '@clearcompliance/shared';
 import { AllocationService } from './allocationService.js';
 import { AuditLogService } from './auditLogService.js';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('auto-sweep');
 
 export interface AutoSweepDetail {
   taxType: string;
@@ -145,6 +149,19 @@ export class AutoSweepService {
       };
     });
 
+    // SIMULATION_MODE: the sweep only writes internal buffer/ledger entries
+    // (the buffer math), which is exactly what the trial is meant to exercise —
+    // no real money leaves the business here. We record the fence state on the
+    // audit event for an honest evidence trail. (Real fund movement toward the
+    // ATO happens only via the outbound-payment / PayTo paths, which are fenced.)
+    const simulation = isSimulationMode();
+    if (simulation) {
+      logger.info(
+        { periodId, entriesCreated: execResult.entriesCreated },
+        'SIMULATION_MODE: auto-sweep recorded buffer allocations only (no real transfer)',
+      );
+    }
+
     // Audit the auto-sweep event
     await this.auditService.emitAuditEvent({
       organisationId,
@@ -157,6 +174,7 @@ export class AutoSweepService {
         entriesCreated: execResult.entriesCreated,
         entryIds: execResult.entryIds,
         sweepDetails,
+        simulated: simulation,
       },
     });
 
@@ -172,9 +190,22 @@ export class AutoSweepService {
   /**
    * Reverse a previous sweep when a period is reopened.
    *
-   * Creates REVERSAL ledger entries to offset the previous FUNDING_ALLOCATED
-   * entries, and emits a DELETE audit event to clear the sweep record.
-   * This allows the next lock cycle to create fresh allocations.
+   * Creates REVERSAL ledger entries to offset the exact entries the prior sweep
+   * created, then emits a DELETE audit event so the double-sweep guard allows a
+   * fresh sweep on the next lock cycle.
+   *
+   * C8 FIX (was a silent no-op):
+   *   - The old code only looked for `FUNDING_ALLOCATED` entries, but a sweep
+   *     creates PAYGW_WITHHELD, GST_COLLECTED, SUPER_CONTRIBUTED, FBT_INSTALMENT,
+   *     PAYG_INSTALMENT, FUEL_TAX_CREDIT, WET_PAYABLE, LCT_PAYABLE (and only
+   *     FUNDING_ALLOCATED for the Medicare edge case). So almost every reopen
+   *     reversed nothing, leaving the period double-funded / wedged.
+   *   - We now reverse the precise entries recorded in the sweep's audit
+   *     metadata (`entryIds`), which is correct-by-construction regardless of
+   *     how the entry types evolve, and never touches non-sweep ledger rows.
+   *   - Each negative entry is routed through the one-way withdrawal guard
+   *     (REVERSAL is an allowed withdrawal type) instead of bypassing it.
+   *   - Idempotent: an entry already reversed is skipped.
    */
   async reverseSweep(
     organisationId: string,
@@ -182,21 +213,83 @@ export class AutoSweepService {
     actorUserId: string,
     requestId?: string,
   ): Promise<{ reversed: boolean; reversalCount: number }> {
-    // Find existing FUNDING_ALLOCATED entries for this period
+    // Only reverse if the most recent sweep marker is an un-reversed CREATE.
+    const lastSweepEvent = await this.prisma.auditLog.findFirst({
+      where: {
+        organisationId,
+        entityType: 'AutoSweep',
+        entityId: periodId,
+        action: { in: ['CREATE', 'DELETE'] },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { action: true, metadata: true },
+    });
+
+    if (!lastSweepEvent || lastSweepEvent.action !== 'CREATE') {
+      // No sweep to reverse, or already reversed (last marker is DELETE).
+      return { reversed: false, reversalCount: 0 };
+    }
+
+    // The entries this sweep actually created (recorded at sweep time).
+    const meta = (lastSweepEvent.metadata ?? {}) as { entryIds?: unknown };
+    const sweptEntryIds = Array.isArray(meta.entryIds)
+      ? (meta.entryIds.filter((v) => typeof v === 'string') as string[])
+      : [];
+
+    if (sweptEntryIds.length === 0) {
+      // Nothing recorded as created (e.g. all obligations were already funded).
+      // Still emit the DELETE marker so a future lock can re-sweep cleanly.
+      await this.auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'AutoSweep',
+        entityId: periodId,
+        action: 'DELETE',
+        actorUserId,
+        requestId,
+        metadata: {
+          reason: 'Period reopened — no sweep entries to reverse',
+          reversedEntryCount: 0,
+        },
+      });
+      return { reversed: true, reversalCount: 0 };
+    }
+
     const existingEntries = await this.prisma.ledgerEntry.findMany({
       where: {
         organisationId,
         periodId,
-        entryType: 'FUNDING_ALLOCATED',
+        id: { in: sweptEntryIds },
+        amountCents: { gt: 0 },
       },
     });
 
-    if (existingEntries.length === 0) {
-      return { reversed: false, reversalCount: 0 };
-    }
+    let reversalCount = 0;
 
-    // Create reversal entries
     for (const entry of existingEntries) {
+      // Idempotency: skip if this entry has already been reversed.
+      const alreadyReversed = await this.prisma.ledgerEntry.findFirst({
+        where: { organisationId, reversedEntryId: entry.id, entryType: 'REVERSAL' },
+        select: { id: true },
+      });
+      if (alreadyReversed) continue;
+
+      // Route the negative entry through the one-way guard rather than bypassing
+      // it. REVERSAL is an allowed withdrawal type; any other negative entry on a
+      // designated tax account would (correctly) be refused.
+      const validation = await this.allocationService.validateTaxAccountWithdrawal(
+        organisationId,
+        entry.accountId,
+        -entry.amountCents,
+        'REVERSAL',
+      );
+      if (!validation.allowed) {
+        logger.error(
+          { entryId: entry.id, accountId: entry.accountId, reason: validation.reason },
+          'reverseSweep: withdrawal guard refused reversal entry — skipping',
+        );
+        continue;
+      }
+
       await this.prisma.ledgerEntry.create({
         data: {
           organisationId,
@@ -204,13 +297,14 @@ export class AutoSweepService {
           accountId: entry.accountId,
           entryType: 'REVERSAL',
           amountCents: -entry.amountCents,
-          description: `Reversal of auto-sweep allocation (reopen)`,
+          description: `Reversal of auto-sweep allocation (period reopened)`,
           reversedEntryId: entry.id,
         },
       });
+      reversalCount++;
     }
 
-    // Emit audit event marking sweep as reversed
+    // Emit audit event marking sweep as reversed (clears the double-sweep guard).
     await this.auditService.emitAuditEvent({
       organisationId,
       entityType: 'AutoSweep',
@@ -220,10 +314,11 @@ export class AutoSweepService {
       requestId,
       metadata: {
         reason: 'Period reopened — previous sweep reversed',
-        reversedEntryCount: existingEntries.length,
+        reversedEntryCount: reversalCount,
+        candidateEntryCount: existingEntries.length,
       },
     });
 
-    return { reversed: true, reversalCount: existingEntries.length };
+    return { reversed: true, reversalCount };
   }
 }

@@ -126,8 +126,12 @@ export function MobileBasView({
   const [showAll, setShowAll] = useState(false);
 
   const canLodge = bas.status === 'DRAFT' && !isReadOnly;
+  // TODO: BasReturn.status union (shared contract) is 'DRAFT' | 'LODGED' | 'PAID' | 'REJECTED'
+  // and does not include 'ATO_CONFIRMED', yet the status maps above treat it as a display state.
+  // Cast to string to preserve the "can pay once ATO-confirmed" behaviour until the shared
+  // status enum is reconciled with the backend.
   const canPay =
-    (bas.status === 'LODGED' || bas.status === 'ATO_CONFIRMED') &&
+    (bas.status === 'LODGED' || (bas.status as string) === 'ATO_CONFIRMED') &&
     !isReadOnly &&
     bas.totalPayableCents > 0;
 

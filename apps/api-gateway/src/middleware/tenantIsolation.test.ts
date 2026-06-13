@@ -252,8 +252,8 @@ describe('tenantIsolationMiddleware', () => {
     expect(getTenantContext()).toBeNull();
   });
 
-  it('should scope all 30 expected models', () => {
-    expect(TENANT_SCOPED_MODELS).toHaveLength(34);
+  it('should scope all expected models', () => {
+    expect(TENANT_SCOPED_MODELS).toHaveLength(36);
     expect(TENANT_SCOPED_MODELS).toContain('Period');
     expect(TENANT_SCOPED_MODELS).toContain('Account');
     expect(TENANT_SCOPED_MODELS).toContain('LedgerEntry');
@@ -278,6 +278,8 @@ describe('tenantIsolationMiddleware', () => {
     expect(TENANT_SCOPED_MODELS).toContain('TrustHold');
     expect(TENANT_SCOPED_MODELS).toContain('RefundVerification');
     expect(TENANT_SCOPED_MODELS).toContain('SbrSubmission');
+    expect(TENANT_SCOPED_MODELS).toContain('Employee');
+    expect(TENANT_SCOPED_MODELS).toContain('StpEvent');
   });
 
   // ---------------------------------------------------------------

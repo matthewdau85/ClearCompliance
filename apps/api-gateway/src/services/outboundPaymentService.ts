@@ -20,7 +20,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
-import { sha256 } from '@clearcompliance/shared';
+import { sha256, isSimulationMode } from '@clearcompliance/shared';
 import { type PaymentGateway, MockPaymentGateway } from '@clearcompliance/connectors';
 import { createLogger } from '../utils/logger.js';
 import { AuditLogService } from './auditLogService.js';
@@ -257,6 +257,48 @@ export class OutboundPaymentService {
           correlationId,
         );
         return { id: payment.id, status: 'FAILED', correlationId };
+      }
+
+      // SIMULATION_MODE FENCE — no real money leaves the building.
+      // The balance check and trust hold above are internal bookkeeping (buffer
+      // math) and run normally; here, where the funds would actually be sent to
+      // the ATO via the payment gateway, we hard-block and record a clearly
+      // simulated result instead. Defends the ASIC non-cash-payment-facility /
+      // AUSTRAC remittance fence even if a real PaymentGateway is wired in.
+      if (isSimulationMode()) {
+        // Release the internal hold — nothing is being paid.
+        await this.trustSubLedger.releaseHoldsForPayment(payment.id, 'MANUAL');
+
+        payment = await this.prisma.outboundPayment.update({
+          where: { id: payment.id },
+          data: {
+            status: 'SIMULATED',
+            lastError: 'SIMULATION_MODE: outbound payment blocked — no real funds moved',
+          },
+        });
+
+        await this.recordEvent(
+          this.prisma,
+          payment.id,
+          organisationId,
+          'SIMULATED',
+          'HELD',
+          'SIMULATED',
+          'SYSTEM',
+          {
+            simulated: true,
+            reason: 'SIMULATION_MODE enabled — outbound payment not submitted to gateway',
+            wouldHavePaidCents: totalPayableCents,
+            paymentMethod: route.paymentMethod,
+          },
+        );
+
+        logger.warn(
+          { paymentId: payment.id, amountCents: totalPayableCents, correlationId },
+          'SIMULATION_MODE: outbound payment blocked at service layer (no real funds moved)',
+        );
+
+        return { id: payment.id, status: 'SIMULATED', correlationId };
       }
 
       // 7. Submit to PaymentGateway

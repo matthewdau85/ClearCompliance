@@ -1,0 +1,44 @@
+{
+  "id": "demo_org_cafe_scenario_sales_q1_2026",
+  "name": "Q1 2026 Sales",
+  "description": "Deterministic sales with GST for demo_org_cafe",
+  "periodId": "demo_org_cafe_period_2026_q1",
+  "events": [
+    {
+      "id": "demo_org_cafe_ev_sales_001",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-01-18T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_cafe-S1",
+        "grossSalesCents": 8800000,
+        "gstCollectedCents": 800000,
+        "netSalesCents": 8000000
+      }
+    },
+    {
+      "id": "demo_org_cafe_ev_sales_002",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-02-15T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_cafe-S2",
+        "grossSalesCents": 9350000,
+        "gstCollectedCents": 850000,
+        "netSalesCents": 8500000
+      }
+    },
+    {
+      "id": "demo_org_cafe_ev_sales_003",
+      "connectorType": "ACCOUNTING_SOFTWARE",
+      "eventType": "DAILY_SALES",
+      "effectiveDate": "2026-03-12T00:00:00.000Z",
+      "data": {
+        "salesId": "demo_org_cafe-S3",
+        "grossSalesCents": 7920000,
+        "gstCollectedCents": 720000,
+        "netSalesCents": 7200000
+      }
+    }
+  ]
+}

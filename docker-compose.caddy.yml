@@ -1,0 +1,32 @@
+# Caddy HTTPS overlay for the trial.
+#
+# Adds an automatic-HTTPS reverse proxy in front of the webapp. Caddy fetches
+# and renews Let's Encrypt certificates automatically for ${TRIAL_DOMAIN}.
+#
+# Usage (after pointing DNS A-record at the VM and setting TRIAL_DOMAIN in .env):
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d caddy
+#
+# NOTE: with this overlay, Caddy owns ports 80/443. The webapp is reached
+# internally over the docker network, so you can drop the webapp's host port
+# 80 publish if you wish (not required — Caddy proxies to webapp:80 directly).
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: clearcompliance-caddy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      TRIAL_DOMAIN: ${TRIAL_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - webapp
+
+volumes:
+  caddy_data:
+  caddy_config:

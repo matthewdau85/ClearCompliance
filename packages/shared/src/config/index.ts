@@ -42,3 +42,12 @@ export {
   ConfigurationError,
   type ConfigValidationError,
 } from './loader.js';
+
+export {
+  // Simulation-mode fence (legal-fence enforcement)
+  isSimulationMode,
+  isAiEnabled,
+  simulatedResult,
+  type SimulatedActionType,
+  type SimulatedActionResult,
+} from './simulationMode.js';

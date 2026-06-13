@@ -19,10 +19,28 @@
 
 import type { FastifyInstance } from 'fastify';
 import { requireRole, type AuthContext } from '../middleware/auth.js';
-import { Action } from '@clearcompliance/shared';
+import { Action, isAiEnabled } from '@clearcompliance/shared';
 import { AiService } from '../services/aiService.js';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
+
+/**
+ * Server-side AI gate. When AI_ENABLED is off (the trial default), the AI
+ * surface is disabled at the SERVER — not merely hidden in the UI — keeping the
+ * product clear of the TPB tax-agent-service perimeter. Throws 403 so any
+ * caller (including a stale client) is refused.
+ */
+function requireAiEnabled(): void {
+  if (!isAiEnabled()) {
+    const err = new Error(
+      'The AI assistant is disabled for this trial. ' +
+        'AI features are turned off server-side (AI_ENABLED=false) and provide no tax, ' +
+        'financial or legal advice.',
+    );
+    (err as Error & { statusCode: number }).statusCode = 403;
+    throw err;
+  }
+}
 
 const ChatRequestSchema = z.object({
   message: z.string().min(1).max(4000),
@@ -44,10 +62,19 @@ const AI_DISCLAIMER =
   'AI-generated analysis only. Does not constitute tax, financial, or legal advice. ' +
   'Always verify with a registered tax agent or qualified accountant before making compliance decisions.';
 
+// ACCURATE cross-border notice (MC-1 fix). The previous wording falsely claimed
+// the data was "de-identified". The AI path actually sends your identified
+// business's financial position (balances, BAS/period figures, ledger context)
+// and any free text you type to Anthropic in the USA. State that plainly so the
+// APP 8 consent is genuine and the ACL "no PII / de-identified" misrepresentation
+// is removed.
 const CROSS_BORDER_DISCLOSURE_NOTICE =
-  'This feature processes data using an AI service hosted outside Australia (Anthropic, USA). ' +
-  'By using AI features, you consent to cross-border disclosure of de-identified financial data ' +
-  'in accordance with Australian Privacy Principle 8.';
+  'This feature sends your business’s financial information — including account ' +
+  'balances, BAS/period figures and ledger context, plus any text you type — to an AI ' +
+  'service hosted outside Australia (Anthropic, in the USA). This is identified information, ' +
+  'not de-identified. The product does not include Tax File Numbers in what it sends, but ' +
+  'anything you type yourself is transmitted, so do not enter TFNs or other sensitive identifiers. ' +
+  'By using AI features you consent to this cross-border disclosure under Australian Privacy Principle 8.';
 
 /**
  * Verify that the organisation has consented to cross-border AI data disclosure
@@ -121,6 +148,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       },
     },
     async (request) => {
+      requireAiEnabled();
       const auth = requireRole(request, Action.PERIOD_READ);
       await requireAiConsent(fastify, auth);
       const body = ChatRequestSchema.parse(request.body);
@@ -157,6 +185,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       },
     },
     async (request) => {
+      requireAiEnabled();
       const auth = requireRole(request, Action.PERIOD_READ);
       const { sessionId } = request.params as { sessionId: string };
       const service = new AiService(fastify.prisma);
@@ -185,6 +214,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       },
     },
     async (request) => {
+      requireAiEnabled();
       const auth = requireRole(request, Action.LEDGER_READ);
       await requireAiConsent(fastify, auth);
       const body = SearchRequestSchema.parse(request.body);
@@ -223,6 +253,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       },
     },
     async (request) => {
+      requireAiEnabled();
       const auth = requireRole(request, Action.LEDGER_READ);
       await requireAiConsent(fastify, auth);
       const body = CategorizeRequestSchema.parse(request.body);

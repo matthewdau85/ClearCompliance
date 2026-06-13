@@ -286,7 +286,33 @@ export function SignupPage() {
                 className="mt-1 h-4 w-4 rounded border"
               />
               <label htmlFor="acceptTerms" className="text-sm text-muted-foreground">
-                I agree to the Terms of Service and Privacy Policy
+                I agree to the{' '}
+                <Link
+                  to="/legal"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Terms of Use
+                </Link>
+                ,{' '}
+                <Link
+                  to="/legal"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Privacy Policy
+                </Link>{' '}
+                and{' '}
+                <Link
+                  to="/legal"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Trial Participation Agreement
+                </Link>
               </label>
             </div>
 

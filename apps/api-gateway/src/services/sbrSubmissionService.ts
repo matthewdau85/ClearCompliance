@@ -18,8 +18,11 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
-import { sha256 } from '@clearcompliance/shared';
+import { sha256, isSimulationMode } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('sbr-submission');
 
 /** SBR submission status */
 export type SbrStatusType =
@@ -623,22 +626,42 @@ export class SbrSubmissionService {
     payload: unknown;
     organisationId: string;
   }): Promise<SbrEndpointResponse> {
-    // Sandbox simulation — real implementation would:
+    // SIMULATION_MODE FENCE — no live lodgment to ATO production.
+    // While the legal fence is on, lodgment is hard-blocked from ever reaching a
+    // real ATO/SBR production endpoint. The product is not yet a production-
+    // onboarded DSP (no real myID/RAM machine credential), so any "live" path is
+    // refused and a clearly simulated sandbox receipt is returned and logged.
+    if (isSimulationMode()) {
+      logger.warn(
+        { submissionId: submission.id, type: submission.type },
+        'SIMULATION_MODE: SBR lodgment simulated — NOT transmitted to ATO production',
+      );
+
+      // Simulate network delay
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      // Sandbox always succeeds with a clearly-marked simulated receipt
+      return {
+        success: true,
+        receiptId: `SIMULATED-SBR-RCV-${submission.id.slice(-8)}`,
+        referenceNumber: `SIMULATED-SBR-REF-${Date.now()}`,
+        isDelayed: false,
+      };
+    }
+
+    // Real implementation (gated until ATO DSP production onboarding completes):
     // 1. Load M2M credential from ConnectorCredential store
     // 2. Sign payload with machine credential
     // 3. POST to https://sbr.ato.gov.au/submit (or sandbox URL)
     // 4. Parse ATO response
-
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 50));
-
-    // Sandbox always succeeds with a receipt
-    return {
-      success: true,
-      receiptId: `SBR-RCV-${submission.id.slice(-8)}`,
-      referenceNumber: `SBR-REF-${Date.now()}`,
-      isDelayed: false,
-    };
+    //
+    // This path must not be reachable in the trial. SIMULATION_MODE defaults ON
+    // (fail-closed); to lodge for real, the operator must explicitly disable it
+    // AND complete ATO DSP production onboarding first.
+    throw new Error(
+      'Live SBR lodgment is not available: ATO DSP production onboarding is not complete. ' +
+        'Set SIMULATION_MODE=true (the default) to use the sandbox simulation.',
+    );
   }
 
   /**

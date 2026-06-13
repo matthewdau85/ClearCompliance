@@ -558,7 +558,9 @@ Respond with ONLY a JSON object:
     });
 
     if (!apiKey) {
-      const fallbackResponse = this.generateFallbackResponse(userMessage, context);
+      const fallbackResponse = AiService.withNotAdviceDisclaimer(
+        this.generateFallbackResponse(userMessage, context),
+      );
       await this.prisma.aiChatMessage.create({
         data: { organisationId, userId, sessionId, role: 'assistant', content: fallbackResponse },
       });
@@ -586,7 +588,10 @@ ${JSON.stringify(context, null, 2)}
       { role: 'user' as const, content: userMessage },
     ];
 
-    const response = await callClaudeAPI(apiKey, systemPrompt, undefined, messages);
+    const rawResponse = await callClaudeAPI(apiKey, systemPrompt, undefined, messages);
+    // Enforce the not-advice disclaimer in CODE on every response — never rely on
+    // the model to include it (TPB-1). Idempotent: skipped if already present.
+    const response = AiService.withNotAdviceDisclaimer(rawResponse);
 
     // Store assistant response
     await this.prisma.aiChatMessage.create({
@@ -594,6 +599,19 @@ ${JSON.stringify(context, null, 2)}
     });
 
     return { role: 'assistant', content: response, context };
+  }
+
+  /**
+   * Not-advice disclaimer, appended server-side to every chat answer regardless
+   * of model output or fallback path (TPB tax-agent-service boundary, TPB-1).
+   */
+  private static readonly NOT_ADVICE_DISCLAIMER =
+    'Note: This is automated general information only and does not constitute tax, financial ' +
+    'or legal advice. Please consult a registered tax agent or qualified accountant before acting.';
+
+  static withNotAdviceDisclaimer(content: string): string {
+    if (content.includes('does not constitute tax')) return content;
+    return `${content}\n\n${AiService.NOT_ADVICE_DISCLAIMER}`;
   }
 
   /**

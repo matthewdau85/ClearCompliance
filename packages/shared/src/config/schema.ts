@@ -141,6 +141,35 @@ export const FeatureFlagsSchema = z.object({
    * Enable demo mode features (demo seed, demo banner)
    */
   demoMode: booleanFromString.default(false),
+  /**
+   * SIMULATION_MODE — the server-enforced legal fence for the trial.
+   *
+   * When ON (the default), the service layer hard-blocks every real-world,
+   * irreversible action that would otherwise require a licence the product
+   * does not yet hold:
+   *   - real outbound payments (OutboundPaymentService)
+   *   - PayTo mandate/payment initiation (PayToService)
+   *   - money-moving sweeps / allocation transfers (AutoSweep/Allocation)
+   *   - live ATO / SBR lodgment to production (SbrSubmissionService)
+   *
+   * Buffer math, periods, evidence packs and audit still run normally — only
+   * the outward, money-moving / live-lodgment steps are simulated and logged.
+   *
+   * This MUST stay ON for the entire trial. It only comes off once the
+   * parallel regulatory track (AFSL/payments partner, AUSTRAC, ATO DSP
+   * production onboarding, TPB) has cleared. Defaults to true so that a
+   * missing/blank env var fails CLOSED (safe), never open.
+   */
+  simulationMode: booleanFromString.default(true),
+  /**
+   * AI_ENABLED — master switch for the AI assistant surface.
+   *
+   * Defaults to OFF for the trial. When off, AI chat routes are disabled at
+   * the server (not just hidden in the UI), keeping the product clear of the
+   * TPB tax-agent-service perimeter. Only enable once the not-advice boundary
+   * and data-handling disclosures have been cleared.
+   */
+  aiEnabled: booleanFromString.default(false),
 });
 
 export type FeatureFlags = z.infer<typeof FeatureFlagsSchema>;
@@ -192,6 +221,8 @@ export const ENV_MAPPINGS = {
   'security.jwtRefreshExpiresIn': 'JWT_REFRESH_EXPIRES_IN',
   'cors.origin': 'CORS_ORIGIN',
   'features.demoMode': 'DEMO_MODE',
+  'features.simulationMode': 'SIMULATION_MODE',
+  'features.aiEnabled': 'AI_ENABLED',
   'observability.logFormat': 'LOG_FORMAT',
   'observability.sentryDsn': 'SENTRY_DSN',
 } as const;

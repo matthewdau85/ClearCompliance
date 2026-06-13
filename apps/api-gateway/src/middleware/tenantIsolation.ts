@@ -2,14 +2,26 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * DB-Level Tenant Isolation Middleware (M6)
+ * Application-Level Tenant Isolation Middleware (M6)
  *
- * Automatically injects organisationId filter on all Prisma queries
- * for models that have an organisationId field. This prevents
- * cross-tenant data access at the database layer.
+ * Automatically injects an organisationId filter on all Prisma queries
+ * for models that have an organisationId field, and rejects queries that
+ * carry an explicit, mismatched organisationId. This is the PRIMARY and
+ * currently the ONLY active enforcement of cross-tenant isolation.
  *
  * Uses AsyncLocalStorage for request-scoped tenant context,
  * ensuring concurrent requests cannot contaminate each other.
+ *
+ * NOTE ON DATABASE-LEVEL RLS (audit fix B1):
+ * The Postgres Row-Level Security policies created by migration
+ * 20260205100000_add_row_level_security are PREPARED BUT NOT ACTIVE as a
+ * second line of defence. Those policies key off the `app.current_org`
+ * session variable, which the application does NOT currently set, so the
+ * policy predicate falls back to `organisationId = organisationId` (fail-open)
+ * and provides no additional isolation today. Do not rely on DB-level RLS.
+ * To activate it as true defense-in-depth, set `app.current_org` via
+ * `SET LOCAL` at the start of every request transaction (deferred hardening
+ * item — see docs/assessments/TRIAL_READINESS_AUDIT_2026-06-13.md, B1).
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -51,6 +63,13 @@ export const TENANT_SCOPED_MODELS = [
   'BillingInvoice',
   'RefundVerification',
   'SbrSubmission',
+  // Payroll / STP records carrying employee PII (including TFN) — must be tenant-scoped.
+  'Employee',
+  'StpEvent',
+  // NOTE: RefreshToken also has organisationId, but it is looked up by tokenHash
+  // during the token-refresh flow BEFORE a tenant context exists. Under default-deny,
+  // adding it here would reject those lookups and break refresh. It needs a pre-auth
+  // carve-out (like the User email carve-out below) before it can be safely scoped.
 ];
 
 /** Operations that read data and need filtering */
@@ -175,11 +194,17 @@ export function tenantIsolationMiddleware(
   }
 
   // Special case: allow User queries without tenant context for authentication flows
-  // (signup email check, login email lookup). These queries must include the email filter.
+  // (signup email check, login email lookup, and the token-refresh user lookup by id).
+  // The /auth/refresh route is public and runs BEFORE any tenant context exists, but it
+  // must read the user by id to mint a new access token. Without allowing where.id here,
+  // that lookup hits the default-deny below and throws — surfacing as a 500 on refresh,
+  // which logs the user out and leaves the dashboard half-loaded. Safe because the lookup
+  // is keyed by a unique id/email the caller already proved possession of, and once a
+  // tenant context exists this whole block is skipped (normal organisationId injection).
   if (params.model === 'User' && !orgId) {
     const isAuthQuery =
       (params.action === 'findUnique' || params.action === 'findFirst') &&
-      params.args?.where?.email;
+      (params.args?.where?.email || params.args?.where?.id);
     const isCreateWithOrg = params.action === 'create' && params.args?.data?.organisationId;
 
     if (isAuthQuery || isCreateWithOrg) {

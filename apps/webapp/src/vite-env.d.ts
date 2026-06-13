@@ -8,6 +8,11 @@ declare const __APP_VERSION__: string;
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string;
+  /** Client reflection of the server SIMULATION_MODE fence. Default ON. */
+  readonly VITE_SIMULATION_MODE?: string;
+  /** Client reflection of the server AI_ENABLED flag. Default OFF. */
+  readonly VITE_AI_ENABLED?: string;
+  readonly VITE_DEMO_MODE?: string;
 }
 
 interface ImportMeta {

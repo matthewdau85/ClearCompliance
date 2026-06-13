@@ -19,6 +19,7 @@ export {
   TablePageSkeleton,
 } from './Skeleton';
 export { DemoBanner, DemoWatermark, isDemoMode } from './DemoBanner';
+export { SimulationBanner, SimulatedBadge } from './SimulationBanner';
 export { DemoGuide, markStepComplete } from './DemoGuide';
 export { ReadOnlyBanner } from './ReadOnlyBanner';
 export {

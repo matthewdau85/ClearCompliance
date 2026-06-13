@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClearCompliance — Stop Losing Money to Tax Surprises</title>
+    <meta
+      name="description"
+      content="ClearCompliance teaches Australian micro-businesses the one-way tax buffer system. Stay ahead of GST, super, and income tax with 7 plain-English modules."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#eef7ff',
+                100: '#d9edff',
+                500: '#2563eb',
+                600: '#1d4ed8',
+                700: '#1e40af',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* ── Replace these with your actual Stripe Payment Link URLs ── */
+      /* STRIPE_CORE_URL  = https://buy.stripe.com/REPLACE_CORE  */
+      /* STRIPE_PRO_URL   = https://buy.stripe.com/REPLACE_PRO   */
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased bg-white text-gray-900">
+    <!-- ─── NAVIGATION ─────────────────────────────────────────────── -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+          <span class="font-bold text-gray-900 text-lg">ClearCompliance</span>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+          <a href="#modules" class="hover:text-brand-600 transition-colors">Modules</a>
+          <a href="#pricing" class="hover:text-brand-600 transition-colors">Pricing</a>
+          <a href="#faq" class="hover:text-brand-600 transition-colors">FAQ</a>
+        </nav>
+        <a
+          href="#pricing"
+          class="hidden sm:inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+        >
+          Get started
+        </a>
+      </div>
+    </header>
+
+    <!-- ─── HERO ────────────────────────────────────────────────────── -->
+    <section class="pt-16 pb-20 px-4 sm:px-6 bg-gradient-to-b from-blue-50 to-white">
+      <div class="max-w-4xl mx-auto text-center">
+        <div
+          class="inline-flex items-center gap-2 bg-blue-100 text-brand-700 text-sm font-medium px-3 py-1.5 rounded-full mb-6"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
+          </svg>
+          For Australian sole traders, tradies, cafes &amp; online sellers
+        </div>
+        <h1
+          class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight mb-6"
+        >
+          Stop losing money<br class="hidden sm:block" />
+          to tax surprises.
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+          ClearCompliance teaches the <strong>one-way tax buffer</strong> — a simple weekly habit
+          that keeps you ahead of GST, super, and income tax. Seven plain-English modules.
+          Audio-first. Self-paced.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <!-- REPLACE href with your Stripe Payment Link for Core Course -->
+          <a
+            href="https://buy.stripe.com/REPLACE_CORE_URL"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-bold px-8 py-4 rounded-xl text-lg transition-colors shadow-lg shadow-blue-200"
+          >
+            Get the Core Course — $179
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 8l4 4m0 0l-4 4m4-4H3"
+              />
+            </svg>
+          </a>
+          <a
+            href="#modules"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-gray-700 font-semibold px-8 py-4 rounded-xl text-lg border border-gray-200 hover:border-gray-300 transition-colors"
+          >
+            See what's included ↓
+          </a>
+        </div>
+        <p class="mt-5 text-sm text-gray-500">
+          Prices include GST. One-time purchase. No subscription required for Core.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── PROBLEM ─────────────────────────────────────────────────── -->
+    <section class="py-20 px-4 sm:px-6 bg-white">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            The ATO isn't your enemy.<br />Cash flow is.
+          </h2>
+          <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+            Most ATO debt isn't caused by fraud. It's caused by spending GST you'd already collected
+            — because nobody showed you how to set it aside.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-8">
+          <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center mb-4">
+              <svg
+                class="w-5 h-5 text-red-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
+              </svg>
+            </div>
+            <h3 class="font-bold text-gray-900 mb-2">Surprise BAS bills</h3>
+            <p class="text-gray-600 text-sm">
+              Quarter ends. BAS is due. The money you collected in GST is already gone — spent on
+              wages, rent, and stock.
+            </p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center mb-4">
+              <svg
+                class="w-5 h-5 text-amber-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0L9.75 14.5"
+                />
+              </svg>
+            </div>
+            <h3 class="font-bold text-gray-900 mb-2">ATO letters that stress you out</h3>
+            <p class="text-gray-600 text-sm">
+              A late BAS, an unpaid debt, or a notice of audit. Each one costs mental energy and —
+              often — money you don't have.
+            </p>
+          </div>
+          <div class="bg-orange-50 border border-orange-100 rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center mb-4">
+              <svg
+                class="w-5 h-5 text-orange-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <h3 class="font-bold text-gray-900 mb-2">Scrambling at tax time</h3>
+            <p class="text-gray-600 text-sm">
+              Every June 30 feels like a crisis. Records everywhere. Receipts in a shoebox. No idea
+              what you actually owe until your accountant tells you.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SOLUTION / MODULES ──────────────────────────────────────── -->
+    <section id="modules" class="py-20 px-4 sm:px-6 bg-gray-50">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            Seven modules. Plain English. No jargon.
+          </h2>
+          <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+            Each module is an audio lesson you can listen to on your commute, at the bench, or
+            between jobs. Built for people who run businesses, not accountants.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <!-- Module 1 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              1
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">
+                GST Basics for Australian Micro-Businesses
+              </h3>
+              <p class="text-gray-600 text-sm">
+                What GST is, when you must register, what's taxable, how to calculate it, and BAS
+                deadlines — all explained with real Australian examples.
+              </p>
+            </div>
+          </div>
+          <!-- Module 2 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              2
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">PAYG Withholding Essentials</h3>
+              <p class="text-gray-600 text-sm">
+                How to withhold the right amount from employees and contractors, and how to remit it
+                to the ATO on time without penalty.
+              </p>
+            </div>
+          </div>
+          <!-- Module 3 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              3
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">Super Guarantee Obligations</h3>
+              <p class="text-gray-600 text-sm">
+                The 11.5% rule, quarterly deadlines, who it applies to, and what happens if you miss
+                a payment — before the ATO tells you.
+              </p>
+            </div>
+          </div>
+          <!-- Module 4 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              4
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">BAS — Reading and Lodging</h3>
+              <p class="text-gray-600 text-sm">
+                Every label on your Business Activity Statement, explained. How to prepare it, what
+                goes where, and how to avoid the most common mistakes.
+              </p>
+            </div>
+          </div>
+          <!-- Module 5 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              5
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">Record Keeping and the 5-Year Rule</h3>
+              <p class="text-gray-600 text-sm">
+                What records you must keep, for how long, in what format — and how to build a simple
+                system that takes 10 minutes a week.
+              </p>
+            </div>
+          </div>
+          <!-- Module 6 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-500 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              6
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">ATO Debt — What Happens and What to Do</h3>
+              <p class="text-gray-600 text-sm">
+                If you owe money, what the ATO's process looks like, how to negotiate, and what the
+                hardship provisions actually say.
+              </p>
+            </div>
+          </div>
+          <!-- Module 7 -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4 sm:col-span-2">
+            <div
+              class="w-10 h-10 rounded-xl bg-green-600 text-white font-bold text-sm flex-shrink-0 flex items-center justify-center"
+            >
+              7
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 mb-1">The One-Way Tax Buffer System</h3>
+              <p class="text-gray-600 text-sm">
+                The complete ClearCompliance framework. How to set up a separate tax account, what
+                to put in it and when, and how to never be surprised by a BAS bill again.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 bg-blue-50 border border-blue-100 rounded-2xl p-6 text-center">
+          <p class="text-brand-700 font-medium text-sm">
+            📣 Audio modules are being produced with professional voiceover. Early access gets
+            written module content + audio as it's released.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PRICING ──────────────────────────────────────────────────── -->
+    <section id="pricing" class="py-20 px-4 sm:px-6 bg-white">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-14">
+          <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            Simple pricing. One purchase.
+          </h2>
+          <p class="text-lg text-gray-600">
+            No subscription needed for the course. Access yours and keep it — forever.
+          </p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-6">
+          <!-- Core -->
+          <div class="border-2 border-gray-200 rounded-2xl p-8 relative">
+            <div class="mb-6">
+              <h3 class="text-xl font-bold text-gray-900 mb-1">Core Course</h3>
+              <div class="flex items-baseline gap-1 mb-1">
+                <span class="text-4xl font-extrabold text-gray-900">$179</span>
+                <span class="text-gray-500 text-sm">AUD incl. GST</span>
+              </div>
+              <p class="text-gray-600 text-sm">One-time purchase. No expiry.</p>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                All 7 modules (written + audio as released)
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Tax Buffer Tracker tool
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                ATO Compliance Calendar (BAS + super dates)
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Module checklists and worksheets
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Self-paced — go at your own speed
+              </li>
+            </ul>
+            <!-- REPLACE href with your actual Stripe Payment Link for Core Course -->
+            <a
+              href="https://buy.stripe.com/REPLACE_CORE_URL"
+              class="block w-full text-center bg-brand-500 hover:bg-brand-600 text-white font-bold py-3.5 rounded-xl transition-colors"
+            >
+              Get Core Course — $179
+            </a>
+          </div>
+
+          <!-- Pro -->
+          <div class="border-2 border-brand-500 rounded-2xl p-8 relative bg-blue-50">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+              <span class="bg-brand-500 text-white text-xs font-bold px-4 py-1.5 rounded-full"
+                >BEST VALUE</span
+              >
+            </div>
+            <div class="mb-6">
+              <h3 class="text-xl font-bold text-gray-900 mb-1">Pro Bundle</h3>
+              <div class="flex items-baseline gap-1 mb-1">
+                <span class="text-4xl font-extrabold text-gray-900">$329</span>
+                <span class="text-gray-500 text-sm">AUD incl. GST</span>
+              </div>
+              <p class="text-gray-600 text-sm">One-time purchase. No expiry.</p>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Everything in Core
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Advanced tax planning tools
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Partner portal access
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Priority support
+              </li>
+              <li class="flex items-start gap-3 text-sm text-gray-700">
+                <svg
+                  class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Future module updates included
+              </li>
+            </ul>
+            <!-- REPLACE href with your actual Stripe Payment Link for Pro Bundle -->
+            <a
+              href="https://buy.stripe.com/REPLACE_PRO_URL"
+              class="block w-full text-center bg-brand-500 hover:bg-brand-600 text-white font-bold py-3.5 rounded-xl transition-colors"
+            >
+              Get Pro Bundle — $329
+            </a>
+          </div>
+        </div>
+
+        <!-- Business Licence callout -->
+        <div
+          class="mt-6 border border-gray-200 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h4 class="font-bold text-gray-900 mb-1">Business Licence</h4>
+            <p class="text-gray-600 text-sm">
+              For bookkeepers, accountants, and business advisors who want to offer ClearCompliance
+              to clients. Includes white-label materials and the partner portal.
+            </p>
+          </div>
+          <a
+            href="mailto:hello@clearcompliance.com.au?subject=Business%20Licence%20Enquiry"
+            class="flex-shrink-0 inline-flex items-center gap-2 border border-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-xl hover:border-gray-400 transition-colors text-sm"
+          >
+            Enquire
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 8l4 4m0 0l-4 4m4-4H3"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FAQ ─────────────────────────────────────────────────────── -->
+    <section id="faq" class="py-20 px-4 sm:px-6 bg-gray-50">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-10 text-center">
+          Frequently asked questions
+        </h2>
+        <div class="space-y-4">
+          <details class="bg-white border border-gray-200 rounded-2xl p-6 group">
+            <summary
+              class="flex items-center justify-between cursor-pointer font-semibold text-gray-900 list-none"
+            >
+              Is this tax advice?
+              <svg
+                class="w-5 h-5 text-gray-500 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              No. ClearCompliance is general educational content about Australian tax obligations.
+              It is not personalised tax advice and does not create a professional relationship
+              between you and ClearCompliance. For advice specific to your circumstances, always
+              consult a registered tax agent or BAS agent.
+            </p>
+          </details>
+          <details class="bg-white border border-gray-200 rounded-2xl p-6 group">
+            <summary
+              class="flex items-center justify-between cursor-pointer font-semibold text-gray-900 list-none"
+            >
+              Who is this for?
+              <svg
+                class="w-5 h-5 text-gray-500 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              Australian sole traders, small business owners, tradies, cafe operators, online
+              sellers, and freelancers — anyone running a micro-business who wants to understand
+              their tax obligations without a degree in accounting. If you've got more than 50
+              employees or complex group structures, you probably need a full-service accountant
+              rather than a course.
+            </p>
+          </details>
+          <details class="bg-white border border-gray-200 rounded-2xl p-6 group">
+            <summary
+              class="flex items-center justify-between cursor-pointer font-semibold text-gray-900 list-none"
+            >
+              Can I go at my own pace?
+              <svg
+                class="w-5 h-5 text-gray-500 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              Yes. There are no deadlines, no live sessions, and no expiry on your access. Work
+              through modules when it suits you. Most people complete one module per week over seven
+              weeks, but you're free to binge them all in a weekend or take it slowly across a few
+              months.
+            </p>
+          </details>
+          <details class="bg-white border border-gray-200 rounded-2xl p-6 group">
+            <summary
+              class="flex items-center justify-between cursor-pointer font-semibold text-gray-900 list-none"
+            >
+              I'm not yet registered for GST. Is this still useful?
+              <svg
+                class="w-5 h-5 text-gray-500 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              Absolutely. Module 1 explains exactly when you cross the $75,000 threshold and what
+              you need to do — so you can prepare before the ATO requires you to act. Starting the
+              buffer habit before you're required to is actually the ideal time. No catch-up
+              required.
+            </p>
+          </details>
+          <details class="bg-white border border-gray-200 rounded-2xl p-6 group">
+            <summary
+              class="flex items-center justify-between cursor-pointer font-semibold text-gray-900 list-none"
+            >
+              Do I still need an accountant?
+              <svg
+                class="w-5 h-5 text-gray-500 transition-transform group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </summary>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              ClearCompliance is designed to make you a more informed client — not to replace your
+              accountant. Understanding your obligations means fewer surprises, better questions,
+              and more productive conversations with your tax professional. Most business owners who
+              use ClearCompliance keep their accountant and get more value from each meeting.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FINAL CTA ────────────────────────────────────────────────── -->
+    <section class="py-20 px-4 sm:px-6 bg-brand-500">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">
+          Your next BAS is coming.<br />Be ready for it.
+        </h2>
+        <p class="text-blue-100 text-lg mb-10">
+          Seven modules. One system. No surprises. Start today for $179.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <!-- REPLACE href with your Stripe Payment Link for Core Course -->
+          <a
+            href="https://buy.stripe.com/REPLACE_CORE_URL"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-brand-600 font-bold px-8 py-4 rounded-xl text-lg hover:bg-blue-50 transition-colors"
+          >
+            Get Core Course — $179
+          </a>
+          <!-- REPLACE href with your Stripe Payment Link for Pro Bundle -->
+          <a
+            href="https://buy.stripe.com/REPLACE_PRO_URL"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-700 text-white font-bold px-8 py-4 rounded-xl text-lg hover:bg-blue-900 transition-colors border border-blue-400"
+          >
+            Get Pro Bundle — $329
+          </a>
+        </div>
+        <p class="mt-5 text-blue-200 text-sm">
+          Prices include GST. One-time purchase. Immediate access after payment.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── FOOTER ───────────────────────────────────────────────────── -->
+    <footer class="bg-gray-900 text-gray-400 py-12 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-8"
+        >
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </div>
+            <span class="font-bold text-white">ClearCompliance</span>
+          </div>
+          <div class="flex gap-6 text-sm">
+            <a href="/privacy" class="hover:text-gray-200 transition-colors">Privacy Policy</a>
+            <a href="/terms" class="hover:text-gray-200 transition-colors">Terms of Service</a>
+            <a
+              href="mailto:hello@clearcompliance.com.au"
+              class="hover:text-gray-200 transition-colors"
+              >Contact</a
+            >
+          </div>
+        </div>
+        <div class="border-t border-gray-800 pt-8 space-y-3 text-xs text-gray-500">
+          <!-- ADD YOUR ABN BELOW — required for Australian consumer law -->
+          <p>ClearCompliance Pty Ltd | ABN: [INSERT ABN] | Australia</p>
+          <p>
+            ClearCompliance is general educational content about Australian tax obligations. It is
+            not personalised tax advice and does not constitute a professional relationship. Always
+            consult a registered tax agent or BAS agent for advice specific to your circumstances.
+          </p>
+          <p>
+            All prices are in Australian dollars and include GST where applicable. GST is collected
+            by ClearCompliance Pty Ltd and remitted to the Australian Taxation Office.
+          </p>
+          <p>&copy; 2026 ClearCompliance Pty Ltd. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

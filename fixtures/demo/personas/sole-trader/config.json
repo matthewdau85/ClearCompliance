@@ -1,0 +1,17 @@
+{
+  "$comment": "Demo configuration for Jordan Smith Consulting",
+  "version": "1.0",
+  "demo": {
+    "organisationId": "demo_org_soletrader",
+    "defaultUserId": "demo_org_soletrader_user_admin",
+    "fiscalYearStart": "07-01",
+    "timezone": "Australia/Sydney",
+    "currency": "AUD"
+  },
+  "taxProfile": {
+    "abn": "11222333444",
+    "gstRegistered": true,
+    "paygwRegistered": false,
+    "basLodgmentFrequency": "QUARTERLY"
+  }
+}

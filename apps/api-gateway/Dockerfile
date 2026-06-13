@@ -5,7 +5,7 @@ FROM node:20-alpine AS builder
 RUN apk add --no-cache openssl
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+RUN corepack enable && for i in 1 2 3 4 5; do corepack prepare pnpm@9.15.9 --activate && break || { echo "corepack attempt $i failed; retrying in 5s"; sleep 5; }; done
 
 WORKDIR /app
 
@@ -61,7 +61,7 @@ RUN addgroup --system --gid 1001 nodejs && \
 
 # Install pnpm (reuse builder's cached download to avoid network fetch)
 COPY --from=builder /root/.cache/node/corepack /root/.cache/node/corepack
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+RUN corepack enable && for i in 1 2 3 4 5; do corepack prepare pnpm@9.15.9 --activate && break || { echo "corepack attempt $i failed; retrying in 5s"; sleep 5; }; done
 
 WORKDIR /app
 

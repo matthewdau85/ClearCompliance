@@ -15,10 +15,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Globe, ShieldCheck, AlertTriangle } from 'lucide-react';
 
+// MC-1 fix: the previous wording falsely described the data as "de-identified".
+// State plainly that identified financial information is sent offshore.
 const CROSS_BORDER_NOTICE =
-  'This feature processes data using an AI service hosted outside Australia (Anthropic, USA). ' +
-  'By using AI features, you consent to cross-border disclosure of de-identified financial data ' +
-  'in accordance with Australian Privacy Principle 8.';
+  'This feature sends your business’s financial information — including account balances, ' +
+  'BAS/period figures and ledger context, plus any text you type — to an AI service hosted ' +
+  'outside Australia (Anthropic, USA). This is identified information, not de-identified. ' +
+  'By using AI features, you consent to this cross-border disclosure in accordance with ' +
+  'Australian Privacy Principle 8.';
 
 interface AiConsentBannerProps {
   onConsent: () => Promise<void>;
@@ -74,14 +78,15 @@ export function AiConsentBanner({ onConsent, isSubmitting }: AiConsentBannerProp
 
         <div className="space-y-3 text-sm text-muted-foreground">
           <p>
-            <strong>What data is sent:</strong> De-identified financial summaries, compliance
-            queries, and transaction descriptions. No TFN, ABN, or personally identifiable
-            information is transmitted.
+            <strong>What data is sent:</strong> Your identified business’s financial information —
+            account balances, BAS/period figures, ledger context — and any text you type. This is
+            not de-identified. The product does not include Tax File Numbers in what it sends, but
+            anything you type yourself is transmitted, so do not enter TFNs or other sensitive
+            identifiers.
           </p>
           <p>
             <strong>Processing location:</strong> Anthropic (Claude API), hosted in the United
-            States. Data is encrypted in transit (TLS 1.3) and not retained by Anthropic after
-            processing.
+            States. Data is encrypted in transit (TLS 1.3).
           </p>
           <p>
             <strong>Features requiring consent:</strong> Compliance Chatbot, AI-Powered Search, and

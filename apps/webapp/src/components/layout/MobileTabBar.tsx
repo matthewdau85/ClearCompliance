@@ -73,10 +73,10 @@ const tabs: TabItem[] = [
     icon: Wallet,
     children: [
       { label: 'Periods', href: '/periods', icon: Calendar },
-      { label: 'Ledger', href: '/ledger', icon: BookOpen },
+      { label: 'Transactions', href: '/ledger', icon: BookOpen },
       { label: 'Tax Calc', href: '/tax', icon: Calculator },
       { label: 'Accounts', href: '/accounts', icon: Wallet },
-      { label: 'Allocations', href: '/allocations', icon: ArrowRightLeft },
+      { label: 'Set Aside Funds', href: '/allocations', icon: ArrowRightLeft },
       { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
       { label: 'Trust Accounts', href: '/trust', icon: Vault },
       { label: 'PayTo', href: '/payto', icon: CreditCard },
@@ -89,7 +89,7 @@ const tabs: TabItem[] = [
     children: [
       { label: 'BAS', href: '/bas', icon: Receipt },
       { label: 'Evidence', href: '/evidence', icon: FileCheck },
-      { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
+      { label: 'Tax Obligations', href: '/obligations', icon: ClipboardCheck },
       { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
       { label: 'Incidents', href: '/incidents', icon: ShieldAlert },
     ],
@@ -121,8 +121,8 @@ const tabs: TabItem[] = [
 /** Shorten long labels for compact grid cells */
 const shortLabels: Record<string, string> = {
   Reconciliation: 'Recon.',
-  Allocations: 'Alloc.',
-  Obligations: 'Oblig.',
+  'Set Aside Funds': 'Set Aside',
+  'Tax Obligations': 'Tax Oblig.',
   Integrations: 'Integr.',
 };
 

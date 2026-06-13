@@ -49,6 +49,7 @@ import { ingestSweepRoutes } from './routes/ingestSweep.js';
 import { mfaRoutes } from './routes/mfa.js';
 import { outboundPaymentRoutes } from './routes/outboundPayments.js';
 import { billingRoutes } from './routes/billing.js';
+import { stripeWebhookRoutes } from './routes/stripeWebhook.js';
 import { teamRoutes } from './routes/team.js';
 import { atoMonitorRoutes } from './routes/atoMonitor.js';
 import { sbrRoutes } from './routes/sbr.js';
@@ -60,6 +61,8 @@ import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
+import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './utils/logRedaction.js';
+import { validateEncryptionKey } from '@clearcompliance/shared';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
@@ -83,6 +86,34 @@ if (config.nodeEnv === 'production' && !config.security.jwtSecret) {
   process.exit(1);
 }
 
+// Fail-fast: connector/TFN encryption key must be present, valid, and NOT the committed dev default.
+const DEV_DEFAULT_ENCRYPTION_KEY =
+  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+if (config.nodeEnv === 'production') {
+  const connectorKey = process.env.CONNECTOR_SECRET_KEY;
+  if (!validateEncryptionKey(connectorKey)) {
+    console.error(
+      'FATAL: CONNECTOR_SECRET_KEY is required in production and must be a 64-character hex (32-byte) key. ' +
+        "Generate with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    );
+    process.exit(1);
+  }
+  // This key encrypts connector OAuth secrets and (via fallback) employee TFNs — the
+  // committed default from .env.example must never reach production.
+  const tfnKey = process.env.TFN_ENCRYPTION_KEY ?? connectorKey;
+  if (connectorKey === DEV_DEFAULT_ENCRYPTION_KEY || tfnKey === DEV_DEFAULT_ENCRYPTION_KEY) {
+    console.error(
+      'FATAL: a committed default encryption key is in use in production ' +
+        '(CONNECTOR_SECRET_KEY / TFN_ENCRYPTION_KEY). Rotate to a freshly generated 32-byte key before deploying.',
+    );
+    process.exit(1);
+  }
+  if (process.env.TFN_ENCRYPTION_KEY && !validateEncryptionKey(process.env.TFN_ENCRYPTION_KEY)) {
+    console.error('FATAL: TFN_ENCRYPTION_KEY must be a 64-character hex (32-byte) key.');
+    process.exit(1);
+  }
+}
+
 // Startup warning: fallback auth mode
 if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
   console.warn(
@@ -90,6 +121,36 @@ if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
       'This is acceptable for development but MUST NOT be used in production.',
   );
 }
+
+// Log the legal-fence posture at startup. SIMULATION_MODE is the technical
+// embodiment of the trial's legal fence: when ON (the default), the service
+// layer hard-blocks real outbound payments, PayTo initiation, money-moving
+// sweep transfers, and live ATO/SBR lodgment. Make its state unmistakable in
+// the logs so an operator can never be unsure whether real money can move.
+if (config.features.simulationMode) {
+  console.log(
+    '\n' +
+      '='.repeat(60) +
+      '\nSIMULATION_MODE: ON — real money movement and live ATO lodgment are\n' +
+      'BLOCKED at the service layer. Buffer math, periods and evidence run\n' +
+      'normally. This is the required posture for the fenced trial.\n' +
+      '='.repeat(60) +
+      '\n',
+  );
+} else {
+  console.warn(
+    '\n' +
+      '!'.repeat(60) +
+      '\nSIMULATION_MODE: OFF — REAL outbound payments, PayTo initiation and\n' +
+      'live ATO/SBR lodgment are ENABLED. Only run this once the regulatory\n' +
+      'track (AFSL/payments partner, AUSTRAC, ATO DSP, TPB) has cleared.\n' +
+      '!'.repeat(60) +
+      '\n',
+  );
+}
+console.log(
+  `AI assistant surface: ${config.features.aiEnabled ? 'ENABLED' : 'DISABLED (trial default)'}`,
+);
 
 // Initialize Sentry error monitoring (only if DSN is configured)
 const sentryDsn = process.env.SENTRY_DSN;
@@ -111,7 +172,12 @@ if (sentryDsn) {
 
 async function main() {
   const app = Fastify({
-    logger: { level: config.server.logLevel },
+    logger: {
+      level: config.server.logLevel,
+      // Privacy/PII protection (audit fix H1): redact TFNs, passwords,
+      // tokens and auth headers from all log records.
+      redact: { paths: LOG_REDACT_PATHS, censor: LOG_REDACT_CENSOR },
+    },
     // Security: Limit request body size to prevent DoS
     bodyLimit: 1048576, // 1MB max body size
     // Security: Disable request logging of sensitive data
@@ -307,6 +373,10 @@ async function main() {
     },
     { prefix: '/v1' },
   );
+
+  // Stripe webhook — registered outside /v1 and without JWT middleware.
+  // Stripe requires the raw body for signature verification.
+  await app.register(stripeWebhookRoutes);
 
   app.setErrorHandler(errorHandler);
 

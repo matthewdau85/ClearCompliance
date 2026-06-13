@@ -95,7 +95,7 @@ export function AuditPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Audit Log</h1>
           <p className="text-muted-foreground">
-            A permanent, tamper-proof record of all activity in your account.
+            A permanent, tamper-evident record of all activity in your account.
           </p>
         </div>
         <div className="flex items-center gap-2">

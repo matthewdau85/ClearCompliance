@@ -40,6 +40,7 @@ import {
 import { useApiClient } from '@/api/hooks';
 import { formatCurrency, formatDate, formatPercent } from '@/lib/utils';
 import { useIsReadOnly } from '@/contexts/AuthContext';
+import { SIMULATION_MODE } from '@/lib/trialConfig';
 
 export function PeriodDetailPage() {
   const client = useApiClient();
@@ -85,6 +86,44 @@ export function PeriodDetailPage() {
     ),
   };
 
+  // Locking triggers an auto-sweep that moves the calculated tax amounts into
+  // the trust accounts. Surface what will be swept BEFORE the user confirms.
+  const sweepRecommendations = (allocation?.recommendations ?? []).filter(
+    (r) => r.recommendedAllocationCents > 0,
+  );
+  const sweepTotalCents = sweepRecommendations.reduce(
+    (sum, r) => sum + r.recommendedAllocationCents,
+    0,
+  );
+  const willSweep = sweepTotalCents > 0;
+
+  const sweepPreview =
+    sweepRecommendations.length > 0 ? (
+      <div className="space-y-2 text-sm">
+        <p className="text-muted-foreground">
+          {SIMULATION_MODE
+            ? 'Locking will simulate transferring these tax amounts into your trust accounts (no real money moves during the trial):'
+            : 'Locking will transfer these tax amounts into your trust accounts:'}
+        </p>
+        {sweepRecommendations.map((r) => (
+          <div key={r.taxType} className="flex justify-between">
+            <span>{r.taxType}</span>
+            <span className="font-medium">{formatCurrency(r.recommendedAllocationCents)}</span>
+          </div>
+        ))}
+        <div className="flex justify-between border-t pt-2 font-semibold">
+          <span>Total {SIMULATION_MODE ? 'simulated ' : ''}sweep</span>
+          <span>{formatCurrency(sweepTotalCents)}</span>
+        </div>
+      </div>
+    ) : undefined;
+
+  const sweepWarningLine = willSweep
+    ? SIMULATION_MODE
+      ? ` Locking will also trigger an auto-sweep that simulates transferring ${formatCurrency(sweepTotalCents)} into your trust accounts — during this simulation trial no real money is moved and nothing is lodged with the ATO.`
+      : ` Locking will also trigger an auto-sweep that transfers ${formatCurrency(sweepTotalCents)} into your trust accounts. This cannot be undone without reopening the period.`
+    : '';
+
   if (periodLoading) {
     return (
       <div className="flex items-center justify-center h-64" role="status" aria-busy="true">
@@ -129,8 +168,10 @@ export function PeriodDetailPage() {
       if (byTaxType.GST) parts.push(`GST: ${formatCurrency(byTaxType.GST)}`);
       if (byTaxType.SUPER) parts.push(`Super: ${formatCurrency(byTaxType.SUPER)}`);
       toast.success(
-        'Auto-sweep complete',
-        `Auto-swept ${allocationsCreated} allocations (${parts.join(', ')})`,
+        SIMULATION_MODE ? 'Auto-sweep complete (simulated)' : 'Auto-sweep complete',
+        `${SIMULATION_MODE ? 'Simulated sweep of' : 'Auto-swept'} ${allocationsCreated} allocations (${parts.join(', ')})${
+          SIMULATION_MODE ? ' — no real money moved.' : ''
+        }`,
       );
     }
 
@@ -310,9 +351,16 @@ export function PeriodDetailPage() {
         title={`Lock Period: ${period.periodType}`}
         description={`${formatDate(period.startDate)} - ${formatDate(period.endDate)}`}
         scope={lockScope}
+        deltaPreview={sweepPreview}
         warningLevel="warning"
-        warningMessage="This action cannot be undone. Once locked, the period snapshot will be permanently sealed. You will need to reopen the period to make any changes, which will increment the version number."
-        confirmLabel="Lock Period"
+        warningMessage={`This action cannot be undone. Once locked, the period snapshot will be permanently sealed and you will need to reopen the period to make any changes, which will increment the version number.${sweepWarningLine}`}
+        confirmLabel={SIMULATION_MODE && willSweep ? 'Lock & Simulate Sweep' : 'Lock Period'}
+        requireCheckbox={willSweep}
+        checkboxLabel={
+          SIMULATION_MODE
+            ? `I understand that locking seals this period and simulates sweeping ${formatCurrency(sweepTotalCents)} into my trust accounts (no real money moves during the trial).`
+            : `I understand that locking seals this period and sweeps ${formatCurrency(sweepTotalCents)} into my trust accounts, and cannot be undone without reopening.`
+        }
         onConfirm={() => handleLock(false)}
       />
 
@@ -323,8 +371,9 @@ export function PeriodDetailPage() {
         title={`Force Lock Period: ${period.periodType}`}
         description={`${formatDate(period.startDate)} - ${formatDate(period.endDate)}`}
         scope={lockScope}
+        deltaPreview={sweepPreview}
         warningLevel="critical"
-        warningMessage={`You are about to force-lock this period despite reconciliation issues: ${reconciliation?.lockBlockReason || 'Unknown issues'}. This may result in compliance violations. Only proceed if you have documented approval.`}
+        warningMessage={`You are about to force-lock this period despite reconciliation issues: ${reconciliation?.lockBlockReason || 'Unknown issues'}. This may result in compliance violations. Only proceed if you have documented approval.${sweepWarningLine}`}
         confirmLabel="Force Lock Period"
         requireCheckbox={true}
         checkboxLabel="I understand this action may result in compliance issues and have documented approval to proceed"

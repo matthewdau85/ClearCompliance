@@ -206,7 +206,11 @@ const SignupSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   email: z.string().email(),
   password: z.string().min(8).max(128),
-  acceptTerms: z.boolean().optional(),
+  // APP 5 (audit fix): terms acceptance must be enforced at the API, not just
+  // the UI. Require an explicit `true` so a direct API call cannot bypass it.
+  acceptTerms: z.boolean().refine((v) => v === true, {
+    message: 'You must accept the terms and conditions to sign up',
+  }),
 });
 
 const LoginSchema = z.object({
@@ -249,9 +253,9 @@ export async function authRoutes(fastify: FastifyInstance) {
             name: { type: 'string' },
             email: { type: 'string', format: 'email' },
             password: { type: 'string', minLength: 8 },
-            acceptTerms: { type: 'boolean' },
+            acceptTerms: { type: 'boolean', const: true },
           },
-          required: ['orgName', 'email', 'password'],
+          required: ['orgName', 'email', 'password', 'acceptTerms'],
         },
       },
     },

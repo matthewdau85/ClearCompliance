@@ -1,0 +1,19 @@
+{
+  "$comment": "Demo users for PixelGoods Online. All passwords: Demo123!",
+  "users": [
+    {
+      "id": "demo_org_onlineseller_user_owner",
+      "email": "owner@online-seller.demo.clearcompliance.local",
+      "role": "OWNER",
+      "name": "PixelGoods Online Owner",
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
+    },
+    {
+      "id": "demo_org_onlineseller_user_admin",
+      "email": "admin@online-seller.demo.clearcompliance.local",
+      "role": "ADMIN",
+      "name": "PixelGoods Online Admin",
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
+    }
+  ]
+}

@@ -119,6 +119,13 @@ export class AtoCallbackService {
       return { verified: true, error: 'Submission not found for receipt ID', payload };
     }
 
+    // Idempotency: once a submission has reached a terminal status, a repeat callback
+    // for the same receipt is a duplicate delivery — do not re-apply side effects
+    // (BasReturn update, audit event).
+    if (submission.status === 'ACCEPTED' || submission.status === 'REJECTED') {
+      return { verified: true, payload };
+    }
+
     // Update submission status
     const updateData: Record<string, unknown> = {
       respondedAt: new Date(payload.processedAt),

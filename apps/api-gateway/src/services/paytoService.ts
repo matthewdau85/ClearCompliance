@@ -16,7 +16,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
-import { sha256 } from '@clearcompliance/shared';
+import { sha256, isSimulationMode } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
 
 export class PayToService {
@@ -73,8 +73,14 @@ export class PayToService {
 
     // In production: agreement starts as PENDING, awaiting bank authorisation.
     // In mock mode: auto-activate after a simulated delay (immediate for now).
+    //
+    // SIMULATION_MODE FENCE — when the legal fence is on, NO real PayTo mandate
+    // is ever initiated against a live NPP/bank rail, regardless of the provider
+    // the caller requested. We force the simulated (mock) path so the workflow
+    // can be walked end-to-end without contacting a real payments partner.
+    const simulation = isSimulationMode();
     const isMockMode =
-      data.provider.toUpperCase().includes('MOCK') || data.provider === 'PAYTO-MOCK';
+      data.provider.toUpperCase().includes('MOCK') || data.provider === 'PAYTO-MOCK' || simulation;
     const status = isMockMode ? 'ACTIVE' : 'PENDING';
 
     const agreement = await this.prisma.payToAgreement.create({
@@ -105,6 +111,7 @@ export class PayToService {
         status,
         maxAmountCents: data.maxAmountCents,
         frequency: data.frequency ?? 'QUARTERLY',
+        simulated: simulation,
       },
     });
 
@@ -255,9 +262,13 @@ export class PayToService {
       // 2. Generate payment reference
       const paymentRef = `PAY-${sha256(`${agreementId}-${basReturnId}-${Date.now()}`).substring(0, 12).toUpperCase()}`;
 
-      // 3. In MOCK mode, auto-settle the payment; in production, submit for settlement
+      // 3. In MOCK mode, auto-settle the payment; in production, submit for settlement.
+      //    SIMULATION_MODE FENCE: when the fence is on, force the simulated path so
+      //    the payment is never submitted to a real NPP/bank rail (no real money
+      //    moves), regardless of the agreement's provider.
       const now = new Date();
-      const isMockMode = agreement.provider?.toUpperCase().includes('MOCK') || false;
+      const simulation = isSimulationMode();
+      const isMockMode = agreement.provider?.toUpperCase().includes('MOCK') || simulation;
       const paymentStatus = isMockMode ? 'SETTLED' : 'SUBMITTED';
       const settledAt = isMockMode ? now : null;
 
@@ -305,6 +316,7 @@ export class PayToService {
           paymentRef,
           status: paymentStatus,
           mandateId: agreement.mandateId,
+          simulated: simulation,
         },
       });
 
@@ -339,6 +351,11 @@ export class PayToService {
       where: { mandateId },
     });
     if (!agreement) throw new Error(`Agreement not found for mandate ${mandateId}`);
+
+    // Idempotency: a duplicate webhook for a status we are already in is a safe no-op.
+    if (agreement.status === newStatus) {
+      return agreement;
+    }
 
     const oldStatus = agreement.status;
     const updated = await this.prisma.payToAgreement.update({
@@ -375,6 +392,12 @@ export class PayToService {
       where: { paymentRef },
     });
     if (!payment) throw new Error(`Payment not found for ref ${paymentRef}`);
+
+    // Idempotency: a duplicate webhook for a status we are already in is a safe no-op.
+    // Prevents a redelivered SETTLED event from re-marking the linked BAS as paid.
+    if (payment.status === newStatus) {
+      return payment;
+    }
 
     const oldStatus = payment.status;
     const updateData: Record<string, unknown> = { status: newStatus };

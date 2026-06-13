@@ -20,10 +20,11 @@ import {
   usePeriods,
   useApiClient,
 } from '@/api/hooks';
-import { useToast } from '@/components/shared';
+import { useToast, IrreversibleActionModal, SimulatedBadge, EmptyState } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
 import { formatCurrency } from '@/lib/utils';
+import { SIMULATION_MODE, SIMULATED_ACTION_NOTE } from '@/lib/trialConfig';
 import { Vault, Shield, Receipt, Users } from 'lucide-react';
 import {
   AreaChart,
@@ -88,13 +89,12 @@ export function TrustAccountsPage() {
   const [fundAccountId, setFundAccountId] = useState('');
   const [fundAmount, setFundAmount] = useState('');
   const [fundPeriodId, setFundPeriodId] = useState('');
+  const [showFundConfirm, setShowFundConfirm] = useState(false);
 
   // Create trust account state
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createName, setCreateName] = useState('');
   const [createTaxType, setCreateTaxType] = useState('PAYGW');
-  const [createBSB, setCreateBSB] = useState('');
-  const [createAccountNumber, setCreateAccountNumber] = useState('');
 
   // Compute per-designation balances from summary accounts
   const paygwBalance = useMemo(
@@ -124,11 +124,19 @@ export function TrustAccountsPage() {
     }));
   }, [accounts]);
 
-  const handleFund = async () => {
+  const handleFundClick = () => {
     if (!fundAccountId || !fundAmount || !fundPeriodId) {
       showError('Validation Error', 'Please fill in all fields');
       return;
     }
+    if (!(parseFloat(fundAmount) > 0)) {
+      showError('Validation Error', 'Amount must be greater than zero');
+      return;
+    }
+    setShowFundConfirm(true);
+  };
+
+  const handleFund = async () => {
     try {
       await fundAccount.mutateAsync({
         accountId: fundAccountId,
@@ -136,7 +144,13 @@ export function TrustAccountsPage() {
         periodId: fundPeriodId,
         description: 'Manual trust account funding',
       });
-      success('Account Funded', 'Trust account has been funded successfully');
+      success(
+        SIMULATION_MODE ? 'Account Funded (simulated)' : 'Account Funded',
+        SIMULATION_MODE
+          ? 'Trust account balance updated in the simulation — no real money moved.'
+          : 'Trust account has been funded successfully',
+      );
+      setShowFundConfirm(false);
       setShowFundForm(false);
       setFundAccountId('');
       setFundAmount('');
@@ -145,6 +159,8 @@ export function TrustAccountsPage() {
       showError('Funding Failed', err instanceof Error ? err.message : 'Unknown error');
     }
   };
+
+  const fundAccountName = accounts.find((a) => a.accountId === fundAccountId)?.name ?? '';
 
   const taxTypeToCode = (type: string): string => {
     switch (type) {
@@ -164,10 +180,6 @@ export function TrustAccountsPage() {
       showError('Validation Error', 'Account name is required');
       return;
     }
-    if (createBSB && !/^\d{6}$/.test(createBSB)) {
-      showError('Validation Error', 'BSB must be exactly 6 digits');
-      return;
-    }
     try {
       await client.createAccount({
         name: createName,
@@ -179,8 +191,6 @@ export function TrustAccountsPage() {
       setShowCreateForm(false);
       setCreateName('');
       setCreateTaxType('PAYGW');
-      setCreateBSB('');
-      setCreateAccountNumber('');
     } catch (err) {
       showError('Creation Failed', err instanceof Error ? err.message : 'Unknown error');
     }
@@ -310,29 +320,11 @@ export function TrustAccountsPage() {
                   <option value="SUPER">Super (2330)</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">BSB (optional)</label>
-                <input
-                  type="text"
-                  value={createBSB}
-                  onChange={(e) => setCreateBSB(e.target.value.replace(/\D/g, ''))}
-                  placeholder="063021"
-                  maxLength={6}
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Account Number (optional)</label>
-                <input
-                  type="text"
-                  value={createAccountNumber}
-                  onChange={(e) => setCreateAccountNumber(e.target.value)}
-                  placeholder="12345678"
-                  maxLength={12}
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-background"
-                />
-              </div>
             </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Trust accounts are designated ledgers for setting aside tax funds. Linking a real bank
+              account (BSB / account number) is not part of the simulation trial.
+            </p>
             <div className="mt-4">
               <Button onClick={handleCreate}>Create Account</Button>
             </div>
@@ -344,7 +336,10 @@ export function TrustAccountsPage() {
       {showFundForm && !isReadOnly && (
         <Card>
           <CardHeader>
-            <CardTitle>Fund Trust Account</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Fund Trust Account
+              <SimulatedBadge />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -395,7 +390,7 @@ export function TrustAccountsPage() {
               </div>
             </div>
             <div className="mt-4">
-              <Button onClick={handleFund} disabled={fundAccount.isPending}>
+              <Button onClick={handleFundClick} disabled={fundAccount.isPending}>
                 {fundAccount.isPending ? 'Processing...' : 'Fund Account'}
               </Button>
             </div>
@@ -412,7 +407,22 @@ export function TrustAccountsPage() {
           {loadingAccounts ? (
             <p className="text-muted-foreground text-sm">Loading accounts...</p>
           ) : accounts.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No trust accounts found.</p>
+            <EmptyState
+              icon={Vault}
+              title="No trust accounts yet"
+              description="Create a designated trust account to set aside PAYGW, GST or Super for each period."
+              action={
+                isReadOnly
+                  ? undefined
+                  : {
+                      label: 'Create Account',
+                      onClick: () => {
+                        setShowCreateForm(true);
+                        setShowFundForm(false);
+                      },
+                    }
+              }
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label="Trust accounts">
@@ -518,6 +528,26 @@ export function TrustAccountsPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Fund confirmation (focus-trapped, simulated) */}
+      <IrreversibleActionModal
+        isOpen={showFundConfirm}
+        onClose={() => setShowFundConfirm(false)}
+        title={SIMULATION_MODE ? 'Confirm funding (simulated)' : 'Confirm funding'}
+        description={fundAccountName ? `Funding ${fundAccountName}` : undefined}
+        scope={{
+          accountsCount: 1,
+          totalCreditsCents: fundAmount ? Math.round(parseFloat(fundAmount) * 100) : 0,
+        }}
+        warningLevel="warning"
+        warningMessage={
+          SIMULATION_MODE
+            ? `This will move ${fundAmount ? formatCurrency(Math.round(parseFloat(fundAmount) * 100)) : ''} into this trust account. ${SIMULATED_ACTION_NOTE}`
+            : `This will move ${fundAmount ? formatCurrency(Math.round(parseFloat(fundAmount) * 100)) : ''} into this trust account.`
+        }
+        confirmLabel={fundAccount.isPending ? 'Processing...' : 'Fund Account'}
+        onConfirm={handleFund}
+      />
     </div>
   );
 }

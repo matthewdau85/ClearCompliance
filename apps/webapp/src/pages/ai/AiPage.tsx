@@ -25,10 +25,11 @@ import {
   useApiClient,
   useOrgSettings,
 } from '@/api/hooks';
-import { useToast, HelpPanel } from '@/components/shared';
+import { useToast, HelpPanel, EmptyState } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { AiConsentBanner } from '@/components/ai/AiConsentBanner';
 import { formatCurrency, formatLabel } from '@/lib/utils';
+import { AI_ENABLED } from '@/lib/trialConfig';
 import type { AiChatMessage } from '@/api/client';
 import {
   MessageSquare,
@@ -41,6 +42,10 @@ import {
   ArrowUpRight,
   ArrowDownRight,
 } from 'lucide-react';
+
+/** Standing per-answer disclaimer attached to every assistant message (F17). */
+const AI_ANSWER_DISCLAIMER =
+  'General information only — not tax, financial or legal advice. Check with a registered tax agent before acting.';
 
 type Tab = 'chatbot' | 'anomalies' | 'forecast' | 'search';
 
@@ -76,13 +81,26 @@ export function AiPage() {
         <HelpPanel pageId="ai" />
       </div>
 
+      {/* AI disabled for the trial — degrade gracefully, no dead UI */}
+      {!AI_ENABLED && (
+        <Card>
+          <CardContent className="py-4">
+            <EmptyState
+              icon={Bot}
+              title="AI assistant is unavailable during the trial"
+              description="The AI features are turned off for this simulation trial. The rest of the app — periods, allocations, reconciliation and evidence — works as normal. AI will be enabled in a later release once the not-advice boundary is independently reviewed."
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Cross-border consent gate */}
-      {!hasConsented && (
+      {AI_ENABLED && !hasConsented && (
         <AiConsentBanner onConsent={handleConsent} isSubmitting={consentMutation.isPending} />
       )}
 
       {/* AI features (shown after consent) */}
-      {hasConsented && (
+      {AI_ENABLED && hasConsented && (
         <>
           {/* Advisory Disclaimer */}
           <div
@@ -277,6 +295,11 @@ function ChatbotSection({
                   }`}
                 >
                   {msg.content}
+                  {msg.role === 'assistant' && (
+                    <p className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700 text-[11px] leading-snug text-muted-foreground">
+                      {AI_ANSWER_DISCLAIMER}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

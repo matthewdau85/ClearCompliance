@@ -28,9 +28,11 @@ import {
   ATO_PAGE_CONTEXT,
   DetailPanel,
   DetailRow,
+  SimulatedBadge,
 } from '@/components/shared';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatLabel, formatDate } from '@/lib/utils';
+import { SIMULATION_MODE } from '@/lib/trialConfig';
 // PayToAgreement and PayToPayment types inferred from hook return values
 import {
   PieChart,
@@ -156,9 +158,14 @@ export function PayToPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">PayTo Agreements</h1>
+        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+          PayTo Agreements
+          <SimulatedBadge />
+        </h1>
         <p className="text-muted-foreground">
-          Set up automatic payments for your ATO tax bills using PayTo.
+          {SIMULATION_MODE
+            ? 'Preview automatic payments for your ATO tax bills using PayTo. During the simulation trial these agreements are mocked — no real direct debit is created and no money moves.'
+            : 'Set up automatic payments for your ATO tax bills using PayTo.'}
         </p>
       </div>
 

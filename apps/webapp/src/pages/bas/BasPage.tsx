@@ -679,7 +679,11 @@ export function BasPage() {
           <MobileBasView
             bas={selectedBas}
             onLodge={
-              selectedBas.status === 'PREPARED' ? () => handleLodge(selectedBas.id) : undefined
+              // TODO: shared BasReturn.status union has no 'PREPARED' member; cast preserves the
+              // existing "lodge when prepared" behaviour until the status enum is reconciled.
+              (selectedBas.status as string) === 'PREPARED'
+                ? () => handleLodge(selectedBas.id)
+                : undefined
             }
             lodgeLoading={lodgeBas.isPending}
             isReadOnly={isReadOnly}

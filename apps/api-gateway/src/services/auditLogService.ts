@@ -67,10 +67,14 @@ export class AuditLogService {
     // Acquire per-org advisory lock to serialize concurrent audit writes
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${payload.organisationId}))`;
 
-    // Get previous event hash for chaining
+    // Get previous event hash for chaining.
+    // C9: order by the monotonic `seq`, not `createdAt`. now() is
+    // transaction-scoped, so multiple events written in one transaction share a
+    // createdAt; ordering by createdAt could pick the wrong "previous" event and
+    // produce a chain that later verifies as tampered. `seq` is insertion-true.
     const previousEvent = await tx.auditLog.findFirst({
       where: { organisationId: payload.organisationId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { seq: 'desc' },
       select: { currentHash: true },
     });
 
@@ -144,10 +148,14 @@ export class AuditLogService {
    * recomputes hashes to detect tampering.
    */
   async verifyChain(organisationId: string): Promise<ChainVerificationResult> {
-    // Fetch all events in chronological order
+    // Fetch all events in deterministic chain order.
+    // C9: order by the monotonic `seq` (insertion-true) so verification matches
+    // the order in which the chain was written. Ordering by `createdAt` is
+    // non-deterministic for events sharing a transaction-scoped timestamp and
+    // could report a valid chain as tampered.
     const events = await this.prisma.auditLog.findMany({
       where: { organisationId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { seq: 'asc' },
     });
 
     if (events.length === 0) {
@@ -209,6 +217,36 @@ export class AuditLogService {
       totalEvents: events.length,
       verifiedEvents,
     };
+  }
+
+  /**
+   * Verify the hash chain for every organisation that has audit events.
+   *
+   * Scheduled verification entry point (C9): run on a timer so the evidence
+   * guarantee is actively monitored rather than only checked on demand. Returns
+   * a summary and the list of any organisations whose chain failed, so the
+   * caller can alert.
+   */
+  async verifyAllChains(): Promise<{
+    organisationsChecked: number;
+    failed: Array<{ organisationId: string; result: ChainVerificationResult }>;
+  }> {
+    // Distinct organisation IDs present in the audit log.
+    const orgs = await this.prisma.auditLog.findMany({
+      distinct: ['organisationId'],
+      select: { organisationId: true },
+    });
+
+    const failed: Array<{ organisationId: string; result: ChainVerificationResult }> = [];
+
+    for (const { organisationId } of orgs) {
+      const result = await this.verifyChain(organisationId);
+      if (!result.valid) {
+        failed.push({ organisationId, result });
+      }
+    }
+
+    return { organisationsChecked: orgs.length, failed };
   }
 
   /**

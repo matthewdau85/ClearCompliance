@@ -1,0 +1,47 @@
+{
+  "id": "demo_org_tradie_scenario_payroll_q1_2026",
+  "name": "Q1 2026 Payroll",
+  "description": "Deterministic payroll (PAYGW) for demo_org_tradie",
+  "periodId": "demo_org_tradie_period_2026_q1",
+  "events": [
+    {
+      "id": "demo_org_tradie_ev_pay_001",
+      "connectorType": "PAYROLL_SYSTEM",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-01-31T00:00:00.000Z",
+      "data": {
+        "payRunId": "demo_org_tradie-PR1",
+        "employeeCount": 2,
+        "grossPayCents": 2200000,
+        "paygwWithheldCents": 550000,
+        "netPayCents": 1650000
+      }
+    },
+    {
+      "id": "demo_org_tradie_ev_pay_002",
+      "connectorType": "PAYROLL_SYSTEM",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-02-28T00:00:00.000Z",
+      "data": {
+        "payRunId": "demo_org_tradie-PR2",
+        "employeeCount": 2,
+        "grossPayCents": 2200000,
+        "paygwWithheldCents": 550000,
+        "netPayCents": 1650000
+      }
+    },
+    {
+      "id": "demo_org_tradie_ev_pay_003",
+      "connectorType": "PAYROLL_SYSTEM",
+      "eventType": "PAYROLL_RUN",
+      "effectiveDate": "2026-03-31T00:00:00.000Z",
+      "data": {
+        "payRunId": "demo_org_tradie-PR3",
+        "employeeCount": 2,
+        "grossPayCents": 2200000,
+        "paygwWithheldCents": 550000,
+        "netPayCents": 1650000
+      }
+    }
+  ]
+}

@@ -26,24 +26,30 @@ export function AccessibleChart({ label, summary, tableData, children }: Accessi
   return (
     <div role="figure" aria-label={label}>
       {children}
-      {/* Screen-reader-only data table */}
-      <table className="sr-only">
-        <caption>{summary || label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Category</th>
-            <th scope="col">Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tableData.map((row, i) => (
-            <tr key={i}>
-              <td>{row.label}</td>
-              <td>{row.value}</td>
+      {/* Screen-reader-only data table.
+          The sr-only class must wrap the table in a block-level <div>:
+          applied directly to a <table>, `display: table` ignores the
+          height:1px clamp, so the table keeps its full height, sits at the
+          bottom of the scrolled content, and stretches the page scroll. */}
+      <div className="sr-only">
+        <table>
+          <caption>{summary || label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Value</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {tableData.map((row, i) => (
+              <tr key={i}>
+                <td>{row.label}</td>
+                <td>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {/* Visible data table disclosure for keyboard/non-visual users */}
       <details className="mt-2">
         <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">

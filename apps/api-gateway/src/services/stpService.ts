@@ -14,6 +14,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { TfnService } from './tfnService.js';
 
 export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CASUAL' | 'LABOUR_HIRE';
 export type EmploymentBasis = 'ONGOING' | 'FIXED_TERM' | 'SEASONAL';
@@ -117,6 +118,29 @@ export class StpService {
       throw new Error(`Invalid residencyStatus: ${input.residencyStatus}`);
     }
 
+    // C3 FIX — never persist a plaintext TFN. Route all TFN writes through the
+    // encryption service to `tfnEncrypted` + `tfnMasked`; the plaintext `tfn`
+    // column is left null (and is dropped/deprecated by migration). Fail CLOSED:
+    // if no encryption key is configured we refuse to store the TFN rather than
+    // silently writing it in the clear.
+    let tfnEncrypted: string | undefined;
+    let tfnMasked: string | undefined;
+    const rawTfn = input.tfn?.replace(/\s/g, '');
+    if (rawTfn) {
+      const tfnService = new TfnService(this.prisma);
+      if (!tfnService.isEncryptionAvailable()) {
+        throw new Error(
+          'Cannot store employee TFN: encryption key not configured. ' +
+            'Set TFN_ENCRYPTION_KEY (or CONNECTOR_SECRET_KEY) before creating employees with a TFN.',
+        );
+      }
+      if (!tfnService.isValidTFN(rawTfn)) {
+        throw new Error('Invalid TFN format');
+      }
+      tfnEncrypted = tfnService.encryptTFN(rawTfn);
+      tfnMasked = tfnService.maskTFN(rawTfn);
+    }
+
     return this.prisma.employee.create({
       data: {
         organisationId: this.organisationId,
@@ -124,7 +148,9 @@ export class StpService {
         givenName: input.givenName.trim(),
         familyName: input.familyName.trim(),
         dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : undefined,
-        tfn: input.tfn,
+        tfn: null, // plaintext TFN never written (deprecated column)
+        tfnEncrypted,
+        tfnMasked,
         email: input.email,
         phone: input.phone,
         employmentType: input.employmentType ?? 'FULL_TIME',

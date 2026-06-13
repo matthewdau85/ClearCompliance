@@ -26,6 +26,8 @@ import { RefreshCw, Database, CheckCircle2 } from 'lucide-react';
 import type { ConnectorInfo } from '@/api/client';
 import { ConnectorConnectModal } from '../integrations/ConnectorConnectModal';
 import { validateAbn, validateAcn } from '@/lib/abnValidation';
+import { SimulatedBadge } from '@/components/shared';
+import { SIMULATION_MODE } from '@/lib/trialConfig';
 
 const STEPS = [
   'Welcome',
@@ -68,7 +70,9 @@ export function StartupWizard() {
 
   // Step 4: PayTo
   const [payToEnabled, setPayToEnabled] = useState(false);
-  const [payToProvider, setPayToProvider] = useState('MONOOVA');
+  // During the simulation trial the payment rail is mocked — force the demo
+  // provider so a participant can never arm a real direct debit.
+  const [payToProvider, setPayToProvider] = useState(SIMULATION_MODE ? 'MOCK' : 'MONOOVA');
   const [payToBSB, setPayToBSB] = useState('');
   const [payToAccount, setPayToAccount] = useState('');
   const [trustAccountName, setTrustAccountName] = useState('');
@@ -86,6 +90,7 @@ export function StartupWizard() {
   // Welcome: Sample data
   const [isLoadingSample, setIsLoadingSample] = useState(false);
   const [sampleDataLoaded, setSampleDataLoaded] = useState(false);
+  const [sampleDataError, setSampleDataError] = useState('');
 
   // MFA prompt (after completion)
   const [showMfaPrompt, setShowMfaPrompt] = useState(false);
@@ -147,11 +152,26 @@ export function StartupWizard() {
 
   const handleLoadSampleData = async () => {
     setIsLoadingSample(true);
+    setSampleDataError('');
     try {
-      await (client as any).resetDemoData?.('full-compliance');
+      const demoCapableClient = client as {
+        resetDemoData?: (scenario: string) => Promise<unknown>;
+      };
+      if (!demoCapableClient.resetDemoData) {
+        throw new Error('Sample data is not available in this environment.');
+      }
+      // Call as a method so `this` stays bound to the client — resetDemoData
+      // internally uses `this.request(...)`, and detaching it (const reset =
+      // client.resetDemoData) lost the binding, causing
+      // "Cannot read properties of undefined (reading 'request')".
+      await demoCapableClient.resetDemoData('full-compliance');
       setSampleDataLoaded(true);
-    } catch {
-      setSampleDataLoaded(true);
+    } catch (err) {
+      // Do NOT mark as loaded on failure — surface the error and keep retryable
+      // so the user is never told the workspace is seeded when it is not.
+      setSampleDataError(
+        err instanceof Error ? err.message : 'Could not load sample data. Please try again.',
+      );
     } finally {
       setIsLoadingSample(false);
     }
@@ -346,8 +366,15 @@ export function StartupWizard() {
                       ? 'Loading...'
                       : sampleDataLoaded
                         ? 'Sample Data Loaded'
-                        : 'Load Sample Data'}
+                        : sampleDataError
+                          ? 'Retry Load Sample Data'
+                          : 'Load Sample Data'}
                   </Button>
+                  {sampleDataError && (
+                    <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+                      {sampleDataError}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
@@ -549,6 +576,9 @@ export function StartupWizard() {
                     <Button
                       variant={autoIngestEnabled ? 'default' : 'outline'}
                       size="sm"
+                      role="switch"
+                      aria-checked={autoIngestEnabled}
+                      aria-label="Enable Automatic Import"
                       onClick={() => setAutoIngestEnabled(!autoIngestEnabled)}
                     >
                       {autoIngestEnabled ? 'Enabled' : 'Disabled'}
@@ -629,25 +659,51 @@ export function StartupWizard() {
           {step === 4 && (
             <>
               <CardHeader>
-                <CardTitle>PayTo Automatic Payments</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  {SIMULATION_MODE
+                    ? 'Set up automatic payments (preview)'
+                    : 'PayTo Automatic Payments'}
+                  <SimulatedBadge label="Preview" />
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-muted-foreground text-sm">
-                  PayTo is a real-time payment service that automatically pays your ATO tax bills
-                  directly from your nominated bank account.
-                </p>
+                {SIMULATION_MODE ? (
+                  <div
+                    className="rounded-lg border border-indigo-200 bg-indigo-50 dark:bg-indigo-950/20 dark:border-indigo-800 p-3 text-sm text-indigo-900 dark:text-indigo-200"
+                    role="note"
+                  >
+                    <p className="font-medium">Demo payments — no money will move.</p>
+                    <p className="mt-1 text-indigo-800 dark:text-indigo-300">
+                      This is a preview of how automatic ATO payments (PayTo) would work. During the
+                      simulation trial the payment rail is mocked: nothing you enter here authorises
+                      a real direct debit, and no funds will ever leave your bank account.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    PayTo is a real-time payment service that automatically pays your ATO tax bills
+                    directly from your nominated bank account.
+                  </p>
+                )}
 
                 <div className="rounded-lg border p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium">Enable PayTo</h4>
+                      <h4 className="font-medium">
+                        {SIMULATION_MODE ? 'Preview automatic payments' : 'Enable PayTo'}
+                      </h4>
                       <p className="text-xs text-muted-foreground">
-                        Automatic BAS payments via PayTo
+                        {SIMULATION_MODE
+                          ? 'Simulated BAS payments via PayTo (no real debit)'
+                          : 'Automatic BAS payments via PayTo'}
                       </p>
                     </div>
                     <Button
                       variant={payToEnabled ? 'default' : 'outline'}
                       size="sm"
+                      role="switch"
+                      aria-checked={payToEnabled}
+                      aria-label={SIMULATION_MODE ? 'Preview automatic payments' : 'Enable PayTo'}
                       onClick={() => setPayToEnabled(!payToEnabled)}
                     >
                       {payToEnabled ? 'Enabled' : 'Disabled'}
@@ -661,14 +717,27 @@ export function StartupWizard() {
                           Payment Provider
                         </label>
                         <select
-                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                          className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm disabled:opacity-70"
                           value={payToProvider}
                           onChange={(e) => setPayToProvider(e.target.value)}
+                          disabled={SIMULATION_MODE}
+                          aria-describedby={SIMULATION_MODE ? 'payToProviderNote' : undefined}
                         >
-                          <option value="MONOOVA">Monoova</option>
-                          <option value="ZEPTO">Zepto</option>
-                          <option value="MOCK">Mock (Demo)</option>
+                          {SIMULATION_MODE ? (
+                            <option value="MOCK">Demo (no real payments)</option>
+                          ) : (
+                            <>
+                              <option value="MONOOVA">Monoova</option>
+                              <option value="ZEPTO">Zepto</option>
+                              <option value="MOCK">Mock (Demo)</option>
+                            </>
+                          )}
                         </select>
+                        {SIMULATION_MODE && (
+                          <p id="payToProviderNote" className="mt-1 text-xs text-muted-foreground">
+                            Locked to the demo provider for the simulation trial.
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -735,13 +804,16 @@ export function StartupWizard() {
                             className="mt-1 h-4 w-4 rounded border"
                           />
                           <label htmlFor="payToConsent" className="text-sm">
-                            I authorise ClearCompliance to debit my nominated account for tax
-                            payments as they become due.
+                            {SIMULATION_MODE
+                              ? 'I understand this is a preview only. No real direct debit is set up and no money will be debited from my account during the simulation trial.'
+                              : 'I authorise ClearCompliance to debit my nominated account for tax payments as they become due.'}
                           </label>
                         </div>
                         {payToEnabled && !payToConsent && (
                           <p className="text-xs text-amber-600">
-                            Consent is required to enable PayTo automatic payments.
+                            {SIMULATION_MODE
+                              ? 'Please acknowledge this is a simulated preview to continue.'
+                              : 'Consent is required to enable PayTo automatic payments.'}
                           </p>
                         )}
                       </div>
@@ -836,9 +908,11 @@ export function StartupWizard() {
                   <div className="max-h-32 overflow-y-auto rounded bg-muted/50 p-3 text-xs text-muted-foreground">
                     <p>
                       AI features (Chatbot, Search, Categorization) process data using Anthropic's
-                      Claude API, hosted in the United States. Only de-identified financial
-                      summaries are sent — no TFN, ABN, or personal information is transmitted. Data
-                      is encrypted in transit and not retained by Anthropic after processing.
+                      Claude API, hosted in the United States. Your identified business financial
+                      information (account balances, BAS/period figures, ledger context) and any
+                      text you type are sent — this is not de-identified. The product does not
+                      include Tax File Numbers, but anything you type yourself is transmitted, so do
+                      not enter TFNs. Data is encrypted in transit (TLS).
                     </p>
                   </div>
                   <div className="flex items-start gap-2">
@@ -898,6 +972,9 @@ export function StartupWizard() {
                     <Button
                       variant={learnEnabled ? 'default' : 'outline'}
                       size="sm"
+                      role="switch"
+                      aria-checked={learnEnabled}
+                      aria-label="Enable ClearLearn"
                       onClick={() => setLearnEnabled(!learnEnabled)}
                     >
                       {learnEnabled ? 'Enabled' : 'Disabled'}

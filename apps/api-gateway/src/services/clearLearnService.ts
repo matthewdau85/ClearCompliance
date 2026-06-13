@@ -606,7 +606,8 @@ function getClearLearnCourseData() {
     {
       slug: 'evidence-packs',
       title: 'Evidence Packs & Audit Trail',
-      description: 'How ClearCompliance creates tamper-proof compliance evidence for ATO audits.',
+      description:
+        'How ClearCompliance creates tamper-evident record-keeping evidence to support ATO audits.',
       category: 'COMPLIANCE',
       difficultyLevel: 'INTERMEDIATE',
       estimatedMinutes: 35,
@@ -817,13 +818,14 @@ function getClearLearnCourseData() {
           sortOrder: 1,
           estimatedMinutes: 10,
           content:
-            '# Superannuation Guarantee\n\nEmployers must pay super for eligible employees at the SG rate.\n\n## Key Facts (2024-25)\n\n- **SG Rate**: 11.5%\n- **OTE Base**: Ordinary Time Earnings\n- **Maximum contribution base**: $65,070 per quarter\n- **Payment deadline**: 28 days after quarter end\n- **SG Charge**: Penalty for late/underpaid super\n\n## Eligibility\n\n- All employees aged 18+ (no minimum earnings threshold from 2022)\n- Under-18s who work 30+ hours per week',
+            '# Superannuation Guarantee\n\nEmployers must pay super for eligible employees at the SG rate.\n\n## Key Facts (current — from 1 July 2025)\n\n- **SG Rate**: 12% (from 1 July 2025; was 11.5% in 2024-25)\n- **OTE Base**: Ordinary Time Earnings\n- **Maximum contribution base**: indexed each financial year — check the current ATO figure\n- **Payment deadline**: 28 days after quarter end\n- **SG Charge**: Penalty for late/underpaid super\n\n*Rates change on 1 July. Always confirm the current rate on ato.gov.au.*\n\n## Eligibility\n\n- All employees aged 18+ (no minimum earnings threshold from 2022)\n- Under-18s who work 30+ hours per week',
           quizQuestions: JSON.stringify([
             {
-              question: 'What is the SG rate for 2024-25?',
-              options: ['10%', '10.5%', '11%', '11.5%'],
+              question: 'What is the current SG rate (from 1 July 2025)?',
+              options: ['10.5%', '11%', '11.5%', '12%'],
               correctIndex: 3,
-              explanation: 'The SG rate is 11.5% for the 2024-25 financial year.',
+              explanation:
+                'The SG rate is 12% from 1 July 2025 (it was 11.5% in the 2024-25 financial year).',
             },
           ]),
         },

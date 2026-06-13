@@ -223,16 +223,28 @@ export class AllocationService {
       });
     }
 
-    // Calculate GST allocations from GST_COLLECTED entries
-    // GST_COLLECTED entries already represent GST amounts
+    // Calculate GST allocations as NET GST payable = GST collected (BAS label 1A)
+    // minus GST paid / input tax credits (BAS label 1B). Buffering gross GST_COLLECTED
+    // over-funds the GST set-aside; the amount actually owed to the ATO is the net.
+    // (Mirrors the net figure already used in aiService: `gst - gstPaid`.)
     const gstCollectedEntries = entries.filter((e) => e.entryType === 'GST_COLLECTED');
-    let expectedGst = 0;
+    const gstPaidEntries = entries.filter((e) => e.entryType === 'GST_PAID');
     const gstSourceIds: string[] = [];
 
+    let gstCollectedCents = 0;
     for (const entry of gstCollectedEntries) {
-      expectedGst += entry.amountCents;
+      gstCollectedCents += entry.amountCents;
       gstSourceIds.push(entry.id);
     }
+
+    let gstPaidCents = 0;
+    for (const entry of gstPaidEntries) {
+      gstPaidCents += entry.amountCents;
+      gstSourceIds.push(entry.id);
+    }
+
+    // A net GST refund position (1B > 1A) requires no buffer, so floor at zero.
+    const expectedGst = Math.max(0, gstCollectedCents - gstPaidCents);
 
     // Current GST allocated is same as collected for designated tax accounts
     const currentGstAllocated = entries
@@ -574,11 +586,16 @@ export class AllocationService {
 
     // For designated tax accounts:
     // - Positive amounts (deposits) are always allowed
-    // - Negative amounts (withdrawals) only allowed for BAS_PAYMENT
-    if (amountCents < 0 && entryType !== 'BAS_PAYMENT') {
+    // - Negative amounts (withdrawals) only allowed for:
+    //     BAS_PAYMENT — paying the ATO
+    //     REVERSAL    — system unwinding of a prior auto-sweep when a locked
+    //                   period is reopened (offsets a specific prior entry)
+    // All other negative entries on a tax account are refused (one-way rule).
+    const ALLOWED_WITHDRAWAL_TYPES = ['BAS_PAYMENT', 'REVERSAL'];
+    if (amountCents < 0 && !ALLOWED_WITHDRAWAL_TYPES.includes(entryType)) {
       return {
         allowed: false,
-        reason: 'Only BAS payments can withdraw from designated tax accounts',
+        reason: 'Only BAS payments or system reversals can withdraw from designated tax accounts',
       };
     }
 

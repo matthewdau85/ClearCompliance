@@ -10,7 +10,7 @@
  * @module @clearcompliance/webapp
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { ContextBar } from './ContextBar';
@@ -20,6 +20,7 @@ import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import {
   DemoBanner,
   DemoWatermark,
+  SimulationBanner,
   ReadOnlyBanner,
   LegalDisclaimer,
   ApiErrorBoundary,
@@ -31,6 +32,22 @@ export function Layout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // App-shell scroll lock: while the dashboard layout is mounted, prevent the
+  // document (body) from scrolling so ONLY <main> scrolls. This kills the stray
+  // second/page-level scrollbar that let the page slide under the fixed banner
+  // and navbar. Standalone routes (login, wizard, legal) don't mount this
+  // component, so their normal page scroll is unaffected.
+  useEffect(() => {
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, []);
+
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-background">
       <a
@@ -39,6 +56,7 @@ export function Layout() {
       >
         Skip to main content
       </a>
+      <SimulationBanner />
       <DemoBanner />
       <ReadOnlyBanner />
       <ContextBar />
@@ -59,19 +77,29 @@ export function Layout() {
         {/* Main content — extra bottom padding on mobile for tab bar */}
         <main
           id="main-content"
-          className="flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 pb-20 sm:px-6 lg:px-8 lg:pb-4"
+          /* `relative` makes <main> the containing block for any absolutely
+             positioned descendants (e.g. chart screen-reader tables), so they
+             are clipped/scrolled inside main instead of escaping to <html> and
+             stretching the page — the cause of the stray bottom whitespace. */
+          className="relative flex-1 overflow-y-auto thin-scrollbar w-full px-4 py-4 pb-20 sm:px-6 lg:px-8 lg:pb-4"
           role="main"
         >
-          <Breadcrumb />
-          <ApiErrorBoundary>
-            <Outlet />
-          </ApiErrorBoundary>
+          {/* Full-height column so the legal notice sticks to the bottom on
+              short pages (no large blank gap) and follows the content on long
+              pages — scrolling always bottoms out exactly at the disclaimer. */}
+          <div className="flex min-h-full flex-col">
+            <Breadcrumb />
+            <div className="flex-1">
+              <ApiErrorBoundary>
+                <Outlet />
+              </ApiErrorBoundary>
+            </div>
+            <footer className="mt-8 border-t pt-3">
+              <LegalDisclaimer compact />
+            </footer>
+          </div>
         </main>
       </div>
-
-      <footer className="border-t bg-background px-4 py-2 sm:px-6 lg:px-8">
-        <LegalDisclaimer compact />
-      </footer>
 
       <OfflineIndicator />
       <DemoWatermark />

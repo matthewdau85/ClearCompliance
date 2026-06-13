@@ -705,11 +705,13 @@ export function IntegrationsPage() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowTransactions(null)} />
           <Card className="relative z-10 max-w-2xl w-full mx-4 max-h-[80vh] overflow-auto">
             <CardHeader>
-              <CardTitle>Imported Transactions</CardTitle>
+              <CardTitle>Sample Transactions (illustrative)</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="bg-amber-50 border border-amber-200 rounded-md p-3 mb-4 text-sm text-amber-800">
-                Sample data shown below. Connect your bank feed to import real transactions.
+                These are illustrative sample transactions to show the expected format — they are{' '}
+                <strong>not</strong> data imported from this connector. Real transactions appear in
+                your Transactions log once a bank feed has synced.
               </div>
               <div className="space-y-2">
                 {[

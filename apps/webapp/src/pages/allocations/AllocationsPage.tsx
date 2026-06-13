@@ -9,8 +9,10 @@
  * @module @clearcompliance/webapp
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { SIMULATION_MODE, SIMULATED_ACTION_NOTE } from '@/lib/trialConfig';
 import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -79,6 +81,8 @@ export function AllocationsPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [searchParams] = useSearchParams();
   const [showConfirm, setShowConfirm] = useState(false);
+  const confirmDialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(confirmDialogRef, showConfirm, () => setShowConfirm(false));
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
   const { data: allocData, isLoading: allocLoading } = useCalculateAllocations(
@@ -128,8 +132,10 @@ export function AllocationsPage() {
         })),
       });
       showSuccess(
-        'Tax Funds Moved',
-        `Transferred ${result.entriesCreated} amounts to your tax accounts. → Next: Run a balance check to verify`,
+        SIMULATION_MODE ? 'Tax Funds Moved (simulated)' : 'Tax Funds Moved',
+        `${SIMULATION_MODE ? 'Simulated transfer of' : 'Transferred'} ${result.entriesCreated} amounts to your tax accounts.${
+          SIMULATION_MODE ? ' No real money moved.' : ''
+        } → Next: Run a balance check to verify`,
       );
       markStepComplete('calculated_allocations');
       setShowConfirm(false);
@@ -368,6 +374,7 @@ export function AllocationsPage() {
       {/* Confirm Dialog */}
       {showConfirm && allocation && (
         <div
+          ref={confirmDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
@@ -384,6 +391,11 @@ export function AllocationsPage() {
                 <span className="font-semibold">{formatCurrency(allocation.totalGapCents)}</span>{' '}
                 into your dedicated tax accounts.
               </p>
+              {SIMULATION_MODE && (
+                <p className="rounded-md bg-indigo-50 dark:bg-indigo-950/20 px-3 py-2 text-xs text-indigo-800 dark:text-indigo-300">
+                  {SIMULATED_ACTION_NOTE}
+                </p>
+              )}
               <div className="space-y-2">
                 {allocation.recommendations
                   .filter((r) => r.recommendedAllocationCents > 0)

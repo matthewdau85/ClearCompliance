@@ -1,0 +1,15 @@
+# Caddy config for the ClearCompliance trial.
+# Automatic HTTPS via Let's Encrypt for the domain in $TRIAL_DOMAIN.
+#
+# The webapp container (nginx) already serves the SPA AND proxies /api/ to the
+# API gateway (see apps/webapp/nginx.conf: location /api/ -> http://api:3000/).
+# So Caddy only needs to add TLS and forward everything to the webapp, reusing
+# the exact routing that already works in docker-compose.
+#
+# Public API path through this proxy is therefore:  /api/v1/...
+# (e.g. the Xero OAuth callback is https://$TRIAL_DOMAIN/api/v1/connectors/callback/xero)
+
+{$TRIAL_DOMAIN} {
+	encode gzip
+	reverse_proxy webapp:80
+}

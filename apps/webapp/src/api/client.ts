@@ -10,8 +10,9 @@
  */
 
 // Re-exported types from shared contracts (single source of truth)
-export type { BasReturn } from '@clearcompliance/shared';
-export type { ChainVerificationResponse as AuditChainVerification } from '@clearcompliance/shared';
+import type { BasReturn, ChainVerificationResponse } from '@clearcompliance/shared';
+export type { BasReturn };
+export type AuditChainVerification = ChainVerificationResponse;
 
 // Types for API responses
 export interface Period {

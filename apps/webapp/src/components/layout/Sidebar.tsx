@@ -73,7 +73,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Dashboard', href: '/', icon: LayoutDashboard },
       { label: 'Workflow', href: '/workflow', icon: ListChecks },
       { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
-      { label: 'Obligations', href: '/obligations', icon: ClipboardCheck },
+      { label: 'Tax Obligations', href: '/obligations', icon: ClipboardCheck },
     ],
   },
   {
@@ -82,7 +82,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'Periods', href: '/periods', icon: Calendar },
       { label: 'BAS', href: '/bas', icon: Receipt },
-      { label: 'Ledger', href: '/ledger', icon: BookOpen },
+      { label: 'Transactions', href: '/ledger', icon: BookOpen },
       {
         label: 'Accounts',
         href: '/accounts',
@@ -90,7 +90,7 @@ export const navGroups: NavGroup[] = [
         roles: ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
       },
       {
-        label: 'Allocations',
+        label: 'Set Aside Funds',
         href: '/allocations',
         icon: ArrowRightLeft,
         roles: ['OWNER', 'ADMIN'],

@@ -1,7 +1,17 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+// These tests exercise the REAL payment path (gateway submission/settlement), so
+// the SIMULATION_MODE legal fence is explicitly disabled here. The fence itself
+// defaults ON in production and is covered by its own test below.
+beforeEach(() => {
+  process.env.SIMULATION_MODE = 'false';
+});
+afterEach(() => {
+  delete process.env.SIMULATION_MODE;
+});
 
 vi.mock('../utils/logger.js', () => ({
   createLogger: () => ({
@@ -197,6 +207,25 @@ describe('OutboundPaymentService', () => {
       expect(domainEvents.emit).toHaveBeenCalledWith(
         'OUTBOUND_PAYMENT_SETTLED',
         expect.objectContaining({ amountCents: 250000 }),
+      );
+    });
+
+    it('SIMULATION_MODE blocks the real outbound payment (no gateway call, status SIMULATED)', async () => {
+      // Turn the fence ON for this test only (the module default in this file is OFF).
+      process.env.SIMULATION_MODE = 'true';
+      const prisma = createMockPrisma();
+      const gateway = createMockGateway();
+      const service = new OutboundPaymentService(prisma, gateway);
+
+      const result = await service.initiatePayment(basLodgedEvent);
+
+      // Returns a clearly simulated result...
+      expect(result.status).toBe('SIMULATED');
+      // ...the payment gateway is NEVER called (no real money moves)...
+      expect(gateway.initiatePayment).not.toHaveBeenCalled();
+      // ...and the BAS return is NOT marked PAID.
+      expect(prisma.basReturn.updateMany).not.toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'PAID' }) }),
       );
     });
 

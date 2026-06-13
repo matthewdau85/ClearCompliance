@@ -10,9 +10,14 @@
  */
 
 import pino from 'pino';
+import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './logRedaction.js';
 
 const level = process.env.LOG_LEVEL || 'info';
 const format = process.env.LOG_FORMAT || 'json';
+
+// Privacy/PII protection (audit fix H1): redact sensitive fields from all
+// service-level log records, matching the Fastify root logger's policy.
+const redact = { paths: LOG_REDACT_PATHS, censor: LOG_REDACT_CENSOR };
 
 /**
  * Create a named child logger for a service.
@@ -25,8 +30,9 @@ export function createLogger(name: string): pino.Logger {
     return pino({
       name,
       level,
+      redact,
       transport: { target: 'pino-pretty', options: { colorize: true } },
     });
   }
-  return pino({ name, level });
+  return pino({ name, level, redact });
 }

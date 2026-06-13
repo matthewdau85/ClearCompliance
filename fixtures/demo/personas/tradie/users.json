@@ -1,0 +1,19 @@
+{
+  "$comment": "Demo users for BuildRight Plumbing. All passwords: Demo123!",
+  "users": [
+    {
+      "id": "demo_org_tradie_user_owner",
+      "email": "owner@tradie.demo.clearcompliance.local",
+      "role": "OWNER",
+      "name": "BuildRight Plumbing Owner",
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
+    },
+    {
+      "id": "demo_org_tradie_user_admin",
+      "email": "admin@tradie.demo.clearcompliance.local",
+      "role": "ADMIN",
+      "name": "BuildRight Plumbing Admin",
+      "passwordHash": "$2b$10$EWS5og954Lu5cPmqk95UM./l1VQQlchs6Qyb1gxJbE0WkyjrADKte"
+    }
+  ]
+}

@@ -385,6 +385,42 @@ export class SchedulerService {
       },
     });
 
+    // Scheduled audit-chain verification (C9 evidence-credibility monitor).
+    // Walks every org's hash chain and alerts (error log) on any break, so the
+    // tamper-evident guarantee is actively monitored, not just checked on demand.
+    this.registerTask({
+      id: 'verify-audit-chain',
+      name: 'Audit Chain Verification',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const { AuditLogService } = await import('./auditLogService.js');
+        const service = new AuditLogService(this.prisma);
+        const summary = await service.verifyAllChains();
+        if (summary.failed.length > 0) {
+          // ALERT: a chain failed verification — possible tampering or a write bug.
+          this.logger.error(
+            {
+              organisationsChecked: summary.organisationsChecked,
+              failedCount: summary.failed.length,
+              failed: summary.failed.map((f) => ({
+                organisationId: f.organisationId,
+                brokenAt: f.result.brokenAt,
+                verifiedEvents: f.result.verifiedEvents,
+                totalEvents: f.result.totalEvents,
+              })),
+            },
+            'AUDIT CHAIN VERIFICATION FAILED — investigate immediately',
+          );
+        } else {
+          this.logger.info(
+            { organisationsChecked: summary.organisationsChecked },
+            'Audit chain verification passed for all organisations',
+          );
+        }
+      },
+    });
+
     // Health check task
     this.registerTask({
       id: 'health-check',

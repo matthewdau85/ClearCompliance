@@ -18,7 +18,15 @@ import { usePeriods, useCreatePeriod, useAiAnomalies } from '@/api/hooks';
 import { useApiClient } from '@/api/context';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
-import { useToast, HelpPanel, ATOBanner, DetailPanel, DetailRow } from '@/components/shared';
+import {
+  useToast,
+  HelpPanel,
+  ATOBanner,
+  DetailPanel,
+  DetailRow,
+  EmptyState,
+} from '@/components/shared';
+import { Calendar } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import type { Period } from '@/api/client';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -238,9 +246,16 @@ export function PeriodsPage() {
           ) : error ? (
             <p className="text-destructive">Error loading periods</p>
           ) : periods.length === 0 ? (
-            <p className="text-muted-foreground">
-              No periods found. Create your first period to get started.
-            </p>
+            <EmptyState
+              icon={Calendar}
+              title="No periods yet"
+              description="Create your first accounting period to start tracking BAS, allocations and evidence."
+              action={
+                isReadOnly
+                  ? undefined
+                  : { label: 'Create Period', onClick: () => setShowCreate(true) }
+              }
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Periods">

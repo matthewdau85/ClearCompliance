@@ -203,7 +203,7 @@ export function EvidencePage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Evidence Packs</h1>
           <p className="text-muted-foreground">
-            Generate and download tamper-proof evidence packs for compliance audits.
+            Generate and download tamper-evident evidence packs for compliance audits.
           </p>
         </div>
         <HelpPanel pageId="evidence" />

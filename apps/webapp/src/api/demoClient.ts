@@ -1538,6 +1538,7 @@ export class DemoApiClient extends ApiClient {
       gstPayableCents: netGst,
       totalPayableCents: totalPayable,
       fieldMapping: null,
+      autoPayOnLodge: data.autoPayOnLodge ?? true,
       lodgedAt: null,
       lodgedByUserId: null,
       atoReferenceNumber: null,
@@ -1738,7 +1739,7 @@ export class DemoApiClient extends ApiClient {
               label1AGSTOnSalesCents: bas.label1AGSTOnSalesCents,
               label1BGSTPurchasesCents: bas.label1BGSTPurchasesCents,
               t9InstalmentAmountCents: bas.t9InstalmentAmountCents,
-              atoReferenceNumber: bas.atoReferenceNumber,
+              atoReferenceNumber: bas.atoReferenceNumber ?? null,
             }
           : null,
         obligation: null,
@@ -1854,9 +1855,10 @@ export class DemoApiClient extends ApiClient {
     return {
       consented: true,
       notice:
-        'This feature processes data using an AI service hosted outside Australia (Anthropic, USA). ' +
-        'By using AI features, you consent to cross-border disclosure of de-identified financial data ' +
-        'in accordance with Australian Privacy Principle 8.',
+        'This feature sends your business’s identified financial information (account balances, ' +
+        'BAS/period figures and ledger context) plus any text you type to an AI service hosted ' +
+        'outside Australia (Anthropic, USA). This is not de-identified. By using AI features, you ' +
+        'consent to this cross-border disclosure in accordance with Australian Privacy Principle 8.',
       message: 'Cross-border AI data disclosure consent recorded.',
     };
   }

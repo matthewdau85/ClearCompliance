@@ -254,7 +254,7 @@ export function HelpPage() {
               {
                 step: '3',
                 title: 'Lock & Generate Evidence',
-                desc: 'Lock the period and generate a tamper-proof evidence pack.',
+                desc: 'Lock the period and generate a tamper-evident evidence pack.',
               },
               {
                 step: '4',

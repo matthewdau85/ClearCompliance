@@ -4,12 +4,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AutoSweepService } from './autoSweepService.js';
 
+vi.mock('../utils/logger.js', () => ({
+  createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
+}));
+
 // Mock the AllocationService
 vi.mock('./allocationService.js', () => ({
   AllocationService: vi.fn().mockImplementation(function () {
     return {
       calculateAllocations: vi.fn(),
       executeAllocations: vi.fn(),
+      validateTaxAccountWithdrawal: vi.fn().mockResolvedValue({ allowed: true }),
     };
   }),
 }));
@@ -230,6 +235,76 @@ describe('AutoSweepService', () => {
       allocations: [{ taxType: 'GST', amountCents: 1500, targetAccountId: 'acc-gst' }],
       actorUserId: 'user-1',
       requestId: undefined,
+    });
+  });
+
+  // C8 regression: reverseSweep used to look only for FUNDING_ALLOCATED entries
+  // and was a no-op for normal sweeps. It must now reverse the exact entries the
+  // sweep recorded (per-tax types), via the one-way guard, idempotently.
+  describe('reverseSweep (C8)', () => {
+    it('reverses the exact entries the sweep recorded (not just FUNDING_ALLOCATED)', async () => {
+      mockPrisma = createMockPrisma();
+      // Last sweep marker is an un-reversed CREATE recording two entry ids.
+      mockPrisma.auditLog.findFirst = vi.fn().mockResolvedValue({
+        action: 'CREATE',
+        metadata: { entryIds: ['entry-paygw', 'entry-gst'] },
+      });
+      // Those entries are positive allocations on designated tax accounts.
+      mockPrisma.ledgerEntry.findMany = vi.fn().mockResolvedValue([
+        {
+          id: 'entry-paygw',
+          accountId: 'acc-paygw',
+          amountCents: 5000,
+          entryType: 'PAYGW_WITHHELD',
+        },
+        { id: 'entry-gst', accountId: 'acc-gst', amountCents: 2000, entryType: 'GST_COLLECTED' },
+      ]);
+      // None previously reversed.
+      mockPrisma.ledgerEntry.findFirst = vi.fn().mockResolvedValue(null);
+      mockPrisma.ledgerEntry.create = vi.fn().mockResolvedValue({});
+
+      // Earlier tests in this file override the AllocationService mock implementation
+      // (returning only calculateAllocations/executeAllocations), and vi.clearAllMocks()
+      // does NOT restore implementations — so re-establish the full mock here, including
+      // the one-way withdrawal guard reverseSweep relies on.
+      const { AllocationService } = await import('./allocationService.js');
+      (AllocationService as any).mockImplementation(function () {
+        return {
+          calculateAllocations: vi.fn(),
+          executeAllocations: vi.fn(),
+          validateTaxAccountWithdrawal: vi.fn().mockResolvedValue({ allowed: true }),
+        };
+      });
+
+      const service = new AutoSweepService(mockPrisma);
+      const result = await service.reverseSweep('org-1', 'period-1', 'user-1');
+
+      expect(result.reversed).toBe(true);
+      expect(result.reversalCount).toBe(2);
+      // Two negative REVERSAL entries created, each offsetting its source.
+      expect(mockPrisma.ledgerEntry.create).toHaveBeenCalledTimes(2);
+      expect(mockPrisma.ledgerEntry.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            entryType: 'REVERSAL',
+            amountCents: -5000,
+            reversedEntryId: 'entry-paygw',
+          }),
+        }),
+      );
+    });
+
+    it('is a safe no-op when the last sweep marker is already a DELETE (idempotent)', async () => {
+      mockPrisma = createMockPrisma();
+      mockPrisma.auditLog.findFirst = vi.fn().mockResolvedValue({ action: 'DELETE', metadata: {} });
+      mockPrisma.ledgerEntry.create = vi.fn();
+
+      const service = new AutoSweepService(mockPrisma);
+      const result = await service.reverseSweep('org-1', 'period-1', 'user-1');
+
+      expect(result.reversed).toBe(false);
+      expect(result.reversalCount).toBe(0);
+      expect(mockPrisma.ledgerEntry.create).not.toHaveBeenCalled();
     });
   });
 });

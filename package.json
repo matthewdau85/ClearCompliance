@@ -42,7 +42,9 @@
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
     "db:down": "docker compose -f docker-compose.dev.yml down",
     "db:reset": "docker compose -f docker-compose.dev.yml down -v && docker compose -f docker-compose.dev.yml up -d",
-    "prepare": "husky"
+    "prepare": "husky",
+    "demo:seed:personas": "pnpm exec tsx scripts/demo-seed-personas.ts",
+    "xero:walkthrough": "pnpm exec tsx scripts/xero-sandbox-walkthrough.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.2",
@@ -52,6 +54,7 @@
     "@types/pdfkit": "^0.17.5",
     "@typescript-eslint/eslint-plugin": "^8.56.1",
     "@typescript-eslint/parser": "^8.56.1",
+    "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",

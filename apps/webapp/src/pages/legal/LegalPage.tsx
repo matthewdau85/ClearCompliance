@@ -78,19 +78,50 @@ const SECTIONS = [
   },
   {
     icon: Lock,
-    title: 'Privacy',
+    title: 'Privacy Policy (Trial)',
     content: [
-      '[PLACEHOLDER — This section should be replaced with a full Privacy Policy compliant with the Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs).]',
-      'Topics to cover: collection, use, and disclosure of personal information; data storage and security; cross-border data transfer; access and correction rights; complaint handling; cookie policy.',
-      'Your privacy policy should be reviewed by a privacy law specialist and may need to be a separate document.',
+      '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR / PRIVACY PRACTITIONER REVIEW BEFORE USE. Confirm entity name, ABN, registered address, data-store regions and the current list of data processors before publishing. This is a working template, not legal advice and not a compliant policy as-is.]',
+      'Who we are: ClearCompliance Pty Ltd (ABN [INSERT]) of [registered office], the entity responsible for handling your personal information for the ClearCompliance trial.',
+      'This policy is written to align with the Privacy Act 1988 (Cth), the Australian Privacy Principles (APPs) and, where Tax File Numbers are involved, the Privacy (Tax File Number) Rule 2015. Because we handle (or may handle) TFNs, we treat ourselves as bound by the Act regardless of turnover.',
+      'What we collect: account details (name, email, business name, ABN); the financial and payroll records you connect or enter (ledger entries, BAS/period figures, employee records); and usage/technical logs. During the trial you must use DUMMY / test Tax File Numbers only — do not enter real TFNs.',
+      'How TFNs are handled (APP 11 / TFN Rule): the application stores any TFN only in an encrypted form (AES-256-GCM) with a masked display value; it does not retain a plaintext TFN. Access is limited, audit-logged, and TFNs are not used or disclosed except as permitted by law. The plaintext TFN storage column has been deprecated and is being removed.',
+      'Simulated-money trial: this is a trial. The product runs in a server-enforced simulation mode — no real money is moved, no real payments are made to the ATO, and no live lodgment to ATO production occurs. Banking/direct-debit authority is not exercised against real funds during the trial.',
+      'Disclosure to third parties / cross-border (APP 8): we use service providers to operate the product. Depending on configuration these may include our hosting and database providers (confirm and pin to Australian regions for any real personal information), error monitoring, email delivery, and — only if you enable AI features — Anthropic (Claude API) in the United States. The AI feature sends your identified business financial information and any text you type to the USA; it does NOT send TFNs, but anything you type yourself is transmitted. AI features are OFF by default during the trial.',
+      'Security, access and correction (APP 11/12/13): we apply encryption in transit and at rest for sensitive fields, access controls and audit logging. You may request access to, or correction of, your personal information by contacting us (see Contact). We will respond within a reasonable time.',
+      'Retention and deletion: trial data is kept only as long as needed for the trial and our record-keeping obligations, then deleted or de-identified. You may request deletion of your trial data at the end of the trial.',
+      'Data breaches (Part IIIC): if an eligible data breach occurs we will assess and, where required, notify the OAIC and affected individuals in line with the Notifiable Data Breaches scheme.',
+      'Complaints: contact us first (see Contact). If unresolved, you may complain to the Office of the Australian Information Commissioner (oaic.gov.au).',
     ],
   },
   {
     icon: FileText,
-    title: 'Terms of Use',
+    title: 'Terms of Use (Trial)',
     content: [
-      '[PLACEHOLDER — This section should be replaced with comprehensive Terms of Use / Terms of Service drafted by a solicitor.]',
-      'Topics to cover: licence grant and restrictions; acceptable use policy; intellectual property; user accounts and security; subscription and payment terms; termination and suspension; dispute resolution; governing law (laws of [State/Territory], Australia); jurisdiction.',
+      '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR REVIEW BEFORE USE. Confirm governing-law State/Territory, entity details and consumer-law wording. Not legal advice; not enforceable boilerplate as-is.]',
+      'Acceptance: by creating an account or using ClearCompliance you agree to these Terms, the Trial Agreement below, and the Privacy Policy above.',
+      'Licence and acceptable use: we grant you a limited, non-exclusive, non-transferable, revocable licence to use the software for your own business compliance record-keeping during the trial. You must not misuse the service, attempt to breach security or tenant isolation, reverse engineer it, or use it to provide a tax-agent or BAS-agent service to third parties.',
+      'Not a registered agent / not advice: ClearCompliance is not a registered tax agent, BAS agent, financial adviser or legal practitioner. The software is a record-keeping and calculation tool only and does not provide tax, financial or legal advice (see the Disclaimer above). You remain responsible for all lodgments and payments to the ATO.',
+      'Trial nature and no payments: during the trial the product operates in simulation mode and does not move real money or lodge to ATO production. The app takes no payment from you for the app itself; any separate ClearLearn course purchase is governed by its own checkout terms.',
+      'Accounts and security: you are responsible for safeguarding your credentials and for activity under your account. Notify us promptly of any unauthorised use.',
+      'Intellectual property: we and our licensors own all rights in the software. No rights are granted except the limited licence above.',
+      'Suspension and termination: we may suspend or end your access (and the trial) at any time, including to protect the service or comply with law. You may stop using the service at any time.',
+      'Consumer guarantees and liability: nothing in these Terms excludes, restricts or modifies any consumer guarantee or right under the Australian Consumer Law (Schedule 2, Competition and Consumer Act 2010 (Cth)) that cannot lawfully be excluded. Subject to that, the limitation of liability in the “Limitation of Liability” section above applies.',
+      'Governing law: these Terms are governed by the laws of [State/Territory], Australia, and you submit to the non-exclusive jurisdiction of its courts.',
+    ],
+  },
+  {
+    icon: FileCheck,
+    title: 'Trial Participation Agreement',
+    content: [
+      '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR REVIEW BEFORE USE. This agreement is what an invited pilot user accepts to join the fenced trial. Confirm wording with your solicitor before relying on it.]',
+      'Invitation-only trial: the ClearCompliance app is offered to a limited group of invited pilot businesses. By accepting, you agree to take part on these terms.',
+      'Simulated money — nothing is real: you understand and agree that the app runs in a server-enforced simulation mode. No real money is earmarked, swept, held, or paid; no real PayTo or bank transfer is initiated; and nothing is lodged to the ATO production systems. Any “payment”, “sweep”, “buffer”, “lodgment” or “settled” status you see is SIMULATED and must not be relied on as a real-world action.',
+      'Dummy data only: you agree to use only dummy / test Tax File Numbers and test data during the trial, and not to enter real employee TFNs.',
+      'Not advice; verify everything: figures shown are estimates based on the data you enter and are general information only — not tax, financial or legal advice. You will independently verify all amounts and continue to meet your real ATO obligations through your normal channels.',
+      'AI off by default: the AI assistant is disabled for the trial. If it is ever enabled for you, separate cross-border data consent applies and it provides general information only.',
+      'Support and changes: support is provided on a best-effort basis via a single channel (email/form) with a documented response expectation. We may change, pause, or end the trial at any time.',
+      'Data and privacy: your trial data is handled under the Privacy Policy above. You may request access, correction, or deletion of your trial data.',
+      'Feedback: you agree we may use de-identified, aggregated learnings from the trial to improve the product.',
     ],
   },
   {
@@ -126,13 +157,15 @@ export function LegalPage() {
             <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                Placeholder Document — Legal Review Required
+                DRAFT Documents — Australian Solicitor Review Required Before Use
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
-                This page contains placeholder legal text that must be reviewed, customised, and
-                approved by a qualified Australian solicitor before this software is used in
-                production or made available to customers. Do not rely on this text as legal
-                protection without professional legal review.
+                The Privacy Policy, Terms of Use and Trial Participation Agreement below are DRAFT
+                templates tailored to this trial (Australian jurisdiction, TFN/APP handling,
+                simulated money, not-advice positioning). They must be reviewed, completed (entity,
+                ABN, address, data-store regions, governing-law State) and approved by a qualified
+                Australian solicitor and privacy practitioner before any public signup. They are not
+                legal advice and are not represented as legally compliant as-is.
               </p>
             </div>
           </div>
@@ -158,7 +191,7 @@ export function LegalPage() {
                   <p
                     key={idx}
                     className={`text-sm leading-relaxed ${
-                      paragraph.startsWith('[PLACEHOLDER')
+                      paragraph.startsWith('[PLACEHOLDER') || paragraph.startsWith('[DRAFT')
                         ? 'text-amber-700 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-950/20 rounded-md p-3 border border-amber-200 dark:border-amber-800'
                         : paragraph.startsWith('- ')
                           ? 'text-muted-foreground pl-4'

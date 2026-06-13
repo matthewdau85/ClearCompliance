@@ -208,6 +208,20 @@ function App() {
                           }
                         />
 
+                        {/* Public legal page — must be reachable from signup before auth
+                            so users can read the Terms, Privacy Policy and Trial
+                            Agreement they are asked to accept. */}
+                        <Route
+                          path="/legal"
+                          element={
+                            <Suspense fallback={<PageSkeleton />}>
+                              <div className="min-h-screen bg-background px-4 py-8">
+                                <LegalPage />
+                              </div>
+                            </Suspense>
+                          }
+                        />
+
                         {/* Wizard (protected, no Layout) */}
                         <Route
                           path="/wizard"
@@ -473,14 +487,8 @@ function App() {
                               </RoleGuard>
                             }
                           />
-                          <Route
-                            path="legal"
-                            element={
-                              <Suspense fallback={<PageSkeleton />}>
-                                <LegalPage />
-                              </Suspense>
-                            }
-                          />
+                          {/* /legal is served by the public top-level route above so
+                              it is reachable before authentication (from signup). */}
                           <Route
                             path="help"
                             element={

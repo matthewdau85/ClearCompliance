@@ -67,6 +67,7 @@ import {
 import { AccessibleChart } from '@/components/ui/AccessibleChart';
 import { CHART_COLORS as COLORS } from '@/lib/chartColors';
 import { cn } from '@/lib/utils';
+import { AI_ENABLED } from '@/lib/trialConfig';
 
 const PERIOD_COLORS: Record<string, string> = {
   OPEN: COLORS.blue,
@@ -373,7 +374,7 @@ export function Dashboard() {
   const forecast = forecastData?.forecast || null;
 
   return (
-    <div className="space-y-6" role="main" aria-label="Dashboard">
+    <div className="space-y-6" aria-label="Dashboard">
       {/* Pull-to-refresh indicator (mobile only) */}
       {(pullDistance > 0 || isRefreshing) && (
         <div
@@ -635,76 +636,78 @@ export function Dashboard() {
       <NextActionsWidget />
 
       {/* ============================================================== */}
-      {/* AI INSIGHTS                                                     */}
+      {/* AI INSIGHTS — hidden when AI is disabled for the trial          */}
       {/* ============================================================== */}
-      <Card className="border-indigo-200 dark:border-indigo-800">
-        <CollapsibleHeader
-          title="AI Insights"
-          icon={Sparkles}
-          expanded={sections.ai !== false}
-          onToggle={() => toggleSection('ai')}
-        />
-        {sections.ai !== false && (
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* Anomalies summary */}
-              <div className="rounded-lg border p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Anomalies Detected</span>
-                  {unacknowledgedAnomalies.length > 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-orange-100 text-orange-800 px-2.5 py-0.5 text-xs font-semibold">
-                      {unacknowledgedAnomalies.length} unacknowledged
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
-                      All clear
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {unacknowledgedAnomalies.length > 0
-                    ? `Z-score analysis found ${unacknowledgedAnomalies.length} unusual pattern${unacknowledgedAnomalies.length > 1 ? 's' : ''} in your tax data.`
-                    : 'No unusual patterns detected in recent periods.'}
-                </p>
-              </div>
-
-              {/* Forecast summary */}
-              <div className="rounded-lg border p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Next Period Forecast</span>
-                  {forecast && (
-                    <span className="inline-flex items-center rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-xs font-semibold">
-                      {forecast.confidence.toLowerCase()} confidence
-                    </span>
-                  )}
-                </div>
-                {forecast ? (
-                  <>
-                    <p className="text-xl font-bold" style={{ color: COLORS.indigo }}>
-                      {formatCurrency(forecast.nextPeriod.totalCents)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      PAYGW {forecast.trends.paygw.toLowerCase()} / GST{' '}
-                      {forecast.trends.gst.toLowerCase()}
-                    </p>
-                  </>
-                ) : (
+      {AI_ENABLED && (
+        <Card className="border-indigo-200 dark:border-indigo-800">
+          <CollapsibleHeader
+            title="AI Insights"
+            icon={Sparkles}
+            expanded={sections.ai !== false}
+            onToggle={() => toggleSection('ai')}
+          />
+          {sections.ai !== false && (
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Anomalies summary */}
+                <div className="rounded-lg border p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Anomalies Detected</span>
+                    {unacknowledgedAnomalies.length > 0 ? (
+                      <span className="inline-flex items-center rounded-full bg-orange-100 text-orange-800 px-2.5 py-0.5 text-xs font-semibold">
+                        {unacknowledgedAnomalies.length} unacknowledged
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
+                        All clear
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    Insufficient historical data for forecasting.
+                    {unacknowledgedAnomalies.length > 0
+                      ? `Z-score analysis found ${unacknowledgedAnomalies.length} unusual pattern${unacknowledgedAnomalies.length > 1 ? 's' : ''} in your tax data.`
+                      : 'No unusual patterns detected in recent periods.'}
                   </p>
-                )}
+                </div>
+
+                {/* Forecast summary */}
+                <div className="rounded-lg border p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Next Period Forecast</span>
+                    {forecast && (
+                      <span className="inline-flex items-center rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-xs font-semibold">
+                        {forecast.confidence.toLowerCase()} confidence
+                      </span>
+                    )}
+                  </div>
+                  {forecast ? (
+                    <>
+                      <p className="text-xl font-bold" style={{ color: COLORS.indigo }}>
+                        {formatCurrency(forecast.nextPeriod.totalCents)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        PAYGW {forecast.trends.paygw.toLowerCase()} / GST{' '}
+                        {forecast.trends.gst.toLowerCase()}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Insufficient historical data for forecasting.
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="mt-4">
-              <Link to="/ai">
-                <Button variant="outline" size="sm" className="text-indigo-600 border-indigo-300">
-                  View AI Insights <ArrowRight className="ml-1 h-3 w-3" />
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        )}
-      </Card>
+              <div className="mt-4">
+                <Link to="/ai">
+                  <Button variant="outline" size="sm" className="text-indigo-600 border-indigo-300">
+                    View AI Insights <ArrowRight className="ml-1 h-3 w-3" />
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          )}
+        </Card>
+      )}
 
       {/* ============================================================== */}
       {/* AUTOMATED INGESTION STATUS                                     */}

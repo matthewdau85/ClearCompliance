@@ -570,6 +570,10 @@ model RegulatorToken {
 
 model AuditLog {
   id             String   @id @default(cuid())
+  /// C9: monotonic, insertion-true sequence for deterministic hash-chain
+  /// ordering. now() is transaction-scoped so createdAt ties within a tx;
+  /// seq breaks the tie for both the chain writer and verifyChain.
+  seq            BigInt   @unique @default(autoincrement())
   organisationId String
   entityType     String   // "ConnectorCredential", "LedgerEntry", etc.
   entityId       String   // ID of affected entity
@@ -584,6 +588,7 @@ model AuditLog {
 
   @@index([organisationId, entityType, entityId])
   @@index([organisationId, createdAt])
+  @@index([organisationId, seq])
   @@index([currentHash])
   @@index([requestId])
   @@map("audit_logs")

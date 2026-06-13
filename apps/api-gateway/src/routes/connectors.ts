@@ -7,7 +7,7 @@
  * API endpoints for managing connector credentials, integrations, and sync operations.
  */
 
-import { createHmac } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
@@ -1458,10 +1458,32 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         const config = loadConfigOrExit();
         const webhookSecret = (config.security as any)?.payToWebhookSecret as string | undefined;
 
-        // Verify HMAC-SHA256 signature if secret configured
-        if (webhookSecret && signature) {
+        // Fail-closed signature verification. A configured secret is mandatory in production,
+        // and a valid signature is ALWAYS required when a secret is configured — an attacker
+        // must not be able to bypass verification by simply omitting the signature header.
+        if (!webhookSecret) {
+          if (config.nodeEnv === 'production') {
+            fastify.log.error('PayTo webhook: PAYTO_WEBHOOK_SECRET not configured — rejecting');
+            return reply.status(503).send({ error: 'Webhook not configured' });
+          }
+          fastify.log.warn(
+            'PayTo webhook: no secret configured (dev only) — signature NOT verified',
+          );
+        } else {
+          if (!signature) {
+            fastify.log.warn('PayTo webhook: missing signature header');
+            return reply.status(401).send({ error: 'Signature required' });
+          }
           const expected = createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
-          if (signature !== expected) {
+          let validSig = false;
+          try {
+            const sigBuf = Buffer.from(signature, 'hex');
+            const expBuf = Buffer.from(expected, 'hex');
+            validSig = sigBuf.length === expBuf.length && timingSafeEqual(sigBuf, expBuf);
+          } catch {
+            validSig = false;
+          }
+          if (!validSig) {
             fastify.log.warn('PayTo webhook: invalid signature');
             return reply.status(401).send({ error: 'Invalid signature' });
           }
