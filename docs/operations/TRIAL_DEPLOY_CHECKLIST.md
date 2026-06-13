@@ -55,14 +55,14 @@ plus the new automation assets.
    ```bash
    bash scripts/deploy-oracle.sh
    ```
-   Then edit `.env` → set `CORS_ORIGINS=http://<public-ip>` and re-run `docker compose up -d`.
+   Then edit `.env` → set `CORS_ORIGIN=http://<public-ip>` and re-run `docker compose up -d`.
 7. Verify: `http://<public-ip>:3000/health` and `http://<public-ip>/`.
 
 ✅ Exit: app reachable on the VM with personas seeded.
 
 ### Optional — HTTPS with a domain
 1. Point a DNS **A record** at the VM's public IP.
-2. In `.env` set `TRIAL_DOMAIN=trial.yourdomain.com.au` and `CORS_ORIGINS=https://trial.yourdomain.com.au`.
+2. In `.env` set `TRIAL_DOMAIN=trial.yourdomain.com.au` and `CORS_ORIGIN=https://trial.yourdomain.com.au`.
 3. `bash scripts/deploy-oracle.sh --with-caddy`
 4. Visit `https://trial.yourdomain.com.au` (Caddy auto-provisions the cert).
 

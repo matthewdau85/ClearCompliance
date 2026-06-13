@@ -677,21 +677,48 @@ describe('XeroConnector', () => {
       ).rejects.toThrow('Token exchange failed');
     });
 
-    it('should reject invalid OAuth state', async () => {
+    it('should tolerate an unrecognised OAuth state at the connector layer', async () => {
+      // CSRF state validation now happens at the API layer, which looks up the
+      // integration by `state` before invoking this callback. A connector that
+      // has been rebuilt from stored tokens has an empty in-memory state map, so
+      // it must NOT throw on an unknown state — it should proceed to token
+      // exchange (which then fails here only because fetch is mocked to 400).
       const connector = new XeroConnector();
       await connector.initialize({
         credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
         settings: { redirectUri: 'http://localhost/callback' },
       });
 
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('Invalid grant', { status: 400 }),
+      );
+
       await expect(
-        connector.handleOAuthCallback('code', 'invalid-state', 'verifier'),
-      ).rejects.toThrow('Invalid or expired OAuth state');
+        connector.handleOAuthCallback('code', 'unknown-state', 'verifier'),
+      ).rejects.toThrow('Token exchange failed');
+    });
+
+    it('should reject a known but expired OAuth state', async () => {
+      const connector = new XeroConnector();
+      await connector.initialize({
+        credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
+        settings: { redirectUri: 'http://localhost/callback' },
+      });
+
+      const { state } = await connector.connect();
+      // Backdate the stored state past the 10-minute TTL.
+      const pending = (connector as unknown as { pendingOAuthStates: Map<string, number> })
+        .pendingOAuthStates;
+      pending.set(state!, Date.now() - 11 * 60 * 1000);
+
+      await expect(
+        connector.handleOAuthCallback('code', state!, 'verifier'),
+      ).rejects.toThrow('OAuth state parameter expired');
     });
   });
 
   describe('Connect URL Construction', () => {
-    it('should include all required scopes', async () => {
+    it('should request only the granular read-only scopes', async () => {
       const connector = new XeroConnector();
       await connector.initialize({
         credentials: { clientId: 'test-id', clientSecret: 'test-secret' },
@@ -702,14 +729,16 @@ describe('XeroConnector', () => {
       const url = new URL(result.authorizationUrl!);
       const scopes = url.searchParams.get('scope')!.split(' ');
 
-      expect(scopes).toContain('openid');
-      expect(scopes).toContain('profile');
-      expect(scopes).toContain('email');
-      expect(scopes).toContain('accounting.transactions.read');
-      expect(scopes).toContain('accounting.transactions');
+      // Apps on Xero's post-2-Mar-2026 granular model reject any scope outside
+      // the app's enabled set ("Requested wrong apps scopes"), so we request
+      // exactly these three read-only scopes and nothing else.
+      expect(scopes).toContain('accounting.banktransactions.read');
       expect(scopes).toContain('accounting.settings.read');
-      expect(scopes).toContain('accounting.contacts.read');
-      expect(scopes).toContain('offline_access');
+      expect(scopes).toContain('app.connections');
+      expect(scopes).toHaveLength(3);
+      // Identity and offline scopes are intentionally NOT requested.
+      expect(scopes).not.toContain('openid');
+      expect(scopes).not.toContain('offline_access');
     });
 
     it('should use correct Xero auth endpoint', async () => {

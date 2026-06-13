@@ -73,7 +73,7 @@ else
     echo "EVIDENCE_SIGNING_KEY=${EVIDENCE_SIGNING_KEY}"
     echo ""
     echo "# CORS -- set to your trial URL (http://<public-ip> or https://<domain>)"
-    echo "CORS_ORIGINS=http://localhost"
+    echo "CORS_ORIGIN=http://localhost"
     echo ""
     echo "# Caddy HTTPS (only used with --with-caddy). Point DNS at this VM first."
     echo "# TRIAL_DOMAIN=trial.yourdomain.com.au"
@@ -83,7 +83,7 @@ else
     echo "# XERO_CLIENT_SECRET="
   } > .env
   chmod 600 .env
-  echo "[OK] .env written (chmod 600). Edit CORS_ORIGINS / TRIAL_DOMAIN as needed."
+  echo "[OK] .env written (chmod 600). Edit CORS_ORIGIN / TRIAL_DOMAIN as needed."
 fi
 
 # 3. Build + migrate + start -------------------------------------------------

@@ -213,7 +213,7 @@ openssl rand -hex 48     # -> JWT_SECRET
 openssl rand -base64 32  # -> ENCRYPTION_KEY
 openssl rand -hex 32     # -> CONNECTOR_SECRET_KEY
 openssl rand -hex 16     # -> POSTGRES_PASSWORD
-nano .env                # paste values; set NODE_ENV=production and CORS_ORIGINS=http://<PUBLIC_IP>
+nano .env                # paste values; set NODE_ENV=production and CORS_ORIGIN=http://<PUBLIC_IP>
 ```
 
 ### 2.9 Build and launch (build happens ON ARM → Prisma "native" = ARM, all good)
