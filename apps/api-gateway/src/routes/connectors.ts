@@ -11,6 +11,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { setTenantContext } from '../middleware/tenantIsolation.js';
 import { ConnectorCredentialService } from '../services/connectorCredentialService.js';
 import { ConnectorIntegrationService } from '../services/connectorIntegrationService.js';
 import { TransactionImportService } from '../services/transactionImportService.js';
@@ -672,6 +673,11 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         return reply.redirect('/integrations?error=invalid_state');
       }
 
+      // The callback is public (no JWT), so no tenant context was established.
+      // Now that we've found the integration by its state token, scope the rest
+      // of the handler (decrypt secret, store tokens, update status) to its org.
+      setTenantContext(integration.organisationId);
+
       try {
         // Get credentials
         let credentials: Record<string, unknown> = {};
@@ -729,14 +735,8 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           }
         }
 
-        // Clean up PKCE data from settings
-        if (integrationSettings._pkce) {
-          delete integrationSettings._pkce;
-          await fastify.prisma.connectorIntegration.update({
-            where: { id: integration.id },
-            data: { settings: JSON.stringify(integrationSettings) },
-          });
-        }
+        // Remove transient PKCE data from settings (kept in-memory; persisted below).
+        delete integrationSettings._pkce;
 
         // Extract tenant ID from connector after OAuth (e.g. Xero populates tenants list)
         let resolvedTenantId: string | null = null;
@@ -758,12 +758,22 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           }
         }
 
-        // Update status and store resolved tenant ID
+        // Persist the tenant id into settings too — the sync path rebuilds the
+        // connector from settings.tenantId (the externalTenantId column alone is
+        // not read back into the connector), so without this sync can't address
+        // the org and throws "No tenant selected".
+        if (resolvedTenantId) {
+          integrationSettings.tenantId = resolvedTenantId;
+        }
+
+        // Single write: connected status, resolved tenant (column + settings),
+        // and PKCE removed — avoids one update clobbering another.
         await fastify.prisma.connectorIntegration.update({
           where: { id: integration.id },
           data: {
             status: 'CONNECTED',
             externalTenantId: resolvedTenantId,
+            settings: JSON.stringify(integrationSettings),
           },
         });
 

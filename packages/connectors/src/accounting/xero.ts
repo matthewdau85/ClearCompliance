@@ -260,16 +260,21 @@ export class XeroConnector extends OAuthConnector {
     const codeVerifier = this.generateCodeVerifier();
     const codeChallenge = this.generateCodeChallenge(codeVerifier);
 
-    // Build authorization URL
+    // Build authorization URL — request ONLY the granular scopes the Xero app is
+    // actually enabled for. Apps created after 2 Mar 2026 use the new granular
+    // model, and requesting ANY scope outside the app's enabled set is rejected
+    // by Xero with access_denied "Requested wrong apps scopes" — so we must NOT
+    // include openid/profile/email/offline_access here (they aren't in the
+    // granular app's scope set). These three cover reading bank transactions +
+    // chart of accounts and enumerating connected orgs (/connections).
+    // Note: without offline_access no refresh token is issued; the trial syncs
+    // immediately while the access token is valid, which is sufficient. If you
+    // later need long-lived/refresh or user identity, enable those scopes on the
+    // Xero app first, then add them back here.
     const scopes = [
-      'openid',
-      'profile',
-      'email',
-      'accounting.transactions.read',
-      'accounting.transactions',
+      'accounting.banktransactions.read',
       'accounting.settings.read',
-      'accounting.contacts.read',
-      'offline_access',
+      'app.connections',
     ];
 
     const params = new URLSearchParams({
@@ -298,12 +303,15 @@ export class XeroConnector extends OAuthConnector {
   async handleOAuthCallback(code: string, state: string, codeVerifier?: string): Promise<void> {
     this.ensureInitialized();
 
-    // Verify OAuth state to prevent CSRF attacks
-    if (state) {
-      const stateTimestamp = this.pendingOAuthStates.get(state);
-      if (!stateTimestamp) {
-        throw this.createError('Invalid or expired OAuth state parameter', 'AUTHENTICATION_FAILED');
-      }
+    // Verify OAuth state to prevent CSRF attacks. The pending-state map is
+    // per-instance and in-memory. On the callback this is a FRESH connector
+    // instance (a different request than the one that ran connect()), so the
+    // state is legitimately absent here — only enforce the local timing check
+    // when this instance actually holds the state. The durable CSRF check is
+    // done at the API layer, which looks up the integration by `state`
+    // (externalTenantId) before invoking this callback.
+    if (state && this.pendingOAuthStates.has(state)) {
+      const stateTimestamp = this.pendingOAuthStates.get(state)!;
       const tenMinutesMs = 10 * 60 * 1000;
       if (Date.now() - stateTimestamp > tenMinutesMs) {
         this.pendingOAuthStates.delete(state);

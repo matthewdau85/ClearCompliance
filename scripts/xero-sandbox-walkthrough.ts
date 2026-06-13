@@ -39,6 +39,7 @@
 
 import { createInterface } from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
+import { randomUUID } from 'node:crypto';
 
 const API_URL = (process.env.API_URL || 'http://localhost:3000').replace(/\/$/, '');
 const V1 = `${API_URL}/v1`;
@@ -47,6 +48,9 @@ const LOGIN_PASSWORD = process.env.LOGIN_PASSWORD || 'Demo123!';
 const XERO_CLIENT_ID = process.env.XERO_CLIENT_ID || '';
 const XERO_CLIENT_SECRET = process.env.XERO_CLIENT_SECRET || '';
 const XERO_REDIRECT_URI = process.env.XERO_REDIRECT_URI || `${API_URL}/v1/connectors/callback/xero`;
+// Unique per-run suffix so re-running doesn't collide with the (organisationId, name)
+// unique constraint on credentials/integrations from a previous attempt.
+const RUN_TAG = Date.now().toString(36);
 
 function die(msg: string): never {
   console.error(`\n✖ ${msg}\n`);
@@ -63,6 +67,8 @@ async function api<T = any>(
     method,
     headers: {
       'Content-Type': 'application/json',
+      // The API requires an Idempotency-Key header on all mutating requests.
+      ...(method.toUpperCase() !== 'GET' ? { 'Idempotency-Key': randomUUID() } : {}),
       ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
@@ -117,8 +123,11 @@ async function main() {
   const cred = await api('POST', '/connectors/credentials', {
     token,
     body: {
-      name: 'Xero Sandbox (Demo Company)',
-      connectorType: 'XERO',
+      name: `Xero Sandbox ${RUN_TAG}`,
+      // The credential endpoint expects the connector *category* enum, not the
+      // registry id. Xero's category is ACCOUNTING_SOFTWARE. (The integration
+      // step below uses the registry id 'XERO'.)
+      connectorType: 'ACCOUNTING_SOFTWARE',
       // The authorize route JSON.parses the secret into { clientId, clientSecret }
       secret: JSON.stringify({
         clientId: XERO_CLIENT_ID,
@@ -136,7 +145,7 @@ async function main() {
     token,
     body: {
       connectorType: 'XERO',
-      displayName: 'Xero Live Sandbox',
+      displayName: `Xero Live Sandbox ${RUN_TAG}`,
       credentialId,
     },
   });

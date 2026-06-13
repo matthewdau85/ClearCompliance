@@ -212,6 +212,20 @@ export function tenantIsolationMiddleware(
     }
   }
 
+  // Special case: the public OAuth callback finds its integration by the unique,
+  // CSRF-protected `state` token (stored in externalTenantId) BEFORE any tenant
+  // context exists. Allow that single keyed lookup; the callback handler then
+  // sets the tenant context from the found integration's organisationId so all
+  // subsequent (token-storage) queries are properly scoped.
+  if (
+    params.model === 'ConnectorIntegration' &&
+    !orgId &&
+    (params.action === 'findFirst' || params.action === 'findUnique') &&
+    params.args?.where?.externalTenantId
+  ) {
+    return next(params);
+  }
+
   // Default-deny: tenant-scoped models require a tenant context
   if (!orgId) {
     throw new Error(

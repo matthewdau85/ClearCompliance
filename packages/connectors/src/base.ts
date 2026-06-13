@@ -289,6 +289,13 @@ export abstract class OAuthConnector extends BaseConnector {
       const expiresAt = this.config.credentials.tokenExpiresAt;
       this.tokenExpiresAt = expiresAt instanceof Date ? expiresAt : new Date(expiresAt as string);
     }
+    // If an access token was restored from stored credentials, this connector is
+    // already authorised. Mark it connected so re-hydrated instances (e.g. the
+    // sync path, which rebuilds the connector from stored tokens) pass
+    // ensureConnected() without re-running the interactive OAuth flow.
+    if (this.accessToken) {
+      this.isConnected = true;
+    }
   }
 
   /**

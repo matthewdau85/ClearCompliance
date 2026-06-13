@@ -211,7 +211,7 @@ export class ConnectorIntegrationService {
   async getDecryptedTokens(
     _organisationId: string,
     integrationId: string,
-  ): Promise<{ accessToken: string; refreshToken?: string } | null> {
+  ): Promise<{ accessToken: string; refreshToken?: string; tokenExpiresAt?: Date } | null> {
     const integration = await this.prisma.connectorIntegration.findFirst({
       where: { id: integrationId, organisationId: _organisationId },
     });
@@ -221,7 +221,10 @@ export class ConnectorIntegrationService {
     }
 
     const decrypted = decryptSecret(integration.encryptedTokens, this.encryptionKey);
-    return JSON.parse(decrypted);
+    // tokenExpiresAt lives in its own column, not the encrypted blob — include it
+    // so the rebuilt connector knows the real expiry (otherwise every sync treats
+    // the token as expired and force-refreshes).
+    return { ...JSON.parse(decrypted), tokenExpiresAt: integration.tokenExpiresAt ?? undefined };
   }
 
   /**

@@ -57,6 +57,10 @@ const AUTH_PUBLIC_PREFIXES = [
   '/v1/auth/mfa/recovery',
   '/v1/auth/xero/',
   '/v1/connectors/webhooks/',
+  // OAuth callback: hit by the provider's browser redirect, which carries no
+  // JWT. It authenticates via the `state` parameter (CSRF) + integration lookup,
+  // so it must be public or the connection can never complete (401 on redirect).
+  '/v1/connectors/callback/',
   '/v1/xero/launch',
 ];
 
