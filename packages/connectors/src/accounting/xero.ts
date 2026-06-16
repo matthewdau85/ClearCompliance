@@ -260,22 +260,17 @@ export class XeroConnector extends OAuthConnector {
     const codeVerifier = this.generateCodeVerifier();
     const codeChallenge = this.generateCodeChallenge(codeVerifier);
 
-    // Build authorization URL — request ONLY the granular scopes the Xero app is
-    // actually enabled for. Apps created after 2 Mar 2026 use the new granular
-    // model, and requesting ANY scope outside the app's enabled set is rejected
-    // by Xero with access_denied "Requested wrong apps scopes" — so we must NOT
-    // include openid/profile/email/offline_access here (they aren't in the
-    // granular app's scope set). These three cover reading bank transactions +
-    // chart of accounts and enumerating connected orgs (/connections).
-    // Note: without offline_access no refresh token is issued; the trial syncs
-    // immediately while the access token is valid, which is sufficient. If you
-    // later need long-lived/refresh or user identity, enable those scopes on the
-    // Xero app first, then add them back here.
-    const scopes = [
-      'accounting.banktransactions.read',
-      'accounting.settings.read',
-      'app.connections',
-    ];
+    // Build authorization URL — request ONLY granular read-only accounting scopes.
+    // IMPORTANT (confirmed by Xero Support, case CX0018313398, 15 Jun 2026):
+    // `app.connections` must NOT be requested in the standard authorization-code
+    // flow. It is a non-tenanted scope that only works with the Client Credentials
+    // grant type; including it here causes Xero to reject consent with
+    // access_denied "Requested wrong apps scopes". We do not need it — the tenant
+    // connections are read with the user's access token via GET /connections after
+    // the code exchange. We also omit openid/profile/email/offline_access (identity
+    // and refresh scopes) for the trial; the access token is valid long enough to
+    // sync immediately. Add those back only if long-lived refresh is needed later.
+    const scopes = ['accounting.banktransactions.read', 'accounting.settings.read'];
 
     const params = new URLSearchParams({
       response_type: 'code',

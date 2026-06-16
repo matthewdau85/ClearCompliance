@@ -729,14 +729,16 @@ describe('XeroConnector', () => {
       const url = new URL(result.authorizationUrl!);
       const scopes = url.searchParams.get('scope')!.split(' ');
 
-      // Apps on Xero's post-2-Mar-2026 granular model reject any scope outside
-      // the app's enabled set ("Requested wrong apps scopes"), so we request
-      // exactly these three read-only scopes and nothing else.
+      // Per Xero Support (CX0018313398): only the granular read-only accounting
+      // scopes may be requested in the auth-code flow. `app.connections` is a
+      // Client-Credentials-only scope and triggers access_denied "Requested wrong
+      // apps scopes" if included, so it must NOT be here.
       expect(scopes).toContain('accounting.banktransactions.read');
       expect(scopes).toContain('accounting.settings.read');
-      expect(scopes).toContain('app.connections');
-      expect(scopes).toHaveLength(3);
-      // Identity and offline scopes are intentionally NOT requested.
+      expect(scopes).toHaveLength(2);
+      // app.connections (client-credentials only), identity and offline scopes
+      // are intentionally NOT requested.
+      expect(scopes).not.toContain('app.connections');
       expect(scopes).not.toContain('openid');
       expect(scopes).not.toContain('offline_access');
     });
