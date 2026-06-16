@@ -34,6 +34,10 @@ RUN pnpm exec prisma generate --schema=infra/prisma/schema.prisma
 # Collect generated Prisma client for runner stage
 RUN cp -r node_modules/.pnpm/@prisma+client@*/node_modules/.prisma /prisma-generated
 
+# Cap Node's heap so the TypeScript build doesn't OOM on small build hosts
+# (e.g. an Oracle Always-Free 6 GB ARM VM building api + webapp in parallel).
+ENV NODE_OPTIONS=--max-old-space-size=3072
+
 # Build all packages (tsc -b follows project references transitively)
 WORKDIR /app/apps/api-gateway
 RUN pnpm build

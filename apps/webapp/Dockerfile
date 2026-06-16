@@ -23,6 +23,9 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 COPY apps/webapp/ ./apps/webapp/
 COPY packages/shared/ ./packages/shared/
 
+# Cap Node's heap so the build doesn't OOM on small (e.g. 6 GB) build hosts.
+ENV NODE_OPTIONS=--max-old-space-size=3072
+
 # Build shared package
 WORKDIR /app/packages/shared
 RUN pnpm build
