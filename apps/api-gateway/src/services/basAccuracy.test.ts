@@ -10,6 +10,14 @@
  *
  * See docs/BAS_ACCURACY_TEST_GUIDE.md for the test methodology.
  *
+ * ATO label mapping (corrected 22 Nov 2026, per
+ * __fixtures__/bas-golden.json): W4 = no-ABN withholding only;
+ * W5 = W2 + W4 + W3 total withheld, copied to summary label 4;
+ * T11 = T1 x T2 (Option 2), ATO T4 is the variation reason code, not
+ * an amount; 5A/6A are amounts OWED; LCT is 1E/1F. Label 9 = 8A - 8B.
+ * Legacy PAYG_CREDIT entries have no ATO summary label and are NOT
+ * subtracted from Label 9.
+ *
  * @module @clearcompliance/api-gateway
  */
 
@@ -156,15 +164,16 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   W1 = 1,500,000 + 1,500,000 + 1,500,000 = 4,500,000 ($45,000.00)
   //   W2 = 285,000 + 285,000 + 285,000 = 855,000 ($8,550.00)
-  //   W3 = 0
-  //   W4 = W2 + W3 = 855,000 ($8,550.00)
-  //   W5 = 0
+  //   W3 = 0 (no other withholding)
+  //   W4 = 0 (no ABN withholding — ATO W4 is no-ABN withholding only)
+  //   W5 = W2 + W4 + W3 = 855,000 ($8,550.00) — total withheld,
+  //        copied to summary label 4
   //   1A = 450,000 + 520,000 + 680,000 = 1,650,000 ($16,500.00)
   //   G1 = 1A × 11 = 18,150,000 ($181,500.00)
   //   1B = 180,000 + 195,000 + 250,000 = 625,000 ($6,250.00)
   //   G11 = 1B × 11 = 6,875,000 ($68,750.00)
   //   GST payable = 1A - 1B = 1,025,000 ($10,250.00)
-  //   Label 9 = GST payable + W4 = 1,025,000 + 855,000 = 1,880,000 ($18,800.00)
+  //   Label 9 = GST payable + W5 (label 4) = 1,025,000 + 855,000 = 1,880,000 ($18,800.00)
   //
   it('scenario 1: small employer (PAYGW + GST)', async () => {
     const entries = [
@@ -194,8 +203,9 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.w1TotalSalaryWagesCents).toBe(4_500_000);
     expect(bas.w2AmountWithheldCents).toBe(855_000);
     expect(bas.w3AbnWithholdingCents).toBe(0);
-    expect(bas.w4TotalPAYGWCents).toBe(855_000);
-    expect(bas.w5VoluntaryAgreementCents).toBe(0);
+    expect(bas.w4TotalPAYGWCents).toBe(0); // ATO W4 — no ABN withholding here
+    // w5 column holds the ATO W5 TOTAL withheld (column name is legacy)
+    expect(bas.w5VoluntaryAgreementCents).toBe(855_000);
 
     // GST section
     expect(bas.label1AGSTOnSalesCents).toBe(1_650_000);
@@ -245,6 +255,9 @@ describe('BAS accuracy — end-to-end', () => {
     expect(mapping.label1A.sourceEntryIds).toHaveLength(3); // 3 GST collected entries
     expect(mapping.label1B.cents).toBe(625_000);
     expect(mapping.label1B.sourceEntryIds).toHaveLength(3); // 3 GST paid entries
+    expect(mapping.w4.cents).toBe(0);
+    expect(mapping.w5.cents).toBe(855_000);
+    expect(mapping.label4.cents).toBe(855_000); // summary label 4 = W5
     expect(mapping.label9.cents).toBe(1_880_000);
   });
 
@@ -258,9 +271,10 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   W1 = 3,200,000 + 3,200,000 + 3,200,000 = 9,600,000 ($96,000.00)
   //   W2 = 640,000 + 640,000 + 640,000 = 1,920,000 ($19,200.00)
-  //   W3 = 120,000 (ABN withholding from contractor)
-  //   W4 = W2 + W3 = 1,920,000 + 120,000 = 2,040,000 ($20,400.00)
-  //   W5 = 50,000 (voluntary agreement)
+  //   W3 = 0 (no other withholding — ATO W3 is interest/dividends/TFN etc.)
+  //   W4 = 120,000 (ABN withholding — ATO W4 is no-ABN withholding only)
+  //   W5 = W2 + W4 + W3 + voluntary 50,000 = 2,090,000 ($20,900.00),
+  //        copied to summary label 4
   //   1A = 2,000,000 + 2,200,000 + 2,800,000 = 7,000,000 ($70,000.00)
   //   G1 = 7,000,000 × 11 = 77,000,000 ($770,000.00)
   //   1B = 800,000 + 900,000 + 1,100,000 = 2,800,000 ($28,000.00)
@@ -268,9 +282,12 @@ describe('BAS accuracy — end-to-end', () => {
   //   GST payable = 7,000,000 - 2,800,000 = 4,200,000 ($42,000.00)
   //   T1 = 25,000,000 (override: instalment income $250,000)
   //   T2 = 800 (override: 8.00% rate = 800 basis points)
-  //   T4 = round(25,000,000 × 800 / 10000) = 2,000,000 ($20,000.00)
-  //   T9 = T4 = 2,000,000 (no variation)
-  //   Label 9 = 4,200,000 + 2,040,000 + 50,000 + 2,000,000 = 8,290,000 ($82,900.00)
+  //   T11 = round(25,000,000 × 800 / 10000) = 2,000,000 ($20,000.00)
+  //        (Option 2 instalment amount; ATO T4 is the variation reason
+  //        code, not an amount — the stored t4 column holds this T11 value)
+  //   5A = T9 = 2,000,000 (no variation — instalment owed)
+  //   Label 9 = 4,200,000 (GST) + 2,090,000 (W5/label 4) + 2,000,000 (5A)
+  //           = 8,290,000 ($82,900.00)
   //
   it('scenario 2: medium employer (PAYGW + GST + PAYG instalments + ABN withholding)', async () => {
     const entries = [
@@ -308,9 +325,10 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYGW section
     expect(bas.w1TotalSalaryWagesCents).toBe(9_600_000);
     expect(bas.w2AmountWithheldCents).toBe(1_920_000);
-    expect(bas.w3AbnWithholdingCents).toBe(120_000);
-    expect(bas.w4TotalPAYGWCents).toBe(2_040_000);
-    expect(bas.w5VoluntaryAgreementCents).toBe(50_000);
+    expect(bas.w3AbnWithholdingCents).toBe(0); // ATO W3 — ABN withholding is W4, not W3
+    expect(bas.w4TotalPAYGWCents).toBe(120_000); // ATO W4 — no-ABN withholding only
+    // w5 column holds the ATO W5 TOTAL withheld (column name is legacy)
+    expect(bas.w5VoluntaryAgreementCents).toBe(2_090_000);
 
     // GST section
     expect(bas.label1AGSTOnSalesCents).toBe(7_000_000);
@@ -322,20 +340,24 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYG Instalment — T labels
     expect(bas.t1InstalmentIncomeCents).toBe(25_000_000);
     expect(bas.t2InstalmentRateBasisPts).toBe(800);
-    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // 25M × 800 / 10000
+    // t4 column stores the calculated amount (ATO T11); ATO T4 is a reason code
+    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // 25M × 800 / 10000 = T11
     expect(bas.t9InstalmentAmountCents).toBe(2_000_000);
 
     // Total payable
-    // = GST(4,200,000) + W4(2,040,000) + W5(50,000) + T9(2,000,000)
+    // = GST(4,200,000) + W5/label 4(2,090,000) + 5A/T9(2,000,000)
     expect(bas.totalPayableCents).toBe(8_290_000);
 
     // Verify field mapping traces
     const mapping = bas.fieldMapping as any;
-    expect(mapping.w3.sourceEntryIds).toHaveLength(1); // 1 ABN entry
-    expect(mapping.w4.sourceEntryIds).toHaveLength(4); // 3 PAYGW + 1 ABN
-    expect(mapping.w5.sourceEntryIds).toHaveLength(1); // 1 voluntary
+    expect(mapping.w3.sourceEntryIds).toHaveLength(0); // no W3 entry type exists
+    expect(mapping.w4.sourceEntryIds).toHaveLength(1); // 1 ABN entry
+    expect(mapping.w5.sourceEntryIds).toHaveLength(5); // 3 PAYGW + 1 ABN + 1 voluntary
     expect(mapping.t4.cents).toBe(2_000_000);
+    expect(mapping.t11.cents).toBe(2_000_000); // T11 = T1 x T2 (Option 2)
     expect(mapping.t9.cents).toBe(2_000_000);
+    expect(mapping.label4.cents).toBe(2_090_000); // summary label 4 = W5
+    expect(mapping.label5A.cents).toBe(2_000_000); // summary 5A = instalment owed
   });
 
   // =========================================================================
@@ -348,7 +370,7 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   W1 = 2,000,000 + 2,000,000 + 2,000,000 + 350,000 (non-cash) = 6,350,000 ($63,500.00)
   //   W2 = 380,000 + 380,000 + 380,000 = 1,140,000 ($11,400.00)
-  //   W4 = 1,140,000
+  //   W4 = 0 (no ABN withholding); W5 = 1,140,000 (total withheld, label 4)
   //   1A = 300,000 + 320,000 + 400,000 = 1,020,000 ($10,200.00)
   //   G1 = 1,020,000 × 11 = 11,220,000 ($112,200.00)
   //   1B = 500,000 + 550,000 + 600,000 = 1,650,000 ($16,500.00)
@@ -356,8 +378,8 @@ describe('BAS accuracy — end-to-end', () => {
   //   GST payable = 1,020,000 - 1,650,000 = -630,000 (GST refund)
   //   F1 = 250,000 (FBT instalment from ATO notice)
   //   7D = 180,000 (fuel tax credit)
-  //   Label 9 = -630,000 + 1,140,000 + 0 + 0 + 250,000 + 0 + 0 - 0 - 0 - 0 - 0 - 0 - 0 - 180,000
-  //           = 580,000 ($5,800.00)
+  //   Label 9 = -630,000 (GST) + 1,140,000 (W5/label 4) + 250,000 (6A FBT)
+  //           - 180,000 (7D) = 580,000 ($5,800.00)
   //
   it('scenario 3: transport company (FBT + fuel credits + non-cash benefits)', async () => {
     const entries = [
@@ -392,7 +414,8 @@ describe('BAS accuracy — end-to-end', () => {
     // W1 includes non-cash benefit (Division 14)
     expect(bas.w1TotalSalaryWagesCents).toBe(6_350_000);
     expect(bas.w2AmountWithheldCents).toBe(1_140_000);
-    expect(bas.w4TotalPAYGWCents).toBe(1_140_000);
+    expect(bas.w4TotalPAYGWCents).toBe(0); // ATO W4 — no ABN withholding here
+    expect(bas.w5VoluntaryAgreementCents).toBe(1_140_000); // W5 total, label 4
 
     // GST section — net refund position
     expect(bas.label1AGSTOnSalesCents).toBe(1_020_000);
@@ -407,7 +430,7 @@ describe('BAS accuracy — end-to-end', () => {
     // Fuel tax credit
     expect(bas.label7DFuelTaxCreditCents).toBe(180_000);
 
-    // Label 9 = -630,000 + 1,140,000 + 250,000 - 180,000 = 580,000
+    // Label 9 = -630,000 + 1,140,000 (W5) + 250,000 (6A) - 180,000 (7D) = 580,000
     expect(bas.totalPayableCents).toBe(580_000);
 
     // Field mapping: non-cash benefit in W1
@@ -428,31 +451,37 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   W1 = 5,000,000 + 5,000,000 + 5,000,000 + 200,000 (non-cash) = 15,200,000
   //   W2 = 950,000 + 950,000 + 950,000 = 2,850,000
-  //   W3 = 300,000
-  //   W4 = 2,850,000 + 300,000 = 3,150,000
-  //   W5 = 75,000
+  //   W3 = 0 (no other withholding)
+  //   W4 = 300,000 (ABN withholding — ATO W4 is no-ABN withholding only)
+  //   W5 = 2,850,000 + 300,000 + 75,000 (voluntary) = 3,225,000,
+  //        copied to summary label 4
   //   1A = 1,500,000 + 1,600,000 + 2,000,000 = 5,100,000
   //   1B = 600,000 + 700,000 + 800,000 = 2,100,000
   //   GST payable = 5,100,000 - 2,100,000 = 3,000,000
   //   T9 = 1,500,000 (PAYG instalment from ledger entries)
+  //   5A = T9 = 1,500,000 (PAYG instalment OWED, not a credit)
   //   F1 = 400,000 (FBT instalment)
   //   effectiveFBT = F1 = 400,000 (no F3 variation)
-  //   Label 4 = 500,000 (PAYG credit, Division 18)
-  //   5A = 200,000 (instalment credit, override)
-  //   5B = 100,000 (variation credit, override)
-  //   6A = 50,000 (deferred instalment, override)
-  //   6B = 25,000 (deferred credit, override)
+  //   6A = effectiveFBT = 400,000 (FBT instalment OWED, not a credit)
+  //   Legacy PAYG_CREDIT = 500,000 — stored for audit only. It is NOT
+  //   subtracted: the ATO summary has no "Label 4 credit" (summary
+  //   label 4 IS the W5 total withheld). See bas-golden.json.
+  //   Legacy 5A override = 200,000 and 6A override = 50,000 — stored
+  //   only, NOT subtracted (5A/6A are amounts owed, see above).
+  //   5B = 100,000 (variation credit, override — taken at face value;
+  //        no variation is stated, so if it is not claimable Label 9
+  //        would be $85,250, not $84,000 — see bas-golden.json)
+  //   6B = 25,000 (variation credit, override — same caveat)
   //   1C = 350,000 (WET payable)
-  //   7A = 250,000 (LCT payable)
-  //   7B = 80,000 (LCT refundable)
+  //   1E = 250,000 (LCT payable — ATO label, was 7A)
+  //   1F = 80,000 (LCT refundable — ATO label, was 7B)
   //   7D = 120,000 (fuel tax credit)
   //
-  //   Label 9 = GST(3,000,000) + W4(3,150,000) + W5(75,000) + T9(1,500,000)
-  //           + FBT(400,000) + 1C(350,000) + 7A(250,000)
-  //           - Label4(500,000) - 5A(200,000) - 5B(100,000)
-  //           - 6A(50,000) - 6B(25,000) - 7B(80,000) - 7D(120,000)
-  //           = 8,725,000 - 1,075,000
-  //           = 7,650,000 ($76,500.00)
+  //   8A = 1A(5,100,000) + 1C(350,000) + 1E(250,000) + 4/W5(3,225,000)
+  //        + 5A(1,500,000) + 6A(400,000) = 10,825,000
+  //   8B = 1B(2,100,000) + 1F(80,000) + 5B(100,000) + 6B(25,000)
+  //        + 7D(120,000) = 2,425,000
+  //   Label 9 = 8A - 8B = 10,825,000 - 2,425,000 = 8,400,000 ($84,000.00)
   //
   it('scenario 4: full BAS with all 14 entry types', async () => {
     const entries = [
@@ -508,9 +537,10 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYGW (W1 includes non-cash benefit)
     expect(bas.w1TotalSalaryWagesCents).toBe(15_200_000);
     expect(bas.w2AmountWithheldCents).toBe(2_850_000);
-    expect(bas.w3AbnWithholdingCents).toBe(300_000);
-    expect(bas.w4TotalPAYGWCents).toBe(3_150_000);
-    expect(bas.w5VoluntaryAgreementCents).toBe(75_000);
+    expect(bas.w3AbnWithholdingCents).toBe(0); // ATO W3 — ABN withholding is W4, not W3
+    expect(bas.w4TotalPAYGWCents).toBe(300_000); // ATO W4 — no-ABN withholding only
+    // w5 column holds the ATO W5 TOTAL withheld (column name is legacy)
+    expect(bas.w5VoluntaryAgreementCents).toBe(3_225_000);
 
     // GST
     expect(bas.label1AGSTOnSalesCents).toBe(5_100_000);
@@ -525,10 +555,12 @@ describe('BAS accuracy — end-to-end', () => {
     // FBT
     expect(bas.f1AtoInstalmentCents).toBe(400_000);
 
-    // Division 18 — PAYG Credit (Label 4)
+    // Legacy PAYG_CREDIT — stored for audit only, NOT subtracted from Label 9
+    // (no ATO summary label for it; summary label 4 is the W5 total)
     expect(bas.label4PaygCreditCents).toBe(500_000);
 
-    // Credits (from overrides)
+    // Credits (from overrides) — 5A/6A overrides are stored only, NOT
+    // subtracted (5A/6A are amounts owed); 5B/6B are variation credits
     expect(bas.label5AInstalmentCreditCents).toBe(200_000);
     expect(bas.label5BVariationCreditCents).toBe(100_000);
     expect(bas.label6ADeferredInstalmentCents).toBe(50_000);
@@ -542,35 +574,44 @@ describe('BAS accuracy — end-to-end', () => {
     // Fuel tax credit
     expect(bas.label7DFuelTaxCreditCents).toBe(120_000);
 
-    // Label 9 — the complete formula
-    // Positives: 3,000,000 + 3,150,000 + 75,000 + 1,500,000 + 400,000 + 350,000 + 250,000 = 8,725,000
-    // Negatives: 500,000 + 200,000 + 100,000 + 50,000 + 25,000 + 80,000 + 120,000 = 1,075,000
-    // Label 9 = 8,725,000 - 1,075,000 = 7,650,000
-    expect(bas.totalPayableCents).toBe(7_650_000);
+    // Label 9 — the ATO summary formula (8A - 8B)
+    // 8A: 5,100,000 + 350,000 + 250,000 + 3,225,000 + 1,500,000 + 400,000 = 10,825,000
+    // 8B: 2,100,000 + 80,000 + 100,000 + 25,000 + 120,000 = 2,425,000
+    // Label 9 = 10,825,000 - 2,425,000 = 8,400,000
+    // (was 7,650,000 under the old formula, which wrongly subtracted
+    // label 4 $5,000 + 5A $2,000 + 6A $500 as credits — see bas-golden.json)
+    expect(bas.totalPayableCents).toBe(8_400_000);
 
     // Field mapping completeness
     const mapping = bas.fieldMapping as any;
     expect(mapping.w1.cents).toBe(15_200_000);
-    expect(mapping.w4.cents).toBe(3_150_000);
+    expect(mapping.w4.cents).toBe(300_000);
+    expect(mapping.w5.cents).toBe(3_225_000);
     expect(mapping.gstPayable.cents).toBe(3_000_000);
-    expect(mapping.label4.cents).toBe(500_000);
+    expect(mapping.label4.cents).toBe(3_225_000); // summary label 4 = W5
+    expect(mapping.label5A.cents).toBe(1_500_000); // summary 5A = instalment owed
+    expect(mapping.label6A.cents).toBe(400_000); // summary 6A = FBT instalment owed
+    expect(mapping.label8A.cents).toBe(10_825_000);
+    expect(mapping.label8B.cents).toBe(2_425_000);
     expect(mapping.label1C.cents).toBe(350_000);
-    expect(mapping.label7A.cents).toBe(250_000);
-    expect(mapping.label7B.cents).toBe(80_000);
+    expect(mapping.label1E.cents).toBe(250_000); // ATO 1E (was 7A)
+    expect(mapping.label1F.cents).toBe(80_000); // ATO 1F (was 7B)
+    expect(mapping.label7A.cents).toBe(250_000); // deprecated alias for 1E
+    expect(mapping.label7B.cents).toBe(80_000); // deprecated alias for 1F
     expect(mapping.label7D.cents).toBe(120_000);
-    expect(mapping.label9.cents).toBe(7_650_000);
+    expect(mapping.label9.cents).toBe(8_400_000);
 
     // Source entry ID traceability for every entry-backed field
     expect(mapping.w1.sourceEntryIds).toHaveLength(4); // 3 payroll + 1 non-cash
     expect(mapping.w2.sourceEntryIds).toHaveLength(3);
-    expect(mapping.w3.sourceEntryIds).toHaveLength(1);
-    expect(mapping.w4.sourceEntryIds).toHaveLength(4); // 3 PAYGW + 1 ABN
-    expect(mapping.w5.sourceEntryIds).toHaveLength(1);
+    expect(mapping.w3.sourceEntryIds).toHaveLength(0); // no W3 entry type exists
+    expect(mapping.w4.sourceEntryIds).toHaveLength(1); // 1 ABN entry
+    expect(mapping.w5.sourceEntryIds).toHaveLength(5); // 3 PAYGW + 1 ABN + 1 voluntary
     expect(mapping.label1A.sourceEntryIds).toHaveLength(3);
     expect(mapping.label1B.sourceEntryIds).toHaveLength(3);
     expect(mapping.t9.sourceEntryIds).toHaveLength(1);
     expect(mapping.f1.sourceEntryIds).toHaveLength(1);
-    expect(mapping.label4.sourceEntryIds).toHaveLength(1);
+    expect(mapping.label4.sourceEntryIds).toHaveLength(5); // W5: 3 PAYGW + 1 ABN + 1 voluntary
     expect(mapping.label1C.sourceEntryIds).toHaveLength(1);
     expect(mapping.label7A.sourceEntryIds).toHaveLength(1);
     expect(mapping.label7B.sourceEntryIds).toHaveLength(1);
@@ -659,11 +700,13 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   T1 = 40,000,000 (instalment income $400,000)
   //   T2 = 500 (5.00% rate = 500 basis points)
-  //   T4 = round(40,000,000 × 500 / 10000) = 2,000,000 ($20,000.00)
+  //   T11 = round(40,000,000 × 500 / 10000) = 2,000,000 ($20,000.00)
+  //        (calculated amount; ATO T4 is the variation reason code)
   //   T7 = 1,200,000 (varied amount — lower due to reduced income expectations)
   //   T9 = T7 = 1,200,000 (variation overrides calculated amount)
+  //   5A = T9 = 1,200,000 (instalment owed)
   //
-  //   W4 = 500,000
+  //   W5 = 500,000 (total withheld, label 4)
   //   GST payable = 800,000 - 300,000 = 500,000
   //   Label 9 = 500,000 + 500,000 + 1,200,000 = 2,200,000
   //
@@ -689,11 +732,11 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYG instalment: variation overrides calculated amount
     expect(bas.t1InstalmentIncomeCents).toBe(40_000_000);
     expect(bas.t2InstalmentRateBasisPts).toBe(500);
-    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // T4 still calculated
+    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // calculated amount (ATO T11); ATO T4 is a reason code
     expect(bas.t7VariedAmountCents).toBe(1_200_000); // But T7 varied
     expect(bas.t9InstalmentAmountCents).toBe(1_200_000); // T9 = T7 (variation wins)
 
-    // Label 9 = GST(500,000) + W4(500,000) + T9(1,200,000) = 2,200,000
+    // Label 9 = GST(500,000) + W5/label 4(500,000) + 5A/T9(1,200,000) = 2,200,000
     expect(bas.totalPayableCents).toBe(2_200_000);
   });
 
@@ -705,12 +748,13 @@ describe('BAS accuracy — end-to-end', () => {
   // Net result is a refund from the ATO (negative Label 9).
   //
   // Manual calculation:
-  //   W2 = 200,000, W4 = 200,000
+  //   W2 = 200,000, W4 = 0 (no ABN withholding), W5 = 200,000 (label 4)
   //   1A = 100,000, 1B = 800,000
   //   GST payable = 100,000 - 800,000 = -700,000
   //   7D = 150,000 (fuel tax credit)
-  //   Label 4 = 300,000 (PAYG credit)
-  //   Label 9 = -700,000 + 200,000 - 300,000 - 150,000 = -950,000 (ATO refund)
+  //   Legacy PAYG_CREDIT = 300,000 — stored only, NOT subtracted: the
+  //   ATO summary has no "Label 4 credit" (see bas-golden.json).
+  //   Label 9 = -700,000 + 200,000 - 150,000 = -650,000 (ATO refund)
   //
   it('scenario 7: negative Label 9 (net ATO refund)', async () => {
     const entries = [
@@ -727,12 +771,15 @@ describe('BAS accuracy — end-to-end', () => {
     const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID);
 
     expect(bas.gstPayableCents).toBe(-700_000);
-    expect(bas.w4TotalPAYGWCents).toBe(200_000);
+    expect(bas.w4TotalPAYGWCents).toBe(0); // ATO W4 — no ABN withholding here
+    expect(bas.w5VoluntaryAgreementCents).toBe(200_000); // W5 total, label 4
     expect(bas.label7DFuelTaxCreditCents).toBe(150_000);
+    // Stored only — NOT subtracted from Label 9 (no ATO summary label)
     expect(bas.label4PaygCreditCents).toBe(300_000);
 
-    // Label 9 = -700,000 + 200,000 + 0 + 0 + 0 + 0 + 0 - 300,000 - 0 - 0 - 0 - 0 - 0 - 150,000
-    expect(bas.totalPayableCents).toBe(-950_000);
+    // Label 9 = -700,000 (GST) + 200,000 (W5/label 4) - 150,000 (7D) = -650,000
+    // (the $300,000 legacy PAYG_CREDIT is stored, not subtracted)
+    expect(bas.totalPayableCents).toBe(-650_000);
   });
 
   // =========================================================================
@@ -831,7 +878,7 @@ describe('BAS accuracy — end-to-end', () => {
   // F3 = 300,000 (varied amount — lower)
   // effectiveFBT = F3 = 300,000 (variation overrides notified)
   //
-  // Label 9 = GST(0) + W4(400,000) + F3(300,000) = 700,000
+  // Label 9 = GST(0) + W5(400,000) + 6A/F3(300,000) = 700,000
   //
   it('scenario 9: FBT variation (F3 overrides F1)', async () => {
     const entries = [
@@ -856,7 +903,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.f4ReasonCode).toBe('REDUCED_BENEFIT_VALUE');
 
     // effectiveFBT = F3 (varied) since F3 > 0
-    // Label 9 = GST(0) + W4(400,000) + W5(0) + T9(0) + FBT(300,000) = 700,000
+    // Label 9 = GST(0) + W5/label 4(400,000) + 6A/FBT(300,000) = 700,000
     expect(bas.totalPayableCents).toBe(700_000);
   });
 

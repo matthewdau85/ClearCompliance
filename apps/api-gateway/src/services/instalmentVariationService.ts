@@ -11,13 +11,16 @@
  * tax liability in quarterly instalments. Division 45 permits variations
  * when the standard instalment amount would be unreasonable.
  *
- * BAS Labels:
+ * BAS Labels (corrected 22 Nov 2026 — see bas-golden.json):
  * - T1: Instalment income for the quarter
  * - T2: ATO-notified instalment rate (basis points, 0-10000)
- * - T4: Estimated tax = T1 x T2 / 10000 (calculated)
- * - T7: Varied instalment amount (overrides T4 when > 0)
+ * - T11: Calculated instalment amount = T1 x T2 / 10000 (Option 2),
+ *   written at 5A. (Identifiers in this file keep the legacy name
+ *   `t4EstimatedTaxCents` for that amount; ATO T4 is the variation
+ *   reason CODE, not an amount.)
+ * - T7: Varied instalment amount (overrides the calculated amount when > 0)
  * - T8: Reason code for variation
- * - T9: Payable amount = T7 if varied, else T4
+ * - T9: Payable amount = T7 if varied, else the calculated amount (T11)
  *
  * @module @clearcompliance/api-gateway
  */
@@ -49,7 +52,7 @@ export interface CalculateInstalmentParams {
 
 /** Parameters for applying a variation */
 export interface ApplyVariationParams {
-  /** Original calculated instalment amount (T4, cents) */
+  /** Original calculated instalment amount (cents — ATO T11) */
   originalAmountCents: number;
   /** Varied instalment amount (T7, cents) */
   variedAmountCents: number;
@@ -73,7 +76,7 @@ export interface InstalmentCalculationResult {
   t1InstalmentIncomeCents: number;
   /** T2: Instalment rate (basis points) */
   t2RateBasisPoints: number;
-  /** T4: Estimated tax before variation (cents) */
+  /** Calculated instalment amount before variation (cents — ATO T11; legacy name t4) */
   t4EstimatedTaxCents: number;
   /** T7: Varied amount if variation applied (cents, 0 if no variation) */
   t7VariedAmountCents: number;
@@ -102,7 +105,7 @@ export class InstalmentVariationService {
    * parameter is available for the amount method where the base
    * instalment income may need to be uplifted.
    *
-   * @returns T9 payable amount in cents (T4 = T1 x T2 / 10000)
+   * @returns T9 payable amount in cents (calculated amount = T1 x T2 / 10000, i.e. T11)
    */
   calculateInstalmentAmount(params: CalculateInstalmentParams): number {
     const { t1InstalmentIncomeCents, t2RateBasisPoints } = params;
@@ -114,7 +117,7 @@ export class InstalmentVariationService {
       throw new Error('Instalment rate (T2) must be between 0 and 10000 basis points');
     }
 
-    // T4 = T1 x T2 / 10000 (rate method)
+    // Calculated amount = T1 x T2 / 10000 (rate method) — ATO T11
     return Math.round((t1InstalmentIncomeCents * t2RateBasisPoints) / 10000);
   }
 

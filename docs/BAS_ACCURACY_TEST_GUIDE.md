@@ -31,23 +31,29 @@ Ledger Entries → prepareBas() → Aggregate by type → Map to BAS fields → 
 |-------------------|-----------|-------------|
 | `PAYROLL_GROSS` | W1 | Gross wages paid |
 | `PAYGW_WITHHELD` | W2 | Tax withheld from wages |
-| `ABN_WITHHOLDING` | W3 | Amounts withheld from ABN holders |
-| `VOLUNTARY_WITHHOLDING` | W5 | Voluntary agreement withholding |
+| `ABN_WITHHOLDING` | W4 | Amounts withheld where no ABN is quoted (ATO W4) |
+| `VOLUNTARY_WITHHOLDING` | (in W5 total) | Voluntary agreement withholding — counted in the W5 total, not a separate label |
 | `GST_COLLECTED` | 1A | GST on sales (GST component only) |
 | `GST_PAID` | 1B | GST on purchases (GST component only) |
 | `NON_CASH_BENEFIT` | W1 (added) | Non-cash benefits (Division 14) |
 | `PAYG_INSTALMENT` | T9 | PAYG instalment amount |
-| `PAYG_CREDIT` | Label 4 | PAYG credit (Division 18, reduces total) |
+| `PAYG_CREDIT` | (stored only) | Legacy PAYG credit — no ATO summary label; stored for audit, NOT subtracted from Label 9 |
 | `FBT_INSTALMENT` | F1 | FBT instalment amount |
 | `FUEL_TAX_CREDIT` | 7D | Fuel tax credit |
 | `WET_PAYABLE` | 1C | Wine equalisation tax |
-| `LCT_PAYABLE` | 7A | Luxury car tax payable |
-| `LCT_REFUNDABLE` | 7B | Luxury car tax refundable |
+| `LCT_PAYABLE` | 1E | Luxury car tax payable (ATO label) |
+| `LCT_REFUNDABLE` | 1F | Luxury car tax refundable (ATO label) |
 
 ### Derived Fields (Calculated, Not From Entries)
 
 ```
-W4 = W2 + W3                    (total PAYGW)
+W4 = ABN withholding only      (amounts withheld where no ABN is quoted)
+W5 = W2 + W4 + W3 (+ voluntary withholding in the total)  (total amounts withheld)
+4  = W5                        (summary label 4, an amount owed)
+T11 = T1 x T2 / 10000          (Option 2 instalment amount, written at 5A;
+                                ATO T4 is the variation reason code, not an amount)
+5A = PAYG instalment owed      (T7 varied, T11 calculated, or ledger entries)
+6A = FBT instalment owed       (F1, or F3 if varied)
 G1 = 1A × 11                    (GST-inclusive sales total)
 G11 = 1B × 11                   (GST-inclusive purchases total)
 G5 = G2 + G3 + G4               (GST-free subtotal, from overrides)
@@ -63,18 +69,27 @@ G20 = round(G19 / 11)           (GST on purchases)
 ### Label 9 Formula (Total Payable)
 
 ```
+ATO summary (BAS form NAT 4189-09.2025; see bas-golden.json for sources):
+  8A = 1A + 1C + 1E + 4 (W5) + 5A + 6A + 7C
+  8B = 1B + 1D + 1F + 5B + 6B + 7D
+  Label 9 = 8A - 8B
+
 Label 9 = GST payable (1A - 1B)
-        + W4 (PAYGW)
-        + W5 (voluntary)
-        + T9 (PAYG instalment)
-        + FBT (effective)
-        + 1C (WET)
-        + 7A (LCT payable)
-        - Label 4 (PAYG credit)
-        - 5A, 5B (instalment credits)
-        - 6A, 6B (deferred credits)
-        - 7B (LCT refundable)
+        + W5 (total withheld, summary label 4)
+        + 5A (PAYG instalment owed)
+        + 6A (FBT instalment owed)
+        + 1C (WET payable)
+        + 1E (LCT payable)
+        - 1F (LCT refundable)
+        - 5B (credit from PAYG instalment variation)
+        - 6B (credit from FBT instalment variation)
         - 7D (fuel tax credit)
+
+There is NO "Label 4 credit" in the ATO summary, and 5A/6A are
+amounts OWED, not credits. Legacy PAYG_CREDIT entries and the
+5A/6A override inputs are stored for audit only and are NOT
+subtracted from Label 9. (Corrected 22 Nov 2026; the previous
+formula understated scenario 4 by $7,500 — see bas-golden.json.)
 ```
 
 ---
@@ -116,8 +131,8 @@ Each scenario represents a realistic quarterly BAS for a different business type
 W1 = 1,500,000 + 1,500,000 + 1,500,000 = 4,500,000 ($45,000.00)
 W2 = 285,000 + 285,000 + 285,000 = 855,000 ($8,550.00)
 W3 = 0
-W4 = 855,000 ($8,550.00)
-W5 = 0
+W4 = 0 (no ABN withholding — ATO W4 is no-ABN withholding only)
+W5 = 855,000 ($8,550.00) — total withheld, copied to summary label 4
 
 1A = 450,000 + 520,000 + 680,000 = 1,650,000 ($16,500.00)
 G1 = 1,650,000 × 11 = 18,150,000 ($181,500.00)
