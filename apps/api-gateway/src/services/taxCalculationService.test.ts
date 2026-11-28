@@ -441,6 +441,44 @@ describe('TaxCalculationService', () => {
     });
   });
 
+  describe('2025-26 FTC (date-banded rates)', () => {
+    it('should price diesel acquired 2025-07-15 at the P1 on-road rate', async () => {
+      const result = await service.calculate({
+        taxType: 'FTC',
+        amountCents: 100000, // 1000L at $1/L nominal input basis
+        effectiveDate: new Date('2025-08-15'),
+        options: { litres: 1000, fuelType: 'DIESEL', ftcUseType: 'on-road', ftcAcquisitionDate: '2025-07-15' },
+      });
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.taxAmountCents).toBe(18400);
+      expect(result.details.ratePerLitreCents).toBe(18.4);
+      expect(result.details.ratePeriod).toEqual({ from: '2025-07-01', to: '2025-08-03' });
+      expect(result.details.ratesStatus).toBe('CURRENT');
+    });
+
+    it('should return $0 with an ineligibility reason for avgas', async () => {
+      const result = await service.calculate({
+        taxType: 'FTC',
+        amountCents: 10000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { litres: 100, fuelType: 'AVGAS', ftcUseType: 'off-road' },
+      });
+      expect(result.taxAmountCents).toBe(0);
+      expect(result.details.ineligibleReason).toContain('41-30');
+    });
+
+    it('should refuse without an acquisition date (date-banded rates)', async () => {
+      await expect(
+        service.calculate({
+          taxType: 'FTC',
+          amountCents: 10000,
+          effectiveDate: new Date('2025-08-15'),
+          options: { litres: 100, fuelType: 'DIESEL', ftcUseType: 'on-road' },
+        }),
+      ).rejects.toThrow(/Acquisition date is required/);
+    });
+  });
+
   describe('2025-26 PAYG Instalments', () => {
     it('should calculate PAYGI with 4% GDP uplift', async () => {
       const result = await service.calculate({

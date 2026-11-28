@@ -34,6 +34,10 @@ export const ATO_DEFAULT_URLS = [
     name: 'BAS Lodgment Dates',
   },
   {
+    url: 'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/incentives-and-concessions/fuel-schemes/fuel-tax-credits-business/rates-business/from-1-july-2025-to-30-june-2026',
+    name: 'FTC Rates 2025-26 (QC105117)',
+  },
+  {
     url: 'https://softwaredevelopers.ato.gov.au/',
     name: 'Software Developer News',
   },
