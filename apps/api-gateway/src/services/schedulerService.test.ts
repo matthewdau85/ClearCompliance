@@ -61,6 +61,62 @@ describe('SchedulerService', () => {
       expect(handler).toHaveBeenCalledOnce();
     });
 
+    it('should notify onTaskComplete with the result on success', async () => {
+      const hook = vi.fn().mockResolvedValue(undefined);
+      const hooked = new SchedulerService(prisma as any, { onTaskComplete: hook });
+      hooked.registerTask({
+        id: 'test-task',
+        name: 'Test Task',
+        cronPattern: 'hourly',
+        enabled: true,
+        handler: vi.fn().mockResolvedValue(undefined),
+      });
+
+      const result = await hooked.runTask('test-task');
+
+      expect(result.success).toBe(true);
+      expect(hook).toHaveBeenCalledOnce();
+      expect(hook).toHaveBeenCalledWith(expect.objectContaining({ taskId: 'test-task', success: true }));
+      hooked.stop();
+    });
+
+    it('should notify onTaskComplete with the failure on error', async () => {
+      const hook = vi.fn().mockResolvedValue(undefined);
+      const hooked = new SchedulerService(prisma as any, { onTaskComplete: hook });
+      hooked.registerTask({
+        id: 'failing-task',
+        name: 'Failing Task',
+        cronPattern: 'hourly',
+        enabled: true,
+        handler: vi.fn().mockRejectedValue(new Error('Task failed')),
+      });
+
+      const result = await hooked.runTask('failing-task');
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Task failed');
+      expect(hook).toHaveBeenCalledWith(expect.objectContaining({ taskId: 'failing-task', success: false, error: 'Task failed' }));
+      hooked.stop();
+    });
+
+    it('a throwing onTaskComplete hook must not break the task result', async () => {
+      const hook = vi.fn().mockRejectedValue(new Error('hook blew up'));
+      const hooked = new SchedulerService(prisma as any, { onTaskComplete: hook });
+      hooked.registerTask({
+        id: 'test-task',
+        name: 'Test Task',
+        cronPattern: 'hourly',
+        enabled: true,
+        handler: vi.fn().mockResolvedValue(undefined),
+      });
+
+      const result = await hooked.runTask('test-task');
+
+      expect(result.success).toBe(true);
+      expect(hook).toHaveBeenCalledOnce();
+      hooked.stop();
+    });
+
     it('should capture errors', async () => {
       const handler = vi.fn().mockRejectedValue(new Error('Task failed'));
 

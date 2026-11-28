@@ -16,6 +16,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { AtoMonitorService } from './atoMonitorService.js';
 import { createLogger } from '../utils/logger.js';
+import { getIntervalMs } from './schedulerIntervals.js';
 
 export interface ScheduledTask {
   id: string;
@@ -37,13 +38,26 @@ export interface TaskResult {
   metadata?: Record<string, unknown>;
 }
 
+export interface SchedulerServiceOptions {
+  /**
+   * Called after every runTask() completes (success or failure) with the
+   * TaskResult. Used by the persistent scheduler to record runs.
+   * A throwing hook must never break the scheduler or change the result —
+   * runTask() awaits it inside its own try/catch.
+   */
+  onTaskComplete?: (result: TaskResult) => Promise<void> | void;
+}
+
 export class SchedulerService {
   private tasks: Map<string, ScheduledTask> = new Map();
   private intervals: Map<string, NodeJS.Timeout> = new Map();
   private running = false;
   private logger = createLogger('scheduler');
 
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly options: SchedulerServiceOptions = {},
+  ) {}
 
   /**
    * Register a scheduled task
@@ -103,7 +117,7 @@ export class SchedulerService {
       error = (e as Error).message;
     }
 
-    return {
+    const result: TaskResult = {
       taskId: task.id,
       taskName: task.name,
       startedAt,
@@ -111,6 +125,22 @@ export class SchedulerService {
       success,
       error,
     };
+
+    // Notify the completion hook (e.g. the persistent scheduler records
+    // the run). A throwing hook must never break the scheduler or change
+    // the result.
+    if (this.options.onTaskComplete) {
+      try {
+        await this.options.onTaskComplete(result);
+      } catch (hookError) {
+        this.logger.error(
+          { taskId: task.id, err: hookError },
+          'Scheduler onTaskComplete hook failed',
+        );
+      }
+    }
+
+    return result;
   }
 
   /**
@@ -439,7 +469,7 @@ export class SchedulerService {
    * Schedule a task based on its cron pattern
    */
   private scheduleTask(task: ScheduledTask): void {
-    const intervalMs = this.getIntervalMs(task.cronPattern);
+    const intervalMs = getIntervalMs(task.cronPattern);
     if (intervalMs === 0) return;
 
     const interval = setInterval(async () => {
@@ -456,19 +486,4 @@ export class SchedulerService {
     task.nextRun = new Date(Date.now() + intervalMs);
   }
 
-  /**
-   * Convert simplified cron pattern to milliseconds
-   */
-  private getIntervalMs(pattern: string): number {
-    switch (pattern) {
-      case 'every5min':
-        return 5 * 60 * 1000;
-      case 'hourly':
-        return 60 * 60 * 1000;
-      case 'daily':
-        return 24 * 60 * 60 * 1000;
-      default:
-        return 0;
-    }
-  }
 }
