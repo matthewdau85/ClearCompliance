@@ -912,6 +912,15 @@ model BasReturn {
   lodgedAt           DateTime? @db.Timestamptz
   lodgedByUserId     String?
   atoReferenceNumber String?
+  /// Lodgement proof (gap 6): LODGED means "the ATO acknowledged this
+  /// return" ONLY when lodgementSource is set. Rows lodged before this
+  /// change have lodgementSource NULL — a local-only flip, not evidence
+  /// of an ATO lodgement. lodgementSimulated=true means the acceptance
+  /// came from the sandbox simulator, never from the ATO; the simulated
+  /// receipt lives on the SbrSubmission row, never in atoReferenceNumber.
+  lodgementSimulated    Boolean @default(false)
+  lodgementSubmissionId String?
+  lodgementSource       String? // 'SBR' | 'MANUAL_PORTAL'
   paymentDueDate     DateTime? @db.Timestamptz
 
   // Payment tracking
@@ -987,6 +996,20 @@ model SbrSubmission {
   atoReceiptId      String?
   /// ATO reference number
   atoReferenceNumber String?
+
+  /// Lodgement proof (gap 6): what was actually transmitted, where, and
+  /// whether it was real. A row with simulated=true is NOT evidence of an
+  /// ATO lodgement — it proves only that the sandbox path ran. The ATO
+  /// reference number on the BasReturn is only ever written from a
+  /// non-simulated acceptance; simulated receipts stay on this row.
+  /// payloadSha256 covers the queued JSON payload; transmittedXml is the
+  /// exact SBR2 XML sent (in simulation: the exact XML that would have
+  /// been sent). endpoint is 'SIMULATION' or the SBR endpoint URL used.
+  simulated       Boolean             @default(false)
+  payloadSha256   String?
+  transmittedXml  String?             @db.Text
+  endpoint        String?
+  transmittedAt   DateTime?           @db.Timestamptz
 
   /// Retry tracking
   retryCount        Int                 @default(0)
@@ -1634,4 +1657,64 @@ model StpEvent {
   @@index([organisationId, employeeId])
   @@index([organisationId, status])
   @@map("stp_events")
+}
+
+// ============================================================================
+// Linked bank accounts (strand 10, stakeholder 8 — banks)
+// Replaces the plaintext Organisation.trustAccountBSB / trustAccountNumber /
+// trustAccountName triple. Full BSB/account numbers are stored ONLY as
+// AES-256-GCM blobs; reads expose masked_last4. Matches migration
+// 20261129000000_linked_bank_accounts. The old Organisation columns are
+// kept for now as deprecated read-only columns and removed in a follow-up
+// migration once all orgs have migrated.
+// ============================================================================
+
+enum BankVerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  EXPIRED
+}
+
+enum BankVerificationMethod {
+  STATEMENT
+  MICRO_DEPOSIT
+  BASIQ_CDR
+  MANUAL
+}
+
+enum LinkedBankAccountPurpose {
+  TRUST
+  OPERATING
+  TAX_PAYMENT
+}
+
+enum LinkedBankAccountStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+model LinkedBankAccount {
+  id                     String                 @id @default(cuid())
+  organisationId         String
+  bankName               String
+  encryptedBsb           String                 @map("encrypted_bsb")
+  encryptedAccountNumber String                 @map("encrypted_account_number")
+  maskedLast4            String                 @map("masked_last4")
+  holderLegalName        String                 @map("holder_legal_name")
+  purpose                LinkedBankAccountPurpose
+  verificationStatus     BankVerificationStatus @default(PENDING) @map("verification_status")
+  verificationMethod     BankVerificationMethod? @map("verification_method")
+  verifiedAt             DateTime?              @db.Timestamptz @map("verified_at")
+  verificationNotes      String?                @map("verification_notes")
+  basiqAccountId         String?                @map("basiq_account_id")
+  status                 LinkedBankAccountStatus @default(ACTIVE)
+  createdAt              DateTime               @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt              DateTime               @updatedAt @db.Timestamptz @map("updated_at")
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@index([organisationId, purpose])
+  @@map("linked_bank_accounts")
 }
