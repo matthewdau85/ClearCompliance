@@ -15,10 +15,11 @@ import { cn } from '@/lib/utils';
 import { Settings, Menu, HelpCircle, LogOut } from 'lucide-react';
 import { GlobalSearch } from './GlobalSearch';
 import { OrganisationSwitcher } from './OrganisationSwitcher';
+import { BrandLogo } from './BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Role } from '@/contexts/AuthContext';
 
-/** Navbar avatar gradient classes per role */
+// Navbar avatar gradient classes per role
 const AVATAR_GRADIENTS: Record<Role, string> = {
   OWNER: 'bg-gradient-to-br from-purple-500 to-blue-500',
   ADMIN: 'bg-gradient-to-br from-blue-500 to-cyan-400',
@@ -52,7 +53,8 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const showExpiryWarning = !isDemoMode && tokenExpiryMinutes !== null && tokenExpiryMinutes <= 5;
 
   return (
-    <nav className="border-b bg-white" role="banner">
+    {/* bg-card so the bar follows dark mode (it used to be hardcoded white). */}
+    <nav className="border-b bg-card" role="banner">
       {showExpiryWarning && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-center text-sm text-amber-800">
           Session expires in {tokenExpiryMinutes} minute{tokenExpiryMinutes !== 1 ? 's' : ''}. Save
@@ -60,7 +62,9 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
         </div>
       )}
       <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 lg:h-28 items-center justify-between">
+        {/* Single navbar height. The old extra-tall desktop bar existed
+            only to fit the raster logo; the SVG lockup is 32px on desktop. */}
+        <div className="flex h-14 items-center justify-between">
           {/* Left: hamburger (mobile, hidden when tab bar is visible) + logo */}
           <div className="flex items-center gap-3">
             {/* Hamburger hidden — mobile uses bottom tab bar instead */}
@@ -72,11 +76,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
               <Menu className="h-5 w-5" />
             </button>
             <Link to="/" className="block flex-shrink-0">
-              <img
-                src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
-                alt="ClearCompliance"
-                className="h-8 w-auto sm:h-10 lg:h-24"
-              />
+              <BrandLogo />
             </Link>
             {/* Organisation switcher for agents */}
             <OrganisationSwitcher />

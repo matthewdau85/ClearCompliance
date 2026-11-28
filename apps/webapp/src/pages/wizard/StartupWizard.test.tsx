@@ -353,8 +353,10 @@ describe('StartupWizard', () => {
   it('should render ClearCompliance logo', () => {
     const { container } = renderWizard();
 
-    const logo = container.querySelector('img[alt="ClearCompliance"]');
+    // SVG lockup (BrandLogo), not the old raster PNG.
+    const logo = container.querySelector('[role="img"][aria-label="ClearCompliance"] svg');
     expect(logo).toBeTruthy();
+    expect(container.querySelector('img[alt="ClearCompliance"]')).toBeNull();
   });
 
   it('should block skip without ABN and terms', async () => {

@@ -2,15 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta
       name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0"
     />
+    <!-- NOTE: no maximum-scale / user-scalable=no here on purpose.
+         Pinch-zoom must stay available (WCAG 2.1 SC 1.4.4 Resize text):
+         blocking it locks out low-vision users who zoom to read BAS figures. -->
     <meta name="description" content="ClearCompliance - Tax obligations. Clearly handled." />
 
-    <!-- PWA -->
-    <meta name="theme-color" content="#1c1e2d" />
+    <!-- PWA — theme-color is the brand teal. -->
+    <meta name="theme-color" content="#0E7C6B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ClearCompliance" />
