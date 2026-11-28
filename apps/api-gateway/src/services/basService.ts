@@ -9,8 +9,17 @@
  * The BAS engine:
  * 1. Aggregates ledger entries from a LOCKED period into BAS fields
  * 2. Builds a field mapping linking each BAS field to source entry IDs
- * 3. On lodgment, optionally creates BAS_PAYMENT entries on designated tax accounts
- * 4. Maintains full audit trail throughout
+ * 3. On lodgment, transmits the BAS via the SBR submission queue and,
+ *    only on an ATO (or, in simulation, simulator) acceptance, flips
+ *    the return to LODGED — see lodgeAndPay and
+ *    docs/engineering/LODGEMENT_PROOF_PATH.md. A LODGED status with no
+ *    lodgementSource is a pre-proof-path local flip, not evidence of
+ *    an ATO lodgement.
+ * 4. Optionally creates BAS_PAYMENT entries on designated tax accounts
+ *    (internal ledger bookkeeping; real money movement stays fenced
+ *    downstream by SIMULATION_MODE in the outbound-payment path)
+ * 5. Maintains full audit trail throughout, including every failed
+ *    lodgement attempt
  *
  * Supports the full ATO BAS label set:
  * - PAYGW: W1-W5 (Division 14 non-cash benefits included in W1)
@@ -38,6 +47,8 @@ import type { BASFieldMapping } from '@clearcompliance/shared';
 import { InstalmentVariationService } from './instalmentVariationService.js';
 import { NoTfnWithholdingService } from './noTfnWithholdingService.js';
 import { GstApportionmentService } from './gstApportionmentService.js';
+import { SbrSubmissionService } from './sbrSubmissionService.js';
+import type { LodgementTransmitter } from './sbrSubmissionService.js';
 // createLogger available for future logging needs
 
 /**
@@ -98,12 +109,22 @@ export class BasService {
   private instalmentVariationService: InstalmentVariationService;
   private noTfnWithholdingService: NoTfnWithholdingService;
   private gstApportionmentService: GstApportionmentService;
+  private sbrSubmissionService: LodgementTransmitter;
 
-  constructor(private prisma: PrismaClient) {
+  constructor(
+    private prisma: PrismaClient,
+    opts?: { sbrSubmissionService?: LodgementTransmitter },
+  ) {
     this.auditService = new AuditLogService(prisma);
     this.instalmentVariationService = new InstalmentVariationService();
     this.noTfnWithholdingService = new NoTfnWithholdingService(prisma);
     this.gstApportionmentService = new GstApportionmentService();
+    // The SBR transmitter is injectable so tests can substitute a fake;
+    // in production it is the real SbrSubmissionService, which is
+    // simulation-fenced: with SIMULATION_MODE on (the default) it can
+    // only ever return a simulated acceptance, never a real lodgement.
+    this.sbrSubmissionService =
+      opts?.sbrSubmissionService ?? new SbrSubmissionService(prisma);
   }
 
   private validateBasStatus(
@@ -755,6 +776,32 @@ export class BasService {
   /**
    * Lodge a BAS return and optionally auto-pay.
    *
+   * LODGED now means the return was accepted through the SBR submission
+   * path — by the ATO, or, while SIMULATION_MODE is on, by the sandbox
+   * simulator. The two cases are told apart on the record itself
+   * (lodgementSimulated / lodgementSubmissionId / lodgementSource) and
+   * on the SbrSubmission row (simulated flag, payload hash, transmitted
+   * XML). A LODGED row with lodgementSource NULL was flipped by the old
+   * local-only path and is NOT evidence of an ATO lodgement. See
+   * docs/engineering/LODGEMENT_PROOF_PATH.md.
+   *
+   * Steps:
+   * 1. The return must be DRAFT. Anything else is refused before any
+   *    transmission is attempted.
+   * 2. The BAS payload is transmitted via the SBR submission queue
+   *    (build -> queue idempotently -> process). In simulation mode the
+   *    simulator accepts it. In live mode the transmission rejects until
+   *    DSP production onboarding is complete — and the BAS stays DRAFT,
+   *    with the failed attempt on the audit trail. No local-only LODGED
+   *    flip, no payment entries, no BAS_LODGED event.
+   * 3. Only on an ACCEPTED transmission does the status flip to LODGED,
+   *    atomically (CAS on DRAFT), carrying the lodgement proof. A retry
+   *    after a crash replays the accepted submission instead of
+   *    transmitting twice; a concurrent lodge that loses the CAS returns
+   *    the lodged record when it is the same submission.
+   * 4. Auto-pay (ledger BAS_PAYMENT entries + PAID) happens only after
+   *    the LODGED flip, exactly as before.
+   *
    * When autoPayOnLodge is true (or was set at prepare time):
    * 1. Creates BAS_PAYMENT entries on designated PAYGW and GST tax accounts
    * 2. Each payment entry has a negative amount (withdrawal from tax account)
@@ -774,8 +821,50 @@ export class BasService {
   ) {
     let shouldAutoPayResult = false;
 
+    // 1. Refuse anything that is not a DRAFT before transmitting.
+    const preCheck = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+    });
+    if (!preCheck) {
+      throw new Error('BAS return not found');
+    }
+    if (preCheck.status !== 'DRAFT') {
+      throw new Error('Only DRAFT BAS returns can be lodged');
+    }
+
+    // 2. Transmit via SBR. A failure leaves the BAS DRAFT: no local-only
+    // LODGED flip, no payment entries, no BAS_LODGED event.
+    const transmission = await this.sbrSubmissionService.transmitBasLodgement(
+      organisationId,
+      basReturnId,
+      actorUserId,
+      requestId,
+    );
+    if (transmission.status !== 'ACCEPTED') {
+      const detail = transmission.errors?.join('; ') ?? transmission.status;
+      await this.auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        metadata: {
+          lodgementAttempt: 'FAILED',
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementStatus: transmission.status,
+          lodgementError: detail,
+        },
+      });
+      throw new Error(
+        `BAS lodgement was not transmitted to the ATO (submission ${transmission.submissionId}: ` +
+          `${transmission.status} — ${detail}). The BAS return is still DRAFT; ` +
+          `inspect the SBR submission before retrying.`,
+      );
+    }
+
+    // 3. Atomic DRAFT -> LODGED flip carrying the lodgement proof.
     const result = await this.prisma.$transaction(async (tx) => {
-      // 1. Atomic status transition — only succeeds if status is DRAFT
       const lodgedAt = new Date();
       const updated = await tx.basReturn.updateMany({
         where: { id: basReturnId, organisationId, status: 'DRAFT' },
@@ -783,17 +872,36 @@ export class BasService {
           status: 'LODGED',
           lodgedAt,
           lodgedByUserId: actorUserId,
+          // A real ATO reference only. A simulated acceptance leaves this
+          // null — the simulated receipt lives on the SbrSubmission row.
+          ...(transmission.referenceNumber
+            ? { atoReferenceNumber: transmission.referenceNumber }
+            : {}),
+          lodgementSimulated: transmission.simulated,
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementSource: 'SBR',
         },
       });
 
       if (updated.count === 0) {
-        // Distinguish "not found" from "wrong status"
-        const existing = await tx.basReturn.findFirst({
+        // Lost a race: another caller lodged it first, or it moved out of
+        // DRAFT (e.g. rejected) while we were transmitting. If it is now
+        // LODGED/PAID against this same submission, the lodgement
+        // succeeded — return the current record instead of erroring, and
+        // do NOT create payment entries here (the winning caller owns
+        // the auto-pay step; a replay must never double-pay).
+        const current = await tx.basReturn.findFirst({
           where: { id: basReturnId, organisationId },
-          select: { status: true },
         });
-        if (!existing) {
+        if (!current) {
           throw new Error('BAS return not found');
+        }
+        if (
+          (current.status === 'LODGED' || current.status === 'PAID') &&
+          (current as { lodgementSubmissionId?: string }).lodgementSubmissionId ===
+            transmission.submissionId
+        ) {
+          return current;
         }
         throw new Error('Only DRAFT BAS returns can be lodged');
       }
@@ -807,7 +915,7 @@ export class BasService {
       const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
       shouldAutoPayResult = shouldAutoPay;
 
-      // 3. Audit the lodgment
+      // Audit the lodgment, with the proof attached
       const auditService = new AuditLogService(tx as unknown as PrismaClient);
       await auditService.emitAuditEvent({
         organisationId,
@@ -820,6 +928,10 @@ export class BasService {
         metadata: {
           totalPayableCents: basReturn.totalPayableCents,
           autoPayOnLodge: shouldAutoPay,
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementSimulated: transmission.simulated,
+          lodgementSource: 'SBR',
+          ...(transmission.receiptId ? { atoReceiptId: transmission.receiptId } : {}),
         },
       });
 
@@ -885,6 +997,85 @@ export class BasService {
     }
 
     return result;
+  }
+
+  /**
+   * Record a manual lodgement via the ATO Business Portal (or tax agent).
+   *
+   * DRAFT -> LODGED with the ATO reference number the user received from
+   * the portal. This is the ONLY path that sets LODGED without an SBR
+   * submission: the portal is the lodgement channel, and the reference
+   * number is the proof. lodgementSource is 'MANUAL_PORTAL' and
+   * lodgementSubmissionId stays null, so a manual lodgement can never be
+   * confused with an SBR transmission. Use confirmAtoLodgment afterwards
+   * to record payment.
+   *
+   * A simulated reference (SIMULATED-SBR-*) is refused: it is not an ATO
+   * reference and must never be stored as one.
+   */
+  async recordManualLodgement(
+    organisationId: string,
+    basReturnId: string,
+    atoReferenceNumber: string,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const reference = atoReferenceNumber?.trim() ?? '';
+    if (!reference) {
+      throw new Error('ATO reference number is required to record a manual lodgement');
+    }
+    if (reference.startsWith('SIMULATED-')) {
+      throw new Error(
+        'A simulated reference number (SIMULATED-SBR-*) is not an ATO reference and cannot be recorded as a manual lodgement',
+      );
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const lodgedAt = new Date();
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'DRAFT' },
+        data: {
+          status: 'LODGED',
+          lodgedAt,
+          lodgedByUserId: actorUserId,
+          atoReferenceNumber: reference,
+          lodgementSimulated: false,
+          lodgementSubmissionId: null,
+          lodgementSource: 'MANUAL_PORTAL',
+        },
+      });
+
+      if (updated.count === 0) {
+        const existing = await tx.basReturn.findFirst({
+          where: { id: basReturnId, organisationId },
+          select: { status: true },
+        });
+        if (!existing) {
+          throw new Error('BAS return not found');
+        }
+        throw new Error('Only DRAFT BAS returns can be recorded as manually lodged');
+      }
+
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        changes: { status: { old: 'DRAFT', new: 'LODGED' } },
+        metadata: {
+          lodgementSource: 'MANUAL_PORTAL',
+          lodgementSimulated: false,
+          atoReferenceNumber: reference,
+        },
+      });
+
+      return tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+      });
+    });
   }
 
   /**
@@ -1188,6 +1379,13 @@ export class BasService {
    * Confirm ATO lodgment by recording the ATO reference number.
    * Called after the user has manually lodged the BAS via the ATO
    * Business Portal and received a reference number.
+   *
+   * This is the payment step after a LODGED return, not a lodgement
+   * path: a DRAFT return cannot reach here. Use recordManualLodgement
+   * to move a DRAFT return to LODGED from a portal lodgement.
+   *
+   * A simulated reference (SIMULATED-SBR-*) is refused: the simulator's
+   * receipt is not an ATO reference and must never be stored as one.
    */
   async confirmAtoLodgment(
     organisationId: string,
@@ -1196,6 +1394,11 @@ export class BasService {
     actorUserId: string,
     requestId?: string,
   ) {
+    if (atoReferenceNumber?.trim().startsWith('SIMULATED-')) {
+      throw new Error(
+        'A simulated reference number (SIMULATED-SBR-*) is not an ATO reference and cannot be recorded as an ATO lodgment',
+      );
+    }
     // Uses atomic CAS (compare-and-swap) to prevent double-payment race condition.
     // Two concurrent calls both attempting LODGED→PAID will only have one succeed
     // at the updateMany level; the other will see count=0 and handle accordingly.
