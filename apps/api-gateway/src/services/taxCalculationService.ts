@@ -106,8 +106,20 @@ export interface CalculateTaxInput {
     rebateAlreadyClaimedCents?: number;
     /** LCT: Whether car is fuel-efficient */
     isFuelEfficient?: boolean;
-    /** Employee has not provided a TFN (47% withholding for residents) */
+    /** Employee has not provided a TFN (Scale 4: 47% resident / 45% foreign resident) */
     noTfnProvided?: boolean;
+    /** Employee is a foreign resident (Scale 3) */
+    isForeignResident?: boolean;
+    /** Medicare levy exemption claimed: 'full' → Scale 5, 'half' → Scale 6 */
+    medicareExemption?: 'none' | 'full' | 'half';
+    /** Explicit Schedule 1 scale (SCALE1/2/3/5/6) — overrides residency/exemption resolution */
+    scale?: 'SCALE1' | 'SCALE2' | 'SCALE3' | 'SCALE5' | 'SCALE6';
+    /** Employee is a working holiday maker (ATO Schedule 15) */
+    isWorkingHolidayMaker?: boolean;
+    /** Year-to-date gross in cents (before this payment) for WHM cumulative withholding */
+    whmYtdGrossCents?: number;
+    /** Whether the employer is registered for WHM withholding (default true) */
+    whmEmployerRegistered?: boolean;
   };
 }
 
@@ -237,22 +249,11 @@ export class TaxCalculationService {
     input: CalculateTaxInput,
     calculatedAt: string,
   ): CalculateTaxResult {
-    // No-TFN rate: 47% for residents (45% tax + 2% Medicare)
-    if (input.options?.noTfnProvided) {
-      const noTfnRate = 0.47;
-      const noTfnTax = Math.round(input.amountCents * noTfnRate);
-      return {
-        taxType: 'PAYGW',
-        inputAmountCents: input.amountCents,
-        taxAmountCents: noTfnTax,
-        resultAmountCents: input.amountCents - noTfnTax,
-        effectiveRate: noTfnRate,
-        pluginId: plugin.manifest.id,
-        calculatedAt,
-        details: { tableId: 'NO_TFN', noTfnProvided: true },
-      };
-    }
-
+    // PAYGW is calculated by the shared calculator, which resolves the
+    // correct Schedule 1 scale (or Scale 4 / WHM Schedule 15) from the
+    // options. There used to be a flat-47% shortcut here for no-TFN
+    // payees; it was wrong for foreign residents (45%) and for working
+    // holiday makers, so it was removed — the calculator owns Scale 4.
     const calculator = new PaygwCalculator(plugin);
     const result = calculator.calculate({
       grossCents: input.amountCents,
@@ -261,6 +262,13 @@ export class TaxCalculationService {
       hasHelpDebt: input.options?.hasHelpDebt,
       hasSfssDebt: input.options?.hasSfssDebt,
       effectiveDate: input.effectiveDate,
+      scale: input.options?.scale,
+      isForeignResident: input.options?.isForeignResident,
+      noTfnProvided: input.options?.noTfnProvided,
+      medicareExemption: input.options?.medicareExemption,
+      isWorkingHolidayMaker: input.options?.isWorkingHolidayMaker,
+      whmYtdGrossCents: input.options?.whmYtdGrossCents,
+      whmEmployerRegistered: input.options?.whmEmployerRegistered,
     });
 
     // Apply extra withholding if specified
@@ -277,6 +285,8 @@ export class TaxCalculationService {
       calculatedAt,
       details: {
         tableId: result.tableId,
+        scale: result.scale,
+        noTfnApplied: result.noTfnApplied ?? false,
         coefficientIndex: result.coefficientIndex,
         weeklyEquivalentDollars: result.weeklyEquivalentDollars,
         grossCents: result.grossCents,

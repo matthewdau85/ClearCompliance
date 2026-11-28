@@ -41,6 +41,7 @@ export type {
   StslComponentRate,
   DebtRepaymentBracket,
   HelpMarginalBand,
+  WhmTaxBand,
   FbtConfig,
   GstConfig,
   GstReducedRate,

@@ -24,15 +24,26 @@
 import type { PrismaClient } from '@prisma/client';
 
 /**
- * The no-TFN withholding rate.
+ * The no-TFN withholding rate for Australian tax residents.
  *
  * 47% = top marginal tax rate (45%) + Medicare Levy (2%)
  * This is the standard rate for Australian tax residents.
- * Non-residents without a TFN are also withheld at 47%.
  *
  * Reference: ATO NAT 1004, Schedule 1 — "Payments where no TFN is quoted"
  */
 export const NO_TFN_WITHHOLDING_RATE = 0.47;
+
+/**
+ * The no-TFN withholding rate for foreign residents (and working
+ * holiday makers without a TFN).
+ *
+ * 45% — foreign residents pay no Medicare levy, so the top marginal
+ * rate alone applies. The previous comment on this file claimed
+ * non-residents without a TFN were "also withheld at 47%"; that was
+ * wrong (ATO Schedule 1, "Payee declarations": Scale 4 is 47%
+ * resident / 45% foreign resident).
+ */
+export const NO_TFN_WITHHOLDING_RATE_FOREIGN_RESIDENT = 0.45;
 
 /**
  * Metadata key used to flag a ledger entry as a no-TFN withholding.
@@ -45,11 +56,11 @@ export const NO_TFN_METADATA_KEY = 'noTfnWithholding';
 export interface NoTfnWithholdingResult {
   /** Gross payment amount (cents) */
   grossPaymentCents: number;
-  /** Withholding amount at 47% (cents) */
+  /** Withholding amount at the Scale 4 rate (cents) */
   withholdingCents: number;
   /** Net payment after withholding (cents) */
   netPaymentCents: number;
-  /** Rate applied (always 0.47) */
+  /** Rate applied (0.47 resident, 0.45 foreign resident) */
   rateApplied: number;
   /** Flag indicating this is a no-TFN withholding */
   isNoTfnWithholding: true;
@@ -73,32 +84,44 @@ export class NoTfnWithholdingService {
   /**
    * Calculate withholding for a payee who has not provided a TFN.
    *
-   * Applies the flat 47% rate (top marginal + Medicare Levy).
+   * Applies the flat Scale 4 rate: 47% for residents (top marginal +
+   * Medicare Levy), 45% for foreign residents (no Medicare levy).
    * This overrides any standard PAYGW coefficient calculation.
+   * No STSL, no offsets, no Medicare adjustments apply.
    *
    * @param grossPaymentCents - The gross payment amount in cents
+   * @param isForeignResident - Whether the payee is a foreign resident (45%)
    * @returns The withholding amount in cents (rounded to nearest cent)
    */
-  calculateNoTfnWithholding(grossPaymentCents: number): number {
+  calculateNoTfnWithholding(grossPaymentCents: number, isForeignResident = false): number {
     if (grossPaymentCents < 0) {
       throw new Error('Gross payment cannot be negative');
     }
-    return Math.round(grossPaymentCents * NO_TFN_WITHHOLDING_RATE);
+    const rate = isForeignResident
+      ? NO_TFN_WITHHOLDING_RATE_FOREIGN_RESIDENT
+      : NO_TFN_WITHHOLDING_RATE;
+    return Math.round(grossPaymentCents * rate);
   }
 
   /**
    * Calculate full no-TFN withholding result with breakdown.
    *
    * @param grossPaymentCents - The gross payment amount in cents
+   * @param isForeignResident - Whether the payee is a foreign resident (45%)
    * @returns Full withholding result including net payment
    */
-  calculateWithBreakdown(grossPaymentCents: number): NoTfnWithholdingResult {
-    const withholdingCents = this.calculateNoTfnWithholding(grossPaymentCents);
+  calculateWithBreakdown(
+    grossPaymentCents: number,
+    isForeignResident = false,
+  ): NoTfnWithholdingResult {
+    const withholdingCents = this.calculateNoTfnWithholding(grossPaymentCents, isForeignResident);
     return {
       grossPaymentCents,
       withholdingCents,
       netPaymentCents: grossPaymentCents - withholdingCents,
-      rateApplied: NO_TFN_WITHHOLDING_RATE,
+      rateApplied: isForeignResident
+        ? NO_TFN_WITHHOLDING_RATE_FOREIGN_RESIDENT
+        : NO_TFN_WITHHOLDING_RATE,
       isNoTfnWithholding: true,
     };
   }
@@ -130,11 +153,16 @@ export class NoTfnWithholdingService {
    * @param additionalMetadata - Optional extra metadata to merge
    * @returns JSON string with noTfnWithholding flag set
    */
-  buildNoTfnMetadata(additionalMetadata?: Record<string, unknown>): string {
+  buildNoTfnMetadata(
+    additionalMetadata?: Record<string, unknown>,
+    isForeignResident = false,
+  ): string {
     return JSON.stringify({
       ...additionalMetadata,
       [NO_TFN_METADATA_KEY]: true,
-      noTfnRate: NO_TFN_WITHHOLDING_RATE,
+      noTfnRate: isForeignResident
+        ? NO_TFN_WITHHOLDING_RATE_FOREIGN_RESIDENT
+        : NO_TFN_WITHHOLDING_RATE,
     });
   }
 

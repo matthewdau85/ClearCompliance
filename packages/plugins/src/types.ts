@@ -148,7 +148,6 @@ export interface GstConfig {
 export interface SuperConfig {
   /** SG rate as decimal (0.115 = 11.5%) */
   guaranteeRate: number;
-  /** Maximum contribution base per quarter in cents */
   /**
    * Maximum contribution base per quarter in cents.
    * Retained for calculators that work quarterly. From 1 Jul 2026
@@ -237,6 +236,18 @@ export interface HelpMarginalBand {
   baseCents: number;
   /** When true, the rate applies to total repayment income, not the excess */
   appliesToTotalIncome?: boolean;
+}
+
+/**
+ * A single annual income band for working holiday maker withholding
+ * (ATO Schedule 15). Tax is the marginal rate on income within the band.
+ * Mirrors the shared paygwCalculator type of the same name.
+ */
+export interface WhmTaxBand {
+  /** Annual income ceiling in cents (exclusive); null = no ceiling */
+  maxAnnualCents: number | null;
+  /** Marginal rate as decimal (e.g. 0.15 = 15%) */
+  rate: number;
 }
 
 /**
@@ -341,7 +352,13 @@ export interface LctConfig {
  * SGC: Nominal interest + admin fee per employee for late super.
  */
 export interface PenaltyConfig {
-  /** Annual GIC rate as decimal (e.g. 0.1122 = 11.22%) */
+  /**
+   * Annual GIC rate as decimal (e.g. 0.1151 = 11.51%).
+   * BACKWARD-COMPATIBILITY ONLY: this is the rate for the single quarter
+   * containing `gicEffectiveFrom`. A single rate cannot represent GIC,
+   * which the ATO resets every quarter — use `gicQuarterlyRates` for
+   * any date-range calculation.
+   */
   gicAnnualRate: number;
   /** Daily GIC rate (annualRate / 365) */
   gicDailyRate: number;
@@ -404,6 +421,19 @@ export interface Plugin {
   helpRepaymentBrackets?: DebtRepaymentBracket[];
   /** HELP/STSL marginal repayment bands (2025-26+) — preferred over flat brackets */
   helpMarginalBands?: HelpMarginalBand[];
+  /**
+   * Scale 4 (no TFN) flat rates. When absent, the statutory defaults
+   * apply: resident 47%, foreign resident 45%.
+   */
+  noTfnRates?: { resident: number; foreignResident: number };
+  /**
+   * Working holiday maker annual bands (ATO Schedule 15). When absent,
+   * the statutory defaults apply (see shared paygwCalculator defaults).
+   */
+  whmTaxBands?: {
+    registered: WhmTaxBand[];
+    unregistered: WhmTaxBand[];
+  };
   /** STSL coefficient tables for marginal formula (2025-26+) — y = ax - b per bracket */
   stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
   /** Medicare Levy configuration (optional) */

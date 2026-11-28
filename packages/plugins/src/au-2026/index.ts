@@ -286,6 +286,32 @@ const helpMarginalBands: HelpMarginalBand[] = [
 ];
 
 // =============================================================================
+// Scale 4 (no TFN) flat rates and Working Holiday Maker bands (Schedule 15)
+// Scale 4: resident 47%, foreign resident 45% — flat, ignoring cents,
+// no STSL, no offsets (ATO Schedule 1, "Payee declarations").
+// WHM (ATO Schedule 15, from 1 Jul 2026): registered employer 15% on the
+// first $45,000 of the income year, 30% $45,001–$135,000, 37%
+// $135,001–$190,000, 45% above; unregistered employer 30% up to
+// $135,000, then 37% / 45%. No TFN: 45%.
+// =============================================================================
+
+const noTfnRates = { resident: 0.47, foreignResident: 0.45 };
+
+const whmTaxBands = {
+  registered: [
+    { maxAnnualCents: 4500000, rate: 0.15 },
+    { maxAnnualCents: 13500000, rate: 0.3 },
+    { maxAnnualCents: 19000000, rate: 0.37 },
+    { maxAnnualCents: null, rate: 0.45 },
+  ],
+  unregistered: [
+    { maxAnnualCents: 13500000, rate: 0.3 },
+    { maxAnnualCents: 19000000, rate: 0.37 },
+    { maxAnnualCents: null, rate: 0.45 },
+  ],
+};
+
+// =============================================================================
 // GST Configuration (unchanged)
 // =============================================================================
 
@@ -584,6 +610,8 @@ export const au2026Plugin: Plugin = {
     checksums,
   },
   coefficientTables,
+  noTfnRates,
+  whmTaxBands,
   gstConfig,
   superConfig,
   fbtConfig,
@@ -601,6 +629,8 @@ export const au2026Plugin: Plugin = {
 // Export individual components for testing
 export {
   coefficientTables,
+  noTfnRates,
+  whmTaxBands,
   stslCoefficientsTft,
   stslCoefficientsNoTft,
   gstConfig,

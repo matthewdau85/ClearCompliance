@@ -38,6 +38,10 @@ export {
   type StslComponentRate,
   type DebtRepaymentBracket,
   type HelpMarginalBand,
+  type WhmTaxBand,
+  type PaygwScale,
+  DEFAULT_WHM_REGISTERED_BANDS,
+  DEFAULT_WHM_UNREGISTERED_BANDS,
 } from './paygwCalculator.js';
 
 export {
