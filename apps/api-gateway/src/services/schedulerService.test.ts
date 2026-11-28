@@ -94,6 +94,18 @@ describe('SchedulerService', () => {
       expect(taskIds).toContain('cleanup-idempotency');
       expect(taskIds).toContain('health-check');
     });
+
+    it('should register the due-date reminder task (daily)', () => {
+      scheduler.createDefaultTasks();
+
+      const tasks = scheduler.listTasks();
+      const task = tasks.find((t) => t.id === 'send-due-date-reminders');
+
+      expect(task).toBeDefined();
+      expect(task?.name).toBe('Due Date Reminder Notifications');
+      expect(task?.cronPattern).toBe('daily');
+      expect(task?.enabled).toBe(true);
+    });
   });
 
   describe('idempotency cleanup task', () => {
