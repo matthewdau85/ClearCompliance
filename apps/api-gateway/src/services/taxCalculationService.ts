@@ -12,11 +12,7 @@
 
 import {
   pluginLoader,
-  au2021Plugin,
-  au2022Plugin,
-  au2023Plugin,
-  au2024Plugin,
-  au2025Plugin,
+  registerAuYearPlugins,
   type Plugin,
 } from '@clearcompliance/plugins';
 import {
@@ -33,22 +29,9 @@ import {
   type TaxType,
 } from '@clearcompliance/shared';
 
-// Register AU tax year plugins on module load
-if (!pluginLoader.has('au-2021')) {
-  pluginLoader.register(au2021Plugin);
-}
-if (!pluginLoader.has('au-2022')) {
-  pluginLoader.register(au2022Plugin);
-}
-if (!pluginLoader.has('au-2023')) {
-  pluginLoader.register(au2023Plugin);
-}
-if (!pluginLoader.has('au-2024')) {
-  pluginLoader.register(au2024Plugin);
-}
-if (!pluginLoader.has('au-2025')) {
-  pluginLoader.register(au2025Plugin);
-}
+// Register AU tax year plugins on module load (one call for all years;
+// adding a year to packages/plugins/src/data/index.ts picks it up here).
+registerAuYearPlugins();
 
 /**
  * Input for tax calculation
