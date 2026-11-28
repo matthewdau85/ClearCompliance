@@ -25,6 +25,7 @@ import { useUpdateOrgSettings } from '@/api/hooks/useOrgSettings';
 import { RefreshCw, Database, CheckCircle2 } from 'lucide-react';
 import type { ConnectorInfo } from '@/api/client';
 import { ConnectorConnectModal } from '../integrations/ConnectorConnectModal';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { validateAbn, validateAcn } from '@/lib/abnValidation';
 import { SimulatedBadge } from '@/components/shared';
 import { SIMULATION_MODE } from '@/lib/trialConfig';
@@ -269,11 +270,9 @@ export function StartupWizard() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <img
-        src={`${import.meta.env.BASE_URL}ClearCompliance.png`}
-        alt="ClearCompliance"
-        className="h-40 w-auto mb-6"
-      />
+      <div className="mb-6">
+        <BrandLogo />
+      </div>
 
       {/* Step progress indicator with labels */}
       <div className="flex items-start gap-1 mb-6 overflow-x-auto max-w-full px-2">
