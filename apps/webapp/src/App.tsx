@@ -14,6 +14,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
+import { DefaultLanding } from '@/components/layout/DefaultLanding';
 import { ErrorBoundary, ToastProvider } from '@/components/shared';
 import { TourProvider } from '@/components/tour/TourProvider';
 import { ApiProvider } from '@/api/context';
@@ -243,8 +244,13 @@ function App() {
                             </ProtectedRoute>
                           }
                         >
+                          {/* `/` redirects by role: AGENT/OWNER land on the
+                              BAS Workflow (the real product); everyone else
+                              lands on the Dashboard overview. /dashboard
+                              stays a real route for the SME view. */}
+                          <Route index element={<DefaultLanding />} />
                           <Route
-                            index
+                            path="dashboard"
                             element={
                               <Suspense fallback={<DashboardSkeleton />}>
                                 <Dashboard />
