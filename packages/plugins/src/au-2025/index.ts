@@ -514,7 +514,7 @@ export const au2025Plugin: Plugin = {
     jurisdiction: 'AU',
     effectiveFrom: '2025-07-01',
     effectiveTo: '2026-06-30',
-    taxTypes: ['PAYGW', 'GST', 'SUPER', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'],
+    taxTypes: ['PAYGW', 'GST', 'SUPER', 'SGC', 'FBT', 'PAYGI', 'MEDICARE', 'FTC', 'WET', 'LCT'],
     checksums,
   },
   coefficientTables,

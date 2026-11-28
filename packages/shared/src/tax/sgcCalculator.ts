@@ -4,6 +4,18 @@
 /**
  * Super Guarantee Charge (SGC) Calculator
  *
+ * CANONICAL SGC implementation for ClearCompliance (from Nov 2026).
+ *
+ * WHY THIS FILE IS CANONICAL: SGC used to be implemented twice —
+ * `SuperCalculator.calculateSgCharge` (single-shortfall, Phase 8/C14) and
+ * this standalone `SgcCalculator` (per-employee, SGA 1992 Part 3) — with
+ * different inputs (daysOverdue vs quarter-start→lodgment dates), a
+ * hard-coded 10%/$20 in one and config in the other, and neither reachable
+ * from `TaxCalculationService` ('SGC' was not even in the `TaxType` union).
+ * The two implementations could drift apart silently. `calculateSgCharge`
+ * is now a thin deprecated alias that delegates here, and
+ * `TaxCalculationService` routes 'SGC' through this calculator.
+ *
  * Calculates the SGC payable when an employer fails to pay the minimum
  * super guarantee amount by the quarterly due date.
  *
@@ -98,8 +110,47 @@ export interface SgcResult {
 }
 
 /**
- * Error thrown when SGC calculation fails
+ * Single-shortfall SGC input.
+ *
+ * Used when only the aggregate unpaid shortfall is known (e.g. the legacy
+ * `SuperCalculator.calculateSgCharge` shape), rather than per-employee
+ * salary & wages. Exactly one employee with a shortfall is assumed, so the
+ * admin fee is a single $20 (per config).
  */
+export interface SgcSingleShortfallInput {
+  /** Unpaid SG shortfall in cents */
+  shortfallCents: number;
+  /** Number of days since the due date (for nominal interest) */
+  daysOverdue: number;
+}
+
+/**
+ * Single-shortfall SGC result (same shape as `SgChargeResult` in
+ * superCalculator.ts, so the deprecated alias can delegate without mapping).
+ */
+export interface SgcSingleShortfallResult {
+  /** Original shortfall in cents */
+  shortfallCents: number;
+  /** Nominal interest component in cents (10% p.a., daily accrual) */
+  nominalInterestCents: number;
+  /** Administration fee in cents (one employee with a shortfall) */
+  adminFeeCents: number;
+  /** Total SG charge = shortfall + interest + admin fee */
+  totalChargeCents: number;
+}
+
+/**
+ * Nominal interest on an SGC shortfall: shortfall × rate / 365 × days,
+ * rounded to the nearest cent. Shared by the per-employee and
+ * single-shortfall paths so the two can never drift apart.
+ */
+export function calculateSgcNominalInterestCents(
+  shortfallCents: number,
+  nominalInterestRate: number,
+  interestDays: number,
+): number {
+  return Math.round((shortfallCents * nominalInterestRate * interestDays) / 365);
+}
 export class SgcCalculationError extends Error {
   constructor(message: string) {
     super(message);
@@ -139,8 +190,6 @@ export class SgcCalculator {
     const diffMs = input.lodgmentDate.getTime() - input.quarterStartDate.getTime();
     const interestDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
 
-    const dailyRate = this.config.nominalInterestRate / 365;
-
     const employeeBreakdown: SgcEmployeeResult[] = [];
 
     for (const emp of input.employees) {
@@ -152,9 +201,15 @@ export class SgcCalculator {
       const requiredCents = Math.round(emp.salaryAndWagesCents * emp.sgRate);
       const shortfallCents = Math.max(0, requiredCents - emp.actualContributedCents);
 
-      // Nominal interest on shortfall
+      // Nominal interest on shortfall (shared helper — see calculateFromShortfall)
       const nominalInterestCents =
-        shortfallCents > 0 ? Math.round(shortfallCents * dailyRate * interestDays) : 0;
+        shortfallCents > 0
+          ? calculateSgcNominalInterestCents(
+              shortfallCents,
+              this.config.nominalInterestRate,
+              interestDays,
+            )
+          : 0;
 
       employeeBreakdown.push({
         employeeId: emp.employeeId,
@@ -185,6 +240,44 @@ export class SgcCalculator {
       interestDays,
       nominalInterestRate: this.config.nominalInterestRate,
       employeeBreakdown,
+    };
+  }
+
+  /**
+   * Calculate SGC for a single known shortfall (no per-employee data).
+   *
+   * Canonical implementation of the former
+   * `SuperCalculator.calculateSgCharge` shape: one employee with a
+   * shortfall, interest from `daysOverdue`, one admin fee. Use this when
+   * only the aggregate shortfall is known; prefer `calculate()` when
+   * per-employee salary & wages are available.
+   */
+  calculateFromShortfall(input: SgcSingleShortfallInput): SgcSingleShortfallResult {
+    if (input.shortfallCents < 0) {
+      throw new SgcCalculationError('Shortfall cannot be negative');
+    }
+    if (input.daysOverdue < 0) {
+      throw new SgcCalculationError('Days overdue cannot be negative');
+    }
+
+    const nominalInterestCents =
+      input.shortfallCents > 0
+        ? calculateSgcNominalInterestCents(
+            input.shortfallCents,
+            this.config.nominalInterestRate,
+            input.daysOverdue,
+          )
+        : 0;
+    // One employee with a shortfall: a single admin fee. (Zero shortfall
+    // means no employee has a shortfall, so no fee — matching calculate().)
+    const adminFeeCents =
+      input.shortfallCents > 0 ? this.config.adminFeePerEmployeeCents : 0;
+
+    return {
+      shortfallCents: input.shortfallCents,
+      nominalInterestCents,
+      adminFeeCents,
+      totalChargeCents: input.shortfallCents + nominalInterestCents + adminFeeCents,
     };
   }
 }
