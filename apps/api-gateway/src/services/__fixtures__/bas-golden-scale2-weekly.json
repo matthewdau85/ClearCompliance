@@ -1,0 +1,136 @@
+{
+  "fixture": "bas-golden-scale2-weekly",
+  "version": 1,
+  "checked": "2026-11-29",
+  "checkedBy": "Muse (ClearCompliance gap-closure strand)",
+  "purpose": "Calculator-verifiable BAS scenario. Closes the Definition-of-Done item in docs/BAS_ACCURACY_TEST_GUIDE.md ('at least one scenario matches ATO online calculator output exactly'). Unlike scenarios 1-10, the PAYGW figure here is NOT a stated average rate: it is derived from a real payee (one employee, $1,000/week, tax-free threshold claimed, Scale 2) through the ATO NAT 1004 coefficient formula, and the production calculator must reproduce it. See PR #120 for why scenarios 1-10 could not be verified this way (their W2 was a given ledger input, not derived from payees).",
+  "scenario": {
+    "id": 11,
+    "name": "single employee, weekly pay, Scale 2 (NAT 1004)",
+    "business": "Sole trader with one employee, quarterly BAS, GST-registered.",
+    "period": "Q4 2025 (1 Oct - 31 Dec 2025)",
+    "payee": {
+      "count": 1,
+      "grossWeeklyCents": 100000,
+      "payPeriod": "WEEKLY",
+      "claimsTaxFreeThreshold": true,
+      "scale": "Scale 2",
+      "hasHelpDebt": false,
+      "hasSfssDebt": false,
+      "payday": "Friday",
+      "weeklyPaysInQuarter": 13,
+      "paysByMonth": { "2025-10": 5, "2025-11": 4, "2025-12": 4 },
+      "paydayNote": "Fridays in Q4 2025: Oct 3, 10, 17, 24, 31 (5); Nov 7, 14, 21, 28 (4); Dec 5, 12, 19, 26 (4). Total 13 weekly pays."
+    }
+  },
+  "atoSources": [
+    {
+      "document": "Schedule 1 - Statement of formulas for calculating amounts to be withheld (NAT 1004)",
+      "authority": "Taxation Administration (Withholding Schedules) Instrument 2025 (F2025L00647), Schedule 1; ATO quick code QC102416",
+      "appliesTo": "Payments made 1 July 2024 - 30 June 2026 (the ATO did not reissue Schedule 1 for 2025-26; the 17 June 2024 schedule applied through 30 June 2026)",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/schedule-1-tax-table-01-july-2024-to-30-june-2026/coefficients-to-use-in-formulas-for-withholding-from-weekly-payments",
+      "scale2WeeklyCoefficients": [
+        { "weeklyEarningsLessThan": 361, "a": null, "b": null, "note": "no withholding" },
+        { "weeklyEarningsLessThan": 500, "a": 0.16, "b": 57.8462 },
+        { "weeklyEarningsLessThan": 625, "a": 0.26, "b": 107.8462 },
+        { "weeklyEarningsLessThan": 721, "a": 0.18, "b": 57.8462 },
+        { "weeklyEarningsLessThan": 865, "a": 0.189, "b": 64.3365 },
+        { "weeklyEarningsLessThan": 1282, "a": 0.3227, "b": 180.0385 },
+        { "weeklyEarningsLessThan": 2596, "a": 0.32, "b": 176.5769 },
+        { "weeklyEarningsLessThan": 3653, "a": 0.39, "b": 358.3077 },
+        { "weeklyEarningsLessThan": null, "a": 0.47, "b": 650.6154 }
+      ],
+      "verifiedAgainstRepo": "Identical to packages/plugins/src/au-2025/index.ts SCALE2_2025 (checked 29 Nov 2026). The production table is the ATO table, coefficient for coefficient."
+    },
+    {
+      "document": "Weekly tax table (NAT 1005), 1 July 2025 - 30 June 2026",
+      "url": "https://www.ato.gov.au/api/public/content/0-691432f0-4518-4293-b6f0-54f90e576a4c",
+      "workedExample": "Weekly earnings $563.60 -> ignore cents ($563) -> column 2 (tax-free threshold claimed) = $39 withheld. Reproduced by the repo formula: x = 563.99, y = 0.26 x 563.99 - 107.8462 = $38.79 -> $39."
+    },
+    {
+      "document": "ATO individual income tax rates 2025-26 + Medicare levy 2%",
+      "note": "Independent annual reconciliation of the $143/week figure (see derivation.crossChecks)."
+    }
+  ],
+  "derivation": {
+    "weeklyWithholding": {
+      "formula": "ATO NAT 1004: ignore cents, add $0.99 -> x; y = a*x - b; round to nearest dollar (50c up)",
+      "x": 1000.99,
+      "band": "weekly earnings < $1,282: a = 0.3227, b = 180.0385",
+      "yUnrounded": 142.981,
+      "weeklyWithholdingCents": 14300,
+      "note": "The repo's conformance helper (packages/plugins/src/__tests__/conformance/calculateWithholding.ts) returns $142.66 for $1,000 because it applies y = ax - b to the raw $1,000 without the +$0.99 rule and without rounding. That is a helper simplification, not the ATO rule. The production PaygwCalculator applies the +$0.99 rule and rounds, giving $143 — the ATO table value. Do not 'fix' either to match the other."
+    },
+    "quarterlyTotals": {
+      "w1TotalSalaryWagesCents": 1300000,
+      "w2AmountWithheldCents": 185900,
+      "w4TotalPAYGWCents": 185900,
+      "label1AGSTOnSalesCents": 100000,
+      "g1TotalSalesCents": 1100000,
+      "label1BGSTPurchasesCents": 50000,
+      "g11NonCapitalPurchasesCents": 550000,
+      "gstPayableCents": 50000,
+      "totalPayableCents": 235900
+    },
+    "gstInputs": {
+      "note": "GST figures are deliberately small and exactly divisible by 11 so G1/G11 derive cleanly (1A x 11, 1B x 11). GST is not the verified quantity in this scenario; PAYGW is.",
+      "gstCollectedByMonthCents": { "2025-10": 40000, "2025-11": 30000, "2025-12": 30000 },
+      "gstPaidByMonthCents": { "2025-10": 20000, "2025-11": 15000, "2025-12": 15000 }
+    },
+    "label9": {
+      "onMain": "GST payable ($500) + W4 ($1,859) = $2,359. All other Label 9 terms are zero in this scenario, so the total is the same under the pre-PR-#121 formula and the corrected 8A-8B formula.",
+      "underPr121": "8A = 1A ($1,000) + W5-new ($1,859) = $2,859; 8B = 1B ($500); Label 9 = 8A - 8B = $2,359. Same total by construction."
+    },
+    "crossChecks": [
+      "ATO NAT 1004 formula (above): $143/week.",
+      "ATO weekly tax table (NAT 1005) value for $1,000/week, Scale 2: $143 (also published by taxbyte.com.au weekly tax table 2025-26).",
+      "Annual reconciliation: $1,000/week = $52,000/year. 2025-26 resident tax: $4,288 + 30% x ($52,000 - $45,000) = $6,388; Medicare levy 2% x $52,000 = $1,040; total $7,428/year = $142.85/week -> $143/week. Agrees.",
+      "NOT used: austax.tools 2025-26 weekly table, which lists $148 for $1,000/week. It disagrees with the ATO formula, the NAT 1005 table value and the annual reconciliation, so it was treated as wrong and is recorded here so nobody re-opens it as a discrepancy."
+    ]
+  },
+  "expectedBas": {
+    "w1TotalSalaryWagesCents": 1300000,
+    "w2AmountWithheldCents": 185900,
+    "w3AbnWithholdingCents": 0,
+    "w4TotalPAYGWCents": 185900,
+    "w5VoluntaryAgreementCents": 0,
+    "label1AGSTOnSalesCents": 100000,
+    "g1TotalSalesCents": 1100000,
+    "label1BGSTPurchasesCents": 50000,
+    "g11NonCapitalPurchasesCents": 550000,
+    "g2ExportSalesCents": 0,
+    "g3OtherGSTFreeCents": 0,
+    "g4InputTaxedSalesCents": 0,
+    "g5GSTFreeSubtotalCents": 0,
+    "g6TotalSalesSubjectCents": 1100000,
+    "g7AdjustmentsCents": 0,
+    "g8TotalSalesAfterAdjCents": 1100000,
+    "g10CapitalPurchasesCents": 0,
+    "g12TotalPurchasesCents": 550000,
+    "g13InputTaxedPurchasesCents": 0,
+    "g16SubtotalPurchases2Cents": 0,
+    "g17TotalPurchasesSubjectCents": 550000,
+    "g18AdjustmentsPurchCents": 0,
+    "g19TotalPurchasesAfterAdjCents": 550000,
+    "g20PurchasesGSTCents": 50000,
+    "gstPayableCents": 50000,
+    "t9InstalmentAmountCents": 0,
+    "f1AtoInstalmentCents": 0,
+    "label4PaygCreditCents": 0,
+    "label5AInstalmentCreditCents": 0,
+    "label5BVariationCreditCents": 0,
+    "label6ADeferredInstalmentCents": 0,
+    "label6BDeferredCreditCents": 0,
+    "label1CNetWETPayableCents": 0,
+    "label7ALCTPayableCents": 0,
+    "label7BLCTRefundableCents": 0,
+    "label7DFuelTaxCreditCents": 0,
+    "totalPayableCents": 235900,
+    "fieldMappingEntryCounts": { "w1": 13, "w2": 13, "label1A": 3, "label1B": 3 }
+  },
+  "limits": [
+    "Only the PAYGW figure is calculator-verified. GST inputs are given ledger amounts, as in scenarios 1-10.",
+    "Single employee, no HELP/SFSS debt, no offsets, no leave loading, no termination payments. Medicare levy is included in the NAT 1004 coefficients (it is not a separate BAS label).",
+    "The 2026-27 NAT 1004 coefficients differ (bottom rate 15% from 1 July 2026). This fixture is pinned to 2025-26; a 2026-27 pay must not be checked against it."
+  ]
+}

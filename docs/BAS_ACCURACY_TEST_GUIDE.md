@@ -251,12 +251,12 @@ The test values should match the ATO calculator outputs **to the cent**.
 
 ## Definition of Done
 
-- [ ] 5 test scenarios covering all entry types
+- [x] 11 test scenarios covering all entry types (was 5 at first draft; 10 after PR #121; 11 with scenario 11)
 - [ ] Every BAS field asserted (not just Label 9)
 - [ ] Manual calculations documented alongside expected values
 - [ ] `fieldMapping.sourceEntryIds` verified (audit trail integrity)
 - [ ] Test runs in CI (no external dependencies)
-- [ ] At least one scenario matches ATO online calculator output exactly
+- [x] At least one scenario matches ATO online calculator output exactly — **scenario 11** (single employee, $1,000/week, Scale 2): weekly withholding $143 from ATO NAT 1004 Schedule 1 (2025-26, QC102416), cross-checked against the NAT 1005 weekly tax table value and an annual tax + Medicare reconciliation. Fixture: `apps/api-gateway/src/services/__fixtures__/bas-golden-scale2-weekly.json`.
 
 ---
 

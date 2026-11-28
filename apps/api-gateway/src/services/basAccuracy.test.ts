@@ -22,6 +22,8 @@ vi.mock('../utils/logger.js', () => ({
 import { BasService } from './basService.js';
 import type { PrismaClient } from '@prisma/client';
 import type { BasOverrides } from './basService.js';
+import { PaygwCalculator } from '@clearcompliance/shared';
+import { au2025Plugin } from '@clearcompliance/plugins';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -891,5 +893,165 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.label7BLCTRefundableCents).toBe(0);
     expect(bas.label7DFuelTaxCreditCents).toBe(0);
     expect(bas.totalPayableCents).toBe(0);
+  });
+
+  // =========================================================================
+  // Scenario 11: Single employee, weekly pay, Scale 2 — calculator-verified
+  // =========================================================================
+  //
+  // Business: Sole trader with ONE employee, quarterly BAS, GST-registered.
+  // Q4 2025 (Oct-Dec). This is the first scenario whose PAYGW figure is
+  // DERIVED from a real payee through the ATO NAT 1004 formula — not a
+  // stated average rate (scenarios 1-2 used "avg 19% / 20%", which no ATO
+  // calculator can verify; see PR #120). Full derivation, ATO sources and
+  // cross-checks: apps/api-gateway/src/services/__fixtures__/
+  // bas-golden-scale2-weekly.json.
+  //
+  // Payee: $1,000/week, weekly pay (Fridays), tax-free threshold claimed
+  // (Scale 2), no HELP/SFSS debt, no offsets.
+  //   ATO NAT 1004 (2025-26, QC102416): x = floor(1000) + 0.99 = 1000.99;
+  //   band < $1,282: a = 0.3227, b = 180.0385;
+  //   y = 0.3227 x 1000.99 - 180.0385 = $142.98 -> $143/week.
+  //   Cross-checks: NAT 1005 weekly tax table value for $1,000 Scale 2 is
+  //   $143; annual reconciliation ($52,000/yr: tax $6,388 + Medicare 2%
+  //   $1,040 = $7,428/yr = $142.85/wk) also gives $143.
+  //   Fridays in Q4 2025: Oct 3, 10, 17, 24, 31 (5 pays); Nov 7, 14, 21, 28
+  //   (4 pays); Dec 5, 12, 19, 26 (4 pays) = 13 weekly pays.
+  //
+  // Manual calculation:
+  //   W1 = 13 x $1,000 = $13,000.00 = 1,300,000c
+  //   W2 = 13 x $143   = $1,859.00  = 185,900c
+  //   W3 = 0
+  //   W4 = W2 + W3 = 185,900 ($1,859.00) [pre-PR-#121 mapping]
+  //   W5 = 0
+  //   1A = $400 + $300 + $300 = $1,000.00 = 100,000c
+  //   G1 = 1A x 11 = $11,000.00 = 1,100,000c
+  //   1B = $200 + $150 + $150 = $500.00 = 50,000c
+  //   G11 = 1B x 11 = $5,500.00 = 550,000c
+  //   GST payable = 1A - 1B = 50,000 ($500.00)
+  //   Label 9 = GST payable + W4 = 50,000 + 185,900 = 235,900 ($2,359.00)
+  //   NOTE: Label 9 is the same $2,359 under the corrected PR #121
+  //   8A-8B formula (8A = 1A $1,000 + W5-new $1,859 = $2,859;
+  //   8B = 1B $500) — this scenario is invariant to that fix by
+  //   construction, because every other Label 9 term is zero.
+  //
+  it('scenario 11: single employee, weekly pay, Scale 2 (NAT 1004)', async () => {
+    // Calculator cross-check FIRST: the production calculator, fed by the
+    // production au-2025 plugin table, must reproduce the ATO value
+    // ($143/week) that the ledger entries below are built from. If the
+    // plugin table ever drifts from NAT 1004, this fails before the BAS
+    // assertions can pass on wrong inputs.
+    const calculator = new PaygwCalculator(au2025Plugin);
+    const withholding = calculator.calculate({
+      grossCents: 100_000,
+      payPeriod: 'WEEKLY',
+      claimsTaxFreeThreshold: true,
+      effectiveDate: new Date('2025-10-03'),
+    });
+    expect(withholding.tableId).toBe('SCALE2_2025');
+    expect(withholding.taxCents).toBe(14_300); // $143/week per NAT 1004
+    expect(withholding.coefficientIndex).toBe(5); // band < $1,282
+
+    const entries = [
+      // Payroll: 1 employee x $1,000/week — 5 pays Oct, 4 Nov, 4 Dec
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 1 Oct wages (Fri 3 Oct)', 10),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 2 Oct wages (Fri 10 Oct)', 10),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 3 Oct wages (Fri 17 Oct)', 10),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 4 Oct wages (Fri 24 Oct)', 10),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 5 Oct wages (Fri 31 Oct)', 10),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 6 Nov wages (Fri 7 Nov)', 11),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 7 Nov wages (Fri 14 Nov)', 11),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 8 Nov wages (Fri 21 Nov)', 11),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 9 Nov wages (Fri 28 Nov)', 11),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 10 Dec wages (Fri 5 Dec)', 12),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 11 Dec wages (Fri 12 Dec)', 12),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 12 Dec wages (Fri 19 Dec)', 12),
+      makeEntry('PAYROLL_GROSS', 100_000, 'Week 13 Dec wages (Fri 26 Dec)', 12),
+      // PAYGW: $143/week per ATO NAT 1004 Scale 2 — NOT an average rate
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 1 PAYGW $143 (NAT 1004 Scale 2)', 10),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 2 PAYGW $143', 10),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 3 PAYGW $143', 10),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 4 PAYGW $143', 10),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 5 PAYGW $143', 10),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 6 PAYGW $143', 11),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 7 PAYGW $143', 11),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 8 PAYGW $143', 11),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 9 PAYGW $143', 11),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 10 PAYGW $143', 12),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 11 PAYGW $143', 12),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 12 PAYGW $143', 12),
+      makeEntry('PAYGW_WITHHELD', 14_300, 'Week 13 PAYGW $143', 12),
+      // GST collected (GST component only)
+      makeEntry('GST_COLLECTED', 40_000, 'Oct GST on sales', 10),
+      makeEntry('GST_COLLECTED', 30_000, 'Nov GST on sales', 11),
+      makeEntry('GST_COLLECTED', 30_000, 'Dec GST on sales', 12),
+      // GST paid on purchases
+      makeEntry('GST_PAID', 20_000, 'Oct GST on purchases', 10),
+      makeEntry('GST_PAID', 15_000, 'Nov GST on purchases', 11),
+      makeEntry('GST_PAID', 15_000, 'Dec GST on purchases', 12),
+    ];
+
+    const prisma = createMockPrisma(entries);
+    const service = new BasService(prisma);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID);
+
+    // PAYGW section — the verified quantity
+    expect(bas.w1TotalSalaryWagesCents).toBe(1_300_000);
+    expect(bas.w2AmountWithheldCents).toBe(185_900);
+    expect(bas.w3AbnWithholdingCents).toBe(0);
+    expect(bas.w4TotalPAYGWCents).toBe(185_900);
+    expect(bas.w5VoluntaryAgreementCents).toBe(0);
+
+    // GST section
+    expect(bas.label1AGSTOnSalesCents).toBe(100_000);
+    expect(bas.g1TotalSalesCents).toBe(1_100_000);
+    expect(bas.label1BGSTPurchasesCents).toBe(50_000);
+    expect(bas.g11NonCapitalPurchasesCents).toBe(550_000);
+    expect(bas.gstPayableCents).toBe(50_000);
+
+    // Derived GST fields (no overrides = zero, except G6/G8/G12/G17/G19/G20)
+    expect(bas.g2ExportSalesCents).toBe(0);
+    expect(bas.g3OtherGSTFreeCents).toBe(0);
+    expect(bas.g4InputTaxedSalesCents).toBe(0);
+    expect(bas.g5GSTFreeSubtotalCents).toBe(0);
+    expect(bas.g6TotalSalesSubjectCents).toBe(1_100_000); // G1 - G5
+    expect(bas.g7AdjustmentsCents).toBe(0);
+    expect(bas.g8TotalSalesAfterAdjCents).toBe(1_100_000); // G6 + G7
+    expect(bas.g10CapitalPurchasesCents).toBe(0);
+    expect(bas.g12TotalPurchasesCents).toBe(550_000); // G10 + G11
+    expect(bas.g13InputTaxedPurchasesCents).toBe(0);
+    expect(bas.g16SubtotalPurchases2Cents).toBe(0); // G13 + G14 + G15
+    expect(bas.g17TotalPurchasesSubjectCents).toBe(550_000); // G12 - G16
+    expect(bas.g18AdjustmentsPurchCents).toBe(0);
+    expect(bas.g19TotalPurchasesAfterAdjCents).toBe(550_000); // G17 + G18
+    expect(bas.g20PurchasesGSTCents).toBe(50_000); // G19 / 11 = 550,000 / 11
+
+    // PAYG instalment, FBT, credits — all zero
+    expect(bas.t9InstalmentAmountCents).toBe(0);
+    expect(bas.f1AtoInstalmentCents).toBe(0);
+    expect(bas.label4PaygCreditCents).toBe(0);
+    expect(bas.label5AInstalmentCreditCents).toBe(0);
+    expect(bas.label5BVariationCreditCents).toBe(0);
+    expect(bas.label6ADeferredInstalmentCents).toBe(0);
+    expect(bas.label6BDeferredCreditCents).toBe(0);
+    expect(bas.label1CNetWETPayableCents).toBe(0);
+    expect(bas.label7ALCTPayableCents).toBe(0);
+    expect(bas.label7BLCTRefundableCents).toBe(0);
+    expect(bas.label7DFuelTaxCreditCents).toBe(0);
+
+    // Total payable — the bottom line
+    expect(bas.totalPayableCents).toBe(235_900);
+
+    // Field mapping audit trail
+    const mapping = bas.fieldMapping as any;
+    expect(mapping.w1.cents).toBe(1_300_000);
+    expect(mapping.w1.sourceEntryIds).toHaveLength(13); // 13 weekly pays
+    expect(mapping.w2.cents).toBe(185_900);
+    expect(mapping.w2.sourceEntryIds).toHaveLength(13); // 13 withholding entries
+    expect(mapping.label1A.cents).toBe(100_000);
+    expect(mapping.label1A.sourceEntryIds).toHaveLength(3); // 3 GST collected entries
+    expect(mapping.label1B.cents).toBe(50_000);
+    expect(mapping.label1B.sourceEntryIds).toHaveLength(3); // 3 GST paid entries
+    expect(mapping.label9.cents).toBe(235_900);
   });
 });
