@@ -30,9 +30,13 @@ export type {
 export {
   PaygwCalculator,
   PaygwCalculationError,
+  PaygwScaleNotAvailableError,
+  resolvePaygwScale,
   type PaygwInput,
   type PaygwResult,
   type PaygwPlugin,
+  type PaygwScaleId,
+  type ResidencyStatus,
   type CoefficientTable,
   type TaxCoefficient,
   type StslComponentRate,
