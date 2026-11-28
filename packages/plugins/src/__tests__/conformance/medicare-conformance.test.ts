@@ -23,12 +23,29 @@ describe('Medicare Levy Conformance', () => {
       expect(ml2025.standardRate).toBe(0.02);
     });
 
-    it('low-income threshold is $27,222', () => {
-      expect(ml2025.lowIncomeThresholdCents).toBe(2722200);
+    // Enacted 2025-26 figures (Treasury Laws Amendment (Tax Reform No. 1)
+    // Act 2026, retrospective +2.9%). The pre-increase $27,222 / $34,027
+    // figures were the March 2025 Budget announcement, not the law.
+    it('low-income threshold is $28,011', () => {
+      expect(ml2025.lowIncomeThresholdCents).toBe(2801100);
     });
 
-    it('upper shade-in threshold is $34,027', () => {
-      expect(ml2025.upperShadeInThresholdCents).toBe(3402700);
+    it('upper shade-in threshold is $35,013', () => {
+      expect(ml2025.upperShadeInThresholdCents).toBe(3501300);
+    });
+
+    it('family thresholds are $47,238 / $59,047 (+$4,338 / +$5,423 per child)', () => {
+      expect(ml2025.familyLowIncomeThresholdCents).toBe(4723800);
+      expect(ml2025.familyUpperShadeInThresholdCents).toBe(5904700);
+      expect(ml2025.familyLowIncomePerChildCents).toBe(433800);
+      expect(ml2025.familyUpperPerChildCents).toBe(542300);
+    });
+
+    it('SAPTO thresholds are $44,268 / $55,335 single, $61,623 / $77,028 family', () => {
+      expect(ml2025.saptoSingleLowIncomeThresholdCents).toBe(4426800);
+      expect(ml2025.saptoSingleUpperThresholdCents).toBe(5533500);
+      expect(ml2025.saptoFamilyLowIncomeThresholdCents).toBe(6162300);
+      expect(ml2025.saptoFamilyUpperThresholdCents).toBe(7702800);
     });
 
     it('shade-in rate is 10%', () => {
@@ -41,22 +58,31 @@ describe('Medicare Levy Conformance', () => {
   });
 
   describe('Surcharge thresholds', () => {
-    it('Tier 1 surcharge: 1% above $93,001', () => {
+    // 2025-26 MLS tiers (ATO). The $93,001 / $108,001 / $144,001 figures
+    // were the 2023-24 tiers and were stale by two years.
+    it('Tier 1 surcharge: 1% above $101,001', () => {
       const tier1 = ml2025.surchargeThresholds[0];
-      expect(tier1.minAnnualCents).toBe(9300100);
+      expect(tier1.minAnnualCents).toBe(10100100);
       expect(tier1.rate).toBe(0.01);
     });
 
-    it('Tier 2 surcharge: 1.25% above $108,001', () => {
+    it('Tier 2 surcharge: 1.25% above $118,001', () => {
       const tier2 = ml2025.surchargeThresholds[1];
-      expect(tier2.minAnnualCents).toBe(10800100);
+      expect(tier2.minAnnualCents).toBe(11800100);
       expect(tier2.rate).toBe(0.0125);
     });
 
-    it('Tier 3 surcharge: 1.5% above $144,001', () => {
+    it('Tier 3 surcharge: 1.5% above $158,001', () => {
       const tier3 = ml2025.surchargeThresholds[2];
-      expect(tier3.minAnnualCents).toBe(14400100);
+      expect(tier3.minAnnualCents).toBe(15800100);
       expect(tier3.rate).toBe(0.015);
+    });
+
+    it('Family surcharge tiers are $202,001 / $236,001 / $316,001 (+$1,500 per child after the first)', () => {
+      expect(ml2025.surchargeThresholdsFamily?.[0]?.minAnnualCents).toBe(20200100);
+      expect(ml2025.surchargeThresholdsFamily?.[1]?.minAnnualCents).toBe(23600100);
+      expect(ml2025.surchargeThresholdsFamily?.[2]?.minAnnualCents).toBe(31600100);
+      expect(ml2025.surchargeFamilyPerChildAfterFirstCents).toBe(150000);
     });
   });
 
@@ -76,20 +102,20 @@ describe('Medicare Levy Conformance', () => {
       expect(calculateMedicareLevy(2000000, config)).toBe(0);
     });
 
-    it('$27,222 income → $0 levy (at low-income threshold)', () => {
-      expect(calculateMedicareLevy(2722200, config)).toBe(0);
+    it('$28,011 income → $0 levy (at low-income threshold)', () => {
+      expect(calculateMedicareLevy(2801100, config)).toBe(0);
     });
 
     it('$30,000 income → shade-in applies', () => {
-      // Excess = $30,000 - $27,222 = $2,778 → 10% = $277.80
+      // Excess = $30,000 - $28,011 = $1,989 → 10% = $198.90
       const levy = calculateMedicareLevy(3000000, config);
-      expect(levy).toBe(27780);
+      expect(levy).toBe(19890);
     });
 
-    it('$34,027 income → shade-in at upper boundary', () => {
-      // Excess = $34,027 - $27,222 = $6,805 → 10% = $680.50
-      const levy = calculateMedicareLevy(3402700, config);
-      expect(levy).toBe(68050);
+    it('$35,013 income → shade-in at upper boundary', () => {
+      // Excess = $35,013 - $28,011 = $7,002 → 10% = $700.20
+      const levy = calculateMedicareLevy(3501300, config);
+      expect(levy).toBe(70020);
     });
 
     it('$50,000 income → full 2% levy = $1,000', () => {

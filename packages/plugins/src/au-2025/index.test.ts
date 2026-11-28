@@ -452,12 +452,35 @@ describe('AU 2025-26 Plugin', () => {
       expect(medicareLevyConfig.halfRate).toBe(0.01);
     });
 
+    // Enacted 2025-26 figures (retrospective +2.9%); $27,222 / $34,027 were
+    // the pre-enactment Budget announcement, not the law.
     it('should have correct low-income threshold', () => {
-      expect(medicareLevyConfig.lowIncomeThresholdCents).toBe(2722200);
+      expect(medicareLevyConfig.lowIncomeThresholdCents).toBe(2801100);
     });
 
     it('should have correct upper shade-in threshold', () => {
-      expect(medicareLevyConfig.upperShadeInThresholdCents).toBe(3402700);
+      expect(medicareLevyConfig.upperShadeInThresholdCents).toBe(3501300);
+    });
+
+    it('should have family thresholds with per-child uplifts', () => {
+      expect(medicareLevyConfig.familyLowIncomeThresholdCents).toBe(4723800);
+      expect(medicareLevyConfig.familyUpperShadeInThresholdCents).toBe(5904700);
+      expect(medicareLevyConfig.familyLowIncomePerChildCents).toBe(433800);
+      expect(medicareLevyConfig.familyUpperPerChildCents).toBe(542300);
+    });
+
+    it('should have SAPTO thresholds', () => {
+      expect(medicareLevyConfig.saptoSingleLowIncomeThresholdCents).toBe(4426800);
+      expect(medicareLevyConfig.saptoSingleUpperThresholdCents).toBe(5533500);
+      expect(medicareLevyConfig.saptoFamilyLowIncomeThresholdCents).toBe(6162300);
+      expect(medicareLevyConfig.saptoFamilyUpperThresholdCents).toBe(7702800);
+    });
+
+    it('should have family surcharge tiers with $1,500 per child after the first', () => {
+      expect(medicareLevyConfig.surchargeThresholdsFamily).toHaveLength(3);
+      expect(medicareLevyConfig.surchargeThresholdsFamily?.[0]?.minAnnualCents).toBe(20200100);
+      expect(medicareLevyConfig.surchargeThresholdsFamily?.[2]?.minAnnualCents).toBe(31600100);
+      expect(medicareLevyConfig.surchargeFamilyPerChildAfterFirstCents).toBe(150000);
     });
 
     it('should have 10% shade-in rate', () => {
@@ -482,13 +505,13 @@ describe('AU 2025-26 Plugin', () => {
       }
     });
 
-    it('should have Tier 1 surcharge at $93,001 with 1%', () => {
-      expect(medicareLevyConfig.surchargeThresholds[0]?.minAnnualCents).toBe(9300100);
+    it('should have Tier 1 surcharge at $101,001 with 1%', () => {
+      expect(medicareLevyConfig.surchargeThresholds[0]?.minAnnualCents).toBe(10100100);
       expect(medicareLevyConfig.surchargeThresholds[0]?.rate).toBe(0.01);
     });
 
-    it('should have Tier 3 surcharge at $144,001 with 1.5%', () => {
-      expect(medicareLevyConfig.surchargeThresholds[2]?.minAnnualCents).toBe(14400100);
+    it('should have Tier 3 surcharge at $158,001 with 1.5%', () => {
+      expect(medicareLevyConfig.surchargeThresholds[2]?.minAnnualCents).toBe(15800100);
       expect(medicareLevyConfig.surchargeThresholds[2]?.rate).toBe(0.015);
     });
 

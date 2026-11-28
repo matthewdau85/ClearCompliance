@@ -198,22 +198,52 @@ export interface DebtRepaymentBracket {
  * Standard rate: 2%
  * Low-income shade-in: 10c per $1 above lower threshold
  * Surcharge: additional 1-1.5% for high earners without PHI
+ *
+ * WHY THE EXTRA FIELDS: the levy reduction is tested on different income
+ * depending on household — singles on their own income, families on
+ * combined family income (Medicare Levy Act 1986 s 8) — with higher
+ * thresholds that rise per dependent child or student. The pre-Nov-2026
+ * config carried single thresholds only, so any family was assessed
+ * against the single threshold and the surcharge had single tiers only.
  */
 export interface MedicareLevyConfig {
   /** Standard Medicare Levy rate as decimal (0.02 = 2%) */
   standardRate: number;
   /** Half rate for specific categories (0.01 = 1%) */
   halfRate: number;
-  /** Low-income threshold in cents (no levy below this) */
+  /** Low-income threshold in cents, single non-SAPTO (no levy below this) */
   lowIncomeThresholdCents: number;
-  /** Upper shade-in threshold in cents (full levy above this) */
+  /** Upper shade-in threshold in cents, single non-SAPTO (full levy above this) */
   upperShadeInThresholdCents: number;
   /** Shade-in rate (e.g. 0.10 = 10c per $1 above lower threshold) */
   shadeInRate: number;
-  /** Surcharge tiers for high earners without private health insurance */
+  /** Surcharge tiers for high earners without private health insurance (singles) */
   surchargeThresholds: MedicareSurchargeThreshold[];
   /** ISO date when this config becomes effective */
   effectiveFrom: string;
+  // --- Family thresholds (Medicare Levy Act 1986 s 8) ---
+  /** Family low-income threshold in cents (no children), before per-child uplift */
+  familyLowIncomeThresholdCents?: number;
+  /** Family upper shade-in threshold in cents (no children), before per-child uplift */
+  familyUpperShadeInThresholdCents?: number;
+  /** Added to the family LOWER threshold per dependent child or student */
+  familyLowIncomePerChildCents?: number;
+  /** Added to the family UPPER threshold per dependent child or student */
+  familyUpperPerChildCents?: number;
+  // --- Seniors and pensioners (SAPTO-eligible) thresholds ---
+  /** Single SAPTO-eligible low-income threshold in cents */
+  saptoSingleLowIncomeThresholdCents?: number;
+  /** Single SAPTO-eligible upper shade-in threshold in cents */
+  saptoSingleUpperThresholdCents?: number;
+  /** Family SAPTO-eligible low-income threshold in cents (no children) */
+  saptoFamilyLowIncomeThresholdCents?: number;
+  /** Family SAPTO-eligible upper shade-in threshold in cents (no children) */
+  saptoFamilyUpperThresholdCents?: number;
+  // --- Family surcharge tiers (combined family income for MLS purposes) ---
+  /** Surcharge tiers for families (combined income); minAnnualCents is the family threshold */
+  surchargeThresholdsFamily?: MedicareSurchargeThreshold[];
+  /** Added to EACH family surcharge tier threshold per MLS dependent child after the first */
+  surchargeFamilyPerChildAfterFirstCents?: number;
 }
 
 /**
