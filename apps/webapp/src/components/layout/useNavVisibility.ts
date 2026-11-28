@@ -19,6 +19,7 @@ import { useOrgSettings, useApiClient } from '@/api/hooks';
 /** Role-to-page visibility mapping. Pages not listed are visible to all roles. */
 const PAGE_ROLES: Record<string, Role[]> = {
   '/allocations': ['OWNER', 'ADMIN'],
+  '/set-aside': ['OWNER', 'ADMIN'],
   '/reconciliation': ['OWNER', 'ADMIN', 'AGENT'],
   '/accounts': ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
   '/tax': ['OWNER', 'ADMIN', 'MEMBER', 'AGENT'],
@@ -44,6 +45,7 @@ const SIMPLIFIED_PAGES = new Set([
   '/alerts',
   '/bas',
   '/evidence',
+  '/set-aside',
   '/integrations',
   '/settings',
   '/help',

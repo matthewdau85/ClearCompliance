@@ -76,7 +76,7 @@ const tabs: TabItem[] = [
       { label: 'Transactions', href: '/ledger', icon: BookOpen },
       { label: 'Tax Calc', href: '/tax', icon: Calculator },
       { label: 'Accounts', href: '/accounts', icon: Wallet },
-      { label: 'Set Aside Funds', href: '/allocations', icon: ArrowRightLeft },
+      { label: 'Set Aside Funds', href: '/set-aside', icon: ArrowRightLeft },
       { label: 'Reconciliation', href: '/reconciliation', icon: Scale },
       { label: 'Trust Accounts', href: '/trust', icon: Vault },
       { label: 'PayTo', href: '/payto', icon: CreditCard },

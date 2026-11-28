@@ -11,7 +11,7 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from '@/components/layout/Layout';
 import { ErrorBoundary, ToastProvider } from '@/components/shared';
@@ -73,6 +73,9 @@ const ObligationsPage = lazy(() =>
 );
 const AllocationsPage = lazy(() =>
   import('./pages/allocations/AllocationsPage').then((m) => ({ default: m.AllocationsPage })),
+);
+const SetAsidePage = lazy(() =>
+  import('./pages/setaside/SetAsidePage').then((m) => ({ default: m.SetAsidePage })),
 );
 const ReconciliationPage = lazy(() =>
   import('./pages/reconciliation/ReconciliationPage').then((m) => ({
@@ -307,15 +310,24 @@ function App() {
                               </Suspense>
                             }
                           />
+                          {/* Single Set Aside screen (gap 4): the set-aside
+                              idea was split across Allocations / Accounts /
+                              Trust Accounts / PayTo / BAS. /allocations now
+                              redirects here; the old page stays reachable
+                              only via its own route for now. */}
                           <Route
-                            path="allocations"
+                            path="set-aside"
                             element={
                               <RoleGuard roles={['OWNER', 'ADMIN']}>
                                 <Suspense fallback={<TablePageSkeleton />}>
-                                  <AllocationsPage />
+                                  <SetAsidePage />
                                 </Suspense>
                               </RoleGuard>
                             }
+                          />
+                          <Route
+                            path="allocations"
+                            element={<Navigate to="/set-aside" replace />}
                           />
                           <Route
                             path="reconciliation"

@@ -91,7 +91,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         label: 'Set Aside Funds',
-        href: '/allocations',
+        href: '/set-aside',
         icon: ArrowRightLeft,
         roles: ['OWNER', 'ADMIN'],
       },
