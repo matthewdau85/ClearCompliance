@@ -176,15 +176,6 @@ function TaxSpecCard({
 
 function SimplifiedNavCard() {
   const { simplifiedMode, toggleSimplifiedMode } = useNavVisibility();
-  const [, forceUpdate] = useState(0);
-
-  const handleToggle = () => {
-    toggleSimplifiedMode();
-    // Force re-render since simplified mode lives in localStorage
-    forceUpdate((n) => n + 1);
-    // Reload to ensure sidebar re-renders with new visibility
-    window.location.reload();
-  };
 
   return (
     <Card>
@@ -198,9 +189,17 @@ function SimplifiedNavCard() {
             <p className="text-xs text-muted-foreground mt-1">
               Show only essential pages (Dashboard, Workflow, Alerts, BAS, Evidence, Integrations,
               Settings). Advanced pages like Ledger, Allocations, and Tax Calculator are hidden.
+              The same switch lives in the sidebar footer. New agents start in Simplified view.
             </p>
           </div>
-          <Button variant={simplifiedMode ? 'default' : 'outline'} size="sm" onClick={handleToggle}>
+          <Button
+            variant={simplifiedMode ? 'default' : 'outline'}
+            size="sm"
+            role="switch"
+            aria-checked={simplifiedMode}
+            aria-label="Simple view"
+            onClick={toggleSimplifiedMode}
+          >
             {simplifiedMode ? 'Enabled' : 'Disabled'}
           </Button>
         </div>
@@ -662,10 +661,11 @@ export function SettingsPage() {
       {/* Desktop Settings (only visible in Electron) */}
       {window.desktop?.isDesktop && <DesktopSettingsCard />}
 
-      {/* Simplified Navigation (OWNER, ADMIN, MEMBER) */}
-      {(user.role === 'OWNER' || user.role === 'ADMIN' || user.role === 'MEMBER') && (
-        <SimplifiedNavCard />
-      )}
+      {/* Simplified Navigation (OWNER, ADMIN, MEMBER, AGENT) */}
+      {(user.role === 'OWNER' ||
+        user.role === 'ADMIN' ||
+        user.role === 'MEMBER' ||
+        user.role === 'AGENT') && <SimplifiedNavCard />}
 
       {/* Guided Tour */}
       <Card>

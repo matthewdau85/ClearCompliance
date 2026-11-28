@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { act } from '@testing-library/react';
 import { renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -125,6 +126,9 @@ describe('useNavVisibility', () => {
   describe('AGENT role', () => {
     it('can see workflow pages and clients but not learn, integrations, team', () => {
       mockRole = 'AGENT';
+      // Role gating in isolation: pin Full mode (a new AGENT defaults to
+      // Simple, which hides /reconciliation and /clients — see below).
+      mockLocalStorage[`cc_simplified_${mockUserId}`] = 'false';
       const { result } = renderHook(() => useNavVisibility(), { wrapper });
 
       expect(result.current.isPageVisible('/')).toBe(true);
@@ -171,6 +175,20 @@ describe('useNavVisibility', () => {
     });
   });
 
+  describe('AGENT role in default Simplified mode', () => {
+    it('sees only the essential pages until they switch to Full view', () => {
+      mockRole = 'AGENT';
+      const { result } = renderHook(() => useNavVisibility(), { wrapper });
+
+      expect(result.current.simplifiedMode).toBe(true);
+      expect(result.current.isPageVisible('/workflow')).toBe(true);
+      expect(result.current.isPageVisible('/bas')).toBe(true);
+      // Role-allowed but not essential: hidden until Full view.
+      expect(result.current.isPageVisible('/reconciliation')).toBe(false);
+      expect(result.current.isPageVisible('/clients')).toBe(false);
+    });
+  });
+
   describe('learn module disabled', () => {
     it('hides /learn regardless of role', () => {
       mockRole = 'OWNER';
@@ -182,8 +200,37 @@ describe('useNavVisibility', () => {
   });
 
   describe('simplified mode', () => {
-    it('defaults to false', () => {
+    it('defaults to false for ADMIN with no stored preference', () => {
       const { result } = renderHook(() => useNavVisibility(), { wrapper });
+      expect(result.current.simplifiedMode).toBe(false);
+    });
+
+    it('defaults to true for a new AGENT with no stored preference', () => {
+      // New agents start Simple: the full 30-route nav is exactly the
+      // overwhelm Simple mode exists to prevent. A stored preference wins.
+      mockRole = 'AGENT';
+      const { result } = renderHook(() => useNavVisibility(), { wrapper });
+      expect(result.current.simplifiedMode).toBe(true);
+    });
+
+    it('a stored preference wins over the AGENT role default', () => {
+      mockRole = 'AGENT';
+      mockLocalStorage[`cc_simplified_${mockUserId}`] = 'false';
+      const { result } = renderHook(() => useNavVisibility(), { wrapper });
+      expect(result.current.simplifiedMode).toBe(false);
+    });
+
+    it('toggle updates state reactively without a page reload', () => {
+      const { result } = renderHook(() => useNavVisibility(), { wrapper });
+      expect(result.current.simplifiedMode).toBe(false);
+      act(() => {
+        result.current.toggleSimplifiedMode();
+      });
+      expect(result.current.simplifiedMode).toBe(true);
+      expect(mockLocalStorage[`cc_simplified_${mockUserId}`]).toBe('true');
+      act(() => {
+        result.current.toggleSimplifiedMode();
+      });
       expect(result.current.simplifiedMode).toBe(false);
     });
 
