@@ -50,36 +50,43 @@ import { HELP_CONTENT, type HelpContent } from '@/components/shared/HelpPanel';
 interface SectionConfig {
   id: string;
   icon: React.ComponentType<{ className?: string }>;
-  color: string;
 }
 
+/**
+ * One icon colour for every section: brand teal. Each section previously
+ * had its own hue (~20 colours), so colour carried no meaning and a red
+ * icon looked as urgent as a decorative one. Status colours (amber due,
+ * green paid, red error) are reserved for actual status, never icons.
+ */
+export const HELP_SECTION_ICON_CLASS = 'text-brand';
+
 const PAGE_SECTIONS: SectionConfig[] = [
-  { id: 'dashboard', icon: BarChart3, color: 'text-blue-600' },
-  { id: 'periods', icon: Calendar, color: 'text-indigo-600' },
-  { id: 'ledger', icon: BookOpen, color: 'text-green-600' },
-  { id: 'bas', icon: Receipt, color: 'text-orange-600' },
-  { id: 'bas-deadlines', icon: Clock, color: 'text-red-500' },
-  { id: 'evidence', icon: FileText, color: 'text-purple-600' },
-  { id: 'obligations', icon: CheckCircle, color: 'text-teal-600' },
-  { id: 'alerts', icon: AlertTriangle, color: 'text-red-600' },
-  { id: 'incidents', icon: Shield, color: 'text-rose-600' },
-  { id: 'integrations', icon: Link2, color: 'text-cyan-600' },
-  { id: 'ai', icon: Brain, color: 'text-violet-600' },
-  { id: 'learn', icon: GraduationCap, color: 'text-amber-600' },
-  { id: 'audit', icon: ScrollText, color: 'text-slate-600' },
-  { id: 'regulator', icon: Shield, color: 'text-yellow-600' },
-  { id: 'settings', icon: Settings, color: 'text-gray-600' },
-  { id: 'tax', icon: Calculator, color: 'text-emerald-600' },
-  { id: 'accounts', icon: Wallet, color: 'text-sky-600' },
-  { id: 'allocations', icon: ArrowLeftRight, color: 'text-lime-600' },
-  { id: 'reconciliation', icon: Scale, color: 'text-fuchsia-600' },
-  { id: 'payto', icon: CreditCard, color: 'text-pink-600' },
-  { id: 'trust', icon: Vault, color: 'text-teal-600' },
-  { id: 'agents', icon: Users, color: 'text-orange-600' },
-  { id: 'tokens', icon: Key, color: 'text-stone-600' },
-  { id: 'profile', icon: User, color: 'text-blue-500' },
-  { id: 'wizard', icon: Wand2, color: 'text-violet-500' },
-  { id: 'auto-ingest', icon: RefreshCw, color: 'text-cyan-500' },
+  { id: 'dashboard', icon: BarChart3 },
+  { id: 'periods', icon: Calendar },
+  { id: 'ledger', icon: BookOpen },
+  { id: 'bas', icon: Receipt },
+  { id: 'bas-deadlines', icon: Clock },
+  { id: 'evidence', icon: FileText },
+  { id: 'obligations', icon: CheckCircle },
+  { id: 'alerts', icon: AlertTriangle },
+  { id: 'incidents', icon: Shield },
+  { id: 'integrations', icon: Link2 },
+  { id: 'ai', icon: Brain },
+  { id: 'learn', icon: GraduationCap },
+  { id: 'audit', icon: ScrollText },
+  { id: 'regulator', icon: Shield },
+  { id: 'settings', icon: Settings },
+  { id: 'tax', icon: Calculator },
+  { id: 'accounts', icon: Wallet },
+  { id: 'allocations', icon: ArrowLeftRight },
+  { id: 'reconciliation', icon: Scale },
+  { id: 'payto', icon: CreditCard },
+  { id: 'trust', icon: Vault },
+  { id: 'agents', icon: Users },
+  { id: 'tokens', icon: Key },
+  { id: 'profile', icon: User },
+  { id: 'wizard', icon: Wand2 },
+  { id: 'auto-ingest', icon: RefreshCw },
 ];
 
 const KEYBOARD_SHORTCUTS = [
@@ -99,7 +106,7 @@ function HelpSection({ section, content }: { section: SectionConfig; content: He
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-muted ${section.color}`}>
+              <div className={`p-2 rounded-lg bg-muted ${HELP_SECTION_ICON_CLASS}`}>
                 <Icon className="h-5 w-5" />
               </div>
               <CardTitle className="text-lg">{content.title}</CardTitle>

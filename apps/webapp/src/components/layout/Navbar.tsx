@@ -19,14 +19,19 @@ import { BrandLogo } from './BrandLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Role } from '@/contexts/AuthContext';
 
-// Navbar avatar gradient classes per role
+/**
+ * Navbar avatar backgrounds per role — neutral + brand only. The old
+ * per-role rainbow gradients (purple/blue/green/indigo/amber) used colour
+ * as decoration; role is already shown by text elsewhere, so the avatar
+ * just needs to be recognisably ClearCompliance.
+ */
 const AVATAR_GRADIENTS: Record<Role, string> = {
-  OWNER: 'bg-gradient-to-br from-purple-500 to-blue-500',
-  ADMIN: 'bg-gradient-to-br from-blue-500 to-cyan-400',
-  MEMBER: 'bg-gradient-to-br from-green-500 to-teal-400',
-  AGENT: 'bg-gradient-to-br from-indigo-500 to-violet-400',
-  REGULATOR_READONLY: 'bg-gradient-to-br from-amber-500 to-orange-400',
-  SYSTEM: 'bg-gradient-to-br from-slate-500 to-gray-400',
+  OWNER: 'bg-brand',
+  ADMIN: 'bg-brand-600',
+  MEMBER: 'bg-ink',
+  AGENT: 'bg-brand-700',
+  REGULATOR_READONLY: 'bg-muted-foreground',
+  SYSTEM: 'bg-muted-foreground',
 };
 
 interface NavbarProps {
