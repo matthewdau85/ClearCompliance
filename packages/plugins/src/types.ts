@@ -149,7 +149,20 @@ export interface SuperConfig {
   /** SG rate as decimal (0.115 = 11.5%) */
   guaranteeRate: number;
   /** Maximum contribution base per quarter in cents */
+  /**
+   * Maximum contribution base per quarter in cents.
+   * Retained for calculators that work quarterly. From 1 Jul 2026
+   * (Payday Super) the ATO base is ANNUAL — see
+   * `maxContributionBaseAnnualCents`; the quarterly figure is then
+   * annual / 4 and is only an equivalent, not a published quarterly cap.
+   */
   maxContributionBaseCents: number;
+  /**
+   * Maximum contribution base per income year in cents.
+   * Set for tax years from 2026-27, when the base became annual
+   * ($270,830 for 2026-27). Preferred over the quarterly figure when set.
+   */
+  maxContributionBaseAnnualCents?: number;
   /** ISO date when this rate becomes effective */
   effectiveFrom: string;
 }
@@ -186,12 +199,44 @@ export interface StatutoryDate {
  * HELP/SFSS debt repayment rate bracket (annual).
  * Rate applies to entire gross when annualised income exceeds threshold.
  * Since 2019, HELP and SFSS use the same thresholds.
+ *
+ * LEGACY FORMAT: from 2025-26 the ATO repayment system is MARGINAL
+ * (a rate per $1 over a threshold, plus a base amount) — see
+ * `HelpMarginalBand`. Flat brackets are kept for older plugins only
+ * (au-2025 and earlier); new plugins must use `helpMarginalBands`
+ * and leave this unset. Do not invent flat equivalents of the
+ * marginal bands.
  */
 export interface DebtRepaymentBracket {
   /** Annual income threshold in cents (inclusive) */
   minAnnualCents: number;
   /** Repayment rate as decimal (e.g. 0.01 = 1%) */
   rate: number;
+}
+
+/**
+ * HELP/STSL marginal repayment band (annual), in force from 2025-26.
+ *
+ * Source: ATO "Study and training loan repayment thresholds and rates".
+ * - Bands 1–2 charge a marginal rate on income ABOVE the band floor,
+ *   plus `baseCents` accumulated from lower bands.
+ * - The top band (10%) charges 10% of TOTAL repayment income, so
+ *   `appliesToTotalIncome` is true and `baseCents` must be 0.
+ *
+ * Example (2026-27): income $150,000 → $9,028 + 17c per $1 over
+ * $129,717 (band 2: min $129,718, base $9,028, rate 0.17).
+ */
+export interface HelpMarginalBand {
+  /** Annual income floor in cents (inclusive) */
+  minAnnualCents: number;
+  /** Annual income ceiling in cents (exclusive); null = no ceiling */
+  maxAnnualCents: number | null;
+  /** Marginal rate per $1 of income above the floor (e.g. 0.15 = 15c) */
+  marginalRate: number;
+  /** Fixed amount in cents accumulated from lower bands (0 for band 1) */
+  baseCents: number;
+  /** When true, the rate applies to total repayment income, not the excess */
+  appliesToTotalIncome?: boolean;
 }
 
 /**
@@ -337,10 +382,16 @@ export interface Plugin {
   manifest: PluginManifest;
   /** PAYGW coefficient tables for different scales (weekly earnings only) */
   coefficientTables: CoefficientTable[];
-  /** Schedule 8 STSL component rates — tax-free threshold claimed */
-  stslRatesTft: StslComponentRate[];
-  /** Schedule 8 STSL component rates — no tax-free threshold */
-  stslRatesNoTft: StslComponentRate[];
+  /**
+   * Schedule 8 STSL component rates — tax-free threshold claimed.
+   * LEGACY flat-rate format. Schedule 8 publishes only the marginal
+   * y=ax-b tables from 2025-26, so new plugins omit these and provide
+   * `stslCoefficientTables` instead; the calculator throws a clear
+   * error if a HELP-debt calculation needs STSL data a plugin lacks.
+   */
+  stslRatesTft?: StslComponentRate[];
+  /** Schedule 8 STSL component rates — no tax-free threshold (legacy, see above) */
+  stslRatesNoTft?: StslComponentRate[];
   /** GST configuration */
   gstConfig: GstConfig;
   /** Superannuation Guarantee configuration */
@@ -351,6 +402,8 @@ export interface Plugin {
   statutoryDates: StatutoryDate[];
   /** HELP/SFSS debt repayment rate brackets (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** HELP/STSL marginal repayment bands (2025-26+) — preferred over flat brackets */
+  helpMarginalBands?: HelpMarginalBand[];
   /** STSL coefficient tables for marginal formula (2025-26+) — y = ax - b per bracket */
   stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
   /** Medicare Levy configuration (optional) */

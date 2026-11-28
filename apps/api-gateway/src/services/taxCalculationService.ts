@@ -17,6 +17,7 @@ import {
   au2023Plugin,
   au2024Plugin,
   au2025Plugin,
+  au2026Plugin,
   type Plugin,
 } from '@clearcompliance/plugins';
 import {
@@ -48,6 +49,9 @@ if (!pluginLoader.has('au-2024')) {
 }
 if (!pluginLoader.has('au-2025')) {
   pluginLoader.register(au2025Plugin);
+}
+if (!pluginLoader.has('au-2026')) {
+  pluginLoader.register(au2026Plugin);
 }
 
 /**

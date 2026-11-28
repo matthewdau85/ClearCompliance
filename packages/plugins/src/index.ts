@@ -40,6 +40,7 @@ export type {
   TaxCoefficient,
   StslComponentRate,
   DebtRepaymentBracket,
+  HelpMarginalBand,
   FbtConfig,
   GstConfig,
   GstReducedRate,
@@ -60,3 +61,4 @@ export { au2022Plugin } from './au-2022/index.js';
 export { au2023Plugin } from './au-2023/index.js';
 export { au2024Plugin } from './au-2024/index.js';
 export { au2025Plugin } from './au-2025/index.js';
+export { au2026Plugin } from './au-2026/index.js';

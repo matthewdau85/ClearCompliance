@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { PluginLoader, PluginLoadError } from './loader.js';
 import { au2024Plugin } from './au-2024/index.js';
 import { au2025Plugin } from './au-2025/index.js';
+import { au2026Plugin } from './au-2026/index.js';
 import type { Plugin } from './types.js';
 import { sha256, canonicalJson } from '@clearcompliance/shared';
 
@@ -409,6 +410,58 @@ describe('PluginLoader', () => {
       expect(manifests).toHaveLength(2);
       const ids = manifests.map((m) => m.id).sort();
       expect(ids).toEqual(['au-2024', 'au-2025']);
+    });
+  });
+
+  describe('au-2025 + au-2026 coexistence', () => {
+    it('should register both plugins without conflict', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      expect(loader.has('au-2025')).toBe(true);
+      expect(loader.has('au-2026')).toBe(true);
+    });
+
+    it('should return au-2025 for date 2026-03-15 (within 2025-26 range)', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      const plugin = loader.getEffective('AU', new Date('2026-03-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2025');
+    });
+
+    it('should return au-2026 for date 2026-08-15 (within 2026-27 range)', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      const plugin = loader.getEffective('AU', new Date('2026-08-15'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2026');
+    });
+
+    it('should return au-2025 on boundary date 2026-06-30', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      const plugin = loader.getEffective('AU', new Date('2026-06-30'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2025');
+    });
+
+    it('should return au-2026 on boundary date 2026-07-01', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      const plugin = loader.getEffective('AU', new Date('2026-07-01'));
+      expect(plugin).toBeDefined();
+      expect(plugin?.manifest.id).toBe('au-2026');
+    });
+
+    it('should have no gap: 2026-06-30 returns au-2025, 2026-07-01 returns au-2026', () => {
+      loader.register(au2025Plugin);
+      loader.register(au2026Plugin);
+      const lastDay = loader.getEffective('AU', new Date('2026-06-30'));
+      const firstDay = loader.getEffective('AU', new Date('2026-07-01'));
+      expect(lastDay).toBeDefined();
+      expect(firstDay).toBeDefined();
+      expect(lastDay?.manifest.id).toBe('au-2025');
+      expect(firstDay?.manifest.id).toBe('au-2026');
     });
   });
 

@@ -37,6 +37,7 @@ export {
   type TaxCoefficient,
   type StslComponentRate,
   type DebtRepaymentBracket,
+  type HelpMarginalBand,
 } from './paygwCalculator.js';
 
 export {
