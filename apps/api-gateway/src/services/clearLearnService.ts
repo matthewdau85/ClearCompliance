@@ -216,6 +216,90 @@ export class ClearLearnService {
 
     return { coursesCreated: created.length };
   }
+
+  /**
+   * Refresh seeded content in an already-seeded database.
+   *
+   * seedCourses() is insert-only: it skips courses that already exist,
+   * so corrections to the seed data (e.g. the 2025-26 rate fixes) never
+   * reach a database that was seeded earlier. This method upserts every
+   * seeded course and lesson by slug: existing rows get their content
+   * fields updated from the seed, missing rows are created. It is a
+   * superset of seedCourses() and is what POST /learn/seed calls.
+   *
+   * Idempotent — safe to run repeatedly. The seed is the source of
+   * truth: a local edit to a seeded lesson is overwritten by this.
+   * Content is maintained in code, not in the database.
+   */
+  async refreshSeededContent() {
+    const courses = getClearLearnCourseData();
+    let coursesCreated = 0;
+    let coursesUpdated = 0;
+    let lessonsCreated = 0;
+    let lessonsUpdated = 0;
+
+    for (const courseData of courses) {
+      const { lessons, ...course } = courseData;
+      const existing = await this.prisma.learnCourse.findFirst({ where: { slug: course.slug } });
+
+      let courseId: string;
+      if (existing) {
+        await this.prisma.learnCourse.update({
+          where: { id: existing.id },
+          data: {
+            title: course.title,
+            description: course.description,
+            category: course.category,
+            difficultyLevel: course.difficultyLevel,
+            estimatedMinutes: course.estimatedMinutes,
+            sortOrder: course.sortOrder,
+            isPublished: course.isPublished,
+          },
+        });
+        courseId = existing.id;
+        coursesUpdated += 1;
+      } else {
+        const created = await this.prisma.learnCourse.create({
+          data: {
+            ...course,
+            lessons: {
+              create: lessons,
+            },
+          },
+        });
+        courseId = created.id;
+        coursesCreated += 1;
+        lessonsCreated += lessons.length;
+        continue;
+      }
+
+      for (const lesson of lessons) {
+        const existingLesson = await this.prisma.learnLesson.findFirst({
+          where: { courseId, slug: lesson.slug },
+        });
+        if (existingLesson) {
+          await this.prisma.learnLesson.update({
+            where: { id: existingLesson.id },
+            data: {
+              title: lesson.title,
+              content: lesson.content,
+              sortOrder: lesson.sortOrder,
+              estimatedMinutes: lesson.estimatedMinutes,
+              quizQuestions: lesson.quizQuestions,
+            },
+          });
+          lessonsUpdated += 1;
+        } else {
+          await this.prisma.learnLesson.create({
+            data: { ...lesson, courseId },
+          });
+          lessonsCreated += 1;
+        }
+      }
+    }
+
+    return { coursesCreated, coursesUpdated, lessonsCreated, lessonsUpdated };
+  }
 }
 
 /**
@@ -265,7 +349,7 @@ function getClearLearnCourseData() {
           sortOrder: 2,
           estimatedMinutes: 8,
           content:
-            "# The Cost of Tax Debt\n\n## General Interest Charge (GIC)\n\nThe ATO charges GIC on all late tax payments:\n- **Rate**: ~11% per annum (updated quarterly, base rate + 7%)\n- **Compounds daily**: Not simple interest\n- **Not tax-deductible**: Unlike normal business interest\n\n## Penalties\n\nOn top of GIC, the ATO can impose administrative penalties:\n\n| Offence | Penalty |\n|---------|--------|\n| Failure to lodge on time | $313/month for up to 5 months |\n| Shortfall — lack of reasonable care | 25% of shortfall |\n| Shortfall — recklessness | 50% of shortfall |\n| Shortfall — intentional disregard | 75% of shortfall |\n| SG Charge (late super) | Shortfall + 10% interest + $20/employee/quarter |\n\n## Real-World Example\n\nA cafe with 5 employees owes $15,000 PAYGW for one quarter:\n- After 1 year: $15,000 + $1,650 GIC = **$16,650**\n- After 2 years: $15,000 + $3,630 GIC = **$18,630**\n- With 25% penalty: + $3,750 = **$22,380**\n\nThat's 49% more than the original debt in just 2 years.",
+            "# The Cost of Tax Debt\n\n## General Interest Charge (GIC)\n\nThe ATO charges GIC on all late tax payments:\n- **Rate**: ~11% per annum (updated quarterly, base rate + 7%)\n- **Compounds daily**: Not simple interest\n- **Not tax-deductible**: Unlike normal business interest\n\n## Penalties\n\nOn top of GIC, the ATO can impose administrative penalties:\n\n| Offence | Penalty |\n|---------|--------|\n| Failure to lodge on time | $330 per 28-day period, up to 5 periods ($1,650 max for small entities) |\n| Shortfall — lack of reasonable care | 25% of shortfall |\n| Shortfall — recklessness | 50% of shortfall |\n| Shortfall — intentional disregard | 75% of shortfall |\n| SG Charge (late super) | Shortfall + 10% interest + $20/employee/quarter |\n\n## Real-World Example\n\nA cafe with 5 employees owes $15,000 PAYGW for one quarter:\n- After 1 year: $15,000 + $1,650 GIC = **$16,650**\n- After 2 years: $15,000 + $3,630 GIC = **$18,630**\n- With 25% penalty: + $3,750 = **$22,380**\n\nThat's 49% more than the original debt in just 2 years.",
           quizQuestions: JSON.stringify([
             {
               question: 'What is the approximate annual rate of ATO General Interest Charge?',
@@ -388,7 +472,7 @@ function getClearLearnCourseData() {
           sortOrder: 4,
           estimatedMinutes: 6,
           content:
-            "# What Happens When You Miss a Deadline\n\n## Escalation Path\n\n1. **Day 1 late**: GIC starts accruing\n2. **1 month late**: Failure to lodge penalty ($313 per 28-day period, up to 5 periods = $1,565)\n3. **3 months late**: ATO may issue default assessment (they estimate your BAS — usually high)\n4. **3+ months late**: Lockdown DPN territory — directors personally liable with no escape\n5. **Ongoing**: ATO may garnishee bank accounts, register liens, initiate wind-up proceedings\n\n## Default Assessments\n\nIf you don't lodge, the ATO will lodge for you — and they won't be generous:\n- They estimate based on prior periods, industry benchmarks, and third-party data\n- You must lodge the correct BAS to displace the default\n- GIC and penalties apply from the original due date\n\n## Prevention Checklist\n\n- [ ] Auto-sweep enabled for all tax types\n- [ ] Deadline alerts configured (14-day and 7-day reminders)\n- [ ] BAS prepared and reviewed before due date\n- [ ] Super paid within 28 days of quarter end\n- [ ] Evidence packs generated for each lodged period",
+            "# What Happens When You Miss a Deadline\n\n## Escalation Path\n\n1. **Day 1 late**: GIC starts accruing\n2. **1 month late**: Failure to lodge penalty ($330 per 28-day period, up to 5 periods = $1,650 for small entities)\n3. **3 months late**: ATO may issue default assessment (they estimate your BAS — usually high)\n4. **3+ months late**: Lockdown DPN territory — directors personally liable with no escape\n5. **Ongoing**: ATO may garnishee bank accounts, register liens, initiate wind-up proceedings\n\n## Default Assessments\n\nIf you don't lodge, the ATO will lodge for you — and they won't be generous:\n- They estimate based on prior periods, industry benchmarks, and third-party data\n- You must lodge the correct BAS to displace the default\n- GIC and penalties apply from the original due date\n\n## Prevention Checklist\n\n- [ ] Auto-sweep enabled for all tax types\n- [ ] Deadline alerts configured (14-day and 7-day reminders)\n- [ ] BAS prepared and reviewed before due date\n- [ ] Super paid within 28 days of quarter end\n- [ ] Evidence packs generated for each lodged period",
         },
       ],
     },
@@ -690,7 +774,7 @@ function getClearLearnCourseData() {
           sortOrder: 1,
           estimatedMinutes: 10,
           content:
-            '# What is PAYGW?\n\nPay As You Go Withholding (PAYGW) is the system by which employers withhold tax from payments to employees and send it to the ATO.\n\n## Key Concepts\n\n- **Employer obligation**: If you have employees, you must withhold tax\n- **ATO coefficient formula**: y = ax - b (NAT 1004)\n- **Pay period types**: Weekly, fortnightly, monthly, quarterly\n- **Tax-free threshold**: $18,200 per year (2024-25)\n\n## How ClearCompliance Handles PAYGW\n\nEvery PAYROLL_GROSS entry triggers a withholding calculation using the ATO-published coefficient formula. The result creates a PAYGW_WITHHELD entry on the designated tax account.\n\n## BAS Reporting\n\n- **W1**: Total salary and wages paid\n- **W2**: Amount withheld from salary and wages\n- **W4**: Total PAYGW withheld',
+            '# What is PAYGW?\n\nPay As You Go Withholding (PAYGW) is the system by which employers withhold tax from payments to employees and send it to the ATO.\n\n## Key Concepts\n\n- **Employer obligation**: If you have employees, you must withhold tax\n- **ATO coefficient formula**: y = ax - b (NAT 1004)\n- **Pay period types**: Weekly, fortnightly, monthly, quarterly\n- **Tax-free threshold**: $18,200 per year (2025-26)\n\n## How ClearCompliance Handles PAYGW\n\nEvery PAYROLL_GROSS entry triggers a withholding calculation using the ATO-published coefficient formula. The result creates a PAYGW_WITHHELD entry on the designated tax account.\n\n## BAS Reporting\n\n- **W1**: Total salary and wages paid\n- **W2**: Amount withheld from salary and wages\n- **W4**: Total PAYGW withheld',
           quizQuestions: JSON.stringify([
             {
               question: 'What formula does the ATO use for PAYGW calculation?',
@@ -879,10 +963,10 @@ function getClearLearnCourseData() {
           sortOrder: 1,
           estimatedMinutes: 8,
           content:
-            '# Fringe Benefits Tax\n\nFBT is a tax paid by employers on non-cash benefits provided to employees.\n\n## Key Facts\n\n- **FBT Rate**: 47% (2024-25)\n- **FBT Year**: 1 April - 31 March\n- **Lodgment deadline**: 21 May (or 25 June via tax agent)\n\n## Common Fringe Benefits\n\n- Company cars / car parking\n- Entertainment and meals\n- Living-away-from-home allowances\n\n## Gross-Up\n\n- **Type 1**: Employer can claim GST credits (gross-up rate: 2.0802)\n- **Type 2**: Employer cannot claim GST credits (gross-up rate: 1.8868)',
+            '# Fringe Benefits Tax\n\nFBT is a tax paid by employers on non-cash benefits provided to employees.\n\n## Key Facts\n\n- **FBT Rate**: 47% (2025-26)\n- **FBT Year**: 1 April - 31 March\n- **Lodgment deadline**: 21 May (or 25 June via tax agent)\n\n## Common Fringe Benefits\n\n- Company cars / car parking\n- Entertainment and meals\n- Living-away-from-home allowances\n\n## Gross-Up\n\n- **Type 1**: Employer can claim GST credits (gross-up rate: 2.0802)\n- **Type 2**: Employer cannot claim GST credits (gross-up rate: 1.8868)',
           quizQuestions: JSON.stringify([
             {
-              question: 'What is the FBT rate for 2024-25?',
+              question: 'What is the FBT rate for 2025-26?',
               options: ['30%', '37%', '45%', '47%'],
               correctIndex: 3,
               explanation: 'The FBT rate is 47%.',
@@ -968,7 +1052,7 @@ function getClearLearnCourseData() {
           sortOrder: 2,
           estimatedMinutes: 10,
           content:
-            '# Luxury Car Tax\n\nLCT applies to cars with a GST-inclusive value above the LCT threshold.\n\n## Key Facts (2024-25)\n\n- **Rate**: 33% on the amount above the threshold\n- **Threshold (fuel-efficient)**: $91,387\n- **Threshold (other)**: $80,567\n- **BAS fields**: 7A (LCT payable), 7B (LCT refundable)\n\n## Calculation\n\nLCT = (GST-inclusive price - threshold) x 10/11 x 33%\n\nThe 10/11 factor removes the GST before applying LCT.\n\n## ClearCompliance\n\nLCT_PAYABLE entries track luxury car tax obligations. LCT_REFUNDABLE entries track refundable amounts (e.g. for primary producers and tourism operators). Both are included in Label 9.',
+            '# Luxury Car Tax\n\nLCT applies to cars with a GST-inclusive value above the LCT threshold.\n\n## Key Facts (2025-26)\n\n- **Rate**: 33% on the amount above the threshold\n- **Threshold (fuel-efficient)**: $91,387\n- **Threshold (other)**: $80,567\n- **BAS fields**: 7A (LCT payable), 7B (LCT refundable)\n\n## Calculation\n\nLCT = (GST-inclusive price - threshold) x 10/11 x 33%\n\nThe 10/11 factor removes the GST before applying LCT.\n\n## ClearCompliance\n\nLCT_PAYABLE entries track luxury car tax obligations. LCT_REFUNDABLE entries track refundable amounts (e.g. for primary producers and tourism operators). Both are included in Label 9.',
         },
       ],
     },
