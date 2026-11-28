@@ -253,9 +253,48 @@ async function main() {
   // Start background scheduler after Prisma is ready
   let scheduler: SchedulerService | undefined;
   app.addHook('onReady', async () => {
-    scheduler = new SchedulerService(app.prisma);
+    // Persistent scheduler record (definitions, run history, missed-slot
+    // detection). Wired before the scheduler so every run is recorded.
+    // Guarded: if the tables are missing (migration not applied) or the
+    // DB is unreachable, the in-memory scheduler keeps working alone.
+    let persistent: import('./services/persistentSchedulerService.js').PersistentSchedulerService | undefined;
+    try {
+      const { PersistentSchedulerService } = await import(
+        './services/persistentSchedulerService.js'
+      );
+      persistent = new PersistentSchedulerService(app.prisma);
+    } catch (err) {
+      app.log.warn({ err }, 'Persistent scheduler unavailable — continuing with in-memory scheduler only');
+    }
+
+    scheduler = new SchedulerService(app.prisma, {
+      onTaskComplete: persistent
+        ? async (result) => {
+            try {
+              await persistent!.recordRun(result);
+            } catch (err) {
+              app.log.warn({ err, taskId: result.taskId }, 'Failed to record scheduled job run');
+            }
+          }
+        : undefined,
+    });
     scheduler.createDefaultTasks();
     scheduler.start();
+
+    if (persistent) {
+      try {
+        await persistent.syncDefinitions(scheduler.listTasks());
+        const reconciled = await persistent.reconcileOnStart();
+        if (reconciled.missed > 0) {
+          app.log.warn(
+            { ...reconciled },
+            'Scheduler missed runs detected while process was down — flagged MISSED, not replayed',
+          );
+        }
+      } catch (err) {
+        app.log.warn({ err }, 'Persistent scheduler sync failed — continuing with in-memory scheduler only');
+      }
+    }
 
     // Register domain event subscribers (outbound payment automation)
     const { registerEventSubscribers } = await import('./events/subscribers.js');
