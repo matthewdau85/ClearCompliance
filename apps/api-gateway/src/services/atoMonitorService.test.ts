@@ -94,8 +94,8 @@ describe('AtoMonitorService', () => {
 
       const seeded = await service.seedDefaults();
 
-      expect(seeded).toBe(5);
-      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(5);
+      expect(seeded).toBe(7);
+      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(7);
       expect(prisma.atoMonitorHash.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           url: ATO_DEFAULT_URLS[0]!.url,
@@ -103,6 +103,18 @@ describe('AtoMonitorService', () => {
           isCustom: false,
         }),
       });
+    });
+
+    it('should include the GIC rates page (quarterly rate source)', () => {
+      const gic = ATO_DEFAULT_URLS.find((u) => u.name === 'GIC Rates');
+      expect(gic?.url).toBe(
+        'https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates',
+      );
+    });
+
+    it('should include the Schedule 8 STSL page', () => {
+      const stsl = ATO_DEFAULT_URLS.find((u) => u.name === 'Schedule 8 STSL Components');
+      expect(stsl?.url).toContain('schedule-8-statement-of-formulas');
     });
 
     it('should skip existing URLs and backfill missing names', async () => {

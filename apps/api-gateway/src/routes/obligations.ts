@@ -15,7 +15,11 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AuditLogService } from '../services/auditLogService.js';
-import { GicCalculator } from '@clearcompliance/shared';
+import {
+  GicCalculator,
+  ATO_GIC_QUARTERLY_RATES,
+  getGicRateForDate,
+} from '@clearcompliance/shared';
 
 const ListObligationsQuerySchema = z.object({
   periodId: z.string().optional(),
@@ -489,7 +493,10 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
    * POST /obligations/:id/calculate-gic
    *
    * Calculate General Interest Charge (GIC) for an overdue obligation.
-   * Uses current ATO GIC rate (11.22% p.a. for 2025-26 Q3).
+   * Uses the ATO-published quarterly GIC rate for the calculation date
+   * (11.51% p.a. for Oct–Dec 2026). When the caller does not supply an
+   * explicit rate and the ATO has not published the rate for that
+   * quarter yet, this returns 400 instead of charging a stale rate.
    * Updates the obligation's GIC fields.
    */
   fastify.post(
@@ -537,14 +544,44 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
 
-      // Default to 2025-26 Q3 GIC rate: 11.22% p.a.
-      const annualRate = body.gicAnnualRate ?? 0.1122;
+      // GIC rate: explicit override wins; otherwise the ATO-published
+      // quarterly rate for the calculation date. A hardcoded fallback
+      // rate was previously used here (11.22%, the Jan–Mar 2026 rate)
+      // and silently charged the wrong rate every later quarter.
+      const asAt = body.asAtDate ? new Date(body.asAtDate) : new Date();
+      const publishedRate = body.gicAnnualRate
+        ? undefined
+        : getGicRateForDate(asAt, ATO_GIC_QUARTERLY_RATES);
+      if (!body.gicAnnualRate && !publishedRate) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message:
+            `No published GIC rate for ${asAt.toISOString().slice(0, 10)}: ` +
+            `the ATO has not published the rate for that quarter yet. ` +
+            `Supply gicAnnualRate explicitly or retry once published.`,
+        });
+      }
+      const annualRate = body.gicAnnualRate ?? (publishedRate as { annualRate: number }).annualRate;
+      // An explicit override applies as a single rate for the whole
+      // range; otherwise the quarterly table applies each quarter's
+      // own published daily rate (a debt spanning a quarter boundary
+      // accrues at each quarter's rate).
+      const rates = body.gicAnnualRate
+        ? [
+            {
+              effectiveFrom: obligation.dueDate.toISOString().slice(0, 10),
+              effectiveTo: asAt.toISOString().slice(0, 10),
+              annualRate,
+              dailyRate: annualRate / 365,
+            },
+          ]
+        : ATO_GIC_QUARTERLY_RATES;
       const calc = new GicCalculator({
         annualRate,
         dailyRate: annualRate / 365,
+        rates,
       });
 
-      const asAt = body.asAtDate ? new Date(body.asAtDate) : new Date();
       const gicResult = calc.calculateBetweenDates(
         obligation.amountCents,
         obligation.dueDate,
