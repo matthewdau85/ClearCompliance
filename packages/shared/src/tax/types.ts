@@ -158,6 +158,20 @@ export interface PaygwCalculationInput {
   claimsTaxFreeThreshold: boolean;
   /** Effective date for plugin selection */
   effectiveDate: Date;
+  /** Explicit Schedule 1 scale (SCALE1/2/3/5/6) */
+  scale?: 'SCALE1' | 'SCALE2' | 'SCALE3' | 'SCALE5' | 'SCALE6';
+  /** Employee is a foreign resident (Scale 3) */
+  isForeignResident?: boolean;
+  /** Employee has not provided a TFN (Scale 4) */
+  noTfnProvided?: boolean;
+  /** Medicare levy exemption claimed: 'full' → Scale 5, 'half' → Scale 6 */
+  medicareExemption?: 'none' | 'full' | 'half';
+  /** Employee is a working holiday maker (ATO Schedule 15) */
+  isWorkingHolidayMaker?: boolean;
+  /** Year-to-date gross in cents (before this payment) for WHM cumulative withholding */
+  whmYtdGrossCents?: number;
+  /** Whether the employer is registered for WHM withholding (default true) */
+  whmEmployerRegistered?: boolean;
 }
 
 /**
@@ -176,6 +190,10 @@ export interface PaygwCalculationResult {
   tableId: string;
   /** Coefficient index applied */
   coefficientIndex: number;
+  /** Schedule 1 scale applied, or 'SCALE4' / 'WHM_REGISTERED' / 'WHM_UNREGISTERED' */
+  scale?: string;
+  /** True when Scale 4 (no TFN) flat withholding was applied */
+  noTfnApplied?: boolean;
 }
 
 /**

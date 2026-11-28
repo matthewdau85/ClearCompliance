@@ -692,3 +692,364 @@ describe('PaygwCalculator (2025-26)', () => {
     });
   });
 });
+
+// =============================================================================
+// 2026-27 Tax Year PAYGW Tests — Scales 3/4/5/6 and Working Holiday Makers
+// Coefficients from ATO NAT 1004 Schedule 1 (2026-27); STSL from Schedule 8
+// (marginal y=ax-b tables only); WHM bands from ATO Schedule 15.
+// =============================================================================
+
+const au2026Plugin: PaygwPlugin = {
+  coefficientTables: [
+    {
+      tableId: 'SCALE1_2026',
+      coefficients: [
+        { maxWeeklyDollars: 188, a: 0.15, b: 0.15 },
+        { maxWeeklyDollars: 371, a: 0.2084, b: 11.0185 },
+        { maxWeeklyDollars: 515, a: 0.179, b: 0.1066 },
+        { maxWeeklyDollars: 932, a: 0.3227, b: 74.1674 },
+        { maxWeeklyDollars: 2246, a: 0.32, b: 71.6508 },
+        { maxWeeklyDollars: 3303, a: 0.39, b: 228.8816 },
+        { maxWeeklyDollars: null, a: 0.47, b: 493.1893 },
+      ],
+    },
+    {
+      tableId: 'SCALE2_2026',
+      coefficients: [
+        { maxWeeklyDollars: 362, a: 0, b: 0 },
+        { maxWeeklyDollars: 538, a: 0.15, b: 54.3462 },
+        { maxWeeklyDollars: 673, a: 0.25, b: 108.2135 },
+        { maxWeeklyDollars: 721, a: 0.17, b: 54.3473 },
+        { maxWeeklyDollars: 865, a: 0.179, b: 60.8377 },
+        { maxWeeklyDollars: 1282, a: 0.3227, b: 185.1935 },
+        { maxWeeklyDollars: 2596, a: 0.32, b: 181.7319 },
+        { maxWeeklyDollars: 3653, a: 0.39, b: 363.4627 },
+        { maxWeeklyDollars: null, a: 0.47, b: 655.7704 },
+      ],
+    },
+    {
+      tableId: 'SCALE3_2026',
+      coefficients: [
+        { maxWeeklyDollars: 2596, a: 0.3, b: 0.3 },
+        { maxWeeklyDollars: 3653, a: 0.37, b: 181.7308 },
+        { maxWeeklyDollars: null, a: 0.45, b: 474.0385 },
+      ],
+    },
+    {
+      tableId: 'SCALE5_2026',
+      coefficients: [
+        { maxWeeklyDollars: 362, a: 0, b: 0 },
+        { maxWeeklyDollars: 721, a: 0.15, b: 54.3462 },
+        { maxWeeklyDollars: 865, a: 0.159, b: 60.8365 },
+        { maxWeeklyDollars: 1282, a: 0.3027, b: 185.1923 },
+        { maxWeeklyDollars: 2596, a: 0.3, b: 181.7308 },
+        { maxWeeklyDollars: 3653, a: 0.37, b: 363.4615 },
+        { maxWeeklyDollars: null, a: 0.45, b: 655.7692 },
+      ],
+    },
+    {
+      tableId: 'SCALE6_2026',
+      coefficients: [
+        { maxWeeklyDollars: 362, a: 0, b: 0 },
+        { maxWeeklyDollars: 721, a: 0.15, b: 54.3462 },
+        { maxWeeklyDollars: 865, a: 0.159, b: 60.8365 },
+        { maxWeeklyDollars: 908, a: 0.3027, b: 185.1923 },
+        { maxWeeklyDollars: 1135, a: 0.3527, b: 230.6135 },
+        { maxWeeklyDollars: 1282, a: 0.3127, b: 185.1923 },
+        { maxWeeklyDollars: 2596, a: 0.31, b: 181.7308 },
+        { maxWeeklyDollars: 3653, a: 0.38, b: 363.4615 },
+        { maxWeeklyDollars: null, a: 0.46, b: 655.7692 },
+      ],
+    },
+  ],
+  // No legacy flat-rate STSL arrays: Schedule 8 publishes only marginal tables.
+  stslCoefficientTables: {
+    tft: {
+      tableId: 'STSL_TFT_2026',
+      coefficients: [
+        { maxWeeklyDollars: 1337, a: 0, b: 0 },
+        { maxWeeklyDollars: 2494, a: 0.15, b: 200.5615 },
+        { maxWeeklyDollars: 3577, a: 0.17, b: 250.4527 },
+        { maxWeeklyDollars: null, a: 0.1, b: 0 },
+      ],
+    },
+    noTft: {
+      tableId: 'STSL_NOTFT_2026',
+      coefficients: [
+        { maxWeeklyDollars: 987, a: 0, b: 0 },
+        { maxWeeklyDollars: 2144, a: 0.15, b: 148.0615 },
+        { maxWeeklyDollars: 2727, a: 0.17, b: 190.9527 },
+        { maxWeeklyDollars: null, a: 0.1, b: 0 },
+      ],
+    },
+  },
+  noTfnRates: { resident: 0.47, foreignResident: 0.45 },
+  whmTaxBands: {
+    registered: [
+      { maxAnnualCents: 4500000, rate: 0.15 },
+      { maxAnnualCents: 13500000, rate: 0.3 },
+      { maxAnnualCents: 19000000, rate: 0.37 },
+      { maxAnnualCents: null, rate: 0.45 },
+    ],
+    unregistered: [
+      { maxAnnualCents: 13500000, rate: 0.3 },
+      { maxAnnualCents: 19000000, rate: 0.37 },
+      { maxAnnualCents: null, rate: 0.45 },
+    ],
+  },
+};
+
+describe('PaygwCalculator (2026-27) — Scales 3/4/5/6 and WHM', () => {
+  let calculator: PaygwCalculator;
+
+  beforeEach(() => {
+    calculator = new PaygwCalculator(au2026Plugin);
+  });
+
+  const base = {
+    payPeriod: 'WEEKLY' as const,
+    claimsTaxFreeThreshold: false,
+    effectiveDate: new Date('2026-08-15'),
+  };
+
+  describe('Scale 3 — foreign residents', () => {
+    it('should withhold $300 on $1,000/week (30% from the first dollar)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isForeignResident: true,
+      });
+      expect(result.taxCents).toBe(30000);
+      expect(result.scale).toBe('SCALE3');
+      expect(result.tableId).toBe('SCALE3_2026');
+    });
+
+    it('should withhold $1,776 on $5,000/week (top 45% bracket)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 500000,
+        isForeignResident: true,
+      });
+      expect(result.taxCents).toBe(177600);
+      expect(result.scale).toBe('SCALE3');
+    });
+
+    it('should add the STSL component from the TFT table for a foreign resident with HELP debt', () => {
+      // $2,000/week: base 0.30 x 2000.99 - 0.30 = 600.00;
+      // STSL (TFT table, <2494): 0.15 x 2000.99 - 200.5615 = 99.59; total 699.58 -> $700
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 200000,
+        isForeignResident: true,
+        hasHelpDebt: true,
+      });
+      expect(result.taxCents).toBe(70000);
+      expect(result.studyLoanRepaymentCents).toBe(10000);
+      expect(result.scale).toBe('SCALE3');
+    });
+
+    it('should throw when the plugin has no Scale 3 table', () => {
+      const legacy = new PaygwCalculator(mockPlugin);
+      expect(() =>
+        legacy.calculate({ ...base, grossCents: 100000, isForeignResident: true }),
+      ).toThrow('No coefficient table found for scale=SCALE3');
+    });
+  });
+
+  describe('Scale 4 — no TFN provided', () => {
+    it('should withhold 47% for a resident ($470 on $1,000/week)', () => {
+      const result = calculator.calculate({ ...base, grossCents: 100000, noTfnProvided: true });
+      expect(result.taxCents).toBe(47000);
+      expect(result.scale).toBe('SCALE4');
+      expect(result.tableId).toBe('SCALE4');
+      expect(result.noTfnApplied).toBe(true);
+    });
+
+    it('should withhold 45% for a foreign resident ($450 on $1,000/week)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        noTfnProvided: true,
+        isForeignResident: true,
+      });
+      expect(result.taxCents).toBe(45000);
+      expect(result.scale).toBe('SCALE4');
+    });
+
+    it('should ignore cents in the payment ($1,000.99 -> $470, not $470.47)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100099,
+        noTfnProvided: true,
+      });
+      expect(result.taxCents).toBe(47000);
+    });
+
+    it('should NOT add STSL for a no-TFN payee with a HELP debt', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        noTfnProvided: true,
+        hasHelpDebt: true,
+      });
+      expect(result.taxCents).toBe(47000);
+      expect(result.studyLoanRepaymentCents).toBeUndefined();
+    });
+
+    it('should use the statutory 47%/45% defaults when the plugin carries no noTfnRates', () => {
+      const noRates = new PaygwCalculator({ ...au2026Plugin, noTfnRates: undefined });
+      expect(
+        noRates.calculate({ ...base, grossCents: 100000, noTfnProvided: true }).taxCents,
+      ).toBe(47000);
+      expect(
+        noRates.calculate({
+          ...base,
+          grossCents: 100000,
+          noTfnProvided: true,
+          isForeignResident: true,
+        }).taxCents,
+      ).toBe(45000);
+    });
+  });
+
+  describe('Scale 5 — full Medicare levy exemption', () => {
+    it('should withhold $118 on $1,000/week', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        medicareExemption: 'full',
+      });
+      expect(result.taxCents).toBe(11800);
+      expect(result.scale).toBe('SCALE5');
+      expect(result.tableId).toBe('SCALE5_2026');
+    });
+
+    it('should add the STSL component from the TFT table for a Scale 5 payee with HELP debt', () => {
+      // $2,000/week: base 0.30 x 2000.99 - 181.7308 = 418.57;
+      // STSL (TFT table, <2494): 0.15 x 2000.99 - 200.5615 = 99.59; total 518.15 -> $518; STSL $100
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 200000,
+        medicareExemption: 'full',
+        hasHelpDebt: true,
+      });
+      expect(result.taxCents).toBe(51800);
+      expect(result.studyLoanRepaymentCents).toBe(10000);
+    });
+  });
+
+  describe('Scale 6 — half Medicare levy exemption', () => {
+    it('should withhold $122 on $1,000/week', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        medicareExemption: 'half',
+      });
+      expect(result.taxCents).toBe(12200);
+      expect(result.scale).toBe('SCALE6');
+      expect(result.tableId).toBe('SCALE6_2026');
+    });
+  });
+
+  describe('Scale precedence', () => {
+    it('should let an explicit scale override residency', () => {
+      // Foreign resident explicitly on Scale 2: 0.3227 x 1000.99 - 185.1935 = 137.83 -> $138
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isForeignResident: true,
+        scale: 'SCALE2',
+      });
+      expect(result.scale).toBe('SCALE2');
+      expect(result.taxCents).toBe(13800);
+    });
+
+    it('should let no-TFN override WHM (45%)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isWorkingHolidayMaker: true,
+        noTfnProvided: true,
+      });
+      expect(result.scale).toBe('SCALE4');
+      expect(result.taxCents).toBe(45000);
+    });
+
+    it('should resolve Scale 2 from the TFT flag when nothing else applies', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        claimsTaxFreeThreshold: true,
+      });
+      expect(result.scale).toBe('SCALE2');
+      expect(result.taxCents).toBe(13800);
+    });
+
+    it('should report the resolved scale for a zero payment', () => {
+      const result = calculator.calculate({ ...base, grossCents: 0, isForeignResident: true });
+      expect(result.taxCents).toBe(0);
+      expect(result.scale).toBe('SCALE3');
+    });
+  });
+
+  describe('Working holiday makers — ATO Schedule 15', () => {
+    it('should withhold 15% on the first pay for a registered employer ($150 on $1,000/week)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isWorkingHolidayMaker: true,
+      });
+      expect(result.taxCents).toBe(15000);
+      expect(result.scale).toBe('WHM_REGISTERED');
+      expect(result.tableId).toBe('WHM_REGISTERED');
+    });
+
+    it('should withhold 30% on the first pay for an unregistered employer ($300 on $1,000/week)', () => {
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isWorkingHolidayMaker: true,
+        whmEmployerRegistered: false,
+      });
+      expect(result.taxCents).toBe(30000);
+      expect(result.scale).toBe('WHM_UNREGISTERED');
+    });
+
+    it('should apply the cumulative method across the $45,000 threshold', () => {
+      // YTD $44,500 + $1,000 = $45,500: tax(45,500) - tax(44,500)
+      // = (6,750 + 150) - 6,675 = $225
+      const result = calculator.calculate({
+        ...base,
+        grossCents: 100000,
+        isWorkingHolidayMaker: true,
+        whmYtdGrossCents: 4450000,
+      });
+      expect(result.taxCents).toBe(22500);
+    });
+
+    it('should throw for a WHM with a HELP debt (no published combined treatment)', () => {
+      expect(() =>
+        calculator.calculate({
+          ...base,
+          grossCents: 100000,
+          isWorkingHolidayMaker: true,
+          hasHelpDebt: true,
+        }),
+      ).toThrow(/no study and training support loan component/);
+    });
+  });
+
+  describe('Missing STSL data', () => {
+    it('should throw a clear error when a HELP debt needs STSL data the plugin lacks', () => {
+      const noStsl = new PaygwCalculator({
+        ...au2026Plugin,
+        stslCoefficientTables: undefined,
+        stslRatesTft: undefined,
+        stslRatesNoTft: undefined,
+      });
+      expect(() =>
+        noStsl.calculate({ ...base, grossCents: 200000, hasHelpDebt: true }),
+      ).toThrow(/No STSL data available/);
+    });
+  });
+});

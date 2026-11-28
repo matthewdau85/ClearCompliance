@@ -20,6 +20,8 @@ import { describe, it, expect } from 'vitest';
 import {
   au2026Plugin,
   coefficientTables,
+  noTfnRates,
+  whmTaxBands,
   stslCoefficientsTft,
   stslCoefficientsNoTft,
   gstConfig,
@@ -298,6 +300,32 @@ describe('AU 2026-27 Plugin', () => {
         marginalRate: 0.1,
         appliesToTotalIncome: true,
       });
+    });
+  });
+
+  describe('Scale 4 (no TFN) flat rates', () => {
+    it('should withhold 47% resident / 45% foreign resident', () => {
+      expect(noTfnRates).toEqual({ resident: 0.47, foreignResident: 0.45 });
+      expect(au2026Plugin.noTfnRates).toEqual({ resident: 0.47, foreignResident: 0.45 });
+    });
+  });
+
+  describe('Working holiday maker bands (Schedule 15)', () => {
+    it('should have registered-employer bands 15% / 30% / 37% / 45%', () => {
+      expect(whmTaxBands.registered).toEqual([
+        { maxAnnualCents: 4500000, rate: 0.15 },
+        { maxAnnualCents: 13500000, rate: 0.3 },
+        { maxAnnualCents: 19000000, rate: 0.37 },
+        { maxAnnualCents: null, rate: 0.45 },
+      ]);
+    });
+
+    it('should have unregistered-employer bands 30% / 37% / 45%', () => {
+      expect(whmTaxBands.unregistered).toEqual([
+        { maxAnnualCents: 13500000, rate: 0.3 },
+        { maxAnnualCents: 19000000, rate: 0.37 },
+        { maxAnnualCents: null, rate: 0.45 },
+      ]);
     });
   });
 
