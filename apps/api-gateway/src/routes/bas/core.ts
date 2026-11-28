@@ -8,8 +8,9 @@
  *
  * POST   /bas/prepare       — Prepare BAS from locked period
  * POST   /bas/prepare-bulk  — Bulk-prepare BAS from multiple periods
- * POST   /bas/:id/lodge     — Lodge BAS + optional auto-pay
+ * POST   /bas/:id/lodge     — Lodge BAS via SBR + optional auto-pay
  * POST   /bas/:id/confirm-ato — Confirm ATO lodgment
+ * POST   /bas/:id/record-manual-lodgement — Record a portal lodgement
  * PATCH  /bas/:id/adjustments — Update manual overrides
  * GET    /bas               — List BAS returns
  * GET    /bas/:id           — Get BAS return detail
@@ -92,8 +93,11 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
   /**
    * POST /bas/:id/lodge
    *
-   * Lodge a prepared BAS return.
-   * When autoPayOnLodge is true, creates BAS_PAYMENT entries
+   * Lodge a DRAFT BAS return through the SBR submission queue.
+   * LODGED is only set on an accepted transmission (real ATO acceptance,
+   * or the sandbox simulator while SIMULATION_MODE is on — see
+   * lodgementSimulated on the return). A failed transmission leaves the
+   * return DRAFT. When autoPayOnLodge is true, creates BAS_PAYMENT entries
    * on designated tax accounts and transitions to PAID.
    */
   fastify.post(
@@ -101,9 +105,9 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
     {
       schema: {
         tags: ['bas'],
-        summary: 'Lodge BAS and optionally auto-pay',
+        summary: 'Lodge BAS via SBR and optionally auto-pay',
         description:
-          'Lodges a DRAFT BAS return. If autoPayOnLodge is enabled, automatically creates BAS_PAYMENT entries withdrawing from designated tax accounts.',
+          'Transmits a DRAFT BAS return through the SBR submission queue. The return becomes LODGED only on an accepted transmission (simulated while SIMULATION_MODE is on). If autoPayOnLodge is enabled, automatically creates BAS_PAYMENT entries withdrawing from designated tax accounts.',
         params: {
           type: 'object',
           properties: { id: { type: 'string' } },
@@ -170,6 +174,55 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
 
       const service = fastify.services.bas;
       const basReturn = await service.confirmAtoLodgment(
+        auth.organisationId,
+        id,
+        body.atoReferenceNumber,
+        auth.userId,
+        request.id,
+      );
+
+      return { basReturn };
+    },
+  );
+
+  /**
+   * POST /bas/:id/record-manual-lodgement
+   *
+   * Record a lodgement the user made themselves via the ATO Business
+   * Portal (or their tax agent), using the reference number the ATO
+   * gave them. This is the only route that sets LODGED without an SBR
+   * submission: the portal is the lodgement channel and the reference
+   * number is the proof. A simulated reference is refused.
+   */
+  fastify.post(
+    '/bas/:id/record-manual-lodgement',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Record a manual (portal) lodgment',
+        description:
+          'Moves a DRAFT BAS return to LODGED with the ATO reference number received from the ATO Business Portal or tax agent. Use confirm-ato afterwards to record payment.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+        body: {
+          type: 'object',
+          properties: {
+            atoReferenceNumber: { type: 'string', minLength: 1, maxLength: 50 },
+          },
+          required: ['atoReferenceNumber'],
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.BAS_LODGE);
+      const { id } = request.params as { id: string };
+      const body = ConfirmAtoLodgmentRequestSchema.parse(request.body);
+
+      const service = fastify.services.bas;
+      const basReturn = await service.recordManualLodgement(
         auth.organisationId,
         id,
         body.atoReferenceNumber,

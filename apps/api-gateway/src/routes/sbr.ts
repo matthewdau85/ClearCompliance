@@ -76,12 +76,29 @@ export async function sbrRoutes(fastify: FastifyInstance) {
   // -----------------------------------------------------------------------
 
   /**
-   * POST /sbr/queue/bas — Queue a BAS lodgment for SBR submission
+   * POST /sbr/queue/bas — Queue a BAS lodgment for SBR submission.
+   *
+   * Only a DRAFT BAS return can be queued: queueing a LODGED return
+   * would risk a duplicate lodgement, and the idempotency key already
+   * ties one submission to one BAS return. (The lodge endpoint queues
+   * internally; this route is the operator path for inspecting or
+   * re-driving the queue.)
    */
   fastify.post('/sbr/queue/bas', async (request, reply) => {
     const orgId = (request as any).organisationId;
     const userId = (request as any).userId;
     const body = QueueBasSubmissionSchema.parse(request.body);
+
+    const basReturn = await (fastify.prisma as any).basReturn.findFirst({
+      where: { id: body.basReturnId, organisationId: orgId },
+      select: { status: true },
+    });
+    if (!basReturn) return reply.status(404).send({ error: 'BAS return not found' });
+    if (basReturn.status !== 'DRAFT') {
+      return reply.status(400).send({
+        error: `Only DRAFT BAS returns can be queued for SBR lodgement (currently ${basReturn.status})`,
+      });
+    }
 
     const payload = await sbrService.buildBasPayload(orgId, body.basReturnId);
 
