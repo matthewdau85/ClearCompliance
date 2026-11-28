@@ -5,8 +5,11 @@
     <link rel="icon" href="/favicon.ico" />
     <meta
       name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0"
     />
+    <!-- NOTE: no maximum-scale / user-scalable=no here on purpose.
+         Pinch-zoom must stay available (WCAG 2.1 SC 1.4.4 Resize text):
+         blocking it locks out low-vision users who zoom to read BAS figures. -->
     <meta name="description" content="ClearCompliance - Tax obligations. Clearly handled." />
 
     <!-- PWA -->
