@@ -21,6 +21,13 @@
 export interface SuperConfig {
   guaranteeRate: number;
   maxContributionBaseCents: number;
+  /**
+   * Maximum contribution base per income year in cents.
+   * Set for tax years from 2026-27, when the base became annual under
+   * Payday Super ($270,830 for 2026-27). Preferred when set; the
+   * quarterly figure is then annual / 4.
+   */
+  maxContributionBaseAnnualCents?: number;
 }
 
 /**
@@ -144,9 +151,14 @@ export class SuperCalculator {
   }
 
   /**
-   * Get the quarterly maximum contribution base
+   * Get the quarterly maximum contribution base.
+   * When an annual base is set (2026-27+), the quarterly figure is
+   * annual / 4 — an equivalent, not a separately published cap.
    */
   getMaxContributionBase(): number {
+    if (this.config.maxContributionBaseAnnualCents !== undefined) {
+      return Math.round(this.config.maxContributionBaseAnnualCents / 4);
+    }
     return this.config.maxContributionBaseCents;
   }
 
@@ -162,7 +174,10 @@ export class SuperCalculator {
    * - ANNUAL: quarterly × 4
    */
   getMaxContributionBaseForPeriod(payPeriod: SuperInput['payPeriod']): number {
-    const quarterly = this.config.maxContributionBaseCents;
+    if (payPeriod === 'ANNUAL' && this.config.maxContributionBaseAnnualCents !== undefined) {
+      return this.config.maxContributionBaseAnnualCents;
+    }
+    const quarterly = this.getMaxContributionBase();
     switch (payPeriod) {
       case 'WEEKLY':
         return Math.round((quarterly * 3) / 13);

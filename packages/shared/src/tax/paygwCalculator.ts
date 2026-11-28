@@ -70,18 +70,42 @@ export interface DebtRepaymentBracket {
 }
 
 /**
+ * HELP/STSL marginal repayment band (annual), in force from 2025-26.
+ * Mirrors the plugin type of the same name. See plugins types for the
+ * ATO source and the meaning of each field.
+ */
+export interface HelpMarginalBand {
+  /** Annual income floor in cents (inclusive) */
+  minAnnualCents: number;
+  /** Annual income ceiling in cents (exclusive); null = no ceiling */
+  maxAnnualCents: number | null;
+  /** Marginal rate per $1 of income above the floor (e.g. 0.15 = 15c) */
+  marginalRate: number;
+  /** Fixed amount in cents accumulated from lower bands (0 for band 1) */
+  baseCents: number;
+  /** When true, the rate applies to total repayment income, not the excess */
+  appliesToTotalIncome?: boolean;
+}
+
+/**
  * Plugin interface for PAYGW calculator.
  * Provides ATO-published coefficient tables and STSL rates.
  */
 export interface PaygwPlugin {
   /** Coefficient tables for tax withholding (weekly earnings only) */
   coefficientTables: CoefficientTable[];
-  /** Schedule 8 STSL component rates — tax-free threshold claimed */
-  stslRatesTft: StslComponentRate[];
-  /** Schedule 8 STSL component rates — no tax-free threshold */
-  stslRatesNoTft: StslComponentRate[];
+  /**
+   * Schedule 8 STSL component rates — tax-free threshold claimed.
+   * Legacy flat-rate format; optional since 2025-26, when Schedule 8
+   * publishes only marginal tables (`stslCoefficientTables`).
+   */
+  stslRatesTft?: StslComponentRate[];
+  /** Schedule 8 STSL component rates — no tax-free threshold (legacy, see above) */
+  stslRatesNoTft?: StslComponentRate[];
   /** HELP/SFSS annual repayment thresholds (for reference) */
   helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** HELP/STSL marginal repayment bands (2025-26+) — for reference */
+  helpMarginalBands?: HelpMarginalBand[];
   /** STSL marginal coefficient tables (2025-26+) — preferred over flat rates */
   stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
 }
@@ -199,6 +223,15 @@ export class PaygwCalculator {
         const stslRates = input.claimsTaxFreeThreshold
           ? this.plugin.stslRatesTft
           : this.plugin.stslRatesNoTft;
+        if (!stslRates) {
+          // Schedule 8 publishes only marginal tables from 2025-26;
+          // a plugin that carries neither format cannot price STSL.
+          throw new PaygwCalculationError(
+            'No STSL data available for this plugin: it provides neither ' +
+              'marginal STSL coefficient tables nor legacy flat STSL rates. ' +
+              'Use a plugin with Schedule 8 marginal tables (2025-26+).',
+          );
+        }
         const stslRate = this.findStslRate(stslRates, x);
         weeklyStsl = stslRate * x;
       }
