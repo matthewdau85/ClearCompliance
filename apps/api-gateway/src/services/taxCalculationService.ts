@@ -29,6 +29,8 @@ import {
   FtcCalculator,
   WetCalculator,
   LctCalculator,
+  calculateFbtTaxableValue,
+  type FbtBenefitInput,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -78,6 +80,8 @@ export interface CalculateTaxInput {
     gstCategory?: string;
     /** FBT gross-up type: 1 (GST credits) or 2 (no GST credits) */
     grossUpType?: 1 | 2;
+    /** FBT: benefit to value first (taxable value is computed, not assumed) */
+    fbtBenefit?: FbtBenefitInput;
     /** Medicare Levy category */
     medicareCategory?: 'full' | 'half' | 'exempt';
     /** Whether taxpayer has private health insurance */
@@ -357,9 +361,32 @@ export class TaxCalculationService {
       throw new Error(`Plugin ${plugin.manifest.id} does not support FBT`);
     }
     const calculator = new FbtCalculator(plugin.fbtConfig);
+    // When a benefit is supplied, its taxable value is computed from the
+    // ATO-published per-benefit method first; otherwise amountCents IS the
+    // taxable value (legacy behaviour, kept for callers that already hold one).
+    let taxableValueCents = input.amountCents;
+    let taxableValueDetails: Record<string, unknown> | undefined;
+    if (input.options?.fbtBenefit) {
+      const tvConfig = plugin.fbtConfig.taxableValueConfig;
+      if (!tvConfig) {
+        throw new Error(
+          `Plugin ${plugin.manifest.id} does not support FBT taxable-value computation`,
+        );
+      }
+      const tv = calculateFbtTaxableValue(input.options.fbtBenefit, tvConfig);
+      taxableValueCents = tv.taxableValueCents;
+      taxableValueDetails = {
+        benefitType: tv.benefitType,
+        taxableValueCents: tv.taxableValueCents,
+        grossValueCents: tv.grossValueCents,
+        employeeContributionCents: tv.employeeContributionCents,
+        taxableValueMethod: tv.method,
+        taxableValueBreakdown: tv.breakdown,
+      };
+    }
     // Default Type 1 (GST credits available) — more conservative as it produces higher gross-up.
     const result = calculator.calculate({
-      taxableValueCents: input.amountCents,
+      taxableValueCents,
       grossUpType: input.options?.grossUpType ?? 1,
     });
 
@@ -376,6 +403,7 @@ export class TaxCalculationService {
         grossUpRate: result.grossUpRate,
         grossedUpValueCents: result.grossedUpValueCents,
         fbtRate: result.fbtRate,
+        ...taxableValueDetails,
       },
     };
   }

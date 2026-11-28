@@ -371,6 +371,18 @@ const fbtConfig: FbtConfig = {
   rate: 0.47,
   type1GrossUpRate: 2.0802,
   type2GrossUpRate: 1.8868,
+  // Taxable-value methods, FBT year ending 31 March 2026 (ATO "Fringe
+  // benefits tax – rates and thresholds"): statutory car rate 20%,
+  // benchmark interest rate 8.62% (TD 2025/2), deemed depreciation 25%,
+  // car-parking threshold $11.03/day, motor vehicle (other than a car)
+  // 69c (0–2500cc) / 80c (over 2500cc) / 20c (motorcycles) per km.
+  taxableValueConfig: {
+    carStatutoryRate: 0.2,
+    benchmarkInterestRate: 0.0862,
+    deemedDepreciationRate: 0.25,
+    carParkingThresholdCents: 1103,
+    nonCarCentsPerKm: { upTo2500Cc: 69, over2500Cc: 80, motorcycle: 20 },
+  },
 };
 
 // =============================================================================

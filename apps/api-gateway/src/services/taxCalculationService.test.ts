@@ -471,6 +471,40 @@ describe('TaxCalculationService', () => {
     });
   });
 
+  describe('2025-26 FBT — taxable value from benefit', () => {
+    it('should value a car benefit then gross up and tax it', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 0, // taxable value is computed from the benefit
+        effectiveDate: new Date('2025-08-15'),
+        options: {
+          grossUpType: 1,
+          fbtBenefit: {
+            benefitType: 'CAR_STATUTORY',
+            baseValueCents: 5000000,
+            daysAvailable: 365,
+          },
+        },
+      });
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.benefitType).toBe('CAR_STATUTORY');
+      expect(result.details.taxableValueCents).toBe(1000000);
+      expect(result.details.grossedUpValueCents).toBe(2080200);
+      expect(result.taxAmountCents).toBe(977694);
+    });
+
+    it('should keep the legacy given-taxable-value path', async () => {
+      const result = await service.calculate({
+        taxType: 'FBT',
+        amountCents: 1000000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { grossUpType: 2 },
+      });
+      expect(result.details.grossUpRate).toBe(1.8868);
+      expect(result.details.benefitType).toBeUndefined();
+    });
+  });
+
   describe('2025-26 GST', () => {
     it('should calculate GST at 10% with au-2025 plugin (unchanged)', async () => {
       const result = await service.calculate({

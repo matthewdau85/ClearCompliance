@@ -152,6 +152,8 @@ export interface SuperConfig {
   effectiveFrom: string;
 }
 
+import type { FbtTaxableValueConfig } from './fbtTaxableValue.js';
+
 /**
  * Fringe Benefits Tax configuration
  */
@@ -162,6 +164,8 @@ export interface FbtConfig {
   type1GrossUpRate: number;
   /** Type 2 gross-up rate (employer NOT entitled to GST input tax credit) */
   type2GrossUpRate: number;
+  /** Taxable-value method configuration (per-benefit-type methods) */
+  taxableValueConfig?: FbtTaxableValueConfig;
 }
 
 /**

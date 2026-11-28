@@ -24,6 +24,12 @@ import { SuperCalculator } from './superCalculator.js';
 import type { SuperConfig, SuperInput, SuperResult } from './superCalculator.js';
 import { FbtCalculator } from './fbtCalculator.js';
 import type { FbtConfig, FbtInput, FbtResult } from './fbtCalculator.js';
+import {
+  calculateFbtTaxableValue,
+  type FbtBenefitInput,
+  type FbtTaxableValueConfig,
+  type FbtTaxableValueResult,
+} from './fbtTaxableValue.js';
 import { MedicareLevyCalculator } from './medicareLevyCalculator.js';
 import type {
   MedicareLevyConfig,
@@ -82,8 +88,10 @@ export interface TaxFacadeConfig {
  */
 export class TaxFacade {
   private readonly calculators: TaxCalculationSuite;
+  private readonly fbtTaxableValueConfig?: FbtTaxableValueConfig;
 
   constructor(config: TaxFacadeConfig) {
+    this.fbtTaxableValueConfig = config.fbtConfig?.taxableValueConfig;
     this.calculators = {
       paygw: new PaygwCalculator(config.paygwPlugin),
       gst: new GstCalculator(config.gstConfig),
@@ -122,6 +130,29 @@ export class TaxFacade {
       throw new Error('FBT calculator not configured');
     }
     return this.calculators.fbt.calculate(input);
+  }
+
+  /**
+   * Calculate the taxable value of a fringe benefit (per-benefit ATO
+   * method), then the FBT payable on it. The annual FBT return is out of
+   * scope — this feeds BAS F1–F4 instalments and provisioning only.
+   */
+  calculateFbtBenefit(
+    input: FbtBenefitInput,
+    grossUpType: 1 | 2 = 1,
+  ): { taxableValue: FbtTaxableValueResult; fbt: FbtResult } {
+    if (!this.calculators.fbt) {
+      throw new Error('FBT calculator not configured');
+    }
+    if (!this.fbtTaxableValueConfig) {
+      throw new Error('FBT taxable-value config not configured');
+    }
+    const taxableValue = calculateFbtTaxableValue(input, this.fbtTaxableValueConfig);
+    const fbt = this.calculators.fbt.calculate({
+      taxableValueCents: taxableValue.taxableValueCents,
+      grossUpType,
+    });
+    return { taxableValue, fbt };
   }
 
   /** Calculate Medicare Levy (standalone — NOT added to PAYGW) */

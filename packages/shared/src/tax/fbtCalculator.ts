@@ -19,6 +19,8 @@
  * @module @clearcompliance/shared
  */
 
+import type { FbtTaxableValueConfig } from './fbtTaxableValue.js';
+
 /**
  * FBT configuration interface
  * (Duplicated from plugins to avoid circular dependency)
@@ -30,6 +32,8 @@ export interface FbtConfig {
   type1GrossUpRate: number;
   /** Type 2 gross-up rate (no GST credits) */
   type2GrossUpRate: number;
+  /** Taxable-value method configuration (see fbtTaxableValue.ts) */
+  taxableValueConfig?: FbtTaxableValueConfig;
 }
 
 /**
