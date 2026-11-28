@@ -85,6 +85,10 @@ export const Action = {
   BAS_PREPARE: 'bas:prepare',
   BAS_LODGE: 'bas:lodge',
   BAS_READ: 'bas:read',
+  // Client approval of a prepared BAS before lodgement.
+  // Granted to OWNER/ADMIN (the client side) only — never to the AGENT
+  // who prepared it, and never to MEMBER. See capabilities below.
+  BAS_APPROVE: 'bas:approve',
 
   // PayTo actions
   PAYTO_MANAGE: 'payto:manage',
@@ -185,6 +189,7 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    Action.BAS_APPROVE,
     // All PayTo actions
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
@@ -243,6 +248,7 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    Action.BAS_APPROVE,
     // PayTo actions (manage + read for ADMIN)
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
