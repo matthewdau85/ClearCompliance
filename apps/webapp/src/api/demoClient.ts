@@ -1509,13 +1509,16 @@ export class DemoApiClient extends ApiClient {
       g19TotalPurchasesAfterAdjCents: totalPurchases,
       g20PurchasesGSTCents: 0,
       label1BGSTPurchasesCents: gstPaid,
-      // PAYG Instalment
+      // PAYG Instalment (correct ATO mapping)
       t1InstalmentIncomeCents: 0,
       t2InstalmentRateBasisPts: 0,
-      t4EstimatedTaxCents: 0,
-      t7VariedAmountCents: 0,
-      t8ReasonCode: null,
-      t9InstalmentAmountCents: 0,
+      t3VariedRateBasisPts: 0,
+      t4ReasonCode: null,
+      t7AtoAmountCents: 0,
+      t8EstimatedTaxCents: 0,
+      t9VariedAmountCents: 0,
+      t11CalculatedCents: 0,
+      label5APayableCents: 0,
       // FBT Instalment
       f1AtoInstalmentCents: 0,
       f2EstimatedTotalFBTCents: 0,
@@ -1738,7 +1741,7 @@ export class DemoApiClient extends ApiClient {
               w4TotalPAYGWCents: bas.w4TotalPAYGWCents,
               label1AGSTOnSalesCents: bas.label1AGSTOnSalesCents,
               label1BGSTPurchasesCents: bas.label1BGSTPurchasesCents,
-              t9InstalmentAmountCents: bas.t9InstalmentAmountCents,
+              label5APayableCents: bas.label5APayableCents,
               atoReferenceNumber: bas.atoReferenceNumber ?? null,
             }
           : null,

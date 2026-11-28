@@ -9,13 +9,24 @@
  * The BAS engine:
  * 1. Aggregates ledger entries from a LOCKED period into BAS fields
  * 2. Builds a field mapping linking each BAS field to source entry IDs
- * 3. On lodgment, optionally creates BAS_PAYMENT entries on designated tax accounts
- * 4. Maintains full audit trail throughout
+ * 3. On lodgment, transmits the BAS via the SBR submission queue and,
+ *    only on an ATO (or, in simulation, simulator) acceptance, flips
+ *    the return to LODGED — see lodgeAndPay and
+ *    docs/engineering/LODGEMENT_PROOF_PATH.md. A LODGED status with no
+ *    lodgementSource is a pre-proof-path local flip, not evidence of
+ *    an ATO lodgement.
+ * 4. Optionally creates BAS_PAYMENT entries on designated tax accounts
+ *    (internal ledger bookkeeping; real money movement stays fenced
+ *    downstream by SIMULATION_MODE in the outbound-payment path)
+ * 5. Maintains full audit trail throughout, including every failed
+ *    lodgement attempt
  *
  * Supports the full ATO BAS label set:
  * - PAYGW: W1-W5 (Division 14 non-cash benefits included in W1)
  * - GST: G1-G20, 1A, 1B
- * - PAYG Instalment: T1, T2, T4, T7-T9
+ * - PAYG Instalment: T1-T4, T7-T9, T11, 5A (correct ATO mapping —
+ *   T3 new varied rate, T4 reason code, T7 ATO amount, T8 estimated
+ *   tax, T9 varied amount, T11 = T1 x (T2 or T3), 5A payable)
  * - FBT: F1-F4
  * - PAYG Credits: Label 4 (Division 18)
  * - Credits: 5A, 5B, 6A, 6B
@@ -38,13 +49,15 @@ import type { BASFieldMapping } from '@clearcompliance/shared';
 import { InstalmentVariationService } from './instalmentVariationService.js';
 import { NoTfnWithholdingService } from './noTfnWithholdingService.js';
 import { GstApportionmentService } from './gstApportionmentService.js';
+import { SbrSubmissionService } from './sbrSubmissionService.js';
+import type { LodgementTransmitter } from './sbrSubmissionService.js';
 // createLogger available for future logging needs
 
 /**
  * Manual override fields for BAS labels that require user input.
  *
  * These cover GST classification fields (G2-G4, G7, G9, G13, G15, G18),
- * PAYG instalment (T1, T2, T7, T8), FBT instalment (F2, F3, F4),
+ * PAYG instalment (T1, T2, T3, T4, T7, T8, T9, T11, 5A), FBT instalment (F2, F3, F4),
  * instalment/deferred credits (5A, 5B, 6A, 6B), and fuel tax (7C).
  * All values in cents except label7CEligibleLitres (integer litres),
  * t2InstalmentRateBasisPts (basis points 0-10000), and reason codes (strings).
@@ -65,11 +78,16 @@ export interface BasOverrides {
   label6ADeferredInstalmentCents?: number;
   label6BDeferredCreditCents?: number;
   label7CEligibleLitres?: number;
-  // PAYG Instalment (T labels)
+  // PAYG Instalment (T labels) — correct ATO mapping:
+  // T3 new varied rate, T4 reason code, T7 ATO instalment amount
+  // (Option 1), T8 estimated tax for the year, T9 varied amount.
   t1InstalmentIncomeCents?: number;
   t2InstalmentRateBasisPts?: number;
-  t7VariedAmountCents?: number;
-  t8ReasonCode?: string;
+  t3VariedRateBasisPts?: number;
+  t4ReasonCode?: string;
+  t7AtoAmountCents?: number;
+  t8EstimatedTaxCents?: number;
+  t9VariedAmountCents?: number;
   // FBT Instalment (F labels)
   f2EstimatedTotalFBTCents?: number;
   f3VariedAmountCents?: number;
@@ -77,8 +95,6 @@ export interface BasOverrides {
   /** FBT gross-up type: 1 = Type 1 (2.0802, GST-creditable), 2 = Type 2 (1.8868, no GST credit) */
   fbtGrossUpType?: 1 | 2;
   // PAYG Instalment Variation (Division 45)
-  /** Variation reason code for PAYG instalment (Division 45) */
-  t8VariationReasonCode?: string;
   /** GDP uplift factor override (default from plugin, e.g. 1.04) */
   gdpUpliftFactor?: number;
   // GST Apportionment for mixed supplies
@@ -98,12 +114,22 @@ export class BasService {
   private instalmentVariationService: InstalmentVariationService;
   private noTfnWithholdingService: NoTfnWithholdingService;
   private gstApportionmentService: GstApportionmentService;
+  private sbrSubmissionService: LodgementTransmitter;
 
-  constructor(private prisma: PrismaClient) {
+  constructor(
+    private prisma: PrismaClient,
+    opts?: { sbrSubmissionService?: LodgementTransmitter },
+  ) {
     this.auditService = new AuditLogService(prisma);
     this.instalmentVariationService = new InstalmentVariationService();
     this.noTfnWithholdingService = new NoTfnWithholdingService(prisma);
     this.gstApportionmentService = new GstApportionmentService();
+    // The SBR transmitter is injectable so tests can substitute a fake;
+    // in production it is the real SbrSubmissionService, which is
+    // simulation-fenced: with SIMULATION_MODE on (the default) it can
+    // only ever return a simulated acceptance, never a real lodgement.
+    this.sbrSubmissionService =
+      opts?.sbrSubmissionService ?? new SbrSubmissionService(prisma);
   }
 
   private validateBasStatus(
@@ -438,33 +464,48 @@ export class BasService {
     }
 
     // 6. Calculate PAYG Instalment fields (T labels) — Division 45
-    // Uses InstalmentVariationService for ATO-approved variation handling
+    // Uses InstalmentVariationService for ATO-approved variation handling.
+    // Correct ATO mapping: T3 new varied rate, T4 reason code, T7 ATO
+    // instalment amount (Option 1), T8 estimated tax for the year,
+    // T9 varied amount, T11 = T1 x (T2 or T3), 5A = payable.
     const t1Cents = overrides?.t1InstalmentIncomeCents ?? 0;
     const t2BasisPts = overrides?.t2InstalmentRateBasisPts ?? 0;
     const gdpUpliftFactor = overrides?.gdpUpliftFactor ?? 1.0;
-    const t7Cents = overrides?.t7VariedAmountCents ?? 0;
-    const t8ReasonCode = overrides?.t8ReasonCode ?? overrides?.t8VariationReasonCode ?? '';
+    const t3BasisPts = overrides?.t3VariedRateBasisPts ?? 0;
+    const t4ReasonCode = overrides?.t4ReasonCode ?? '';
+    const t7AtoCents = overrides?.t7AtoAmountCents ?? 0;
+    const t8EstimatedCents = overrides?.t8EstimatedTaxCents ?? 0;
+    const t9VariedCents = overrides?.t9VariedAmountCents ?? 0;
 
-    const ledgerT9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    let t4Cents: number;
-    let t9Cents: number;
+    const ledgerPaygiCents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
-    if (t1Cents > 0 && t2BasisPts > 0) {
-      // Use InstalmentVariationService for calculation with optional variation
-      const instalmentResult = this.instalmentVariationService.calculateWithVariation(
-        { t1InstalmentIncomeCents: t1Cents, t2RateBasisPoints: t2BasisPts, gdpUpliftFactor },
-        t7Cents > 0
-          ? { variedAmountCents: t7Cents, reasonCode: t8ReasonCode || 'OTHER' }
-          : undefined,
-      );
-      t4Cents = instalmentResult.t4EstimatedTaxCents;
-      t9Cents = instalmentResult.t9PayableCents;
-    } else {
-      // Fallback: standard calculation
-      t4Cents = Math.round((t1Cents * t2BasisPts) / 10000);
-      // T9 = T7 (varied amount) if provided, else T4 (calculated), else ledger entries
-      t9Cents = t7Cents > 0 ? t7Cents : t4Cents > 0 ? t4Cents : ledgerT9Cents;
-    }
+    // Variation, if any: a rate variation (T3) or an amount variation (T9).
+    const variation =
+      t3BasisPts > 0
+        ? { kind: 'rate' as const, t3VariedRateBasisPoints: t3BasisPts, reasonCode: t4ReasonCode || 'OTHER' }
+        : t9VariedCents > 0
+          ? {
+              kind: 'amount' as const,
+              t9VariedAmountCents: t9VariedCents,
+              t8EstimatedTaxCents: t8EstimatedCents,
+              reasonCode: t4ReasonCode || 'OTHER',
+            }
+          : undefined;
+
+    const instalmentResult = this.instalmentVariationService.calculateWithVariation(
+      {
+        t1InstalmentIncomeCents: t1Cents,
+        t2RateBasisPoints: t2BasisPts,
+        gdpUpliftFactor,
+        t7AtoAmountCents: t7AtoCents,
+      },
+      variation,
+    );
+    const t11Cents = instalmentResult.t11CalculatedCents;
+    // 5A (PAYG instalment payable): the computed amount, or ledger
+    // entries when no computed/ATO amount exists.
+    const payable5ACents =
+      instalmentResult.payable5ACents > 0 ? instalmentResult.payable5ACents : ledgerPaygiCents;
 
     // 7. Calculate FBT fields (F labels)
     // FBT gross-up types: Type 1 = 2.0802 (GST-creditable benefits), Type 2 = 1.8868 (no GST credit)
@@ -507,7 +548,7 @@ export class BasService {
       gstPayableCents +
       w4Cents +
       w5Cents +
-      t9Cents +
+      payable5ACents +
       effectiveFbtCents +
       label1CCents +
       label7ACents -
@@ -558,16 +599,33 @@ export class BasService {
       g20: { cents: g20Cents, formula: 'G19 / 11 (GST on purchases)' },
       t1: { cents: t1Cents, formula: 'instalment income (Div 45, manual override)' },
       t2: { cents: t2BasisPts, formula: 'instalment rate basis points (Div 45, manual override)' },
-      t4: { cents: t4Cents, formula: 'T1 × T2 / 10000 (Div 45 standard calculation)' },
-      t7: { cents: t7Cents, formula: 'varied amount (Div 45 s 45-205 variation)' },
+      t3: { cents: t3BasisPts, formula: 'new varied rate (Div 45 s 45-205, manual override)' },
+      t4: {
+        cents: 0,
+        code: t4ReasonCode,
+        formula: 'reason code for variation (Div 45, manual override)',
+      },
+      t7: { cents: t7AtoCents, formula: 'ATO instalment amount, Option 1 (manual override)' },
+      t8: { cents: t8EstimatedCents, formula: 'estimated tax for the year (Div 45, manual override)' },
       t9: {
-        cents: t9Cents,
+        cents: t9VariedCents,
+        formula: 'varied amount, Option 1 (Div 45 s 45-205, manual override)',
+      },
+      t11: {
+        cents: t11Cents,
+        formula: 'T1 x (T2, or T3 when the rate is varied) / 10000 (Div 45 rate method)',
+        sourceEntryIds: paygInstalmentEntries.map((e) => e.id),
+      },
+      label5A: {
+        cents: payable5ACents,
         formula:
-          t7Cents > 0
-            ? 'T7 (Div 45 varied instalment)'
-            : t4Cents > 0
-              ? 'T4 (Div 45 calculated instalment)'
-              : 'ledger entries',
+          t9VariedCents > 0
+            ? '5A = T9 (varied amount, Option 1)'
+            : t7AtoCents > 0 && t11Cents === 0
+              ? '5A = T7 (ATO amount, Option 1)'
+              : t11Cents > 0
+                ? '5A = T11 (rate method, Option 2)'
+                : 'ledger entries',
         sourceEntryIds: paygInstalmentEntries.map((e) => e.id),
       },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
@@ -588,7 +646,7 @@ export class BasService {
       label9: {
         cents: totalPayableCents,
         formula:
-          'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - Label4 - 5A - 5B - 6A - 6B - 7B - 7D',
+          'gstPayable + W4 + W5 + 5A + effectiveFBT + 1C + 7A - Label4 - label5AInstalmentCredit - 5B - 6A - 6B - 7B - 7D',
       },
       // No-TFN withholding metadata (TAA 1953 s 12-140)
       noTfnSummary:
@@ -667,13 +725,18 @@ export class BasService {
           label1AGSTOnSalesCents: label1ACents,
           label1BGSTPurchasesCents: label1BCents,
 
-          // PAYG Instalment
+          // PAYG Instalment (correct ATO mapping: T3 varied rate,
+          // T4 reason code, T7 ATO amount, T8 estimated tax, T9 varied
+          // amount, T11 rate-method payable, 5A payable)
           t1InstalmentIncomeCents: t1Cents,
           t2InstalmentRateBasisPts: t2BasisPts,
-          t4EstimatedTaxCents: t4Cents,
-          t7VariedAmountCents: t7Cents,
-          t8ReasonCode: t8ReasonCode,
-          t9InstalmentAmountCents: t9Cents,
+          t3VariedRateBasisPts: t3BasisPts,
+          t4ReasonCode: t4ReasonCode,
+          t7AtoAmountCents: t7AtoCents,
+          t8EstimatedTaxCents: t8EstimatedCents,
+          t9VariedAmountCents: t9VariedCents,
+          t11CalculatedCents: t11Cents,
+          label5APayableCents: payable5ACents,
 
           // FBT
           f1AtoInstalmentCents: f1Cents,
@@ -755,6 +818,32 @@ export class BasService {
   /**
    * Lodge a BAS return and optionally auto-pay.
    *
+   * LODGED now means the return was accepted through the SBR submission
+   * path — by the ATO, or, while SIMULATION_MODE is on, by the sandbox
+   * simulator. The two cases are told apart on the record itself
+   * (lodgementSimulated / lodgementSubmissionId / lodgementSource) and
+   * on the SbrSubmission row (simulated flag, payload hash, transmitted
+   * XML). A LODGED row with lodgementSource NULL was flipped by the old
+   * local-only path and is NOT evidence of an ATO lodgement. See
+   * docs/engineering/LODGEMENT_PROOF_PATH.md.
+   *
+   * Steps:
+   * 1. The return must be DRAFT. Anything else is refused before any
+   *    transmission is attempted.
+   * 2. The BAS payload is transmitted via the SBR submission queue
+   *    (build -> queue idempotently -> process). In simulation mode the
+   *    simulator accepts it. In live mode the transmission rejects until
+   *    DSP production onboarding is complete — and the BAS stays DRAFT,
+   *    with the failed attempt on the audit trail. No local-only LODGED
+   *    flip, no payment entries, no BAS_LODGED event.
+   * 3. Only on an ACCEPTED transmission does the status flip to LODGED,
+   *    atomically (CAS on DRAFT), carrying the lodgement proof. A retry
+   *    after a crash replays the accepted submission instead of
+   *    transmitting twice; a concurrent lodge that loses the CAS returns
+   *    the lodged record when it is the same submission.
+   * 4. Auto-pay (ledger BAS_PAYMENT entries + PAID) happens only after
+   *    the LODGED flip, exactly as before.
+   *
    * When autoPayOnLodge is true (or was set at prepare time):
    * 1. Creates BAS_PAYMENT entries on designated PAYGW and GST tax accounts
    * 2. Each payment entry has a negative amount (withdrawal from tax account)
@@ -774,8 +863,50 @@ export class BasService {
   ) {
     let shouldAutoPayResult = false;
 
+    // 1. Refuse anything that is not a DRAFT before transmitting.
+    const preCheck = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+    });
+    if (!preCheck) {
+      throw new Error('BAS return not found');
+    }
+    if (preCheck.status !== 'DRAFT') {
+      throw new Error('Only DRAFT BAS returns can be lodged');
+    }
+
+    // 2. Transmit via SBR. A failure leaves the BAS DRAFT: no local-only
+    // LODGED flip, no payment entries, no BAS_LODGED event.
+    const transmission = await this.sbrSubmissionService.transmitBasLodgement(
+      organisationId,
+      basReturnId,
+      actorUserId,
+      requestId,
+    );
+    if (transmission.status !== 'ACCEPTED') {
+      const detail = transmission.errors?.join('; ') ?? transmission.status;
+      await this.auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        metadata: {
+          lodgementAttempt: 'FAILED',
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementStatus: transmission.status,
+          lodgementError: detail,
+        },
+      });
+      throw new Error(
+        `BAS lodgement was not transmitted to the ATO (submission ${transmission.submissionId}: ` +
+          `${transmission.status} — ${detail}). The BAS return is still DRAFT; ` +
+          `inspect the SBR submission before retrying.`,
+      );
+    }
+
+    // 3. Atomic DRAFT -> LODGED flip carrying the lodgement proof.
     const result = await this.prisma.$transaction(async (tx) => {
-      // 1. Atomic status transition — only succeeds if status is DRAFT
       const lodgedAt = new Date();
       const updated = await tx.basReturn.updateMany({
         where: { id: basReturnId, organisationId, status: 'DRAFT' },
@@ -783,17 +914,36 @@ export class BasService {
           status: 'LODGED',
           lodgedAt,
           lodgedByUserId: actorUserId,
+          // A real ATO reference only. A simulated acceptance leaves this
+          // null — the simulated receipt lives on the SbrSubmission row.
+          ...(transmission.referenceNumber
+            ? { atoReferenceNumber: transmission.referenceNumber }
+            : {}),
+          lodgementSimulated: transmission.simulated,
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementSource: 'SBR',
         },
       });
 
       if (updated.count === 0) {
-        // Distinguish "not found" from "wrong status"
-        const existing = await tx.basReturn.findFirst({
+        // Lost a race: another caller lodged it first, or it moved out of
+        // DRAFT (e.g. rejected) while we were transmitting. If it is now
+        // LODGED/PAID against this same submission, the lodgement
+        // succeeded — return the current record instead of erroring, and
+        // do NOT create payment entries here (the winning caller owns
+        // the auto-pay step; a replay must never double-pay).
+        const current = await tx.basReturn.findFirst({
           where: { id: basReturnId, organisationId },
-          select: { status: true },
         });
-        if (!existing) {
+        if (!current) {
           throw new Error('BAS return not found');
+        }
+        if (
+          (current.status === 'LODGED' || current.status === 'PAID') &&
+          (current as { lodgementSubmissionId?: string }).lodgementSubmissionId ===
+            transmission.submissionId
+        ) {
+          return current;
         }
         throw new Error('Only DRAFT BAS returns can be lodged');
       }
@@ -807,7 +957,7 @@ export class BasService {
       const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
       shouldAutoPayResult = shouldAutoPay;
 
-      // 3. Audit the lodgment
+      // Audit the lodgment, with the proof attached
       const auditService = new AuditLogService(tx as unknown as PrismaClient);
       await auditService.emitAuditEvent({
         organisationId,
@@ -820,6 +970,10 @@ export class BasService {
         metadata: {
           totalPayableCents: basReturn.totalPayableCents,
           autoPayOnLodge: shouldAutoPay,
+          lodgementSubmissionId: transmission.submissionId,
+          lodgementSimulated: transmission.simulated,
+          lodgementSource: 'SBR',
+          ...(transmission.receiptId ? { atoReceiptId: transmission.receiptId } : {}),
         },
       });
 
@@ -888,6 +1042,85 @@ export class BasService {
   }
 
   /**
+   * Record a manual lodgement via the ATO Business Portal (or tax agent).
+   *
+   * DRAFT -> LODGED with the ATO reference number the user received from
+   * the portal. This is the ONLY path that sets LODGED without an SBR
+   * submission: the portal is the lodgement channel, and the reference
+   * number is the proof. lodgementSource is 'MANUAL_PORTAL' and
+   * lodgementSubmissionId stays null, so a manual lodgement can never be
+   * confused with an SBR transmission. Use confirmAtoLodgment afterwards
+   * to record payment.
+   *
+   * A simulated reference (SIMULATED-SBR-*) is refused: it is not an ATO
+   * reference and must never be stored as one.
+   */
+  async recordManualLodgement(
+    organisationId: string,
+    basReturnId: string,
+    atoReferenceNumber: string,
+    actorUserId: string,
+    requestId?: string,
+  ) {
+    const reference = atoReferenceNumber?.trim() ?? '';
+    if (!reference) {
+      throw new Error('ATO reference number is required to record a manual lodgement');
+    }
+    if (reference.startsWith('SIMULATED-')) {
+      throw new Error(
+        'A simulated reference number (SIMULATED-SBR-*) is not an ATO reference and cannot be recorded as a manual lodgement',
+      );
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const lodgedAt = new Date();
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'DRAFT' },
+        data: {
+          status: 'LODGED',
+          lodgedAt,
+          lodgedByUserId: actorUserId,
+          atoReferenceNumber: reference,
+          lodgementSimulated: false,
+          lodgementSubmissionId: null,
+          lodgementSource: 'MANUAL_PORTAL',
+        },
+      });
+
+      if (updated.count === 0) {
+        const existing = await tx.basReturn.findFirst({
+          where: { id: basReturnId, organisationId },
+          select: { status: true },
+        });
+        if (!existing) {
+          throw new Error('BAS return not found');
+        }
+        throw new Error('Only DRAFT BAS returns can be recorded as manually lodged');
+      }
+
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        changes: { status: { old: 'DRAFT', new: 'LODGED' } },
+        metadata: {
+          lodgementSource: 'MANUAL_PORTAL',
+          lodgementSimulated: false,
+          atoReferenceNumber: reference,
+        },
+      });
+
+      return tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+      });
+    });
+  }
+
+  /**
    * Create BAS_PAYMENT ledger entries on designated tax accounts.
    *
    * For each tax type with a non-zero amount:
@@ -910,7 +1143,7 @@ export class BasService {
       w3AbnWithholdingCents: number;
       w4TotalPAYGWCents: number;
       gstPayableCents: number;
-      t9InstalmentAmountCents: number;
+      label5APayableCents: number;
       f1AtoInstalmentCents: number;
       label7DFuelTaxCreditCents: number;
       label1CNetWETPayableCents: number;
@@ -1020,12 +1253,12 @@ export class BasService {
       }
     }
 
-    // PAYG Instalment payment (T9)
-    if (basReturn.t9InstalmentAmountCents > 0) {
+    // PAYG Instalment payment (5A — the payable, not T9)
+    if (basReturn.label5APayableCents > 0) {
       const paygiAccount = taxAccounts.find((a) => a.code.includes('PAYGI'));
       if (paygiAccount) {
         const idempotencyKey = sha256(
-          `bas_payment_paygi_${basReturn.id}_${basReturn.t9InstalmentAmountCents}`,
+          `bas_payment_paygi_${basReturn.id}_${basReturn.label5APayableCents}`,
         );
 
         const entry = await tx.ledgerEntry.create({
@@ -1034,11 +1267,11 @@ export class BasService {
             accountId: paygiAccount.id,
             periodId: basReturn.periodId,
             entryType: 'BAS_PAYMENT',
-            amountCents: -basReturn.t9InstalmentAmountCents,
-            description: `BAS payment - PAYG Instalment T9 (Ref: ${basRef})`,
+            amountCents: -basReturn.label5APayableCents,
+            description: `BAS payment - PAYG Instalment 5A (Ref: ${basRef})`,
             metadata: JSON.stringify({
               basReturnId: basReturn.id,
-              basField: 'T9',
+              basField: '5A',
               basReference: basRef,
             }),
             idempotencyKey,
@@ -1188,6 +1421,13 @@ export class BasService {
    * Confirm ATO lodgment by recording the ATO reference number.
    * Called after the user has manually lodged the BAS via the ATO
    * Business Portal and received a reference number.
+   *
+   * This is the payment step after a LODGED return, not a lodgement
+   * path: a DRAFT return cannot reach here. Use recordManualLodgement
+   * to move a DRAFT return to LODGED from a portal lodgement.
+   *
+   * A simulated reference (SIMULATED-SBR-*) is refused: the simulator's
+   * receipt is not an ATO reference and must never be stored as one.
    */
   async confirmAtoLodgment(
     organisationId: string,
@@ -1196,6 +1436,11 @@ export class BasService {
     actorUserId: string,
     requestId?: string,
   ) {
+    if (atoReferenceNumber?.trim().startsWith('SIMULATED-')) {
+      throw new Error(
+        'A simulated reference number (SIMULATED-SBR-*) is not an ATO reference and cannot be recorded as an ATO lodgment',
+      );
+    }
     // Uses atomic CAS (compare-and-swap) to prevent double-payment race condition.
     // Two concurrent calls both attempting LODGED→PAID will only have one succeed
     // at the updateMany level; the other will see count=0 and handle accordingly.
@@ -1342,14 +1587,37 @@ export class BasService {
     // Recalculate GST payable from 1A (sales GST, unchanged) minus new 1B
     const newGstPayable = basReturn.label1AGSTOnSalesCents - newLabel1B;
 
-    // PAYG Instalment recalculation
+    // PAYG Instalment recalculation (correct ATO mapping: T3 varied
+    // rate, T4 reason code, T7 ATO amount, T8 estimated tax, T9 varied
+    // amount, T11 = T1 x (T2 or T3), 5A payable)
     const t1 = overrides.t1InstalmentIncomeCents ?? basReturn.t1InstalmentIncomeCents;
     const t2 = overrides.t2InstalmentRateBasisPts ?? basReturn.t2InstalmentRateBasisPts;
-    const t4 = Math.round((t1 * t2) / 10000);
-    const t7 = overrides.t7VariedAmountCents ?? basReturn.t7VariedAmountCents;
-    const t8 = overrides.t8ReasonCode ?? basReturn.t8ReasonCode ?? '';
-    // T9 = T7 (varied) if provided, else T4 (calculated), else existing T9
-    const t9 = t7 > 0 ? t7 : t4 > 0 ? t4 : basReturn.t9InstalmentAmountCents;
+    const t3 = overrides.t3VariedRateBasisPts ?? basReturn.t3VariedRateBasisPts;
+    const t4ReasonCode = overrides.t4ReasonCode ?? basReturn.t4ReasonCode ?? '';
+    const t7 = overrides.t7AtoAmountCents ?? basReturn.t7AtoAmountCents;
+    const t8 = overrides.t8EstimatedTaxCents ?? basReturn.t8EstimatedTaxCents;
+    const t9 = overrides.t9VariedAmountCents ?? basReturn.t9VariedAmountCents;
+    const variation =
+      t3 > 0
+        ? { kind: 'rate' as const, t3VariedRateBasisPoints: t3, reasonCode: t4ReasonCode || 'OTHER' }
+        : t9 > 0
+          ? {
+              kind: 'amount' as const,
+              t9VariedAmountCents: t9,
+              t8EstimatedTaxCents: t8,
+              reasonCode: t4ReasonCode || 'OTHER',
+            }
+          : undefined;
+    const instalmentResult = this.instalmentVariationService.calculateWithVariation(
+      { t1InstalmentIncomeCents: t1, t2RateBasisPoints: t2, gdpUpliftFactor: 1.0, t7AtoAmountCents: t7 },
+      variation,
+    );
+    const t11 = instalmentResult.t11CalculatedCents;
+    // 5A: computed payable, else the existing stored payable.
+    const payable5A =
+      instalmentResult.payable5ACents > 0
+        ? instalmentResult.payable5ACents
+        : basReturn.label5APayableCents;
 
     // FBT Instalment recalculation
     const f2 = overrides.f2EstimatedTotalFBTCents ?? basReturn.f2EstimatedTotalFBTCents;
@@ -1367,14 +1635,14 @@ export class BasService {
     const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
     const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
 
-    // Recalculate Label 9 using updated GST payable, T9, effective FBT, and Label 4 credits
+    // Recalculate Label 9 using updated GST payable, 5A, effective FBT, and Label 4 credits
     // Division 18: label4PaygCreditCents reduces the net payable amount
     const label4 = (basReturn as any).label4PaygCreditCents ?? 0;
     const totalPayableCents =
       newGstPayable +
       basReturn.w4TotalPAYGWCents +
       basReturn.w5VoluntaryAgreementCents +
-      t9 +
+      payable5A +
       effectiveFbt +
       basReturn.label1CNetWETPayableCents +
       basReturn.label7ALCTPayableCents -
@@ -1409,13 +1677,16 @@ export class BasService {
         g20PurchasesGSTCents: g20,
         label1BGSTPurchasesCents: newLabel1B,
         gstPayableCents: newGstPayable,
-        // PAYG Instalment
+        // PAYG Instalment (correct ATO mapping)
         t1InstalmentIncomeCents: t1,
         t2InstalmentRateBasisPts: t2,
-        t4EstimatedTaxCents: t4,
-        t7VariedAmountCents: t7,
-        t8ReasonCode: t8,
-        t9InstalmentAmountCents: t9,
+        t3VariedRateBasisPts: t3,
+        t4ReasonCode,
+        t7AtoAmountCents: t7,
+        t8EstimatedTaxCents: t8,
+        t9VariedAmountCents: t9,
+        t11CalculatedCents: t11,
+        label5APayableCents: payable5A,
         // FBT Instalment
         f2EstimatedTotalFBTCents: f2,
         f3VariedAmountCents: f3,

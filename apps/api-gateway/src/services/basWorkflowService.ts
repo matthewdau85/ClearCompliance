@@ -74,7 +74,7 @@ export interface WorkflowStatusResponse {
     w4TotalPAYGWCents: number;
     label1AGSTOnSalesCents: number;
     label1BGSTPurchasesCents: number;
-    t9InstalmentAmountCents: number;
+    label5APayableCents: number;
     atoReferenceNumber: string | null;
   } | null;
 
@@ -254,7 +254,7 @@ export class BasWorkflowService {
             w4TotalPAYGWCents: basReturn.w4TotalPAYGWCents,
             label1AGSTOnSalesCents: basReturn.label1AGSTOnSalesCents,
             label1BGSTPurchasesCents: basReturn.label1BGSTPurchasesCents,
-            t9InstalmentAmountCents: basReturn.t9InstalmentAmountCents,
+            label5APayableCents: basReturn.label5APayableCents,
             atoReferenceNumber: basReturn.atoReferenceNumber,
           }
         : null,

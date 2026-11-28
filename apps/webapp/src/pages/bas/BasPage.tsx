@@ -1082,9 +1082,9 @@ export function BasPage() {
             </div>
 
             {/* PAYG Instalment (T labels) — collapsed if all zero */}
-            {selectedBas.t9InstalmentAmountCents > 0 && (
+            {selectedBas.label5APayableCents > 0 && (
               <details className="space-y-3">
-                <summary className="font-semibold cursor-pointer">PAYG Instalment (T1–T9)</summary>
+                <summary className="font-semibold cursor-pointer">PAYG Instalment (T1–T11, 5A)</summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">T1 Instalment Income</dt>
@@ -1100,18 +1100,34 @@ export function BasPage() {
                       </dd>
                     </div>
                   )}
-                  {selectedBas.t4EstimatedTaxCents > 0 && (
+                  {selectedBas.t3VariedRateBasisPts > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">T4 Estimated Tax</dt>
+                      <dt className="text-muted-foreground">T3 New Varied Rate</dt>
                       <dd className="font-medium">
-                        {formatCurrency(selectedBas.t4EstimatedTaxCents)}
+                        {(selectedBas.t3VariedRateBasisPts / 100).toFixed(2)}%
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.t11CalculatedCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">T11 Calculated Amount</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.t11CalculatedCents)}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedBas.t9VariedAmountCents > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">T9 Varied Amount</dt>
+                      <dd className="font-medium">
+                        {formatCurrency(selectedBas.t9VariedAmountCents)}
                       </dd>
                     </div>
                   )}
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">T9 Instalment Amount</dt>
+                    <dt className="font-medium">5A PAYG Instalment Payable</dt>
                     <dd className="font-bold">
-                      {formatCurrency(selectedBas.t9InstalmentAmountCents)}
+                      {formatCurrency(selectedBas.label5APayableCents)}
                     </dd>
                   </div>
                 </dl>
@@ -1285,7 +1301,7 @@ export function BasPage() {
                       const formData = new FormData(e.currentTarget);
                       const overrides: Record<string, number | string> = {};
                       const integerFields = ['label7CEligibleLitres', 't2InstalmentRateBasisPts'];
-                      const stringFields = ['t8ReasonCode', 'f4ReasonCode'];
+                      const stringFields = ['t4ReasonCode', 'f4ReasonCode'];
                       for (const [key, value] of formData.entries()) {
                         const strVal = (value as string).trim();
                         if (stringFields.includes(key)) {
@@ -1499,11 +1515,34 @@ export function BasPage() {
                           />
                           <span className="text-muted-foreground">bps</span>
                         </label>
+                        <label className="flex items-center gap-2 text-xs">
+                          <span className="w-40 shrink-0">T3 New varied rate</span>
+                          <input
+                            name="t3VariedRateBasisPts"
+                            type="number"
+                            step="1"
+                            min="0"
+                            max="10000"
+                            defaultValue={selectedBas.t3VariedRateBasisPts ?? 0}
+                            className="w-28 rounded border px-2 py-1 text-xs bg-background"
+                          />
+                          <span className="text-muted-foreground">bps</span>
+                        </label>
                         {[
                           {
-                            name: 't7VariedAmountCents',
-                            label: 'T7 Varied amount',
-                            current: selectedBas.t7VariedAmountCents ?? 0,
+                            name: 't7AtoAmountCents',
+                            label: 'T7 ATO instalment amount',
+                            current: selectedBas.t7AtoAmountCents ?? 0,
+                          },
+                          {
+                            name: 't8EstimatedTaxCents',
+                            label: 'T8 Estimated tax for the year',
+                            current: selectedBas.t8EstimatedTaxCents ?? 0,
+                          },
+                          {
+                            name: 't9VariedAmountCents',
+                            label: 'T9 Varied amount',
+                            current: selectedBas.t9VariedAmountCents ?? 0,
                           },
                         ].map((field) => (
                           <label key={field.name} className="flex items-center gap-2 text-xs">
@@ -1520,12 +1559,12 @@ export function BasPage() {
                           </label>
                         ))}
                         <label className="flex items-center gap-2 text-xs">
-                          <span className="w-40 shrink-0">T8 Reason code</span>
+                          <span className="w-40 shrink-0">T4 Reason code</span>
                           <input
-                            name="t8ReasonCode"
+                            name="t4ReasonCode"
                             type="text"
                             maxLength={50}
-                            defaultValue={(selectedBas as any).t8ReasonCode ?? ''}
+                            defaultValue={(selectedBas as any).t4ReasonCode ?? ''}
                             className="w-28 rounded border px-2 py-1 text-xs bg-background"
                           />
                         </label>
@@ -1592,7 +1631,7 @@ export function BasPage() {
                 <div>
                   <span className="text-lg font-semibold">Label 9 — Total Payable</span>
                   <p className="text-xs text-muted-foreground mt-1">
-                    GST payable + W4{selectedBas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}
+                    GST payable + W4{selectedBas.label5APayableCents > 0 ? ' + 5A' : ''}
                     {selectedBas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}
                     {(selectedBas as any).label1CNetWETPayableCents > 0 ? ' + 1C' : ''}
                     {(selectedBas as any).label7ALCTPayableCents > 0 ? ' + 7A' : ''}

@@ -77,7 +77,7 @@ const mockBasReturn = {
   g20PurchasesGSTCents: 0,
   label1AGSTOnSalesCents: 39000,
   label1BGSTPurchasesCents: 8000,
-  t9InstalmentAmountCents: 0,
+  label5APayableCents: 0,
   f1AtoInstalmentCents: 0,
   label5AInstalmentCreditCents: 0,
   label5BVariationCreditCents: 0,

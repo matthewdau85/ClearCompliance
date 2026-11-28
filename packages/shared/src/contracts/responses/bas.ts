@@ -18,6 +18,8 @@ const BasFieldEntrySchema = z.object({
 const BasFieldFormulaSchema = z.object({
   cents: z.number().int(),
   formula: z.string(),
+  /** Optional code value for code-only labels (e.g. T4 reason code) */
+  code: z.string().optional(),
 });
 
 // Hybrid schema for fields that can have both formula + sourceEntryIds (e.g. T9)
@@ -59,12 +61,18 @@ export const BASFieldMappingSchema = z.object({
   g19: BasFieldFormulaSchema.optional(),
   g20: BasFieldFormulaSchema.optional(),
 
-  // PAYG Instalment
+  // PAYG Instalment (correct ATO mapping: T3 varied rate, T4 reason
+  // code, T7 ATO amount, T8 estimated tax, T9 varied amount, T11
+  // rate-method payable, 5A payable)
   t1: BasFieldFormulaSchema.optional(),
   t2: BasFieldFormulaSchema.optional(),
+  t3: BasFieldFormulaSchema.optional(),
   t4: BasFieldFormulaSchema.optional(),
   t7: BasFieldFormulaSchema.optional(),
+  t8: BasFieldFormulaSchema.optional(),
   t9: BasFieldHybridSchema.optional(),
+  t11: BasFieldHybridSchema.optional(),
+  label5A: BasFieldHybridSchema.optional(),
 
   // FBT
   f1: BasFieldEntrySchema.optional(),
@@ -140,13 +148,16 @@ export const BasReturnSchema = z.object({
   w4TotalPAYGWCents: z.number().int(),
   w5VoluntaryAgreementCents: z.number().int().default(0),
 
-  // PAYG Instalment (T labels)
+  // PAYG Instalment (T labels) — correct ATO mapping
   t1InstalmentIncomeCents: z.number().int().default(0),
   t2InstalmentRateBasisPts: z.number().int().default(0),
-  t4EstimatedTaxCents: z.number().int().default(0),
-  t7VariedAmountCents: z.number().int().default(0),
-  t8ReasonCode: z.string().nullable().optional(),
-  t9InstalmentAmountCents: z.number().int().default(0),
+  t3VariedRateBasisPts: z.number().int().default(0),
+  t4ReasonCode: z.string().nullable().optional(),
+  t7AtoAmountCents: z.number().int().default(0),
+  t8EstimatedTaxCents: z.number().int().default(0),
+  t9VariedAmountCents: z.number().int().default(0),
+  t11CalculatedCents: z.number().int().default(0),
+  label5APayableCents: z.number().int().default(0),
 
   // FBT Instalment (F labels)
   f1AtoInstalmentCents: z.number().int().default(0),

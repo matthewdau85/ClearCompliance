@@ -222,7 +222,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.g20PurchasesGSTCents).toBe(625_000); // G19 / 11 = 6,875,000 / 11 = 625,000
 
     // PAYG instalment, FBT, credits — all zero
-    expect(bas.t9InstalmentAmountCents).toBe(0);
+    expect(bas.label5APayableCents).toBe(0);
     expect(bas.f1AtoInstalmentCents).toBe(0);
     expect(bas.label4PaygCreditCents).toBe(0);
     expect(bas.label5AInstalmentCreditCents).toBe(0);
@@ -268,8 +268,8 @@ describe('BAS accuracy — end-to-end', () => {
   //   GST payable = 7,000,000 - 2,800,000 = 4,200,000 ($42,000.00)
   //   T1 = 25,000,000 (override: instalment income $250,000)
   //   T2 = 800 (override: 8.00% rate = 800 basis points)
-  //   T4 = round(25,000,000 × 800 / 10000) = 2,000,000 ($20,000.00)
-  //   T9 = T4 = 2,000,000 (no variation)
+  //   T11 = round(25,000,000 × 800 / 10000) = 2,000,000 ($20,000.00)
+  //   5A = T11 = 2,000,000 (no variation)
   //   Label 9 = 4,200,000 + 2,040,000 + 50,000 + 2,000,000 = 8,290,000 ($82,900.00)
   //
   it('scenario 2: medium employer (PAYGW + GST + PAYG instalments + ABN withholding)', async () => {
@@ -322,11 +322,11 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYG Instalment — T labels
     expect(bas.t1InstalmentIncomeCents).toBe(25_000_000);
     expect(bas.t2InstalmentRateBasisPts).toBe(800);
-    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // 25M × 800 / 10000
-    expect(bas.t9InstalmentAmountCents).toBe(2_000_000);
+    expect(bas.t11CalculatedCents).toBe(2_000_000); // 25M × 800 / 10000
+    expect(bas.label5APayableCents).toBe(2_000_000); // 5A = T11
 
     // Total payable
-    // = GST(4,200,000) + W4(2,040,000) + W5(50,000) + T9(2,000,000)
+    // = GST(4,200,000) + W4(2,040,000) + W5(50,000) + 5A(2,000,000)
     expect(bas.totalPayableCents).toBe(8_290_000);
 
     // Verify field mapping traces
@@ -334,8 +334,8 @@ describe('BAS accuracy — end-to-end', () => {
     expect(mapping.w3.sourceEntryIds).toHaveLength(1); // 1 ABN entry
     expect(mapping.w4.sourceEntryIds).toHaveLength(4); // 3 PAYGW + 1 ABN
     expect(mapping.w5.sourceEntryIds).toHaveLength(1); // 1 voluntary
-    expect(mapping.t4.cents).toBe(2_000_000);
-    expect(mapping.t9.cents).toBe(2_000_000);
+    expect(mapping.t11.cents).toBe(2_000_000);
+    expect(mapping.label5A.cents).toBe(2_000_000);
   });
 
   // =========================================================================
@@ -434,7 +434,7 @@ describe('BAS accuracy — end-to-end', () => {
   //   1A = 1,500,000 + 1,600,000 + 2,000,000 = 5,100,000
   //   1B = 600,000 + 700,000 + 800,000 = 2,100,000
   //   GST payable = 5,100,000 - 2,100,000 = 3,000,000
-  //   T9 = 1,500,000 (PAYG instalment from ledger entries)
+  //   5A = 1,500,000 (PAYG instalment from ledger entries)
   //   F1 = 400,000 (FBT instalment)
   //   effectiveFBT = F1 = 400,000 (no F3 variation)
   //   Label 4 = 500,000 (PAYG credit, Division 18)
@@ -447,7 +447,7 @@ describe('BAS accuracy — end-to-end', () => {
   //   7B = 80,000 (LCT refundable)
   //   7D = 120,000 (fuel tax credit)
   //
-  //   Label 9 = GST(3,000,000) + W4(3,150,000) + W5(75,000) + T9(1,500,000)
+  //   Label 9 = GST(3,000,000) + W4(3,150,000) + W5(75,000) + 5A(1,500,000)
   //           + FBT(400,000) + 1C(350,000) + 7A(250,000)
   //           - Label4(500,000) - 5A(200,000) - 5B(100,000)
   //           - 6A(50,000) - 6B(25,000) - 7B(80,000) - 7D(120,000)
@@ -520,7 +520,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.gstPayableCents).toBe(3_000_000);
 
     // PAYG instalment (from ledger entry, not override)
-    expect(bas.t9InstalmentAmountCents).toBe(1_500_000);
+    expect(bas.label5APayableCents).toBe(1_500_000);
 
     // FBT
     expect(bas.f1AtoInstalmentCents).toBe(400_000);
@@ -568,7 +568,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(mapping.w5.sourceEntryIds).toHaveLength(1);
     expect(mapping.label1A.sourceEntryIds).toHaveLength(3);
     expect(mapping.label1B.sourceEntryIds).toHaveLength(3);
-    expect(mapping.t9.sourceEntryIds).toHaveLength(1);
+    expect(mapping.label5A.sourceEntryIds).toHaveLength(1);
     expect(mapping.f1.sourceEntryIds).toHaveLength(1);
     expect(mapping.label4.sourceEntryIds).toHaveLength(1);
     expect(mapping.label1C.sourceEntryIds).toHaveLength(1);
@@ -651,7 +651,7 @@ describe('BAS accuracy — end-to-end', () => {
   });
 
   // =========================================================================
-  // Scenario 6: PAYG Instalment with Variation (T7 overrides T4)
+  // Scenario 6: PAYG Instalment with Variation (T9 overrides T11)
   // =========================================================================
   //
   // Business: Professional services, varied PAYG instalment.
@@ -659,15 +659,17 @@ describe('BAS accuracy — end-to-end', () => {
   // Manual calculation:
   //   T1 = 40,000,000 (instalment income $400,000)
   //   T2 = 500 (5.00% rate = 500 basis points)
-  //   T4 = round(40,000,000 × 500 / 10000) = 2,000,000 ($20,000.00)
-  //   T7 = 1,200,000 (varied amount — lower due to reduced income expectations)
-  //   T9 = T7 = 1,200,000 (variation overrides calculated amount)
+  //   T11 = round(40,000,000 × 500 / 10000) = 2,000,000 ($20,000.00)
+  //   T9 = 1,200,000 (varied amount — lower due to reduced income expectations)
+  //   T8 = 4,800,000 (estimated tax for the year)
+  //   T4 = '1' (income changed)
+  //   5A = T9 = 1,200,000 (variation overrides calculated amount)
   //
   //   W4 = 500,000
   //   GST payable = 800,000 - 300,000 = 500,000
   //   Label 9 = 500,000 + 500,000 + 1,200,000 = 2,200,000
   //
-  it('scenario 6: PAYG instalment variation (T7 overrides T4)', async () => {
+  it('scenario 6: PAYG instalment variation (T9 overrides T11)', async () => {
     const entries = [
       makeEntry('PAYROLL_GROSS', 2_500_000, 'Oct wages', 10),
       makeEntry('PAYGW_WITHHELD', 500_000, 'Oct PAYGW', 10),
@@ -678,8 +680,9 @@ describe('BAS accuracy — end-to-end', () => {
     const overrides: BasOverrides = {
       t1InstalmentIncomeCents: 40_000_000,
       t2InstalmentRateBasisPts: 500,
-      t7VariedAmountCents: 1_200_000,
-      t8ReasonCode: 'REDUCED_INCOME',
+      t9VariedAmountCents: 1_200_000,
+      t8EstimatedTaxCents: 4_800_000,
+      t4ReasonCode: '1',
     };
 
     const prisma = createMockPrisma(entries);
@@ -689,11 +692,13 @@ describe('BAS accuracy — end-to-end', () => {
     // PAYG instalment: variation overrides calculated amount
     expect(bas.t1InstalmentIncomeCents).toBe(40_000_000);
     expect(bas.t2InstalmentRateBasisPts).toBe(500);
-    expect(bas.t4EstimatedTaxCents).toBe(2_000_000); // T4 still calculated
-    expect(bas.t7VariedAmountCents).toBe(1_200_000); // But T7 varied
-    expect(bas.t9InstalmentAmountCents).toBe(1_200_000); // T9 = T7 (variation wins)
+    expect(bas.t11CalculatedCents).toBe(2_000_000); // T11 still calculated
+    expect(bas.t9VariedAmountCents).toBe(1_200_000); // But T9 varied
+    expect(bas.t8EstimatedTaxCents).toBe(4_800_000);
+    expect(bas.t4ReasonCode).toBe('1');
+    expect(bas.label5APayableCents).toBe(1_200_000); // 5A = T9 (variation wins)
 
-    // Label 9 = GST(500,000) + W4(500,000) + T9(1,200,000) = 2,200,000
+    // Label 9 = GST(500,000) + W4(500,000) + 5A(1,200,000) = 2,200,000
     expect(bas.totalPayableCents).toBe(2_200_000);
   });
 
@@ -856,7 +861,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.f4ReasonCode).toBe('REDUCED_BENEFIT_VALUE');
 
     // effectiveFBT = F3 (varied) since F3 > 0
-    // Label 9 = GST(0) + W4(400,000) + W5(0) + T9(0) + FBT(300,000) = 700,000
+    // Label 9 = GST(0) + W4(400,000) + W5(0) + 5A(0) + FBT(300,000) = 700,000
     expect(bas.totalPayableCents).toBe(700_000);
   });
 
@@ -883,7 +888,7 @@ describe('BAS accuracy — end-to-end', () => {
     expect(bas.g1TotalSalesCents).toBe(0);
     expect(bas.label1BGSTPurchasesCents).toBe(0);
     expect(bas.gstPayableCents).toBe(0);
-    expect(bas.t9InstalmentAmountCents).toBe(0);
+    expect(bas.label5APayableCents).toBe(0);
     expect(bas.f1AtoInstalmentCents).toBe(0);
     expect(bas.label4PaygCreditCents).toBe(0);
     expect(bas.label1CNetWETPayableCents).toBe(0);

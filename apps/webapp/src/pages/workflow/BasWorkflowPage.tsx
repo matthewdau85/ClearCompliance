@@ -695,7 +695,7 @@ export function BasWorkflowPage() {
                     w4TotalPAYGWCents={wf.bas.w4TotalPAYGWCents}
                     label1AGSTOnSalesCents={wf.bas.label1AGSTOnSalesCents}
                     label1BGSTPurchasesCents={wf.bas.label1BGSTPurchasesCents}
-                    t9InstalmentAmountCents={wf.bas.t9InstalmentAmountCents}
+                    label5APayableCents={wf.bas.label5APayableCents}
                     onAdjustmentSaved={() => refetchWorkflow()}
                   />
                 )}
