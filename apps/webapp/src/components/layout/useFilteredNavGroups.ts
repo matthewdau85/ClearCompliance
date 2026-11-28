@@ -57,8 +57,8 @@ export function useFilteredNavGroups() {
         // Role-based visibility via useNavVisibility
         items = items.filter((item) => isPageVisible(item.href));
 
-        // Add Clients nav item for AGENT role users in Setup group
-        if (group.label === 'Setup' && user.role === 'AGENT') {
+        // Add Clients nav item for AGENT role users in Settings & connections group
+        if (group.label === 'Settings & connections' && user.role === 'AGENT') {
           items = [{ label: 'Clients', href: '/clients', icon: Users }, ...items];
         }
 

@@ -143,7 +143,7 @@ export function MobileTabBar() {
   const learnEnabled =
     orgSettingsData?.settings?.learnModuleEnabled ?? organisation.learnModuleEnabled ?? true;
   const wizardDone = !!organisation.wizardCompletedAt;
-  const { isPageVisible } = useNavVisibility();
+  const { isPageVisible, simplifiedMode, toggleSimplifiedMode } = useNavVisibility();
 
   const filteredTabs = useMemo(() => {
     const hiddenFinance = wizardDone ? [] : ['/trust', '/payto'];
@@ -235,6 +235,33 @@ export function MobileTabBar() {
                 </button>
               )}
             </div>
+            {/* Simple/Full toggle in the More menu — same control as the sidebar footer. */}
+            {tab.id === 'more' && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={simplifiedMode}
+                aria-label="Simple view"
+                onClick={toggleSimplifiedMode}
+                className="mt-3 w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <span>{simplifiedMode ? 'Simple view' : 'Full view'}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
+                    simplifiedMode ? 'bg-primary' : 'bg-muted',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                      simplifiedMode ? 'translate-x-4' : 'translate-x-0.5',
+                    )}
+                  />
+                </span>
+              </button>
+            )}
           </BottomSheet>
         ))}
 
