@@ -9,6 +9,10 @@ import { AppConfigSchema, type AppConfig, ENV_MAPPINGS } from './schema.js';
  *
  * Reads environment variables and validates them against the schema.
  * Fails fast with detailed error messages on invalid configuration.
+ *
+ * NOTE — same filename, different module: this file loads env config
+ * (`loadConfig`). It is not the same as `packages/plugins/src/loader.ts`,
+ * which is the tax-plugin registry (`PluginLoader`). Do not merge them.
  */
 
 export interface ConfigValidationError {

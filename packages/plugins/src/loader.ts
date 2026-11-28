@@ -8,6 +8,11 @@
  * MVP: In-memory plugins only.
  * Future: File-based or remote plugin loading.
  *
+ * NOTE — same filename, different module: this file is the tax-plugin
+ * registry (`PluginLoader`). It is not the same as
+ * `packages/shared/src/config/loader.ts`, which loads and validates
+ * environment configuration (`loadConfig`). Do not merge them.
+ *
  * The plugin loader ensures:
  * 1. All plugins pass manifest validation
  * 2. All plugin data passes integrity verification (checksums)
@@ -18,6 +23,7 @@
 
 import { sha256, canonicalJson } from '@clearcompliance/shared';
 import type { Plugin, PluginManifest } from './types.js';
+import { buildAuYearPlugins } from './engine.js';
 
 /**
  * Error thrown when plugin loading or validation fails
@@ -304,3 +310,24 @@ export class PluginLoader {
  * environments, create new PluginLoader instances.
  */
 export const pluginLoader = new PluginLoader();
+
+/**
+ * Register every AU tax-year plugin from the data registry into a loader.
+ *
+ * This is the one loader entry point for the year plugins: one call replaces
+ * the old five guarded `register(auYYYYPlugin)` blocks. Plugins already
+ * registered are skipped (no duplicate-ID error). Returns the plugins that
+ * were built, in year order.
+ *
+ * Adding a year to `data/index.ts` makes it appear here with no other
+ * change.
+ */
+export function registerAuYearPlugins(loader: PluginLoader = pluginLoader): Plugin[] {
+  const plugins = buildAuYearPlugins();
+  for (const plugin of plugins) {
+    if (!loader.has(plugin.manifest.id)) {
+      loader.register(plugin);
+    }
+  }
+  return plugins;
+}

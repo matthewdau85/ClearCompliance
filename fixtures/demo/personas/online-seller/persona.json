@@ -1,0 +1,1 @@
+{"$comment":"Persona delta for PixelGoods Online. Identity fixtures (organisation, users, accounts, periods, config) are DERIVED from fixtures/demo/v1/ by buildPersonaFixtures() — edit this file, not copies of the v1 files. See fixtures/demo/personas/README.md.","key":"online-seller","organisation":{"abn":"44555666777","id":"demo_org_onlineseller","name":"PixelGoods Online"}}

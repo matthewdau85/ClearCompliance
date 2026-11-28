@@ -7,6 +7,12 @@
  * Enforces Idempotency-Key header on mutating requests.
  * Does NOT perform dedup here - that's done in service layer within transaction.
  *
+ * NOTE — same filename, different layer: this file only enforces the
+ * header at the Fastify boundary. The fingerprinting (`computeRequestFingerprint`)
+ * and response redaction (`redactResponse`) used by `idempotencyService`
+ * live in `../utils/idempotency.ts`. The two files are complementary, not
+ * duplicates — do not merge them.
+ *
  * This middleware only:
  * 1. Checks Idempotency-Key header exists for POST/PUT/PATCH/DELETE
  * 2. Returns 400 if missing

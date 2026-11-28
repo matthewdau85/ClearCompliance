@@ -5,6 +5,13 @@
  * Idempotency Utilities (Phase C)
  *
  * Request fingerprinting and response redaction for duplicate detection.
+ *
+ * NOTE — same filename, different layer: these are the pure helpers used
+ * by `idempotencyService` (`computeRequestFingerprint`, `redactResponse`).
+ * Header enforcement on mutating requests is the Fastify middleware in
+ * `../middleware/idempotency.ts` (wired as a preHandler hook in
+ * `server.ts`). The two files are complementary, not duplicates — do not
+ * merge them.
  */
 
 import { sha256, canonicalJson } from '@clearcompliance/shared';

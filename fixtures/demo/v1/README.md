@@ -28,6 +28,15 @@ Periods use fixed dates to avoid "today drift":
 - **Q4 2025**: 2025-10-01 to 2025-12-31 (LOCKED)
 - **Q1 2026**: 2026-01-01 to 2026-03-31 (OPEN)
 
+## Personas
+
+The four demo personas (`fixtures/demo/personas/`) derive their identity
+fixtures from this directory: each persona holds only a `persona.json`
+delta, and `buildPersonaFixtures()` derives its organisation, users,
+accounts, periods and config from these v1 files. See
+`fixtures/demo/personas/README.md`. Scenario event data stays per-persona
+(it is genuinely different per business).
+
 ## Usage
 
 ```bash

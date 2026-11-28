@@ -2,10 +2,14 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * E2E Smoke Tests (G13)
+ * E2E Smoke Tests (G13) — webapp UI suite
  *
  * Basic browser-level tests for critical compliance flows.
- * Run with: npx playwright test
+ * Run with: npx playwright test (from apps/webapp, uses its own config)
+ *
+ * NOTE — same filename, different suite: `tests/e2e/smoke.spec.ts` (repo
+ * root config) tests the API over HTTP; this file tests the UI in a
+ * browser. Both suites are needed — do not merge or delete either.
  */
 import { test, expect } from '@playwright/test';
 

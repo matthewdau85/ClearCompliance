@@ -10,6 +10,11 @@ import { randomUUID } from 'crypto';
  * These tests verify the critical paths of the API are functioning.
  * They use the demo organisation for isolation.
  *
+ * NOTE — same filename, different suite: `apps/webapp/e2e/smoke.spec.ts`
+ * tests the UI in a browser (webapp Playwright config); this file tests
+ * the API over HTTP (root Playwright config, `pnpm test:e2e:smoke`).
+ * Both suites are needed — do not merge or delete either.
+ *
  * Prerequisites:
  * - Database migrated
  * - API gateway running

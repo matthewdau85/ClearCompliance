@@ -16,6 +16,13 @@
  *
  * All data is synthetic and demo_-prefixed. Idempotent: safe to re-run.
  * Clean up with `pnpm demo:cleanup` (removes all demo_ orgs).
+ * Each persona directory holds only a `persona.json` delta plus its own
+ * `scenarios/` — identity fixtures (org, users, accounts, periods) are
+ * derived from the v1 base in `fixtures/demo/v1/` by
+ * `loadPersonaFixtures()` (see
+ * `apps/api-gateway/src/services/personaFixtures.ts`). Scenario event data
+ * is genuinely different per persona, so scenarios stay as per-persona
+ * files.
  *
  * Usage: pnpm tsx scripts/demo-seed-personas.ts
  */
@@ -25,6 +32,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { readdir } from 'fs/promises';
 import { DemoSeedService } from '../apps/api-gateway/src/services/demoSeedService.js';
+import { loadPersonaFixtures } from '../apps/api-gateway/src/services/personaFixtures.js';
 import { MockConnectorService } from '../apps/api-gateway/src/services/mockConnectorService.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -57,6 +65,7 @@ async function main() {
   const seedService = new DemoSeedService(prisma);
   const connectorService = new MockConnectorService(prisma);
   const personasRoot = join(__dirname, '..', 'fixtures', 'demo', 'personas');
+  const baseDir = join(__dirname, '..', 'fixtures', 'demo', 'v1');
 
   try {
     for (const persona of PERSONAS) {
@@ -67,8 +76,10 @@ async function main() {
       console.log(`PERSONA: ${persona.label}`);
       console.log('─'.repeat(60));
 
-      // 1. Seed identities (org, users, accounts, periods)
-      const result = await seedService.seed(dir);
+      // 1. Seed identities (org, users, accounts, periods) — derived from
+      // the v1 base fixtures + this persona's persona.json delta.
+      const fixtures = await loadPersonaFixtures(baseDir, dir);
+      const result = await seedService.seedFixtures(fixtures);
       console.log(
         `  Seeded: ${result.users.length} users, ${result.accounts.length} accounts, ${result.periods.length} periods`,
       );

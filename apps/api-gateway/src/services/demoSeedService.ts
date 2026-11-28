@@ -5,7 +5,14 @@ import type { PrismaClient } from '@prisma/client';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
-interface UserFixture {
+export interface OrganisationFixture {
+  id: string;
+  name: string;
+  abn?: string;
+  createdAt?: string;
+}
+
+export interface UserFixture {
   id: string;
   email: string;
   role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'REGULATOR_READONLY' | 'SYSTEM';
@@ -13,7 +20,7 @@ interface UserFixture {
   passwordHash?: string;
 }
 
-interface AccountFixture {
+export interface AccountFixture {
   id: string;
   code: string;
   name: string;
@@ -21,7 +28,7 @@ interface AccountFixture {
   isDesignatedTaxAccount: boolean;
 }
 
-interface PeriodFixture {
+export interface PeriodFixture {
   id: string;
   periodType: 'QUARTERLY' | 'MONTHLY';
   startDate: string;
@@ -30,6 +37,19 @@ interface PeriodFixture {
   version: number;
   lockedAt: string | null;
   lockedByUserId: string | null;
+}
+
+/**
+ * A full identity fixture set: the four files `seed()` reads from a
+ * directory. `seedFixtures()` accepts the same set as objects, so callers
+ * that derive fixtures (e.g. persona deltas over the v1 base, see
+ * `personaFixtures.ts`) do not need a directory of copied files.
+ */
+export interface SeedFixtureSet {
+  organisation: OrganisationFixture;
+  users: UserFixture[];
+  accounts: AccountFixture[];
+  periods: PeriodFixture[];
 }
 
 export interface SeedResult {
@@ -52,7 +72,7 @@ export class DemoSeedService {
    */
   async seed(fixturesPath: string): Promise<SeedResult> {
     // Load fixtures
-    const orgFixture = await this.loadFixture<{ id: string; name: string }>(
+    const orgFixture = await this.loadFixture<OrganisationFixture>(
       join(fixturesPath, 'organisation.json'),
     );
     const usersFixture = await this.loadFixture<{ users: UserFixture[] }>(
@@ -64,6 +84,28 @@ export class DemoSeedService {
     const periodsFixture = await this.loadFixture<{ periods: PeriodFixture[] }>(
       join(fixturesPath, 'periods.json'),
     );
+
+    return this.seedFixtures({
+      organisation: orgFixture,
+      users: usersFixture.users,
+      accounts: accountsFixture.accounts,
+      periods: periodsFixture.periods,
+    });
+  }
+
+  /**
+   * Seed the demo environment from an in-memory fixture set.
+   *
+   * Same behaviour and validation as `seed()`; the only difference is the
+   * fixtures arrive as objects instead of files in a directory. Used by
+   * the multi-persona seed, whose fixtures are derived from the v1 base
+   * plus a per-persona delta (see `personaFixtures.ts`).
+   */
+  async seedFixtures(fixtures: SeedFixtureSet): Promise<SeedResult> {
+    const orgFixture = fixtures.organisation;
+    const usersFixture = { users: fixtures.users };
+    const accountsFixture = { accounts: fixtures.accounts };
+    const periodsFixture = { periods: fixtures.periods };
 
     // Validate all IDs have demo_ prefix
     this.validateDemoPrefix(orgFixture.id, 'organisation');
