@@ -228,6 +228,11 @@ export function HelpPage() {
           Everything you need to know about ClearCompliance. Click any section to expand detailed
           guidance, key terms, and common pitfalls.
         </p>
+        <p className="text-xs text-muted-foreground max-w-2xl mx-auto">
+          The Help Centre explains how to use ClearCompliance. It is general information, not tax
+          advice — for tax decisions, talk to a registered tax agent or accountant, and check the
+          current rules on ato.gov.au.
+        </p>
       </div>
 
       {/* Quick Start Guide */}

@@ -85,7 +85,7 @@ describe('ClearLearnService', () => {
       const courses = await service.listCourses();
       expect(courses).toHaveLength(1);
       expect(courses[0].slug).toBe('paygw-fundamentals');
-    });
+});
 
     it('should filter by category', async () => {
       const findManyMock = vi.fn().mockResolvedValue([mockCourse]);
@@ -196,6 +196,125 @@ describe('ClearLearnService', () => {
       const service = new ClearLearnService(prisma);
       const cert = await service.checkAndIssueCertificate('user_001', 'org_001', 'course_001');
       expect(cert!.id).toBe('cert_existing');
+    });
+  });
+  describe('refreshSeededContent', () => {
+    function createRefreshMockPrisma(overrides?: {
+      missingCourseSlugs?: string[];
+      missingLessonSlugs?: string[];
+    }) {
+      const courseUpdate = vi.fn().mockResolvedValue({});
+      const courseCreate = vi.fn().mockImplementation((args: any) => ({
+        id: `course_${args.data.slug}`,
+        ...args.data,
+      }));
+      const lessonUpdate = vi.fn().mockResolvedValue({});
+      const lessonCreate = vi.fn().mockImplementation((args: any) => ({
+        id: `lesson_${args.data.slug}`,
+        ...args.data,
+      }));
+      const prisma = {
+        learnCourse: {
+          findFirst: vi.fn().mockImplementation((args: any) => {
+            const slug = args.where.slug as string;
+            if (overrides?.missingCourseSlugs?.includes(slug)) return null;
+            return Promise.resolve({ id: `course_${slug}`, slug });
+          }),
+          create: courseCreate,
+          update: courseUpdate,
+        },
+        learnLesson: {
+          findFirst: vi.fn().mockImplementation((args: any) => {
+            const slug = args.where.slug as string;
+            if (overrides?.missingLessonSlugs?.includes(slug)) return null;
+            return Promise.resolve({ id: `lesson_${slug}`, courseId: args.where.courseId, slug });
+          }),
+          create: lessonCreate,
+          update: lessonUpdate,
+        },
+      } as unknown as PrismaClient;
+      return { prisma, courseUpdate, courseCreate, lessonUpdate, lessonCreate };
+    }
+
+    it('updates all seeded courses and lessons when everything already exists', async () => {
+      const { prisma, courseUpdate, lessonUpdate } = createRefreshMockPrisma();
+      const service = new ClearLearnService(prisma);
+
+      const result = await service.refreshSeededContent();
+
+      // Seed data holds 20 courses and 62 lessons
+      expect(result).toEqual({
+        coursesCreated: 0,
+        coursesUpdated: 20,
+        lessonsCreated: 0,
+        lessonsUpdated: 62,
+      });
+      expect(courseUpdate).toHaveBeenCalledTimes(20);
+      expect(lessonUpdate).toHaveBeenCalledTimes(62);
+    });
+
+    it('writes the corrected 2025-26 content into existing lessons', async () => {
+      const { prisma, lessonUpdate } = createRefreshMockPrisma();
+      const service = new ClearLearnService(prisma);
+
+      await service.refreshSeededContent();
+
+      const updateCalls = lessonUpdate.mock.calls.map((c) => c[0].data);
+      const paygw = updateCalls.find((d: any) => d.content?.startsWith('# What is PAYGW?'));
+      expect(paygw).toBeDefined();
+      expect(paygw.content).toContain('**Tax-free threshold**: $18,200 per year (2025-26)');
+      expect(paygw.content).not.toContain('(2024-25)');
+
+      // The FBT lesson is identified by its quiz question (another lesson
+      // also mentions fringe benefits tax in passing).
+      const fbt = updateCalls.find((d: any) =>
+        d.quizQuestions?.includes('What is the FBT rate for 2025-26?'),
+      );
+      expect(fbt).toBeDefined();
+      expect(fbt.content).toContain('**FBT Rate**: 47% (2025-26)');
+
+      const lct = updateCalls.find((d: any) => d.content?.startsWith('# Luxury Car Tax'));
+      expect(lct).toBeDefined();
+      expect(lct.content).toContain('Key Facts (2025-26)');
+
+      // Stale FTL penalty figures are gone from every lesson
+      for (const data of updateCalls) {
+        if (typeof data.content === 'string') {
+          expect(data.content).not.toContain('$313');
+          expect(data.content).not.toContain('$1,565');
+        }
+      }
+      const costOfDebt = updateCalls.find((d: any) => d.content?.startsWith('# The Cost of Tax Debt'));
+      expect(costOfDebt.content).toContain('$330 per 28-day period');
+    });
+
+    it('creates courses and lessons that do not exist yet', async () => {
+      const { prisma } = createRefreshMockPrisma({
+        missingCourseSlugs: ['wet-lct'],
+      });
+      const service = new ClearLearnService(prisma);
+
+      const result = await service.refreshSeededContent();
+
+      expect(result.coursesCreated).toBe(1);
+      expect(result.coursesUpdated).toBe(19);
+      // The missing course is created with all its lessons; the rest update
+      expect(result.lessonsCreated).toBeGreaterThan(0);
+      expect(result.lessonsUpdated).toBeLessThan(62);
+      expect(result.lessonsCreated + result.lessonsUpdated).toBe(62);
+    });
+
+    it('creates a missing lesson inside an existing course', async () => {
+      const { prisma, lessonCreate } = createRefreshMockPrisma({
+        missingLessonSlugs: ['what-is-paygw'],
+      });
+      const service = new ClearLearnService(prisma);
+
+      const result = await service.refreshSeededContent();
+
+      expect(result.lessonsCreated).toBe(1);
+      expect(result.lessonsUpdated).toBe(61);
+      expect(lessonCreate).toHaveBeenCalledTimes(1);
     });
   });
 });

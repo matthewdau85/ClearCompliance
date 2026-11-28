@@ -94,6 +94,11 @@ export function LearnPage() {
           <p className="text-muted-foreground">
             Compliance training courses for PAYGW, GST, Super, and more.
           </p>
+          <p className="text-xs text-muted-foreground max-w-2xl">
+            ClearLearn is general education about Australian tax obligations, not tax advice.
+            Rates, thresholds and ATO rules change — check the current figures on ato.gov.au,
+            and talk to a registered tax agent or accountant before acting on anything here.
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <HelpPanel pageId="learn" />
