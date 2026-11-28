@@ -16,7 +16,9 @@
  * POST   /stp/ytd-reset           — Reset YTD totals (new FY)
  * POST   /stp/employees/:id/tfn   — Store encrypted TFN
  * GET    /stp/employees/:id/tfn   — Retrieve decrypted TFN (audit-logged)
- * POST   /stp/tfn-migrate         — Migrate all plain-text TFNs to encrypted
+ * (POST /stp/tfn-migrate was removed with the plaintext column, gap 4:
+ *  it encrypted residual plaintext TFNs; after the drop there is no
+ *  plaintext left to migrate. Run it on the previous release first.)
  */
 
 import type { FastifyInstance } from 'fastify';
@@ -405,26 +407,6 @@ export async function stpRoutes(fastify: FastifyInstance) {
         }
         throw err;
       }
-    },
-  );
-
-  fastify.post(
-    '/stp/tfn-migrate',
-    {
-      schema: {
-        tags: ['stp'],
-        summary: 'Migrate all plain-text TFNs to encrypted storage',
-      },
-    },
-    async (request, reply) => {
-      const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
-
-      if (!tfnService.isEncryptionAvailable()) {
-        return reply.status(503).send({ error: 'TFN encryption not configured' });
-      }
-
-      const count = await tfnService.migrateOrgTFNs(auth.organisationId, auth.userId);
-      return { migratedCount: count };
     },
   );
 }
