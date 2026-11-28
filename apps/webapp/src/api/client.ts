@@ -1989,7 +1989,7 @@ export interface BasWorkflowStatus {
     w4TotalPAYGWCents: number;
     label1AGSTOnSalesCents: number;
     label1BGSTPurchasesCents: number;
-    t9InstalmentAmountCents: number;
+    label5APayableCents: number;
     atoReferenceNumber: string | null;
   } | null;
   obligation: {

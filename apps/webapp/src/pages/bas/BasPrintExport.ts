@@ -179,23 +179,31 @@ export function openBasPrintView(bas: BasReturn, orgName: string): void {
 
   // PAYG Instalment section (if applicable)
   let paygiSection = '';
-  if (bas.t9InstalmentAmountCents > 0) {
+  if (bas.label5APayableCents > 0) {
     const paygiRows = [row('T1 Instalment Income', centsToAud(bas.t1InstalmentIncomeCents))];
     if (bas.t2InstalmentRateBasisPts > 0) {
       paygiRows.push(
         row('T2 Instalment Rate', `${(bas.t2InstalmentRateBasisPts / 100).toFixed(2)}%`),
       );
     }
-    if (bas.t4EstimatedTaxCents > 0) {
-      paygiRows.push(row('T4 Estimated Tax', centsToAud(bas.t4EstimatedTaxCents)));
+    if (bas.t3VariedRateBasisPts > 0) {
+      paygiRows.push(
+        row('T3 New Varied Rate', `${(bas.t3VariedRateBasisPts / 100).toFixed(2)}%`),
+      );
+    }
+    if (bas.t11CalculatedCents > 0) {
+      paygiRows.push(row('T11 Calculated Amount', centsToAud(bas.t11CalculatedCents)));
+    }
+    if (bas.t9VariedAmountCents > 0) {
+      paygiRows.push(row('T9 Varied Amount', centsToAud(bas.t9VariedAmountCents)));
     }
     paygiRows.push(
-      row('T9 Instalment Amount', centsToAud(bas.t9InstalmentAmountCents), {
+      row('5A PAYG Instalment Payable', centsToAud(bas.label5APayableCents), {
         bold: true,
         border: true,
       }),
     );
-    paygiSection = section('PAYG Instalment (T1-T9)', paygiRows);
+    paygiSection = section('PAYG Instalment (T1–T11, 5A)', paygiRows);
   }
 
   // FBT Instalment section (if applicable)
@@ -356,7 +364,7 @@ export function openBasPrintView(bas: BasReturn, orgName: string): void {
       <div>
         <div style="font-size: 16px; font-weight: 700;">Label 9 &mdash; Total Payable</div>
         <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">
-          GST payable + W4${bas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}${bas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}${bas.label1CNetWETPayableCents > 0 ? ' + 1C' : ''}${bas.label7ALCTPayableCents > 0 ? ' + 7A' : ''}${bas.label7BLCTRefundableCents > 0 ? ' - 7B' : ''}${bas.label7DFuelTaxCreditCents > 0 ? ' - 7D' : ''}${bas.label5AInstalmentCreditCents > 0 || bas.label5BVariationCreditCents > 0 ? ' - credits' : ''}
+          GST payable + W4${bas.label5APayableCents > 0 ? ' + 5A' : ''}${bas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}${bas.label1CNetWETPayableCents > 0 ? ' + 1C' : ''}${bas.label7ALCTPayableCents > 0 ? ' + 7A' : ''}${bas.label7BLCTRefundableCents > 0 ? ' - 7B' : ''}${bas.label7DFuelTaxCreditCents > 0 ? ' - 7D' : ''}${bas.label5AInstalmentCreditCents > 0 || bas.label5BVariationCreditCents > 0 ? ' - credits' : ''}
         </div>
         ${paymentDueSection}
       </div>

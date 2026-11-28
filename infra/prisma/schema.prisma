@@ -861,13 +861,22 @@ model BasReturn {
   g19TotalPurchasesAfterAdjCents Int @default(0)
   g20PurchasesGSTCents          Int @default(0)
 
-  // PAYG Instalment (T labels)
+  // PAYG Instalment (T labels) — correct ATO mapping (see
+  // InstalmentVariationService): T3 new varied rate, T4 reason code,
+  // T7 ATO instalment amount (Option 1), T8 estimated tax for the
+  // year, T9 varied amount, T11 rate-method payable, 5A payable.
+  // NOTE: label5AInstalmentCreditCents (below, in the credits block)
+  // is a legacy manual-credit override and is NOT the ATO 5A label;
+  // the payable is label5APayableCents.
   t1InstalmentIncomeCents       Int @default(0)
   t2InstalmentRateBasisPts      Int @default(0)
-  t4EstimatedTaxCents           Int @default(0)
-  t7VariedAmountCents           Int @default(0)
-  t8ReasonCode                  String? @default("")
-  t9InstalmentAmountCents       Int @default(0)
+  t3VariedRateBasisPts          Int @default(0)
+  t4ReasonCode                  String? @default("")
+  t7AtoAmountCents              Int @default(0)
+  t8EstimatedTaxCents           Int @default(0)
+  t9VariedAmountCents           Int @default(0)
+  t11CalculatedCents            Int @default(0)
+  label5APayableCents           Int @default(0)
 
   // FBT Instalment (F labels)
   f1AtoInstalmentCents          Int @default(0)
@@ -912,6 +921,15 @@ model BasReturn {
   lodgedAt           DateTime? @db.Timestamptz
   lodgedByUserId     String?
   atoReferenceNumber String?
+  /// Lodgement proof (gap 6): LODGED means "the ATO acknowledged this
+  /// return" ONLY when lodgementSource is set. Rows lodged before this
+  /// change have lodgementSource NULL — a local-only flip, not evidence
+  /// of an ATO lodgement. lodgementSimulated=true means the acceptance
+  /// came from the sandbox simulator, never from the ATO; the simulated
+  /// receipt lives on the SbrSubmission row, never in atoReferenceNumber.
+  lodgementSimulated    Boolean @default(false)
+  lodgementSubmissionId String?
+  lodgementSource       String? // 'SBR' | 'MANUAL_PORTAL'
   paymentDueDate     DateTime? @db.Timestamptz
 
   // Payment tracking
@@ -987,6 +1005,20 @@ model SbrSubmission {
   atoReceiptId      String?
   /// ATO reference number
   atoReferenceNumber String?
+
+  /// Lodgement proof (gap 6): what was actually transmitted, where, and
+  /// whether it was real. A row with simulated=true is NOT evidence of an
+  /// ATO lodgement — it proves only that the sandbox path ran. The ATO
+  /// reference number on the BasReturn is only ever written from a
+  /// non-simulated acceptance; simulated receipts stay on this row.
+  /// payloadSha256 covers the queued JSON payload; transmittedXml is the
+  /// exact SBR2 XML sent (in simulation: the exact XML that would have
+  /// been sent). endpoint is 'SIMULATION' or the SBR endpoint URL used.
+  simulated       Boolean             @default(false)
+  payloadSha256   String?
+  transmittedXml  String?             @db.Text
+  endpoint        String?
+  transmittedAt   DateTime?           @db.Timestamptz
 
   /// Retry tracking
   retryCount        Int                 @default(0)

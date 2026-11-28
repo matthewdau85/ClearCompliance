@@ -33,7 +33,7 @@ interface InlineBasReviewProps {
   w4TotalPAYGWCents: number;
   label1AGSTOnSalesCents: number;
   label1BGSTPurchasesCents: number;
-  t9InstalmentAmountCents: number;
+  label5APayableCents: number;
   /** Called after adjustment save to refresh data */
   onAdjustmentSaved?: () => void;
 }
@@ -43,7 +43,7 @@ const KEY_FIELDS: BasFieldValue[] = [
   { label: '1A — GST on Sales', key: '1a', valueCents: 0 },
   { label: '1B — GST on Purchases', key: '1b', valueCents: 0 },
   { label: 'GST Payable', key: 'gst', valueCents: 0 },
-  { label: 'T9 — PAYG Instalment', key: 't9', valueCents: 0 },
+  { label: '5A — PAYG Instalment Payable', key: '5a', valueCents: 0 },
 ];
 
 const ADJUSTABLE_FIELDS: Array<{
@@ -131,7 +131,7 @@ export function InlineBasReview({
   w4TotalPAYGWCents,
   label1AGSTOnSalesCents,
   label1BGSTPurchasesCents,
-  t9InstalmentAmountCents,
+  label5APayableCents,
   onAdjustmentSaved,
 }: InlineBasReviewProps) {
   const client = useApiClient();
@@ -147,7 +147,7 @@ export function InlineBasReview({
     { ...KEY_FIELDS[1], valueCents: label1AGSTOnSalesCents },
     { ...KEY_FIELDS[2], valueCents: label1BGSTPurchasesCents },
     { ...KEY_FIELDS[3], valueCents: gstPayableCents },
-    { ...KEY_FIELDS[4], valueCents: t9InstalmentAmountCents },
+    { ...KEY_FIELDS[4], valueCents: label5APayableCents },
   ];
 
   const handleSaveAdjustments = async () => {

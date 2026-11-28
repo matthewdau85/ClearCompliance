@@ -74,10 +74,13 @@ const mockDraftBasReturn = {
   // PAYG/FBT fields
   t1InstalmentIncomeCents: 0,
   t2InstalmentRateBasisPts: 0,
-  t4EstimatedTaxCents: 0,
-  t7VariedAmountCents: 0,
-  t8ReasonCode: '',
-  t9InstalmentAmountCents: 0,
+  t3VariedRateBasisPts: 0,
+  t4ReasonCode: '',
+  t7AtoAmountCents: 0,
+  t8EstimatedTaxCents: 0,
+  t9VariedAmountCents: 0,
+  t11CalculatedCents: 0,
+  label5APayableCents: 0,
   f1AtoInstalmentCents: 0,
   f2EstimatedTotalFBTCents: 0,
   f3VariedAmountCents: 0,
@@ -414,12 +417,12 @@ describe('BasService - updateBasAdjustments', () => {
 
       const updateData = updateMock.mock.calls[0][0].data;
 
-      // T4 = T1 × T2 / 10000 = 5000000 × 800 / 10000 = 400000
-      expect(updateData.t4EstimatedTaxCents).toBe(400000);
-      // T9 = T4 (no T7 varied)
-      expect(updateData.t9InstalmentAmountCents).toBe(400000);
-      // Label 9 should include T9
-      // = gstPayable(31000) + W4(40500) + W5(0) + T9(400000) + effectiveFBT(0) + ... = 471500
+      // T11 = T1 × T2 / 10000 = 5000000 × 800 / 10000 = 400000
+      expect(updateData.t11CalculatedCents).toBe(400000);
+      // 5A = T11 (no variation)
+      expect(updateData.label5APayableCents).toBe(400000);
+      // Label 9 should include 5A
+      // = gstPayable(31000) + W4(40500) + W5(0) + 5A(400000) + effectiveFBT(0) + ... = 471500
       expect(updateData.totalPayableCents).toBe(471500);
     });
 
@@ -460,7 +463,7 @@ describe('BasService - updateBasAdjustments', () => {
       expect(updateData.totalPayableCents).toBe(121500);
     });
 
-    it('should store T8/F4 reason codes', async () => {
+    it('should store T4/F4 reason codes', async () => {
       const updateMock = vi.fn().mockImplementation((args) => ({
         ...mockDraftBasReturn,
         ...args.data,
@@ -472,8 +475,9 @@ describe('BasService - updateBasAdjustments', () => {
       const service = new BasService(prisma);
 
       const overrides: BasOverrides = {
-        t7VariedAmountCents: 100000,
-        t8ReasonCode: 'Income decreased',
+        t9VariedAmountCents: 100000,
+        t8EstimatedTaxCents: 400000,
+        t4ReasonCode: '1',
         f3VariedAmountCents: 50000,
         f4ReasonCode: 'FBT reduced',
       };
@@ -486,9 +490,10 @@ describe('BasService - updateBasAdjustments', () => {
       );
 
       const updateData = updateMock.mock.calls[0][0].data;
-      expect(updateData.t8ReasonCode).toBe('Income decreased');
+      expect(updateData.t4ReasonCode).toBe('1');
       expect(updateData.f4ReasonCode).toBe('FBT reduced');
-      expect(updateData.t7VariedAmountCents).toBe(100000);
+      expect(updateData.t9VariedAmountCents).toBe(100000);
+      expect(updateData.t8EstimatedTaxCents).toBe(400000);
       expect(updateData.f3VariedAmountCents).toBe(50000);
     });
   });

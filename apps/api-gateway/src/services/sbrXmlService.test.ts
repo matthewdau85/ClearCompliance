@@ -34,9 +34,13 @@ function makeBasPayload(overrides: Record<string, any> = {}) {
     paygi: {
       t1InstalmentIncomeCents: 20000000,
       t2InstalmentRateBasisPts: 800,
-      t4CalculatedAmountCents: 1600000,
-      t7VariedAmountCents: 0,
-      t9EffectiveAmountCents: 1600000,
+      t3VariedRateBasisPts: 0,
+      t4ReasonCode: '',
+      t7AtoAmountCents: 0,
+      t8EstimatedTaxCents: 0,
+      t9VariedAmountCents: 0,
+      t11CalculatedCents: 1600000,
+      label5APayableCents: 1600000,
     },
     fbt: {
       f1AtoNotifiedCents: 0,
@@ -184,6 +188,74 @@ describe('SbrXmlService', () => {
       expect(xml).toContain(
         '<sbr:SoftwareInformationProductID>CC-DSP-001</sbr:SoftwareInformationProductID>',
       );
+    });
+
+    it('ATO-calculator scenario: XML amounts match the BAS figures dollar for dollar', () => {
+      // Same scenario as SbrSubmissionService's buildBasPayload test
+      // (quarterly Oct–Dec 2025): G1 $110,000 → 1A $10,000;
+      // G10+G11 $33,000 → 1B $3,000; GST payable $7,000; W1 $50,000,
+      // W2/W4 $12,500; T1 $200,000 at 8% → T11/5A/8A $16,000;
+      // Label 9 $35,500. Re-enter these in the ATO BAS calculator to
+      // verify them independently of this codebase.
+      const payload = makeBasPayload({
+        header: {
+          dspSoftwareId: 'DSP-TEST-001',
+          abn: '51 824 753 556',
+          periodStart: '2025-10-01',
+          periodEnd: '2025-12-31',
+          periodType: 'QUARTERLY',
+          lodgmentDate: '2026-01-28',
+        },
+        gst: {
+          g1TotalSalesCents: 11000000,
+          g2ExportSalesCents: 0,
+          g3OtherGSTFreeCents: 0,
+          g10CapitalPurchasesCents: 1100000,
+          g11NonCapitalPurchasesCents: 2200000,
+          label1AGSTOnSalesCents: 1000000,
+          label1BGSTPurchasesCents: 300000,
+        },
+        paygw: {
+          w1TotalSalaryWagesCents: 5000000,
+          w2AmountWithheldCents: 1250000,
+          w3OtherAmountsCents: 0,
+          w4TotalPAYGWCents: 1250000,
+          w5PAYGWPrepaidCents: 0,
+        },
+        paygi: {
+          t1InstalmentIncomeCents: 20000000,
+          t2InstalmentRateBasisPts: 800,
+          t3VariedRateBasisPts: 0,
+          t4ReasonCode: '',
+          t7AtoAmountCents: 0,
+          t8EstimatedTaxCents: 0,
+          t9VariedAmountCents: 0,
+          t11CalculatedCents: 1600000,
+          label5APayableCents: 1600000,
+        },
+        calculated: {
+          label5AInstalmentCreditCents: 0,
+          label5BInstalmentDebitCents: 0,
+          label6AInstalmentCreditCents: 0,
+          label6BInstalmentDebitCents: 0,
+          label8APAYGInstalmentCents: 1600000,
+          label9TotalPayableCents: 3550000,
+        },
+      });
+      const xml = service.buildBasXml(payload);
+      expect(service.isWellFormed(xml)).toBe(true);
+      expect(xml).toContain('<bas:G1_TotalSales>110000.00</bas:G1_TotalSales>');
+      expect(xml).toContain('<bas:Label1A_GSTOnSales>10000.00</bas:Label1A_GSTOnSales>');
+      expect(xml).toContain('<bas:Label1B_GSTPurchases>3000.00</bas:Label1B_GSTPurchases>');
+      expect(xml).toContain('<bas:W1_TotalSalaryWages>50000.00</bas:W1_TotalSalaryWages>');
+      expect(xml).toContain('<bas:W2_AmountWithheld>12500.00</bas:W2_AmountWithheld>');
+      expect(xml).toContain('<bas:W4_TotalPAYGW>12500.00</bas:W4_TotalPAYGW>');
+      expect(xml).toContain('<bas:T1_InstalmentIncome>200000.00</bas:T1_InstalmentIncome>');
+      expect(xml).toContain('<bas:T2_InstalmentRate>8.00</bas:T2_InstalmentRate>');
+      expect(xml).toContain('<bas:T11_CalculatedAmount>16000.00</bas:T11_CalculatedAmount>');
+      expect(xml).toContain('<bas:Label5A_PAYGInstalmentPayable>16000.00</bas:Label5A_PAYGInstalmentPayable>');
+      expect(xml).toContain('<bas:Label8A_PAYGInstalment>16000.00</bas:Label8A_PAYGInstalment>');
+      expect(xml).toContain('<bas:Label9_TotalPayable>35500.00</bas:Label9_TotalPayable>');
     });
   });
 

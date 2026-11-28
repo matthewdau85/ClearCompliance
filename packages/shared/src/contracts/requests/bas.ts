@@ -11,17 +11,29 @@ import { z } from 'zod';
 import { CuidZod } from '../validators/common.js';
 
 /**
- * ATO-defined T8 reason codes for PAYG instalment variations.
+ * ATO-defined T4 reason codes for PAYG instalment variations.
  * See ATO NAT 2517 — Business activity statement instructions.
  */
-export const T8_REASON_CODES = [
+/**
+ * ATO-defined T4 reason codes for PAYG instalment variations.
+ *
+ * T4 is the REASON CODE for the variation (ATO NAT 2517). This constant
+ * was previously (wrongly) named T8_REASON_CODES; T8 is the estimated
+ * tax for the year, not a reason code.
+ */
+export const T4_REASON_CODES = [
   '1', // Income changed
   '2', // Deductions changed
   '3', // Both income and deductions changed
   '4', // Using a different calculation method
   '5', // Other reason
 ] as const;
-export type T8ReasonCode = (typeof T8_REASON_CODES)[number];
+export type T4ReasonCode = (typeof T4_REASON_CODES)[number];
+
+/** @deprecated Wrong label — T8 is estimated tax, not a reason code. Use T4_REASON_CODES. */
+export const T8_REASON_CODES = T4_REASON_CODES;
+/** @deprecated Use T4ReasonCode. */
+export type T8ReasonCode = T4ReasonCode;
 
 /**
  * ATO-defined F4 reason codes for FBT instalment variations.
@@ -94,11 +106,15 @@ export const BasOverridesSchema = z.object({
   label6ADeferredInstalmentCents: z.number().int().min(0).optional(),
   label6BDeferredCreditCents: z.number().int().min(0).optional(),
   label7CEligibleLitres: z.number().int().min(0).optional(),
-  // PAYG Instalment (T labels)
+  // PAYG Instalment (T labels) — correct ATO mapping: T3 new varied
+  // rate, T4 reason code, T7 ATO amount, T8 estimated tax, T9 varied amount
   t1InstalmentIncomeCents: z.number().int().min(0).optional(),
   t2InstalmentRateBasisPts: z.number().int().min(0).max(10000).optional(),
-  t7VariedAmountCents: z.number().int().min(0).optional(),
-  t8ReasonCode: z.enum(T8_REASON_CODES).or(z.literal('')).optional(),
+  t3VariedRateBasisPts: z.number().int().min(0).max(10000).optional(),
+  t4ReasonCode: z.enum(T4_REASON_CODES).or(z.literal('')).optional(),
+  t7AtoAmountCents: z.number().int().min(0).optional(),
+  t8EstimatedTaxCents: z.number().int().min(0).optional(),
+  t9VariedAmountCents: z.number().int().min(0).optional(),
   // FBT Instalment (F labels)
   f2EstimatedTotalFBTCents: z.number().int().min(0).optional(),
   f3VariedAmountCents: z.number().int().min(0).optional(),

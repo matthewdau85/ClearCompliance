@@ -36,7 +36,7 @@ Ledger Entries → prepareBas() → Aggregate by type → Map to BAS fields → 
 | `GST_COLLECTED` | 1A | GST on sales (GST component only) |
 | `GST_PAID` | 1B | GST on purchases (GST component only) |
 | `NON_CASH_BENEFIT` | W1 (added) | Non-cash benefits (Division 14) |
-| `PAYG_INSTALMENT` | T9 | PAYG instalment amount |
+| `PAYG_INSTALMENT` | 5A | PAYG instalment payable (falls back to ledger entries when no T11/T7/T9) |
 | `PAYG_CREDIT` | Label 4 | PAYG credit (Division 18, reduces total) |
 | `FBT_INSTALMENT` | F1 | FBT instalment amount |
 | `FUEL_TAX_CREDIT` | 7D | Fuel tax credit |
@@ -66,7 +66,7 @@ G20 = round(G19 / 11)           (GST on purchases)
 Label 9 = GST payable (1A - 1B)
         + W4 (PAYGW)
         + W5 (voluntary)
-        + T9 (PAYG instalment)
+        + 5A (PAYG instalment payable)
         + FBT (effective)
         + 1C (WET)
         + 7A (LCT payable)
@@ -189,9 +189,9 @@ describe('BAS accuracy — end-to-end', () => {
 
   it('scenario 2: with PAYG instalments and overrides', async () => {
     // Create entries + call with overrides: { t1InstalmentIncomeCents, t2InstalmentRateBasisPts }
-    // Assert T4 = round(T1 × T2 / 10000)
-    // Assert T9 includes instalment
-    // Assert Label 9 includes T9
+    // Assert T11 = round(T1 × T2 / 10000)
+    // Assert 5A includes instalment
+    // Assert Label 9 includes 5A
   });
 
   it('scenario 3: FBT + fuel tax credits reduce Label 9', async () => {
@@ -251,12 +251,12 @@ The test values should match the ATO calculator outputs **to the cent**.
 
 ## Definition of Done
 
-- [ ] 5 test scenarios covering all entry types
+- [x] 11 test scenarios covering all entry types (was 5 at first draft; 10 after PR #121; 11 with scenario 11)
 - [ ] Every BAS field asserted (not just Label 9)
 - [ ] Manual calculations documented alongside expected values
 - [ ] `fieldMapping.sourceEntryIds` verified (audit trail integrity)
 - [ ] Test runs in CI (no external dependencies)
-- [ ] At least one scenario matches ATO online calculator output exactly
+- [x] At least one scenario matches ATO online calculator output exactly — **scenario 11** (single employee, $1,000/week, Scale 2): weekly withholding $143 from ATO NAT 1004 Schedule 1 (2025-26, QC102416), cross-checked against the NAT 1005 weekly tax table value and an annual tax + Medicare reconciliation. Fixture: `apps/api-gateway/src/services/__fixtures__/bas-golden-scale2-weekly.json`.
 
 ---
 

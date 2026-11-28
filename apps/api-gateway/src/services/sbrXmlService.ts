@@ -69,9 +69,13 @@ interface SbrBasPayload {
   paygi: {
     t1InstalmentIncomeCents: number;
     t2InstalmentRateBasisPts: number;
-    t4CalculatedAmountCents: number;
-    t7VariedAmountCents: number;
-    t9EffectiveAmountCents: number;
+    t3VariedRateBasisPts: number;
+    t4ReasonCode: string;
+    t7AtoAmountCents: number;
+    t8EstimatedTaxCents: number;
+    t9VariedAmountCents: number;
+    t11CalculatedCents: number;
+    label5APayableCents: number;
   };
   fbt: {
     f1AtoNotifiedCents: number;
@@ -160,13 +164,21 @@ export class SbrXmlService {
       `        <bas:W4_TotalPAYGW>${centsToDollars(w.w4TotalPAYGWCents)}</bas:W4_TotalPAYGW>`,
       `        <bas:W5_Prepaid>${centsToDollars(w.w5PAYGWPrepaidCents)}</bas:W5_Prepaid>`,
       '      </bas:PAYGWSection>',
-      // PAYGI Section
+      // PAYGI Section — correct ATO mapping: T3 new varied rate,
+      // T4 reason code, T7 ATO instalment amount (Option 1), T8
+      // estimated tax for the year, T9 varied amount, T11 rate-method
+      // payable, 5A payable. Confirm element names against the ATO SBR
+      // schema in EVTE/PVT before any live lodgement.
       '      <bas:PAYGISection>',
       `        <bas:T1_InstalmentIncome>${centsToDollars(t.t1InstalmentIncomeCents)}</bas:T1_InstalmentIncome>`,
       `        <bas:T2_InstalmentRate>${basisPointsToRate(t.t2InstalmentRateBasisPts)}</bas:T2_InstalmentRate>`,
-      `        <bas:T4_CalculatedAmount>${centsToDollars(t.t4CalculatedAmountCents)}</bas:T4_CalculatedAmount>`,
-      `        <bas:T7_VariedAmount>${centsToDollars(t.t7VariedAmountCents)}</bas:T7_VariedAmount>`,
-      `        <bas:T9_EffectiveAmount>${centsToDollars(t.t9EffectiveAmountCents)}</bas:T9_EffectiveAmount>`,
+      `        <bas:T3_VariedRate>${basisPointsToRate(t.t3VariedRateBasisPts)}</bas:T3_VariedRate>`,
+      `        <bas:T4_ReasonCode>${escapeXml(t.t4ReasonCode)}</bas:T4_ReasonCode>`,
+      `        <bas:T7_ATOInstalmentAmount>${centsToDollars(t.t7AtoAmountCents)}</bas:T7_ATOInstalmentAmount>`,
+      `        <bas:T8_EstimatedTax>${centsToDollars(t.t8EstimatedTaxCents)}</bas:T8_EstimatedTax>`,
+      `        <bas:T9_VariedAmount>${centsToDollars(t.t9VariedAmountCents)}</bas:T9_VariedAmount>`,
+      `        <bas:T11_CalculatedAmount>${centsToDollars(t.t11CalculatedCents)}</bas:T11_CalculatedAmount>`,
+      `        <bas:Label5A_PAYGInstalmentPayable>${centsToDollars(t.label5APayableCents)}</bas:Label5A_PAYGInstalmentPayable>`,
       '      </bas:PAYGISection>',
       // FBT Section
       '      <bas:FBTSection>',

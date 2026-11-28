@@ -47,24 +47,29 @@ export async function basCalculationRoutes(fastify: FastifyInstance) {
         tags: ['bas'],
         summary: 'Calculate PAYG instalment with optional variation (Div 45)',
         description:
-          'Calculates PAYG instalment T-label values. Supports standard calculation (T1 x T2) ' +
-          'and ATO-approved variations under ITAA 1997 Division 45.',
+          'Calculates PAYG instalment T-label values (T11 = T1 x T2, or T1 x T3 ' +
+          'when the rate is varied; 5A is the payable) and ATO-approved variations ' +
+          'under ITAA 1997 Division 45.',
         body: {
           type: 'object',
           properties: {
             t1InstalmentIncomeCents: { type: 'integer', minimum: 0 },
             t2RateBasisPoints: { type: 'integer', minimum: 0, maximum: 10000 },
             gdpUpliftFactor: { type: 'number', minimum: 1, maximum: 2, default: 1.0 },
+            t7AtoAmountCents: { type: 'integer', minimum: 0 },
             variation: {
               type: 'object',
               properties: {
-                variedAmountCents: { type: 'integer', minimum: 0 },
+                kind: { type: 'string', enum: ['rate', 'amount'] },
+                t3VariedRateBasisPoints: { type: 'integer', minimum: 0, maximum: 10000 },
+                t9VariedAmountCents: { type: 'integer', minimum: 0 },
+                t8EstimatedTaxCents: { type: 'integer', minimum: 0 },
                 reasonCode: {
                   type: 'string',
                   enum: [...VARIATION_REASON_CODES],
                 },
               },
-              required: ['variedAmountCents', 'reasonCode'],
+              required: ['kind', 'reasonCode'],
             },
           },
           required: ['t1InstalmentIncomeCents', 't2RateBasisPoints'],
@@ -77,8 +82,22 @@ export async function basCalculationRoutes(fastify: FastifyInstance) {
         t1InstalmentIncomeCents: number;
         t2RateBasisPoints: number;
         gdpUpliftFactor?: number;
-        variation?: { variedAmountCents: number; reasonCode: string };
+        t7AtoAmountCents?: number;
+        variation?: {
+          kind: 'rate' | 'amount';
+          t3VariedRateBasisPoints?: number;
+          t9VariedAmountCents?: number;
+          t8EstimatedTaxCents?: number;
+          reasonCode: string;
+        };
       };
+
+      if (body.variation?.kind === 'rate' && body.variation.t3VariedRateBasisPoints == null) {
+        throw new Error('Rate variation requires t3VariedRateBasisPoints');
+      }
+      if (body.variation?.kind === 'amount' && body.variation.t9VariedAmountCents == null) {
+        throw new Error('Amount variation requires t9VariedAmountCents');
+      }
 
       const service = new InstalmentVariationService();
       const result = service.calculateWithVariation(
@@ -86,8 +105,22 @@ export async function basCalculationRoutes(fastify: FastifyInstance) {
           t1InstalmentIncomeCents: body.t1InstalmentIncomeCents,
           t2RateBasisPoints: body.t2RateBasisPoints,
           gdpUpliftFactor: body.gdpUpliftFactor ?? 1.0,
+          t7AtoAmountCents: body.t7AtoAmountCents,
         },
-        body.variation,
+        body.variation?.kind === 'rate'
+          ? {
+              kind: 'rate',
+              t3VariedRateBasisPoints: body.variation.t3VariedRateBasisPoints ?? 0,
+              reasonCode: body.variation.reasonCode,
+            }
+          : body.variation?.kind === 'amount'
+            ? {
+                kind: 'amount',
+                t9VariedAmountCents: body.variation.t9VariedAmountCents ?? 0,
+                t8EstimatedTaxCents: body.variation.t8EstimatedTaxCents ?? 0,
+                reasonCode: body.variation.reasonCode,
+              }
+            : undefined,
       );
 
       return { instalment: result };
@@ -112,23 +145,23 @@ export async function basCalculationRoutes(fastify: FastifyInstance) {
         body: {
           type: 'object',
           properties: {
-            variedAmountCents: { type: 'integer', minimum: 0 },
+            t9VariedAmountCents: { type: 'integer', minimum: 0 },
             estimatedActualTaxCents: { type: 'integer', minimum: 0 },
           },
-          required: ['variedAmountCents', 'estimatedActualTaxCents'],
+          required: ['t9VariedAmountCents', 'estimatedActualTaxCents'],
         },
       },
     },
     async (request) => {
       requireRole(request, Action.BAS_PREPARE);
       const body = request.body as {
-        variedAmountCents: number;
+        t9VariedAmountCents: number;
         estimatedActualTaxCents: number;
       };
 
       const service = new InstalmentVariationService();
       const validation = service.validateVariationReasonableness(
-        body.variedAmountCents,
+        body.t9VariedAmountCents,
         body.estimatedActualTaxCents,
       );
 
