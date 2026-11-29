@@ -8,7 +8,7 @@
  * - Validation (not found, status checks)
  * - Override field updates
  * - Derived field recalculation (G5, G6, G8, G12-G20)
- * - Label 9 recalculation with credits
+ * - Label 9 recalculation (ATO summary 8A - 8B; legacy 5A/6A inputs stored only)
  * - Audit log creation
  */
 
@@ -38,8 +38,12 @@ const mockDraftBasReturn = {
   w1TotalSalaryWagesCents: 810000,
   w2AmountWithheldCents: 40500,
   w3AbnWithholdingCents: 0,
-  w4TotalPAYGWCents: 40500,
-  w5VoluntaryAgreementCents: 0,
+  // ATO-corrected mapping (PR #121): W4 is no-ABN withholding only (none
+  // in this fixture); W5 is the total withheld (W2 + W4 + W3), copied to
+  // summary label 4. The old mock had W4 = 40500 / W5 = 0, i.e. W4 as the
+  // total, which the corrected Label 9 formula no longer reads.
+  w4TotalPAYGWCents: 0,
+  w5VoluntaryAgreementCents: 40500,
 
   // GST base fields (auto-calculated from ledger)
   g1TotalSalesCents: 429000, // 1A × 11 = 39000 × 11
@@ -98,7 +102,7 @@ const mockDraftBasReturn = {
 
   // Calculated totals
   gstPayableCents: 31000, // 1A - 1B = 39000 - 8000
-  totalPayableCents: 71500, // gstPayable + W4 = 31000 + 40500
+  totalPayableCents: 71500, // 8A - 8B = (1A 39000 + Label 4 40500) - 1B 8000
 
   autoPayOnLodge: true,
   paymentDueDate: new Date('2026-02-28'),
@@ -299,7 +303,7 @@ describe('BasService - updateBasAdjustments', () => {
   });
 
   describe('Label 9 Recalculation', () => {
-    it('should recalculate Label 9 with credit fields (5A, 5B)', async () => {
+    it('should recalculate Label 9 with variation credit 5B; legacy 5A input is stored only', async () => {
       const updateMock = vi.fn().mockImplementation((args) => ({
         ...mockDraftBasReturn,
         ...args.data,
@@ -311,8 +315,10 @@ describe('BasService - updateBasAdjustments', () => {
       const service = new BasService(prisma);
 
       const overrides: BasOverrides = {
-        label5AInstalmentCreditCents: 10000, // $100 credit
-        label5BVariationCreditCents: 5000, // $50 credit
+        // Legacy 5A column: stored only since PR #121 — summary 5A is the
+        // instalment owed (= T9), not this input. It must NOT move Label 9.
+        label5AInstalmentCreditCents: 10000, // $100 legacy input
+        label5BVariationCreditCents: 5000, // $50 variation credit
       };
 
       await service.updateBasAdjustments(
@@ -324,12 +330,16 @@ describe('BasService - updateBasAdjustments', () => {
 
       const updateData = updateMock.mock.calls[0][0].data;
 
-      // Label 9 = gstPayable + W4 + T9 + F1 - 5A - 5B - 6A - 6B - 7D
-      // = 31000 + 40500 + 0 + 0 - 10000 - 5000 - 0 - 0 - 0 = 56500
-      expect(updateData.totalPayableCents).toBe(56500);
+      // Legacy 5A input is stored but does not enter the summary.
+      expect(updateData.label5AInstalmentCreditCents).toBe(10000);
+      // Label 9 = 8A - 8B
+      //   8A = 1A + Label 4 + 5A(= T9) + 6A = 39000 + 40500 + 0 + 0 = 79500
+      //   8B = 1B + 5B = 8000 + 5000 = 13000
+      //   Label 9 = 79500 - 13000 = 66500
+      expect(updateData.totalPayableCents).toBe(66500);
     });
 
-    it('should recalculate Label 9 with all credit types', async () => {
+    it('should recalculate Label 9 with variation credits 5B/6B; legacy 5A/6A inputs are stored only', async () => {
       const updateMock = vi.fn().mockImplementation((args) => ({
         ...mockDraftBasReturn,
         ...args.data,
@@ -356,8 +366,14 @@ describe('BasService - updateBasAdjustments', () => {
 
       const updateData = updateMock.mock.calls[0][0].data;
 
-      // Label 9 = 31000 + 40500 - 10000 - 5000 - 3000 - 2000 - 0 = 51500
-      expect(updateData.totalPayableCents).toBe(51500);
+      // Legacy 5A/6A inputs are stored but do not enter the summary.
+      expect(updateData.label5AInstalmentCreditCents).toBe(10000);
+      expect(updateData.label6ADeferredInstalmentCents).toBe(3000);
+      // Label 9 = 8A - 8B
+      //   8A = 1A + Label 4 + 5A(= T9) + 6A(= effective FBT) = 39000 + 40500 + 0 + 0 = 79500
+      //   8B = 1B + 5B + 6B = 8000 + 5000 + 2000 = 15000
+      //   Label 9 = 79500 - 15000 = 64500
+      expect(updateData.totalPayableCents).toBe(64500);
     });
 
     it('should update fuel tax eligible litres field', async () => {
@@ -389,7 +405,7 @@ describe('BasService - updateBasAdjustments', () => {
   });
 
   describe('T/F Field Overrides', () => {
-    it('should recalculate T4/T9 and update Label 9 when T1/T2 provided', async () => {
+    it('should recalculate T11/T9 and update Label 9 when T1/T2 provided', async () => {
       const updateMock = vi.fn().mockImplementation((args) => ({
         ...mockDraftBasReturn,
         ...args.data,
@@ -414,12 +430,12 @@ describe('BasService - updateBasAdjustments', () => {
 
       const updateData = updateMock.mock.calls[0][0].data;
 
-      // T4 = T1 × T2 / 10000 = 5000000 × 800 / 10000 = 400000
+      // T11 = T1 x T2 / 10000 = 5000000 x 800 / 10000 = 400000
+      // (stored in t4EstimatedTaxCents; ATO T4 is the variation reason code)
       expect(updateData.t4EstimatedTaxCents).toBe(400000);
-      // T9 = T4 (no T7 varied)
+      // T9 = T11 (no T7 varied); summary 5A = T9
       expect(updateData.t9InstalmentAmountCents).toBe(400000);
-      // Label 9 should include T9
-      // = gstPayable(31000) + W4(40500) + W5(0) + T9(400000) + effectiveFBT(0) + ... = 471500
+      // Label 9 = 8A - 8B = (1A 39000 + Label 4 40500 + 5A 400000) - 1B 8000 = 471500
       expect(updateData.totalPayableCents).toBe(471500);
     });
 
@@ -455,8 +471,8 @@ describe('BasService - updateBasAdjustments', () => {
 
       const updateData = updateMock.mock.calls[0][0].data;
 
-      // effective FBT = F3 (50000) instead of F1 (80000)
-      // Label 9 = gstPayable(31000) + W4(40500) + effectiveFBT(50000) = 121500
+      // effective FBT = F3 (50000) instead of F1 (80000); summary 6A = F3
+      // Label 9 = 8A - 8B = (1A 39000 + Label 4 40500 + 6A 50000) - 1B 8000 = 121500
       expect(updateData.totalPayableCents).toBe(121500);
     });
 

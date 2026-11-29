@@ -88,13 +88,13 @@ export function openBasPrintView(bas: BasReturn, orgName: string): void {
     row('W2 Amount Withheld', centsToAud(bas.w2AmountWithheldCents)),
   ];
   if (bas.w3AbnWithholdingCents > 0) {
-    paygwRows.push(row('W3 ABN Withholding', centsToAud(bas.w3AbnWithholdingCents)));
+    paygwRows.push(row('W3 Other Amounts Withheld', centsToAud(bas.w3AbnWithholdingCents)));
   }
   paygwRows.push(
-    row('W4 Total PAYGW', centsToAud(bas.w4TotalPAYGWCents), { bold: true, border: true }),
+    row('W5 Total PAYGW Withheld', centsToAud(bas.w5VoluntaryAgreementCents), { bold: true, border: true }),
   );
-  if (bas.w5VoluntaryAgreementCents > 0) {
-    paygwRows.push(row('W5 Voluntary Agreement', centsToAud(bas.w5VoluntaryAgreementCents)));
+  if (bas.w4TotalPAYGWCents > 0) {
+    paygwRows.push(row('W4 — No-ABN Withholding', centsToAud(bas.w4TotalPAYGWCents)));
   }
 
   // Build GST Sales section
@@ -356,7 +356,7 @@ export function openBasPrintView(bas: BasReturn, orgName: string): void {
       <div>
         <div style="font-size: 16px; font-weight: 700;">Label 9 &mdash; Total Payable</div>
         <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">
-          GST payable + W4${bas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}${bas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}${bas.label1CNetWETPayableCents > 0 ? ' + 1C' : ''}${bas.label7ALCTPayableCents > 0 ? ' + 7A' : ''}${bas.label7BLCTRefundableCents > 0 ? ' - 7B' : ''}${bas.label7DFuelTaxCreditCents > 0 ? ' - 7D' : ''}${bas.label5AInstalmentCreditCents > 0 || bas.label5BVariationCreditCents > 0 ? ' - credits' : ''}
+          Label 9 = 8A &minus; 8B, where 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C and 8B = 1B + 1D + 1F + 5B + 6B + 7D
         </div>
         ${paymentDueSection}
       </div>
