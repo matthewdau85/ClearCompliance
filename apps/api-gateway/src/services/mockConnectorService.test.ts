@@ -272,3 +272,112 @@ describe('MockConnectorService', () => {
     });
   });
 });
+
+describe('MockConnectorService held-money import guard (PR5)', () => {
+  let prisma: DeepMockProxy<PrismaClient>;
+  let service: MockConnectorService;
+  let tempDir: string;
+
+  beforeEach(async () => {
+    prisma = mockDeep<PrismaClient>();
+    service = new MockConnectorService(prisma as any);
+    tempDir = join(tmpdir(), `mock-connector-guard-${Date.now()}`);
+    await mkdir(join(tempDir, 'scenarios'), { recursive: true });
+    prisma.auditLog.findFirst.mockResolvedValue(null);
+    prisma.auditLog.create.mockResolvedValue({ id: 'audit-1' } as any);
+  });
+
+  afterEach(async () => {
+    try {
+      await rm(tempDir, { recursive: true, force: true });
+    } catch {
+      // Ignore cleanup errors
+    }
+  });
+
+  it('refuses an import entry that would withdraw from a designated tax account', async () => {
+    const scenario = {
+      id: 'test_scenario',
+      name: 'Test Payroll',
+      description: 'Test',
+      periodId: 'period-1',
+      events: [
+        {
+          id: 'event-1',
+          connectorType: 'PAYROLL_SYSTEM',
+          eventType: 'PAYROLL_RUN',
+          effectiveDate: '2026-01-15T00:00:00.000Z',
+          data: {
+            payRunId: 'PR-001',
+            grossPayCents: 100000,
+            paygwWithheldCents: 25000,
+            netPayCents: 75000,
+          },
+        },
+      ],
+    };
+    await writeFile(join(tempDir, 'scenarios', 'test.json'), JSON.stringify(scenario));
+
+    prisma.period.findFirst.mockResolvedValue({
+      id: 'period-1',
+      organisationId: 'org-1',
+      periodType: 'QUARTERLY',
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-03-31'),
+      status: 'OPEN',
+      version: 1,
+      lockedAt: null,
+      lockedByUserId: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any);
+
+    prisma.account.findMany.mockResolvedValue([
+      {
+        id: 'acc-operating',
+        organisationId: 'org-1',
+        code: 'OPERATING-001',
+        name: 'Operating',
+        accountType: 'OPERATING',
+        isDesignatedTaxAccount: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: 'acc-paygw',
+        organisationId: 'org-1',
+        code: 'TAX-PAYGW-001',
+        name: 'PAYGW',
+        accountType: 'TAX_OBLIGATION',
+        isDesignatedTaxAccount: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ] as any);
+
+    // The operating account is (mis)reported as a designated tax account
+    // by the account lookup — so the negative PAYROLL_GROSS entry mapped
+    // onto it must be refused, while the positive PAYGW_WITHHELD entry
+    // (a deposit) still goes through.
+    prisma.account.findFirst.mockResolvedValue({
+      id: 'acc-operating',
+      organisationId: 'org-1',
+      code: 'OPERATING-001',
+      isDesignatedTaxAccount: true,
+    } as any);
+    prisma.ledgerEntry.findFirst.mockResolvedValue(null);
+    prisma.ledgerEntry.create.mockResolvedValue({ id: 'entry-1' } as any);
+
+    const result = await service.processScenario('org-1', join(tempDir, 'scenarios', 'test.json'), 'user-1');
+
+    expect(result.eventsProcessed).toBe(1);
+    expect(result.entriesCreated).toBe(1); // only the PAYGW deposit
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(/refused/);
+    expect(result.errors[0]).toMatch(/Only BAS payments or system reversals/);
+    expect(prisma.ledgerEntry.create).toHaveBeenCalledTimes(1);
+    expect(prisma.ledgerEntry.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ entryType: 'PAYGW_WITHHELD' }) }),
+    );
+  });
+});

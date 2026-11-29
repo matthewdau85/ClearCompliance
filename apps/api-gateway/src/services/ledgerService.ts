@@ -42,7 +42,10 @@ export class LedgerService {
    * 4. Designated tax account rules:
    *    - No negative amounts
    *    - No BAS_PAYMENT entry type
-   * 5. REVERSAL must reference prior entry in metadata.reversesEntryId
+   * 5. REVERSAL must reference a prior entry in metadata.reversesEntryId
+   *    AND offset it: same account, opposite sign, no larger than the
+   *    referenced entry (otherwise a REVERSAL of a deposit could drain
+   *    a designated tax account).
    *
    * Idempotency (Phase C):
    * - Checks for duplicate request before processing
@@ -149,9 +152,33 @@ export class LedgerService {
         throw new Error(withdrawalValidation.reason ?? 'Tax account withdrawal not allowed');
       }
 
-      // REVERSAL validation
-      if (entryType === 'REVERSAL' && !metadata?.reversesEntryId) {
-        throw new Error('REVERSAL must reference prior entry in metadata.reversesEntryId');
+      // REVERSAL validation — a reversal must offset a specific prior
+      // entry: same organisation, same account, opposite sign, and no
+      // larger than the referenced entry. Without this, a REVERSAL of a
+      // deposit could drain a designated tax account: the one-way
+      // held-money rule allows REVERSAL withdrawals, trusting the
+      // reference. (PR5, blind-spot review.)
+      if (entryType === 'REVERSAL') {
+        if (!metadata?.reversesEntryId) {
+          throw new Error('REVERSAL must reference prior entry in metadata.reversesEntryId');
+        }
+        const referenced = await tx.ledgerEntry.findFirst({
+          where: { id: metadata.reversesEntryId as string, organisationId },
+        });
+        if (!referenced) {
+          throw new Error(
+            `REVERSAL references unknown entry ${metadata.reversesEntryId as string}`,
+          );
+        }
+        if (referenced.accountId !== accountId) {
+          throw new Error('REVERSAL must reference an entry on the same account');
+        }
+        if (Math.sign(amountCents) === Math.sign(referenced.amountCents)) {
+          throw new Error('REVERSAL amount must have the opposite sign to the referenced entry');
+        }
+        if (Math.abs(amountCents) > Math.abs(referenced.amountCents)) {
+          throw new Error('REVERSAL amount cannot exceed the referenced entry amount');
+        }
       }
 
       // 3. Create ledger entry

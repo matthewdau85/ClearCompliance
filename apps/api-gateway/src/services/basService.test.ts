@@ -1306,3 +1306,214 @@ describe('BasService', () => {
     });
   });
 });
+
+describe('BasService GST classification (G1/G11 unclassified warning and lodge block)', () => {
+  const unclassifiedEntry = {
+    id: 'entry_unclassified_001',
+    organisationId: mockOrganisationId,
+    accountId: mockOperatingAccount.id,
+    periodId: mockPeriodId,
+    entryType: 'UNCLASSIFIED',
+    amountCents: 110000, // $1,100 — GST status unknown
+    description: 'Unmatched bank import',
+    metadata: null,
+    idempotencyKey: null,
+    postedAt: new Date('2025-10-20'),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  it('prepareBas surfaces gstClassificationWarnings in the field mapping', async () => {
+    const prisma = createMockPrisma({
+      basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([...allMockEntries, unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+    const mapping = result.fieldMapping as any;
+    expect(mapping.gstClassificationWarnings).toBeDefined();
+    expect(mapping.gstClassificationWarnings.entryCount).toBe(1);
+    expect(mapping.gstClassificationWarnings.totalCents).toBe(110000);
+    expect(mapping.gstClassificationWarnings.entryIds).toEqual(['entry_unclassified_001']);
+    expect(mapping.gstClassificationWarnings.message).toMatch(/unclassified/);
+  });
+
+  it('prepareBas has no gstClassificationWarnings when every entry is classified', async () => {
+    const prisma = createMockPrisma({
+      basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+    });
+    const service = new BasService(prisma);
+
+    const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+    const mapping = result.fieldMapping as any;
+    expect(mapping.gstClassificationWarnings).toBeUndefined();
+  });
+
+  it('lodgeAndPay refuses to lodge while the period has unclassified entries', async () => {
+    const prisma = createMockPrisma({
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    await expect(
+      service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId),
+    ).rejects.toThrow('Cannot lodge: 1 unclassified ledger entry');
+  });
+
+  it('confirmAtoLodgment refuses to mark PAID while the period has unclassified entries', async () => {
+    const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+    const prisma = createMockPrisma({
+      basReturn: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'bas_return_lodged',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'LODGED',
+          totalPayableCents: 79500,
+          atoReferenceNumber: null,
+        }),
+        updateMany: updateManyMock,
+      },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    await expect(
+      service.confirmAtoLodgment(mockOrganisationId, 'bas_return_lodged', 'ATO-REF-001', mockUserId),
+    ).rejects.toThrow('Cannot lodge: 1 unclassified ledger entry');
+    expect(updateManyMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('BasService held-money guard (PR5)', () => {
+  it('lodgeAndPay does NOT mark a refund-owed BAS PAID and creates no payment entries', async () => {
+    const ledgerCreateMock = vi.fn();
+    const updateMock = vi.fn().mockImplementation((args) => ({
+      id: args.where.id,
+      ...args.data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    const prisma = createMockPrisma({
+      basReturn: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'bas_return_refund',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          w2AmountWithheldCents: 40500,
+          w4TotalPAYGWCents: 0,
+          w5VoluntaryAgreementCents: 40500,
+          gstPayableCents: -45500, // refund: GST credits exceed GST collected
+          t9InstalmentAmountCents: 0,
+          f1AtoInstalmentCents: 0,
+          label7DFuelTaxCreditCents: 0,
+          totalPayableCents: -5000, // Label 9 <= 0: refund owed
+          autoPayOnLodge: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }),
+        update: updateMock,
+      },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue(allMockEntries),
+        create: ledgerCreateMock,
+      },
+    });
+    const service = new BasService(prisma);
+
+    await service.lodgeAndPay(mockOrganisationId, 'bas_return_refund', mockUserId);
+
+    // No payment entries: nothing was paid
+    expect(ledgerCreateMock).not.toHaveBeenCalled();
+    // No PAID transition: basReturn.update is only used for the PAID step
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it('lodgeAndPay does NOT mark a nil BAS PAID', async () => {
+    const ledgerCreateMock = vi.fn();
+    const prisma = createMockPrisma({
+      basReturn: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'bas_return_nil',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          w2AmountWithheldCents: 0,
+          w4TotalPAYGWCents: 0,
+          w5VoluntaryAgreementCents: 0,
+          gstPayableCents: 0,
+          t9InstalmentAmountCents: 0,
+          f1AtoInstalmentCents: 0,
+          label7DFuelTaxCreditCents: 0,
+          totalPayableCents: 0,
+          autoPayOnLodge: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }),
+      },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue(allMockEntries),
+        create: ledgerCreateMock,
+      },
+    });
+    const service = new BasService(prisma);
+
+    await service.lodgeAndPay(mockOrganisationId, 'bas_return_nil', mockUserId);
+
+    expect(ledgerCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('confirmAtoLodgment records the ATO reference but leaves a refund-owed BAS LODGED', async () => {
+    const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+    const updateMock = vi.fn().mockImplementation((args) => ({
+      id: args.where.id,
+      status: 'LODGED',
+      ...args.data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    const prisma = createMockPrisma({
+      basReturn: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'bas_return_refund',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'LODGED',
+          totalPayableCents: -5000,
+          atoReferenceNumber: null,
+        }),
+        updateMany: updateManyMock,
+        update: updateMock,
+      },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    const result = await service.confirmAtoLodgment(
+      mockOrganisationId,
+      'bas_return_refund',
+      'ATO-REF-002',
+      mockUserId,
+    );
+
+    // CAS to PAID must NOT run
+    expect(updateManyMock).not.toHaveBeenCalled();
+    // ATO reference recorded, status untouched (stays LODGED)
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { atoReferenceNumber: 'ATO-REF-002' } }),
+    );
+    expect(result.atoReferenceNumber).toBe('ATO-REF-002');
+  });
+});

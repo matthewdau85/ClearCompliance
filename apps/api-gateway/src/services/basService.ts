@@ -49,6 +49,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { sha256, calculateDueDate } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
+import { AllocationService } from './allocationService.js';
 // PayToService import removed — outbound payments now handled via BAS_LODGED domain event
 import type { BASFieldMapping } from '@clearcompliance/shared';
 import { InstalmentVariationService } from './instalmentVariationService.js';
@@ -346,6 +347,11 @@ export class BasService {
       (e) => (e.entryType as string) === 'NON_CASH_BENEFIT',
     );
     const paygCreditEntries = entries.filter((e) => (e.entryType as string) === 'PAYG_CREDIT');
+    // Unclassified entries are excluded from every GST label below, so
+    // G1 (= 1A × 11) and G11 (= 1B × 11) silently understate the period
+    // when any exist. They are surfaced in the field mapping (5c) and
+    // block lodging (assertPeriodClassified) until classified.
+    const unclassifiedEntries = entries.filter((e) => e.entryType === 'UNCLASSIFIED');
 
     // 4. Calculate PAYGW fields (W1-W5)
     // W1 includes non-cash benefits (Div 14) — taxable value subject to withholding
@@ -441,6 +447,26 @@ export class BasService {
     }
 
     const gstPayableCents = label1ACents - label1BCents;
+
+    // 5c. GST classification warning — G1 (= 1A × 11) and G11 (= 1B × 11)
+    // assume every sale/purchase is 10% taxable. UNCLASSIFIED entries are
+    // excluded from 1A/1B, so G1/G11 understate the period when any exist.
+    // The warning is stored in the field mapping (visible in the BAS
+    // review UI) and lodging is blocked in lodgeAndPay /
+    // confirmAtoLodgment until the entries are classified.
+    const unclassifiedTotalCents = unclassifiedEntries.reduce(
+      (sum, e) => sum + Math.abs(e.amountCents),
+      0,
+    );
+    const gstClassificationWarnings: string[] =
+      unclassifiedEntries.length > 0
+        ? [
+            `${unclassifiedEntries.length} unclassified ledger ${unclassifiedEntries.length === 1 ? 'entry' : 'entries'} ` +
+              `($${(unclassifiedTotalCents / 100).toFixed(2)}) in this period were excluded from GST labels. ` +
+              `G1 and G11 assume all sales/purchases are 10% taxable; classify these entries ` +
+              `(GST-free, input-taxed, or taxable) before lodging.`,
+          ]
+        : [];
 
     // 5a. Scan for no-TFN entries — these are withheld at 47% flat rate
     // Per TAA 1953 Schedule 1 s 12-140, no-TFN payees are withheld at top marginal + Medicare
@@ -634,6 +660,17 @@ export class BasService {
         ].map((e) => e.id),
       },
       label1A: { cents: label1ACents, sourceEntryIds: gstCollectedEntries.map((e) => e.id) },
+      // GST classification warnings — see 5c. G1/G11 assume 10% taxable;
+      // unclassified entries are excluded from 1A/1B and may understate them.
+      gstClassificationWarnings:
+        gstClassificationWarnings.length > 0
+          ? {
+              message: gstClassificationWarnings[0],
+              entryCount: unclassifiedEntries.length,
+              totalCents: unclassifiedTotalCents,
+              entryIds: unclassifiedEntries.map((e) => e.id),
+            }
+          : undefined,
       g4: { cents: g4Cents, formula: 'input-taxed sales' },
       g5: { cents: g5Cents, formula: 'G2 + G3 + G4' },
       g6: { cents: g6Cents, formula: 'G1 - G5' },
@@ -903,6 +940,38 @@ export class BasService {
   }
 
   /**
+   * Refuse to lodge a BAS whose period still has UNCLASSIFIED ledger
+   * entries. G1/G11 assume 10% taxable and exclude unclassified
+   * entries, so the figures may be understated. The user must classify
+   * the entries (GST-free, input-taxed, or taxable) and re-prepare the
+   * BAS before lodging. There is deliberately no bypass flag: a BAS
+   * lodged on unclassified figures is a wrong BAS.
+   */
+  private async assertPeriodClassified(
+    tx: PrismaClient,
+    organisationId: string,
+    periodId: string,
+  ): Promise<void> {
+    const rows = await tx.ledgerEntry.findMany({
+      where: { organisationId, periodId, entryType: 'UNCLASSIFIED' },
+      // entryType is selected explicitly so the in-code filter below
+      // works in production too (a select without it would drop it).
+      select: { id: true, amountCents: true, entryType: true },
+    });
+    // Filter in code as well as in the query: the DB applies the where
+    // clause in production, but the in-code filter keeps this correct
+    // (and testable) even if the query layer returns unfiltered rows.
+    const unclassified = rows.filter((e) => (e as { entryType?: string }).entryType === 'UNCLASSIFIED');
+    if (unclassified.length > 0) {
+      throw new Error(
+        `Cannot lodge: ${unclassified.length} unclassified ledger ${unclassified.length === 1 ? 'entry' : 'entries'} ` +
+          `in this period. Classify them (GST-free, input-taxed, or taxable) before lodging — ` +
+          `G1/G11 assume 10% taxable and would understate the BAS.`,
+      );
+    }
+  }
+
+  /**
    * Lodge a BAS return and optionally auto-pay.
    *
    * When autoPayOnLodge is true (or was set at prepare time):
@@ -954,6 +1023,10 @@ export class BasService {
       });
       if (!basReturn) throw new Error('BAS return not found');
 
+      // 2a. Refuse to lodge while the period has unclassified entries
+      // (G1/G11 would understate the BAS). See assertPeriodClassified.
+      await this.assertPeriodClassified(tx, organisationId, basReturn.periodId);
+
       const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
       shouldAutoPayResult = shouldAutoPay;
 
@@ -973,8 +1046,12 @@ export class BasService {
         },
       });
 
-      // 4. Auto-pay if selected
-      if (shouldAutoPay) {
+      // 4. Auto-pay if selected — but never for a refund-owed or nil BAS
+      // (Label 9 ≤ 0). createPaymentEntries only creates entries for
+      // positive amounts, so auto-paying one would mark it PAID with no
+      // payment entries. A refund-owed BAS stays LODGED until the ATO
+      // refunds it (PR5, blind-spot review).
+      if (shouldAutoPay && basReturn.totalPayableCents > 0) {
         const paymentEntryIds = await this.createPaymentEntries(
           tx as unknown as PrismaClient,
           organisationId,
@@ -1010,6 +1087,24 @@ export class BasService {
         });
 
         return updated;
+      }
+
+      // Refund-owed / nil BAS with auto-pay on: lodged only, refund pending.
+      if (shouldAutoPay && basReturn.totalPayableCents <= 0) {
+        await auditService.emitAuditEvent({
+          organisationId,
+          entityType: 'BasReturn',
+          entityId: basReturnId,
+          action: 'UPDATE',
+          actorUserId,
+          requestId,
+          metadata: {
+            totalPayableCents: basReturn.totalPayableCents,
+            autoPayOnLodge: shouldAutoPay,
+            refundPending: true,
+            note: 'Refund owed (Label 9 <= 0): BAS lodged, no payment entries created, status stays LODGED pending ATO refund.',
+          },
+        });
       }
 
       // Return lodged-only result
@@ -1077,6 +1172,13 @@ export class BasService {
       where: { organisationId, isDesignatedTaxAccount: true },
     });
 
+    // Held-money guard (PR5): every BAS payment below is routed through
+    // the same validation the generic ledger path uses, instead of
+    // writing ledger entries directly. BAS_PAYMENT is an allowed
+    // withdrawal type, so this passes today — it closes the direct-create
+    // bypass so future validation rules apply here too.
+    const allocationService = new AllocationService(tx as unknown as PrismaClient);
+
     const paymentEntryIds: string[] = [];
     const basRef = `BAS-${basReturn.id.substring(0, 8)}`;
 
@@ -1089,6 +1191,17 @@ export class BasService {
         const idempotencyKey = sha256(
           `bas_payment_paygw_${basReturn.id}_${basReturn.w5VoluntaryAgreementCents}`,
         );
+
+        // Held-money guard: validate this withdrawal before creating it.
+        const paygwWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          paygwAccount.id,
+          -basReturn.w5VoluntaryAgreementCents,
+          'BAS_PAYMENT',
+        );
+        if (!paygwWithdrawalCheck.allowed) {
+          throw new Error(paygwWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
 
         const entry = await tx.ledgerEntry.create({
           data: {
@@ -1136,6 +1249,17 @@ export class BasService {
           `bas_payment_gst_${basReturn.id}_${basReturn.gstPayableCents}`,
         );
 
+        // Held-money guard: validate this withdrawal before creating it.
+        const gstWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          gstAccount.id,
+          -basReturn.gstPayableCents,
+          'BAS_PAYMENT',
+        );
+        if (!gstWithdrawalCheck.allowed) {
+          throw new Error(gstWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
+
         const entry = await tx.ledgerEntry.create({
           data: {
             organisationId,
@@ -1182,6 +1306,17 @@ export class BasService {
           `bas_payment_paygi_${basReturn.id}_${basReturn.t9InstalmentAmountCents}`,
         );
 
+        // Held-money guard: validate this withdrawal before creating it.
+        const paygiWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          paygiAccount.id,
+          -basReturn.t9InstalmentAmountCents,
+          'BAS_PAYMENT',
+        );
+        if (!paygiWithdrawalCheck.allowed) {
+          throw new Error(paygiWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
+
         const entry = await tx.ledgerEntry.create({
           data: {
             organisationId,
@@ -1216,6 +1351,17 @@ export class BasService {
           `bas_payment_fbt_${basReturn.id}_${effectiveFbtCents}`,
         );
 
+        // Held-money guard: validate this withdrawal before creating it.
+        const fbtWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          fbtAccount.id,
+          -effectiveFbtCents,
+          'BAS_PAYMENT',
+        );
+        if (!fbtWithdrawalCheck.allowed) {
+          throw new Error(fbtWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
+
         const entry = await tx.ledgerEntry.create({
           data: {
             organisationId,
@@ -1244,6 +1390,17 @@ export class BasService {
         const idempotencyKey = sha256(
           `bas_payment_fuel_${basReturn.id}_${basReturn.label7DFuelTaxCreditCents}`,
         );
+
+        // Held-money guard: validate this withdrawal before creating it.
+        const fuelWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          fuelAccount.id,
+          basReturn.label7DFuelTaxCreditCents,
+          'BAS_PAYMENT',
+        );
+        if (!fuelWithdrawalCheck.allowed) {
+          throw new Error(fuelWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
 
         const entry = await tx.ledgerEntry.create({
           data: {
@@ -1274,6 +1431,17 @@ export class BasService {
           `bas_payment_wet_${basReturn.id}_${basReturn.label1CNetWETPayableCents}`,
         );
 
+        // Held-money guard: validate this withdrawal before creating it.
+        const wetWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          wetAccount.id,
+          -basReturn.label1CNetWETPayableCents,
+          'BAS_PAYMENT',
+        );
+        if (!wetWithdrawalCheck.allowed) {
+          throw new Error(wetWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
+
         const entry = await tx.ledgerEntry.create({
           data: {
             organisationId,
@@ -1303,6 +1471,17 @@ export class BasService {
       );
       if (lctAccount) {
         const idempotencyKey = sha256(`bas_payment_lct_${basReturn.id}_${lctNetPayable}`);
+
+        // Held-money guard: validate this withdrawal before creating it.
+        const lctWithdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+          organisationId,
+          lctAccount.id,
+          -lctNetPayable,
+          'BAS_PAYMENT',
+        );
+        if (!lctWithdrawalCheck.allowed) {
+          throw new Error(lctWithdrawalCheck.reason ?? 'Tax account withdrawal not allowed');
+        }
 
         const entry = await tx.ledgerEntry.create({
           data: {
@@ -1359,6 +1538,44 @@ export class BasService {
     // Two concurrent calls both attempting LODGED→PAID will only have one succeed
     // at the updateMany level; the other will see count=0 and handle accordingly.
     return this.prisma.$transaction(async (tx) => {
+      // Step 0: Refuse to mark PAID while the period has unclassified
+      // entries (G1/G11 would understate the BAS). The ATO lodgment has
+      // already happened by this point, so the record stays LODGED —
+      // which is accurate (lodged, not paid) — until the entries are
+      // classified and confirmation is retried.
+      const pending = await tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+        select: { periodId: true, totalPayableCents: true },
+      });
+      if (pending) {
+        await this.assertPeriodClassified(tx, organisationId, pending.periodId);
+      }
+
+      // Refund-owed / nil BAS (Label 9 ≤ 0): the ATO lodgment is
+      // confirmed, but the BAS must NOT be marked PAID — no payment was
+      // (or will be) made. Record the ATO reference and leave the status
+      // LODGED. (PR5, blind-spot review.)
+      if (pending && pending.totalPayableCents <= 0) {
+        const updated = await tx.basReturn.update({
+          where: { id: basReturnId },
+          data: { atoReferenceNumber },
+        });
+        await this.auditService.emitAuditEvent({
+          organisationId,
+          entityType: 'BasReturn',
+          entityId: basReturnId,
+          action: 'UPDATE',
+          actorUserId,
+          requestId,
+          changes: { atoReferenceNumber: { old: null, new: atoReferenceNumber } },
+          metadata: {
+            action: 'CONFIRM_ATO_LODGMENT_REFUND_PENDING',
+            totalPayableCents: pending.totalPayableCents,
+          },
+        });
+        return updated;
+      }
+
       // Step 1: Atomic CAS — only one concurrent caller can transition LODGED→PAID
       const cas = await tx.basReturn.updateMany({
         where: { id: basReturnId, organisationId, status: 'LODGED', atoReferenceNumber: null },

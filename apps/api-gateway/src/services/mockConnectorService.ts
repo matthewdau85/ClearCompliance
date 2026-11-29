@@ -14,6 +14,7 @@ import type { PrismaClient, LedgerEntryType } from '@prisma/client';
 import { readFile, readdir } from 'fs/promises';
 import { join } from 'path';
 import { AuditLogService } from './auditLogService.js';
+import { AllocationService } from './allocationService.js';
 
 /**
  * Connector event from fixture
@@ -126,6 +127,26 @@ export class MockConnectorService {
 
           if (existing) {
             // Skip duplicate
+            continue;
+          }
+
+          // Held-money guard (PR5): imports are a ledger-entry creation
+          // path that previously bypassed the one-way tax-account rule
+          // entirely. A connector event that maps a withdrawal onto a
+          // designated tax account (e.g. a mislabelled bank feed) is
+          // refused and recorded as an import error — the entry is
+          // skipped, the rest of the scenario still processes.
+          const allocationService = new AllocationService(this.prisma);
+          const withdrawalCheck = await allocationService.validateTaxAccountWithdrawal(
+            organisationId,
+            entry.accountId,
+            entry.amountCents,
+            entry.entryType,
+          );
+          if (!withdrawalCheck.allowed) {
+            result.errors.push(
+              `Event ${event.id}: entry ${entry.entryType} ${entry.amountCents}c refused — ${withdrawalCheck.reason}`,
+            );
             continue;
           }
 

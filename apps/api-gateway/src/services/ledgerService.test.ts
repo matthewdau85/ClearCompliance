@@ -14,7 +14,7 @@ import goldenFixture from '../../../../fixtures/ledger/golden-v1.json';
 const mockTx = {
   period: { findFirst: vi.fn() },
   account: { findFirst: vi.fn(), findMany: vi.fn() },
-  ledgerEntry: { create: vi.fn(), findMany: vi.fn() },
+  ledgerEntry: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
   idempotencyRecord: { findUnique: vi.fn(), create: vi.fn() },
 };
 
@@ -246,6 +246,13 @@ describe('LedgerService', () => {
       vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
         id: 'entry-reversal',
       } as any);
+      // Referenced entry: a $10 deposit on the same account; the -$10
+      // reversal offsets it in full.
+      vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+        id: 'entry-1',
+        accountId: 'acc-1',
+        amountCents: 1000,
+      } as any);
       vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
         id: 'idem-1',
       } as any);
@@ -354,6 +361,11 @@ describe('LedgerService', () => {
       vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
         id: 'entry-1',
         metadata: '{"reversesEntryId":"entry-0"}',
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+        id: 'entry-0',
+        accountId: 'acc-1',
+        amountCents: 1000,
       } as any);
       vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
         id: 'idem-1',
@@ -511,6 +523,11 @@ describe('LedgerService', () => {
         isDesignatedTaxAccount: false,
       } as any);
       vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-merged' } as any);
+      vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+        id: 'entry-old',
+        accountId: 'acc-1',
+        amountCents: 500,
+      } as any);
       vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
 
       const result = await service.postEntry(
@@ -655,5 +672,115 @@ describe('LedgerService', () => {
         'acc-2': 200,
       });
     });
+  });
+});
+
+describe('LedgerService REVERSAL reference tightening (PR5 held-money guard)', () => {
+  let service: LedgerService;
+
+  const setupOpenPeriod = () => {
+    vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+    vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+      id: 'period-1',
+      status: 'OPEN',
+    } as any);
+    vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+      id: 'acc-tax',
+      isDesignatedTaxAccount: true,
+    } as any);
+    vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({ id: 'entry-rev' } as any);
+    vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({ id: 'idem-1' } as any);
+  };
+
+  beforeEach(() => {
+    service = new LedgerService(mockPrisma);
+    vi.clearAllMocks();
+  });
+
+  it('rejects a REVERSAL larger than the deposit it references', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+      id: 'entry-dep',
+      accountId: 'acc-tax',
+      amountCents: 1000, // $10 deposit
+    } as any);
+
+    await expect(
+      service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', -1500, null, {
+        reversesEntryId: 'entry-dep',
+      }, null),
+    ).rejects.toThrow('cannot exceed');
+    expect(mockTx.ledgerEntry.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a REVERSAL referencing an entry on a different account', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+      id: 'entry-dep',
+      accountId: 'acc-other',
+      amountCents: 5000,
+    } as any);
+
+    await expect(
+      service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', -1000, null, {
+        reversesEntryId: 'entry-dep',
+      }, null),
+    ).rejects.toThrow('same account');
+  });
+
+  it('rejects a REVERSAL referencing an unknown entry', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue(null);
+
+    await expect(
+      service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', -1000, null, {
+        reversesEntryId: 'entry-missing',
+      }, null),
+    ).rejects.toThrow('unknown entry');
+  });
+
+  it('rejects a REVERSAL with the same sign as the referenced entry', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+      id: 'entry-dep',
+      accountId: 'acc-tax',
+      amountCents: -1000, // referenced entry was itself a withdrawal
+    } as any);
+
+    await expect(
+      service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', -1000, null, {
+        reversesEntryId: 'entry-dep',
+      }, null),
+    ).rejects.toThrow('opposite sign');
+  });
+
+  it('accepts a REVERSAL that unwinds a BAS_PAYMENT in full', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+      id: 'entry-pay',
+      accountId: 'acc-tax',
+      amountCents: -2000, // BAS_PAYMENT withdrawal
+    } as any);
+
+    const result = await service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', 2000, null, {
+      reversesEntryId: 'entry-pay',
+    }, null);
+
+    expect(result.statusCode).toBe(201);
+  });
+
+  it('accepts a partial REVERSAL of a deposit', async () => {
+    setupOpenPeriod();
+    vi.mocked(mockTx.ledgerEntry.findFirst).mockResolvedValue({
+      id: 'entry-dep',
+      accountId: 'acc-tax',
+      amountCents: 5000,
+    } as any);
+
+    const result = await service.postEntry('org-1', 'acc-tax', 'period-1', 'REVERSAL', -2000, null, {
+      reversesEntryId: 'entry-dep',
+    }, null);
+
+    expect(result.statusCode).toBe(201);
   });
 });
