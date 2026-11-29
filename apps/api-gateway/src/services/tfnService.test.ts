@@ -139,18 +139,40 @@ describe('TfnService', () => {
   });
 
   describe('storeEmployeeTFN', () => {
-    it('should store encrypted TFN and clear plain text', async () => {
+    it('should store encrypted TFN and never write a plaintext field', async () => {
       const prisma = createMockPrisma();
-      (prisma as any)._store['emp_001'] = { id: 'emp_001', tfn: '123456782' };
+      (prisma as any)._store['emp_001'] = { id: 'emp_001' };
       const service = new TfnService(prisma);
 
       const result = await service.storeEmployeeTFN('emp_001', '123456782', 'user_001', 'org_001');
 
       expect(result.masked).toBe('***456 782');
       const updateCall = (prisma.employee.update as any).mock.calls[0][0];
-      expect(updateCall.data.tfn).toBeNull();
+      // The plaintext column is dropped: the write must not reference `tfn`
+      // at all (Prisma rejects unknown fields against the new schema).
+      expect(updateCall.data).not.toHaveProperty('tfn');
       expect(updateCall.data.tfnEncrypted).toBeTruthy();
       expect(updateCall.data.tfnMasked).toBe('***456 782');
+    });
+
+    it('should run the write inside an RLS-scoped transaction (app.current_org set)', async () => {
+      const prisma = createMockPrisma();
+      const service = new TfnService(prisma);
+
+      await service.storeEmployeeTFN('emp_001', '123456782', 'user_001', 'org_001');
+
+      // The audit emit runs its own $transaction afterwards, so assert on
+      // ORDER, not counts: the set_config call must be the first $executeRaw
+      // call and must precede the employee write.
+      const rawMock = (prisma as any).$executeRaw;
+      expect(rawMock).toHaveBeenCalled();
+      const setConfigCall = rawMock.mock.calls[0];
+      expect(String(setConfigCall[0][0])).toContain('set_config');
+      expect(String(setConfigCall[0][0])).toContain('app.current_org');
+      expect(setConfigCall).toContain('org_001');
+      const rawOrder = rawMock.mock.invocationCallOrder[0];
+      const updateOrder = (prisma.employee.update as any).mock.invocationCallOrder[0];
+      expect(rawOrder).toBeLessThan(updateOrder);
     });
 
     it('should reject invalid TFN', async () => {
@@ -180,7 +202,6 @@ describe('TfnService', () => {
 
       (prisma.employee.findFirst as any).mockResolvedValue({
         tfnEncrypted: encrypted,
-        tfn: null,
       });
 
       const result = await service.retrieveEmployeeTFN(
@@ -194,10 +215,39 @@ describe('TfnService', () => {
       expect(prisma.auditLog.create).toHaveBeenCalledTimes(1);
     });
 
-    it('should fall back to plain text for pre-migration employees', async () => {
+    it('should run the read inside an RLS-scoped transaction (app.current_org set)', async () => {
       const prisma = createMockPrisma();
       const service = new TfnService(prisma);
 
+      (prisma.employee.findFirst as any).mockResolvedValue({ tfnEncrypted: null });
+
+      await service.retrieveEmployeeTFN('emp_001', 'user_001', 'org_001', 'STP lodgment');
+
+      // The audit emit runs its own $transaction afterwards, so assert on
+      // ORDER, not counts: the set_config call must be the first $executeRaw
+      // call and must precede the employee read.
+      const rawMock = (prisma as any).$executeRaw;
+      expect(rawMock).toHaveBeenCalled();
+      const setConfigCall = rawMock.mock.calls[0];
+      expect(String(setConfigCall[0][0])).toContain('set_config');
+      expect(String(setConfigCall[0][0])).toContain('app.current_org');
+      expect(setConfigCall).toContain('org_001');
+      const rawOrder = rawMock.mock.invocationCallOrder[0];
+      const findOrder = (prisma.employee.findFirst as any).mock.invocationCallOrder[0];
+      expect(rawOrder).toBeLessThan(findOrder);
+      // The read selects ONLY the encrypted column — no plaintext field.
+      const findCall = (prisma.employee.findFirst as any).mock.calls[0][0];
+      expect(findCall.select).toEqual({ tfnEncrypted: true });
+    });
+
+    it('should return null when no encrypted TFN is stored (no plaintext fallback)', async () => {
+      const prisma = createMockPrisma();
+      const service = new TfnService(prisma);
+
+      // The mocked row simulates a pre-drop row that still carries a
+      // plaintext `tfn`. Pre-drop, retrieve fell back to it and returned
+      // '123456782'. The column is dropped: there is nothing to fall back
+      // to, so the answer must be null even when such a value is present.
       (prisma.employee.findFirst as any).mockResolvedValue({
         tfnEncrypted: null,
         tfn: '123456782',
@@ -210,7 +260,17 @@ describe('TfnService', () => {
         'STP lodgment',
       );
 
-      expect(result).toBe('123456782');
+      expect(result).toBeNull();
+    });
+
+    it('should fail closed when organisationId is missing (no unscoped TFN read)', async () => {
+      const prisma = createMockPrisma();
+      const service = new TfnService(prisma);
+
+      await expect(
+        service.retrieveEmployeeTFN('emp_001', 'user_001', '', 'STP lodgment'),
+      ).rejects.toThrow(/RLS enforcement requires a tenant context/);
+      expect(prisma.employee.findFirst).not.toHaveBeenCalled();
     });
 
     it('should throw for non-existent employee', async () => {
@@ -222,6 +282,13 @@ describe('TfnService', () => {
       await expect(
         service.retrieveEmployeeTFN('bad_id', 'user_001', 'org_001', 'test'),
       ).rejects.toThrow('Employee not found');
+    });
+  });
+
+  describe('plaintext TFN removal (gap 4)', () => {
+    it('should have no migrateOrgTFNs method (plaintext source is dropped)', () => {
+      const service = new TfnService({} as PrismaClient);
+      expect((service as unknown as Record<string, unknown>).migrateOrgTFNs).toBeUndefined();
     });
   });
 });

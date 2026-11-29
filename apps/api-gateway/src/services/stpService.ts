@@ -119,9 +119,10 @@ export class StpService {
     }
 
     // C3 FIX — never persist a plaintext TFN. Route all TFN writes through the
-    // encryption service to `tfnEncrypted` + `tfnMasked`; the plaintext `tfn`
-    // column is left null (and is dropped/deprecated by migration). Fail CLOSED:
-    // if no encryption key is configured we refuse to store the TFN rather than
+    // encryption service to `tfnEncrypted` + `tfnMasked`. The plaintext
+    // `tfn` column was dropped by migration 20261129000001_drop_plaintext_tfn
+    // (gap 4), so it is not referenced here at all. Fail CLOSED: if no
+    // encryption key is configured we refuse to store the TFN rather than
     // silently writing it in the clear.
     let tfnEncrypted: string | undefined;
     let tfnMasked: string | undefined;
@@ -148,7 +149,6 @@ export class StpService {
         givenName: input.givenName.trim(),
         familyName: input.familyName.trim(),
         dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : undefined,
-        tfn: null, // plaintext TFN never written (deprecated column)
         tfnEncrypted,
         tfnMasked,
         email: input.email,

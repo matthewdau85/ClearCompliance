@@ -1539,7 +1539,6 @@ model Employee {
   givenName          String
   familyName         String
   dateOfBirth        DateTime? @db.Date
-  tfn                String?   // Plain TFN (deprecated — migrate to tfnEncrypted)
   tfnEncrypted       String?   // AES-256-GCM encrypted TFN (production)
   tfnMasked          String?   // Masked display: "***XXX XXX" (last 6 digits)
   email              String?

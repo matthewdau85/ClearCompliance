@@ -12,16 +12,19 @@
  * Uses AsyncLocalStorage for request-scoped tenant context,
  * ensuring concurrent requests cannot contaminate each other.
  *
- * NOTE ON DATABASE-LEVEL RLS (audit fix B1):
- * The Postgres Row-Level Security policies created by migration
- * 20260205100000_add_row_level_security are PREPARED BUT NOT ACTIVE as a
- * second line of defence. Those policies key off the `app.current_org`
- * session variable, which the application does NOT currently set, so the
- * policy predicate falls back to `organisationId = organisationId` (fail-open)
- * and provides no additional isolation today. Do not rely on DB-level RLS.
- * To activate it as true defense-in-depth, set `app.current_org` via
- * `SET LOCAL` at the start of every request transaction (deferred hardening
- * item — see docs/assessments/TRIAL_READINESS_AUDIT_2026-06-13.md, B1).
+ * NOTE ON DATABASE-LEVEL RLS (audit fix B1 — gap 4, 29 Nov 2026):
+ * The Postgres Row-Level Security policies (migrations 20260205100000,
+ * 20260214000000, 20260220100000 and 20261129000000_gap4_rls_missing_tables)
+ * now cover every tenant-scoped table, including `employees` and
+ * `stp_events`. They still key off the `app.current_org` session variable
+ * and are still FAIL-OPEN when it is unset (the predicate falls back to
+ * `organisationId = organisationId`), because the application sets the
+ * variable on only one path so far: `utils/rlsTransaction.ts`, wired into
+ * the TFN service, so TFN reads/writes are enforced by the database too.
+ * Everything else still relies on THIS middleware. Do not rely on DB-level
+ * RLS generally, and do not apply the parked fail-closed migration in
+ * `_migrations_hold/20261129000000_rls_fail_closed_policies` until the
+ * activation checklist in docs/assessments/GAP4_RLS_TFN_CLOSURE.md is done.
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
