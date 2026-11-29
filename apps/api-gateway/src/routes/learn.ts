@@ -12,6 +12,8 @@
  * GET  /learn/progress/:courseId   — Get user progress
  * POST /learn/progress             — Update lesson progress
  * GET  /learn/certificates         — List user certificates
+ * GET  /learn/certificates/:id/download — Download a certificate PDF
+ * GET  /learn/certificates/verify/:certificateNumber — Public verification
  * POST /learn/seed                 — Seed course content (admin)
  */
 
@@ -19,6 +21,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { ClearLearnService } from '../services/clearLearnService.js';
+import { buildCertificatePdf } from '../services/certificatePdfService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { z } from 'zod';
 import type { FastifyReply } from 'fastify';
@@ -206,6 +209,80 @@ export async function learnRoutes(fastify: FastifyInstance) {
       const service = new ClearLearnService(fastify.prisma);
       const certificates = await service.listCertificates(auth.userId, auth.organisationId);
       return { certificates };
+    },
+  );
+
+  /**
+   * GET /learn/certificates/verify/:certificateNumber — public lookup.
+   *
+   * Deliberately unauthenticated: anyone holding a certificate number
+   * can check it is real. It returns no personal data (no user id, no
+   * organisation, no email) — only the number, course title, dates and
+   * VALID/EXPIRED status. Unknown numbers are a plain 404.
+   */
+  fastify.get(
+    '/learn/certificates/verify/:certificateNumber',
+    {
+      schema: {
+        tags: ['learn'],
+        summary: 'Verify a certificate number (public)',
+        params: {
+          type: 'object',
+          properties: { certificateNumber: { type: 'string' } },
+          required: ['certificateNumber'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const { certificateNumber } = request.params as { certificateNumber: string };
+      const service = new ClearLearnService(fastify.prisma);
+      const result = await service.verifyCertificate(certificateNumber);
+      if (!result) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Certificate not found' });
+      }
+      return result;
+    },
+  );
+
+  /**
+   * GET /learn/certificates/:id/download — certificate PDF for the owner.
+   */
+  fastify.get(
+    '/learn/certificates/:id/download',
+    {
+      schema: {
+        tags: ['learn'],
+        summary: 'Download a certificate as PDF',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.PERIOD_READ);
+      if (!(await ensureLearnEnabled(fastify.prisma, auth.organisationId, reply))) return;
+      const { id } = request.params as { id: string };
+      const service = new ClearLearnService(fastify.prisma);
+      const cert = await service.getCertificateForDownload(auth.userId, id);
+      if (!cert) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Certificate not found' });
+      }
+      const pdf = await buildCertificatePdf({
+        certificateNumber: cert.certificateNumber,
+        courseTitle: cert.courseTitle,
+        issuedAt: cert.issuedAt,
+        expiresAt: cert.expiresAt,
+        averageQuizScore: cert.averageQuizScore,
+        totalTimeMinutes: cert.totalTimeMinutes,
+      });
+      reply.header('Content-Type', 'application/pdf');
+      reply.header(
+        'Content-Disposition',
+        `attachment; filename="certificate-${cert.certificateNumber}.pdf"`,
+      );
+      return reply.send(pdf);
     },
   );
 

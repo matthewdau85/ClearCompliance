@@ -896,9 +896,9 @@ export const DEMO_ALERTS: AlertItem[] = [
     severity: 'INFO',
     title: 'Super Guarantee Rate Increase Notice',
     description:
-      'The super guarantee rate will increase from 11.5% to 12% effective 1 July 2026. Plan for the additional 0.5% employer contribution in next financial year budgets.',
+      'The super guarantee rate increased from 11.5% to 12% effective 1 July 2025. Plan for the additional 0.5% employer contribution in financial year budgets.',
     ruleId: 'rule_rate_change',
-    evidence: { currentRate: 11.5, newRate: 12.0, effectiveDate: '2026-07-01' },
+    evidence: { currentRate: 11.5, newRate: 12.0, effectiveDate: '2025-07-01' },
     acknowledged: false,
     acknowledgedAt: null,
     acknowledgedByUserId: null,
@@ -2604,14 +2604,14 @@ export const DEMO_LEARN_COURSES: LearnCourse[] = [
         slug: 'sg-rates-and-thresholds',
         title: 'SG Rates and Thresholds',
         content:
-          'The super guarantee rate for FY26 is 11.5%, increasing to 12% from 1 July 2026. Employers must pay SG for employees earning $450+ per month...',
+          'The super guarantee rate for FY26 (2025-26) is 12% from 1 July 2025. There is no minimum monthly earnings threshold for SG (removed in 2022)...',
         sortOrder: 1,
         estimatedMinutes: 10,
         quizQuestions: JSON.stringify([
           {
             question: 'What is the SG rate for FY2025-26?',
             options: ['10.5%', '11%', '11.5%', '12%'],
-            correctIndex: 2,
+            correctIndex: 3,
           },
         ]),
       },

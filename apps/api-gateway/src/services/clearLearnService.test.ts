@@ -318,3 +318,159 @@ describe('ClearLearnService', () => {
     });
   });
 });
+
+  describe('quiz score integrity (no 100 for unassessed lessons)', () => {
+    const quizLesson = {
+      ...mockLesson,
+      quizQuestions: JSON.stringify([
+        { question: 'Q?', options: ['a', 'b'], correctIndex: 0, explanation: 'e' },
+      ]),
+    };
+
+    it('stores null when the lesson has no quiz, even if the client sends 100', async () => {
+      const prisma = createMockPrisma();
+      const service = new ClearLearnService(prisma);
+      // Default mock lesson has quizQuestions: null (no quiz).
+      const result = await service.updateLessonProgress(
+        'user_001',
+        'org_001',
+        'course_001',
+        'lesson_001',
+        'COMPLETED',
+        100,
+        10,
+      );
+      expect(result.quizScore).toBeNull();
+    });
+
+    it('keeps the score when the lesson has a quiz', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnLesson as any).findFirst = vi.fn().mockResolvedValue(quizLesson);
+      const service = new ClearLearnService(prisma);
+      const result = await service.updateLessonProgress(
+        'user_001',
+        'org_001',
+        'course_001',
+        'lesson_001',
+        'COMPLETED',
+        80,
+        10,
+      );
+      expect(result.quizScore).toBe(80);
+    });
+
+    it('issues a certificate with a null average when no lesson was assessed', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnProgress as any).findMany = vi
+        .fn()
+        .mockResolvedValue([{ ...mockProgress, quizScore: null }]);
+      const service = new ClearLearnService(prisma);
+      const cert = await service.checkAndIssueCertificate('user_001', 'org_001', 'course_001');
+      expect(cert).toBeDefined();
+      expect(cert!.averageQuizScore).toBeNull();
+    });
+
+    it('averages only the scored lessons', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnLesson as any).findMany = vi
+        .fn()
+        .mockResolvedValue([mockLesson, { ...mockLesson, id: 'lesson_002' }]);
+      (prisma.learnProgress as any).findMany = vi.fn().mockResolvedValue([
+        { ...mockProgress, lessonId: 'lesson_001', quizScore: 80 },
+        { ...mockProgress, id: 'progress_002', lessonId: 'lesson_002', quizScore: null },
+      ]);
+      const service = new ClearLearnService(prisma);
+      const cert = await service.checkAndIssueCertificate('user_001', 'org_001', 'course_001');
+      expect(cert!.averageQuizScore).toBe(80);
+    });
+  });
+
+  describe('listCertificates with course title', () => {
+    it('attaches the course title instead of leaving the raw course id', async () => {
+      const prisma = createMockPrisma();
+      const cert = {
+        id: 'cert_001',
+        userId: 'user_001',
+        organisationId: 'org_001',
+        courseId: 'course_001',
+        certificateNumber: 'CC-CERT-2026-00001',
+        averageQuizScore: 90,
+        totalTimeMinutes: 45,
+        issuedAt: new Date(),
+        expiresAt: null,
+      };
+      (prisma.learnCertificate as any).findMany = vi.fn().mockResolvedValue([cert]);
+      const service = new ClearLearnService(prisma);
+      const result = await service.listCertificates('user_001', 'org_001');
+      expect(result).toHaveLength(1);
+      expect((result[0] as any).courseTitle).toBe('PAYGW Fundamentals');
+    });
+
+    it('returns [] without querying courses when there are no certificates', async () => {
+      const prisma = createMockPrisma();
+      const courseFindMany = vi.fn().mockResolvedValue([mockCourse]);
+      (prisma.learnCourse as any).findMany = courseFindMany;
+      const service = new ClearLearnService(prisma);
+      expect(await service.listCertificates('user_001', 'org_001')).toEqual([]);
+      expect(courseFindMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('verifyCertificate / getCertificateForDownload', () => {
+    const certRow = {
+      id: 'cert_001',
+      userId: 'user_001',
+      organisationId: 'org_001',
+      courseId: 'course_001',
+      certificateNumber: 'CC-CERT-2026-00001',
+      averageQuizScore: null,
+      totalTimeMinutes: 20,
+      issuedAt: new Date('2026-11-29T00:00:00.000Z'),
+      expiresAt: new Date('2027-11-29T00:00:00.000Z'),
+    };
+
+    it('verifies a valid certificate with its course title and no user data', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnCertificate as any).findFirst = vi.fn().mockResolvedValue(certRow);
+      const service = new ClearLearnService(prisma);
+      const result = await service.verifyCertificate('CC-CERT-2026-00001');
+      expect(result).toBeDefined();
+      expect(result!.status).toBe('VALID');
+      expect(result!.courseTitle).toBe('PAYGW Fundamentals');
+      expect(result as any).not.toHaveProperty('userId');
+      expect(result as any).not.toHaveProperty('organisationId');
+    });
+
+    it('reports EXPIRED when the expiry date has passed', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnCertificate as any).findFirst = vi
+        .fn()
+        .mockResolvedValue({ ...certRow, expiresAt: new Date('2020-01-01T00:00:00.000Z') });
+      const service = new ClearLearnService(prisma);
+      const result = await service.verifyCertificate('CC-CERT-2026-00001');
+      expect(result!.status).toBe('EXPIRED');
+    });
+
+    it('returns null for an unknown certificate number', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnCertificate as any).findFirst = vi.fn().mockResolvedValue(null);
+      const service = new ClearLearnService(prisma);
+      expect(await service.verifyCertificate('CC-CERT-1999-99999')).toBeNull();
+    });
+
+    it('refuses a download for a certificate owned by another user', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnCertificate as any).findFirst = vi.fn().mockResolvedValue(null);
+      const service = new ClearLearnService(prisma);
+      expect(await service.getCertificateForDownload('user_999', 'cert_001')).toBeNull();
+    });
+
+    it('returns the certificate with its course title for the owner', async () => {
+      const prisma = createMockPrisma();
+      (prisma.learnCertificate as any).findFirst = vi.fn().mockResolvedValue(certRow);
+      const service = new ClearLearnService(prisma);
+      const result = await service.getCertificateForDownload('user_001', 'cert_001');
+      expect(result).toBeDefined();
+      expect((result as any).courseTitle).toBe('PAYGW Fundamentals');
+    });
+  });
