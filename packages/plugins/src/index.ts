@@ -49,6 +49,7 @@ export type {
   MedicareSurchargeThreshold,
   PaygiConfig,
   PenaltyConfig,
+  SgcNewRegimeConfig,
 } from './types.js';
 
 // Plugin loader
