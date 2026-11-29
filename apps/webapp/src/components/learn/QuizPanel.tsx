@@ -24,7 +24,7 @@ interface QuizQuestion {
 
 interface QuizPanelProps {
   quizQuestionsJson: string | null | undefined;
-  onComplete: (score: number) => void;
+  onComplete: (score?: number) => void;
   isCompleted: boolean;
   isPending?: boolean;
 }
@@ -62,8 +62,8 @@ export function QuizPanel({
     }
     return (
       <div className="pt-4 border-t">
-        <Button onClick={() => onComplete(100)} disabled={isPending} loading={isPending}>
-          Mark Complete
+        <Button onClick={() => onComplete(undefined)} disabled={isPending} loading={isPending}>
+          Mark as Read
         </Button>
       </div>
     );

@@ -120,18 +120,18 @@ export const TOOLTIP_CONTENT: Record<string, TooltipEntry> = {
     description: 'PAYG tax withheld from employee salary and wages per ATO tax tables.',
   },
   'bas-w3': {
-    title: 'W3 — ABN Withholding',
+    title: 'W3 — Other Amounts Withheld',
     description:
-      'Amounts withheld from payments to contractors who did not quote an ABN (47% withholding rate).',
+      'Amounts withheld from payments other than salary and wages (e.g. investment income where no TFN was quoted).',
   },
   'bas-w4': {
-    title: 'W4 — Total PAYGW',
-    description: 'W2 + W3. Total PAYG withholding to be remitted to the ATO.',
+    title: 'W4 — No-ABN Withholding',
+    description:
+      'Amounts withheld from payments where no ABN was quoted (47% withholding rate). The total PAYG withholding is W5, not W4.',
   },
   'bas-w5': {
-    title: 'W5 — Voluntary Agreement',
-    description:
-      'Amounts withheld under a voluntary agreement between payer and payee (e.g. contractor withholding).',
+    title: 'W5 — Total PAYGW Withheld',
+    description: 'Total PAYG withholding for the period (W2 + W4 + W3) to be remitted to the ATO.',
   },
 
   // ── BAS Labels ────────────────────────────────────────────────
@@ -144,10 +144,14 @@ export const TOOLTIP_CONTENT: Record<string, TooltipEntry> = {
     description:
       'GST paid on purchases (1/11 of G19). This is the input tax credit you can claim back.',
   },
+  'bas-1c': {
+    title: '1C — Net WET Payable',
+    description: 'Wine equalisation tax payable for the period (enters 8A).',
+  },
   'bas-5a': {
-    title: '5A — PAYG Instalment Credit',
+    title: '5A — PAYG Instalment Payable',
     description:
-      'Credit for PAYG income tax instalments paid. Reduces the amount payable on the BAS.',
+      'PAYG income tax instalment payable for the period (T11 under the rate method, T9 under the amount method). Added into 8A.',
   },
   'bas-5b': {
     title: '5B — Variation Credit',
@@ -162,10 +166,58 @@ export const TOOLTIP_CONTENT: Record<string, TooltipEntry> = {
     title: '6B — Deferred Credit',
     description: 'Deferred credit amount from a prior period being applied to this BAS.',
   },
-  'bas-7c': {
-    title: '7C — Fuel Tax Credit Litres',
+  'bas-t1': {
+    title: 'T1 — Instalment Income',
     description:
-      'Total eligible litres of fuel for fuel tax credit claims (off-road, heavy vehicle, etc.).',
+      'Instalment income for the quarter — the base the PAYG instalment is calculated on.',
+  },
+  'bas-t2': {
+    title: 'T2 — Instalment Rate',
+    description:
+      'ATO-notified instalment rate. The instalment is T1 × T2 (T11) unless you vary it.',
+  },
+  'bas-t4': {
+    title: 'T4 — Variation Reason Code',
+    description:
+      'Reason code for varying the instalment. T4 is a code, not an amount — the calculated instalment is T11.',
+  },
+  'bas-t9': {
+    title: 'T9 — Varied Instalment Amount',
+    description: 'Varied instalment amount you chose instead of the ATO-calculated amount.',
+  },
+  'bas-f1': {
+    title: 'F1 — FBT Instalment',
+    description: 'ATO-notified fringe benefits tax instalment for the period.',
+  },
+  'bas-f2': {
+    title: 'F2 — Estimated Total FBT',
+    description: 'Estimated total fringe benefits tax for the FBT year.',
+  },
+  'bas-f3': {
+    title: 'F3 — Varied FBT Amount',
+    description: 'Varied FBT instalment amount you chose instead of the ATO-notified instalment.',
+  },
+  'bas-7a': {
+    title: '7A — LCT Payable',
+    description: 'Luxury car tax payable on cars above the threshold (also shown as 1E).',
+  },
+  'bas-7b': {
+    title: '7B — LCT Refundable',
+    description: 'Luxury car tax refundable (also shown as 1F).',
+  },
+  'bas-7c': {
+    title: '7C — Fuel Tax Credit Over-Claim',
+    description:
+      'Fuel tax credit over-claim in dollars for the period (enters 8A). Eligible litres are recorded separately — litres are not 7C.',
+  },
+  'bas-7d': {
+    title: '7D — Fuel Tax Credit',
+    description: 'Fuel tax credit amount claimed for the period (enters 8B).',
+  },
+  'bas-label9': {
+    title: 'Label 9 — Total Payable',
+    description:
+      'Total amount payable on this BAS: 8A − 8B, where 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C and 8B = 1B + 1D + 1F + 5B + 6B + 7D.',
   },
 
   // ── Obligation Types ──────────────────────────────────────────
@@ -182,7 +234,7 @@ export const TOOLTIP_CONTENT: Record<string, TooltipEntry> = {
   'obligation-super': {
     title: 'Super Guarantee',
     description:
-      'Employer super contributions (11.5% for FY2025). Due within 28 days of the end of each quarter.',
+      'Employer super contributions (12% from 1 July 2025). Due within 28 days of the end of each quarter.',
   },
   'obligation-fbt': {
     title: 'FBT Obligation',
