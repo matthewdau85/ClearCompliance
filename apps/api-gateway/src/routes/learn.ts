@@ -212,12 +212,14 @@ export async function learnRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/learn/seed',
     {
-      schema: { tags: ['learn'], summary: 'Seed compliance training courses (admin)' },
+      schema: { tags: ['learn'], summary: 'Seed or refresh compliance training courses (admin)' },
     },
     async (request) => {
       const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
       const service = new ClearLearnService(fastify.prisma);
-      const result = await service.seedCourses();
+      // Refresh (not seed-only): upserts by slug, so corrections to the
+      // seed content reach databases that were seeded earlier.
+      const result = await service.refreshSeededContent();
 
       const auditService = new AuditLogService(fastify.prisma);
       await auditService.emitAuditEvent({
