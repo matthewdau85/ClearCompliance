@@ -32,6 +32,7 @@ import {
   ChevronDown,
   ChevronRight,
   CheckCircle,
+  Clock,
   Calculator,
   Wallet,
   ArrowLeftRight,
@@ -57,6 +58,7 @@ const PAGE_SECTIONS: SectionConfig[] = [
   { id: 'periods', icon: Calendar, color: 'text-indigo-600' },
   { id: 'ledger', icon: BookOpen, color: 'text-green-600' },
   { id: 'bas', icon: Receipt, color: 'text-orange-600' },
+  { id: 'bas-deadlines', icon: Clock, color: 'text-red-500' },
   { id: 'evidence', icon: FileText, color: 'text-purple-600' },
   { id: 'obligations', icon: CheckCircle, color: 'text-teal-600' },
   { id: 'alerts', icon: AlertTriangle, color: 'text-red-600' },
@@ -263,8 +265,8 @@ export function HelpPage() {
               },
               {
                 step: '4',
-                title: 'Lodge BAS',
-                desc: 'Prepare and lodge your BAS with auto-payment tracking.',
+                title: 'Prepare BAS for Lodgement',
+                desc: 'Prepare and review your BAS, then lodge it via the ATO Business Portal or your tax agent. ClearCompliance prepares the return — it does not lodge it.',
               },
             ].map((item) => (
               <div key={item.step} className="flex gap-3">
@@ -348,7 +350,7 @@ export function HelpPage() {
       {/* Footer */}
       <div className="text-center py-8 border-t">
         <p className="text-sm text-muted-foreground">
-          ClearCompliance v1.0 &mdash; Tax obligations. Clearly handled.
+          ClearCompliance v{__APP_VERSION__} &mdash; Tax obligations. Clearly handled.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           Need more help? Each page has a contextual help button (

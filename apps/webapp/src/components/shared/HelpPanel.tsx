@@ -267,7 +267,7 @@ const HELP_CONTENT: Record<string, HelpContent> = {
   bas: {
     title: 'Business Activity Statement (BAS)',
     purpose:
-      'Prepare, lodge, and auto-pay BAS returns. The system aggregates PAYGW and GST from your ledger entries and maps each BAS field to its source transactions for full traceability. AI forecast integration predicts next-period BAS amounts using linear regression on historical locked periods.',
+      'Prepare BAS returns for lodgement. The system aggregates PAYGW and GST from your ledger entries and maps each BAS field to its source transactions for full traceability. Lodgement itself happens outside ClearCompliance (ATO Business Portal or your tax agent). AI forecast integration predicts next-period BAS amounts using linear regression on historical locked periods.',
     requiredInputs: [{ field: 'Period', description: 'A LOCKED period to prepare the BAS from' }],
     definitions: {
       W1: 'Total salary, wages and other payments (gross payroll).',
@@ -289,6 +289,31 @@ const HELP_CONTENT: Record<string, HelpContent> = {
     ],
     acceptanceConditions:
       'BAS is ready to lodge when all fields reconcile to source entries and the period is LOCKED.',
+  },
+  'bas-deadlines': {
+    title: 'BAS Deadlines & What If You Are Late',
+    purpose:
+      'Every BAS and super deadline that matters, what happens when you miss one, and what to do about it. Quarterly BAS is due 28 October, 28 February, 28 April and 28 July; monthly BAS is due on the 21st of the following month. Super was due 28 days after quarter end; from 1 July 2026 Payday Super replaces the quarterly super deadlines — see the ClearLearn Payday Super course.',
+    requiredInputs: undefined,
+    definitions: {
+      'Quarterly BAS':
+        'Due 28 October (Q1), 28 February (Q2), 28 April (Q3), 28 July (Q4). If a due date falls on a weekend or public holiday, it moves to the next business day.',
+      'Monthly BAS': 'Due on the 21st of the following month (e.g. January BAS due 21 February).',
+      GIC: 'General Interest Charge — accrues from day 1 late, compounds daily, and is not tax-deductible for amounts incurred on or after 1 July 2025.',
+      'Failure to Lodge':
+        '$330 per 28-day period, up to 5 periods ($1,650 maximum for small entities).',
+      'Default Assessment':
+        'If you do not lodge, the ATO lodges for you — estimating from prior periods and third-party data, usually high. Lodging the correct BAS replaces it.',
+      'Lockdown DPN':
+        'If the BAS is more than 3 months late, a Director Penalty Notice can make directors personally liable with no escape — lodge on time even if you cannot pay.',
+    },
+    commonMistakes: [
+      'Waiting until you can pay before lodging — lodging late is worse than paying late',
+      'Assuming a missed deadline only costs GIC — failure-to-lodge penalties and DPN risk stack on top',
+      'Ignoring a default assessment instead of lodging the correct BAS to displace it',
+    ],
+    acceptanceConditions:
+      'BAS lodged by its due date; if late, lodged as soon as possible with a payment plan or agent advice in train.',
   },
   ai: {
     title: 'AI Compliance Tools',
@@ -667,6 +692,66 @@ const HELP_CONTENT: Record<string, HelpContent> = {
     ],
     acceptanceConditions:
       'Token is active, correctly scoped to the audit period, and provides read-only access only.',
+  },
+  'regulator-tokens': {
+    title: 'Regulator Tokens',
+    purpose:
+      'Issue and manage read-only access tokens for ATO auditors and other regulators. A token lets an auditor view your compliance data without a user login and without any ability to change records. This page is owner-only: only the organisation owner can issue or revoke tokens.',
+    requiredInputs: [
+      {
+        field: 'Token Name',
+        description: 'Descriptive label for the token (e.g. "ATO Audit Q3 2026")',
+      },
+      {
+        field: 'Expiry',
+        description: 'Token expiration date — should match the audit engagement period',
+      },
+    ],
+    definitions: {
+      'Regulator Token': 'A read-only JWT token that grants an auditor access to compliance data.',
+      'Read-Only Access':
+        'Token holders can view compliance data but cannot create, update, or delete any records.',
+      'One-Time Display':
+        'The full token value is shown once, immediately after issue. It cannot be retrieved again — copy and store it then.',
+      Expiry: 'Tokens automatically become invalid after their expiration date.',
+      Revocation:
+        'Manually invalidate a token before its expiry date if access is no longer needed.',
+      'Last Used / Uses':
+        'When the token was last used and how many times, so you can tell whether an audit is actually using it.',
+    },
+    commonMistakes: [
+      'Not saving the token when it is first shown — it cannot be retrieved again',
+      'Setting token expiry too far in the future — use the audit engagement end date',
+      'Not revoking tokens after the audit is complete',
+      'Issuing tokens with broader access than the regulator requires',
+    ],
+    acceptanceConditions:
+      'Token is active, correctly scoped to the audit period, and provides read-only access only.',
+  },
+  'ato-monitor': {
+    title: 'ATO Monitor',
+    purpose:
+      'Watch ATO web pages for changes and check the health of the ATO pages ClearCompliance tracks. Add the ATO URLs you care about, trigger a check on demand, and review the event history when a page changes. This page is owner-only.',
+    requiredInputs: [
+      { field: 'Monitored URL', description: 'The ATO page URL to watch for changes' },
+      { field: 'Check', description: 'Trigger a manual check, or wait for the scheduled check' },
+    ],
+    definitions: {
+      Healthy: 'The monitored page was reached and its content matches the last known version.',
+      Changed:
+        'The monitored page content changed since the last check — review the event to see what moved.',
+      Error:
+        'The page could not be reached or checked — it may be down, moved, or blocking automated checks.',
+      'Event History':
+        'The log of past checks: when each ran, what it found, and whether the page changed.',
+    },
+    commonMistakes: [
+      'Monitoring a page that requires login — only public ATO pages can be checked',
+      'Ignoring a "Changed" event on a page whose rates or thresholds feed your BAS figures',
+      'Adding the same URL twice instead of checking the existing monitor',
+    ],
+    acceptanceConditions:
+      'Each monitored URL has a recent successful check, and any "Changed" event has been reviewed.',
   },
   profile: {
     title: 'User Profile',
