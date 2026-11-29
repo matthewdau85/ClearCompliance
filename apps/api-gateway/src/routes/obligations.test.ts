@@ -350,3 +350,93 @@ describe('Obligation Routes', () => {
     });
   });
 });
+
+describe('POST /obligations/:id/calculate-gic (PR2 hardening)', () => {
+  let app: FastifyInstance;
+  let prismaMock: ReturnType<typeof createPrismaMock>;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    prismaMock = createPrismaMock();
+    app = createApp(prismaMock);
+    await app.ready();
+  });
+
+  const overdueObligation = {
+    id: 'obl-1',
+    organisationId: 'org-1',
+    status: 'OVERDUE',
+    amountCents: 100000, // $1,000 principal
+    dueDate: new Date('2026-10-01T00:00:00Z'),
+    period: { periodType: 'QUARTERLY', startDate: new Date('2026-10-01'), endDate: new Date('2026-12-31') },
+  };
+
+  it('uses the ATO-published quarterly rate and returns rate + as-at on the figure', async () => {
+    prismaMock.obligation.findFirst.mockResolvedValue(overdueObligation);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/obligations/obl-1/calculate-gic',
+      payload: { asAtDate: '2026-11-15T00:00:00Z' },
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    // Oct–Dec 2026 published GIC: 11.51% annual, 0.03153425% daily
+    expect(body.gic.annualRate).toBe(0.1151);
+    expect(body.gic.dailyRate).toBe(0.0003153425);
+    expect(body.gic.ratePeriod).toEqual({
+      effectiveFrom: '2026-10-01',
+      effectiveTo: '2026-12-31',
+    });
+    expect(body.gic.asAt).toBe('2026-11-15');
+    expect(body.gic.gicAmountCents).toBeGreaterThan(0);
+    expect(body.gic.daysOverdue).toBe(45);
+  });
+
+  it('ignores a caller-supplied gicAnnualRate override', async () => {
+    prismaMock.obligation.findFirst.mockResolvedValue(overdueObligation);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/obligations/obl-1/calculate-gic',
+      payload: { asAtDate: '2026-11-15T00:00:00Z', gicAnnualRate: 0.99 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    // 99% was asked for; the published 11.51% must be what is charged.
+    expect(body.gic.annualRate).toBe(0.1151);
+    expect(body.gic.dailyRate).toBe(0.0003153425);
+  });
+
+  it('fails closed when the ATO has not published the quarter yet', async () => {
+    prismaMock.obligation.findFirst.mockResolvedValue(overdueObligation);
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/obligations/obl-1/calculate-gic',
+      payload: { asAtDate: '2027-01-15T00:00:00Z' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.message).toMatch(/No published GIC rate for 2027-01-15/);
+    expect(body.message).not.toMatch(/gicAnnualRate/);
+  });
+
+  it('still requires an OVERDUE obligation', async () => {
+    prismaMock.obligation.findFirst.mockResolvedValue({
+      ...overdueObligation,
+      status: 'PENDING',
+    });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/obligations/obl-1/calculate-gic',
+      payload: { asAtDate: '2026-11-15T00:00:00Z' },
+    });
+
+    expect(res.statusCode).toBe(400);
+  });
+});

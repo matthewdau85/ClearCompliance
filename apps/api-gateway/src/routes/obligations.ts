@@ -15,7 +15,11 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AuditLogService } from '../services/auditLogService.js';
-import { GicCalculator } from '@clearcompliance/shared';
+import {
+  GicCalculator,
+  ATO_GIC_QUARTERLY_RATES,
+  getGicRateForDate,
+} from '@clearcompliance/shared';
 
 const ListObligationsQuerySchema = z.object({
   periodId: z.string().optional(),
@@ -489,7 +493,10 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
    * POST /obligations/:id/calculate-gic
    *
    * Calculate General Interest Charge (GIC) for an overdue obligation.
-   * Uses current ATO GIC rate (11.22% p.a. for 2025-26 Q3).
+   * Uses the ATO-published quarterly GIC rate for the calculation date
+   * (11.51% p.a. for Oct–Dec 2026). When the caller does not supply an
+   * explicit rate and the ATO has not published the rate for that
+   * quarter yet, this returns 400 instead of charging a stale rate.
    * Updates the obligation's GIC fields.
    */
   fastify.post(
@@ -509,7 +516,6 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
           type: 'object',
           properties: {
             asAtDate: { type: 'string', format: 'date-time' },
-            gicAnnualRate: { type: 'number', minimum: 0, maximum: 1 },
           },
         },
       },
@@ -519,7 +525,6 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
       const { id } = request.params as { id: string };
       const body = (request.body ?? {}) as {
         asAtDate?: string;
-        gicAnnualRate?: number;
       };
 
       const obligation = await fastify.prisma.obligation.findFirst({
@@ -537,14 +542,35 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
         });
       }
 
-      // Default to 2025-26 Q3 GIC rate: 11.22% p.a.
-      const annualRate = body.gicAnnualRate ?? 0.1122;
+      // GIC rate: ALWAYS the ATO-published quarterly rate for the
+      // calculation date. A caller-supplied rate override was previously
+      // accepted here (and a hardcoded 11.22% fallback before that,
+      // which matches no published quarter — Jan–Mar 2026 was 10.65%).
+      // Both let the wrong rate be charged silently, so the override is
+      // removed: if the ATO has not published the quarter's rate yet,
+      // the caller gets a 400 and must retry once it is published.
+      // The quarterly table applies each quarter's own published daily
+      // rate (a debt spanning a quarter boundary accrues at each
+      // quarter's rate) — never annualRate / 365 recomputed here.
+      const asAt = body.asAtDate ? new Date(body.asAtDate) : new Date();
+      const publishedRate = getGicRateForDate(asAt, ATO_GIC_QUARTERLY_RATES);
+      if (!publishedRate) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message:
+            `No published GIC rate for ${asAt.toISOString().slice(0, 10)}: ` +
+            `the ATO has not published the rate for that quarter yet. ` +
+            `Retry once published.`,
+        });
+      }
+      const annualRate = publishedRate.annualRate;
+      const rates = ATO_GIC_QUARTERLY_RATES;
       const calc = new GicCalculator({
         annualRate,
-        dailyRate: annualRate / 365,
+        dailyRate: publishedRate.dailyRate,
+        rates,
       });
 
-      const asAt = body.asAtDate ? new Date(body.asAtDate) : new Date();
       const gicResult = calc.calculateBetweenDates(
         obligation.amountCents,
         obligation.dueDate,
@@ -579,6 +605,12 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
           gicAmountCents: gicResult.gicAmountCents,
           gicDaysOverdue: gicResult.daysOverdue,
           annualRate,
+          dailyRate: publishedRate.dailyRate,
+          ratePeriod: {
+            effectiveFrom: publishedRate.effectiveFrom,
+            effectiveTo: publishedRate.effectiveTo,
+          },
+          asAt: asAt.toISOString().slice(0, 10),
         },
       });
 
@@ -590,6 +622,15 @@ export const obligationsRoutes: FastifyPluginAsync = async (fastify) => {
           totalPayableCents: gicResult.totalPayableCents,
           daysOverdue: gicResult.daysOverdue,
           annualRate: gicResult.annualRate,
+          // Rate + as-at on every GIC figure: the published daily rate
+          // actually applied, the quarter it came from, and the date
+          // the calculation was run as at.
+          dailyRate: publishedRate.dailyRate,
+          ratePeriod: {
+            effectiveFrom: publishedRate.effectiveFrom,
+            effectiveTo: publishedRate.effectiveTo,
+          },
+          asAt: asAt.toISOString().slice(0, 10),
           compounded: gicResult.compounded,
         },
       };
