@@ -589,7 +589,7 @@ export function BasPage() {
       )
       .map((bas: any) => ({
         period: formatDate(bas.periodStart),
-        PAYGW: bas.w4TotalPAYGWCents || 0,
+        PAYGW: bas.w5VoluntaryAgreementCents || 0, // W5 is the total withheld (PR #121); W4 is no-ABN withholding only
         GST: bas.gstPayableCents || 0,
       }));
   }, [basReturns]);
@@ -916,21 +916,21 @@ export function BasPage() {
                 </div>
                 {selectedBas.w3AbnWithholdingCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W3 ABN Withholding</dt>
+                    <dt className="text-muted-foreground">W3 Other Amounts Withheld</dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.w3AbnWithholdingCents)}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between border-t pt-2">
-                  <dt className="font-medium">W4 Total PAYGW</dt>
-                  <dd className="font-bold">{formatCurrency(selectedBas.w4TotalPAYGWCents)}</dd>
+                  <dt className="font-medium">W5 Total PAYGW Withheld</dt>
+                  <dd className="font-bold">{formatCurrency(selectedBas.w5VoluntaryAgreementCents)}</dd>
                 </div>
-                {selectedBas.w5VoluntaryAgreementCents > 0 && (
+                {selectedBas.w4TotalPAYGWCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W5 Voluntary Agreement</dt>
+                    <dt className="text-muted-foreground">W4 — No-ABN Withholding</dt>
                     <dd className="font-medium">
-                      {formatCurrency(selectedBas.w5VoluntaryAgreementCents)}
+                      {formatCurrency(selectedBas.w4TotalPAYGWCents)}
                     </dd>
                   </div>
                 )}
@@ -1592,12 +1592,8 @@ export function BasPage() {
                 <div>
                   <span className="text-lg font-semibold">Label 9 — Total Payable</span>
                   <p className="text-xs text-muted-foreground mt-1">
-                    GST payable + W4{selectedBas.t9InstalmentAmountCents > 0 ? ' + T9' : ''}
-                    {selectedBas.f1AtoInstalmentCents > 0 ? ' + F1' : ''}
-                    {(selectedBas as any).label1CNetWETPayableCents > 0 ? ' + 1C' : ''}
-                    {(selectedBas as any).label7ALCTPayableCents > 0 ? ' + 7A' : ''}
-                    {(selectedBas as any).label7BLCTRefundableCents > 0 ? ' − 7B' : ''}
-                    {selectedBas.label7DFuelTaxCreditCents > 0 ? ' − 7D' : ''}
+                    Label 9 = 8A − 8B, where 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C
+                    and 8B = 1B + 1D + 1F + 5B + 6B + 7D
                     {selectedBas.label5AInstalmentCreditCents > 0 ||
                     selectedBas.label5BVariationCreditCents > 0
                       ? ' − credits'
@@ -1809,7 +1805,7 @@ export function BasPage() {
                           <Badge variant="warning">Awaiting ATO</Badge>
                         )}
                       </td>
-                      <td className="py-3 text-right">{formatCurrency(bas.w4TotalPAYGWCents)}</td>
+                      <td className="py-3 text-right">{formatCurrency(bas.w5VoluntaryAgreementCents)}</td>
                       <td className="py-3 text-right">{formatCurrency(bas.gstPayableCents)}</td>
                       <td className="py-3 text-right font-medium">
                         {formatCurrency(bas.totalPayableCents)}
@@ -1916,8 +1912,8 @@ export function BasPage() {
               value={formatCurrency(selectedHistoryBas.gstPayableCents)}
             />
             <DetailRow
-              label="W4 Total PAYGW"
-              value={formatCurrency(selectedHistoryBas.w4TotalPAYGWCents)}
+              label="Total PAYGW Withheld (W5)"
+              value={formatCurrency(selectedHistoryBas.w5VoluntaryAgreementCents)}
             />
             <DetailRow
               label="Label 9 Total Payable"

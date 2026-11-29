@@ -336,7 +336,10 @@ function createMockPrisma(overrides?: {
           periodId: mockPeriodId,
           status: 'DRAFT',
           w2AmountWithheldCents: 40500,
-          w4TotalPAYGWCents: 40500,
+          // ATO mapping (corrected): W4 is no-ABN withholding only (0 here);
+          // the w5 column holds the W5 TOTAL withheld (summary label 4).
+          w4TotalPAYGWCents: 0,
+          w5VoluntaryAgreementCents: 40500,
           gstPayableCents: 39000,
           t9InstalmentAmountCents: 0,
           f1AtoInstalmentCents: 0,
@@ -377,15 +380,17 @@ describe('BasService', () => {
       expect(result.w1TotalSalaryWagesCents).toBe(810000);
       // W2 = sum of PAYGW_WITHHELD (3 x $135 = $405)
       expect(result.w2AmountWithheldCents).toBe(40500);
-      // W4 = W2
-      expect(result.w4TotalPAYGWCents).toBe(40500);
+      // ATO W4 = no-ABN withholding only (none here); W5 = total withheld
+      expect(result.w4TotalPAYGWCents).toBe(0);
+      // w5 column holds the ATO W5 TOTAL withheld (column name is legacy)
+      expect(result.w5VoluntaryAgreementCents).toBe(40500);
       // 1A = sum of GST_COLLECTED (3 x $130 = $390)
       expect(result.label1AGSTOnSalesCents).toBe(39000);
       // 1B = sum of GST_PAID (none)
       expect(result.label1BGSTPurchasesCents).toBe(0);
       // GST payable = 1A - 1B = $390
       expect(result.gstPayableCents).toBe(39000);
-      // Label 9 = GST payable + W4 = $390 + $405 = $795
+      // Label 9 = GST payable + W5/label 4 = $390 + $405 = $795
       expect(result.totalPayableCents).toBe(79500);
     });
 
@@ -426,9 +431,7 @@ describe('BasService', () => {
 
       // Calculated fields should have formulas
       expect(mapping.gstPayable.formula).toBe('1A - 1B');
-      expect(mapping.label9.formula).toBe(
-        'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - Label4 - 5A - 5B - 6A - 6B - 7B - 7D',
-      );
+      expect(mapping.label9.formula).toBe('Label 9 = 8A - 8B');
     });
 
     it('should require LOCKED period', async () => {
@@ -554,7 +557,7 @@ describe('BasService', () => {
       );
     });
 
-    it('should include W3 ABN withholding in W4 total', async () => {
+    it('should map ABN withholding to W4 and include it in the W5 total', async () => {
       const abnEntry = {
         id: 'entry_abn_001',
         organisationId: mockOrganisationId,
@@ -580,12 +583,14 @@ describe('BasService', () => {
 
       const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
 
-      // W3 should be the ABN withholding amount
-      expect(result.w3AbnWithholdingCents).toBe(5000);
-      // W4 = W2 + W3 = 40500 + 5000 = 45500
-      expect(result.w4TotalPAYGWCents).toBe(45500);
-      // Label 9 should include the updated W4
-      expect(result.totalPayableCents).toBe(39000 + 45500); // gstPayable + W4
+      // ATO W3 = other withholding (no entry type exists) — ABN withholding is W4
+      expect(result.w3AbnWithholdingCents).toBe(0);
+      // W4 = ABN withholding only = 5000; W5 = W2 + W4 = 40500 + 5000 = 45500
+      expect(result.w4TotalPAYGWCents).toBe(5000);
+      // w5 column holds the ATO W5 TOTAL withheld (column name is legacy)
+      expect(result.w5VoluntaryAgreementCents).toBe(45500);
+      // Label 9 should include the updated W5 total
+      expect(result.totalPayableCents).toBe(39000 + 45500); // gstPayable + W5
     });
 
     it('should set paymentDueDate based on period type and end date', async () => {
@@ -813,7 +818,8 @@ describe('BasService', () => {
             periodId: mockPeriodId,
             status: 'DRAFT',
             w2AmountWithheldCents: 12345,
-            w4TotalPAYGWCents: 12345,
+            w4TotalPAYGWCents: 0, // ATO W4 — no ABN withholding here
+            w5VoluntaryAgreementCents: 12345, // W5 total withheld — what lodgeAndPay pays
             gstPayableCents: 67890,
             t9InstalmentAmountCents: 0,
             f1AtoInstalmentCents: 0,
@@ -1002,7 +1008,7 @@ describe('BasService', () => {
 
       const paygwDesc = ledgerCreateMock.mock.calls[0][0].data.description;
       expect(paygwDesc).toContain('BAS payment');
-      expect(paygwDesc).toContain('PAYGW W4');
+      expect(paygwDesc).toContain('PAYGW total withheld W5 / summary label 4');
       expect(paygwDesc).toContain('Ref:');
 
       const gstDesc = ledgerCreateMock.mock.calls[1][0].data.description;
@@ -1027,6 +1033,7 @@ describe('BasService', () => {
             status: 'DRAFT',
             w2AmountWithheldCents: 0, // No PAYGW
             w4TotalPAYGWCents: 0,
+            w5VoluntaryAgreementCents: 0, // W5 total withheld
             gstPayableCents: 39000,
             t9InstalmentAmountCents: 0,
             f1AtoInstalmentCents: 0,
@@ -1067,7 +1074,8 @@ describe('BasService', () => {
             periodId: mockPeriodId,
             status: 'DRAFT',
             w2AmountWithheldCents: 40500,
-            w4TotalPAYGWCents: 40500,
+            w4TotalPAYGWCents: 0, // ATO W4 — no ABN withholding here
+            w5VoluntaryAgreementCents: 40500, // W5 total withheld — what lodgeAndPay pays
             gstPayableCents: 0, // No GST
             t9InstalmentAmountCents: 0,
             f1AtoInstalmentCents: 0,
