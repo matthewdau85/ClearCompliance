@@ -117,6 +117,19 @@ export {
 } from './gicCalculator.js';
 
 export {
+  getFtlPenaltyUnit,
+  getFtlMaxPeriods,
+  failureToLodgePenalty,
+  failureToLodgePenaltyFromConfig,
+  FTL_SIZE_MULTIPLIERS,
+  FtlPenaltyError,
+  type FtlPenaltyConfig,
+  type FtlEntitySize,
+  type FailureToLodgePenaltyInput,
+  type FailureToLodgePenaltyResult,
+} from './ftlPenalty.js';
+
+export {
   SgcCalculator,
   SgcCalculationError,
   type SgcInput,

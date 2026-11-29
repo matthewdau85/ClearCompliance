@@ -253,7 +253,7 @@ describe('ClearLearnService', () => {
       expect(lessonUpdate).toHaveBeenCalledTimes(62);
     });
 
-    it('writes the corrected 2025-26 content into existing lessons', async () => {
+    it('writes the corrected 2026-27 content into existing lessons', async () => {
       const { prisma, lessonUpdate } = createRefreshMockPrisma();
       const service = new ClearLearnService(prisma);
 
@@ -277,15 +277,33 @@ describe('ClearLearnService', () => {
       expect(lct).toBeDefined();
       expect(lct.content).toContain('Key Facts (2025-26)');
 
-      // Stale FTL penalty figures are gone from every lesson
+      // Stale FTL penalty figures are gone from every lesson:
+      // $313/$1,565 was the pre-1-Jul-2025 unit, $330/$1,650 the
+      // 2025-26 unit. The current unit is $364 from 1 Jul 2026
+      // (small-entity max $1,820). See ftlPenalty.ts — the year
+      // plugin's penaltyConfig is the source of truth for computed
+      // penalties; these lessons quote it in prose.
       for (const data of updateCalls) {
         if (typeof data.content === 'string') {
           expect(data.content).not.toContain('$313');
           expect(data.content).not.toContain('$1,565');
+          expect(data.content).not.toContain('$330');
+          // NOTE: '$1,650' still appears in the Cost of Tax Debt lesson's
+          // GIC worked example ($15,000 + $1,650 GIC) — that example's
+          // figures are stale in a different way (correct 1-year GIC is
+          // $1,830) and belong to the tax-debt PR3, not this change.
+          // Guard only the FTL phrasings here:
+          expect(data.content).not.toContain('($1,650 max for small entities)');
+          expect(data.content).not.toContain('= $1,650 for small entities');
         }
       }
       const costOfDebt = updateCalls.find((d: any) => d.content?.startsWith('# The Cost of Tax Debt'));
-      expect(costOfDebt.content).toContain('$330 per 28-day period');
+      expect(costOfDebt.content).toContain('$364 per 28-day period');
+      expect(costOfDebt.content).toContain('$1,820 max for small entities');
+      const missedDeadline = updateCalls.find((d: any) =>
+        d.content?.startsWith('# What Happens When You Miss a Deadline'),
+      );
+      expect(missedDeadline.content).toContain('$364 per 28-day period');
     });
 
     it('creates courses and lessons that do not exist yet', async () => {

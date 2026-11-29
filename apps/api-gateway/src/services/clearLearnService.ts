@@ -309,6 +309,16 @@ export class ClearLearnService {
  * Module B (sortOrder 5-9): Platform Mastery
  * Module C (sortOrder 10-16): Tax Fundamentals
  * Module D (sortOrder 17-20): Compliance & Best Practices
+ *
+ * FIGURES SOURCE OF TRUTH: penalty and rate figures quoted in lesson
+ * prose are static text — they do NOT read from the year plugin at
+ * runtime. When a figure changes (e.g. the FTL penalty unit $330 →
+ * $364 from 1 Jul 2026), update the prose here AND the guard test in
+ * clearLearnService.test.ts ('writes the corrected content'), which
+ * fails if a superseded figure reappears. Computed penalties must use
+ * `failureToLodgePenalty` from @clearcompliance/shared, which reads
+ * the unit from the year plugin's penaltyConfig — never hardcode the
+ * unit in calculation code.
  */
 function getClearLearnCourseData() {
   return [
@@ -349,7 +359,7 @@ function getClearLearnCourseData() {
           sortOrder: 2,
           estimatedMinutes: 8,
           content:
-            "# The Cost of Tax Debt\n\n## General Interest Charge (GIC)\n\nThe ATO charges GIC on all late tax payments:\n- **Rate**: ~11% per annum (updated quarterly, base rate + 7%)\n- **Compounds daily**: Not simple interest\n- **Not tax-deductible**: Unlike normal business interest\n\n## Penalties\n\nOn top of GIC, the ATO can impose administrative penalties:\n\n| Offence | Penalty |\n|---------|--------|\n| Failure to lodge on time | $330 per 28-day period, up to 5 periods ($1,650 max for small entities) |\n| Shortfall — lack of reasonable care | 25% of shortfall |\n| Shortfall — recklessness | 50% of shortfall |\n| Shortfall — intentional disregard | 75% of shortfall |\n| SG Charge (late super) | Shortfall + 10% interest + $20/employee/quarter |\n\n## Real-World Example\n\nA cafe with 5 employees owes $15,000 PAYGW for one quarter:\n- After 1 year: $15,000 + $1,650 GIC = **$16,650**\n- After 2 years: $15,000 + $3,630 GIC = **$18,630**\n- With 25% penalty: + $3,750 = **$22,380**\n\nThat's 49% more than the original debt in just 2 years.",
+            "# The Cost of Tax Debt\n\n## General Interest Charge (GIC)\n\nThe ATO charges GIC on all late tax payments:\n- **Rate**: ~11% per annum (updated quarterly, base rate + 7%)\n- **Compounds daily**: Not simple interest\n- **Not tax-deductible**: Unlike normal business interest\n\n## Penalties\n\nOn top of GIC, the ATO can impose administrative penalties:\n\n| Offence | Penalty |\n|---------|--------|\n| Failure to lodge on time | $364 per 28-day period, up to 5 periods ($1,820 max for small entities) |\n| Shortfall — lack of reasonable care | 25% of shortfall |\n| Shortfall — recklessness | 50% of shortfall |\n| Shortfall — intentional disregard | 75% of shortfall |\n| SG Charge (late super) | Shortfall + 10% interest + $20/employee/quarter |\n\n## Real-World Example\n\nA cafe with 5 employees owes $15,000 PAYGW for one quarter:\n- After 1 year: $15,000 + $1,650 GIC = **$16,650**\n- After 2 years: $15,000 + $3,630 GIC = **$18,630**\n- With 25% penalty: + $3,750 = **$22,380**\n\nThat's 49% more than the original debt in just 2 years.",
           quizQuestions: JSON.stringify([
             {
               question: 'What is the approximate annual rate of ATO General Interest Charge?',
@@ -472,7 +482,7 @@ function getClearLearnCourseData() {
           sortOrder: 4,
           estimatedMinutes: 6,
           content:
-            "# What Happens When You Miss a Deadline\n\n## Escalation Path\n\n1. **Day 1 late**: GIC starts accruing\n2. **1 month late**: Failure to lodge penalty ($330 per 28-day period, up to 5 periods = $1,650 for small entities)\n3. **3 months late**: ATO may issue default assessment (they estimate your BAS — usually high)\n4. **3+ months late**: Lockdown DPN territory — directors personally liable with no escape\n5. **Ongoing**: ATO may garnishee bank accounts, register liens, initiate wind-up proceedings\n\n## Default Assessments\n\nIf you don't lodge, the ATO will lodge for you — and they won't be generous:\n- They estimate based on prior periods, industry benchmarks, and third-party data\n- You must lodge the correct BAS to displace the default\n- GIC and penalties apply from the original due date\n\n## Prevention Checklist\n\n- [ ] Auto-sweep enabled for all tax types\n- [ ] Deadline alerts configured (14-day and 7-day reminders)\n- [ ] BAS prepared and reviewed before due date\n- [ ] Super paid within 28 days of quarter end\n- [ ] Evidence packs generated for each lodged period",
+            "# What Happens When You Miss a Deadline\n\n## Escalation Path\n\n1. **Day 1 late**: GIC starts accruing\n2. **1 month late**: Failure to lodge penalty ($364 per 28-day period, up to 5 periods = $1,820 for small entities)\n3. **3 months late**: ATO may issue default assessment (they estimate your BAS — usually high)\n4. **3+ months late**: Lockdown DPN territory — directors personally liable with no escape\n5. **Ongoing**: ATO may garnishee bank accounts, register liens, initiate wind-up proceedings\n\n## Default Assessments\n\nIf you don't lodge, the ATO will lodge for you — and they won't be generous:\n- They estimate based on prior periods, industry benchmarks, and third-party data\n- You must lodge the correct BAS to displace the default\n- GIC and penalties apply from the original due date\n\n## Prevention Checklist\n\n- [ ] Auto-sweep enabled for all tax types\n- [ ] Deadline alerts configured (14-day and 7-day reminders)\n- [ ] BAS prepared and reviewed before due date\n- [ ] Super paid within 28 days of quarter end\n- [ ] Evidence packs generated for each lodged period",
         },
       ],
     },
