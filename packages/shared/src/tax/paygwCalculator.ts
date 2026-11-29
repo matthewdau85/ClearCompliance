@@ -199,6 +199,15 @@ export class PaygwCalculator {
         const stslRates = input.claimsTaxFreeThreshold
           ? this.plugin.stslRatesTft
           : this.plugin.stslRatesNoTft;
+        // Fail closed: an empty rate list would otherwise silently
+        // return a 0% study-loan component (findStslRate falls back
+        // to 0), understating withholding for HELP/SFSS debtors.
+        if (!stslRates || stslRates.length === 0) {
+          throw new PaygwCalculationError(
+            'No STSL rates for this tax year — cannot calculate the study-loan component. ' +
+              'The plugin must supply stslRatesTft/stslRatesNoTft or stslCoefficientTables.',
+          );
+        }
         const stslRate = this.findStslRate(stslRates, x);
         weeklyStsl = stslRate * x;
       }
@@ -268,10 +277,15 @@ export class PaygwCalculator {
   /**
    * Get coefficient table for scale.
    * Scale 2 = tax-free threshold claimed, Scale 1 = not claimed.
+   *
+   * Matches the scale segment of the table id EXACTLY
+   * (`tableId.split('_')[0] === scaleId`). A substring match
+   * (`tableId.includes(scaleId)`) would let a decoy table such as
+   * SCALE12_2026 shadow SCALE1_2026 whenever it is listed first.
    */
   private getTable(claimsTaxFreeThreshold: boolean): CoefficientTable | undefined {
     const scaleId = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
-    return this.plugin.coefficientTables.find((t) => t.tableId.includes(scaleId));
+    return this.plugin.coefficientTables.find((t) => t.tableId.split('_')[0] === scaleId);
   }
 
   /**
