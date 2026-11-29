@@ -342,6 +342,8 @@ export class ClearLearnService {
             estimatedMinutes: course.estimatedMinutes,
             sortOrder: course.sortOrder,
             isPublished: course.isPublished,
+            reviewedAt: course.reviewedAt ? new Date(course.reviewedAt) : null,
+            appliesToTaxYear: course.appliesToTaxYear,
           },
         });
         courseId = existing.id;
@@ -391,7 +393,7 @@ export class ClearLearnService {
 }
 
 /**
- * Built-in compliance training course content — 20 courses
+ * Built-in compliance training course content — 21 courses
  *
  * Module A (sortOrder 1-4): Tax Debt Prevention & Management (PROMINENT)
  * Module B (sortOrder 5-9): Platform Mastery
@@ -413,6 +415,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 30,
       sortOrder: 1,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'what-is-tax-debt',
@@ -484,6 +488,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 2,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'why-set-aside-immediately',
@@ -529,6 +535,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 3,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'bas-due-dates',
@@ -544,7 +552,7 @@ function getClearLearnCourseData() {
           sortOrder: 2,
           estimatedMinutes: 6,
           content:
-            "# Super Guarantee Deadlines\n\n## Quarterly Payment Dates\n\n| Quarter | Period | Due Date |\n|---------|--------|----------|\n| Q1 | July-September | 28 October |\n| Q2 | October-December | 28 January |\n| Q3 | January-March | 28 April |\n| Q4 | April-June | 28 July |\n\n## What Happens If You're Late\n\n1. **SG Charge applies**: Calculated on total salary (not just OTE)\n2. **Nominal interest**: 10% per annum from original due date\n3. **Admin fee**: $20 per employee per quarter\n4. **Not tax-deductible**: Unlike timely super payments\n5. **Must lodge SG Charge statement**: Additional ATO reporting\n\n## Super Guarantee Charge vs Regular Super\n\n| | Regular SG | SG Charge |\n|---|-----------|----------|\n| Base | OTE | Total salary |\n| Tax deductible | Yes | No |\n| Paid to | Super fund | ATO |\n| Interest | None | 10% p.a. |",
+            "# Super Guarantee Deadlines\n\n## Quarterly Payment Dates\n\n| Quarter | Period | Due Date |\n|---------|--------|----------|\n| Q1 | July-September | 28 October |\n| Q2 | October-December | 28 January |\n| Q3 | January-March | 28 April |\n| Q4 | April-June | 28 July |\n\n## What Happens If You're Late\n\n1. **SG Charge applies**: Calculated on total salary (not just OTE)\n2. **Nominal interest**: 10% per annum from original due date\n3. **Admin fee**: $20 per employee per quarter\n4. **Not tax-deductible**: Unlike timely super payments\n5. **Must lodge SG Charge statement**: Additional ATO reporting\n\n## Super Guarantee Charge vs Regular Super\n\n| | Regular SG | SG Charge |\n|---|-----------|----------|\n| Base | OTE | Total salary |\n| Tax deductible | Yes | No |\n| Paid to | Super fund | ATO |\n| Interest | None | 10% p.a. |\n\n## From 1 July 2026: Payday Super\n\nFrom 1 July 2026, super is paid each payday instead of quarterly — see the 'Payday Super' course. The quarterly dates above apply to 2025-26 only.",
         },
         {
           slug: 'fbt-paygi-dates',
@@ -574,6 +582,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 30,
       sortOrder: 4,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'payment-plans',
@@ -622,6 +632,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 20,
       sortOrder: 5,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'setup-organisation',
@@ -667,6 +679,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 6,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'how-trust-accounts-work',
@@ -704,6 +718,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 35,
       sortOrder: 7,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'bas-field-reference',
@@ -748,6 +764,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 20,
       sortOrder: 8,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'supported-integrations',
@@ -785,6 +803,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 35,
       sortOrder: 9,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'hash-chains',
@@ -855,6 +875,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 45,
       sortOrder: 10,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'what-is-paygw',
@@ -922,6 +944,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 40,
       sortOrder: 11,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'gst-basics',
@@ -983,6 +1007,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 30,
       sortOrder: 12,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'sg-basics',
@@ -990,7 +1016,7 @@ function getClearLearnCourseData() {
           sortOrder: 1,
           estimatedMinutes: 10,
           content:
-            '# Superannuation Guarantee\n\nEmployers must pay super for eligible employees at the SG rate.\n\n## Key Facts (current — from 1 July 2025)\n\n- **SG Rate**: 12% (from 1 July 2025; was 11.5% in 2024-25)\n- **OTE Base**: Ordinary Time Earnings\n- **Maximum contribution base**: indexed each financial year — check the current ATO figure\n- **Payment deadline**: 28 days after quarter end\n- **SG Charge**: Penalty for late/underpaid super\n\n*Rates change on 1 July. Always confirm the current rate on ato.gov.au.*\n\n## Eligibility\n\n- All employees aged 18+ (no minimum earnings threshold from 2022)\n- Under-18s who work 30+ hours per week',
+            '# Superannuation Guarantee\n\nEmployers must pay super for eligible employees at the SG rate.\n\n## Key Facts (current — from 1 July 2025)\n\n- **SG Rate**: 12% (from 1 July 2025; was 11.5% in 2024-25)\n- **OTE Base**: Ordinary Time Earnings\n- **Maximum contribution base**: indexed each financial year — check the current ATO figure\n- **Payment deadline**: 28 days after quarter end\n- **SG Charge**: Penalty for late/underpaid super\n- **Concessional contributions cap**: $30,000 for 2025-26 ($32,500 from 2026-27)\n\n*Rates change on 1 July. Always confirm the current rate on ato.gov.au.*\n\n## Eligibility\n\n- All employees aged 18+ (no minimum earnings threshold from 2022)\n- Under-18s who work 30+ hours per week',
           quizQuestions: JSON.stringify([
             {
               question: 'What is the current SG rate (from 1 July 2025)?',
@@ -1044,6 +1070,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 13,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'fbt-basics',
@@ -1089,6 +1117,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 14,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'paygi-intro',
@@ -1125,6 +1155,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 20,
       sortOrder: 15,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'wet-basics',
@@ -1153,6 +1185,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 15,
       sortOrder: 16,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'ftc-eligibility',
@@ -1185,6 +1219,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 20,
       sortOrder: 17,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'ato-requirements',
@@ -1213,6 +1249,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 18,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'types-of-ato-contact',
@@ -1250,6 +1288,8 @@ function getClearLearnCourseData() {
       estimatedMinutes: 25,
       sortOrder: 19,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'what-employers-must-do',
@@ -1283,9 +1323,11 @@ function getClearLearnCourseData() {
       description: 'Key dates by quarter and annual obligations — never miss a deadline.',
       category: 'COMPLIANCE',
       difficultyLevel: 'BEGINNER',
-      estimatedMinutes: 15,
+      estimatedMinutes: 23,
       sortOrder: 20,
       isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2025-26',
       lessons: [
         {
           slug: 'quarterly-dates',
@@ -1302,6 +1344,56 @@ function getClearLearnCourseData() {
           estimatedMinutes: 7,
           content:
             '# Annual Obligations\n\n## Key Annual Dates\n\n| Date | Obligation |\n|------|------------|\n| 14 July | STP finalisation |\n| 31 October | Income tax return (self-preparers) |\n| 21 May | FBT annual return |\n| 28 August | TPAR (Taxable Payments Annual Report) |\n\n## Income Tax Return\n\nCompany tax return due 28 February (or 15 May via agent). Individuals by 31 October (or agent extension).\n\n## STP Finalisation\n\nBy 14 July, submit an STP finalisation for each employee. This tells the ATO that payroll data for the year is complete.\n\n## TPAR\n\nIf you pay contractors in certain industries (building, cleaning, courier, IT, security), you must lodge a TPAR by 28 August.\n\n## Tax Agent Extensions\n\nUsing a registered tax agent provides significant deadline extensions for most obligations. This is one of the key benefits of the BAS agent model that ClearCompliance supports.',
+        },
+        {
+          slug: 'what-changes-2026-27',
+          title: 'What Changes in 2026-27',
+          sortOrder: 3,
+          estimatedMinutes: 8,
+          content:
+            '# What Changes in 2026-27\n\nThe 2026-27 financial year (from 1 July 2026) changes several figures this catalogue teaches. The 2025-26 figures in earlier lessons are still correct for 2025-26 — these are the new ones.\n\n## Personal Tax Rates\n\n| Taxable income | 2025-26 | 2026-27 |\n|---|---|---|\n| $0 – $18,200 | Nil | Nil |\n| $18,201 – $45,000 | 16% | **15%** |\n| $45,001 – $135,000 | 30% | 30% |\n| $135,001 – $190,000 | 37% | 37% |\n| $190,001 and over | 45% | 45% |\n\nThe second-bracket cut saves up to $268 a year. A further cut to 14% is legislated for 1 July 2027. The tax-free threshold stays at $18,200.\n\n## Super\n\n- **SG rate**: stays at 12%\n- **Concessional contributions cap**: $30,000 → **$32,500**\n- **Non-concessional cap**: $120,000 → **$130,000**\n- **Payday super**: super must be paid each payday — see the \'Payday Super\' course\n- **Division 296**: an extra 15% tax applies to earnings on the portion of a super balance above $3 million\n\n## Luxury Car Tax\n\n- **Fuel-efficient vehicles**: $91,387 → **$91,661**\n- **Other vehicles**: $80,567 → **$80,809**\n- Rate stays at 33% above the threshold\n\n## Also Announced for 2026-27\n\n- A new $1,000 instant tax deduction for work-related expenses — confirm the details on ato.gov.au before relying on it.\n\n*Figures change every 1 July. Always confirm the current figures on ato.gov.au.*',
+        },
+      ],
+    },
+    // ══════════════════════════════════════════
+    // MODULE E: 2026-27 CHANGES (21)
+    // ══════════════════════════════════════════
+    {
+      slug: 'payday-super',
+      title: 'Payday Super — Paying Super on Payday',
+      description:
+        'From 1 July 2026 super must be paid each payday, not quarterly. What changes, how to prepare, and what happens if you are late.',
+      category: 'SUPER',
+      difficultyLevel: 'BEGINNER',
+      estimatedMinutes: 22,
+      sortOrder: 21,
+      isPublished: true,
+      reviewedAt: '2026-11-29',
+      appliesToTaxYear: '2026-27',
+      lessons: [
+        {
+          slug: 'payday-super-what-changes',
+          title: 'Payday Super — What Changes on 1 July 2026',
+          sortOrder: 1,
+          estimatedMinutes: 8,
+          content:
+            "# Payday Super — What Changes on 1 July 2026\n\nFrom 1 July 2026, superannuation guarantee (SG) must be paid at the same time as salary and wages — every payday, not 28 days after the end of the quarter.\n\n## The New Rule\n\n- **Pay on payday**: SG is due on the day you pay wages (the 'qualifying earnings' or QE day)\n- **Received within 7 business days**: the contribution must reach the employee's super fund within 7 business days of payday — the clock runs to receipt by the fund, not to the day you send it\n- **Rate stays 12%**: the SG rate is unchanged at 12% for 2026-27\n- **New calculation base**: SG is calculated on Qualifying Earnings (QE), which replaces Ordinary Time Earnings (OTE) and is broader — it generally includes salary, wages, commissions and salary-sacrificed amounts\n\n## What Stays the Same\n\n- The SG rate (12%) and the SG charge for late or underpaid super\n- Your obligation to pay super for eligible employees\n- Record-keeping: keep super records for 5 years\n\n## What Goes Away\n\n- The quarterly super deadlines (28 October / 28 January / 28 April / 28 July) as the minimum — paying quarterly is no longer enough\n- The ATO Small Business Superannuation Clearing House, which closes on 1 July 2026 — you need another payment method before then\n\n*Check the current rules on ato.gov.au/paydaysuper — the ATO publishes practical guidance, tips and factsheets for employers.*",
+        },
+        {
+          slug: 'payday-super-preparing',
+          title: 'Getting Ready for Payday Super',
+          sortOrder: 2,
+          estimatedMinutes: 7,
+          content:
+            '# Getting Ready for Payday Super\n\n## Checklist\n\n- [ ] Payroll software set to calculate and send super on every pay run (weekly, fortnightly or monthly)\n- [ ] A payment method that gets money to the fund within 7 business days — allow for clearing-house lag\n- [ ] Cash flow: super now leaves with wages, so the quarterly \'set aside and pay later\' habit has to change — fund super in the same cycle as payroll\n- [ ] New employees: the first super payment for a new employee has up to 20 business days to reach the fund\n- [ ] Out-of-cycle payments (commissions, bonuses): super is due with the payment, subject to the ATO\'s extended timeframes for these\n\n## In ClearCompliance\n\nSuper set-aside still works the same way — allocations are calculated from payroll entries — but the funding rhythm changes: allocate and pay per pay run instead of per quarter. Review the allocation summary before each pay run, not just before the BAS.\n\n## If You Pay Monthly or Irregularly\n\nThe rule follows your pay cycle: whatever day you pay wages is a payday, and the 7-business-day window runs from there.',
+        },
+        {
+          slug: 'payday-super-late',
+          title: 'What If Super Is Late Under Payday Super',
+          sortOrder: 3,
+          estimatedMinutes: 7,
+          content:
+            "# What If Super Is Late Under Payday Super\n\n## The Consequences\n\n- **SG charge**: late or underpaid super triggers the superannuation guarantee charge — the shortfall, nominal interest and an administration fee, and the charge is not tax-deductible\n- **No more quarterly grace**: a contribution that would have been 'on time' under the old quarterly deadlines can be late under payday super if it reaches the fund more than 7 business days after payday\n- **ATO visibility**: because super is now reported per pay run, the ATO can see late payment much sooner\n\n## First-Year Approach\n\nThe ATO has published a risk-based enforcement approach for the first year of payday super (1 July 2026 – 30 June 2027, PCG 2026/1). That does not remove the obligation — it describes how the ATO will enforce it while employers adjust.\n\n## If You Miss a Payday\n\n1. Pay the outstanding super as soon as possible\n2. Lodge an SG charge statement if the ATO requires one\n3. Talk to your registered tax agent or accountant before the next pay run — do not let a second payday go by unpaid\n\n*This is general education, not tax advice. For your situation, talk to a registered tax agent or accountant.*",
         },
       ],
     },

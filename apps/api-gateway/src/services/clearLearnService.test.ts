@@ -242,15 +242,16 @@ describe('ClearLearnService', () => {
 
       const result = await service.refreshSeededContent();
 
-      // Seed data holds 20 courses and 62 lessons
+      // Seed data holds 21 courses and 66 lessons (20 + Payday Super,
+      // 62 + 3 Payday Super lessons + 1 'What Changes in 2026-27' lesson)
       expect(result).toEqual({
         coursesCreated: 0,
-        coursesUpdated: 20,
+        coursesUpdated: 21,
         lessonsCreated: 0,
-        lessonsUpdated: 62,
+        lessonsUpdated: 66,
       });
-      expect(courseUpdate).toHaveBeenCalledTimes(20);
-      expect(lessonUpdate).toHaveBeenCalledTimes(62);
+      expect(courseUpdate).toHaveBeenCalledTimes(21);
+      expect(lessonUpdate).toHaveBeenCalledTimes(66);
     });
 
     it('writes the corrected 2025-26 content into existing lessons', async () => {
@@ -299,11 +300,11 @@ describe('ClearLearnService', () => {
       const result = await service.refreshSeededContent();
 
       expect(result.coursesCreated).toBe(1);
-      expect(result.coursesUpdated).toBe(19);
+      expect(result.coursesUpdated).toBe(20);
       // The missing course is created with all its lessons; the rest update
       expect(result.lessonsCreated).toBeGreaterThan(0);
-      expect(result.lessonsUpdated).toBeLessThan(62);
-      expect(result.lessonsCreated + result.lessonsUpdated).toBe(62);
+      expect(result.lessonsUpdated).toBeLessThan(66);
+      expect(result.lessonsCreated + result.lessonsUpdated).toBe(66);
     });
 
     it('creates a missing lesson inside an existing course', async () => {
@@ -315,7 +316,7 @@ describe('ClearLearnService', () => {
       const result = await service.refreshSeededContent();
 
       expect(result.lessonsCreated).toBe(1);
-      expect(result.lessonsUpdated).toBe(61);
+      expect(result.lessonsUpdated).toBe(65);
       expect(lessonCreate).toHaveBeenCalledTimes(1);
     });
   });
@@ -474,5 +475,95 @@ describe('verifyCertificate / getCertificateForDownload', () => {
     const result = await service.getCertificateForDownload('user_001', 'cert_001');
     expect(result).toBeDefined();
     expect((result as any).courseTitle).toBe('PAYGW Fundamentals');
+  });
+});
+describe('seed catalogue counts and review metadata', () => {
+  function refreshAll() {
+    const courseUpdate = vi.fn().mockResolvedValue({});
+    const lessonUpdate = vi.fn().mockResolvedValue({});
+    const prisma = {
+      learnCourse: {
+        findFirst: vi
+          .fn()
+          .mockImplementation((args: any) =>
+            Promise.resolve({ id: `course_${args.where.slug}`, slug: args.where.slug }),
+          ),
+        create: vi.fn().mockImplementation((args: any) => ({
+          id: `course_${args.data.slug}`,
+          ...args.data,
+        })),
+        update: courseUpdate,
+      },
+      learnLesson: {
+        findFirst: vi.fn().mockImplementation((args: any) =>
+          Promise.resolve({
+            id: `lesson_${args.where.slug}`,
+            courseId: args.where.courseId,
+            slug: args.where.slug,
+          }),
+        ),
+        create: vi.fn().mockImplementation((args: any) => ({
+          id: `lesson_${args.data.slug}`,
+          ...args.data,
+        })),
+        update: lessonUpdate,
+      },
+    } as unknown as PrismaClient;
+    return { prisma, courseUpdate, lessonUpdate };
+  }
+
+  it('seeds 21 courses and 66 lessons', async () => {
+    const { prisma } = refreshAll();
+    const service = new ClearLearnService(prisma);
+    const result = await service.refreshSeededContent();
+    expect(result.coursesUpdated).toBe(21);
+    expect(result.lessonsUpdated).toBe(66);
+  });
+
+  it('writes reviewedAt and appliesToTaxYear for every course', async () => {
+    const { prisma, courseUpdate } = refreshAll();
+    const service = new ClearLearnService(prisma);
+    await service.refreshSeededContent();
+    const updates = courseUpdate.mock.calls.map((c) => c[0].data);
+    expect(updates).toHaveLength(21);
+    for (const data of updates) {
+      expect(data.reviewedAt).toBeInstanceOf(Date);
+      expect(typeof data.appliesToTaxYear).toBe('string');
+    }
+    const payday = updates.find((d: any) => d.title?.includes('Payday Super'));
+    expect(payday).toBeDefined();
+    expect(payday.appliesToTaxYear).toBe('2026-27');
+    const paygw = updates.find((d: any) => d.title === 'PAYGW Fundamentals');
+    expect(paygw.appliesToTaxYear).toBe('2025-26');
+  });
+
+  it('teaches Payday Super from 1 July 2026', async () => {
+    const { prisma, lessonUpdate } = refreshAll();
+    const service = new ClearLearnService(prisma);
+    await service.refreshSeededContent();
+    const contents = lessonUpdate.mock.calls.map((c) => c[0].data.content as string);
+    const payday = contents.find((c) => c.startsWith('# Payday Super — What Changes'));
+    expect(payday).toBeDefined();
+    expect(payday).toContain('7 business days');
+    expect(payday).toContain('Qualifying Earnings');
+    expect(payday).toContain('12%');
+    expect(payday).toContain('Small Business Superannuation Clearing House');
+    const deadlines = contents.find((c) => c.startsWith('# Super Guarantee Deadlines'));
+    expect(deadlines).toContain('Payday Super');
+  });
+
+  it('teaches the 2026-27 changes with verified figures', async () => {
+    const { prisma, lessonUpdate } = refreshAll();
+    const service = new ClearLearnService(prisma);
+    await service.refreshSeededContent();
+    const contents = lessonUpdate.mock.calls.map((c) => c[0].data.content as string);
+    const changes = contents.find((c) => c.startsWith('# What Changes in 2026-27'));
+    expect(changes).toBeDefined();
+    expect(changes).toContain('15%');
+    expect(changes).toContain('$32,500');
+    expect(changes).toContain('$130,000');
+    expect(changes).toContain('$91,661');
+    expect(changes).toContain('$80,809');
+    expect(changes).toContain('12%');
   });
 });

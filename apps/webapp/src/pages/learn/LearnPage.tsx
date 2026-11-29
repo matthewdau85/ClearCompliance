@@ -357,6 +357,12 @@ export function LearnPage() {
                 )
               }
             />
+            {(detailCourse.reviewedAt || detailCourse.appliesToTaxYear) && (
+              <DetailRow
+                label="Content Review"
+                value={`Reviewed ${detailCourse.reviewedAt ? new Date(detailCourse.reviewedAt).toLocaleDateString('en-AU') : '—'} · Applies to ${detailCourse.appliesToTaxYear ?? '—'}`}
+              />
+            )}
             <DetailRow label="Course ID" value={detailCourse.id} mono />
             <div className="pt-4">
               <Button
