@@ -189,6 +189,9 @@ describe('PeriodBootstrapService', () => {
     });
 
     it('should skip periods that overlap with existing', async () => {
+      // Pin "today" inside FY2025-26 so the fixed Q1 below is in the current FY
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(Date.UTC(2025, 10, 1)));
       // Simulate Q1 already exists
       const q1Start = new Date(Date.UTC(2025, 6, 1));
       const q1End = new Date(Date.UTC(2025, 8, 30));
@@ -201,6 +204,7 @@ describe('PeriodBootstrapService', () => {
 
       // Should skip Q1, create Q2-Q4 = 3
       expect(created).toHaveLength(3);
+      vi.useRealTimers();
     });
 
     it('should include lodgment due dates in response', async () => {
