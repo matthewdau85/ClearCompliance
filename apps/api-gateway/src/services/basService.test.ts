@@ -1306,3 +1306,90 @@ describe('BasService', () => {
     });
   });
 });
+
+describe('BasService GST classification (G1/G11 unclassified warning and lodge block)', () => {
+  const unclassifiedEntry = {
+    id: 'entry_unclassified_001',
+    organisationId: mockOrganisationId,
+    accountId: mockOperatingAccount.id,
+    periodId: mockPeriodId,
+    entryType: 'UNCLASSIFIED',
+    amountCents: 110000, // $1,100 — GST status unknown
+    description: 'Unmatched bank import',
+    metadata: null,
+    idempotencyKey: null,
+    postedAt: new Date('2025-10-20'),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  it('prepareBas surfaces gstClassificationWarnings in the field mapping', async () => {
+    const prisma = createMockPrisma({
+      basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([...allMockEntries, unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+    const mapping = result.fieldMapping as any;
+    expect(mapping.gstClassificationWarnings).toBeDefined();
+    expect(mapping.gstClassificationWarnings.entryCount).toBe(1);
+    expect(mapping.gstClassificationWarnings.totalCents).toBe(110000);
+    expect(mapping.gstClassificationWarnings.entryIds).toEqual(['entry_unclassified_001']);
+    expect(mapping.gstClassificationWarnings.message).toMatch(/unclassified/);
+  });
+
+  it('prepareBas has no gstClassificationWarnings when every entry is classified', async () => {
+    const prisma = createMockPrisma({
+      basReturn: { findFirst: vi.fn().mockResolvedValue(null) },
+    });
+    const service = new BasService(prisma);
+
+    const result = await service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId);
+
+    const mapping = result.fieldMapping as any;
+    expect(mapping.gstClassificationWarnings).toBeUndefined();
+  });
+
+  it('lodgeAndPay refuses to lodge while the period has unclassified entries', async () => {
+    const prisma = createMockPrisma({
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    await expect(
+      service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId),
+    ).rejects.toThrow('Cannot lodge: 1 unclassified ledger entry');
+  });
+
+  it('confirmAtoLodgment refuses to mark PAID while the period has unclassified entries', async () => {
+    const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+    const prisma = createMockPrisma({
+      basReturn: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'bas_return_lodged',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'LODGED',
+          totalPayableCents: 79500,
+          atoReferenceNumber: null,
+        }),
+        updateMany: updateManyMock,
+      },
+      ledgerEntry: {
+        findMany: vi.fn().mockResolvedValue([unclassifiedEntry]),
+      },
+    });
+    const service = new BasService(prisma);
+
+    await expect(
+      service.confirmAtoLodgment(mockOrganisationId, 'bas_return_lodged', 'ATO-REF-001', mockUserId),
+    ).rejects.toThrow('Cannot lodge: 1 unclassified ledger entry');
+    expect(updateManyMock).not.toHaveBeenCalled();
+  });
+});
