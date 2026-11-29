@@ -3,7 +3,7 @@
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-2853%20passing-brightgreen.svg)](apps/api-gateway/src)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
-[![Compliance](https://img.shields.io/badge/Spec%20Alignment-100%25-success.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
+[![Compliance](https://img.shields.io/badge/Spec%20Alignment-98%25-yellow.svg)](docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 [![CI](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml/badge.svg)](https://github.com/matthewdau85/ClearCompliance/actions/workflows/test.yml)
 
 Australian PAYGW and GST compliance platform with deterministic calculations, period locking, and compliance-focused evidence packs. Available as a web application, standalone desktop app, or mobile app (iOS/Android).
@@ -66,7 +66,7 @@ ClearCompliance/
 
 ## Status
 
-**Current:** v1.42.0 — All gaps closed (100% spec alignment)
+**Current:** v1.42.0 — 98% spec alignment (1 critical gap remaining: ATO-certified tax data — see docs/audit/FULL_COMPLIANCE_AUDIT_S10.md)
 
 **Test Coverage:** 2,853 tests passing across 165 files
 
@@ -90,7 +90,7 @@ ClearCompliance/
 ### Tax Calculations
 - PAYGW withholding Scale 1 + Scale 2 (ATO NAT 1004 coefficient calculator)
 - GST calculations (inclusive/exclusive with exemptions)
-- Superannuation Guarantee (11.5% SG rate with capping, 2024-25)
+- Superannuation Guarantee (12% SG rate with capping, 2025-26)
 - FBT calculator (47% rate, Type 1/Type 2 gross-up)
 - HELP/SFSS debt loading with annualisation
 - TaxFacade unified entry point + plugin system with SemVer
@@ -124,7 +124,7 @@ ClearCompliance/
 - Certificate generation on course completion
 
 ### Webapp
-- React 18 + Vite 5 + TailwindCSS + Recharts visualizations
+- React 19 + Vite 7 + TailwindCSS + Recharts visualizations
 - 50 pages with collapsible sidebar navigation
 - JWT auth (login/signup) with 5-step startup wizard (progress indicator, skip links, sample data)
 - Client-side demo mode (DemoApiClient with 25+ data categories, no backend required)
@@ -162,9 +162,9 @@ ClearCompliance/
 
 ## API Endpoints
 
-158 HTTP endpoints across 38 route files, all under the `/v1/` prefix.
+HTTP endpoints across 38 route modules, all under the `/v1/` prefix. (Endpoint count removed: README said 158, ARCHITECTURE.md said 244, a regex count suggested 253 — none verified; recount needed before re-adding a number.)
 
-**Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo
+**Route modules:** Auth, MFA, Periods, Accounts, Ledger, Tax, Allocations, Reconciliation, Evidence, Obligations, Alerts, Incidents, Connectors, BAS, Audit, Regulator Tokens, Regulator, Search, Next Actions, AI, Learn, Org Settings, Organisations, Agent Clients, PayTo, Trust Accounts, Outbound Payments, ATO Monitor, Team, Billing, Ingest Sweep, Demo, SBR, SLA, SSO, STP, Sync Status, User Preferences
 
 See `/docs` on a running server for the full OpenAPI spec.
 

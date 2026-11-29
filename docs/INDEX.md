@@ -1,7 +1,7 @@
 # Documentation Index
 
 **Last updated:** 2026-02-28
-**Version:** 1.43.0 | **Active documents:** 286 | **Archived:** 8 | **Total lines:** ~104,500
+**Version:** 1.42.0 | **Active documents:** 286 | **Archived:** 8 | **Total lines:** ~104,500
 
 ---
 
@@ -30,7 +30,7 @@ System design, API surface, and technical specifications.
 |----------|------:|-------------|
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 288 | High-level system architecture |
 | [TECHNICAL_WALKTHROUGH.md](architecture/TECHNICAL_WALKTHROUGH.md) | 1,226 | Full technical walkthrough of the platform |
-| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | All 244 HTTP endpoints |
+| [API_REFERENCE.md](architecture/API_REFERENCE.md) | 1,008 | API reference (partial — covers only some endpoints; regeneration needed) |
 | [data-flow.md](architecture/data-flow.md) | 1,024 | Data flow through connectors, ledger, allocations |
 | [architecture-diagrams.md](architecture/architecture-diagrams.md) | 960 | 20 Mermaid diagrams for all subsystems |
 | [AWS_KMS_MIGRATION.md](architecture/AWS_KMS_MIGRATION.md) | 622 | AWS KMS envelope encryption migration architecture |
