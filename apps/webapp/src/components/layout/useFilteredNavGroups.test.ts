@@ -302,7 +302,7 @@ describe('useFilteredNavGroups', () => {
     expect(labels).toEqual(['Integrations', 'Settings', 'Team', 'Billing']);
   });
 
-  it('pre-wizard Do Now group has exactly 4 items: Dashboard, Workflow, Alerts, Obligations', () => {
+  it('pre-wizard Do Now group has exactly 4 items: Dashboard, Workflow, Alerts, Tax Obligations', () => {
     mockWizardDone = null;
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
@@ -313,6 +313,6 @@ describe('useFilteredNavGroups', () => {
     expect(doNowGroup!.items.length).toBe(4);
 
     const labels = doNowGroup!.items.map((i) => i.label);
-    expect(labels).toEqual(['Dashboard', 'Workflow', 'Alerts', 'Obligations']);
+    expect(labels).toEqual(['Dashboard', 'Workflow', 'Alerts', 'Tax Obligations']);
   });
 });

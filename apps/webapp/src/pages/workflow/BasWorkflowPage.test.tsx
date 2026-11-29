@@ -605,7 +605,10 @@ describe('BasWorkflowPage', () => {
       'Ensure allocated amounts match expected tax calculations',
     );
     expect(container.textContent).toContain('Auto-fill your Business Activity Statement');
-    expect(container.textContent).toContain('Lodge your BAS with the ATO and process payment');
+    // Step 5 copy differs in simulation mode vs live
+    expect(container.textContent).toMatch(
+      /Walk through lodging your BAS and processing payment|Lodge your BAS with the ATO and process payment/,
+    );
   });
 
   it('shows "No integrations connected yet" in empty state', () => {

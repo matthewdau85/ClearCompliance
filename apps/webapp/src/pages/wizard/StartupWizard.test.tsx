@@ -256,7 +256,8 @@ describe('StartupWizard', () => {
 
     await navigateToStep(container, 4);
 
-    expect(container.textContent).toContain('PayTo Automatic Payments');
+    // Heading differs in simulation mode ('Set up automatic payments (preview)') vs live ('PayTo Automatic Payments')
+    expect(container.textContent).toMatch(/Set up automatic payments|PayTo Automatic Payments/);
   });
 
   it('should navigate to terms step', async () => {

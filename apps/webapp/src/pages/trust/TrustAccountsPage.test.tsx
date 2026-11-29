@@ -2,7 +2,7 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '@/test-utils';
 import { TrustAccountsPage } from './TrustAccountsPage';
 
@@ -180,7 +180,7 @@ describe('TrustAccountsPage', () => {
     setupDefaults({ accounts: [] });
     renderWithProviders(<TrustAccountsPage />);
 
-    const emptyTexts = screen.queryAllByText('No trust accounts found.');
+    const emptyTexts = screen.queryAllByText('No trust accounts yet');
     expect(emptyTexts.length).toBeGreaterThan(0);
   });
 
@@ -262,12 +262,18 @@ describe('TrustAccountsPage', () => {
     const allFundButtons = screen.queryAllByRole('button', { name: /Fund Account/i });
     fireEvent.click(allFundButtons[allFundButtons.length - 1]);
 
-    expect(mockFundMutateAsync).toHaveBeenCalledWith({
-      accountId: 'acc-1',
-      amountCents: 2500000,
-      periodId: 'p1',
-      description: 'Manual trust account funding',
-    });
+    // The form now opens a confirmation modal; confirm it (modal's "Fund Account" is last)
+    const confirmButtons = screen.queryAllByRole('button', { name: /Fund Account/i });
+    fireEvent.click(confirmButtons[confirmButtons.length - 1]);
+
+    await waitFor(() =>
+      expect(mockFundMutateAsync).toHaveBeenCalledWith({
+        accountId: 'acc-1',
+        amountCents: 2500000,
+        periodId: 'p1',
+        description: 'Manual trust account funding',
+      }),
+    );
   });
 
   it('renders area chart when accounts data exists', () => {
