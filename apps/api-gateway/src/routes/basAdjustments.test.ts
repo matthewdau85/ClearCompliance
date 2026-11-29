@@ -53,8 +53,11 @@ const mockBasReturn = {
   w1TotalSalaryWagesCents: 810000,
   w2AmountWithheldCents: 40500,
   w3AbnWithholdingCents: 0,
-  w4TotalPAYGWCents: 40500,
-  w5VoluntaryAgreementCents: 0,
+  // ATO-corrected mapping (PR #121): W4 is no-ABN withholding only (none
+  // here); W5 is the total withheld (W2 + W4 + W3). Stub payload only —
+  // the route test mocks the service, so no formula is asserted here.
+  w4TotalPAYGWCents: 0,
+  w5VoluntaryAgreementCents: 40500,
   g1TotalSalesCents: 429000,
   g2ExportSalesCents: 50000, // Updated via override
   g3OtherGSTFreeCents: 0,

@@ -14,10 +14,10 @@
  * BAS Labels:
  * - T1: Instalment income for the quarter
  * - T2: ATO-notified instalment rate (basis points, 0-10000)
- * - T4: Estimated tax = T1 x T2 / 10000 (calculated)
- * - T7: Varied instalment amount (overrides T4 when > 0)
+ * - T11: Estimated tax = T1 x T2 / 10000 (calculated; ATO T4 is the variation reason code)
+ * - T7: Varied instalment amount (overrides T11 when > 0)
  * - T8: Reason code for variation
- * - T9: Payable amount = T7 if varied, else T4
+ * - T9: Payable amount = T7 if varied, else T11
  *
  * @module @clearcompliance/api-gateway
  */
@@ -49,7 +49,7 @@ export interface CalculateInstalmentParams {
 
 /** Parameters for applying a variation */
 export interface ApplyVariationParams {
-  /** Original calculated instalment amount (T4, cents) */
+  /** Original calculated instalment amount (T11, cents) */
   originalAmountCents: number;
   /** Varied instalment amount (T7, cents) */
   variedAmountCents: number;
@@ -73,7 +73,7 @@ export interface InstalmentCalculationResult {
   t1InstalmentIncomeCents: number;
   /** T2: Instalment rate (basis points) */
   t2RateBasisPoints: number;
-  /** T4: Estimated tax before variation (cents) */
+  /** T11: Estimated tax before variation (cents; stored in t4EstimatedTaxCents — ATO T4 is the variation reason code) */
   t4EstimatedTaxCents: number;
   /** T7: Varied amount if variation applied (cents, 0 if no variation) */
   t7VariedAmountCents: number;
@@ -102,7 +102,7 @@ export class InstalmentVariationService {
    * parameter is available for the amount method where the base
    * instalment income may need to be uplifted.
    *
-   * @returns T9 payable amount in cents (T4 = T1 x T2 / 10000)
+   * @returns T9 payable amount in cents (T11 = T1 x T2 / 10000)
    */
   calculateInstalmentAmount(params: CalculateInstalmentParams): number {
     const { t1InstalmentIncomeCents, t2RateBasisPoints } = params;
@@ -114,7 +114,7 @@ export class InstalmentVariationService {
       throw new Error('Instalment rate (T2) must be between 0 and 10000 basis points');
     }
 
-    // T4 = T1 x T2 / 10000 (rate method)
+    // T11 = T1 x T2 / 10000 (rate method; ATO T4 is the variation reason code)
     return Math.round((t1InstalmentIncomeCents * t2RateBasisPoints) / 10000);
   }
 
@@ -123,7 +123,7 @@ export class InstalmentVariationService {
    *
    * Per ITAA 1997 s 45-205, a taxpayer may vary their instalment
    * if they reasonably believe the standard amount would result in
-   * overpayment. The varied amount replaces the calculated T4.
+   * overpayment. The varied amount replaces the calculated T11.
    *
    * When T7 > 0, T9 = T7 (the varied amount overrides the calculation).
    *

@@ -12,20 +12,36 @@
  * 3. On lodgment, optionally creates BAS_PAYMENT entries on designated tax accounts
  * 4. Maintains full audit trail throughout
  *
- * Supports the full ATO BAS label set:
- * - PAYGW: W1-W5 (Division 14 non-cash benefits included in W1)
+ * Supports the full ATO BAS label set, mapped per the ATO BAS form
+ * NAT 4189-09.2025 and the ATO label instructions (see
+ * apps/api-gateway/src/services/__fixtures__/bas-golden.json for the
+ * ATO sources and the independent cross-check of 22 Nov 2026):
+ * - PAYGW: W1-W5. W4 = amounts withheld where no ABN is quoted ONLY.
+ *   W3 = other amounts withheld (no ledger entry type exists for these,
+ *   so W3 is 0). W5 = W2 + W4 + W3 (+ voluntary-agreement withholding,
+ *   counted in the W5 total — see section 4) and is copied to summary
+ *   label 4.
  * - GST: G1-G20, 1A, 1B
- * - PAYG Instalment: T1, T2, T4, T7-T9
- * - FBT: F1-F4
- * - PAYG Credits: Label 4 (Division 18)
- * - Credits: 5A, 5B, 6A, 6B
- * - Fuel Tax Credits: 7C, 7D
- * - Label 9: Total payable (includes Label 4 credit offset)
+ * - PAYG Instalment: T1, T2, T7, T9, T11. ATO T4 is the variation
+ *   reason CODE, not an amount; the Option 2 calculated amount
+ *   (T1 x T2) is T11. T9/T7 is the amount payable, written at 5A.
+ * - FBT: F1-F4 (F1, or F3 if varied, is written at 6A)
+ * - Summary: 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C;
+ *   8B = 1B + 1D + 1F + 5B + 6B + 7D; Label 9 = 8A - 8B.
+ *   5A is the PAYG instalment OWED, 6A is the FBT instalment OWED;
+ *   the only variation credits in the summary are 5B and 6B.
+ *   There is NO "Label 4 credit" in the ATO summary: summary label 4
+ *   IS the W5 total withheld, an amount owed. Legacy PAYG_CREDIT
+ *   entries are stored for audit but are NOT subtracted from Label 9
+ *   until an ATO label and authority for them is cited.
+ * - Luxury car tax: 1E payable, 1F refundable (not 7A/7B)
+ * - Fuel Tax Credits: 7C column holds eligible litres (NOT the ATO's 7C over-claim dollars — no entry type exists for an over-claim); 7D (credit dollars)
+ * - Label 9: Total payable = 8A - 8B (positive = payable,
+ *   negative = refundable)
  *
  * Division support:
  * - Division 14: Non-cash benefits grossed-up taxable value in W1
  * - Division 16: Payer obligation auto-creation with ATO due dates
- * - Division 18: PAYG credits (Label 4) reducing net payable
  *
  * @module @clearcompliance/api-gateway
  */
@@ -45,7 +61,13 @@ import { GstApportionmentService } from './gstApportionmentService.js';
  *
  * These cover GST classification fields (G2-G4, G7, G9, G13, G15, G18),
  * PAYG instalment (T1, T2, T7, T8), FBT instalment (F2, F3, F4),
- * instalment/deferred credits (5A, 5B, 6A, 6B), and fuel tax (7C).
+ * variation credits (5B, 6B), and fuel tax (7C).
+ * NOTE (22 Nov 2026, ATO fix): the legacy 5A/6A override fields below
+ * are NOT ATO credits — summary 5A is the PAYG instalment owed and 6A
+ * is the FBT instalment owed. They are retained (same names) for
+ * backwards compatibility and audit only, and are NOT subtracted in
+ * the Label 9 formula. Do not reintroduce them as credits without an
+ * ATO source. See bas-golden.json.
  * All values in cents except label7CEligibleLitres (integer litres),
  * t2InstalmentRateBasisPts (basis points 0-10000), and reason codes (strings).
  */
@@ -60,8 +82,10 @@ export interface BasOverrides {
   g14PurchasesNoGSTCents?: number;
   g15PrivateUsePurchasesCents?: number;
   g18AdjustmentsPurchCents?: number;
+  /** Legacy override — NOT an ATO credit. Stored only; excluded from Label 9. See note above. */
   label5AInstalmentCreditCents?: number;
   label5BVariationCreditCents?: number;
+  /** Legacy override — NOT an ATO credit. Stored only; excluded from Label 9. See note above. */
   label6ADeferredInstalmentCents?: number;
   label6BDeferredCreditCents?: number;
   label7CEligibleLitres?: number;
@@ -199,19 +223,19 @@ export class BasService {
    * withholding period type. Uses upsert to avoid duplicates (the Obligation
    * model has a unique constraint on [organisationId, periodId, obligationType]).
    *
-   * @returns The created or existing Obligation, or null if W4 is zero
+   * @returns The created or existing Obligation, or null if total withheld is zero
    */
   private async createPaygwObligation(
     organisationId: string,
     periodId: string,
     periodType: 'QUARTERLY' | 'MONTHLY',
     periodEnd: Date,
-    w4Cents: number,
+    totalWithheldCents: number, // ATO W5 total withheld (summary label 4) — NOT W4
     actorUserId: string,
     requestId?: string,
   ) {
     // No obligation needed if there's no PAYGW withheld
-    if (w4Cents <= 0) return null;
+    if (totalWithheldCents <= 0) return null;
 
     const obligationType = periodType === 'QUARTERLY' ? 'PAYGW_QUARTERLY' : 'PAYGW_MONTHLY';
     const dueDate = BasService.calculatePaygwDueDate(periodType, periodEnd);
@@ -226,7 +250,7 @@ export class BasService {
         },
       },
       update: {
-        amountCents: w4Cents,
+        amountCents: totalWithheldCents,
         dueDate,
       },
       create: {
@@ -234,7 +258,7 @@ export class BasService {
         periodId,
         obligationType,
         dueDate,
-        amountCents: w4Cents,
+        amountCents: totalWithheldCents,
         status: 'PENDING',
         notes: `Auto-created from BAS preparation (Division 16 payer obligation)`,
       },
@@ -252,7 +276,7 @@ export class BasService {
         source: 'BAS_PREPARE',
         division: 'Division 16',
         obligationType,
-        amountCents: w4Cents,
+        amountCents: totalWithheldCents,
         dueDate: dueDate.toISOString(),
       },
     });
@@ -269,7 +293,12 @@ export class BasService {
    *
    * Division 14: Non-cash benefit entries are included in W1 total.
    * Division 16: Auto-creates PAYGW Obligation with correct due date.
-   * Division 18: PAYG credit entries populate Label 4 and reduce Label 9.
+   * Label 9 follows the ATO summary: 9 = 8A - 8B where
+   * 8A = 1A + 1C + 1E + 4 (W5 total withheld) + 5A (instalment owed)
+   *      + 6A (FBT instalment owed) and
+   * 8B = 1B + 1F + 5B + 6B + 7D (1D is 0 — no WET-refundable entry type).
+   * Legacy PAYG_CREDIT entries have no ATO summary label and are NOT
+   * subtracted; they are stored for audit only. See bas-golden.json.
    */
   async prepareBas(
     organisationId: string,
@@ -335,9 +364,29 @@ export class BasService {
       payrollGrossEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0) + nonCashGrossCents;
     // W2 includes withholding on non-cash benefits
     const w2Cents = paygwWithheldEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const w3Cents = abnWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const w4Cents = w2Cents + w3Cents; // W4 = W2 + W3
-    const w5Cents = voluntaryWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    // ATO W4 = amounts withheld where NO ABN is quoted (47% from 1 Jul 2017).
+    // ABN_WITHHOLDING ledger entries are the only ABN-related withholding
+    // type in this codebase, so they are mapped to W4. If an entry in fact
+    // recorded withholding from a supplier who DID quote an ABN, the source
+    // data is wrong — there is no ATO withholding label for that case.
+    const w4Cents = abnWithholdingEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    // ATO W3 = other amounts withheld (interest/dividends/TFN non-quotation,
+    // foreign-resident payments, etc., excluding W2/W4). No ledger entry type
+    // exists for these, so W3 is 0.
+    const w3Cents = 0;
+    // Voluntary-agreement withholding: withheld from payments shown at W1,
+    // so it is not W3 either — but the ledger carries no gross payment for
+    // it, so it cannot be put in W2. It is counted in the W5 total (as other
+    // withholding) and shown in the field mapping under w5, not mislabelled
+    // as W3. If gross voluntary-agreement payments are ever recorded, move
+    // this amount into W2 and the gross into W1.
+    const voluntaryWithholdingCents = voluntaryWithholdingEntries.reduce(
+      (sum, e) => sum + e.amountCents,
+      0,
+    );
+    // ATO W5 = W2 + W4 + W3 (total amounts withheld), copied to summary
+    // label 4 in the BAS summary. This is the amount OWED in 8A.
+    const w5Cents = w2Cents + w4Cents + w3Cents + voluntaryWithholdingCents;
 
     // 5. Calculate GST fields (G1-G20, 1A, 1B)
     //
@@ -453,8 +502,15 @@ export class BasService {
     const t8ReasonCode = overrides?.t8ReasonCode ?? overrides?.t8VariationReasonCode ?? '';
 
     const ledgerT9Cents = paygInstalmentEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    // NOTE (22 Nov 2026, ATO fix): the local name `t4Cents` is a legacy
+    // misnomer. ATO T4 is the variation reason CODE, not an amount; the
+    // calculated amount T1 x T2 is T11 under Option 2 (income x rate) and
+    // is written at 5A in the summary. The DB column t4EstimatedTaxCents
+    // keeps its name (no migration in this change) but stores the
+    // calculated amount, i.e. T11. The reason code is t8ReasonCode.
     let t4Cents: number;
     let t9Cents: number;
+    let t11Cents: number;
 
     if (t1Cents > 0 && t2BasisPts > 0) {
       // Use InstalmentVariationService for calculation with optional variation
@@ -465,11 +521,14 @@ export class BasService {
           : undefined,
       );
       t4Cents = instalmentResult.t4EstimatedTaxCents;
+      t11Cents = t4Cents; // T11 = T1 x T2 (Option 2), written at 5A
       t9Cents = instalmentResult.t9PayableCents;
     } else {
       // Fallback: standard calculation
       t4Cents = Math.round((t1Cents * t2BasisPts) / 10000);
-      // T9 = T7 (varied amount) if provided, else T4 (calculated), else ledger entries
+      t11Cents = t4Cents; // T11 = T1 x T2 (Option 2), written at 5A
+      // T9 (amount payable, at 5A) = T7 (varied amount) if provided, else
+      // the calculated amount (T11), else ledger entries
       t9Cents = t7Cents > 0 ? t7Cents : t4Cents > 0 ? t4Cents : ledgerT9Cents;
     }
 
@@ -483,19 +542,36 @@ export class BasService {
     const f2Cents = overrides?.f2EstimatedTotalFBTCents ?? 0;
     const f3Cents = overrides?.f3VariedAmountCents ?? 0;
     const f4ReasonCode = overrides?.f4ReasonCode ?? '';
-    // Effective FBT for Label 9: F3 (varied) overrides F1 (ATO-notified)
+    // Effective FBT for Label 9: F3 (varied) overrides F1 (ATO-notified).
+    // This is summary label 6A (FBT instalment OWED), written at 6A.
     const effectiveFbtCents = f3Cents > 0 ? f3Cents : f1Cents;
+    const label6ASummaryCents = effectiveFbtCents;
 
-    // 8. Division 18 — PAYG Credits (Label 4)
-    // PAYG_CREDIT ledger entries represent credits entitlement under Division 18.
-    // These reduce the net amount payable on the BAS.
-    const label4Cents = paygCreditEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    // 8. Legacy PAYG_CREDIT entries — NOT a summary credit.
+    // ATO summary label 4 IS the W5 total withheld (an amount OWED in 8A);
+    // the ATO summary 8B list is 1B + 1D + 1F + 5B + 6B + 7D and contains
+    // no "Label 4 credit". No ATO label or authority for subtracting these
+    // entries was found (see bas-golden.json, scenario 4). The amount is
+    // still stored (label4PaygCreditCents) for audit, but it is NOT
+    // subtracted from Label 9. Reintroduce it only with an ATO source.
+    const paygCreditCents = paygCreditEntries.reduce(
+      (sum, e) => sum + Math.abs(e.amountCents),
+      0,
+    );
 
-    // 8a. Calculate credit fields (5A-5B, 6A-6B — from manual overrides)
-    const label5ACents = overrides?.label5AInstalmentCreditCents ?? 0;
+    // 8a. Variation credits (5B, 6B — from manual overrides). These ARE in
+    // the ATO summary 8B, but only where a variation was actually made
+    // (see the bas-golden.json caveat on scenario 4's 5B/6B).
+    // The legacy 5A/6A override fields are NOT credits: 5A is the PAYG
+    // instalment owed (= t9Cents below) and 6A is the FBT instalment owed
+    // (= effectiveFbtCents). The overrides are stored for audit only.
+    const label5AOverrideCents = overrides?.label5AInstalmentCreditCents ?? 0;
     const label5BCents = overrides?.label5BVariationCreditCents ?? 0;
-    const label6ACents = overrides?.label6ADeferredInstalmentCents ?? 0;
+    const label6AOverrideCents = overrides?.label6ADeferredInstalmentCents ?? 0;
     const label6BCents = overrides?.label6BDeferredCreditCents ?? 0;
+    // Summary 5A: PAYG income tax instalment OWED for the period
+    // (from T7 varied, T11 calculated, or ledger entries — t9Cents).
+    const label5ASummaryCents = t9Cents;
 
     // 9. Calculate Fuel Tax Credits (7C-7D)
     const label7CLitres = overrides?.label7CEligibleLitres ?? 0;
@@ -504,27 +580,31 @@ export class BasService {
     // 9a. Calculate Wine Equalisation Tax (1C)
     const label1CCents = wetPayableEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
-    // 9b. Calculate Luxury Car Tax (7A payable, 7B refundable)
-    const label7ACents = lctPayableEntries.reduce((sum, e) => sum + e.amountCents, 0);
-    const label7BCents = lctRefundableEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    // 9b. Luxury Car Tax — ATO labels 1E (payable) and 1F (refundable).
+    // The DB columns keep their legacy names label7A/label7B (no migration
+    // in this change); the field mapping below exposes them as 1E/1F.
+    const label1ECents = lctPayableEntries.reduce((sum, e) => sum + e.amountCents, 0);
+    const label1FCents = lctRefundableEntries.reduce((sum, e) => sum + e.amountCents, 0);
 
-    // 10. Label 9 — Total payable to ATO
-    // Division 18: Label 4 (PAYG credits) reduces the total payable amount
-    const totalPayableCents =
-      gstPayableCents +
-      w4Cents +
-      w5Cents +
-      t9Cents +
-      effectiveFbtCents +
+    // 10. Label 9 — Total payable to ATO (ATO summary, NAT 4189-09.2025)
+    //   8A = 1A + 1C + 1E + 4 (W5 total withheld) + 5A (instalment owed)
+    //        + 6A (FBT instalment owed) + 7C (0 here — the repo's 7C column holds litres, not the ATO's 7C over-claim dollars)
+    //   8B = 1B + 1D (0 — no WET-refundable entry type) + 1F
+    //        + 5B + 6B + 7D
+    //   9  = 8A - 8B (positive = payable, negative = refundable)
+    // GST payable is 1A - 1B, so 9 = (1A - 1B) + W5 + 5A + 6A + 1C + 1E
+    //   - 1F - 5B - 6B - 7D. Cross-checked against ATO instructions in
+    //   bas-golden.json (scenarios 1, 2, 4) on 22 Nov 2026.
+    const label8ACents =
+      label1ACents +
       label1CCents +
-      label7ACents -
-      label4Cents -
-      label5ACents -
-      label5BCents -
-      label6ACents -
-      label6BCents -
-      label7BCents -
-      label7DCents;
+      label1ECents +
+      w5Cents +
+      label5ASummaryCents +
+      label6ASummaryCents;
+    const label8BCents =
+      label1BCents + label1FCents + label5BCents + label6BCents + label7DCents;
+    const totalPayableCents = label8ACents - label8BCents;
 
     // 11. Calculate payment due date
     const paymentDueDate = calculateDueDate({
@@ -540,12 +620,26 @@ export class BasService {
         sourceEntryIds: [...payrollGrossEntries, ...nonCashBenefitEntries].map((e) => e.id),
       },
       w2: { cents: w2Cents, sourceEntryIds: paygwWithheldEntries.map((e) => e.id) },
-      w3: { cents: w3Cents, sourceEntryIds: abnWithholdingEntries.map((e) => e.id) },
+      w3: {
+        cents: w3Cents,
+        formula: 'ATO W3 — other amounts withheld; no ledger entry type exists, so 0',
+        sourceEntryIds: [],
+      },
       w4: {
         cents: w4Cents,
-        sourceEntryIds: [...paygwWithheldEntries, ...abnWithholdingEntries].map((e) => e.id),
+        formula: 'ATO W4 — amounts withheld where no ABN is quoted',
+        sourceEntryIds: abnWithholdingEntries.map((e) => e.id),
       },
-      w5: { cents: w5Cents, sourceEntryIds: voluntaryWithholdingEntries.map((e) => e.id) },
+      w5: {
+        cents: w5Cents,
+        formula:
+          'ATO W5 = W2 + W4 + W3 (+ voluntary withholding in total), copied to summary label 4',
+        sourceEntryIds: [
+          ...paygwWithheldEntries,
+          ...abnWithholdingEntries,
+          ...voluntaryWithholdingEntries,
+        ].map((e) => e.id),
+      },
       label1A: { cents: label1ACents, sourceEntryIds: gstCollectedEntries.map((e) => e.id) },
       g4: { cents: g4Cents, formula: 'input-taxed sales' },
       g5: { cents: g5Cents, formula: 'G2 + G3 + G4' },
@@ -565,16 +659,24 @@ export class BasService {
       g20: { cents: g20Cents, formula: 'G19 / 11 (GST on purchases)' },
       t1: { cents: t1Cents, formula: 'instalment income (Div 45, manual override)' },
       t2: { cents: t2BasisPts, formula: 'instalment rate basis points (Div 45, manual override)' },
-      t4: { cents: t4Cents, formula: 'T1 × T2 / 10000 (Div 45 standard calculation)' },
+      t4: {
+        cents: t4Cents,
+        formula:
+          'Calculated instalment T1 x T2 / 10000 — ATO label for this amount under Option 2 is T11; ATO T4 is the variation reason code (see t8)',
+      },
       t7: { cents: t7Cents, formula: 'varied amount (Div 45 s 45-205 variation)' },
+      t11: {
+        cents: t11Cents,
+        formula: 'T11 = T1 x T2 (Option 2 instalment amount, written at 5A)',
+      },
       t9: {
         cents: t9Cents,
         formula:
           t7Cents > 0
-            ? 'T7 (Div 45 varied instalment)'
+            ? 'T7 (Div 45 varied instalment) — amount payable at 5A'
             : t4Cents > 0
-              ? 'T4 (Div 45 calculated instalment)'
-              : 'ledger entries',
+              ? 'T11 (Div 45 calculated instalment) — amount payable at 5A'
+              : 'ledger entries — amount payable at 5A',
         sourceEntryIds: paygInstalmentEntries.map((e) => e.id),
       },
       f1: { cents: f1Cents, sourceEntryIds: fbtInstalmentEntries.map((e) => e.id) },
@@ -587,15 +689,58 @@ export class BasService {
       },
       label7D: { cents: label7DCents, sourceEntryIds: fuelTaxCreditEntries.map((e) => e.id) },
       label1C: { cents: label1CCents, sourceEntryIds: wetPayableEntries.map((e) => e.id) },
-      label7A: { cents: label7ACents, sourceEntryIds: lctPayableEntries.map((e) => e.id) },
-      label7B: { cents: label7BCents, sourceEntryIds: lctRefundableEntries.map((e) => e.id) },
-      // Division 18 — PAYG Credits (Label 4)
-      label4: { cents: label4Cents, sourceEntryIds: paygCreditEntries.map((e) => e.id) },
+      // Luxury car tax — ATO labels 1E (payable) / 1F (refundable).
+      // label7A/label7B below are deprecated aliases kept for existing readers.
+      label1E: { cents: label1ECents, sourceEntryIds: lctPayableEntries.map((e) => e.id) },
+      label1F: { cents: label1FCents, sourceEntryIds: lctRefundableEntries.map((e) => e.id) },
+      label7A: {
+        cents: label1ECents,
+        formula: 'Deprecated alias — ATO label is 1E (luxury car tax payable)',
+        sourceEntryIds: lctPayableEntries.map((e) => e.id),
+      },
+      label7B: {
+        cents: label1FCents,
+        formula: 'Deprecated alias — ATO label is 1F (luxury car tax refundable)',
+        sourceEntryIds: lctRefundableEntries.map((e) => e.id),
+      },
+      // Summary label 4 = W5 total withheld (an amount OWED in 8A).
+      label4: {
+        cents: w5Cents,
+        formula: 'Summary label 4 = W5 total amounts withheld',
+        sourceEntryIds: [
+          ...paygwWithheldEntries,
+          ...abnWithholdingEntries,
+          ...voluntaryWithholdingEntries,
+        ].map((e) => e.id),
+      },
+      // Legacy PAYG_CREDIT entries — stored, NOT subtracted (no ATO summary label).
+      paygCreditUnapplied: {
+        cents: paygCreditCents,
+        formula:
+          'Legacy PAYG_CREDIT entries — no ATO summary label; NOT subtracted from Label 9',
+        sourceEntryIds: paygCreditEntries.map((e) => e.id),
+      },
+      // Summary 5A (PAYG instalment owed) and 6A (FBT instalment owed).
+      label5A: {
+        cents: label5ASummaryCents,
+        formula: 'Summary 5A = PAYG instalment owed (from T7/T11/ledger, i.e. T9)',
+      },
+      label6A: {
+        cents: label6ASummaryCents,
+        formula: 'Summary 6A = FBT instalment owed (F1, or F3 if varied)',
+      },
+      label8A: {
+        cents: label8ACents,
+        formula: '8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C',
+      },
+      label8B: {
+        cents: label8BCents,
+        formula: '8B = 1B + 1D + 1F + 5B + 6B + 7D',
+      },
       gstPayable: { cents: gstPayableCents, formula: '1A - 1B' },
       label9: {
         cents: totalPayableCents,
-        formula:
-          'gstPayable + W4 + W5 + T9 + effectiveFBT + 1C + 7A - Label4 - 5A - 5B - 6A - 6B - 7B - 7D',
+        formula: 'Label 9 = 8A - 8B',
       },
       // No-TFN withholding metadata (TAA 1953 s 12-140)
       noTfnSummary:
@@ -643,7 +788,9 @@ export class BasService {
           periodStart: period.startDate,
           periodEnd: period.endDate,
 
-          // PAYGW
+          // PAYGW — column names are legacy (no migration in this change):
+          // w3 = ATO W3 (0 — no entry type exists), w4 = ATO W4 (no-ABN
+          // withholding only), w5 = ATO W5 TOTAL withheld (summary label 4).
           w1TotalSalaryWagesCents: w1Cents,
           w2AmountWithheldCents: w2Cents,
           w3AbnWithholdingCents: w3Cents,
@@ -688,13 +835,16 @@ export class BasService {
           f3VariedAmountCents: f3Cents,
           f4ReasonCode: f4ReasonCode,
 
-          // PAYG Credits — Label 4 (Division 18)
-          label4PaygCreditCents: label4Cents,
+          // Legacy PAYG_CREDIT entries — stored for audit only; NOT a
+          // summary credit and NOT subtracted from Label 9 (see section 8).
+          label4PaygCreditCents: paygCreditCents,
 
-          // Credits
-          label5AInstalmentCreditCents: label5ACents,
+          // Credits — 5B/6B are the ATO variation credits (in 8B).
+          // The 5A/6A override columns store legacy inputs only; they are
+          // NOT subtracted from Label 9 (5A/6A are amounts owed).
+          label5AInstalmentCreditCents: label5AOverrideCents,
           label5BVariationCreditCents: label5BCents,
-          label6ADeferredInstalmentCents: label6ACents,
+          label6ADeferredInstalmentCents: label6AOverrideCents,
           label6BDeferredCreditCents: label6BCents,
 
           // Wine Equalisation Tax
@@ -704,9 +854,9 @@ export class BasService {
           label7CEligibleLitres: label7CLitres,
           label7DFuelTaxCreditCents: label7DCents,
 
-          // Luxury Car Tax
-          label7ALCTPayableCents: label7ACents,
-          label7BLCTRefundableCents: label7BCents,
+          // Luxury Car Tax — ATO 1E/1F; column names are legacy (see section 9b).
+          label7ALCTPayableCents: label1ECents,
+          label7BLCTRefundableCents: label1FCents,
 
           // Calculated
           gstPayableCents,
@@ -738,7 +888,7 @@ export class BasService {
         status: 'DRAFT',
         totalPayableCents,
         autoPayOnLodge,
-        label4PaygCreditCents: label4Cents,
+        label4PaygCreditCents: paygCreditCents,
         nonCashBenefitCents: nonCashGrossCents,
       },
     });
@@ -751,7 +901,7 @@ export class BasService {
       periodId,
       period.periodType as 'QUARTERLY' | 'MONTHLY',
       period.endDate,
-      w4Cents,
+      w5Cents, // total withheld (ATO W5 / summary label 4), not W4
       actorUserId,
       requestId,
     );
@@ -1127,7 +1277,7 @@ export class BasService {
           changes: { status: { old: 'LODGED', new: 'PAID' } },
           metadata: {
             paymentEntryIds,
-            paygwPaymentCents: basReturn.w4TotalPAYGWCents,
+            paygwPaymentCents: basReturn.w5VoluntaryAgreementCents, // W5 total withheld (column name is legacy)
             gstPaymentCents: basReturn.gstPayableCents,
           },
         });
@@ -1182,9 +1332,11 @@ export class BasService {
       w2AmountWithheldCents: number;
       w3AbnWithholdingCents: number;
       w4TotalPAYGWCents: number;
+      w5VoluntaryAgreementCents: number; // ATO W5 TOTAL withheld (column name is legacy)
       gstPayableCents: number;
       t9InstalmentAmountCents: number;
       f1AtoInstalmentCents: number;
+      f3VariedAmountCents: number;
       label7DFuelTaxCreditCents: number;
       label1CNetWETPayableCents: number;
       label7ALCTPayableCents: number;
@@ -1201,12 +1353,14 @@ export class BasService {
     const paymentEntryIds: string[] = [];
     const basRef = `BAS-${basReturn.id.substring(0, 8)}`;
 
-    // PAYGW payment (W4 = W2 + W3)
-    if (basReturn.w4TotalPAYGWCents > 0) {
+    // PAYGW payment — total withheld (ATO W5, summary label 4).
+    // NOTE: the idempotency key changes with this fix (it previously used
+    // the mislabelled W4 value). No live payments exist yet (prototype).
+    if (basReturn.w5VoluntaryAgreementCents > 0) {
       const paygwAccount = taxAccounts.find((a) => a.code.includes('PAYGW'));
       if (paygwAccount) {
         const idempotencyKey = sha256(
-          `bas_payment_paygw_${basReturn.id}_${basReturn.w4TotalPAYGWCents}`,
+          `bas_payment_paygw_${basReturn.id}_${basReturn.w5VoluntaryAgreementCents}`,
         );
 
         const entry = await tx.ledgerEntry.create({
@@ -1215,11 +1369,11 @@ export class BasService {
             accountId: paygwAccount.id,
             periodId: basReturn.periodId,
             entryType: 'BAS_PAYMENT',
-            amountCents: -basReturn.w4TotalPAYGWCents,
-            description: `BAS payment - PAYGW W4 (Ref: ${basRef})`,
+            amountCents: -basReturn.w5VoluntaryAgreementCents,
+            description: `BAS payment - PAYGW total withheld W5 / summary label 4 (Ref: ${basRef})`,
             metadata: JSON.stringify({
               basReturnId: basReturn.id,
-              basField: 'W4',
+              basField: 'W5 / 4',
               basReference: basRef,
             }),
             idempotencyKey,
@@ -1239,8 +1393,8 @@ export class BasService {
           metadata: {
             entryType: 'BAS_PAYMENT',
             basReturnId: basReturn.id,
-            basField: 'W4',
-            amountCents: -basReturn.w4TotalPAYGWCents,
+            basField: 'W5 / 4',
+            amountCents: -basReturn.w5VoluntaryAgreementCents,
             accountCode: paygwAccount.code,
           },
         });
@@ -1322,12 +1476,17 @@ export class BasService {
       }
     }
 
-    // FBT Instalment payment (F1)
-    if (basReturn.f1AtoInstalmentCents > 0) {
+    // FBT Instalment payment — the amount OWED at summary 6A, i.e. F3 if
+    // varied, else F1. (Previously this paid F1 even when F3 varied lower.)
+    const effectiveFbtCents =
+      basReturn.f3VariedAmountCents > 0
+        ? basReturn.f3VariedAmountCents
+        : basReturn.f1AtoInstalmentCents;
+    if (effectiveFbtCents > 0) {
       const fbtAccount = taxAccounts.find((a) => a.code.includes('FBT'));
       if (fbtAccount) {
         const idempotencyKey = sha256(
-          `bas_payment_fbt_${basReturn.id}_${basReturn.f1AtoInstalmentCents}`,
+          `bas_payment_fbt_${basReturn.id}_${effectiveFbtCents}`,
         );
 
         const entry = await tx.ledgerEntry.create({
@@ -1336,11 +1495,11 @@ export class BasService {
             accountId: fbtAccount.id,
             periodId: basReturn.periodId,
             entryType: 'BAS_PAYMENT',
-            amountCents: -basReturn.f1AtoInstalmentCents,
-            description: `BAS payment - FBT Instalment F1 (Ref: ${basRef})`,
+            amountCents: -effectiveFbtCents,
+            description: `BAS payment - FBT instalment 6A (F1, or F3 if varied) (Ref: ${basRef})`,
             metadata: JSON.stringify({
               basReturnId: basReturn.id,
-              basField: 'F1',
+              basField: '6A',
               basReference: basRef,
             }),
             idempotencyKey,
@@ -1409,7 +1568,7 @@ export class BasService {
       }
     }
 
-    // LCT payment (7A payable minus 7B refundable) — Luxury Car Tax
+    // LCT payment (1E payable minus 1F refundable) — Luxury Car Tax
     const lctNetPayable = basReturn.label7ALCTPayableCents - basReturn.label7BLCTRefundableCents;
     if (lctNetPayable > 0) {
       const lctAccount = taxAccounts.find(
@@ -1425,10 +1584,10 @@ export class BasService {
             periodId: basReturn.periodId,
             entryType: 'BAS_PAYMENT',
             amountCents: -lctNetPayable,
-            description: `BAS payment - LCT 7A-7B (Ref: ${basRef})`,
+            description: `BAS payment - LCT 1E-1F (Ref: ${basRef})`,
             metadata: JSON.stringify({
               basReturnId: basReturn.id,
-              basField: '7A-7B',
+              basField: '1E-1F',
               basReference: basRef,
             }),
             idempotencyKey,
@@ -1514,7 +1673,7 @@ export class BasService {
           metadata: {
             action: 'CONFIRM_ATO_LODGMENT_WITH_PAYMENT',
             paymentEntryIds,
-            paygwPaymentCents: basReturn.w4TotalPAYGWCents,
+            paygwPaymentCents: basReturn.w5VoluntaryAgreementCents, // W5 total withheld (column name is legacy)
             gstPaymentCents: basReturn.gstPayableCents,
           },
         });
@@ -1631,7 +1790,8 @@ export class BasService {
     // Effective FBT: F3 (varied) overrides F1 (ATO-notified)
     const effectiveFbt = f3 > 0 ? f3 : basReturn.f1AtoInstalmentCents;
 
-    // Credit fields
+    // Credit fields — 5B/6B are the ATO variation credits (in 8B).
+    // The 5A/6A override values are legacy inputs, stored only.
     const label5A =
       overrides.label5AInstalmentCreditCents ?? basReturn.label5AInstalmentCreditCents;
     const label5B = overrides.label5BVariationCreditCents ?? basReturn.label5BVariationCreditCents;
@@ -1640,23 +1800,22 @@ export class BasService {
     const label6B = overrides.label6BDeferredCreditCents ?? basReturn.label6BDeferredCreditCents;
     const label7C = overrides.label7CEligibleLitres ?? basReturn.label7CEligibleLitres;
 
-    // Recalculate Label 9 using updated GST payable, T9, effective FBT, and Label 4 credits
-    // Division 18: label4PaygCreditCents reduces the net payable amount
-    const label4 = (basReturn as any).label4PaygCreditCents ?? 0;
+    // Recalculate Label 9 using the ATO summary (see prepareBas section 10):
+    // 9 = 8A - 8B. The stored w5 column holds the W5 TOTAL withheld
+    // (summary label 4); label7A/label7B columns hold LCT 1E/1F.
+    // Legacy PAYG_CREDIT (label4) and the 5A/6A overrides are NOT
+    // subtracted — 5A/6A are amounts owed (t9 / effectiveFbt above).
+    // label5A/label6A are still read and stored below for audit.
     const totalPayableCents =
       newGstPayable +
-      basReturn.w4TotalPAYGWCents +
       basReturn.w5VoluntaryAgreementCents +
       t9 +
       effectiveFbt +
       basReturn.label1CNetWETPayableCents +
       basReturn.label7ALCTPayableCents -
-      label4 -
-      label5A -
-      label5B -
-      label6A -
-      label6B -
       basReturn.label7BLCTRefundableCents -
+      label5B -
+      label6B -
       basReturn.label7DFuelTaxCreditCents;
 
     const updated = await this.prisma.basReturn.update({

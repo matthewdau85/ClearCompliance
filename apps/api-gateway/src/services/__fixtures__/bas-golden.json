@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "title": "ClearCompliance BAS golden fixtures — independent ATO cross-check, scenarios 1, 2 and 4",
+  "repo": "matthewdau85/ClearCompliance",
+  "base_commit": "a0c0d34 (main HEAD, merge of PR #100, 22 Nov 2026; PR #119 draft docs-only, not included)",
+  "source_files": [
+    "apps/api-gateway/src/services/basAccuracy.test.ts (SHA ead84cee96b8d169129dec40f8f9d57cf4543686)",
+    "apps/api-gateway/src/services/basService.ts (prepareBas, Label 9 at lines 504-520 in the version read 22 Nov 2026)",
+    "docs/BAS_ACCURACY_TEST_GUIDE.md"
+  ],
+  "checked_date": "2026-11-22",
+  "checker": "Muse (subagent), independent arithmetic from the ATO sources below — not a re-run of the repo's own test",
+  "method": "Re-added every ledger entry by hand; recomputed every derived field from the ATO's published BAS instructions and the Sep 2025 BAS form (NAT 4189); compared the repo's Label 9 with the ATO summary 9 = 8A - 8B. No interactive ATO calculator session was run: the ATO tax-withheld / GST-BAS calculators are interactive web tools and the test supplies no payee-level data (pay frequency, tax-free threshold, HELP/STSL, etc.) from which a calculator could derive PAYGW. The cross-check is therefore against ATO published instructions/formulas, not a calculator output — see limitations.",
+  "limitations": [
+    "PAYGW withheld (W2) in all three scenarios is a GIVEN ledger input, not a value derived from gross pay in the test. No ATO calculator can verify it from the data given. A NAT 1004 plausibility check was done only: scenario 1 ($5,000/month per employee) and scenario 2 ($4,000/month) sit between the Scale 1 (no threshold) and Scale 2 (threshold claimed) weekly amounts, so the stated averages (19% and 20%) are plausible for a mixed workforce but are NOT verified as correct withholding for any real employee.",
+    "GST collected/paid (1A/1B) are likewise GIVEN GST-component inputs. The repo derives G1 = 1A x 11 and G11 = 1B x 11, which is the reverse of the ATO worksheet (which derives 1A from G1 via G9 = G8 / 11). The arithmetic is equivalent ONLY on the test's unstated assumption that all sales are taxable, GST-inclusive, with no GST-free or input-taxed sales (G5 = 0) and all purchases are creditable (G16 = 0). That assumption is not stated in the test.",
+    "ATO BAS amounts are whole dollars, rounded down; the test uses exact cents and every amount in scenarios 1, 2 and 4 divides cleanly, so rounding is not a source of difference here.",
+    "Scenario 4's ABN_WITHHOLDING entry is described only as 'ABN withholding Q4'. The ATO placement depends on whether the ABN was not quoted (then W4, 47%) or another withholding type (then W3). The fixture records the ATO-correct total on the reading that it is no-ABN withholding, and flags the ambiguity.",
+    "Scenario 4's 5B ($1,000) and 6B ($250) credits are taken at face value in the ATO recomputation, although the scenario gives no variation (no T3/T4, no F3/F4) that would entitle a credit under ATO rules. If those credits are not in fact claimable, the ATO Label 9 would be $85,250, not $84,000."
+  ],
+  "ato_sources": [
+    {
+      "label": "ATO — PAYG instalments: how to complete your activity statement",
+      "url": "https://www.ato.gov.au/forms-and-instructions/payg-instalments-how-to-complete-your-activity-statement",
+      "accessed": "2026-11-22",
+      "used_for": "Option 2: T1 x T2 = T11, entered at 5A. T4 is a reason code for variation, NOT an amount. T9 is the varied amount under Option 1 only. Worked example (Sophia): T1 $20,100 x T2 1.7% = $341.70, entered as 341 at both T11 and 5A."
+    },
+    {
+      "label": "ATO — PAYG withholding: how to complete your activity statement labels (updated 6 Nov 2026)",
+      "url": "https://www.ato.gov.au/Business/Business-activity-statements-(BAS)/In-detail/Instructions/PAYG-withholding---how-to-complete-your-activity-statement-labels/?page=3",
+      "accessed": "2026-11-22",
+      "used_for": "W1 total salary/wages; W2 amounts withheld from W1; W4 amounts withheld where no ABN is quoted (47% from 1 Jul 2017); W3 other amounts withheld (excluding W2/W4); W5 = W2 + W4 + W3, copied to label 4 in the Summary. Voluntary-agreement payments are a PAYG withholding type, not W5 itself."
+    },
+    {
+      "label": "ATO — Quarterly business activity statement, BAS form NAT 4189-09.2025",
+      "url": "https://www.ato.gov.au/api/public/content/f7b9a42b-8fec-4250-8c45-4c72fa7f9b8d_BUS25199Nat4189s_pdf",
+      "accessed": "2026-11-22",
+      "used_for": "Summary: 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C; 8B = 1B + 1D + 1F + 5B + 6B + 7D; 9 = 8A - 8B. F1/F3 written at 6A; T7/T9 written at 5A; T11 written at 5A; W5 written at 4; LCT payable 1E, LCT refundable 1F; WET payable 1C."
+    },
+    {
+      "label": "ATO — Completing your BAS for GST (last updated 14 Sep 2026)",
+      "url": "https://www.ato.gov.au/api/public/content/0-98e0ef06-57b7-4811-a119-5236f1676a3c",
+      "accessed": "2026-11-22",
+      "used_for": "Calculation worksheet: G5 = G2+G3+G4; G6 = G1-G5; G8 = G6+G7; G9 = G8/11, transferred to 1A; G12 = G10+G11; G16 = G13+G14+G15; G17 = G12-G16; G19 = G17+G18; G20 = G19/11, transferred to 1B."
+    },
+    {
+      "label": "ATO — Fringe benefits tax (FBT) instalment",
+      "url": "https://www.ato.gov.au/business/business-activity-statements-(bas)/fringe-benefits-tax-(fbt)-instalment/",
+      "accessed": "2026-11-22",
+      "used_for": "F1 ATO instalment amount, copied to 6A; F3 varied amount, copied to 6A; 6B credit from FBT instalment variation only where the F3 calculation is negative."
+    }
+  ],
+  "ato_correct_summary_formula_cents": {
+    "label_8A": "1A + 1C + 1E + 4 + 5A + 6A + 7C",
+    "label_8B": "1B + 1D + 1F + 5B + 6B + 7D",
+    "label_9": "8A - 8B (positive = payable, negative = refundable)",
+    "label_4_summary": "W5 (W2 + W4 + W3) — an amount OWED, not a credit",
+    "label_5A_summary": "PAYG income tax instalment for the period (from T7, T9 if varying Option 1, or T11 if Option 2) — an amount OWED, not a credit",
+    "label_6A_summary": "FBT instalment (from F1, or F3 if varying) — an amount OWED; on some BAS variants 6A is also used for deferred company/fund instalment, never as a credit",
+    "label_5B_summary": "Credit from PAYG instalment variation only",
+    "label_6B_summary": "Credit from FBT instalment variation only",
+    "label_1E_1F": "1E = luxury car tax payable; 1F = luxury car tax refundable (repo uses non-ATO labels 7A/7B for these)",
+    "label_T4": "Reason CODE for variation (e.g. 21/22/23), not a dollar amount",
+    "label_T11": "T1 x T2 (or T1 x T3 if varied) — the Option 2 instalment amount, entered at 5A"
+  },
+  "repo_label_9_formula_cents": "gstPayable (1A-1B) + w4_repo (W2+W3) + w5_repo (voluntary only) + t9_repo + effectiveFBT + 1C + 7A_repo(LCT) - label4_repo(PAYG credit) - 5A_repo - 5B - 6A_repo - 6B - 7B_repo(LCT refundable) - 7D  [basService.ts]",
+  "scenarios": [
+    {
+      "scenario": 1,
+      "name": "Small employer (PAYGW + GST only) — cafe, 3 employees, Q4 2025",
+      "inputs_cents": {
+        "PAYROLL_GROSS": [1500000, 1500000, 1500000],
+        "PAYGW_WITHHELD": [285000, 285000, 285000],
+        "GST_COLLECTED": [450000, 520000, 680000],
+        "GST_PAID": [180000, 195000, 250000]
+      },
+      "overrides": {},
+      "repo_expected_cents": {"W1": 4500000, "W2": 855000, "W3": 0, "W4_repo": 855000, "W5_repo": 0, "1A": 1650000, "G1": 18150000, "1B": 625000, "G11": 6875000, "gstPayable": 1025000, "G20": 625000, "label9": 1880000},
+      "ato_recomputed_cents": {"W1": 4500000, "W2": 855000, "W4_ATO_no_ABN": 0, "W3_ATO": 0, "W5_ATO_total_withheld": 855000, "label4_summary": 855000, "1A": 1650000, "G1": 18150000, "1B": 625000, "G11": 6875000, "gstPayable": 1025000, "G20": 625000, "8A": 2505000, "8B": 625000, "label9": 1880000},
+      "verdict": "MATCH on total — repo Label 9 $18,800.00 = ATO Label 9 $18,800.00",
+      "notes": [
+        "All sums re-added by hand and agree. GST: 1A-1B = $10,250; + W5 $8,550 = $18,800.",
+        "Label names differ in an immaterial way here (repo W4 = ATO W5 total), but the total is unaffected because there is no ABN/voluntary withholding in this scenario.",
+        "W2 is a given input ($2,850/month, stated avg 19%); it is NOT independently verified as correct withholding — see limitations. G1 = 1A x 11 assumes all sales taxable/GST-inclusive."
+      ]
+    },
+    {
+      "scenario": 2,
+      "name": "Medium employer (PAYGW + GST + PAYG instalments + ABN withholding) — IT consultancy, 8 employees, Q4 2025",
+      "inputs_cents": {
+        "PAYROLL_GROSS": [3200000, 3200000, 3200000],
+        "PAYGW_WITHHELD": [640000, 640000, 640000],
+        "ABN_WITHHOLDING": [120000],
+        "VOLUNTARY_WITHHOLDING": [50000],
+        "GST_COLLECTED": [2000000, 2200000, 2800000],
+        "GST_PAID": [800000, 900000, 1100000]
+      },
+      "overrides": {"t1InstalmentIncomeCents": 25000000, "t2InstalmentRateBasisPts": 800},
+      "repo_expected_cents": {"W1": 9600000, "W2": 1920000, "W3": 120000, "W4_repo": 2040000, "W5_repo": 50000, "1A": 7000000, "G1": 77000000, "1B": 2800000, "G11": 30800000, "gstPayable": 4200000, "T1": 25000000, "T2_basisPts": 800, "T4_repo": 2000000, "T9_repo": 2000000, "label9": 8290000},
+      "ato_recomputed_cents": {"W1": 9600000, "W2": 1920000, "W4_ATO_no_ABN": 120000, "W3_ATO": 0, "W5_ATO_total_withheld": 2090000, "label4_summary": 2090000, "1A": 7000000, "G1": 77000000, "1B": 2800000, "G11": 30800000, "gstPayable": 4200000, "T1": 25000000, "T2_basisPts": 800, "T4_ATO": "reason code, not an amount — no variation in this scenario, so blank", "T11_ATO": 2000000, "T9_ATO": "blank — T9 is the varied amount under Option 1 only; this is Option 2", "label5A_summary": 2000000, "8A": 11090000, "8B": 2800000, "label9": 8290000},
+      "verdict": "MATCH on total, MISMATCH on labels — repo Label 9 $82,900.00 = ATO Label 9 $82,900.00, but the $20,000 instalment is in the wrong ATO fields",
+      "label_discrepancies": [
+        "T4: repo stores $20,000 (T1 x T2). ATO T4 is a reason CODE for variation, not a dollar amount. The $20,000 belongs at T11 (T1 x T2) and at 5A.",
+        "T9: repo stores $20,000. ATO T9 is the varied amount under Option 1 only; under Option 2 (income x rate) the instalment is T11, not T9.",
+        "W4/W5: repo W4 = W2+W3 ($20,400) and repo W5 = voluntary only ($500). ATO W4 = no-ABN withholding only, W5 = W2+W4+W3 = $20,900 total, copied to label 4. The repo's ABN entry is placed at W3; if it is in fact no-ABN withholding it belongs at W4 (see limitations — ambiguous in the test).",
+        "Total is unaffected because the same $20,000 instalment and $20,900 withholding are each added exactly once, just under the wrong labels."
+      ],
+      "notes": [
+        "Instalment arithmetic verified against the ATO worked example: $250,000 x 8% = $20,000, exactly as T1 x T2 = T11 (cf. Sophia: $20,100 x 1.7% = $341.70, entered at T11 and 5A).",
+        "W2 is a given input ($6,400/month, stated avg 20%); NOT independently verified as correct withholding — see limitations."
+      ]
+    },
+    {
+      "scenario": 4,
+      "name": "Full BAS with all tax types — large employer, wine producer / luxury car dealer, Q4 2025",
+      "inputs_cents": {
+        "PAYROLL_GROSS": [5000000, 5000000, 5000000],
+        "NON_CASH_BENEFIT": [200000],
+        "PAYGW_WITHHELD": [950000, 950000, 950000],
+        "ABN_WITHHOLDING": [300000],
+        "VOLUNTARY_WITHHOLDING": [75000],
+        "GST_COLLECTED": [1500000, 1600000, 2000000],
+        "GST_PAID": [600000, 700000, 800000],
+        "PAYG_INSTALMENT": [1500000],
+        "FBT_INSTALMENT": [400000],
+        "PAYG_CREDIT": [500000],
+        "WET_PAYABLE": [350000],
+        "LCT_PAYABLE": [250000],
+        "LCT_REFUNDABLE": [80000],
+        "FUEL_TAX_CREDIT": [120000]
+      },
+      "overrides": {"label5AInstalmentCreditCents": 200000, "label5BVariationCreditCents": 100000, "label6ADeferredInstalmentCents": 50000, "label6BDeferredCreditCents": 25000},
+      "repo_expected_cents": {"W1": 15200000, "W2": 2850000, "W3": 300000, "W4_repo": 3150000, "W5_repo": 75000, "1A": 5100000, "G1": 56100000, "1B": 2100000, "G11": 23100000, "gstPayable": 3000000, "T9_repo": 1500000, "F1": 400000, "label4_repo_PAYG_credit": 500000, "label5A_repo": 200000, "label5B": 100000, "label6A_repo": 50000, "label6B": 25000, "1C": 350000, "7A_repo_LCT_payable": 250000, "7B_repo_LCT_refundable": 80000, "7D": 120000, "label9": 7650000},
+      "ato_recomputed_cents": {"W1": 15200000, "W2": 2850000, "W4_ATO_no_ABN": 300000, "W3_ATO": 0, "W5_ATO_total_withheld": 3225000, "label4_summary": 3225000, "1A": 5100000, "G1": 56100000, "1B": 2100000, "G11": 23100000, "gstPayable": 3000000, "label5A_summary_PAYG_instalment": 1500000, "label6A_summary_FBT_instalment": 400000, "1C": 350000, "1E_LCT_payable": 250000, "1F_LCT_refundable": 80000, "label5B_credit_taken_at_face_value": 100000, "label6B_credit_taken_at_face_value": 25000, "7D": 120000, "8A": 10825000, "8B": 2425000, "label9": 8400000},
+      "verdict": "MISMATCH on total — repo Label 9 $76,500.00 vs ATO Label 9 $84,000.00, difference $7,500.00",
+      "difference_cents": 750000,
+      "difference_explained_cents": {
+        "label4_repo_PAYG_credit_subtracted": 500000,
+        "label5A_repo_subtracted_as_credit": 200000,
+        "label6A_repo_subtracted_as_credit": 50000,
+        "total": 750000,
+        "note": "All three are amounts the ATO summary either ADDS (label 4 = W5 total withheld; 5A = PAYG instalment owed; 6A = FBT instalment owed) or does not contain as a credit at all. The repo's Label 9 formula subtracts them, so it understates the ATO total by exactly their sum."
+      },
+      "label_discrepancies": [
+        "Label 4: repo treats PAYG_CREDIT ($5,000, 'Division 18') as a credit reducing Label 9. ATO label 4 IS the PAYG tax withheld total (W5), an amount OWED in 8A. No 'Label 4 credit' appears in the ATO summary 8B list (1B+1D+1F+5B+6B+7D). If a $5,000 credit exists it needs an ATO label and authority cited; none is given in the test or guide.",
+        "5A: repo treats its $2,000 override as an instalment CREDIT subtracted from Label 9. ATO 5A is the PAYG income tax instalment OWED, added in 8A. A credit from a PAYG instalment variation is 5B, not 5A.",
+        "6A: repo treats its $500 override as a deferred instalment CREDIT subtracted from Label 9, while also adding FBT $4,000 separately. ATO 6A is the FBT instalment OWED (F1/F3), added in 8A. There is no $500 credit at 6A in the ATO summary.",
+        "LCT: repo uses 7A/7B. ATO labels are 1E (payable) and 1F (refundable). Amounts are the same; labels are wrong for lodgement.",
+        "T9: repo stores the $15,000 instalment at T9. No variation is stated in this scenario, so under Option 1 it would be T7 and under Option 2 T11; either way it is written at 5A in the summary. The $15,000 amount itself is correct as a 5A amount.",
+        "5B ($1,000) and 6B ($250): taken at face value in the ATO recomputation, but the scenario states no variation (no T3/T4, no F3/F4) that would entitle either credit. If they are not claimable, ATO Label 9 is $85,250, and the gap to the repo grows to $8,750."
+      ],
+      "notes": [
+        "Sums re-added by hand: repo positives $87,250, repo negatives $10,750, repo Label 9 $76,500 — the repo test is internally consistent with the repo's own (incorrect) formula in basService.ts. Passing the test therefore does NOT prove ATO correctness for this scenario.",
+        "W1 includes the $2,000 non-cash benefit; W1 does not enter the Label 9 total, so this does not affect the $7,500 difference, but its ATO placement is itself unverified.",
+        "GST/WET/LCT/FBT amounts themselves ($51,000 / $21,000 / $3,500 / $2,500 / $4,000) are given inputs and agree as sums; only their summary treatment and the three credits above drive the difference."
+      ]
+    }
+  ],
+  "what_this_does_not_do": "This fixture does NOT change basAccuracy.test.ts or basService.ts, and does NOT claim any scenario matches an ATO online calculator output. The guide's Definition of Done item 'at least one scenario matches ATO online calculator output exactly' remains UNMET: a calculator-verifiable scenario still needs to be built, e.g. a single employee paid weekly with a stated tax-free-threshold/HELP status run through NAT 1004, or a GST worksheet run from GST-inclusive sales (G1 first, 1A derived) rather than from a given 1A.",
+  "recommended_next_steps": [
+    "Do NOT change the test expectations in the same PR as this fixture. Fix the label mapping first (W4/W5, T4/T11/5A, 1E/1F, 6A, and the Label 4 / 5A / 6A credit treatment) in basService.ts, then update basAccuracy.test.ts scenario 4 to expect $84,000 (or $85,250 if the 5B/6B credits cannot be evidenced), with the ATO sources in this fixture cited in the test comments.",
+    "Add a calculator-verifiable scenario: one employee, weekly pay, Scale 2, NAT 1004 — expected PAYGW from the ATO tax-withheld calculator / NAT 1004 table, not from a stated average rate.",
+    "Re-run the same ATO-summary check for scenarios 3, 5-10 (not done here): scenario 3 uses F1/7D only, scenario 6/9 use the same T4/F3 label confusion, scenario 7 is a refund case where the 8A-8B sign handling matters."
+  ]
+}
