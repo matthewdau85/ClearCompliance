@@ -9,12 +9,22 @@
  * - Ledger Entries
  * - Evidence Packs (via locked periods)
  * - Audit Logs
+ * - Accounts, Obligations, Alerts, Incidents
+ * - Help articles (static index in services/searchIndex.ts)
+ * - Learn courses and lessons (by title / description / content)
+ *
+ * The last two are why Ctrl+K can answer "when is my BAS due?" and
+ * "what is GIC?" — before this, search only knew about database
+ * records, so a question about a deadline or a concept returned
+ * nothing. Help results are static (they mirror HELP_CONTENT);
+ * Learn results are live Prisma queries over the seeded catalogue.
  *
  * @module @clearcompliance/api-gateway
  */
 
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { requireAuth } from '../middleware/auth.js';
+import { searchHelpIndex, learnWordConditions, tokenizeQuery } from '../services/searchIndex.js';
 
 interface SearchQuery {
   q: string;
@@ -31,7 +41,10 @@ interface SearchResult {
     | 'Account'
     | 'Obligation'
     | 'Alert'
-    | 'Incident';
+    | 'Incident'
+    | 'HelpArticle'
+    | 'LearnCourse'
+    | 'LearnLesson';
   id: string;
   title: string;
   subtitle?: string;
@@ -51,7 +64,7 @@ export async function searchRoutes(app: FastifyInstance) {
         tags: ['search'],
         summary: 'Global search',
         description:
-          'Search across all indexed compliance objects (periods, ledger entries, evidence packs, audit logs, accounts, obligations, alerts, incidents).',
+          'Search across all indexed compliance objects (periods, ledger entries, evidence packs, audit logs, accounts, obligations, alerts, incidents) plus Help articles and Learn courses/lessons.',
         querystring: {
           type: 'object',
           required: ['q'],
@@ -414,6 +427,70 @@ export async function searchRoutes(app: FastifyInstance) {
               incidentType: incident.incidentType,
               severity: incident.severity,
               resolved: !!incident.resolvedAt,
+            },
+          });
+        }
+      }
+
+      // Search Help articles (static index mirroring HELP_CONTENT)
+      if (!typeFilter || typeFilter.includes('HelpArticle')) {
+        const hits = searchHelpIndex(q, 5);
+        for (const hit of hits) {
+          results.push({
+            type: 'HelpArticle',
+            id: `help:${hit.entry.id}`,
+            title: hit.entry.title,
+            subtitle: hit.entry.purpose,
+            metadata: {
+              sectionId: hit.entry.id,
+              route: '/help',
+              score: hit.score,
+            },
+          });
+        }
+      }
+
+      // Search Learn courses and lessons (live catalogue, all words must match)
+      const learnWords = tokenizeQuery(q);
+      const courseWhere = learnWordConditions(learnWords, ['title', 'description']);
+      const lessonWhere = learnWordConditions(learnWords, ['title', 'content']);
+      if ((!typeFilter || typeFilter.includes('LearnCourse')) && courseWhere) {
+        const courses = await app.prisma.learnCourse.findMany({
+          where: { isPublished: true, ...courseWhere },
+          take: 5,
+          orderBy: { sortOrder: 'asc' },
+        });
+        for (const course of courses) {
+          results.push({
+            type: 'LearnCourse',
+            id: course.id,
+            title: course.title,
+            subtitle: course.description,
+            metadata: {
+              slug: course.slug,
+              category: course.category,
+              route: '/learn',
+            },
+          });
+        }
+      }
+      if ((!typeFilter || typeFilter.includes('LearnLesson')) && lessonWhere) {
+        const lessons = await app.prisma.learnLesson.findMany({
+          where: lessonWhere,
+          include: { course: { select: { slug: true, title: true } } },
+          take: 5,
+          orderBy: { sortOrder: 'asc' },
+        });
+        for (const lesson of lessons) {
+          results.push({
+            type: 'LearnLesson',
+            id: lesson.id,
+            title: `${lesson.course.title} — ${lesson.title}`,
+            subtitle: 'ClearLearn lesson',
+            metadata: {
+              courseSlug: lesson.course.slug,
+              lessonSlug: lesson.slug,
+              route: '/learn',
             },
           });
         }
