@@ -1635,3 +1635,1687 @@ model StpEvent {
   @@index([organisationId, status])
   @@map("stp_events")
 }
+// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// Proprietary and confidential. Unauthorized copying is prohibited.
+
+// ClearCompliance APGMS - Prisma Schema
+// Phase A: Periods + Snapshots
+// Database: PostgreSQL
+// Timezone: UTC only (server-side)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// PHASE A: PERIODS + SNAPSHOTS
+// ============================================================================
+
+enum PeriodType {
+  QUARTERLY
+  MONTHLY
+}
+
+enum PeriodStatus {
+  OPEN
+  LOCKED
+  ARCHIVED
+}
+
+enum BasReturnStatus {
+  DRAFT
+  LODGED
+  PAID
+  REJECTED
+}
+
+enum PayToAgreementStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum PayToPaymentStatus {
+  PENDING
+  SUBMITTED
+  SETTLED
+  FAILED
+  REVERSED
+}
+
+enum RefundVerificationStatus {
+  REFUND_EXPECTED
+  REFUND_NOTIFIED
+  INFO_REQUESTED
+  UNDER_REVIEW
+  RELEASED
+  OFFSET
+}
+
+enum SbrSubmissionStatus {
+  QUEUED
+  SUBMITTING
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+  DEAD_LETTER
+}
+
+enum SbrSubmissionType {
+  BAS_LODGMENT
+  STP_PAYROLL
+  STP_FINALISATION
+  STP_UPDATE
+}
+
+// ============================================================================
+// PHASE B: LEDGER + ACCOUNTS
+// ============================================================================
+
+enum LedgerEntryType {
+  FUNDING_ALLOCATED
+  PAYROLL_GROSS
+  PAYGW_WITHHELD
+  GST_COLLECTED
+  GST_PAID
+  SUPER_CONTRIBUTED
+  BAS_PAYMENT
+  ADJUSTMENT
+  REVERSAL
+  ABN_WITHHOLDING
+  VOLUNTARY_WITHHOLDING
+  PAYG_INSTALMENT
+  FBT_INSTALMENT
+  FUEL_TAX_CREDIT
+  WET_PAYABLE
+  LCT_PAYABLE
+  LCT_REFUNDABLE
+  NON_CASH_BENEFIT
+  PAYG_CREDIT
+  UNCLASSIFIED
+}
+
+enum AccountType {
+  OPERATING
+  TAX_OBLIGATION
+  REVENUE
+  EXPENSE
+  ASSET
+  LIABILITY
+}
+
+model Period {
+  id             String       @id @default(cuid())
+  organisationId String
+  periodType     PeriodType
+  startDate      DateTime     @db.Timestamptz
+  endDate        DateTime     @db.Timestamptz
+  status         PeriodStatus @default(OPEN)
+  version        Int          @default(1)
+  lockedAt       DateTime?    @db.Timestamptz
+  lockedByUserId String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @db.Timestamptz
+
+  snapshots     PeriodSnapshot[]
+  ledgerEntries LedgerEntry[]
+  evidencePacks EvidencePack[]
+  obligations   Obligation[]
+  alerts        Alert[]
+  basReturns    BasReturn[]
+
+  @@unique([organisationId, periodType, startDate], name: "period_unique_key")
+  @@index([organisationId, status])
+  @@index([organisationId, periodType])
+  @@map("periods")
+}
+
+model PeriodSnapshot {
+  id                String   @id @default(cuid())
+  periodId          String
+  rootHash          String
+  canonicalManifest String   @db.Text
+  createdAt         DateTime @default(now()) @db.Timestamptz
+
+  period Period @relation(fields: [periodId], references: [id], onDelete: Restrict)
+
+  @@unique([periodId, rootHash], name: "snapshot_unique_hash")
+  @@index([periodId])
+  @@map("period_snapshots")
+}
+
+// ============================================================================
+// PHASE A: AUTH (MINIMAL PLACEHOLDER FOR TESTING)
+// ============================================================================
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  AGENT           // Tax agent/accountant with multi-org access
+  REGULATOR_READONLY
+  SYSTEM
+}
+
+enum OrganisationType {
+  CUSTOMER        // Business managing their own tax compliance
+  AGENT           // Tax practice/accounting firm managing multiple clients
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String?
+  passwordHash   String?
+  role           Role     @default(MEMBER)
+  isActive       Boolean  @default(true)
+  mfaEnabled     Boolean  @default(false)
+  mfaRequired    Boolean  @default(false)
+  mfaMethod      String?  // "TOTP" | "WEBAUTHN"
+  lastActivityAt DateTime? @db.Timestamptz
+  lastLoginAt    DateTime? @db.Timestamptz
+  preferences    Json?     @default("{}")
+  organisationId String
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  mfaSecret          MfaSecret?
+  mfaRecoveryCodes   MfaRecoveryCode[]
+  webauthnCredentials WebAuthnCredential[]
+
+  @@index([organisationId])
+  @@map("users")
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  /// Organisation type: CUSTOMER (business) or AGENT (tax practice)
+  organisationType OrganisationType @default(CUSTOMER)
+
+  /// ABN/ACN for Australian organisations
+  abn          String?
+  acn          String?
+
+  /// Tax Registration Profile (populated from ABR + user input)
+  gstRegistered     Boolean @default(false)
+  paygwRegistered   Boolean @default(false)
+  isEmployer        Boolean @default(false)
+  fbtLiable         Boolean @default(false)
+  paygiLiable       Boolean @default(false)
+  fuelTaxCredits    Boolean @default(false)
+  wetLiable         Boolean @default(false)
+  lctLiable         Boolean @default(false)
+  basFrequency      String  @default("QUARTERLY") // MONTHLY or QUARTERLY
+  simplerBas        Boolean @default(false)        // Simpler BAS (G1, 1A, 1B only)
+
+  /// Default super fund for employees (used when employee has no fund choice)
+  defaultSuperFundName  String?
+  defaultSuperFundAbn   String?
+  defaultSuperFundUsi   String?
+
+  /// STP configuration (for employer organisations)
+  stpBranchNumber   String?  // ABN + Branch + BMS ID = unique STP identifier
+  stpBmsId          String?  // Business Management Software ID (from STP registration)
+  payCycleFrequency String   @default("MONTHLY") // WEEKLY, FORTNIGHTLY, MONTHLY
+  lodgmentMethod    String   @default("SELF")     // SELF, TAX_AGENT, BAS_AGENT
+  taxAgentNumber    String?  // Tax Agent Number (TAN) or BAS Agent Number
+  financialYearEnd  String   @default("06-30")    // MM-DD format
+
+  /// ABR-populated entity details
+  entityType        String?  // Company, Individual, Trust, etc.
+  entityName        String?  // Registered entity name from ABR
+  abnStatus         String?  // Active or Cancelled
+  gstRegisteredFrom String?  // GST registration date from ABR
+  state             String?  // Business state (NSW, VIC, etc.)
+  postcode          String?  // Business postcode
+
+  /// Reconciliation variance threshold (e.g. 0.01 = 1%). Configurable per org.
+  reconciliationThresholdPercent Float @default(0.01)
+
+  /// ClearLearn education module: enabled/disabled per org
+  learnModuleEnabled Boolean @default(true)
+
+  /// Tracks whether the first-run setup wizard has been completed
+  wizardCompletedAt DateTime? @db.Timestamptz
+
+  /// PayTo automatic payment: enabled/disabled per org
+  payToEnabled Boolean @default(false)
+
+  /// Require all users to enable MFA before accessing the system
+  mfaRequired Boolean @default(false)
+
+  /// Auto tax sweep: automatically allocate tax obligations on period lock
+  autoSweepEnabled Boolean @default(true)
+
+  /// Automated ingestion frequency: WEEKLY, FORTNIGHTLY, MONTHLY
+  sweepFrequency    String   @default("MONTHLY")
+  /// Tax types to auto-sweep (subset of PAYGW, GST, SUPER). Empty = all.
+  enabledTaxTypes   String[] @default([])
+  /// Master toggle for automated connector ingestion + tax sweep
+  autoIngestEnabled Boolean  @default(false)
+  /// Timestamp of last successful automated ingest-sweep cycle
+  lastIngestAt      DateTime? @db.Timestamptz
+
+  /// Active tax specification plugin IDs (e.g. ["au-2025"]). Empty = all available.
+  activeTaxSpecIds String[] @default([])
+
+  /// Trust account details for tax obligation payments
+  trustAccountBSB    String?
+  trustAccountNumber String?
+  trustAccountName   String?
+
+  /// Terms of service acceptance
+  termsAcceptedAt    DateTime? @db.Timestamptz
+  termsVersion       String?
+
+  /// PayTo debit authorisation consent
+  payToConsentAt     DateTime? @db.Timestamptz
+
+  /// AI features cross-border data disclosure consent (Privacy Act APP 8)
+  aiDataConsentAt    DateTime? @db.Timestamptz
+
+  /// Prototype mode: OWNER can toggle to view the mocked demo UI instead of live data
+  prototypeMode Boolean @default(false)
+
+  /// Outbound payment configuration
+  paymentTimingStrategy String  @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
+  atoBpayBillerCode     String? // ATO BPAY biller code
+  atoBpayCRN            String? // ATO BPAY Customer Reference Number
+  atoNppPayeeId         String? // ATO NPP payee identifier
+
+  evidencePacks    EvidencePack[]
+  obligations   Obligation[]
+  alerts        Alert[]
+  incidents     Incident[]
+  basReturns       BasReturn[]
+  payToAgreements  PayToAgreement[]
+  outboundPayments OutboundPayment[]
+  subscriptions    Subscription[]
+  billingInvoices       BillingInvoice[]
+  refundVerifications   RefundVerification[]
+  sbrSubmissions        SbrSubmission[]
+
+  /// DSP Software ID for SBR lodgment
+  dspSoftwareId         String?
+  /// myGovID M2M credential reference (encrypted, stored in ConnectorCredential)
+  m2mCredentialId       String?
+
+  /// SSO/SAML/OIDC configuration (JSON: provider, endpoints, attribute mapping)
+  ssoConfig         Json?    @db.JsonB
+
+  /// Agent-client relationships (when this org is an agent)
+  agentAccess      AgentClientAccess[] @relation("AgentOrganisation")
+  /// Agent-client relationships (when this org is a customer with agents)
+  clientAccess     AgentClientAccess[] @relation("ClientOrganisation")
+
+  @@map("organisations")
+}
+
+// ============================================================================
+// AGENT-CLIENT ACCESS (Multi-Org Support for Tax Agents)
+// ============================================================================
+
+model AgentClientAccess {
+  id                 String    @id @default(cuid())
+  agentOrganisationId  String    // The tax agent/accounting firm
+  clientOrganisationId String    // The customer business being managed
+  accessLevel        String    @default("FULL") // FULL, READ_ONLY, LIMITED
+  grantedAt          DateTime  @default(now()) @db.Timestamptz
+  grantedByUserId    String?   // User who granted access
+  revokedAt          DateTime? @db.Timestamptz
+  revokedByUserId    String?
+  expiresAt          DateTime? @db.Timestamptz
+  notes              String?   @db.Text
+  createdAt          DateTime  @default(now()) @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
+
+  agentOrganisation  Organisation @relation("AgentOrganisation", fields: [agentOrganisationId], references: [id], onDelete: Cascade)
+  clientOrganisation Organisation @relation("ClientOrganisation", fields: [clientOrganisationId], references: [id], onDelete: Cascade)
+
+  @@unique([agentOrganisationId, clientOrganisationId], name: "agent_client_unique")
+  @@index([agentOrganisationId, revokedAt])
+  @@index([clientOrganisationId, revokedAt])
+  @@index([expiresAt])
+  @@map("agent_client_access")
+}
+
+// ============================================================================
+// PHASE B: ACCOUNT MODEL
+// ============================================================================
+
+model Account {
+  id                     String      @id @default(cuid())
+  organisationId         String
+  code                   String
+  name                   String
+  accountType            AccountType
+  isDesignatedTaxAccount Boolean     @default(false)
+  basLabel               String?     // BAS label mapping (e.g. 'W2', '1A', '1B', '5A', '6A', '7D')
+  version                Int         @default(1)
+  deletedAt              DateTime?   @db.Timestamptz
+  createdAt              DateTime    @default(now()) @db.Timestamptz
+  updatedAt              DateTime    @updatedAt @db.Timestamptz
+
+  ledgerEntries    LedgerEntry[]
+  accountMappings  ConnectorAccountMapping[]
+
+  @@unique([organisationId, code], name: "account_unique_code")
+  @@index([organisationId])
+  @@index([organisationId, isDesignatedTaxAccount])
+  @@map("accounts")
+}
+
+// ============================================================================
+// PHASE B: LEDGER ENTRY MODEL
+// ============================================================================
+
+model LedgerEntry {
+  id               String          @id @default(cuid())
+  organisationId   String
+  accountId        String
+  periodId         String
+  entryType        LedgerEntryType
+  amountCents      Int
+  description      String?
+  metadata         String?         @db.Text
+  idempotencyKey   String?
+  reversedEntryId  String?         // ID of the entry this reverses (null unless this is a reversal)
+  postedAt         DateTime        @default(now()) @db.Timestamptz
+  createdAt        DateTime        @default(now()) @db.Timestamptz
+  updatedAt        DateTime        @updatedAt @db.Timestamptz
+
+  account        Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  period         Period        @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  reversedEntry  LedgerEntry?  @relation("Reversal", fields: [reversedEntryId], references: [id])
+  reversals      LedgerEntry[] @relation("Reversal")
+
+  @@index([organisationId, accountId, periodId])
+  @@index([organisationId, periodId])
+  @@index([idempotencyKey])
+  @@index([reversedEntryId])
+  @@map("ledger_entries")
+}
+
+// ============================================================================
+// PHASE C: IDEMPOTENCY + DEDUP
+// ============================================================================
+
+model IdempotencyRecord {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  requestFingerprint String   // SHA-256 hash of (organisationId + endpoint + body)
+  endpoint           String   // e.g., "POST /ledger/entries"
+  responseStatusCode Int
+  responseBodyJson   String   @db.Text // Redacted response JSON
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  expiresAt          DateTime @db.Timestamptz // TTL for cleanup (24 hours)
+
+  @@unique([organisationId, requestFingerprint], name: "idempotency_unique_fingerprint")
+  @@index([organisationId, endpoint])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
+// ============================================================================
+// PHASE E: ENCRYPTED CONNECTOR CREDENTIALS
+// ============================================================================
+
+model ConnectorCredential {
+  id              String    @id @default(cuid())
+  organisationId  String
+  name            String    // User-friendly name (e.g., "Production Bank API")
+  connectorType   String    // "BANK_FEED", "ACCOUNTING_SOFTWARE", "PAYROLL_SYSTEM", "ATO_PORTAL", "PAYMENT_GATEWAY"
+  encryptedSecret String    @db.Text // AES-256-GCM encrypted JSON blob
+  keyVersion      Int       @default(1) // For key rotation support
+  lastRotatedAt   DateTime? @db.Timestamptz
+  metadata        String?   @db.Text // Non-sensitive metadata (JSON)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @db.Timestamptz
+
+  integrations ConnectorIntegration[]
+
+  @@unique([organisationId, name], name: "connector_credential_unique_name")
+  @@index([organisationId, connectorType])
+  @@index([organisationId, isActive])
+  @@map("connector_credentials")
+}
+
+// ============================================================================
+// PHASE AC: CONNECTOR INTEGRATIONS
+// ============================================================================
+
+enum IntegrationStatus {
+  PENDING_AUTHORIZATION
+  CONNECTED
+  ERROR
+  EXPIRED
+  DISCONNECTED
+}
+
+model ConnectorIntegration {
+  id                String            @id @default(cuid())
+  organisationId    String
+  credentialId      String?           // Optional reference to ConnectorCredential
+  connectorType     String            // "BASIQ", "XERO", "MYOB", "ATO_STP", "ATO_BAS"
+  status            IntegrationStatus @default(PENDING_AUTHORIZATION)
+  displayName       String            // User-friendly name
+  externalUserId    String?           // External system user/account ID (e.g., Basiq userId)
+  externalTenantId  String?           // External tenant/org ID (e.g., Xero tenantId)
+  encryptedTokens   String?           @db.Text // Encrypted OAuth tokens (access, refresh)
+  tokenExpiresAt    DateTime?         @db.Timestamptz
+  settings          String?           @db.Text // JSON settings (webhookUrl, etc.)
+  lastSyncAt        DateTime?         @db.Timestamptz
+  lastSyncStatus    String?           // "SUCCESS", "PARTIAL", "FAILED"
+  lastSyncError     String?           @db.Text
+  syncCount         Int               @default(0)
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now()) @db.Timestamptz
+  updatedAt         DateTime          @updatedAt @db.Timestamptz
+
+  credential ConnectorCredential? @relation(fields: [credentialId], references: [id], onDelete: SetNull)
+  syncLogs   ConnectorSyncLog[]
+  accountMappings ConnectorAccountMapping[]
+
+  @@unique([organisationId, connectorType, displayName], name: "integration_unique_name")
+  @@index([organisationId, status])
+  @@index([organisationId, connectorType])
+  @@index([organisationId, isActive])
+  @@map("connector_integrations")
+}
+
+model ConnectorSyncLog {
+  id             String   @id @default(cuid())
+  integrationId  String
+  organisationId String
+  syncType       String   // "MANUAL", "SCHEDULED", "WEBHOOK"
+  status         String   // "STARTED", "SUCCESS", "PARTIAL", "FAILED"
+  fetchedCount   Int      @default(0)
+  importedCount  Int      @default(0)
+  skippedCount   Int      @default(0)
+  failedCount    Int      @default(0)
+  errors         String?  @db.Text // JSON array of error messages
+  metadata       String?  @db.Text // Additional sync details
+  startedAt      DateTime @default(now()) @db.Timestamptz
+  completedAt    DateTime? @db.Timestamptz
+  durationMs     Int?
+
+  integration ConnectorIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId, startedAt(sort: Desc)])
+  @@index([organisationId, startedAt(sort: Desc)])
+  @@map("connector_sync_logs")
+}
+
+model ConnectorAccountMapping {
+  id                  String   @id @default(cuid())
+  integrationId       String
+  organisationId      String
+  internalAccountId   String   // ClearCompliance account ID
+  externalAccountId   String   // External system account ID
+  externalAccountName String?  // External account name for display
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now()) @db.Timestamptz
+  updatedAt           DateTime @updatedAt @db.Timestamptz
+
+  integration ConnectorIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  account     Account              @relation(fields: [internalAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalAccountId], name: "mapping_unique_external")
+  @@index([integrationId])
+  @@index([organisationId])
+  @@map("connector_account_mappings")
+}
+
+// ============================================================================
+// PHASE H: REGULATOR TOKENS
+// ============================================================================
+
+model RegulatorToken {
+  id             String    @id @default(cuid())
+  organisationId String
+  tokenHash      String    // SHA-256 hash of token (never store plaintext)
+  name           String    // Human-readable label (e.g., "ATO Audit Q1 2026")
+  issuedByUserId String
+  issuedAt       DateTime  @default(now()) @db.Timestamptz
+  expiresAt      DateTime  @db.Timestamptz
+  revokedAt      DateTime? @db.Timestamptz
+  revokedByUserId String?
+  lastUsedAt     DateTime? @db.Timestamptz
+  useCount       Int       @default(0)
+
+  @@unique([tokenHash])
+  @@index([organisationId, expiresAt])
+  @@index([organisationId, revokedAt])
+  @@map("regulator_tokens")
+}
+
+// ============================================================================
+// PHASE E+F: AUDIT LOG WITH HASH CHAINING + REQUEST CORRELATION
+// ============================================================================
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  /// C9: monotonic, insertion-true sequence for deterministic hash-chain
+  /// ordering. now() is transaction-scoped so createdAt ties within a tx;
+  /// seq breaks the tie for both the chain writer and verifyChain.
+  seq            BigInt   @unique @default(autoincrement())
+  organisationId String
+  entityType     String   // "ConnectorCredential", "LedgerEntry", etc.
+  entityId       String   // ID of affected entity
+  action         String   // "CREATE", "UPDATE", "DELETE", "ACCESS"
+  actorUserId    String?  // User who performed action (null for system)
+  requestId      String?  // Correlation ID from X-Request-ID header (Phase F)
+  previousHash   String?  // For hash chaining (null for first event)
+  currentHash    String   // sha256(canonical(eventFields + previousHash))
+  changes        String?  @db.Text // JSON: {field: {old, new}}
+  metadata       Json?    @db.JsonB // Structured additional context
+  createdAt      DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, entityType, entityId])
+  @@index([organisationId, createdAt])
+  @@index([organisationId, seq])
+  @@index([currentHash])
+  @@index([requestId])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// PHASE Z: SECURITY AUDIT LOG
+// ============================================================================
+
+enum SecurityEventSeverity {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+model SecurityAuditLog {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType      String                @map("event_type") @db.VarChar(50)
+  severity       SecurityEventSeverity @default(INFO)
+  userId         String?               @map("user_id") @db.VarChar(255)
+  organisationId String?               @map("organisation_id") @db.VarChar(255)
+  ipAddress      String?               @map("ip_address") @db.Inet
+  userAgent      String?               @map("user_agent") @db.Text
+  requestId      String?               @map("request_id") @db.VarChar(255)
+  endpoint       String?               @db.VarChar(500)
+  method         String?               @db.VarChar(10)
+  message        String?               @db.Text
+  details        Json?                 @db.JsonB
+  riskScore      Int                   @default(0) @map("risk_score")
+  blocked        Boolean               @default(false)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([eventType, createdAt(sort: Desc)])
+  @@index([ipAddress])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([organisationId, createdAt(sort: Desc)])
+  @@index([requestId])
+  @@map("security_audit_log")
+}
+
+// ============================================================================
+// PHASE S4: EVIDENCE PACK PERSISTENCE
+// ============================================================================
+
+model EvidencePack {
+  id                String   @id @default(cuid())
+  organisationId    String
+  periodId          String
+  packId            String   // UUID from storage service
+  format            String   @default("JSON") // JSON or ZIP
+  manifestHash      String   // SHA-256 of manifest.json
+  fileCount         Int
+  sizeBytes         Int
+  storagePath       String?  // ./var/evidence/... (null for in-memory JSON)
+  generatedAt       DateTime @db.Timestamptz
+  generatedByUserId String?
+  createdAt         DateTime @default(now()) @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period       @relation(fields: [periodId], references: [id])
+  obligations  Obligation[]
+
+  @@unique([organisationId, periodId, packId])
+  @@index([organisationId, periodId])
+  @@index([organisationId, generatedAt])
+  @@map("evidence_packs")
+}
+
+// ============================================================================
+// PHASE S4: OBLIGATION TRACKING
+// ============================================================================
+
+enum ObligationType {
+  PAYGW_MONTHLY
+  PAYGW_QUARTERLY
+  GST_MONTHLY
+  GST_QUARTERLY
+  BAS_ANNUAL
+  SUPER_QUARTERLY
+  FBT_ANNUAL
+  PAYGI_QUARTERLY
+  WET_PERIODIC
+  LCT_EVENT
+  FTC_PERIODIC
+  MEDICARE_LEVY
+}
+
+enum ObligationStatus {
+  PENDING
+  SATISFIED
+  OVERDUE
+  WAIVED
+}
+
+model Obligation {
+  id                String           @id @default(cuid())
+  organisationId    String
+  periodId          String
+  obligationType    ObligationType
+  dueDate           DateTime         @db.Timestamptz
+  amountCents       Int
+  status            ObligationStatus @default(PENDING)
+  satisfiedAt       DateTime?        @db.Timestamptz
+  satisfiedByUserId String?
+  evidencePackId    String?          // Link to evidence proving satisfaction
+  notes             String?
+  version           Int              @default(1)
+  deletedAt         DateTime?        @db.Timestamptz
+
+  /// GIC (General Interest Charge) tracking for overdue obligations
+  gicAmountCents    Int?             // Accrued GIC on overdue amount
+  gicDaysOverdue    Int?             // Days overdue for GIC calculation
+  gicCalculatedAt   DateTime?        @db.Timestamptz // When GIC was last recalculated
+
+  createdAt         DateTime         @default(now()) @db.Timestamptz
+  updatedAt         DateTime         @updatedAt @db.Timestamptz
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  period       Period        @relation(fields: [periodId], references: [id])
+  evidencePack EvidencePack? @relation(fields: [evidencePackId], references: [id])
+
+  @@unique([organisationId, periodId, obligationType])
+  @@index([organisationId, status])
+  @@index([organisationId, dueDate])
+  @@map("obligations")
+}
+
+// ============================================================================
+// PHASE S4: COMPLIANCE ALERTS
+// ============================================================================
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum AlertType {
+  RECONCILIATION_VARIANCE
+  OVERDUE_OBLIGATION
+  MISSING_EVIDENCE
+  PERIOD_UNLOCK_ATTEMPT
+  UNAUTHORIZED_ACCESS_ATTEMPT
+  ATO_CHANGE_DETECTED
+}
+
+model Alert {
+  id                    String        @id @default(cuid())
+  organisationId        String
+  periodId              String?       // Optional - may span periods
+  alertType             AlertType
+  severity              AlertSeverity
+  title                 String
+  description           String
+  ruleId                String?       // Identifies violated rule
+  evidence              Json?         @db.JsonB // { expected, actual, variance }
+  acknowledged          Boolean       @default(false)
+  acknowledgedAt        DateTime?     @db.Timestamptz
+  acknowledgedByUserId  String?
+  acknowledgementReason String?
+  deletedAt             DateTime?     @db.Timestamptz
+  createdAt             DateTime      @default(now()) @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period?      @relation(fields: [periodId], references: [id])
+
+  @@index([organisationId, acknowledged])
+  @@index([organisationId, severity])
+  @@index([organisationId, createdAt])
+  @@map("alerts")
+}
+
+// ============================================================================
+// PHASE S4: SECURITY INCIDENTS
+// ============================================================================
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentType {
+  SECURITY_EVENT
+  DATA_INTEGRITY_ISSUE
+  UNAUTHORIZED_ACCESS
+  SYSTEM_ERROR
+  COMPLIANCE_BREACH
+}
+
+model Incident {
+  id               String           @id @default(cuid())
+  organisationId   String
+  incidentType     IncidentType
+  severity         IncidentSeverity
+  title            String
+  description      String
+  affectedEntities Json?            @db.JsonB // [{ entityType, entityId }]
+  rootCause        String?
+  resolution       String?
+  resolvedAt       DateTime?        @db.Timestamptz
+  resolvedByUserId String?
+  deletedAt        DateTime?        @db.Timestamptz
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+
+  /// Data breach response fields (DBRP-001; Privacy Act Part IIIC; Cyber Security Act 2024)
+  breachSeverity            String?   // LOW, MEDIUM, HIGH, CRITICAL
+  oaicNotifiedAt            DateTime? @db.Timestamptz
+  oaicReferenceNumber       String?
+  asdReportedAt             DateTime? @db.Timestamptz
+  asdReferenceNumber        String?
+  individualsNotifiedAt     DateTime? @db.Timestamptz
+  affectedOrganisationCount Int?
+  affectedUserCount         Int?
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId, severity])
+  @@index([organisationId, resolvedAt])
+  @@map("incidents")
+}
+
+// ============================================================================
+// BAS RETURN TRACKING
+// ============================================================================
+
+model BasReturn {
+  id               String          @id @default(cuid())
+  organisationId   String
+  periodId         String
+  status           BasReturnStatus @default(DRAFT)
+  periodType       String          // MONTHLY, QUARTERLY
+  periodStart      DateTime @db.Timestamptz
+  periodEnd        DateTime @db.Timestamptz
+
+  // GST fields (all in cents)
+  g1TotalSalesCents           Int @default(0)
+  g2ExportSalesCents          Int @default(0)
+  g3OtherGSTFreeCents         Int @default(0)
+  g10CapitalPurchasesCents    Int @default(0)
+  g11NonCapitalPurchasesCents Int @default(0)
+  label1AGSTOnSalesCents      Int @default(0)
+  label1BGSTPurchasesCents    Int @default(0)
+
+  // PAYGW fields
+  w1TotalSalaryWagesCents     Int @default(0)
+  w2AmountWithheldCents       Int @default(0)
+  w3AbnWithholdingCents       Int @default(0)
+  w4TotalPAYGWCents           Int @default(0)
+  w5VoluntaryAgreementCents   Int @default(0)
+
+  // GST detail fields (G4-G9, G12-G20)
+  g4InputTaxedSalesCents        Int @default(0)
+  g5GSTFreeSubtotalCents        Int @default(0)
+  g6TotalSalesSubjectCents      Int @default(0)
+  g7AdjustmentsCents            Int @default(0)
+  g8TotalSalesAfterAdjCents     Int @default(0)
+  g9ExportWithGSTCents          Int @default(0)
+  g12TotalPurchasesCents        Int @default(0)
+  g13InputTaxedPurchasesCents   Int @default(0)
+  g14SubtotalPurchasesCents     Int @default(0)
+  g15PrivateUsePurchasesCents   Int @default(0)
+  g16SubtotalPurchases2Cents    Int @default(0)
+  g17TotalPurchasesSubjectCents Int @default(0)
+  g18AdjustmentsPurchCents      Int @default(0)
+  g19TotalPurchasesAfterAdjCents Int @default(0)
+  g20PurchasesGSTCents          Int @default(0)
+
+  // PAYG Instalment (T labels)
+  t1InstalmentIncomeCents       Int @default(0)
+  t2InstalmentRateBasisPts      Int @default(0)
+  t4EstimatedTaxCents           Int @default(0)
+  t7VariedAmountCents           Int @default(0)
+  t8ReasonCode                  String? @default("")
+  t9InstalmentAmountCents       Int @default(0)
+
+  // FBT Instalment (F labels)
+  f1AtoInstalmentCents          Int @default(0)
+  f2EstimatedTotalFBTCents      Int @default(0)
+  f3VariedAmountCents           Int @default(0)
+  f4ReasonCode                  String? @default("")
+
+  // PAYG Credits — Label 4 (Division 18)
+  label4PaygCreditCents         Int @default(0)
+
+  // Credits (5A-5B, 6A-6B)
+  label5AInstalmentCreditCents  Int @default(0)
+  label5BVariationCreditCents   Int @default(0)
+  label6ADeferredInstalmentCents Int @default(0)
+  label6BDeferredCreditCents    Int @default(0)
+
+  // Wine Equalisation Tax (1C)
+  label1CNetWETPayableCents     Int @default(0)
+
+  // Fuel Tax Credits (7C-7D)
+  label7CEligibleLitres         Int @default(0)
+  label7DFuelTaxCreditCents     Int @default(0)
+
+  // Luxury Car Tax (7A-7B)
+  label7ALCTPayableCents        Int @default(0)
+  label7BLCTRefundableCents     Int @default(0)
+
+  // Calculated
+  gstPayableCents             Int @default(0)  // 1A - 1B
+  totalPayableCents           Int @default(0)  // Label 9
+
+  // Source mapping (JSON — links each field to source entry IDs)
+  fieldMapping     Json?    @db.JsonB
+
+  // Reporting mode (FULL or SIMPLER)
+  reportingMode    String   @default("FULL")
+
+  // Auto-pay option
+  autoPayOnLodge   Boolean  @default(true)
+
+  // Lodgment tracking
+  lodgedAt           DateTime? @db.Timestamptz
+  lodgedByUserId     String?
+  atoReferenceNumber String?
+  paymentDueDate     DateTime? @db.Timestamptz
+
+  // Payment tracking
+  paidAt           DateTime? @db.Timestamptz
+  paymentEntryIds  Json?     @db.JsonB // Array of BAS_PAYMENT ledger entry IDs
+
+  // PayTo payment tracking
+  payToPaymentId   String?
+
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  period              Period              @relation(fields: [periodId], references: [id])
+  organisation        Organisation        @relation(fields: [organisationId], references: [id])
+  payToPayment        PayToPayment?       @relation(fields: [payToPaymentId], references: [id])
+  refundVerification  RefundVerification?
+
+  @@index([organisationId])
+  @@index([periodId])
+  @@map("bas_returns")
+}
+
+// ============================================================================
+// REFUND VERIFICATION STATE MACHINE (TAA 1953 s 8AAZLGA)
+// ============================================================================
+
+model RefundVerification {
+  id                String                    @id @default(cuid())
+  organisationId    String
+  basReturnId       String                    @unique
+  status            RefundVerificationStatus  @default(REFUND_EXPECTED)
+  expectedAmountCents Int                     // Negative of totalPayableCents (refund owed)
+  retainedAmountCents Int?                    // Amount retained/offset by ATO
+  atoNoticeDate     DateTime?                 @db.Timestamptz
+  infoRequestDate   DateTime?                 @db.Timestamptz
+  releaseDate       DateTime?                 @db.Timestamptz
+  offsetAmountCents Int?                      // Amount offset against other tax debts
+  slaDay14Alert     Boolean                   @default(false)
+  slaDay30Alert     Boolean                   @default(false)
+  slaDay60Alert     Boolean                   @default(false)
+  evidenceChecklist Json?                     @db.JsonB
+  notes             String?                   @db.Text
+  createdAt         DateTime                  @default(now()) @db.Timestamptz
+  updatedAt         DateTime                  @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  basReturn    BasReturn    @relation(fields: [basReturnId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("refund_verifications")
+}
+
+// ============================================================================
+// SBR SUBMISSION QUEUE (Standard Business Reporting)
+// ============================================================================
+
+model SbrSubmission {
+  id                String              @id @default(cuid())
+  organisationId    String
+  type              SbrSubmissionType
+  status            SbrSubmissionStatus @default(QUEUED)
+  idempotencyKey    String              @unique
+
+  /// Reference to the source record (basReturnId or STP eventId)
+  sourceEntityId    String
+  sourceEntityType  String              // "BasReturn" | "STPEvent"
+
+  /// SBR XML/JSON payload (stored for retry/audit)
+  payload           Json                @db.JsonB
+
+  /// ATO receipt ID (populated on ACCEPTED)
+  atoReceiptId      String?
+  /// ATO reference number
+  atoReferenceNumber String?
+
+  /// Retry tracking
+  retryCount        Int                 @default(0)
+  maxRetries        Int                 @default(4)
+  nextRetryAt       DateTime?           @db.Timestamptz
+  lastError         String?             @db.Text
+
+  /// Outage tracking — submission accepted but processing delayed
+  isDelayed         Boolean             @default(false)
+  delayReason       String?
+
+  /// Submission timing
+  queuedAt          DateTime            @default(now()) @db.Timestamptz
+  submittedAt       DateTime?           @db.Timestamptz
+  respondedAt       DateTime?           @db.Timestamptz
+  deadLetteredAt    DateTime?           @db.Timestamptz
+
+  createdAt         DateTime            @default(now()) @db.Timestamptz
+  updatedAt         DateTime            @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId])
+  @@index([status])
+  @@index([status, nextRetryAt])
+  @@index([organisationId, sourceEntityId])
+  @@map("sbr_submissions")
+}
+
+// ============================================================================
+// ATO MONITOR: PAGE CHANGE DETECTION
+// ============================================================================
+
+model AtoMonitorHash {
+  id             String   @id @default(cuid())
+  url            String   @unique
+  name           String   @default("")
+  lastHash       String
+  lastChecked    DateTime @db.Timestamptz
+  lastResponseMs Int?
+  lastStatusCode Int?
+  checkFrequency String   @default("daily")
+  enabled        Boolean  @default(true)
+  isCustom       Boolean  @default(false)
+  uptimeCount    Int      @default(0)
+  downtimeCount  Int      @default(0)
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  events AtoMonitorEvent[]
+
+  @@map("ato_monitor_hashes")
+}
+
+model AtoMonitorEvent {
+  id           String   @id @default(cuid())
+  monitorId    String
+  eventType    String
+  statusCode   Int?
+  responseMs   Int?
+  previousHash String?
+  newHash      String?
+  errorMessage String?
+  createdAt    DateTime @default(now()) @db.Timestamptz
+
+  monitor AtoMonitorHash @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, createdAt])
+  @@map("ato_monitor_events")
+}
+
+// ============================================================================
+// PAYTO: AGREEMENT & PAYMENT TRACKING
+// ============================================================================
+
+model PayToAgreement {
+  id                   String   @id @default(cuid())
+  organisationId       String
+  provider             String   // ZEPTO, MONOOVA, MOCK
+  mandateId            String   // External mandate ID from payment provider
+  debtorName           String   // Account holder name
+  debtorBSB            String   // BSB (6 digits)
+  debtorAccountNumber  String   // Masked account number (last 4 digits shown)
+  status               PayToAgreementStatus @default(PENDING)
+  maxAmountCents       Int      // Maximum debit per transaction
+  frequency            String   @default("QUARTERLY") // QUARTERLY, MONTHLY, AD_HOC
+  createdAt            DateTime @default(now()) @db.Timestamptz
+  updatedAt            DateTime @updatedAt @db.Timestamptz
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  payments     PayToPayment[]
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("payto_agreements")
+}
+
+model PayToPayment {
+  id               String    @id @default(cuid())
+  organisationId   String
+  agreementId      String
+  basReturnId      String?   // Link to the BAS return being paid
+  amountCents      Int
+  status           PayToPaymentStatus @default(PENDING)
+  paymentRef       String?   // External payment reference
+  submittedAt      DateTime? @db.Timestamptz
+  settledAt        DateTime? @db.Timestamptz
+  failedReason     String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  agreement  PayToAgreement @relation(fields: [agreementId], references: [id])
+  basReturns BasReturn[]
+
+  @@index([organisationId])
+  @@index([agreementId])
+  @@index([basReturnId])
+  @@map("payto_payments")
+}
+
+// ============================================================================
+// OUTBOUND PAYMENT AUTOMATION
+// ============================================================================
+
+model OutboundPayment {
+  id                   String    @id @default(cuid())
+  organisationId       String
+
+  /// Link to the BAS return being paid
+  basReturnId          String
+  periodId             String
+
+  /// Payment details
+  amountCents          Int
+  paymentMethod        String?   // BPAY, NPP_DIRECT_CREDIT, EFT, PAYTO
+  timingStrategy       String    @default("IMMEDIATE") // IMMEDIATE, DUE_DATE, CUSTOM
+  scheduledAt          DateTime? @db.Timestamptz
+
+  /// Lifecycle status
+  status               String    @default("PENDING_BALANCE_CHECK")
+  // States: PENDING_BALANCE_CHECK, HELD, SUBMITTING, SUBMITTED, SETTLED, FAILED, REVERSED, CANCELLED
+
+  /// Idempotency + correlation
+  idempotencyKey       String    @unique
+  correlationId        String    @unique
+
+  /// Banking partner details
+  externalRef          String?
+  externalMetadata     Json?     @db.JsonB
+
+  /// ATO payment routing details
+  bpayBillerCode       String?
+  bpayCRN              String?
+  nppPayeeId           String?
+  eftBSB               String?
+  eftAccountNumber     String?
+  eftAccountName       String?
+  eftReference         String?
+
+  /// Error handling + retry
+  retryCount           Int       @default(0)
+  maxRetries           Int       @default(3)
+  lastError            String?   @db.Text
+  nextRetryAt          DateTime? @db.Timestamptz
+
+  /// Status timestamps
+  heldAt               DateTime? @db.Timestamptz
+  submittedAt          DateTime? @db.Timestamptz
+  settledAt            DateTime? @db.Timestamptz
+  failedAt             DateTime? @db.Timestamptz
+  cancelledAt          DateTime? @db.Timestamptz
+
+  createdAt            DateTime  @default(now()) @db.Timestamptz
+  updatedAt            DateTime  @updatedAt @db.Timestamptz
+
+  organisation         Organisation  @relation(fields: [organisationId], references: [id])
+  events               PaymentEvent[]
+  holds                TrustHold[]
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@index([basReturnId])
+  @@index([status, nextRetryAt])
+  @@index([correlationId])
+  @@map("outbound_payments")
+}
+
+model PaymentEvent {
+  id                   String   @id @default(cuid())
+  organisationId       String
+  outboundPaymentId    String
+  eventType            String   // BALANCE_CHECK, HOLD_PLACED, SUBMIT_ATTEMPT, SETTLED, FAILED, RETRY, CANCELLED, REVERSAL
+  previousStatus       String
+  newStatus            String
+  actorUserId          String?
+  idempotencyKey       String?
+  metadata             Json?    @db.JsonB
+  createdAt            DateTime @default(now()) @db.Timestamptz
+
+  outboundPayment      OutboundPayment @relation(fields: [outboundPaymentId], references: [id])
+
+  @@index([outboundPaymentId, createdAt])
+  @@index([organisationId, createdAt])
+  @@map("payment_events")
+}
+
+model TrustHold {
+  id                   String    @id @default(cuid())
+  organisationId       String
+  outboundPaymentId    String
+  basReturnId          String
+  amountCents          Int
+  status               String    @default("ACTIVE") // ACTIVE, RELEASED, EXPIRED
+  expiresAt            DateTime  @db.Timestamptz
+  releasedAt           DateTime? @db.Timestamptz
+  releaseReason        String?   // PAYMENT_SETTLED, PAYMENT_FAILED, EXPIRED, MANUAL
+  createdAt            DateTime  @default(now()) @db.Timestamptz
+
+  outboundPayment      OutboundPayment @relation(fields: [outboundPaymentId], references: [id])
+
+  @@index([organisationId, status])
+  @@index([outboundPaymentId])
+  @@index([expiresAt])
+  @@map("trust_holds")
+}
+
+// ============================================================================
+// CLEARLEARN: EDUCATION MODULE
+// ============================================================================
+
+model LearnCourse {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  description      String   @db.Text
+  category         String   // PAYGW, GST, SUPER, FBT, BAS, COMPLIANCE, GENERAL
+  difficultyLevel  String   @default("BEGINNER") // BEGINNER, INTERMEDIATE, ADVANCED
+  estimatedMinutes Int      @default(30)
+  isPublished      Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  lessons    LearnLesson[]
+  progress   LearnProgress[]
+
+  @@index([category])
+  @@index([isPublished, sortOrder])
+  @@map("learn_courses")
+}
+
+model LearnLesson {
+  id               String   @id @default(cuid())
+  courseId          String
+  slug             String
+  title            String
+  content          String   @db.Text // Markdown content
+  sortOrder        Int      @default(0)
+  estimatedMinutes Int      @default(10)
+  quizQuestions    Json?    @db.JsonB // Array of {question, options, correctIndex, explanation}
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  updatedAt        DateTime @updatedAt @db.Timestamptz
+
+  course   LearnCourse     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LearnProgress[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, sortOrder])
+  @@map("learn_lessons")
+}
+
+model LearnProgress {
+  id               String    @id @default(cuid())
+  userId           String
+  organisationId   String
+  courseId          String
+  lessonId         String?   // null = course-level progress
+  status           String    @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETED
+  quizScore        Int?      // Percentage score on quiz (0-100)
+  completedAt      DateTime? @db.Timestamptz
+  timeSpentMinutes Int       @default(0)
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  course LearnCourse  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson LearnLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId, lessonId])
+  @@index([userId, organisationId])
+  @@index([organisationId])
+  @@map("learn_progress")
+}
+
+model LearnCertificate {
+  id               String   @id @default(cuid())
+  userId           String
+  organisationId   String
+  courseId          String
+  certificateNumber String  @unique // CC-CERT-{year}-{seq}
+  issuedAt         DateTime @default(now()) @db.Timestamptz
+  expiresAt        DateTime? @db.Timestamptz // Certificates may expire (annual renewal)
+  averageQuizScore Int      // Average quiz score across all lessons
+  totalTimeMinutes Int      // Total time spent on course
+
+  @@index([userId, organisationId])
+  @@index([organisationId])
+  @@index([certificateNumber])
+  @@map("learn_certificates")
+}
+
+// ============================================================================
+// AI: ANOMALY DETECTION + CHAT HISTORY
+// ============================================================================
+
+model AiAnomalyAlert {
+  id               String   @id @default(cuid())
+  organisationId   String
+  periodId         String?
+  anomalyType      String   // PAYGW_SPIKE, PAYGW_DROP, GST_VARIANCE, CLASSIFICATION_RISK
+  severity         String   @default("WARNING") // INFO, WARNING, ERROR, CRITICAL
+  title            String
+  description      String   @db.Text
+  evidence         Json?    @db.JsonB // { metric, expected, actual, zScore, sourceEntryIds }
+  acknowledged     Boolean  @default(false)
+  acknowledgedAt   DateTime? @db.Timestamptz
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, acknowledged])
+  @@index([organisationId, anomalyType])
+  @@index([organisationId, createdAt])
+  @@map("ai_anomaly_alerts")
+}
+
+model AiChatMessage {
+  id               String   @id @default(cuid())
+  organisationId   String
+  userId           String
+  sessionId        String   // Groups messages in a conversation
+  role             String   // user, assistant
+  content          String   @db.Text
+  contextSummary   Json?    @db.JsonB // Snapshot of org context used for this message
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@index([organisationId, sessionId, createdAt])
+  @@index([userId, createdAt])
+  @@map("ai_chat_messages")
+}
+
+// ============================================================================
+// AUTH: REFRESH TOKENS
+// ============================================================================
+
+model RefreshToken {
+  id             String    @id @default(cuid())
+  userId         String
+  organisationId String
+  tokenHash      String    @unique
+  expiresAt      DateTime  @db.Timestamptz
+  revokedAt      DateTime? @db.Timestamptz
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@map("refresh_tokens")
+}
+
+// ============================================================================
+// AUTOMATED INGESTION & SWEEP LOGS
+// ============================================================================
+
+model IngestSweepLog {
+  id                   String    @id @default(cuid())
+  organisationId       String
+  triggeredBy          String    @default("SCHEDULED") // SCHEDULED | MANUAL
+  status               String    @default("STARTED") // STARTED | SUCCESS | PARTIAL | FAILED
+  integrationsSynced   Int       @default(0)
+  transactionsFetched  Int       @default(0)
+  transactionsImported Int       @default(0)
+  allocationsCreated   Int       @default(0)
+  totalSweptCents      Int       @default(0)
+  sweepDetails         Json?     @db.JsonB
+  errors               String?   @db.Text
+  startedAt            DateTime  @default(now()) @db.Timestamptz
+  completedAt          DateTime? @db.Timestamptz
+  durationMs           Int?
+
+  @@index([organisationId, startedAt(sort: Desc)])
+  @@map("ingest_sweep_logs")
+}
+
+// ============================================================================
+// MULTI-FACTOR AUTHENTICATION
+// ============================================================================
+
+model MfaSecret {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  organisationId  String
+  encryptedSecret String   // AES-256-GCM encrypted TOTP secret
+  iv              String   // Initialization vector (hex)
+  authTag         String   // GCM authentication tag (hex)
+  verified        Boolean  @default(false)
+  createdAt       DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId])
+  @@map("mfa_secrets")
+}
+
+model MfaRecoveryCode {
+  id             String    @id @default(cuid())
+  userId         String
+  organisationId String
+  codeHash       String    // bcrypt hash of recovery code
+  usedAt         DateTime? @db.Timestamptz
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([organisationId])
+  @@map("mfa_recovery_codes")
+}
+
+model WebAuthnCredential {
+  id                  String   @id @default(cuid())
+  userId              String
+  organisationId      String
+  credentialId        String   @unique
+  credentialPublicKey String   @db.Text // base64url encoded
+  counter             Int      @default(0)
+  deviceName          String?
+  transports          String[] // e.g. ["usb", "ble", "nfc", "internal"]
+  createdAt           DateTime @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([organisationId])
+  @@map("webauthn_credentials")
+}
+
+// ============================================================================
+// BILLING: PLANS, SUBSCRIPTIONS & INVOICES
+// ============================================================================
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+  OVERDUE
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  name          String         // Free, Starter, Professional, Enterprise
+  slug          String         @unique
+  description   String?
+  monthlyCents  Int
+  annualCents   Int
+  maxUsers      Int
+  maxClients    Int            // For agent/practice plans
+  features      Json           // { aiFeatures, payTo, evidencePacks, prioritySupport, apiAccess, customBranding }
+  isActive      Boolean        @default(true)
+  displayOrder  Int            @default(0)
+  createdAt     DateTime       @default(now()) @db.Timestamptz
+  updatedAt     DateTime       @updatedAt @db.Timestamptz
+
+  subscriptions Subscription[]
+
+  @@index([isActive, displayOrder])
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  organisationId     String
+  planId             String
+  status             SubscriptionStatus @default(TRIALING)
+  billingCycle       BillingCycle       @default(MONTHLY)
+  currentPeriodStart DateTime           @db.Timestamptz
+  currentPeriodEnd   DateTime           @db.Timestamptz
+  trialEndsAt        DateTime?          @db.Timestamptz
+  cancelledAt        DateTime?          @db.Timestamptz
+  stripeCustomerId   String?
+  stripeSubId        String?
+  createdAt          DateTime           @default(now()) @db.Timestamptz
+  updatedAt          DateTime           @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  plan         Plan         @relation(fields: [planId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@map("subscriptions")
+}
+
+model BillingInvoice {
+  id               String        @id @default(cuid())
+  organisationId   String
+  subscriptionId   String?
+  invoiceNumber    String        @unique
+  description      String
+  amountCents      Int
+  taxCents         Int           @default(0)
+  totalCents       Int
+  status           InvoiceStatus @default(DRAFT)
+  issuedAt         DateTime      @default(now()) @db.Timestamptz
+  dueAt            DateTime      @db.Timestamptz
+  paidAt           DateTime?     @db.Timestamptz
+  stripeInvoiceId  String?
+  createdAt        DateTime      @default(now()) @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @db.Timestamptz
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, status])
+  @@index([invoiceNumber])
+  @@map("billing_invoices")
+}
+
+// ============================================================================
+// STP PHASE 2 — Employee Master Data & Payroll Events
+// ============================================================================
+
+model Employee {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  /// Employee or contractor identifier (unique within org)
+  employeeNumber     String
+
+  // Identity
+  givenName          String
+  familyName         String
+  dateOfBirth        DateTime? @db.Date
+  tfn                String?   // Plain TFN (deprecated — migrate to tfnEncrypted)
+  tfnEncrypted       String?   // AES-256-GCM encrypted TFN (production)
+  tfnMasked          String?   // Masked display: "***XXX XXX" (last 6 digits)
+  email              String?
+  phone              String?
+
+  // Employment details
+  employmentType     String   @default("FULL_TIME") // FULL_TIME, PART_TIME, CASUAL, LABOUR_HIRE
+  employmentBasis    String   @default("ONGOING")   // ONGOING, FIXED_TERM, SEASONAL
+  startDate          DateTime @db.Date
+  endDate            DateTime? @db.Date
+  cessationReason    String?                         // VOLUNTARY, REDUNDANCY, TERMINATION, CONTRACT_END
+
+  // Tax settings
+  taxFreeThreshold   Boolean  @default(true)
+  helpDebt           Boolean  @default(false)        // HELP/HECS debt
+  sfssDebt           Boolean  @default(false)        // Student Financial Supplement
+  residencyStatus    String   @default("RESIDENT")   // RESIDENT, FOREIGN_RESIDENT, WORKING_HOLIDAY
+  seniorOffset       Boolean  @default(false)
+  zone               String?                          // Zone A, B, Special
+
+  // Super
+  superFundName      String?
+  superFundAbn       String?
+  superFundUsi       String?  // Unique Superannuation Identifier
+  memberNumber       String?
+
+  // YTD running totals (updated each pay run)
+  ytdGrossPayCents        Int @default(0)
+  ytdTaxWithheldCents     Int @default(0)
+  ytdSuperGuaranteeCents  Int @default(0)
+  ytdSuperSacrifice       Int @default(0)
+  ytdAllowancesCents      Int @default(0)
+  ytdDeductionsCents      Int @default(0)
+  ytdLumpSumACents        Int @default(0)
+  ytdLumpSumBCents        Int @default(0)
+  ytdLumpSumDCents        Int @default(0)
+  ytdLumpSumECents        Int @default(0)
+  ytdFbtReportableCents   Int @default(0)
+  ytdOtherIncomeCents     Int @default(0)
+
+  // Status
+  isActive           Boolean  @default(true)
+
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  updatedAt          DateTime @updatedAt @db.Timestamptz
+
+  stpEvents          StpEvent[]
+
+  @@unique([organisationId, employeeNumber])
+  @@index([organisationId])
+  @@index([organisationId, isActive])
+  @@map("employees")
+}
+
+model StpEvent {
+  id                 String   @id @default(cuid())
+  organisationId     String
+  employeeId         String
+  /// PAYROLL (regular pay), UPDATE (correction), FINALISATION (EOFY)
+  eventType          String   @default("PAYROLL")
+  /// Pay period this event relates to
+  periodStart        DateTime @db.Date
+  periodEnd          DateTime @db.Date
+  paymentDate        DateTime @db.Date
+
+  // Amounts for this pay event
+  grossPayCents      Int @default(0)
+  taxWithheldCents   Int @default(0)
+  superGuaranteeCents Int @default(0)
+  superSacrifice     Int @default(0)
+  allowancesCents    Int @default(0)
+  deductionsCents    Int @default(0)
+  lumpSumACents      Int @default(0)
+  lumpSumBCents      Int @default(0)
+  lumpSumDCents      Int @default(0)
+  lumpSumECents      Int @default(0)
+  fbtReportableCents Int @default(0)
+  otherIncomeCents   Int @default(0)
+
+  // Submission tracking
+  status             String   @default("PENDING") // PENDING, SUBMITTED, ACCEPTED, REJECTED, ERROR
+  submissionId       String?  // Link to SbrSubmission
+  submittedAt        DateTime? @db.Timestamptz
+  atoReceiptId       String?
+
+  createdAt          DateTime @default(now()) @db.Timestamptz
+  updatedAt          DateTime @updatedAt @db.Timestamptz
+
+  employee           Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([organisationId])
+  @@index([organisationId, employeeId])
+  @@index([organisationId, status])
+  @@map("stp_events")
+}
+
+/// Persistent record of a scheduled background task.
+/// See docs/engineering/PERSISTENT_SCHEDULER_DESIGN.md.
+///
+/// The task definitions themselves live in code
+/// (SchedulerService.createDefaultTasks); this table is the durable
+/// record of each task's state: when it last ran, whether it succeeded,
+/// and when it is next due. On restart the scheduler re-derives the
+/// schedule from code and reconciles against this table, so a run whose
+/// slot passed while the process was down is flagged MISSED instead of
+/// silently lost.
+model ScheduledJob {
+  id        String   @id @default(cuid())
+  taskId    String   @unique // matches ScheduledTask.id, e.g. "send-due-date-reminders"
+  name      String
+  cronPattern String // 'every5min' | 'hourly' | 'daily'
+  enabled   Boolean  @default(true)
+  lastRunAt DateTime? @db.Timestamptz
+  /// 'NEVER_RUN' | 'OK' | 'FAILED' | 'MISSED' — status of the most recent run (or missed slot)
+  lastStatus String  @default("NEVER_RUN")
+  lastError String?  @db.Text
+  consecutiveFailures Int @default(0)
+  nextRunAt DateTime @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  runs ScheduledJobRun[]
+
+  @@map("scheduled_jobs")
+}
+
+model ScheduledJobRun {
+  id        String   @id @default(cuid())
+  jobId     String
+  startedAt DateTime @db.Timestamptz
+  completedAt DateTime? @db.Timestamptz
+  success   Boolean
+  /// 'OK' | 'FAILED' | 'MISSED' — MISSED means the slot passed without a run (process down)
+  status    String
+  error     String?  @db.Text
+  metadata  Json?
+
+  job ScheduledJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, startedAt])
+  @@map("scheduled_job_runs")
+}
