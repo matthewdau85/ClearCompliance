@@ -85,6 +85,10 @@ export const Action = {
   BAS_PREPARE: 'bas:prepare',
   BAS_LODGE: 'bas:lodge',
   BAS_READ: 'bas:read',
+  // Client approval of a prepared BAS before lodgement.
+  // Granted to OWNER/ADMIN (the client side) only — never to the AGENT
+  // who prepared it, and never to MEMBER. See capabilities below.
+  BAS_APPROVE: 'bas:approve',
 
   // PayTo actions
   PAYTO_MANAGE: 'payto:manage',
@@ -98,6 +102,14 @@ export const Action = {
   AGENT_CLIENT_REVOKE: 'agent:client:revoke',
   AGENT_CLIENT_UPDATE: 'agent:client:update',
   AGENT_CLIENT_READ: 'agent:client:read',
+
+  // Practice actions (multi-client book). Role capability is only half
+  // the check — practiceRbac.canAccessClient() also enforces the client
+  // scope (practice OWNER/ADMIN: any client of the practice; AGENT: a
+  // granted client; MEMBER: only their own client).
+  PRACTICE_CLIENT_READ: 'practice:client:read',
+  PRACTICE_REPORT_READ: 'practice:report:read',
+  PRACTICE_CLIENT_MANAGE: 'practice:client:manage',
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
@@ -185,6 +197,11 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    Action.BAS_APPROVE,
+    // Practice actions (OWNER administers the whole book)
+    Action.PRACTICE_CLIENT_READ,
+    Action.PRACTICE_REPORT_READ,
+    Action.PRACTICE_CLIENT_MANAGE,
     // All PayTo actions
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
@@ -243,6 +260,11 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.BAS_PREPARE,
     Action.BAS_LODGE,
     Action.BAS_READ,
+    Action.BAS_APPROVE,
+    // Practice actions (ADMIN administers the book; client scope still enforced by practiceRbac)
+    Action.PRACTICE_CLIENT_READ,
+    Action.PRACTICE_REPORT_READ,
+    Action.PRACTICE_CLIENT_MANAGE,
     // PayTo actions (manage + read for ADMIN)
     Action.PAYTO_MANAGE,
     Action.PAYTO_READ,
@@ -286,6 +308,8 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.INCIDENT_READ,
     // BAS read only
     Action.BAS_READ,
+    // Practice read, scoped to the member's own client by practiceRbac (never the whole book)
+    Action.PRACTICE_CLIENT_READ,
     // PayTo read only
     Action.PAYTO_READ,
     // Dashboard
@@ -353,12 +377,16 @@ export const CAPABILITY_MAP: Record<Role, Set<Action>> = {
     Action.EVIDENCE_GENERATE,
     Action.ALERT_ACKNOWLEDGE,
     Action.OBLIGATION_UPDATE,
+    // Practice read/report, scoped to granted clients by practiceRbac
+    Action.PRACTICE_CLIENT_READ,
+    Action.PRACTICE_REPORT_READ,
     // Dashboard
     Action.DASHBOARD_READ,
     // Scoped out: PERIOD_CREATE, PERIOD_LOCK, PERIOD_REOPEN, PERIOD_DELETE,
     // PERIOD_ARCHIVE, ACCOUNT_DELETE, CONNECTOR_CREATE, CONNECTOR_DELETE,
     // LEDGER_RECOMPUTE, REGULATOR_TOKEN_ISSUE, REGULATOR_TOKEN_REVOKE,
-    // ORG_USERS_MANAGE, ORG_SETTINGS_MANAGE, PAYTO_MANAGE, INCIDENT_RESOLVE
+    // ORG_USERS_MANAGE, ORG_SETTINGS_MANAGE, PAYTO_MANAGE, INCIDENT_RESOLVE,
+    // PRACTICE_CLIENT_MANAGE (OWNER/ADMIN only)
   ]),
 
   [Role.SYSTEM]: new Set([
