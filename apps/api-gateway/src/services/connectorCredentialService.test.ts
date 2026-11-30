@@ -112,9 +112,15 @@ describe('ConnectorCredentialService', () => {
     tx.connectorCredential.findFirst
       .mockResolvedValueOnce(credential as any)
       .mockResolvedValueOnce({
-        ...credential,
+        id: 'cred-1',
+        organisationId: 'org-A',
+        name: 'Bank feed',
+        connectorType: 'BANK',
+        keyVersion: 1,
+        lastRotatedAt: null,
         isActive: false,
-        encryptedSecret: undefined,
+        createdAt: credential.createdAt,
+        updatedAt: credential.updatedAt,
       } as any);
     prisma.$transaction.mockImplementation(async (callback: any) => callback(tx) as never);
 
