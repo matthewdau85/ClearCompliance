@@ -87,9 +87,14 @@ export {
 export {
   FtcCalculator,
   FtcCalculationError,
+  normaliseFtcFuelType,
+  checkFtcRatesCurrency,
   type FtcInput,
   type FtcResult,
   type FtcConfig,
+  type FtcRateRow,
+  type FtcRatePeriod,
+  type FtcRatesCurrency,
 } from './ftcCalculator.js';
 
 export {

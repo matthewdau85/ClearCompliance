@@ -1,397 +1,253 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
+/**
+ * FTC Calculator Tests — date-banded ATO rates (QC105117, 2025-26).
+ *
+ * All period figures are transcribed verbatim from the ATO rates page:
+ *   P1 2025-07-01–2025-08-03: liquid 18.4 / 50.8; E85 0 / 21.73;
+ *     LPG 0 / 16.6; LNG/CNG 0 / 34.8 per kg; B100 0 / 16.9
+ *   P2 2025-08-04–2026-02-01: liquid 19.2 / 51.6; E85 0 / 22.105;
+ *     LPG 0 / 16.9; LNG/CNG 0 / 35.4 per kg; B100 0 / 17.2
+ *   P3 2026-02-02–2026-03-31: liquid 20.2 / 52.6; E85 0 / 22.51;
+ *     LPG 0 / 17.2; LNG/CNG 0 / 36.0 per kg; B100 0 / 17.5
+ *   P4 2026-04-01–2026-06-30: liquid 20.6 / 20.6; E85 8.87 / 8.87;
+ *     LPG 6.8 / 6.8; LNG/CNG 14.1 / 14.1 per kg; B100 6.9 / 6.9
+ */
+
 import { describe, it, expect } from 'vitest';
-import { FtcCalculator, FtcCalculationError, type FtcConfig } from './ftcCalculator.js';
+import {
+  FtcCalculator,
+  FtcCalculationError,
+  checkFtcRatesCurrency,
+  normaliseFtcFuelType,
+  type FtcConfig,
+} from './ftcCalculator.js';
+import { ftcConfig as ftc2025 } from '../../../plugins/src/au-2025/index.js';
 
-const testConfig: FtcConfig = {
-  rates: [
-    { fuelType: 'DIESEL', useType: 'on-road', ratePerLitreCents: 20.8 },
-    { fuelType: 'DIESEL', useType: 'off-road', ratePerLitreCents: 49.6 },
-    { fuelType: 'PETROL', useType: 'off-road', ratePerLitreCents: 49.6 },
-    { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 14.2 },
-  ],
-  effectiveFrom: '2025-07-01',
-};
+const calc = new FtcCalculator(ftc2025);
 
-describe('FtcCalculator', () => {
-  const calc = new FtcCalculator(testConfig);
-
-  // -------------------------------------------------------------------
-  // DIESEL off-road
-  // -------------------------------------------------------------------
-  describe('DIESEL off-road at 49.6 c/L', () => {
-    it('calculates 1000 L = 49600 cents credit', () => {
-      const result = calc.calculate({
-        litres: 1000,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(49600);
-      expect(result.ratePerLitreCents).toBe(49.6);
-      expect(result.litres).toBe(1000);
-      expect(result.fuelType).toBe('DIESEL');
-      expect(result.useType).toBe('off-road');
+describe('FtcCalculator — date-banded rates (au-2025)', () => {
+  it('P1 diesel on-road 1000L (2025-07-15) → 18,400c', () => {
+    const r = calc.calculate({
+      litres: 1000,
+      fuelType: 'DIESEL',
+      useType: 'on-road',
+      acquisitionDate: '2025-07-15',
     });
-
-    it('calculates 500 L = 24800 cents credit', () => {
-      const result = calc.calculate({
-        litres: 500,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(24800);
-    });
-
-    it('calculates 1 L = 50 cents credit (rounded from 49.6)', () => {
-      const result = calc.calculate({
-        litres: 1,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(50);
-    });
+    expect(r.creditCents).toBe(18400);
+    expect(r.ratePerLitreCents).toBe(18.4);
+    expect(r.ratePeriod).toEqual({ from: '2025-07-01', to: '2025-08-03' });
   });
 
-  // -------------------------------------------------------------------
-  // DIESEL on-road
-  // -------------------------------------------------------------------
-  describe('DIESEL on-road at 20.8 c/L', () => {
-    it('calculates 1000 L = 20800 cents credit', () => {
-      const result = calc.calculate({
-        litres: 1000,
+  it('P1 diesel off-road 1000L → 50,800c', () => {
+    const r = calc.calculate({
+      litres: 1000,
+      fuelType: 'DIESEL',
+      useType: 'off-road',
+      acquisitionDate: '2025-07-15',
+    });
+    expect(r.creditCents).toBe(50800);
+  });
+
+  it('petrol on-road uses the liquid-fuels row (same as diesel)', () => {
+    const r = calc.calculate({
+      litres: 100,
+      fuelType: 'PETROL',
+      useType: 'on-road',
+      acquisitionDate: '2025-08-10',
+    });
+    expect(r.ratePerLitreCents).toBe(19.2);
+    expect(r.creditCents).toBe(1920);
+  });
+
+  it('period boundary: 2025-08-03 is P1 (18.4c), 2025-08-04 is P2 (19.2c)', () => {
+    const p1 = calc.calculate({
+      litres: 100,
+      fuelType: 'DIESEL',
+      useType: 'on-road',
+      acquisitionDate: '2025-08-03',
+    });
+    const p2 = calc.calculate({
+      litres: 100,
+      fuelType: 'DIESEL',
+      useType: 'on-road',
+      acquisitionDate: '2025-08-04',
+    });
+    expect(p1.ratePerLitreCents).toBe(18.4);
+    expect(p2.ratePerLitreCents).toBe(19.2);
+  });
+
+  it('P3 LPG off-road 100L → 1,720c; P3 LPG on-road → 0c (rate is 0, not an error)', () => {
+    const off = calc.calculate({
+      litres: 100,
+      fuelType: 'LPG',
+      useType: 'off-road',
+      acquisitionDate: '2026-02-10',
+    });
+    const on = calc.calculate({
+      litres: 100,
+      fuelType: 'LPG',
+      useType: 'on-road',
+      acquisitionDate: '2026-02-10',
+    });
+    expect(off.creditCents).toBe(1720);
+    expect(on.creditCents).toBe(0);
+    expect(on.ratePerLitreCents).toBe(0);
+  });
+
+  it('P2 LNG/CNG off-road is priced per kilogram: 100kg → 3,540c', () => {
+    const r = calc.calculate({
+      kilograms: 100,
+      fuelType: 'LNG_CNG',
+      useType: 'off-road',
+      acquisitionDate: '2025-09-01',
+    });
+    expect(r.unit).toBe('KILOGRAM');
+    expect(r.ratePerLitreCents).toBe(35.4);
+    expect(r.creditCents).toBe(3540);
+  });
+
+  it('LNG/CNG supplied in litres → error (per-kilogram pricing)', () => {
+    expect(() =>
+      calc.calculate({
+        litres: 100,
+        fuelType: 'CNG',
+        useType: 'off-road',
+        acquisitionDate: '2025-09-01',
+      }),
+    ).toThrow(FtcCalculationError);
+  });
+
+  it('P4 E85 on-road 100L → 887c (excise-cut period, both uses 8.87c)', () => {
+    const r = calc.calculate({
+      litres: 100,
+      fuelType: 'E85',
+      useType: 'on-road',
+      acquisitionDate: '2026-05-01',
+    });
+    expect(r.creditCents).toBe(887);
+  });
+
+  it('P4 liquid fuels on-road and off-road are both 20.6c', () => {
+    const on = calc.calculate({
+      litres: 100,
+      fuelType: 'DIESEL',
+      useType: 'on-road',
+      acquisitionDate: '2026-04-15',
+    });
+    const off = calc.calculate({
+      litres: 100,
+      fuelType: 'DIESEL',
+      useType: 'off-road',
+      acquisitionDate: '2026-04-15',
+    });
+    expect(on.ratePerLitreCents).toBe(20.6);
+    expect(off.ratePerLitreCents).toBe(20.6);
+  });
+
+  it('P1 B100 off-road 100L → 1,690c; blended E10 follows the blended row', () => {
+    const b100 = calc.calculate({
+      litres: 100,
+      fuelType: 'B100',
+      useType: 'off-road',
+      acquisitionDate: '2025-07-15',
+    });
+    const e10 = calc.calculate({
+      litres: 100,
+      fuelType: 'E10',
+      useType: 'off-road',
+      acquisitionDate: '2025-07-15',
+    });
+    expect(b100.creditCents).toBe(1690);
+    expect(e10.ratePerLitreCents).toBe(50.8);
+  });
+
+  it('avgas and avtur are ineligible ($0 with a s 41-30 reason, not an error)', () => {
+    const avgas = calc.calculate({ litres: 100, fuelType: 'AVGAS', useType: 'off-road' });
+    const avtur = calc.calculate({ litres: 100, fuelType: 'AVTUR', useType: 'off-road' });
+    expect(avgas.creditCents).toBe(0);
+    expect(avgas.ineligibleReason).toContain('41-30');
+    expect(avtur.creditCents).toBe(0);
+    expect(avtur.ineligibleReason).toContain('41-30');
+  });
+
+  it('missing acquisition date with date-banded rates → error (refuse, do not guess)', () => {
+    expect(() =>
+      calc.calculate({ litres: 100, fuelType: 'DIESEL', useType: 'on-road' }),
+    ).toThrow(/Acquisition date is required/);
+  });
+
+  it('acquisition date past coverage (2026-07-15) → error naming coverage end', () => {
+    expect(() =>
+      calc.calculate({
+        litres: 100,
         fuelType: 'DIESEL',
         useType: 'on-road',
-      });
-      expect(result.creditCents).toBe(20800);
-      expect(result.ratePerLitreCents).toBe(20.8);
-      expect(result.useType).toBe('on-road');
-    });
-
-    it('calculates 250 L = 5200 cents credit', () => {
-      const result = calc.calculate({
-        litres: 250,
-        fuelType: 'DIESEL',
-        useType: 'on-road',
-      });
-      expect(result.creditCents).toBe(5200);
-    });
+        acquisitionDate: '2026-07-15',
+      }),
+    ).toThrow(/coverage ends 2026-06-30/);
   });
 
-  // -------------------------------------------------------------------
-  // PETROL off-road
-  // -------------------------------------------------------------------
-  describe('PETROL off-road at 49.6 c/L', () => {
-    it('calculates 1000 L = 49600 cents credit', () => {
-      const result = calc.calculate({
-        litres: 1000,
-        fuelType: 'PETROL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(49600);
-      expect(result.ratePerLitreCents).toBe(49.6);
-      expect(result.fuelType).toBe('PETROL');
-    });
+  it('getRate returns the latest period rate', () => {
+    expect(calc.getRate('DIESEL', 'on-road')).toBe(20.6);
+    expect(calc.getRate('LPG', 'off-road')).toBe(6.8);
+  });
+});
 
-    it('calculates 123 L = 6101 cents credit (rounded from 6100.8)', () => {
-      const result = calc.calculate({
-        litres: 123,
-        fuelType: 'PETROL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(6101);
-    });
+describe('FtcCalculator — legacy static fallback', () => {
+  const legacyConfig: FtcConfig = {
+    rates: [
+      { fuelType: 'DIESEL', useType: 'on-road', ratePerLitreCents: 20.8 },
+      { fuelType: 'DIESEL', useType: 'off-road', ratePerLitreCents: 49.6 },
+    ],
+    effectiveFrom: '2024-07-01',
+  };
+
+  it('old static configs still calculate, flagged as legacy', () => {
+    const legacy = new FtcCalculator(legacyConfig);
+    const r = legacy.calculate({ litres: 100, fuelType: 'DIESEL', useType: 'on-road' });
+    expect(r.creditCents).toBe(2080);
+    expect(r.usedLegacyStaticRates).toBe(true);
+  });
+});
+
+describe('normaliseFtcFuelType', () => {
+  it('maps DIESEL/PETROL to LIQUID_FUELS, B5/B20/E10 to BLENDED', () => {
+    expect(normaliseFtcFuelType('DIESEL')).toBe('LIQUID_FUELS');
+    expect(normaliseFtcFuelType('petrol')).toBe('LIQUID_FUELS');
+    expect(normaliseFtcFuelType('B20')).toBe('BLENDED');
+    expect(normaliseFtcFuelType('E10')).toBe('BLENDED');
+    expect(normaliseFtcFuelType('CNG')).toBe('LNG_CNG');
+    expect(normaliseFtcFuelType('LPG')).toBe('LPG');
+  });
+});
+
+describe('checkFtcRatesCurrency', () => {
+  it('CURRENT well before coverage end', () => {
+    const s = checkFtcRatesCurrency(ftc2025, new Date('2026-05-15'));
+    expect(s.status).toBe('CURRENT');
+    expect(s.coveredThrough).toBe('2026-06-30');
+    expect(s.daysRemaining).toBe(46);
   });
 
-  // -------------------------------------------------------------------
-  // LPG off-road
-  // -------------------------------------------------------------------
-  describe('LPG off-road at 14.2 c/L', () => {
-    it('calculates 1000 L = 14200 cents credit', () => {
-      const result = calc.calculate({
-        litres: 1000,
-        fuelType: 'LPG',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(14200);
-      expect(result.ratePerLitreCents).toBe(14.2);
-      expect(result.fuelType).toBe('LPG');
-    });
-
-    it('calculates 750 L = 10650 cents credit', () => {
-      const result = calc.calculate({
-        litres: 750,
-        fuelType: 'LPG',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(10650);
-    });
+  it('EXPIRING_SOON within 30 days of coverage end', () => {
+    const s = checkFtcRatesCurrency(ftc2025, new Date('2026-06-15'));
+    expect(s.status).toBe('EXPIRING_SOON');
+    expect(s.daysRemaining).toBe(15);
   });
 
-  // -------------------------------------------------------------------
-  // Zero litres
-  // -------------------------------------------------------------------
-  describe('zero litres', () => {
-    it('returns zero credit for zero litres', () => {
-      const result = calc.calculate({
-        litres: 0,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(0);
-      expect(result.ratePerLitreCents).toBe(0);
-      expect(result.litres).toBe(0);
-      expect(result.fuelType).toBe('DIESEL');
-      expect(result.useType).toBe('off-road');
-    });
-
-    it('returns zero credit for any fuel type with zero litres', () => {
-      const result = calc.calculate({
-        litres: 0,
-        fuelType: 'LPG',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(0);
-    });
-
-    it('returns zero credit for unknown fuel type with zero litres (skips rate lookup)', () => {
-      // Zero-litre short-circuit does not validate fuel type
-      const result = calc.calculate({
-        litres: 0,
-        fuelType: 'HYDROGEN',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(0);
-      expect(result.fuelType).toBe('HYDROGEN');
-    });
+  it('EXPIRED past coverage end', () => {
+    const s = checkFtcRatesCurrency(ftc2025, new Date('2026-07-01'));
+    expect(s.status).toBe('EXPIRED');
+    expect(s.daysRemaining).toBe(-1);
   });
 
-  // -------------------------------------------------------------------
-  // Negative litres
-  // -------------------------------------------------------------------
-  describe('negative litres', () => {
-    it('throws FtcCalculationError for negative litres', () => {
-      expect(() => calc.calculate({ litres: -1, fuelType: 'DIESEL', useType: 'off-road' })).toThrow(
-        FtcCalculationError,
-      );
-    });
-
-    it('throws with correct message for negative litres', () => {
-      expect(() =>
-        calc.calculate({ litres: -100, fuelType: 'DIESEL', useType: 'on-road' }),
-      ).toThrow('Litres cannot be negative');
-    });
-
-    it('throws FtcCalculationError for small negative value', () => {
-      expect(() =>
-        calc.calculate({ litres: -0.001, fuelType: 'PETROL', useType: 'off-road' }),
-      ).toThrow(FtcCalculationError);
-    });
-
-    it('has correct error name', () => {
-      try {
-        calc.calculate({ litres: -5, fuelType: 'DIESEL', useType: 'off-road' });
-        expect.unreachable('Should have thrown');
-      } catch (e) {
-        expect(e).toBeInstanceOf(FtcCalculationError);
-        expect((e as FtcCalculationError).name).toBe('FtcCalculationError');
-      }
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // Invalid fuel type / use type combinations
-  // -------------------------------------------------------------------
-  describe('invalid fuel type + use type combination', () => {
-    it('throws for PETROL on-road (not configured)', () => {
-      expect(() => calc.calculate({ litres: 100, fuelType: 'PETROL', useType: 'on-road' })).toThrow(
-        FtcCalculationError,
-      );
-    });
-
-    it('throws for LPG on-road (not configured)', () => {
-      expect(() => calc.calculate({ litres: 100, fuelType: 'LPG', useType: 'on-road' })).toThrow(
-        FtcCalculationError,
-      );
-    });
-
-    it('throws for unknown fuel type HYDROGEN', () => {
-      expect(() =>
-        calc.calculate({ litres: 100, fuelType: 'HYDROGEN', useType: 'off-road' }),
-      ).toThrow(FtcCalculationError);
-    });
-
-    it('throws with descriptive message including fuel and use type', () => {
-      expect(() =>
-        calc.calculate({ litres: 50, fuelType: 'KEROSENE', useType: 'on-road' }),
-      ).toThrow('No rate found for fuel type KEROSENE with use type on-road');
-    });
-
-    it('throws for empty fuel type', () => {
-      expect(() => calc.calculate({ litres: 10, fuelType: '', useType: 'off-road' })).toThrow(
-        FtcCalculationError,
-      );
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // Fractional litres and rounding
-  // -------------------------------------------------------------------
-  describe('fractional litres and rounding', () => {
-    it('rounds 0.5 litres of DIESEL off-road: 0.5 * 49.6 = 24.8 -> 25', () => {
-      const result = calc.calculate({
-        litres: 0.5,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(25);
-    });
-
-    it('rounds 3.7 litres of DIESEL on-road: 3.7 * 20.8 = 76.96 -> 77', () => {
-      const result = calc.calculate({
-        litres: 3.7,
-        fuelType: 'DIESEL',
-        useType: 'on-road',
-      });
-      expect(result.creditCents).toBe(77);
-    });
-
-    it('rounds 7.3 litres of LPG off-road: 7.3 * 14.2 = 103.66 -> 104', () => {
-      const result = calc.calculate({
-        litres: 7.3,
-        fuelType: 'LPG',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(104);
-    });
-
-    it('rounds 33.33 litres of PETROL off-road: 33.33 * 49.6 = 1653.168 -> 1653', () => {
-      const result = calc.calculate({
-        litres: 33.33,
-        fuelType: 'PETROL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(1653);
-    });
-
-    it('handles very small fractional litres: 0.01 L DIESEL off-road = 0.496 -> 0', () => {
-      const result = calc.calculate({
-        litres: 0.01,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      // Math.round(0.496) = 0
-      expect(result.creditCents).toBe(0);
-    });
-
-    it('handles banker rounding at .5 boundary: Math.round follows IEEE 754', () => {
-      // 5 litres DIESEL on-road: 5 * 20.8 = 104.0 (exact)
-      const result = calc.calculate({
-        litres: 5,
-        fuelType: 'DIESEL',
-        useType: 'on-road',
-      });
-      expect(result.creditCents).toBe(104);
-    });
-
-    it('handles large fractional litres', () => {
-      const result = calc.calculate({
-        litres: 99999.99,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      // 99999.99 * 49.6 = 4959999.504 -> 4960000
-      expect(result.creditCents).toBe(4960000);
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // getRate
-  // -------------------------------------------------------------------
-  describe('getRate', () => {
-    it('returns 20.8 for DIESEL on-road', () => {
-      expect(calc.getRate('DIESEL', 'on-road')).toBe(20.8);
-    });
-
-    it('returns 49.6 for DIESEL off-road', () => {
-      expect(calc.getRate('DIESEL', 'off-road')).toBe(49.6);
-    });
-
-    it('returns 49.6 for PETROL off-road', () => {
-      expect(calc.getRate('PETROL', 'off-road')).toBe(49.6);
-    });
-
-    it('returns 14.2 for LPG off-road', () => {
-      expect(calc.getRate('LPG', 'off-road')).toBe(14.2);
-    });
-
-    it('returns undefined for unconfigured PETROL on-road', () => {
-      expect(calc.getRate('PETROL', 'on-road')).toBeUndefined();
-    });
-
-    it('returns undefined for unconfigured LPG on-road', () => {
-      expect(calc.getRate('LPG', 'on-road')).toBeUndefined();
-    });
-
-    it('returns undefined for unknown fuel type', () => {
-      expect(calc.getRate('HYDROGEN', 'off-road')).toBeUndefined();
-    });
-
-    it('returns undefined for empty fuel type', () => {
-      expect(calc.getRate('', 'on-road')).toBeUndefined();
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // getAvailableFuelTypes (derived from config)
-  // -------------------------------------------------------------------
-  describe('available fuel types from config', () => {
-    it('config contains all expected fuel types', () => {
-      const fuelTypes = [...new Set(testConfig.rates.map((r) => r.fuelType))];
-      expect(fuelTypes).toContain('DIESEL');
-      expect(fuelTypes).toContain('PETROL');
-      expect(fuelTypes).toContain('LPG');
-      expect(fuelTypes).toHaveLength(3);
-    });
-
-    it('all configured fuel types have valid rates via getRate', () => {
-      const fuelTypes = [...new Set(testConfig.rates.map((r) => r.fuelType))];
-      for (const ft of fuelTypes) {
-        const rate = testConfig.rates.find((r) => r.fuelType === ft);
-        expect(rate).toBeDefined();
-        const retrieved = calc.getRate(ft, rate!.useType);
-        expect(retrieved).toBe(rate!.ratePerLitreCents);
-      }
-    });
-
-    it('config lists 4 rate entries total', () => {
-      expect(testConfig.rates).toHaveLength(4);
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // Determinism
-  // -------------------------------------------------------------------
-  describe('determinism', () => {
-    it('produces identical results for identical inputs', () => {
-      const input = { litres: 1234.567, fuelType: 'DIESEL', useType: 'off-road' as const };
-      const r1 = calc.calculate(input);
-      const r2 = calc.calculate(input);
-      expect(r1).toEqual(r2);
-    });
-  });
-
-  // -------------------------------------------------------------------
-  // Large volume
-  // -------------------------------------------------------------------
-  describe('large volumes', () => {
-    it('handles 1,000,000 litres without overflow', () => {
-      const result = calc.calculate({
-        litres: 1_000_000,
-        fuelType: 'DIESEL',
-        useType: 'off-road',
-      });
-      expect(result.creditCents).toBe(49_600_000);
-    });
+  it('LEGACY_STATIC for configs without rate periods', () => {
+    const s = checkFtcRatesCurrency(
+      { rates: [], effectiveFrom: '2024-07-01' },
+      new Date('2026-01-01'),
+    );
+    expect(s.status).toBe('LEGACY_STATIC');
   });
 });

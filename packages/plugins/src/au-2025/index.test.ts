@@ -591,6 +591,45 @@ describe('AU 2025-26 Plugin', () => {
     });
   });
 
+  describe('FTC config (date-banded, ATO QC105117)', () => {
+    it('should have 4 acquisition-date periods covering the full year', () => {
+      expect(ftcConfig.ratePeriods).toHaveLength(4);
+      expect(ftcConfig.ratePeriods?.[0]?.from).toBe('2025-07-01');
+      expect(ftcConfig.ratePeriods?.[3]?.to).toBe('2026-06-30');
+    });
+
+    it('should have 12 rates per period (6 fuel types x 2 uses)', () => {
+      for (const period of ftcConfig.ratePeriods ?? []) {
+        expect(period.rates).toHaveLength(12);
+      }
+    });
+
+    it('should price liquid fuels 18.4c on-road in P1 and 20.6c in P4', () => {
+      const p1 = ftcConfig.ratePeriods?.[0]?.rates.find(
+        (r) => r.fuelType === 'LIQUID_FUELS' && r.useType === 'on-road',
+      );
+      const p4 = ftcConfig.ratePeriods?.[3]?.rates.find(
+        (r) => r.fuelType === 'LIQUID_FUELS' && r.useType === 'on-road',
+      );
+      expect(p1?.ratePerLitreCents).toBe(18.4);
+      expect(p4?.ratePerLitreCents).toBe(20.6);
+    });
+
+    it('should price LNG/CNG per kilogram', () => {
+      const lng = ftcConfig.ratePeriods?.[0]?.rates.find(
+        (r) => r.fuelType === 'LNG_CNG' && r.useType === 'off-road',
+      );
+      expect(lng?.unit).toBe('KILOGRAM');
+      expect(lng?.ratePerLitreCents).toBe(34.8);
+    });
+
+    it('should record verification date, next review and source URL', () => {
+      expect(ftcConfig.ratesCurrentAsOf).toBe('2026-11-29');
+      expect(ftcConfig.nextReviewDate).toBe('2027-02-01');
+      expect(ftcConfig.sourceUrl).toContain('ato.gov.au');
+    });
+  });
+
   describe('Plugin integrity', () => {
     it('should have all required components', () => {
       expect(au2025Plugin.manifest).toBeDefined();

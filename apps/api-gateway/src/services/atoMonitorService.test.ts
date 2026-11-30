@@ -94,8 +94,10 @@ describe('AtoMonitorService', () => {
 
       const seeded = await service.seedDefaults();
 
-      expect(seeded).toBe(5);
-      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(5);
+      // 6 defaults: NAT 1004, SG rate, GST registration, BAS dates, FTC
+      // rates 2025-26 (QC105117), Software Developer News.
+      expect(seeded).toBe(6);
+      expect(prisma.atoMonitorHash.create).toHaveBeenCalledTimes(6);
       expect(prisma.atoMonitorHash.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           url: ATO_DEFAULT_URLS[0]!.url,

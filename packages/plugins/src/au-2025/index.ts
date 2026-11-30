@@ -434,15 +434,105 @@ const penaltyConfig: PenaltyConfig = {
 
 // =============================================================================
 // Fuel Tax Credits Configuration (2025-26)
+//
+// Transcribed verbatim from the ATO "Fuel tax credit rates — From 1 July
+// 2025 to 30 June 2026" page (QC105117, updated 30 Jul 2026). Four
+// acquisition-date bands; the rate follows the acquisition date, NOT the
+// lodgment date. The previous static values (diesel on-road 20.8c,
+// off-road 49.6c, LPG off-road 14.2c) match NO published 2025-26 table.
+//
+// "Liquid fuels" is one ATO row covering diesel and petrol; "Blended
+// fuels" covers B5, B20 and E10. LNG/CNG are priced per KILOGRAM.
+// Avgas/avtur have no row: they are INELIGIBLE (Fuel Tax Act 2006
+// s 41-30) and the calculator returns $0 with a reason for them.
+// Next ATO revision: February 2027 CPI indexation — the au-2026 plugin
+// (gap-2 scope) must carry the new rates; this plugin must not be
+// extended past 30 June 2026.
 // =============================================================================
 
 const ftcConfig: FtcConfig = {
-  rates: [
-    { fuelType: 'DIESEL', useType: 'on-road', ratePerLitreCents: 20.8 },
-    { fuelType: 'DIESEL', useType: 'off-road', ratePerLitreCents: 49.6 },
-    { fuelType: 'PETROL', useType: 'off-road', ratePerLitreCents: 49.6 },
-    { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 14.2 },
+  ratePeriods: [
+    {
+      from: '2025-07-01',
+      to: '2025-08-03',
+      note: 'ATO QC105117 Table 4',
+      rates: [
+        { fuelType: 'LIQUID_FUELS', useType: 'on-road', ratePerLitreCents: 18.4 },
+        { fuelType: 'LIQUID_FUELS', useType: 'off-road', ratePerLitreCents: 50.8 },
+        { fuelType: 'BLENDED', useType: 'on-road', ratePerLitreCents: 18.4 },
+        { fuelType: 'BLENDED', useType: 'off-road', ratePerLitreCents: 50.8 },
+        { fuelType: 'E85', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'E85', useType: 'off-road', ratePerLitreCents: 21.73 },
+        { fuelType: 'LPG', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 16.6 },
+        { fuelType: 'LNG_CNG', useType: 'on-road', ratePerLitreCents: 0, unit: 'KILOGRAM' },
+        { fuelType: 'LNG_CNG', useType: 'off-road', ratePerLitreCents: 34.8, unit: 'KILOGRAM' },
+        { fuelType: 'B100', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'B100', useType: 'off-road', ratePerLitreCents: 16.9 },
+      ],
+    },
+    {
+      from: '2025-08-04',
+      to: '2026-02-01',
+      note: 'ATO QC105117 Table 3',
+      rates: [
+        { fuelType: 'LIQUID_FUELS', useType: 'on-road', ratePerLitreCents: 19.2 },
+        { fuelType: 'LIQUID_FUELS', useType: 'off-road', ratePerLitreCents: 51.6 },
+        { fuelType: 'BLENDED', useType: 'on-road', ratePerLitreCents: 19.2 },
+        { fuelType: 'BLENDED', useType: 'off-road', ratePerLitreCents: 51.6 },
+        { fuelType: 'E85', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'E85', useType: 'off-road', ratePerLitreCents: 22.105 },
+        { fuelType: 'LPG', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 16.9 },
+        { fuelType: 'LNG_CNG', useType: 'on-road', ratePerLitreCents: 0, unit: 'KILOGRAM' },
+        { fuelType: 'LNG_CNG', useType: 'off-road', ratePerLitreCents: 35.4, unit: 'KILOGRAM' },
+        { fuelType: 'B100', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'B100', useType: 'off-road', ratePerLitreCents: 17.2 },
+      ],
+    },
+    {
+      from: '2026-02-02',
+      to: '2026-03-31',
+      note: 'ATO QC105117 Table 2',
+      rates: [
+        { fuelType: 'LIQUID_FUELS', useType: 'on-road', ratePerLitreCents: 20.2 },
+        { fuelType: 'LIQUID_FUELS', useType: 'off-road', ratePerLitreCents: 52.6 },
+        { fuelType: 'BLENDED', useType: 'on-road', ratePerLitreCents: 20.2 },
+        { fuelType: 'BLENDED', useType: 'off-road', ratePerLitreCents: 52.6 },
+        { fuelType: 'E85', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'E85', useType: 'off-road', ratePerLitreCents: 22.51 },
+        { fuelType: 'LPG', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 17.2 },
+        { fuelType: 'LNG_CNG', useType: 'on-road', ratePerLitreCents: 0, unit: 'KILOGRAM' },
+        { fuelType: 'LNG_CNG', useType: 'off-road', ratePerLitreCents: 36.0, unit: 'KILOGRAM' },
+        { fuelType: 'B100', useType: 'on-road', ratePerLitreCents: 0 },
+        { fuelType: 'B100', useType: 'off-road', ratePerLitreCents: 17.5 },
+      ],
+    },
+    {
+      from: '2026-04-01',
+      to: '2026-06-30',
+      note: 'ATO QC105117 Table 1 (60.9% excise cut, road user charge zero)',
+      rates: [
+        { fuelType: 'LIQUID_FUELS', useType: 'on-road', ratePerLitreCents: 20.6 },
+        { fuelType: 'LIQUID_FUELS', useType: 'off-road', ratePerLitreCents: 20.6 },
+        { fuelType: 'BLENDED', useType: 'on-road', ratePerLitreCents: 20.6 },
+        { fuelType: 'BLENDED', useType: 'off-road', ratePerLitreCents: 20.6 },
+        { fuelType: 'E85', useType: 'on-road', ratePerLitreCents: 8.87 },
+        { fuelType: 'E85', useType: 'off-road', ratePerLitreCents: 8.87 },
+        { fuelType: 'LPG', useType: 'on-road', ratePerLitreCents: 6.8 },
+        { fuelType: 'LPG', useType: 'off-road', ratePerLitreCents: 6.8 },
+        { fuelType: 'LNG_CNG', useType: 'on-road', ratePerLitreCents: 14.1, unit: 'KILOGRAM' },
+        { fuelType: 'LNG_CNG', useType: 'off-road', ratePerLitreCents: 14.1, unit: 'KILOGRAM' },
+        { fuelType: 'B100', useType: 'on-road', ratePerLitreCents: 6.9 },
+        { fuelType: 'B100', useType: 'off-road', ratePerLitreCents: 6.9 },
+      ],
+    },
   ],
+  ratesCurrentAsOf: '2026-11-29',
+  nextReviewDate: '2027-02-01',
+  sourceUrl:
+    'https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/incentives-and-concessions/fuel-schemes/fuel-tax-credits-business/rates-business/from-1-july-2025-to-30-june-2026',
   effectiveFrom: '2025-07-01',
 };
 

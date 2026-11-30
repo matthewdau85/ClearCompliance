@@ -242,10 +242,15 @@ export interface PaygiConfig {
 
 /**
  * Fuel Tax Credits configuration
+ *
+ * Rates are date-banded: the ATO revises them at least twice a year and
+ * the rate follows the fuel's acquisition date. See the shared
+ * `FtcCalculator` for the full rationale. `rates` is the legacy static
+ * shape, kept for older year plugins.
  */
 export interface FtcConfig {
-  /** Rates per fuel type and use */
-  rates: Array<{
+  /** Legacy static rates (deprecated — use ratePeriods) */
+  rates?: Array<{
     /** Fuel type identifier */
     fuelType: string;
     /** Whether fuel is used on-road or off-road */
@@ -255,6 +260,24 @@ export interface FtcConfig {
   }>;
   /** ISO date when these rates became effective */
   effectiveFrom: string;
+  /** Dated rate periods (preferred) */
+  ratePeriods?: Array<{
+    from: string;
+    to: string;
+    rates: Array<{
+      fuelType: string;
+      useType: 'on-road' | 'off-road';
+      ratePerLitreCents: number;
+      unit?: 'LITRE' | 'KILOGRAM';
+    }>;
+    note?: string;
+  }>;
+  /** ISO date the rates were last verified against the ATO rates page */
+  ratesCurrentAsOf?: string;
+  /** ISO date of the next scheduled ATO revision (Feb/Aug indexation) */
+  nextReviewDate?: string;
+  /** ATO rates page these periods were transcribed from */
+  sourceUrl?: string;
 }
 
 /**

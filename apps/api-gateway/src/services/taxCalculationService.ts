@@ -29,6 +29,7 @@ import {
   FtcCalculator,
   WetCalculator,
   LctCalculator,
+  checkFtcRatesCurrency,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -92,10 +93,14 @@ export interface CalculateTaxInput {
     isVariedRate?: boolean;
     /** FTC: Number of litres */
     litres?: number;
+    /** FTC: Number of kilograms (gaseous fuels: LNG/CNG) */
+    ftcKilograms?: number;
     /** FTC: Fuel type (e.g., 'DIESEL', 'PETROL') */
     fuelType?: string;
     /** FTC: Use type */
     ftcUseType?: 'on-road' | 'off-road';
+    /** FTC: Date the fuel was acquired (ISO date) — required for date-banded rates */
+    ftcAcquisitionDate?: string;
     /** WET: Claim producer rebate */
     claimProducerRebate?: boolean;
     /** WET: Rebate already claimed in current FY */
@@ -468,23 +473,36 @@ export class TaxCalculationService {
     const calculator = new FtcCalculator(plugin.ftcConfig);
     const result = calculator.calculate({
       litres: input.options?.litres ?? input.amountCents / 100,
+      kilograms: input.options?.ftcKilograms,
       fuelType: input.options?.fuelType ?? 'DIESEL',
       useType: input.options?.ftcUseType ?? 'on-road',
+      // The ATO rate follows the acquisition date. Deliberately NOT
+      // defaulted from effectiveDate: silently substituting the
+      // plugin-selection date would misprice fuel acquired in another band.
+      acquisitionDate: input.options?.ftcAcquisitionDate,
     });
+    const ratesStatus = checkFtcRatesCurrency(plugin.ftcConfig, input.effectiveDate);
 
     return {
       taxType: 'FTC',
       inputAmountCents: input.amountCents,
       taxAmountCents: result.creditCents,
       resultAmountCents: result.creditCents,
-      effectiveRate: result.litres > 0 ? result.creditCents / (result.litres * 100) : 0,
+      effectiveRate: result.quantity > 0 ? result.creditCents / (result.quantity * 100) : 0,
       pluginId: plugin.manifest.id,
       calculatedAt,
       details: {
         litres: result.litres,
+        quantity: result.quantity,
+        unit: result.unit,
         fuelType: result.fuelType,
         useType: result.useType,
         ratePerLitreCents: result.ratePerLitreCents,
+        ratePeriod: result.ratePeriod,
+        usedLegacyStaticRates: result.usedLegacyStaticRates ?? false,
+        ineligibleReason: result.ineligibleReason,
+        ratesStatus: ratesStatus.status,
+        ratesCoveredThrough: ratesStatus.coveredThrough,
       },
     };
   }
