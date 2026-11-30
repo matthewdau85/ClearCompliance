@@ -1,3 +1,5 @@
+> **CONTROL NOTICE — HISTORICAL SELF-ASSESSMENT, NOT ATO EVIDENCE (30 November 2026).** This document contains earlier self-assessed “Compliant” statuses that have not been independently revalidated against the current repository, deployed environment, actual operating evidence or current ATO OSF questionnaire. Do not submit it to the ATO or rely on its status labels without re-assessment. The authoritative working process and evidence register are now in [docs/ato-dsp-pack/README.md](../ato-dsp-pack/README.md). The current applicant is proposed as a sole trader, not ClearCompliance Pty Ltd. No ATO OSF acceptance or production authorisation is evidenced.
+
 > [!WARNING]
 > **SUPERSEDED HISTORICAL SELF-ASSESSMENT — DO NOT SUBMIT TO THE ATO.**
 >
