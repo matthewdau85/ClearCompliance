@@ -27,6 +27,9 @@ export * from './config/index.js';
 // RBAC (Phase L) - Role-based access control
 export * from './rbac/index.js';
 
+// Banking - Linked bank accounts, bank evidence, leakage detection
+export * from './banking/index.js';
+
 // Tax types (Phase Q) - Tax calculation types
 export * from './tax/index.js';
 
