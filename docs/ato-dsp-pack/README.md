@@ -37,6 +37,7 @@ This folder is the controlled working pack for progressing Aegis through the ATO
 | [10 — Master action register](10_MASTER_ACTION_REGISTER.md) | Sequenced actions, owners, evidence and exit criteria |
 | [11 — Review and document control](11_REVIEW_AND_DOCUMENT_CONTROL.md) | Iterative seven-perspective review, limitations and legacy document controls |
 | [12 — Official source register](12_OFFICIAL_SOURCE_REGISTER.md) | Public ATO/SBR sources and correspondence basis |
+| [13 — TPB and tax-service boundaries](13_TPB_AND_TAX_SERVICE_BOUNDARIES.md) | Separate TPB registration boundary and required software verification workflow |
 
 ## Process at a glance
 
