@@ -178,4 +178,56 @@ describe('ConnectorIntegrationService tenant-scoped writes', () => {
     expect(mockEmitAuditEvent).not.toHaveBeenCalled();
   });
 
+  it('scopes sync status updates and sync logs by organisation', async () => {
+    prisma.$transaction.mockImplementation(async (callback: any) => callback(prisma) as never);
+    prisma.connectorIntegration.updateMany.mockResolvedValue({ count: 1 } as never);
+    prisma.connectorSyncLog.create.mockResolvedValue({
+      id: 'sync-1',
+      organisationId: 'org-A',
+      integrationId: 'integration-1',
+    } as never);
+
+    await service.recordSyncResult('org-A', 'integration-1', {
+      status: 'SUCCESS',
+      fetchedCount: 10,
+      importedCount: 10,
+      skippedCount: 0,
+      failedCount: 0,
+      startedAt: new Date('2026-11-30T00:00:00Z'),
+      durationMs: 100,
+    });
+
+    expect(prisma.connectorIntegration.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'integration-1', organisationId: 'org-A' },
+      }),
+    );
+    expect(prisma.connectorSyncLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        integrationId: 'integration-1',
+        organisationId: 'org-A',
+        status: 'SUCCESS',
+      }),
+    });
+  });
+
+  it('does not write a sync log for an integration owned by another organisation', async () => {
+    prisma.$transaction.mockImplementation(async (callback: any) => callback(prisma) as never);
+    prisma.connectorIntegration.updateMany.mockResolvedValue({ count: 0 } as never);
+
+    await expect(
+      service.recordSyncResult('org-A', 'integration-owned-by-org-B', {
+        status: 'SUCCESS',
+        fetchedCount: 1,
+        importedCount: 1,
+        skippedCount: 0,
+        failedCount: 0,
+        startedAt: new Date('2026-11-30T00:00:00Z'),
+        durationMs: 10,
+      }),
+    ).rejects.toThrow('Connector integration not found for organisation');
+
+    expect(prisma.connectorSyncLog.create).not.toHaveBeenCalled();
+  });
+
 });
