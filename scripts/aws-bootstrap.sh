@@ -2,6 +2,18 @@
 # =============================================================================
 # ClearCompliance AWS Bootstrap Script
 # =============================================================================
+#
+# FROZEN — 2026-11-29 (ADR-0013: One Deploy Path).
+# The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml
+# (see docs/operations/deployment.md section 0). This script provisions
+# everything from scratch via CLI (Terraform apply, image push, migration,
+# S3 upload) and duplicates both deploy-aws.sh and deploy-aws.yml, so it is
+# frozen as a deploy path. It refuses to run (a dry run, which changes
+# nothing, is still allowed for inspection). The one-time bootstrap it used
+# to do (state backend, ACM certs, GitHub OIDC) is covered by
+# deploy-aws.sh --phase 3/4/9 and by infra/terraform/backend.tf.example.
+# To unfreeze, follow the procedure in docs/adr/0013-single-deploy-path.md.
+#
 # Provisions the entire AWS infrastructure from scratch via CLI.
 # Usage: ./scripts/aws-bootstrap.sh [--env staging|production] [--skip-terraform] [--skip-deploy] [--dry-run]
 #
@@ -156,6 +168,17 @@ run_cmd() {
 generate_secret() {
   openssl rand -hex "$1" 2>/dev/null || python3 -c "import secrets; print(secrets.token_hex($1))"
 }
+
+# =============================================================================
+# FROZEN (ADR-0013): this script is no longer a deploy path. Refuse to run,
+# except --dry-run, which changes nothing and is allowed for inspection.
+# =============================================================================
+if ! $DRY_RUN; then
+  echo -e "${RED}FROZEN (ADR-0013): aws-bootstrap.sh is a frozen deploy path.${NC}" >&2
+  echo "The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml — see docs/operations/deployment.md section 0." >&2
+  echo "One-time bootstrap (state backend, ACM certs, GitHub OIDC) is covered by deploy-aws.sh --phase 3/4/9 and infra/terraform/backend.tf.example." >&2
+  exit 1
+fi
 
 # =============================================================================
 # Phase 1: Pre-flight checks
@@ -1026,9 +1049,9 @@ echo ""
 echo -e "${CYAN}Useful Commands:${NC}"
 echo ""
 echo "  Verify health:    ./scripts/verify-aws.sh ${ENVIRONMENT}"
-echo "  Deploy:           ./scripts/deploy/deploy.sh ${ENVIRONMENT}"
-echo "  Run migration:    ./scripts/deploy/migrate.sh ${ENVIRONMENT}"
-echo "  Rollback:         ./scripts/deploy/rollback.sh ${ENVIRONMENT}"
+echo "  Deploy:           via .github/workflows/deploy-aws.yml (single deploy path, ADR-0013)"
+echo "  Run migration:    via the deploy-aws.yml 'migrate' job (ECS run-task)"
+echo "  Rollback:         redeploy the previous image tag via deploy-aws.yml"
 echo "  View API logs:    aws logs tail /ecs/${NAME} --follow --region ${REGION}"
 echo "  Terraform plan:   terraform -chdir=infra/terraform/environments/${ENVIRONMENT} plan"
 echo ""

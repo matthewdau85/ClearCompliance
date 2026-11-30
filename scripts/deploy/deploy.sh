@@ -9,8 +9,21 @@
 #   ./scripts/deploy/deploy.sh staging latest
 #   ./scripts/deploy/deploy.sh production v1.0.0
 #
+#
+# FROZEN — 2026-11-29 (ADR-0013: One Deploy Path).
+# Kubernetes deploy (kubectl/kustomize). Replaced by deploy-aws.yml (ECS service update).
+# The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml
+# (see docs/operations/deployment.md section 0). This script refuses to run.
+# To unfreeze, follow the procedure in docs/adr/0013-single-deploy-path.md.
 
 set -euo pipefail
+
+# FROZEN (ADR-0013): this script is a frozen deploy path. Refuse to run.
+echo "FROZEN (ADR-0013): deploy.sh is a frozen deploy path." >&2
+echo "The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml — see docs/operations/deployment.md section 0." >&2
+echo "Deploy via .github/workflows/deploy-aws.yml (single deploy path, ADR-0013)." >&2
+exit 1
+
 
 # Colors for output
 RED='\033[0;31m'

@@ -1,3 +1,10 @@
+# FROZEN — parked 2026-11-29 (ADR-0013: One Deploy Path — Terraform Staging).
+# This workflow deployed to Kubernetes via kubectl on every push to main.
+# It is frozen, not deleted: no cluster was ever provisioned for it (it
+# references k8s/production/canary/, which does not exist), and the single
+# deploy path is now Terraform staging + .github/workflows/deploy-aws.yml.
+# See docs/operations/deployment.md section 0 and docs/adr/0013-single-deploy-path.md.
+# To unfreeze, follow the procedure in ADR-0013 — do not just move it back.
 name: Deploy
 
 on:

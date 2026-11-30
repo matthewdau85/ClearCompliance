@@ -18,8 +18,8 @@ This guide documents every secret, variable, and environment required by the Cle
 | `AWS_DEPLOY_ROLE_ARN` | Secret | deploy-aws, terraform-plan | For AWS deploys |
 | `ECR_REPO_API` | Secret | deploy-aws | For AWS deploys |
 | `CLOUDFRONT_DISTRIBUTION_ID` | Secret | deploy-aws | No |
-| `KUBE_CONFIG_STAGING` | Secret | deploy | For K8s staging |
-| `KUBE_CONFIG_PRODUCTION` | Secret | deploy | For K8s production |
+| `KUBE_CONFIG_STAGING` | Secret | deploy | **FROZEN (ADR-0013)** — do not set; the k8s path is frozen |
+| `KUBE_CONFIG_PRODUCTION` | Secret | deploy | **FROZEN (ADR-0013)** — do not set; the k8s path is frozen |
 | `API_URL` | Variable | build, deploy-aws | No (default: `''`) |
 | `VITE_API_URL` | Variable | deploy-aws | No (default: `'/api'`) |
 | `DEMO_MODE` | Variable | build | No (default: `'false'`) |
@@ -50,7 +50,7 @@ All secrets are set at: **Settings > Secrets and variables > Actions > New repos
 
 Sends deployment and release notifications to a Slack channel.
 
-**Used by:** `release.yml`, `deploy.yml`, `deploy-aws.yml`
+**Used by:** `release.yml`, `deploy-aws.yml` (`deploy.yml` is frozen, ADR-0013)
 
 **How to obtain:**
 
@@ -163,7 +163,11 @@ CloudFront distribution ID for the webapp, used to invalidate cache after S3 dep
 
 ---
 
-### KUBE_CONFIG_STAGING
+### KUBE_CONFIG_STAGING — FROZEN (ADR-0013)
+
+> Do not set this secret. The Kubernetes deploy path (`deploy.yml`) is
+> frozen and parked in `.github/workflows-disabled/`; no cluster exists.
+> Kept here as a record only.
 
 Base64-encoded kubeconfig for the staging Kubernetes cluster.
 
@@ -185,7 +189,11 @@ Base64-encoded kubeconfig for the staging Kubernetes cluster.
 
 ---
 
-### KUBE_CONFIG_PRODUCTION
+### KUBE_CONFIG_PRODUCTION — FROZEN (ADR-0013)
+
+> Do not set this secret. The Kubernetes deploy path (`deploy.yml`) is
+> frozen and parked in `.github/workflows-disabled/`; no cluster exists.
+> Kept here as a record only.
 
 Base64-encoded kubeconfig for the production Kubernetes cluster.
 
@@ -296,8 +304,8 @@ After configuring secrets, verify each one works:
 | `AWS_DEPLOY_ROLE_ARN` | Run Deploy to AWS manually via Actions > Deploy to AWS > Run workflow (staging) |
 | `ECR_REPO_API` | Same as above — check the "Build & Push Images" job |
 | `CLOUDFRONT_DISTRIBUTION_ID` | Same as above — check the "Deploy Webapp to S3" job |
-| `KUBE_CONFIG_STAGING` | Run Deploy manually via Actions > Deploy > Run workflow (staging) |
-| `KUBE_CONFIG_PRODUCTION` | Run Deploy manually via Actions > Deploy > Run workflow (production) |
+| `KUBE_CONFIG_STAGING` | **FROZEN (ADR-0013)** — do not set; the k8s path is frozen |
+| `KUBE_CONFIG_PRODUCTION` | **FROZEN (ADR-0013)** — do not set; the k8s path is frozen |
 
 ---
 
@@ -312,8 +320,8 @@ Copy this checklist and tick off as you go:
 [ ] AWS_DEPLOY_ROLE_ARN        — AWS IAM OIDC role ARN
 [ ] ECR_REPO_API               — ECR repository name
 [ ] CLOUDFRONT_DISTRIBUTION_ID — CloudFront distribution ID
-[ ] KUBE_CONFIG_STAGING        — Base64 kubeconfig (staging)
-[ ] KUBE_CONFIG_PRODUCTION     — Base64 kubeconfig (production)
+[ ] KUBE_CONFIG_STAGING        — FROZEN (ADR-0013), do not set
+[ ] KUBE_CONFIG_PRODUCTION     — FROZEN (ADR-0013), do not set
 [ ] API_URL (variable)         — API endpoint URL
 [ ] VITE_API_URL (variable)    — Webapp build-time API URL
 [ ] DEMO_MODE (variable)       — Demo mode flag

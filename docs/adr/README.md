@@ -35,3 +35,4 @@ This directory contains Architecture Decision Records (ADRs) for ClearCompliance
 | [0010](0010-testing-strategy.md) | Testing Strategy | Accepted |
 | [0011](0011-config-validation.md) | Config Validation | Accepted |
 | [0012](0012-api-versioning-strategy.md) | API Versioning Strategy | Proposed |
+| [0013](0013-single-deploy-path.md) | One Deploy Path — Terraform Staging | Proposed |
