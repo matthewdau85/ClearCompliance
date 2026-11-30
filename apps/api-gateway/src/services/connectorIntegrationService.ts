@@ -163,10 +163,19 @@ export class ConnectorIntegrationService {
     actorUserId: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const integration = await tx.connectorIntegration.update({
-        where: { id: integrationId },
+      const result = await tx.connectorIntegration.updateMany({
+        where: { id: integrationId, organisationId },
         data: { status },
       });
+      if (result.count !== 1) {
+        throw new Error('Connector integration not found for organisation');
+      }
+      const integration = await tx.connectorIntegration.findFirst({
+        where: { id: integrationId, organisationId },
+      });
+      if (!integration) {
+        throw new Error('Connector integration not found for organisation');
+      }
 
       // Emit audit event
       const auditService = new AuditLogService(tx as unknown as PrismaClient);
@@ -186,8 +195,7 @@ export class ConnectorIntegrationService {
   /**
    * Store OAuth tokens (encrypted)
    */
-  async updateTokens(_organisationId: string, integrationId: string, tokens: UpdateTokensInput) {
-    // organisationId available for future tenant isolation validation
+  async updateTokens(organisationId: string, integrationId: string, tokens: UpdateTokensInput) {
     const tokensJson = JSON.stringify({
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
@@ -195,14 +203,30 @@ export class ConnectorIntegrationService {
 
     const encryptedTokens = encryptSecret(tokensJson, this.encryptionKey);
 
-    return this.prisma.connectorIntegration.update({
-      where: { id: integrationId },
+    // Include the tenant in the write predicate. An integration ID alone is
+    // never sufficient authority to replace another organisation's tokens.
+    const result = await this.prisma.connectorIntegration.updateMany({
+      where: { id: integrationId, organisationId },
       data: {
         encryptedTokens,
         tokenExpiresAt: tokens.tokenExpiresAt,
         status: 'CONNECTED',
       },
     });
+
+    if (result.count !== 1) {
+      throw new Error('Connector integration not found for organisation');
+    }
+
+    const integration = await this.prisma.connectorIntegration.findFirst({
+      where: { id: integrationId, organisationId },
+    });
+
+    if (!integration) {
+      throw new Error('Connector integration not found for organisation');
+    }
+
+    return integration;
   }
 
   /**
@@ -231,19 +255,32 @@ export class ConnectorIntegrationService {
    * Update external IDs (e.g., after OAuth completion)
    */
   async updateExternalIds(
-    _organisationId: string,
+    organisationId: string,
     integrationId: string,
     externalUserId?: string,
     externalTenantId?: string,
   ) {
-    // organisationId available for future tenant isolation validation
-    return this.prisma.connectorIntegration.update({
-      where: { id: integrationId },
+    const result = await this.prisma.connectorIntegration.updateMany({
+      where: { id: integrationId, organisationId },
       data: {
-        ...(externalUserId && { externalUserId }),
-        ...(externalTenantId && { externalTenantId }),
+        ...(externalUserId !== undefined && { externalUserId }),
+        ...(externalTenantId !== undefined && { externalTenantId }),
       },
     });
+
+    if (result.count !== 1) {
+      throw new Error('Connector integration not found for organisation');
+    }
+
+    const integration = await this.prisma.connectorIntegration.findFirst({
+      where: { id: integrationId, organisationId },
+    });
+
+    if (!integration) {
+      throw new Error('Connector integration not found for organisation');
+    }
+
+    return integration;
   }
 
   /**
@@ -333,15 +370,24 @@ export class ConnectorIntegrationService {
    * Update account mapping
    */
   async updateAccountMapping(
-    _organisationId: string,
+    organisationId: string,
     mappingId: string,
     internalAccountId: string,
   ) {
-    // organisationId available for future tenant isolation validation
-    return this.prisma.connectorAccountMapping.update({
-      where: { id: mappingId },
+    const result = await this.prisma.connectorAccountMapping.updateMany({
+      where: { id: mappingId, organisationId },
       data: { internalAccountId },
     });
+    if (result.count !== 1) {
+      throw new Error('Account mapping not found for organisation');
+    }
+    const mapping = await this.prisma.connectorAccountMapping.findFirst({
+      where: { id: mappingId, organisationId },
+    });
+    if (!mapping) {
+      throw new Error('Account mapping not found for organisation');
+    }
+    return mapping;
   }
 
   /**
@@ -354,9 +400,15 @@ export class ConnectorIntegrationService {
     if (!mapping) {
       throw new Error('Account mapping not found');
     }
-    return this.prisma.connectorAccountMapping.update({
-      where: { id: mappingId },
+    const result = await this.prisma.connectorAccountMapping.updateMany({
+      where: { id: mappingId, organisationId, ...(integrationId ? { integrationId } : {}) },
       data: { isActive: false },
+    });
+    if (result.count !== 1) {
+      throw new Error('Account mapping not found for organisation');
+    }
+    return this.prisma.connectorAccountMapping.findFirst({
+      where: { id: mappingId, organisationId },
     });
   }
 
@@ -378,13 +430,22 @@ export class ConnectorIntegrationService {
         return null;
       }
 
-      const integration = await tx.connectorIntegration.update({
-        where: { id: integrationId },
+      const result = await tx.connectorIntegration.updateMany({
+        where: { id: integrationId, organisationId },
         data: {
           ...(data.displayName !== undefined && { displayName: data.displayName }),
           ...(data.isActive !== undefined && { isActive: data.isActive }),
         },
       });
+      if (result.count !== 1) {
+        return null;
+      }
+      const integration = await tx.connectorIntegration.findFirst({
+        where: { id: integrationId, organisationId },
+      });
+      if (!integration) {
+        return null;
+      }
 
       // Emit audit event
       const auditService = new AuditLogService(tx as unknown as PrismaClient);
@@ -406,14 +467,23 @@ export class ConnectorIntegrationService {
    */
   async disconnectIntegration(organisationId: string, integrationId: string, actorUserId: string) {
     return this.prisma.$transaction(async (tx) => {
-      const integration = await tx.connectorIntegration.update({
-        where: { id: integrationId },
+      const result = await tx.connectorIntegration.updateMany({
+        where: { id: integrationId, organisationId },
         data: {
           status: 'DISCONNECTED',
           isActive: false,
           encryptedTokens: null, // Clear tokens
         },
       });
+      if (result.count !== 1) {
+        throw new Error('Connector integration not found for organisation');
+      }
+      const integration = await tx.connectorIntegration.findFirst({
+        where: { id: integrationId, organisationId },
+      });
+      if (!integration) {
+        throw new Error('Connector integration not found for organisation');
+      }
 
       // Emit audit event
       const auditService = new AuditLogService(tx as unknown as PrismaClient);

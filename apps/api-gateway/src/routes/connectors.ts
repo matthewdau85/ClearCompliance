@@ -587,7 +587,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
           const currentSettings = JSON.parse(integration.settings || '{}');
           currentSettings._pkce = { codeVerifier: result.codeVerifier };
           await fastify.prisma.connectorIntegration.update({
-            where: { id: integrationId },
+            where: { id: integrationId, organisationId: auth.organisationId },
             data: { settings: JSON.stringify(currentSettings) },
           });
         }
@@ -769,7 +769,7 @@ export async function connectorRoutes(fastify: FastifyInstance) {
         // Single write: connected status, resolved tenant (column + settings),
         // and PKCE removed — avoids one update clobbering another.
         await fastify.prisma.connectorIntegration.update({
-          where: { id: integration.id },
+          where: { id: integration.id, organisationId: integration.organisationId },
           data: {
             status: 'CONNECTED',
             externalTenantId: resolvedTenantId,
