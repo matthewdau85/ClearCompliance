@@ -16,6 +16,7 @@ vi.mock('../utils/logger.js', () => ({
 }));
 
 import { BasService } from './basService.js';
+import type { LodgementTransmitter } from './sbrSubmissionService.js';
 import type { PrismaClient } from '@prisma/client';
 
 // Mock data
@@ -364,6 +365,20 @@ function createMockPrisma(overrides?: {
       );
 
   return prisma;
+}
+
+// Fake SBR transmitter for lodgeAndPay: the real SbrSubmissionService is
+// tested in sbrSubmissionService.test.ts. By default it reports a simulated
+// acceptance, which is what lodgeAndPay sees with SIMULATION_MODE on.
+function makeSbrStub(result: Record<string, unknown> = {}) {
+  return {
+    transmitBasLodgement: vi.fn().mockResolvedValue({
+      submissionId: 'sbr-1',
+      status: 'ACCEPTED',
+      simulated: true,
+      ...result,
+    }),
+  } as unknown as LodgementTransmitter;
 }
 
 describe('BasService', () => {
@@ -782,7 +797,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
 
@@ -835,7 +850,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_custom', mockUserId);
 
@@ -857,7 +872,7 @@ describe('BasService', () => {
       const prisma = createMockPrisma({
         basReturn: { update: updateMock },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
 
@@ -878,7 +893,7 @@ describe('BasService', () => {
           findFirst: vi.fn().mockResolvedValue({ status: 'LODGED' }),
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await expect(
         service.lodgeAndPay(mockOrganisationId, 'bas_return_lodged', mockUserId),
@@ -892,7 +907,7 @@ describe('BasService', () => {
           findFirst: vi.fn().mockResolvedValue(null),
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await expect(
         service.lodgeAndPay(mockOrganisationId, 'nonexistent', mockUserId),
@@ -906,7 +921,7 @@ describe('BasService', () => {
         id: 'bas_return_nopay',
         organisationId: mockOrganisationId,
         periodId: mockPeriodId,
-        status: 'LODGED',
+        status: 'DRAFT',
         w2AmountWithheldCents: 40500,
         w4TotalPAYGWCents: 40500,
         gstPayableCents: 39000,
@@ -928,7 +943,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_nopay', mockUserId);
 
@@ -950,7 +965,7 @@ describe('BasService', () => {
         id: 'bas_return_override',
         organisationId: mockOrganisationId,
         periodId: mockPeriodId,
-        status: 'LODGED',
+        status: 'DRAFT',
         w2AmountWithheldCents: 40500,
         w4TotalPAYGWCents: 40500,
         gstPayableCents: 39000,
@@ -972,7 +987,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       // Override to false at lodge time
       await service.lodgeAndPay(
@@ -1002,7 +1017,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
 
@@ -1049,7 +1064,7 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_gst_only', mockUserId);
 
@@ -1091,13 +1106,229 @@ describe('BasService', () => {
           create: ledgerCreateMock,
         },
       });
-      const service = new BasService(prisma);
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_paygw_only', mockUserId);
 
       // Only PAYGW payment should be created
       expect(ledgerCreateMock).toHaveBeenCalledTimes(1);
       expect(ledgerCreateMock.mock.calls[0][0].data.accountId).toBe(mockPaygwAccount.id);
+    });
+
+    it('should record lodgement proof on the LODGED flip (simulated acceptance)', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      const findFirstMock = vi.fn().mockResolvedValue({
+        id: 'bas_return_proof',
+        organisationId: mockOrganisationId,
+        periodId: mockPeriodId,
+        status: 'DRAFT',
+        w2AmountWithheldCents: 40500,
+        w4TotalPAYGWCents: 40500,
+        gstPayableCents: 39000,
+        t9InstalmentAmountCents: 0,
+        f1AtoInstalmentCents: 0,
+        label7DFuelTaxCreditCents: 0,
+        totalPayableCents: 79500,
+        autoPayOnLodge: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const prisma = createMockPrisma({
+        basReturn: { findFirst: findFirstMock, updateMany: updateManyMock },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: vi.fn(),
+        },
+      });
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_proof', mockUserId);
+
+      expect(updateManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ status: 'DRAFT' }),
+          data: expect.objectContaining({
+            status: 'LODGED',
+            lodgementSimulated: true,
+            lodgementSubmissionId: 'sbr-1',
+            lodgementSource: 'SBR',
+          }),
+        }),
+      );
+      // A simulated acceptance must not put a reference number on the return.
+      const lodgedData = updateManyMock.mock.calls[0][0].data;
+      expect(lodgedData.atoReferenceNumber).toBeUndefined();
+    });
+
+    it('should record a real ATO reference on the LODGED flip for a live acceptance', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      const prisma = createMockPrisma({
+        basReturn: { updateMany: updateManyMock },
+      });
+      const service = new BasService(prisma, {
+        sbrSubmissionService: makeSbrStub({
+          simulated: false,
+          receiptId: 'ATO-RCV-123',
+          referenceNumber: 'ATO-REF-123',
+        }),
+      });
+
+      await service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId);
+
+      const lodgedData = updateManyMock.mock.calls[0][0].data;
+      expect(lodgedData.status).toBe('LODGED');
+      expect(lodgedData.lodgementSimulated).toBe(false);
+      expect(lodgedData.atoReferenceNumber).toBe('ATO-REF-123');
+    });
+
+    it('should leave the BAS DRAFT and create no payment entries when transmission fails', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      const ledgerCreateMock = vi.fn();
+      const prisma = createMockPrisma({
+        basReturn: { updateMany: updateManyMock },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma, {
+        sbrSubmissionService: makeSbrStub({
+          status: 'REJECTED',
+          simulated: false,
+          errors: ['Live SBR lodgment is not available: ATO DSP production onboarding is not complete.'],
+        }),
+      });
+
+      await expect(
+        service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId),
+      ).rejects.toThrow(/not transmitted to the ATO.*sbr-1.*REJECTED/);
+
+      // No local-only LODGED flip, no payment entries.
+      expect(updateManyMock).not.toHaveBeenCalled();
+      expect(ledgerCreateMock).not.toHaveBeenCalled();
+    });
+
+    it('should return the lodged record instead of double-paying when a concurrent lodge wins', async () => {
+      const ledgerCreateMock = vi.fn();
+      const lodgedRecord = {
+        id: 'bas_return_001',
+        organisationId: mockOrganisationId,
+        periodId: mockPeriodId,
+        status: 'LODGED',
+        lodgementSubmissionId: 'sbr-1',
+        lodgementSimulated: true,
+        totalPayableCents: 79500,
+        autoPayOnLodge: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const findFirstMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          id: 'bas_return_001',
+          organisationId: mockOrganisationId,
+          periodId: mockPeriodId,
+          status: 'DRAFT',
+          totalPayableCents: 79500,
+          autoPayOnLodge: true,
+        })
+        .mockResolvedValue(lodgedRecord);
+
+      const prisma = createMockPrisma({
+        basReturn: {
+          findFirst: findFirstMock,
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([]),
+          create: ledgerCreateMock,
+        },
+      });
+      const service = new BasService(prisma, { sbrSubmissionService: makeSbrStub() });
+
+      const result = await service.lodgeAndPay(
+        mockOrganisationId,
+        'bas_return_001',
+        mockUserId,
+      );
+
+      expect(result.status).toBe('LODGED');
+      expect(result.lodgementSubmissionId).toBe('sbr-1');
+      // The winning caller owns auto-pay; a replay must never double-pay.
+      expect(ledgerCreateMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('recordManualLodgement', () => {
+    it('should move a DRAFT return to LODGED with the portal reference number', async () => {
+      const updateManyMock = vi.fn().mockResolvedValue({ count: 1 });
+      const prisma = createMockPrisma({
+        basReturn: { updateMany: updateManyMock },
+      });
+      const service = new BasService(prisma);
+
+      await service.recordManualLodgement(
+        mockOrganisationId,
+        'bas_return_001',
+        'ATO-REF-PORTAL-1',
+        mockUserId,
+      );
+
+      expect(updateManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ status: 'DRAFT' }),
+          data: expect.objectContaining({
+            status: 'LODGED',
+            atoReferenceNumber: 'ATO-REF-PORTAL-1',
+            lodgementSimulated: false,
+            lodgementSubmissionId: null,
+            lodgementSource: 'MANUAL_PORTAL',
+          }),
+        }),
+      );
+    });
+
+    it('should refuse a simulated reference number', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      await expect(
+        service.recordManualLodgement(
+          mockOrganisationId,
+          'bas_return_001',
+          'SIMULATED-SBR-REF-123',
+          mockUserId,
+        ),
+      ).rejects.toThrow(/simulated reference number/);
+    });
+
+    it('should require a reference number', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      await expect(
+        service.recordManualLodgement(mockOrganisationId, 'bas_return_001', '  ', mockUserId),
+      ).rejects.toThrow(/ATO reference number is required/);
+    });
+
+    it('should reject non-DRAFT returns', async () => {
+      const prisma = createMockPrisma({
+        basReturn: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'LODGED' }),
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.recordManualLodgement(
+          mockOrganisationId,
+          'bas_return_lodged',
+          'ATO-REF-1',
+          mockUserId,
+        ),
+      ).rejects.toThrow('Only DRAFT BAS returns can be recorded as manually lodged');
     });
   });
 
@@ -1246,6 +1477,20 @@ describe('BasService', () => {
           mockUserId,
         ),
       ).rejects.toThrow('ATO reference number has already been recorded');
+    });
+
+    it('should refuse a simulated reference number', async () => {
+      const prisma = createMockPrisma();
+      const service = new BasService(prisma);
+
+      await expect(
+        service.confirmAtoLodgment(
+          mockOrganisationId,
+          'bas_return_lodged',
+          'SIMULATED-SBR-REF-123',
+          mockUserId,
+        ),
+      ).rejects.toThrow(/simulated reference number/);
     });
 
     it('should reject non-LODGED/PAID status', async () => {
