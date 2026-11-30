@@ -11,6 +11,11 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   return {
     ...original,
     loadConfigOrExit: () => ({
+      // Explicit nodeEnv: header auth is allow-listed to development/test
+      // only, and an undefined nodeEnv is denied (fail-closed). The old
+      // mock omitted nodeEnv entirely, which the old gate treated as
+      // "not production" — that assumption no longer holds.
+      nodeEnv: 'test',
       security: {
         jwtSecret: 'test-jwt-secret-at-least-32-chars-long',
         jwtExpiresIn: '15m',
@@ -326,7 +331,7 @@ describe('authMiddleware', () => {
 
 describe('production mode auth hardening', () => {
   it('should block header-based fallback when isProduction is true', async () => {
-    // The module-level mock sets nodeEnv to undefined (defaults to development).
+    // The module-level mock sets nodeEnv to 'test' (header auth allowed).
     // We test production behavior by verifying the production guard logic:
     // When no Bearer token is provided and no JWT is configured to fall through,
     // the code reaches the header-based path. In production, that path returns 401.

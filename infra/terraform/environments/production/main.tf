@@ -13,6 +13,10 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.0"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "~> 4.0"
+    }
   }
 
   # Backend configuration — uncomment and configure for production
@@ -291,9 +295,28 @@ resource "random_password" "jwt_secret" {
   special = false
 }
 
-resource "random_password" "evidence_signing_key" {
-  length  = 64
-  special = false
+# Evidence signing key — Ed25519, NOT a random hex string.
+#
+# SECURITY (Nov 2026): this used to be a 64-character random_password,
+# which evidence signing CANNOT use — signData() expects a base64-encoded
+# Ed25519 private key in PKCS8 DER form (see
+# packages/shared/src/utils/signing.ts). A staging/production deployment
+# built from the old generator produced evidence packs that could never
+# verify. tls_private_key with algorithm ED25519 emits a PKCS8 PEM whose
+# body IS the base64-encoded DER, so stripping the PEM armor and newlines
+# yields exactly the value the app expects for EVIDENCE_SIGNING_KEY.
+resource "tls_private_key" "evidence_signing" {
+  algorithm = "ED25519"
+}
+
+locals {
+  evidence_signing_key_b64 = replace(
+    replace(
+      replace(tls_private_key.evidence_signing.private_key_pem, "-----BEGIN PRIVATE KEY-----", ""),
+      "-----END PRIVATE KEY-----", "",
+    ),
+    "\n", "",
+  )
 }
 
 resource "random_password" "connector_secret_key" {
@@ -314,7 +337,7 @@ resource "aws_secretsmanager_secret_version" "app" {
   secret_string = jsonencode({
     ENCRYPTION_KEY       = random_password.encryption_key.result
     JWT_SECRET           = random_password.jwt_secret.result
-    EVIDENCE_SIGNING_KEY = random_password.evidence_signing_key.result
+    EVIDENCE_SIGNING_KEY = local.evidence_signing_key_b64
     CONNECTOR_SECRET_KEY = random_password.connector_secret_key.result
   })
 }

@@ -18,30 +18,204 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 /**
- * In-memory failed login tracker.
- * Maps email -> { count, lockedUntil }.
- * Fine for single-instance; production would use Redis.
+ * Login lockout state.
+ *
+ * SECURITY (Nov 2026): lockout state used to live in a module-level
+ * in-memory Map — lost on every restart and invisible to every other
+ * instance, so restarting the API (or running two ECS tasks) reset the
+ * lockout and let a brute-force attack continue. Lockout is now behind
+ * a store interface:
+ *  - Redis (when REDIS_URL is set): shared across instances and
+ *    survives restarts. This is the deployed configuration.
+ *  - In-memory (otherwise): single-instance dev/test behaviour, kept as
+ *    an explicit fallback — not a silent default for production.
+ * If Redis fails mid-request, the store logs the error and falls back to
+ * its in-memory store for that operation (lockout must not take the
+ * login path down); the auth rate limiter is the fail-closed control
+ * that still bounds brute force in that window (see
+ * middleware/rateLimit.ts — Redis failure there is a 503).
  */
-interface FailedLoginEntry {
+export interface FailedLoginEntry {
   count: number;
   lockedUntil: number | null; // epoch ms
 }
 
-const failedLoginAttempts = new Map<string, FailedLoginEntry>();
+export interface LoginLockoutStore {
+  get(email: string): Promise<FailedLoginEntry | undefined>;
+  /** Record a failure; returns the updated entry (locked when threshold hit). */
+  recordFailure(email: string): Promise<FailedLoginEntry>;
+  reset(email: string): Promise<void>;
+  clear(): Promise<void>;
+}
 
-/** Periodically clean up expired lockout entries (every 5 minutes) */
-const lockoutCleanupTimer = setInterval(
-  () => {
-    const now = Date.now();
-    for (const [email, entry] of failedLoginAttempts.entries()) {
-      if (entry.lockedUntil && entry.lockedUntil < now) {
-        failedLoginAttempts.delete(email);
+export class InMemoryLoginLockoutStore implements LoginLockoutStore {
+  private readonly attempts = new Map<string, FailedLoginEntry>();
+  private readonly cleanupTimer: ReturnType<typeof setInterval>;
+
+  constructor() {
+    // Periodically clean up expired lockout entries (every 5 minutes).
+    this.cleanupTimer = setInterval(() => {
+      const now = Date.now();
+      for (const [email, entry] of this.attempts.entries()) {
+        if (entry.lockedUntil && entry.lockedUntil < now) {
+          this.attempts.delete(email);
+        }
       }
+    }, 5 * 60 * 1000);
+    this.cleanupTimer.unref();
+  }
+
+  async get(email: string): Promise<FailedLoginEntry | undefined> {
+    return this.attempts.get(email);
+  }
+
+  async recordFailure(email: string): Promise<FailedLoginEntry> {
+    const entry = this.attempts.get(email) ?? { count: 0, lockedUntil: null };
+    entry.count += 1;
+    if (entry.count >= MAX_FAILED_ATTEMPTS) {
+      entry.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
     }
-  },
-  5 * 60 * 1000,
-);
-lockoutCleanupTimer.unref();
+    this.attempts.set(email, entry);
+    return entry;
+  }
+
+  async reset(email: string): Promise<void> {
+    this.attempts.delete(email);
+  }
+
+  async clear(): Promise<void> {
+    this.attempts.clear();
+  }
+
+  /** Stop the cleanup timer (test teardown / graceful shutdown). */
+  shutdown(): void {
+    clearInterval(this.cleanupTimer);
+  }
+}
+
+export class RedisLoginLockoutStore implements LoginLockoutStore {
+  private client: import('ioredis').default | null = null;
+  private readonly initPromise: Promise<void>;
+  private readonly fallback = new InMemoryLoginLockoutStore();
+
+  constructor(redisUrl: string) {
+    this.initPromise = this.initClient(redisUrl);
+  }
+
+  private async initClient(redisUrl: string): Promise<void> {
+    try {
+      const Redis = (await import('ioredis')).default;
+      this.client = new Redis(redisUrl, {
+        maxRetriesPerRequest: 1,
+        enableReadyCheck: false,
+        lazyConnect: true,
+      });
+      await this.client.connect();
+    } catch (err) {
+      this.client = null;
+      console.error(
+        '[auth-lockout] Redis unavailable; login lockout falls back to in-memory (single-instance only). Error:',
+        err,
+      );
+    }
+  }
+
+  private key(email: string): string {
+    return `lockout:${email.toLowerCase()}`;
+  }
+
+  private async readyClient(): Promise<import('ioredis').default | null> {
+    await Promise.race([
+      this.initPromise,
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+    if (this.client && (this.client as unknown as { status?: string }).status === 'ready') {
+      return this.client;
+    }
+    return null;
+  }
+
+  async get(email: string): Promise<FailedLoginEntry | undefined> {
+    const client = await this.readyClient();
+    if (!client) return this.fallback.get(email);
+    try {
+      const raw = await client.get(this.key(email));
+      return raw ? (JSON.parse(raw) as FailedLoginEntry) : undefined;
+    } catch (err) {
+      console.error('[auth-lockout] Redis get failed; using in-memory fallback:', err);
+      return this.fallback.get(email);
+    }
+  }
+
+  async recordFailure(email: string): Promise<FailedLoginEntry> {
+    const client = await this.readyClient();
+    if (!client) return this.fallback.recordFailure(email);
+    try {
+      // Read straight from Redis here (not via this.get()): get() falls
+      // back to the in-memory store on error, and mixing the two stores
+      // in one increment would double-count.
+      const raw = await client.get(this.key(email));
+      const existing = raw ? (JSON.parse(raw) as FailedLoginEntry) : undefined;
+      const entry = existing ?? { count: 0, lockedUntil: null };
+      entry.count += 1;
+      if (entry.count >= MAX_FAILED_ATTEMPTS) {
+        entry.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
+      }
+      // Failed-attempt counts expire 15 minutes after the last failure
+      // (slight behaviour change vs the in-memory map, where sub-threshold
+      // counts persisted until success — see PR body).
+      await client.set(this.key(email), JSON.stringify(entry), 'PX', LOCKOUT_DURATION_MS);
+      return entry;
+    } catch (err) {
+      console.error('[auth-lockout] Redis record failed; using in-memory fallback:', err);
+      return this.fallback.recordFailure(email);
+    }
+  }
+
+  async reset(email: string): Promise<void> {
+    const client = await this.readyClient();
+    await this.fallback.reset(email);
+    if (!client) return;
+    try {
+      await client.del(this.key(email));
+    } catch (err) {
+      console.error('[auth-lockout] Redis reset failed (in-memory copy cleared):', err);
+    }
+  }
+
+  async clear(): Promise<void> {
+    const client = await this.readyClient();
+    await this.fallback.clear();
+    if (!client) return;
+    try {
+      const keys = await client.keys('lockout:*');
+      if (keys.length > 0) await client.del(...keys);
+    } catch (err) {
+      console.error('[auth-lockout] Redis clear failed (in-memory copy cleared):', err);
+    }
+  }
+
+  /** Disconnect from Redis (test teardown / graceful shutdown). */
+  shutdown(): void {
+    this.client?.disconnect();
+    this.client = null;
+    this.fallback.shutdown();
+  }
+}
+
+/** Pick the lockout store: Redis when REDIS_URL is set, in-memory otherwise. */
+export function createLoginLockoutStore(redisUrl?: string): LoginLockoutStore {
+  const url = redisUrl ?? process.env.REDIS_URL;
+  return url ? new RedisLoginLockoutStore(url) : new InMemoryLoginLockoutStore();
+}
+
+let defaultLockoutStore: LoginLockoutStore | null = null;
+
+/** Module default store (created lazily so tests can reset it). */
+export function getDefaultLockoutStore(): LoginLockoutStore {
+  defaultLockoutStore ??= createLoginLockoutStore();
+  return defaultLockoutStore;
+}
 
 export interface JwtPayload {
   sub: string; // userId
@@ -74,6 +248,7 @@ export class AuthService {
     private jwtExpiresIn: string = '15m',
     private refreshExpiresInDays: number = 7,
     private jwtSecretPrevious?: string,
+    private lockoutStore: LoginLockoutStore = getDefaultLockoutStore(),
   ) {}
 
   async signup(
@@ -224,7 +399,7 @@ export class AuthService {
    */
   async validateCredentials(email: string, password: string) {
     // Check for active lockout
-    const lockoutEntry = failedLoginAttempts.get(email);
+    const lockoutEntry = await this.lockoutStore.get(email);
     if (lockoutEntry?.lockedUntil) {
       const now = Date.now();
       if (lockoutEntry.lockedUntil > now) {
@@ -234,7 +409,7 @@ export class AuthService {
         );
       }
       // Lockout expired, clear it
-      failedLoginAttempts.delete(email);
+      await this.lockoutStore.reset(email);
     }
 
     const users = await this.prisma.$queryRaw<
@@ -253,31 +428,26 @@ export class AuthService {
     `;
     const user = users[0];
     if (!user || !user.passwordHash) {
-      this.recordFailedAttempt(email);
+      await this.recordFailedAttempt(email);
       throw new UnauthorizedError('Invalid email or password');
     }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
-      this.recordFailedAttempt(email);
+      await this.recordFailedAttempt(email);
       throw new UnauthorizedError('Invalid email or password');
     }
 
     // Reset failed attempts on successful login
-    failedLoginAttempts.delete(email);
+    await this.lockoutStore.reset(email);
     return user;
   }
 
   /**
    * Record a failed login attempt and lock the account if threshold is reached.
    */
-  private recordFailedAttempt(email: string): void {
-    const entry = failedLoginAttempts.get(email) || { count: 0, lockedUntil: null };
-    entry.count += 1;
-    if (entry.count >= MAX_FAILED_ATTEMPTS) {
-      entry.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    }
-    failedLoginAttempts.set(email, entry);
+  private async recordFailedAttempt(email: string): Promise<void> {
+    await this.lockoutStore.recordFailure(email);
   }
 
   /**
@@ -563,8 +733,10 @@ export class TooManyRequestsError extends Error {
 }
 
 /**
- * Reset the failed login attempts map. For testing only.
+ * Reset the failed login attempts store. For testing only.
+ * Clears the module default store (the one AuthService uses when no
+ * explicit store is injected).
  */
 export function resetFailedLoginAttempts(): void {
-  failedLoginAttempts.clear();
+  void getDefaultLockoutStore().clear();
 }

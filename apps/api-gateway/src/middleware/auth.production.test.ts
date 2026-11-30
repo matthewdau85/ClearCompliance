@@ -73,7 +73,7 @@ describe('Production Auth Hardening', () => {
     expect(statusCode).toBe(401);
     expect(sentBody).toMatchObject({
       error: 'Unauthorized',
-      message: expect.stringContaining('disabled in production'),
+      message: expect.stringContaining('disabled outside development/test'),
     });
     expect((mockRequest as any).auth).toBeUndefined();
   });
@@ -93,7 +93,7 @@ describe('Production Auth Hardening', () => {
     expect(statusCode).toBe(401);
     expect(sentBody).toMatchObject({
       error: 'Unauthorized',
-      message: expect.stringContaining('disabled in production'),
+      message: expect.stringContaining('disabled outside development/test'),
     });
   });
 

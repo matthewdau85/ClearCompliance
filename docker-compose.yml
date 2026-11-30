@@ -21,7 +21,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: clearcompliance
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clearcompliance}
+      # No default: set POSTGRES_PASSWORD in .env (or the environment).
+      # Compose fails with a clear error if it is unset — a committed
+      # default password must never reach any shared environment.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: clearcompliance
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -57,7 +60,7 @@ services:
       target: builder
     container_name: clearcompliance-migrate
     environment:
-      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:-clearcompliance}@db:5432/clearcompliance
+      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/clearcompliance
     working_dir: /app
     command: pnpm exec prisma migrate deploy --schema=infra/prisma/schema.prisma
     depends_on:
@@ -74,10 +77,14 @@ services:
     container_name: clearcompliance-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:-clearcompliance}@db:5432/clearcompliance
-      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dGVzdC1lbmNyeXB0aW9uLWtleS0zMi1ieXRlcw==}
-      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-production-must-be-at-least-48-bytes-long}
+      DATABASE_URL: postgresql://clearcompliance:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/clearcompliance
+      # No defaults: every secret must come from the environment.
+      # The previous file shipped committed default values for the
+      # connector key, a test encryption key and the JWT secret — any
+      # deployment that forgot to override them ran on public keys.
+      # Compose fails with a clear error if any is unset.
+      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:?Set CONNECTOR_SECRET_KEY in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CACHE_ENABLED: 'true'
