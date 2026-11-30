@@ -357,19 +357,28 @@ describe('AiService', () => {
     });
 
     it('scopes conversation context history to the requesting user', async () => {
+      const previousApiKey = process.env.ANTHROPIC_API_KEY;
       delete process.env.ANTHROPIC_API_KEY;
-      const prisma = createMockPrisma();
-      const historyFindMany = vi.fn().mockResolvedValue([]);
-      (prisma.aiChatMessage as any).findMany = historyFindMany;
-      const service = new AiService(prisma);
+      try {
+        const prisma = createMockPrisma();
+        const historyFindMany = vi.fn().mockResolvedValue([]);
+        (prisma.aiChatMessage as any).findMany = historyFindMany;
+        const service = new AiService(prisma);
 
-      await service.chat(mockOrg, 'user_002', 'shared_session', 'Hello');
+        await service.chat(mockOrg, 'user_002', 'shared_session', 'Hello');
 
-      expect(historyFindMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { organisationId: mockOrg, userId: 'user_002', sessionId: 'shared_session' },
-        }),
-      );
+        expect(historyFindMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { organisationId: mockOrg, userId: 'user_002', sessionId: 'shared_session' },
+          }),
+        );
+      } finally {
+        if (previousApiKey === undefined) {
+          delete process.env.ANTHROPIC_API_KEY;
+        } else {
+          process.env.ANTHROPIC_API_KEY = previousApiKey;
+        }
+      }
     });
 
     it('should provide helpful fallback for period questions', async () => {
