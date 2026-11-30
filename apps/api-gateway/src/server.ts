@@ -59,6 +59,7 @@ import { stpRoutes } from './routes/stp.js';
 import { userPreferencesRoutes } from './routes/userPreferences.js';
 import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
+import { assertSimulationModeEnabled } from './utils/simulationModeGuard.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
 import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './utils/logRedaction.js';
@@ -122,15 +123,7 @@ if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
   );
 }
 
-// Never permit a non-test API process to disable the simulation fence. The
-// application contains prototype payment/PayTo paths; until regulatory, legal,
-// security and operational approvals are evidenced, no live funds movement is allowed.
-if (!config.features.simulationMode && config.nodeEnv !== 'test') {
-  throw new Error(
-    'FATAL: SIMULATION_MODE must remain ON outside automated tests. ' +
-      'Live payment, PayTo and ATO/SBR functionality is not approved for this product.',
-  );
-}
+assertSimulationModeEnabled(config.features.simulationMode, config.nodeEnv);
 
 // Log the legal-fence posture at startup. SIMULATION_MODE is the technical
 // embodiment of the trial's legal fence: when ON (the default), the service
