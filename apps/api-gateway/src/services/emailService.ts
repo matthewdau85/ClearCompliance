@@ -10,6 +10,7 @@
 
 import type { PrismaClient } from '@prisma/client';
 import { AuditLogService } from './auditLogService.js';
+import { createLogger } from '../utils/logger.js';
 
 export interface EmailMessage {
   to: string;
@@ -20,6 +21,7 @@ export interface EmailMessage {
 
 export class EmailService {
   private auditLogService: AuditLogService;
+  private readonly logger = createLogger('email');
 
   constructor(prisma: PrismaClient) {
     this.auditLogService = new AuditLogService(prisma);
@@ -32,10 +34,18 @@ export class EmailService {
    * In production: replace this implementation with SES/SendGrid.
    */
   async send(msg: EmailMessage, organisationId: string, actorUserId?: string): Promise<void> {
-    // Log to console with [EMAIL] prefix
-    console.log(`[EMAIL] To: ${msg.to}`);
-    console.log(`[EMAIL] Subject: ${msg.subject}`);
-    console.log(`[EMAIL] Body: ${msg.textContent || '(HTML only)'}`);
+    // Structured log via pino (NOT console.log — console bypasses pino
+    // redaction entirely). Log recipient + subject + body LENGTH only.
+    // NEVER log the body: password-reset emails carry the reset token in
+    // plaintext, and the old console.log call wrote it straight to stdout.
+    this.logger.info(
+      {
+        to: msg.to,
+        subject: msg.subject,
+        bodyLength: (msg.textContent ?? msg.html ?? '').length,
+      },
+      '[EMAIL] Sending email',
+    );
 
     // Create AuditLog entry
     try {
@@ -52,7 +62,7 @@ export class EmailService {
       });
     } catch {
       // Audit failure should not block email sending
-      console.warn('[EMAIL] Failed to create audit log entry for email');
+      this.logger.warn('[EMAIL] Failed to create audit log entry for email');
     }
   }
 
