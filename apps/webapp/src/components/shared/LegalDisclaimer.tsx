@@ -29,8 +29,9 @@ export function LegalDisclaimer({ compact = false, className = '' }: LegalDiscla
   if (compact) {
     return (
       <p className={`text-[11px] text-muted-foreground leading-tight ${className}`}>
-        ClearCompliance is not a registered tax agent and does not provide tax, financial, or legal
-        advice. This software is a tool to assist with record-keeping and calculations only. You are
+        ClearCompliance is a software product, not a substitute for advice from a registered tax
+        agent or BAS agent. The operator's legal identity and registration status must be verified
+        before any regulated service is offered. You are
         solely responsible for verifying the accuracy of all information. Always consult the{' '}
         <a
           href="https://www.ato.gov.au"
