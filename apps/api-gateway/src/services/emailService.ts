@@ -194,4 +194,102 @@ export class EmailService {
       organisationId,
     );
   }
+
+  /**
+   * Send a due-date reminder for a pending obligation.
+   *
+   * Used by the daily `send-due-date-reminders` scheduler task (see
+   * NotificationService): obligations due within 7 days, or already
+   * overdue and still PENDING. Same mock transport as everything else
+   * in this service — console + audit log until send() is swapped for
+   * SES/SendGrid.
+   */
+  async sendDueDateReminder(
+    email: string,
+    obligationType: string,
+    dueDate: Date | string,
+    amountCents: number,
+    organisationId: string,
+  ): Promise<void> {
+    const due = dueDate instanceof Date ? dueDate : new Date(dueDate);
+    const dueLabel = due.toISOString().slice(0, 10);
+    const formattedAmount = (amountCents / 100).toLocaleString('en-AU', {
+      style: 'currency',
+      currency: 'AUD',
+    });
+    const overdue = due.getTime() < Date.now();
+
+    await this.send(
+      {
+        to: email,
+        subject: `${overdue ? 'OVERDUE' : 'Due soon'}: ${obligationType} — ${dueLabel}`,
+        html: `
+          <h1>${overdue ? 'Overdue obligation' : 'Obligation due soon'}</h1>
+          <p>Your <strong>${obligationType}</strong> obligation of <strong>${formattedAmount}</strong> is due <strong>${dueLabel}</strong>${overdue ? ' and is still outstanding' : ''}.</p>
+          <p>Please log in to ClearCompliance to review it and lodge or pay before the due date to avoid penalties and interest.</p>
+        `,
+        textContent: `${overdue ? 'Overdue' : 'Due soon'}: ${obligationType} ${formattedAmount} due ${dueLabel}. Please log in to ClearCompliance to review it.`,
+      },
+      organisationId,
+    );
+  }
+
+  /**
+   * Send a client-approval request for a BAS return.
+   *
+   * Sent to the organisation's OWNER/ADMIN users when a BAS is submitted
+   * for approval (see NotificationService.sendApprovalRequest). The call
+   * site in BasService is wired when PR #128 (client approval) merges —
+   * on main there is no approval flow to hook into yet.
+   */
+  async sendApprovalRequest(
+    email: string,
+    periodLabel: string,
+    requestedByName: string | null,
+    organisationId: string,
+  ): Promise<void> {
+    await this.send(
+      {
+        to: email,
+        subject: `BAS awaiting approval — ${periodLabel}`,
+        html: `
+          <h1>BAS awaiting your approval</h1>
+          <p>The BAS for <strong>${periodLabel}</strong> has been prepared${requestedByName ? ` by ${requestedByName}` : ''} and is awaiting client approval before it can be lodged.</p>
+          <p>Please log in to ClearCompliance to review the figures and approve or reject it.</p>
+        `,
+        textContent: `The BAS for ${periodLabel} is awaiting your approval before it can be lodged. Please log in to ClearCompliance to review it.`,
+      },
+      organisationId,
+    );
+  }
+
+  /**
+   * Send an error alert to organisation administrators.
+   *
+   * For failures scoped to one organisation (e.g. that organisation's
+   * due-date reminders could not be sent). System-wide scheduler
+   * failures have no single organisation to notify and are logged
+   * instead (see SchedulerService).
+   */
+  async sendErrorAlert(
+    email: string,
+    context: string,
+    errorMessage: string,
+    organisationId: string,
+  ): Promise<void> {
+    await this.send(
+      {
+        to: email,
+        subject: `[ERROR] ${context}`,
+        html: `
+          <h1 style="color: #dc2626;">Error: ${context}</h1>
+          <p>Something went wrong in your ClearCompliance account:</p>
+          <p>${errorMessage}</p>
+          <p>Please log in to review it, or contact support if the problem continues.</p>
+        `,
+        textContent: `[ERROR] ${context}: ${errorMessage}`,
+      },
+      organisationId,
+    );
+  }
 }

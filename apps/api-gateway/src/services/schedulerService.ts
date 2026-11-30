@@ -421,6 +421,24 @@ export class SchedulerService {
       },
     });
 
+    // Due-date reminder notifications (daily).
+    // PENDING obligations due within 7 days (or already overdue) trigger
+    // a reminder email to each org's OWNER/ADMIN users. Per-org failures
+    // are handled inside NotificationService (error alert, best effort)
+    // and never stop the other organisations.
+    this.registerTask({
+      id: 'send-due-date-reminders',
+      name: 'Due Date Reminder Notifications',
+      cronPattern: 'daily',
+      enabled: true,
+      handler: async () => {
+        const { NotificationService } = await import('./notificationService.js');
+        const service = new NotificationService(this.prisma);
+        const result = await service.sendDueDateReminders();
+        this.logger.info(result, 'Due date reminders completed');
+      },
+    });
+
     // Health check task
     this.registerTask({
       id: 'health-check',
@@ -446,7 +464,15 @@ export class SchedulerService {
       if (!this.running || !task.enabled) return;
 
       try {
-        await this.runTask(task.id);
+        const result = await this.runTask(task.id);
+        if (!result.success) {
+          // runTask captures handler errors instead of throwing, so a
+          // failed task would otherwise pass silently — log it here.
+          this.logger.error(
+            { taskId: task.id, error: result.error },
+            'Scheduled task failed',
+          );
+        }
       } catch (error) {
         this.logger.error({ taskId: task.id, err: error }, 'Scheduled task failed');
       }
