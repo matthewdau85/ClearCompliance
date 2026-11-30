@@ -53,6 +53,8 @@ The product is being developed to support:
 
 Some of these functions are prototype or planned capabilities. The presence of code interfaces, test fixtures or mock connectors does not mean a live ATO or third-party production connection exists. There is currently no claim of production ATO connectivity, ATO acceptance, product certification or ATO endorsement.
 
+The proposed initial commercial boundary is software-only: no outsourced payroll/accounts service, no client-specific tax/BAS advice and no representation of clients before the ATO unless a separate TPB-compliant arrangement is confirmed. If Aegis supports client self-lodgment, the software will present the prepared data for client/authorised-person review and explicit verification, retain evidence of that verification, and only then transmit. This is a proposed product boundary subject to TPB/legal review, not a legal conclusion.
+
 AI-assisted features are being assessed separately. No AI feature will be represented as an ATO-approved function. Before any taxpayer, payroll, financial or personal information is sent to an external AI provider, the data flow, hosting region, contractual controls, privacy impact and ATO OSF implications will be assessed and approved.
 
 ### Intended ATO services and development scope
