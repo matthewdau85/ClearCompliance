@@ -356,6 +356,22 @@ describe('AiService', () => {
       expect(createMock).toHaveBeenCalledTimes(2);
     });
 
+    it('scopes conversation context history to the requesting user', async () => {
+      delete process.env.ANTHROPIC_API_KEY;
+      const prisma = createMockPrisma();
+      const historyFindMany = vi.fn().mockResolvedValue([]);
+      (prisma.aiChatMessage as any).findMany = historyFindMany;
+      const service = new AiService(prisma);
+
+      await service.chat(mockOrg, 'user_002', 'shared_session', 'Hello');
+
+      expect(historyFindMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organisationId: mockOrg, userId: 'user_002', sessionId: 'shared_session' },
+        }),
+      );
+    });
+
     it('should provide helpful fallback for period questions', async () => {
       delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();

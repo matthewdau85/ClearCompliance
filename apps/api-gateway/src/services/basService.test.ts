@@ -798,6 +798,14 @@ describe('BasService', () => {
       expect(ledgerCreateMock).not.toHaveBeenCalled();
     });
 
+    it('rejects automatic payment during BAS preparation', async () => {
+      const service = new BasService(createMockPrisma());
+
+      await expect(
+        service.prepareBas(mockOrganisationId, mockPeriodId, mockUserId, true),
+      ).rejects.toThrow('separate payment mandate and confirmation control');
+    });
+
     it('rejects an explicit automatic-payment request until a separate mandate exists', async () => {
       const prisma = createMockPrisma();
       const service = new BasService(prisma);
