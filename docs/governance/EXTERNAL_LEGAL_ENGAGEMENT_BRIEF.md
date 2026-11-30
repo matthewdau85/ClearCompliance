@@ -258,7 +258,7 @@ No legal conclusion is adopted. The earlier internal assessment is issue-spottin
 
 ### 6.5 Mitigation Strategies if Unfavourable
 
-1. **Restrict BAS features:** Remove automated BAS field population; provide only data export for use in ATO-approved software
+1. **Restrict BAS features:** If counsel concludes automated BAS field population creates an unacceptable TASA/TPB risk, consider limiting the product to data export for use in software registered with the ATO for the relevant service
 2. **Require agent intermediary:** Mandate that all BAS preparation be reviewed and approved by a registered BAS agent before any output is generated (enforce agent role in RBAC)
 3. **Register as BAS agent:** Apply for BAS agent registration with the TPB (requires meeting competency, fit-and-proper, and professional indemnity insurance requirements)
 4. **Partner with registered agents:** Position ClearCompliance exclusively as a tool supplied to registered agents (B2B model), not directly to taxpayers

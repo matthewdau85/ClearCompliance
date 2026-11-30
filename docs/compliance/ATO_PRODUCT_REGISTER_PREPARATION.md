@@ -66,7 +66,7 @@ The following describes possible product functionality only; it does not assert 
 
 | # | Prerequisite | Status | Notes |
 |---|-------------|--------|-------|
-| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | SOC 2 Type I engagement planned; see `docs/compliance/SOC2_READINESS_ASSESSMENT.md`. ISO 27001 gap assessment completed (`docs/compliance/iso27001-gap-assessment.md`). Do not assume SOC 2 or ISO 27001 substitutes for the DSP OSF; confirm acceptable evidence with the DPO. |
+| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | No independent SOC 2 or ISO 27001 certification has been confirmed. Readiness/gap documents are internal planning only. Do not assume SOC 2 or ISO 27001 substitutes for the DSP OSF; confirm acceptable evidence with the DPO. |
 | 10 | Penetration test completed by qualified assessor | **PENDING** | Process defined in `docs/governance/penetration-testing-process.md`. Must be completed before production deployment. |
 
 ### 3.3 Technical Implementation
