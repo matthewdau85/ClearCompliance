@@ -452,8 +452,8 @@ function IntegrationOptionsCard() {
             <div>
               <p className="text-sm font-medium">Manual Bridge (Current)</p>
               <p className="text-xs text-muted-foreground">
-                Prepare BAS in ClearCompliance, lodge via ATO Business Portal, then confirm the
-                reference number here. Full audit trail maintained.
+                Prepare BAS in ClearCompliance, lodge separately through ATO Online services for business or a
+                registered tax/BAS agent, then record the ATO reference here. This is a manual process.
               </p>
             </div>
           </div>
@@ -468,8 +468,8 @@ function IntegrationOptionsCard() {
                 SBR (Standard Business Reporting)
               </p>
               <p className="text-xs text-muted-foreground">
-                ATO's official XBRL-based API for direct BAS lodgment. Requires DSP registration and
-                SBR2 certification.
+                ATO SBR2 electronic lodgment channel. It requires applicable DSP registration, conformance and
+                production access. SBR is disabled in this build; no ATO submission is available.
               </p>
             </div>
           </div>
@@ -482,8 +482,8 @@ function IntegrationOptionsCard() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Pre-fill Export</p>
               <p className="text-xs text-muted-foreground">
-                Generate an ATO-compatible data file that can be imported into the ATO Business
-                Portal to pre-fill your BAS lodgment.
+                Download a copy of the BAS figures for manual review and entry into ATO Online services. No
+                direct import or pre-fill into ATO is provided.
               </p>
             </div>
           </div>

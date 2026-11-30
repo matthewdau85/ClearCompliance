@@ -109,7 +109,7 @@ export function deriveStepStatuses(
           ? 'current'
           : 'pending';
 
-  // Step 5: Lodge & Pay — complete if lodged
+  // Step 5: Confirm manual lodgment — complete when the user records the ATO reference
   const s5: StepStatus = s4 !== 'complete' ? 'pending' : hasBasLodged ? 'complete' : 'current';
 
   return [s1, s2, s3, s4, s5];
@@ -344,16 +344,12 @@ export function BasWorkflowPage() {
     },
     {
       number: 5,
-      title: SIMULATION_MODE ? 'Lodge & Pay (simulated)' : 'Lodge & Pay',
+      title: 'Confirm manual lodgment',
       tooltipId: 'step-pay',
-      subtitle: SIMULATION_MODE
-        ? 'Simulated submission to the ATO — nothing is actually lodged'
-        : 'Submit to the ATO and pay',
-      description: SIMULATION_MODE
-        ? 'Walk through lodging your BAS and processing payment. During the simulation trial nothing is lodged with the ATO and no money moves. Generate an evidence pack for your records.'
-        : 'Lodge your BAS with the ATO and process payment. Generate evidence pack for your records.',
+      subtitle: 'Record the ATO reference after lodging separately',
+      description: 'Lodge separately through ATO Online services for business or a registered tax/BAS agent. This step only records your manual lodgment confirmation in ClearCompliance; it does not submit anything to the ATO or make a payment. Generate an evidence pack for your records.',
       detail: hasBasLodged
-        ? `BAS lodged${wf?.bas?.atoReferenceNumber ? ` — ATO Ref: ${wf.bas.atoReferenceNumber}` : ''}`
+        ? `Manual lodgment recorded${wf?.bas?.atoReferenceNumber ? ` — ATO Ref: ${wf.bas.atoReferenceNumber}` : ''}`
         : 'Ready to lodge after BAS review',
       icon: Send,
     },
@@ -519,7 +515,7 @@ export function BasWorkflowPage() {
                 <h2 className="font-semibold text-lg">Welcome to your BAS Workflow</h2>
                 <p className="text-muted-foreground mt-1">
                   Start with Step 1 to connect your accounting software. We'll guide you through
-                  each step to prepare and lodge your Business Activity Statement.
+                  each step to prepare your BAS and record confirmation after you lodge separately with the ATO.
                 </p>
               </div>
             </div>
