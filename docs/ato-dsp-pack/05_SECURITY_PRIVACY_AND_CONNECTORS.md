@@ -107,6 +107,18 @@ Never display “Connected” or “Production ready” solely because a class i
 
 The connector PR #180 targets tenant-qualified connector writes. It remains subject to CI and real-database verification; it is not evidence that every connector is production-safe.
 
+## 3B. Connector-specific residual security blockers
+
+The current connector code review found additional issues that must be closed before production OAuth connections are enabled:
+
+- The OAuth callback locates an integration by a state value stored temporarily in the external-tenant field. The callback path does not yet demonstrate a server-side expiry check or an atomic single-use consume operation.
+- The PKCE code verifier is temporarily stored inside the integration settings JSON. It must be protected as a short-lived secret, not treated as ordinary configuration.
+- The callback should bind the provider type, integration, organisation, initiating user/session and state; reject replay, expired state, mismatched provider and unexpected redirect/callback conditions.
+- A callback failure after state consumption should require a fresh connection attempt rather than leave a reusable state token.
+- Credential deletion and secret retrieval must use tenant-qualified database predicates and must not return encrypted secret material in API responses.
+
+PR #180 is being extended to tenant-scope integration, mapping, sync and credential lifecycle writes. This does not yet close the OAuth state/PKCE items above. Keep the full connector security gate open until dedicated negative/replay tests and real-database verification pass.
+
 ## 4. ATO connection is a distinct security profile
 
 ATO service authentication is service-specific. Do not assume every ATO service uses generic OAuth, a generic M2M certificate or the same cloud authorisation model.
