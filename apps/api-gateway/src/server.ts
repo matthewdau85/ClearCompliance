@@ -62,6 +62,7 @@ import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
 import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './utils/logRedaction.js';
+import { scrubSentryEvent } from './utils/sentryScrub.js';
 import { validateEncryptionKey } from '@clearcompliance/shared';
 
 // Load and validate configuration (fail-fast on invalid config)
@@ -159,14 +160,15 @@ if (sentryDsn) {
     dsn: sentryDsn,
     environment: config.nodeEnv,
     tracesSampleRate: config.nodeEnv === 'production' ? 0.1 : 1.0,
+    // Scrub sensitive data from error reports (see utils/sentryScrub.ts).
+    // The old handler stripped only authorization/cookie headers; request
+    // bodies (which can carry TFNs, passwords, tokens) were shipped to
+    // Sentry in the US untouched.
     beforeSend(event: Sentry.ErrorEvent) {
-      // Scrub sensitive data from error reports
-      if (event.request?.headers) {
-        delete event.request.headers['authorization'];
-        delete event.request.headers['cookie'];
-      }
-      return event;
+      return scrubSentryEvent(event);
     },
+    // Never send PII (user email/IP) to Sentry by default.
+    sendDefaultPii: false,
   });
 }
 
