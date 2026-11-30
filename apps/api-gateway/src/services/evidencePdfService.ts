@@ -502,3 +502,301 @@ export async function generateEvidencePdf(options: EvidencePdfOptions): Promise<
     doc.end();
   });
 }
+
+// ===========================================================================
+// BAS Working Paper
+// ===========================================================================
+
+/**
+ * One BAS label row in the working paper.
+ *
+ * Label meanings follow the CURRENT column meanings in basService.ts
+ * (pre-PR-#121). PR #121 corrects the W4/W5/T11/5A/6A/1E/1F meanings;
+ * when it merges, the descriptions here must be re-checked against it —
+ * the cents themselves come from the stored BasReturn record either way.
+ */
+export interface BasWorkingPaperLabel {
+  /** ATO label, e.g. 'W1', '1A', 'G1', 'Label 9' */
+  label: string;
+  /** Short ATO-style description */
+  description: string;
+  /** Amount in cents */
+  cents: number;
+  /** Pre-formatted display value; defaults to formatCents(cents). Used for
+   * rows that are not dollar amounts (e.g. T2, which is basis points). */
+  display?: string;
+}
+
+export interface BasWorkingPaperApproval {
+  status: string;
+  requestedByUserId: string;
+  requestedAt: string;
+  decidedByUserId: string | null;
+  decidedAt: string | null;
+  note: string | null;
+  reason: string | null;
+  selfApproved: boolean;
+}
+
+export interface BasWorkingPaperOptions {
+  organisationName: string;
+  periodLabel: string;
+  periodStart: string;
+  periodEnd: string;
+  basStatus: string;
+  totalPayableCents: number;
+  /** Full label set in ATO order */
+  labels: BasWorkingPaperLabel[];
+  /** Field mapping: label -> cents + source ledger entry IDs */
+  fieldMapping: Record<string, { cents: number; sourceEntryIds: string[] }>;
+  /** Approval history, newest first (may be empty for pre-approval BAS) */
+  approvals: BasWorkingPaperApproval[];
+  lodgedAt?: string | null;
+  atoReferenceNumber?: string | null;
+}
+
+/**
+ * Generate a BAS working-paper PDF from a locked period's BAS return.
+ *
+ * This is the human-readable record of what was prepared, from which
+ * ledger entries, and who approved it — the document a client, agent or
+ * reviewer actually reads. It is NOT a lodged BAS and says so on the
+ * first page: lodgement status and any ATO reference are shown
+ * separately, and a DRAFT working paper is labelled DRAFT.
+ *
+ * Sections:
+ * - Title + status banner (incl. "not evidence of lodgement" notice)
+ * - Summary (Label 9, GST payable, PAYGW total, lodgement details)
+ * - Full label table (every BAS label in ATO order)
+ * - Field mapping / source evidence (per label: entry count + entry IDs)
+ * - Approval history (requester, approver, dates, notes/reasons)
+ */
+export async function generateBasWorkingPaperPdf(
+  options: BasWorkingPaperOptions,
+): Promise<Buffer> {
+  const {
+    organisationName,
+    periodLabel,
+    periodStart,
+    periodEnd,
+    basStatus,
+    totalPayableCents,
+    labels,
+    fieldMapping,
+    approvals,
+    lodgedAt,
+    atoReferenceNumber,
+  } = options;
+  const generatedAt = new Date().toISOString();
+
+  return new Promise<Buffer>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+
+    const doc = new PDFDocument({
+      size: 'A4',
+      margins: { top: 60, bottom: 60, left: 60, right: 60 },
+      info: {
+        Title: `BAS Working Paper — ${periodLabel}`,
+        Author: 'ClearCompliance',
+        Subject: `BAS working paper for ${organisationName}, ${periodLabel}`,
+        Creator: 'ClearCompliance APGMS',
+        Producer: 'ClearCompliance (pdfkit)',
+      },
+      lang: 'en-AU',
+      tagged: true,
+    });
+
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    // ── Title ──────────────────────────────────────────────
+    doc
+      .fontSize(22)
+      .font('Helvetica-Bold')
+      .fillColor('#1a1a1a')
+      .text(`BAS Working Paper — ${periodLabel}`, { align: 'center' });
+    doc.moveDown(0.5);
+    doc
+      .fontSize(12)
+      .font('Helvetica')
+      .fillColor('#555555')
+      .text(organisationName, { align: 'center' });
+    doc.moveDown(0.3);
+    doc.fontSize(10).fillColor('#777777').text(`Generated: ${generatedAt}`, { align: 'center' });
+    doc.moveDown(0.3);
+    doc.fontSize(10).fillColor('#777777').text(`Period: ${periodStart} to ${periodEnd}`, {
+      align: 'center',
+    });
+    doc.moveDown(0.3);
+    doc.fontSize(10).fillColor('#777777').text(`BAS status: ${basStatus}`, { align: 'center' });
+
+    addRule(doc);
+
+    // ── Status banner ──────────────────────────────────────
+    doc
+      .fontSize(10)
+      .font('Helvetica-Bold')
+      .fillColor('#7c2d12')
+      .text(
+        'Working paper only — this document is not evidence that the BAS has been lodged with the ATO. ' +
+          'Lodgement status and any ATO reference number are shown in the Summary below.',
+        { align: 'left' },
+      );
+    addRule(doc);
+
+    // ── Summary ────────────────────────────────────────────
+    addHeading(doc, 'Summary');
+    addField(doc, 'Total payable (Label 9)', formatCents(totalPayableCents));
+    addField(doc, 'BAS status', basStatus);
+    if (lodgedAt) {
+      addField(doc, 'Lodged at', lodgedAt);
+    }
+    if (atoReferenceNumber) {
+      addField(doc, 'ATO reference number', atoReferenceNumber);
+    }
+    if (!lodgedAt) {
+      addField(doc, 'Lodged with the ATO', 'No — not lodged');
+    }
+
+    addRule(doc);
+
+    // ── Full label table ───────────────────────────────────
+    addHeading(doc, 'BAS Labels');
+    if (labels.length > 0) {
+      const tableLeft = doc.page.margins.left;
+      const colLabel = tableLeft;
+      const colDesc = tableLeft + 70;
+      const colAmount = tableLeft + 340;
+
+      checkPageBreak(doc, 40 + labels.length * 16);
+      doc.fontSize(9).font('Helvetica-Bold').fillColor('#555555');
+      const headerY = doc.y;
+      doc.text('Label', colLabel, headerY, { width: 65 });
+      doc.text('Description', colDesc, headerY, { width: 265 });
+      doc.text('Amount', colAmount, headerY, { width: 100, align: 'right' });
+      doc.y = headerY + doc.currentLineHeight();
+      doc.moveDown(0.2);
+
+      doc.font('Helvetica').fontSize(9).fillColor('#1a1a1a');
+      for (const row of labels) {
+        checkPageBreak(doc, 16);
+        const rowY = doc.y;
+        const bold = row.label === 'Label 9';
+        if (bold) doc.font('Helvetica-Bold');
+        doc.text(row.label, colLabel, rowY, { width: 65 });
+        doc.text(row.description, colDesc, rowY, { width: 265 });
+        doc.text(row.display ?? formatCents(row.cents), colAmount, rowY, {
+          width: 100,
+          align: 'right',
+        });
+        doc.y = rowY + doc.currentLineHeight();
+        if (bold) doc.font('Helvetica');
+        doc.moveDown(0.1);
+      }
+    } else {
+      doc.fontSize(10).font('Helvetica').fillColor('#999999').text('No label data available.');
+    }
+
+    addRule(doc);
+
+    // ── Field mapping / source evidence ────────────────────
+    addHeading(doc, 'Field Mapping — Source Evidence');
+    doc
+      .fontSize(10)
+      .font('Helvetica')
+      .fillColor('#555555')
+      .text(
+        'Each BAS field below is traced to the ledger entries it was calculated from. ' +
+          'Entry IDs are the audit trail: re-running the period from these entries must reproduce the figures above.',
+      );
+    doc.moveDown(0.3);
+
+    const mappingKeys = Object.keys(fieldMapping);
+    if (mappingKeys.length > 0) {
+      for (const key of mappingKeys) {
+        const entry = fieldMapping[key]!;
+        const ids = entry.sourceEntryIds ?? [];
+        checkPageBreak(doc, 48);
+        doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a1a1a').text(`${key}: ${formatCents(entry.cents)}`);
+        doc
+          .fontSize(9)
+          .font('Helvetica')
+          .fillColor('#555555')
+          .text(
+            ids.length === 0
+              ? 'No source entries (derived or zero field).'
+              : `${ids.length} source entr${ids.length === 1 ? 'y' : 'ies'}: ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ` … and ${ids.length - 3} more` : ''}`,
+          );
+        doc.moveDown(0.2);
+      }
+    } else {
+      doc.fontSize(10).font('Helvetica').fillColor('#999999').text('No field mapping available.');
+    }
+
+    addRule(doc);
+
+    // ── Approval history ───────────────────────────────────
+    addHeading(doc, 'Client Approval History');
+    if (approvals.length > 0) {
+      for (const approval of approvals) {
+        checkPageBreak(doc, 64);
+        doc
+          .fontSize(10)
+          .font('Helvetica-Bold')
+          .fillColor('#1a1a1a')
+          .text(
+            `${approval.status} — requested ${approval.requestedAt.split('T')[0]} by ${approval.requestedByUserId}`,
+          );
+        if (approval.decidedByUserId) {
+          doc
+            .fontSize(9)
+            .font('Helvetica')
+            .fillColor('#555555')
+            .text(
+              `Decided ${(approval.decidedAt ?? '').split('T')[0]} by ${approval.decidedByUserId}${approval.selfApproved ? ' (self-approval, explicitly acknowledged)' : ''}`,
+            );
+        }
+        if (approval.note) {
+          doc.fontSize(9).font('Helvetica').fillColor('#555555').text(`Note: ${approval.note}`);
+        }
+        if (approval.reason) {
+          doc.fontSize(9).font('Helvetica').fillColor('#555555').text(`Reason: ${approval.reason}`);
+        }
+        doc.moveDown(0.3);
+      }
+    } else {
+      doc
+        .fontSize(10)
+        .font('Helvetica')
+        .fillColor('#999999')
+        .text(
+          basStatus === 'DRAFT'
+            ? 'No approval requested yet — this BAS has not been submitted for client approval.'
+            : 'No approval records found for this BAS return.',
+        );
+    }
+
+    addRule(doc);
+
+    // ── Footer / compliance notice ─────────────────────────
+    doc.moveDown(0.5);
+    checkPageBreak(doc, 60);
+    doc
+      .fontSize(8)
+      .font('Helvetica')
+      .fillColor('#999999')
+      .text(
+        'This working paper is generated for Australian tax compliance purposes. ' +
+          'Records must be retained for 5 years per the Tax Administration Act 1953.',
+        { align: 'center' },
+      );
+    doc.moveDown(0.3);
+    doc
+      .fontSize(8)
+      .fillColor('#999999')
+      .text('ClearCompliance APGMS — Tax obligations. Clearly handled.', { align: 'center' });
+
+    doc.end();
+  });
+}
