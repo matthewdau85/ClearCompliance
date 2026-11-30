@@ -20,6 +20,11 @@
 | TPB — What is a BAS service? (TPB(GS) 43/2023) | https://www.tpb.gov.au/tpb-gs-43-2023-what-is-bas-service | Last modified 30 April 2026 | BAS service definition and fact-specific examples |
 | Tax Agent Services Act 2009 (current compilation) | https://www.legislation.gov.au/C2009A00013/2026-10-01/2026-10-01/text/original/epub/OEBPS/document_1/document_1.html | Compilation 1 October 2026 | Current statutory definitions and registration requirement |
 
+| ATO — DSP OSF questionnaire (public September 2025 DOCX copy) | https://softwaredevelopers.ato.gov.au/sites/default/files/2025-09/DSP_Operational_Security_Framework_Questionnaire_September_2025.docx | Linked from current public Requirements page; confirm the latest copy in the authenticated portal before completing | Working questionnaire only; portal version takes precedence |
+| ATO — Digital ID, RAM and machine credentials | https://softwaredevelopers.ato.gov.au/gettingreadyforAUSkeydecommissioning | Page checked 30 November 2026 | myID/RAM permissions and M2M credential lifecycle |
+| ATO — Cloud Software Authentication and Authorisation (CAA) | https://softwaredevelopers.ato.gov.au/Cloud_Software_Authentication_and_Authorisation | Page checked 30 November 2026 | Software ID and cloud software authorisation pathway |
+| ATO — New DSP registration ticket | https://developer.sbr.gov.au/portal/servicedesk/customer/portal/1/create/18 | DPO supplied on 26 November 2026 | New sole-trader registration route |
+
 ## ATO correspondence
 
 | Date (Queensland time) | Correspondence | Use |
