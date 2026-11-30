@@ -61,61 +61,26 @@ import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
+import { assertDeployedSecrets, isDeployedEnv } from './utils/startupGuards.js';
 import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './utils/logRedaction.js';
-import { validateEncryptionKey } from '@clearcompliance/shared';
 
 // Load and validate configuration (fail-fast on invalid config)
 const config = loadConfigOrExit();
 
-// Fail-fast: EVIDENCE_SIGNING_KEY is mandatory in production
-if (config.nodeEnv === 'production' && !process.env.EVIDENCE_SIGNING_KEY) {
-  console.error(
-    'FATAL: EVIDENCE_SIGNING_KEY is required in production. ' +
-      'Generate a key pair with generateSigningKeyPair() from @clearcompliance/shared.',
-  );
+// Fail-fast: a DEPLOYED environment (any NODE_ENV other than development/test
+// — including staging) must have real secrets. See utils/startupGuards.ts.
+// The old inline checks only applied when NODE_ENV was exactly 'production',
+// so a staging host ran on docker-compose defaults with header auth enabled.
+try {
+  assertDeployedSecrets(config);
+} catch (err) {
+  console.error('FATAL: ' + (err as Error).message);
   process.exit(1);
 }
 
-// Fail-fast: JWT_SECRET is mandatory in production (header fallback is disabled)
-if (config.nodeEnv === 'production' && !config.security.jwtSecret) {
-  console.error(
-    'FATAL: JWT_SECRET is required in production. ' +
-      'Header-based authentication is disabled in production — only JWT Bearer tokens are accepted. ' +
-      'Generate with: openssl rand -base64 48',
-  );
-  process.exit(1);
-}
-
-// Fail-fast: connector/TFN encryption key must be present, valid, and NOT the committed dev default.
-const DEV_DEFAULT_ENCRYPTION_KEY =
-  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-if (config.nodeEnv === 'production') {
-  const connectorKey = process.env.CONNECTOR_SECRET_KEY;
-  if (!validateEncryptionKey(connectorKey)) {
-    console.error(
-      'FATAL: CONNECTOR_SECRET_KEY is required in production and must be a 64-character hex (32-byte) key. ' +
-        "Generate with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
-    );
-    process.exit(1);
-  }
-  // This key encrypts connector OAuth secrets and (via fallback) employee TFNs — the
-  // committed default from .env.example must never reach production.
-  const tfnKey = process.env.TFN_ENCRYPTION_KEY ?? connectorKey;
-  if (connectorKey === DEV_DEFAULT_ENCRYPTION_KEY || tfnKey === DEV_DEFAULT_ENCRYPTION_KEY) {
-    console.error(
-      'FATAL: a committed default encryption key is in use in production ' +
-        '(CONNECTOR_SECRET_KEY / TFN_ENCRYPTION_KEY). Rotate to a freshly generated 32-byte key before deploying.',
-    );
-    process.exit(1);
-  }
-  if (process.env.TFN_ENCRYPTION_KEY && !validateEncryptionKey(process.env.TFN_ENCRYPTION_KEY)) {
-    console.error('FATAL: TFN_ENCRYPTION_KEY must be a 64-character hex (32-byte) key.');
-    process.exit(1);
-  }
-}
-
-// Startup warning: fallback auth mode
-if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
+// Startup warning: fallback auth mode (development/test only — deployed
+// environments exit above if JWT_SECRET is missing).
+if (!isDeployedEnv(config.nodeEnv) && !config.security.jwtSecret) {
   console.warn(
     'WARNING: JWT_SECRET not configured. Header-based fallback auth is active. ' +
       'This is acceptable for development but MUST NOT be used in production.',
