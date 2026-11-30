@@ -356,3 +356,50 @@ export interface Plugin {
   /** Penalty and interest charge configuration (optional) */
   penaltyConfig?: PenaltyConfig;
 }
+
+/**
+ * Per-year plugin data — the data-only half of a tax-year plugin.
+ *
+ * This is what lives in `data/au-YYYY.ts`: every number and table for one
+ * tax year, with no logic and no checksums. `buildPlugin()` in `engine.ts`
+ * turns it into a `Plugin` (computing the manifest checksums). The manifest
+ * here omits `checksums` because the engine computes them.
+ *
+ * Adding a year means adding one `YearPluginData` value — no new engine
+ * code. Extra PAYGW scales are extra entries in `coefficientTables`; the
+ * marginal STSL format (2025-26+) is `stslCoefficientTables`.
+ */
+export interface YearPluginData {
+  /** Manifest fields except checksums (computed by the engine). */
+  manifest: Omit<PluginManifest, 'checksums'>;
+  /** PAYGW coefficient tables for different scales (weekly earnings only) */
+  coefficientTables: CoefficientTable[];
+  /** Schedule 8 STSL component rates — tax-free threshold claimed */
+  stslRatesTft: StslComponentRate[];
+  /** Schedule 8 STSL component rates — no tax-free threshold */
+  stslRatesNoTft: StslComponentRate[];
+  /** GST configuration */
+  gstConfig: GstConfig;
+  /** Superannuation Guarantee configuration */
+  superConfig: SuperConfig;
+  /** Fringe Benefits Tax configuration */
+  fbtConfig?: FbtConfig;
+  /** Statutory dates and deadlines */
+  statutoryDates: StatutoryDate[];
+  /** HELP/SFSS debt repayment rate brackets (for reference) */
+  helpRepaymentBrackets?: DebtRepaymentBracket[];
+  /** STSL coefficient tables for marginal formula (2025-26+) — y = ax - b per bracket */
+  stslCoefficientTables?: { tft: CoefficientTable; noTft: CoefficientTable };
+  /** Medicare Levy configuration */
+  medicareLevyConfig?: MedicareLevyConfig;
+  /** PAYG Instalments configuration */
+  paygiConfig?: PaygiConfig;
+  /** Fuel Tax Credits configuration */
+  ftcConfig?: FtcConfig;
+  /** Wine Equalisation Tax configuration */
+  wetConfig?: WetConfig;
+  /** Luxury Car Tax configuration */
+  lctConfig?: LctConfig;
+  /** Penalty and interest charge configuration */
+  penaltyConfig?: PenaltyConfig;
+}

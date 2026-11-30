@@ -20,14 +20,33 @@ The plugin system provides versioned regulatory knowledge for ClearCompliance. P
 ```
 packages/plugins/
 ├── src/
-│   ├── types.ts           # Plugin interface definitions
-│   ├── loader.ts          # Plugin loader and registry
+│   ├── types.ts           # Plugin interface definitions (+ YearPluginData)
+│   ├── engine.ts          # One engine: buildPlugin() turns year data into a Plugin
+│   ├── data/              # Per-year data only — no logic, no checksums
+│   │   ├── index.ts       # Registry: AU_YEAR_DATA (one entry per year)
+│   │   ├── au-2021.ts     # Australia 2021-22 numbers
+│   │   ├── au-2022.ts     # Australia 2022-23 numbers
+│   │   ├── au-2023.ts     # Australia 2023-24 numbers
+│   │   ├── au-2024.ts     # Australia 2024-25 numbers
+│   │   └── au-2025.ts     # Australia 2025-26 numbers (+ marginal STSL tables)
+│   ├── loader.ts          # Plugin loader and registry (+ registerAuYearPlugins)
 │   ├── index.ts           # Public exports
-│   └── au-2024/           # Australia 2024-25 plugin
-│       └── index.ts       # Plugin implementation
+│   └── au-2024/           # Australia 2024-25 plugin (thin shim over data/)
+│       └── index.ts       # Re-exports buildPlugin(au2024Data) + named data exports
 ├── package.json
 └── tsconfig.json
 ```
+
+One engine, one loader, data per year. Before the consolidation each
+`au-YYYY/index.ts` was a ~500-line near-copy of the others (same checksum
+builder, same plugin assembly, only the numbers differed). The numbers now
+live in `data/au-YYYY.ts` as `YearPluginData`; `buildPlugin()` in `engine.ts`
+is the only place that computes checksums and assembles a `Plugin`, and
+`registerAuYearPlugins()` in `loader.ts` is the one call that registers every
+year. Each `au-YYYY/index.ts` is a thin shim keeping the old import path and
+named exports working unchanged. Behaviour is pinned by the per-year tests
+and the conformance tests, which are unchanged — the engine-built plugins
+are deep-equal to the old modules, including checksums.
 
 ## Plugin Interface
 
@@ -103,10 +122,10 @@ Superannuation Guarantee configuration:
 The `PluginLoader` class manages plugin registration and retrieval:
 
 ```typescript
-import { pluginLoader, au2024Plugin } from '@clearcompliance/plugins';
+import { pluginLoader, registerAuYearPlugins } from '@clearcompliance/plugins';
 
-// Register a plugin
-pluginLoader.register(au2024Plugin);
+// Register every AU tax-year plugin (one call)
+registerAuYearPlugins();
 
 // Get plugin by ID
 const plugin = pluginLoader.get('au-2024');
@@ -152,26 +171,36 @@ Checksums are computed for:
 
 ## Available Plugins
 
-### AU 2024-25 (au-2024)
+### AU tax years (au-2021 … au-2025)
 
-Australia 2024-25 tax year plugin.
+Australia tax-year plugins, one per year. Each is data in `data/au-YYYY.ts`
+built by the one engine (`buildPlugin()`); see the per-year module headers
+for the ATO sources (PAYGW NAT 1004 Schedule 1, STSL Schedule 8, HELP
+repayment thresholds, SG rates).
 
-| Property | Value |
-|----------|-------|
-| Effective | 1 July 2024 - 30 June 2025 |
-| Tax Types | PAYGW, GST, SUPER |
-| GST Rate | 10% |
-| Super Rate | 11.5% |
-| Max Super Base | $62,090/quarter |
+| Plugin | Effective | SG rate | Max super base / quarter |
+|----------|-----------|---------|--------------------------|
+| au-2021 | 1 Jul 2021 – 30 Jun 2022 | 10% | $58,920 |
+| au-2022 | 1 Jul 2022 – 30 Jun 2023 | 10.5% | $60,220 |
+| au-2023 | 1 Jul 2023 – 30 Jun 2024 | 11% | $62,270 |
+| au-2024 | 1 Jul 2024 – 30 Jun 2025 | 11.5% | $65,070 |
+| au-2025 | 1 Jul 2025 – 30 Jun 2026 | 12% | $62,500 |
 
-**IMPORTANT**: This plugin contains mock data for prototype demonstration. Production systems must use ATO-published tables from NAT 1004.
+All years: GST 10%, FBT 47%, Medicare Levy 2%. 2025-26 adds marginal STSL
+coefficient tables (`stslCoefficientTables`, y = ax − b, from 1 Sep 2025)
+alongside the legacy flat-rate STSL tables, and PAYGI quarterly due dates.
+
+**Note:** the numbers are transcribed from ATO publications (see the source
+comments in each `data/au-YYYY.ts`). They are not mock data — the per-year
+and conformance tests assert ATO-published values. Production use still
+needs the usual verification against the ATO source for the year in use.
 
 ### PAYGW Tables
 
-Scale 2 (with tax-free threshold) tables available for:
-- Weekly (`PAYGW_WEEKLY_SCALE2_2024`)
-- Fortnightly (`PAYGW_FORTNIGHTLY_SCALE2_2024`)
-- Monthly (`PAYGW_MONTHLY_SCALE2_2024`)
+Scale 1 (no tax-free threshold) and Scale 2 (tax-free threshold claimed)
+coefficient tables are weekly tables (`coefficientTables`, y = ax − b);
+period conversion is handled by the calculator. 2025-26 adds marginal STSL
+coefficient tables (`stslCoefficientTables`).
 
 ### Statutory Dates
 
@@ -182,34 +211,48 @@ Key compliance deadlines included:
 
 ## Creating a New Plugin
 
-1. Create plugin directory: `packages/plugins/src/<jurisdiction>-<year>/`
+A new tax year is data, not code:
 
-2. Define tax tables, GST config, and super config
+1. Copy `packages/plugins/src/data/au-2025.ts` to `packages/plugins/src/data/au-YYYY.ts`
+   and replace the numbers with the new year's ATO-published values
+   (PAYGW Scales 1/2 — plus Scales 3/4/5 if the year needs them, as extra
+   entries in `coefficientTables` — STSL rates, HELP brackets, SG, Medicare,
+   PAYGI, FTC, WET, LCT, penalty config, statutory dates). Keep the source
+   comments so the numbers stay traceable to the ATO publication.
+2. Update the `manifest` block in the data file (id, name, version,
+   effective dates, taxTypes).
+3. Add one line to `packages/plugins/src/data/index.ts` (`AU_YEAR_DATA`).
+4. Add a thin shim `packages/plugins/src/au-YYYY/index.ts` (copy
+   `au-2025/index.ts`, replacing the year and the data import) so the old
+   import path keeps working, and export the plugin from
+   `packages/plugins/src/index.ts`.
+5. Add a per-year test `packages/plugins/src/au-YYYY/index.test.ts` (copy
+   `au-2025/index.test.ts`) asserting the new year's values and checksums.
 
-3. Compute checksums:
+No engine or loader change is needed: `buildPlugin()` computes the
+checksums and `registerAuYearPlugins()` picks the new year up from the
+registry. The old per-year-code approach (a ~500-line copy of another year's
+module) is frozen — do not copy a whole module to add a year.
+
+Checksums are computed by the engine, never hand-written:
+
 ```typescript
-import { sha256, canonicalJson } from '@clearcompliance/shared';
-
+// engine.ts — computePluginChecksums()
 const checksums = {
-  paygwTables: sha256(canonicalJson(paygwTables)),
+  paygwTables: sha256(canonicalJson(coefficientTables)),
   gstConfig: sha256(canonicalJson(gstConfig)),
   superConfig: sha256(canonicalJson(superConfig)),
+  // ... plus stslTables when the year has stslCoefficientTables
 };
 ```
-
-4. Create manifest with checksums
-
-5. Export plugin from `packages/plugins/src/index.ts`
-
-6. Add tests verifying checksum integrity
 
 ## Usage Example
 
 ```typescript
-import { pluginLoader, au2024Plugin } from '@clearcompliance/plugins';
+import { pluginLoader, registerAuYearPlugins } from '@clearcompliance/plugins';
 
 // Initialize plugins (typically at app startup)
-pluginLoader.register(au2024Plugin);
+registerAuYearPlugins();
 
 // Get plugin for calculation
 function calculatePaygw(grossCents: number, payDate: Date) {
