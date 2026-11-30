@@ -37,6 +37,10 @@
 | Connector breadth could encourage unsafe integration | Added staged provider roadmap, least-privilege requirements and connector release tests |
 | “Lodged” could be displayed before authoritative acceptance | Added explicit submission status semantics and no-false-acceptance release gate |
 
+### Pass 4 — TPB / product-service boundary
+
+The TPB's current guidance confirms that software-only DSP activity and provision of tax agent/BAS agent services are separate questions. Added a dedicated document for TASA/TPB boundaries, software review/verification evidence and the need for TPB/legal review before paid client-specific tax services. The product boundary remains a proposed design decision, not a legal determination.
+
 ## 2. Seven-perspective review disposition
 
 | Perspective | Disposition | Remaining external dependency |
