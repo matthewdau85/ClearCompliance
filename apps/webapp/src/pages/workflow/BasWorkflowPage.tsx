@@ -1,11 +1,11 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
  * BAS Workflow Page — Guided Compliance Stepper
  *
  * A visual 5-step workflow guiding users through the BAS preparation
- * lifecycle: Ingest -> Review -> Reconcile -> Prepare -> Lodge.
+ * lifecycle: Ingest -> Review -> Reconcile -> Prepare -> Confirm manual lodgment.
  *
  * Uses `useBasWorkflowStatus` for aggregated data (single API call)
  * and expandable `WorkflowStepPanel` components with inline panels
@@ -46,7 +46,6 @@ import {
 } from '@/api/hooks';
 import { formatDate, formatCurrency, formatLabel } from '@/lib/utils';
 import { useTaxSpec } from '@/contexts/TaxSpecContext';
-import { SIMULATION_MODE } from '@/lib/trialConfig';
 import type { Period, BasReturn } from '@/api/client';
 
 export type StepStatus = 'complete' | 'current' | 'pending';
