@@ -5,14 +5,17 @@
 /**
  * Demo Cleanup Script (Phase I)
  *
- * Removes all demo data from the database.
- * Only affects entities with 'demo_' prefix.
+ * Removes data only from the dedicated demo organisation.
+ * Immutable audit history is retained.
  *
  * Usage: pnpm demo:cleanup
  */
 
 import { PrismaClient } from '@prisma/client';
-import { DemoSeedService } from '../apps/api-gateway/src/services/demoSeedService.js';
+import {
+  DemoSeedService,
+  DEMO_ORGANISATION_ID,
+} from '../apps/api-gateway/src/services/demoSeedService.js';
 
 async function main() {
   console.log('═'.repeat(60));
@@ -23,11 +26,11 @@ async function main() {
   const prisma = new PrismaClient();
 
   try {
-    console.log('Removing demo data (demo_* prefix only)...');
+    console.log('Removing dedicated demo-tenant data only...');
     console.log('');
 
     const seedService = new DemoSeedService(prisma);
-    await seedService.cleanup();
+    await seedService.cleanup(DEMO_ORGANISATION_ID);
 
     console.log('Demo data removed successfully.');
     console.log('');

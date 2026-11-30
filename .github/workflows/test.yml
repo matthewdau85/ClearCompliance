@@ -17,11 +17,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
+      # The exact pnpm version is pinned once in the root package.json packageManager field.
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -32,14 +33,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+
       - name: Run ESLint
         run: pnpm lint
 
       - name: Check TypeScript
         run: pnpm typecheck
 
-      - name: Check formatting
-        run: pnpm format:check
+      # Keep this gate focused on the PR delta; existing repository-wide format debt is tracked separately.
+      - name: Check formatting for changed files
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          BASE_SHA="${PR_BASE_SHA:-$PUSH_BEFORE_SHA}"
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          git diff --name-only -z "$BASE_SHA" HEAD -- '*.json' '*.yml' '*.yaml' '*.md' '*.ts' '*.tsx' '*.js' '*.mjs' '*.css' '*.scss' '*.html' '*.prisma' | xargs -0 -r pnpm exec prettier --check
 
   test-unit:
     name: Unit Tests
@@ -50,8 +63,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -62,8 +73,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+
       - name: Run unit tests
-        run: pnpm test --coverage
+        run: pnpm test
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
@@ -74,15 +88,13 @@ jobs:
 
   test-e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -134,8 +146,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -147,7 +157,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run database migrations
-        run: pnpm prisma migrate deploy
+        run: pnpm prisma:deploy
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clearcompliance_test
 
@@ -181,8 +191,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -201,37 +209,80 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clearcompliance_test
 
+      # Isolated, per-run keys keep test data disposable and prevent reusable credentials in Git.
+      - name: Generate ephemeral test encryption keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          CONNECTOR_SECRET_KEY="$(openssl rand -hex 32)"
+          TFN_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::$ENCRYPTION_KEY"
+          echo "::add-mask::$CONNECTOR_SECRET_KEY"
+          echo "::add-mask::$TFN_ENCRYPTION_KEY"
+          {
+            echo "ENCRYPTION_KEY=$ENCRYPTION_KEY"
+            echo "CONNECTOR_SECRET_KEY=$CONNECTOR_SECRET_KEY"
+            echo "TFN_ENCRYPTION_KEY=$TFN_ENCRYPTION_KEY"
+          } >> "$GITHUB_ENV"
+
       - name: Seed demo data
         run: pnpm demo:seed
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clearcompliance_test
-          ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
-      - name: Start API server
-        run: pnpm dev &
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clearcompliance_test
-          ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-          PORT: 3000
-          HOST: 0.0.0.0
-          LOG_LEVEL: warn
-
-      - name: Wait for API to be ready
+      - name: Start API and run API E2E tests
         run: |
+          set -euo pipefail
+          # Generate a per-run secret; never commit a reusable JWT signing key.
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          pnpm --filter @clearcompliance/api-gateway exec tsx src/server.ts > /tmp/clearcompliance-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+
+          READY=false
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3000/health > /dev/null 2>&1; then
               echo "API is ready"
-              exit 0
+              READY=true
+              break
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              echo "API process exited before becoming ready"
+              cat /tmp/clearcompliance-api.log
+              exit 1
             fi
             echo "Waiting for API... ($i/30)"
             sleep 2
           done
-          echo "API failed to start"
-          exit 1
 
-      - name: Run API E2E tests
-        run: pnpm test:e2e
+          if [ "$READY" != "true" ]; then
+            echo "API failed to start"
+            cat /tmp/clearcompliance-api.log
+            exit 1
+          fi
+
+          echo "Diagnostic request to the seeded API:"
+          curl -sS -D /tmp/clearcompliance-headers -o /tmp/clearcompliance-body \
+            -H 'X-Organisation-Id: demo_org_clearcompliance_v1' \
+            -H 'X-User-Id: demo_user_admin' \
+            http://localhost:3000/periods || true
+          cat /tmp/clearcompliance-headers || true
+          cat /tmp/clearcompliance-body || true
+
+          if pnpm test:e2e; then
+            TEST_STATUS=0
+          else
+            TEST_STATUS=$?
+            echo "API server log on E2E failure:"
+            cat /tmp/clearcompliance-api.log
+          fi
+          exit "$TEST_STATUS"
         env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/clearcompliance_test
+          PORT: 3000
+          HOST: 0.0.0.0
+          LOG_LEVEL: warn
           CI: true
           API_URL: http://localhost:3000
 

@@ -11,6 +11,7 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   return {
     ...original,
     loadConfigOrExit: () => ({
+      nodeEnv: 'test',
       security: {
         jwtSecret: 'test-jwt-secret-at-least-32-chars-long',
         jwtExpiresIn: '15m',
