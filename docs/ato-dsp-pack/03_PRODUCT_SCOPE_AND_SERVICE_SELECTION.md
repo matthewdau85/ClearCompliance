@@ -106,7 +106,13 @@ Proposed initial position:
 - no production data, production credentials or live lodgments before explicit authorisation;
 - no AI transmission of taxpayer, payroll, financial or personal data to an external processor until approved through privacy/security governance and, where relevant, DPO review.
 
-## 8. Questions to close with the DPO
+## 8. Separate TPB/TASA boundary
+
+ATO DSP registration does not authorise the provider to deliver tax agent or BAS agent services. The proposed initial model should be non-customised software only, with no outsourced payroll/accounts work or client-specific tax advice unless a registered practitioner arrangement or TPB registration is in place. The TPB's current DSP guidance says non-customised accounting software may include tax calculators or lodgement features without itself being a tax agent service, but the actual service depends on all facts and circumstances. If the provider acts on a client's specific circumstances, interprets tax law for them, provides relied-upon advice or performs outsourced payroll/accounts work, TPB registration may be required.
+
+If operating as an unregistered software-only DSP, build the TPB-described process into the product: show the client/authorised person the data to be transmitted, allow review, require explicit verification of correctness and appropriateness, and retain evidence. A disclaimer alone is not sufficient. For agent-assisted transmission, record the practitioner's details and TPB registration number where required. See [13 — TPB and tax-service boundaries](13_TPB_AND_TAX_SERVICE_BOUNDARIES.md).
+
+## 9. Questions to close with the DPO
 
 1. Does the proposed Aegis SaaS model fall within DSP OSF scope before live ATO connectivity, given its tax/payroll data handling and commercial export functions?
 2. Which exact service actions and versions should be selected for the first product?
