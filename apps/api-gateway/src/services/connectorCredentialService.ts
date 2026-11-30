@@ -89,19 +89,23 @@ export class ConnectorCredentialService {
    */
   async deleteCredential(organisationId: string, credentialId: string, actorUserId: string) {
     return this.prisma.$transaction(async (tx) => {
-      const credential = await tx.connectorCredential.findUnique({
-        where: { id: credentialId },
+      const credential = await tx.connectorCredential.findFirst({
+        where: { id: credentialId, organisationId },
       });
 
-      if (!credential || credential.organisationId !== organisationId) {
+      if (!credential) {
         throw new Error('Connector credential not found');
       }
 
       // Soft delete (set isActive = false)
-      const updated = await tx.connectorCredential.update({
-        where: { id: credentialId },
+      const updated = await tx.connectorCredential.updateMany({
+        where: { id: credentialId, organisationId },
         data: { isActive: false },
       });
+
+      if (updated.count !== 1) {
+        throw new Error('Connector credential not found');
+      }
 
       // Emit audit event
       const auditService = new AuditLogService(tx as any);
@@ -114,7 +118,20 @@ export class ConnectorCredentialService {
         metadata: { name: credential.name },
       });
 
-      return updated;
+      return tx.connectorCredential.findFirst({
+        where: { id: credentialId, organisationId },
+        select: {
+          id: true,
+          organisationId: true,
+          name: true,
+          connectorType: true,
+          keyVersion: true,
+          lastRotatedAt: true,
+          isActive: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
     });
   }
 
@@ -122,11 +139,11 @@ export class ConnectorCredentialService {
    * Decrypt credential secret (internal use only, not exposed via API)
    */
   async getDecryptedSecret(organisationId: string, credentialId: string): Promise<string> {
-    const credential = await this.prisma.connectorCredential.findUnique({
-      where: { id: credentialId },
+    const credential = await this.prisma.connectorCredential.findFirst({
+      where: { id: credentialId, organisationId },
     });
 
-    if (!credential || credential.organisationId !== organisationId) {
+    if (!credential) {
       throw new Error('Connector credential not found');
     }
 
