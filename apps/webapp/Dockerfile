@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Install pnpm
 RUN corepack enable && for i in 1 2 3 4 5; do corepack prepare pnpm@9.15.9 --activate && break || { echo "corepack attempt $i failed; retrying in 5s"; sleep 5; }; done
