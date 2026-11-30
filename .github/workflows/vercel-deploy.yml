@@ -28,6 +28,14 @@ jobs:
       run:
         working-directory: apps/webapp
     steps:
+      - name: Restrict production deployments to main
+        if: inputs.target == 'production'
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Production deployments may only be initiated from main."
+            exit 1
+          fi
+
       - name: Checkout selected ref
         uses: actions/checkout@v6
 
