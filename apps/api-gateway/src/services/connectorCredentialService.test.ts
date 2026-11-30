@@ -105,16 +105,17 @@ describe('ConnectorCredentialService', () => {
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    tx.connectorCredential.findFirst.mockResolvedValue(credential as any);
     tx.connectorCredential.updateMany.mockResolvedValue({ count: 1 } as any);
     tx.$executeRaw.mockResolvedValue(0 as any);
     tx.auditLog.findFirst.mockResolvedValue(null as any);
     tx.auditLog.create.mockResolvedValue({} as any);
-    tx.connectorCredential.findFirst.mockResolvedValueOnce(credential as any).mockResolvedValueOnce({
-      ...credential,
-      isActive: false,
-      encryptedSecret: undefined,
-    } as any);
+    tx.connectorCredential.findFirst
+      .mockResolvedValueOnce(credential as any)
+      .mockResolvedValueOnce({
+        ...credential,
+        isActive: false,
+        encryptedSecret: undefined,
+      } as any);
     prisma.$transaction.mockImplementation(async (callback: any) => callback(tx) as never);
 
     const result = await service.deleteCredential('org-A', 'cred-1', 'user-A');
@@ -153,5 +154,4 @@ describe('ConnectorCredentialService', () => {
       },
     });
   });
-
 });
