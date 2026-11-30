@@ -163,7 +163,7 @@ We may update this Privacy Policy from time to time. Changes will be:
 For privacy enquiries, access requests, or complaints:
 
 **Privacy Officer**
-ClearCompliance Pty Ltd
+[SOLE TRADER LEGAL NAME — INSERT AFTER VERIFICATION]
 Email: privacy@clearcompliance.example.com
 
 For security vulnerabilities, see SECURITY.md.

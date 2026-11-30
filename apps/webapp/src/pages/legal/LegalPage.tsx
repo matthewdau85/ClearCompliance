@@ -82,7 +82,7 @@ const SECTIONS = [
     content: [
       '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR / PRIVACY PRACTITIONER REVIEW BEFORE USE. Confirm entity name, ABN, registered address, data-store regions and the current list of data processors before publishing. This is a working template, not legal advice and not a compliant policy as-is.]',
       '[DRAFT — Operator identity: insert the verified sole-trader legal name, ABN, registered business name (if any), business address and privacy contact. ClearCompliance is the product name only; it is not a registered company.]',
-      'This policy is written to align with the Privacy Act 1988 (Cth), the Australian Privacy Principles (APPs) and, where Tax File Numbers are involved, the Privacy (Tax File Number) Rule 2015. Because we handle (or may handle) TFNs, we treat ourselves as bound by the Act regardless of turnover.',
+      'This policy is written to align with the Privacy Act 1988 (Cth), the Australian Privacy Principles (APPs) and, where Tax File Numbers are involved, the Privacy (Tax File Number) Rule 2015. Treat TFN information as highly restricted. The precise application of the Privacy Act and TFN Rule must be confirmed for the actual operator and data flows; do not collect or process live TFNs during the trial.',
       'What we collect: account details (name, email, business name, ABN); the financial and payroll records you connect or enter (ledger entries, BAS/period figures, employee records); and usage/technical logs. During the trial you must use DUMMY / test Tax File Numbers only — do not enter real TFNs.',
       'How TFNs are handled (APP 11 / TFN Rule): the application stores any TFN only in an encrypted form (AES-256-GCM) with a masked display value; it does not retain a plaintext TFN. Access is limited, audit-logged, and TFNs are not used or disclosed except as permitted by law. The plaintext TFN storage column has been deprecated and is being removed.',
       'Simulated-money trial: this is a trial. The product runs in a server-enforced simulation mode — no real money is moved, no real payments are made to the ATO, and no live lodgment to ATO production occurs. Banking/direct-debit authority is not exercised against real funds during the trial.',
@@ -100,7 +100,7 @@ const SECTIONS = [
       '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR REVIEW BEFORE USE. Confirm governing-law State/Territory, entity details and consumer-law wording. Not legal advice; not enforceable boilerplate as-is.]',
       'Acceptance: by creating an account or using ClearCompliance you agree to these Terms, the Trial Agreement below, and the Privacy Policy above.',
       'Licence and acceptable use: we grant you a limited, non-exclusive, non-transferable, revocable licence to use the software for your own business compliance record-keeping during the trial. You must not misuse the service, attempt to breach security or tenant isolation, reverse engineer it, or use it to provide a tax-agent or BAS-agent service to third parties.',
-      'Not a registered agent / not advice: ClearCompliance is not a registered tax agent, BAS agent, financial adviser or legal practitioner. The software is a record-keeping and calculation tool only and does not provide tax, financial or legal advice (see the Disclaimer above). You remain responsible for all lodgments and payments to the ATO.',
+      '[DRAFT — No tax-agent or BAS-agent registration is asserted by this template. Confirm the operator's actual registration status and the legal character of all product features with Australian counsel before publication. The software does not lodge BAS/STP with the ATO in the current build.]',
       'Trial nature and no payments: during the trial the product operates in simulation mode and does not move real money or lodge to ATO production. The app takes no payment from you for the app itself; any separate ClearLearn course purchase is governed by its own checkout terms.',
       'Accounts and security: you are responsible for safeguarding your credentials and for activity under your account. Notify us promptly of any unauthorised use.',
       'Intellectual property: we and our licensors own all rights in the software. No rights are granted except the limited licence above.',
@@ -161,10 +161,10 @@ export function LegalPage() {
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
                 The Privacy Policy, Terms of Use and Trial Participation Agreement below are DRAFT
-                templates tailored to this trial (Australian jurisdiction, TFN/APP handling,
-                simulated money, not-advice positioning). They must be reviewed, completed (entity,
-                ABN, address, data-store regions, governing-law State) and approved by a qualified
-                Australian solicitor and privacy practitioner before any public signup. They are not
+                templates. The proposed operator is a sole trader and the legal name, ABN, registered
+                business name, IP owner, privacy contact, data-store regions and subprocessors remain
+                unconfirmed. They must be completed and reviewed by an Australian solicitor and
+                privacy practitioner before any public signup or collection of live personal data. They are not
                 legal advice and are not represented as legally compliant as-is.
               </p>
             </div>

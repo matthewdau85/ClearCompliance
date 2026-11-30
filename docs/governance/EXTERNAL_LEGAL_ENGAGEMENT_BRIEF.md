@@ -231,15 +231,15 @@ ClearCompliance does NOT:
 
 Internal assessment: `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` (Document ID: TASA-001, v2.0, dated 25 February 2026).
 
-Internal preliminary conclusion: ClearCompliance is a software tool within the meaning of TPB(I) 09/2014, analogous to Xero and MYOB. It applies deterministic ATO-published rates to user-provided data and does not exercise professional judgment. BAS is prepared for user review only; the user (or their registered agent) must independently review and lodge via ATO channels.
+No legal conclusion is adopted. The earlier internal assessment is issue-spotting only and does not establish that the product is a software tool outside TASA. The TPB guidance, current features, AI outputs, degree of personalisation, workflow, representations, customer arrangements and actual operating conduct require specialist counsel review. Disclaimers and user review do not determine the legal characterisation.
 
 ### 6.3 Specific Questions for Counsel
 
 1. Does automated BAS field population from ledger data (applying statutory GST, PAYGW, and PAYGI formulas to source data) constitute "ascertaining liabilities, obligations, or entitlements" under s90-5(1) of TASA? The platform populates BAS fields G1-G20, W1-W5, T1-T9, and F1-F4 automatically.
 
-2. If SBR2 lodgment is implemented (currently sandbox-only, user-initiated), does the act of transmitting a user-reviewed and approved BAS to the ATO via SBR2 on the user's behalf constitute providing a "BAS service" under s90-10?
+2. SBR submission is disabled in the current build. If any future SBR2 transmission is proposed, would transmitting a user-reviewed and approved BAS to the ATO on the user's behalf constitute a BAS service under s90-10, and what registrations or arrangements would be required?
 
-3. Does the AI compliance chatbot -- which answers natural language questions about tax obligations using Claude API with a factual-only system prompt and mandatory "general information only, not tax advice" disclaimer -- constitute providing a "tax agent service" by virtue of providing information that users "can reasonably be expected to rely on" for satisfying tax obligations (s90-5(1)(c))?
+3. The AI tax-facing assistant is disabled by default. If enabled, could its use of organisation financial context and responses to user-specific tax questions constitute a tax agent service under s90-5(1)(c)? A factual-only system prompt and disclaimer should not be assumed to determine the outcome.
 
 4. Does the ClearLearn education module (20 courses across 4 modules covering tax debt prevention, platform mastery, tax fundamentals, and compliance best practices) create a risk of being characterised as providing tax agent services, given that it educates users on how to satisfy tax obligations?
 

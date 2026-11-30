@@ -33,15 +33,15 @@
 | # | SSAM Domain | Status | Evidence |
 |---|-------------|--------|----------|
 | 1 | OAuth 2.0 Authentication | **NOT INDEPENDENTLY VERIFIED** | Xero PKCE implementation verified in codebase |
-| 2 | Encryption at Rest and in Transit | **PASS** | AES-256-GCM + TLS 1.2+ + KMS |
-| 3 | OWASP Top 10 Mitigation | **PASS** | Zod validation, Prisma ORM, CSP, rate limiting |
-| 4 | AU/NZ Data Hosting | **PASS** | AWS ap-southeast-2 (Sydney), Terraform IaC |
-| 5 | Immutable Audit Logs (1yr+) | **PASS** | 7-year retention, Prisma middleware enforcement |
-| 6 | Monitoring and Threat Detection | **PASS** | CloudWatch, Pino, Sentry, AI anomaly detection |
-| 7 | Server Hardening | **PASS** | Alpine Docker, non-root, Fargate, private subnets |
-| 8 | Minimum Data Access | **PASS** | 6 roles, 49 actions, 34 tenant-scoped models |
-| 9 | Breach Reporting (30 days) | **PASS** | Incident response plan, OAIC compliance |
-| 10 | Annual Self-Assessment | **PASS** | This document |
+| 2 | Encryption at Rest and in Transit | **NOT INDEPENDENTLY VERIFIED** | AES-256-GCM + TLS 1.2+ + KMS |
+| 3 | OWASP Top 10 Mitigation | **NOT INDEPENDENTLY VERIFIED** | Zod validation, Prisma ORM, CSP, rate limiting |
+| 4 | AU/NZ Data Hosting | **NOT INDEPENDENTLY VERIFIED** | AWS ap-southeast-2 (Sydney), Terraform IaC |
+| 5 | Immutable Audit Logs (1yr+) | **NOT INDEPENDENTLY VERIFIED** | 7-year retention, Prisma middleware enforcement |
+| 6 | Monitoring and Threat Detection | **NOT INDEPENDENTLY VERIFIED** | CloudWatch, Pino, Sentry, AI anomaly detection |
+| 7 | Server Hardening | **NOT INDEPENDENTLY VERIFIED** | Alpine Docker, non-root, Fargate, private subnets |
+| 8 | Minimum Data Access | **NOT INDEPENDENTLY VERIFIED** | 6 roles, 49 actions, 34 tenant-scoped models |
+| 9 | Breach Reporting (30 days) | **NOT INDEPENDENTLY VERIFIED** | Incident response plan, OAIC compliance |
+| 10 | Annual Self-Assessment | **NOT INDEPENDENTLY VERIFIED** | This document |
 
 ---
 
@@ -186,7 +186,7 @@ All data must be encrypted in transit using TLS 1.2 or higher. All sensitive dat
 | Secrets Manager integration | `infra/terraform/environments/production/main.tf` (lines 289-302) |
 | Production fail-fast for EVIDENCE_SIGNING_KEY | `apps/api-gateway/src/server.ts` (lines 52-59) |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -247,7 +247,7 @@ Custom rate limiting middleware (`apps/api-gateway/src/middleware/rateLimit.ts`)
 | Sentry integration (scrubs auth headers) | `apps/api-gateway/src/server.ts` (lines 80-95) |
 | Dependabot configuration | `.github/dependabot.yml` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -259,7 +259,7 @@ All customer data must be hosted within Australia or New Zealand. Data must not 
 
 ### Implementation
 
-ClearCompliance is designed and configured for exclusive deployment within the AWS `ap-southeast-2` (Sydney, Australia) region.
+Architecture documentation references AWS ap-southeast-2 (Sydney), but the actual deployed environment, backup locations, logs, disaster-recovery copies, provider support access and subprocessors have not been independently verified. Do not claim AU/NZ-only processing until evidence is obtained.
 
 **Infrastructure Configuration:**
 
@@ -293,7 +293,7 @@ The ClearCompliance desktop application (Electron) stores all data locally on th
 
 **Third-Party Data Flows:**
 
-- Xero API calls: Xero's AU API endpoints are hosted in Australia
+- Xero API calls: provider endpoint locations and support access must be verified; do not assume all data remains within AU/NZ
 - No data is transmitted to non-AU/NZ services
 - Sentry error reporting is configured to scrub sensitive data (auth headers, cookies) before transmission
 
@@ -309,7 +309,7 @@ The ClearCompliance desktop application (Electron) stores all data locally on th
 | Desktop app embedded DB | `desktop-app/main.js` |
 | AWS deployment & architecture | `docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -389,7 +389,7 @@ Per the Data Retention Policy (`docs/governance/data-retention-policy.md`), audi
 | Data retention policy (7 years) | `docs/governance/data-retention-policy.md` |
 | Audit routes | `apps/api-gateway/src/routes/audit.ts` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -474,7 +474,7 @@ ClearCompliance includes built-in AI anomaly detection:
 | Request logger middleware | `apps/api-gateway/src/middleware/requestLogger.ts` |
 | Incident response plan | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -550,7 +550,7 @@ The Terraform VPC module (`infra/terraform/modules/vpc/main.tf`) implements a th
 | ECR image scanning and immutable tags | `infra/terraform/environments/production/main.tf` (lines 95-103) |
 | Body size limit | `apps/api-gateway/src/server.ts` (line 101) |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -633,7 +633,7 @@ if (isProduction) {
 | Customer data segregation policy | `docs/compliance/customer-data-segregation.md` |
 | Privacy impact assessment | `docs/compliance/privacy-impact-assessment.md` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -701,7 +701,7 @@ Immutable audit logs and hash-chained records ensure forensic evidence cannot be
 | Disaster recovery / BCP | `docs/governance/disaster-recovery-bcp.md` |
 | Immutable audit logs (forensic evidence) | `apps/api-gateway/src/services/auditLogService.ts` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -750,7 +750,7 @@ In addition to this annual self-assessment, ClearCompliance maintains continuous
 | ISO 27001 Statement of Applicability | -- | `docs/compliance/iso27001-soa.md` |
 | DSP OSF Mapping | -- | `docs/compliance/dsp-osf-mapping.md` |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -798,7 +798,7 @@ ClearCompliance's connector architecture (`packages/connectors/src/base.ts`) pro
 | **Builder Tier Certification** | Planned | QuickBooks Developer Portal registration to be completed |
 | **OAuth 2.0 Authentication** | Planned | QuickBooks connector to extend `OAuthConnector` base class |
 | **API Read/Write Classification** | Design ready | Connector capabilities (`canFetchTransactions`, `canPushEntries`) provide explicit read/write classification |
-| **Data Security Requirements** | Compliant | AES-256-GCM encryption, tenant isolation, and audit logging satisfy Intuit requirements |
+| **Data Security Requirements** | Not independently verified | AES-256-GCM encryption, tenant isolation, and audit logging satisfy Intuit requirements |
 | **Webhook Support** | Planned | Base webhook handler infrastructure in place |
 
 The existing `ConnectorCapabilities` interface provides a clear read/write classification system:

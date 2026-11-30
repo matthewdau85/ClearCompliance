@@ -55,6 +55,12 @@ The server-side AI_ENABLED gate remains disabled by default. If AI features are 
 
 Internal BAS recording is not an ATO lodgment and is not payment. Automatic payment remains disabled until a separate mandate, payee/account verification, amount confirmation, step-up authentication, cancellation/revocation and payment-status reconciliation workflow is implemented and tested.
 
+## Supporting legal and assurance documents
+
+The repository's privacy notice, legal page, DSP OSF mapping, DSPANZ SSAM self-assessment, external legal engagement brief and NDA template have been revised on the remediation branch to remove unverified company identity, cross-border and compliance/privilege claims. They remain drafts and must not be published, submitted or executed until the operator's sole-trader legal identity and ABN, registered business name, IP owner, privacy contact, actual providers/regions and external legal review are confirmed.
+
+Historical "Compliant", "PASS", Australia-only hosting and privileged-status assertions are not evidence of ATO, DSPANZ or third-party approval. Treat them as withdrawn pending verification.
+
 ## Evidence and limitations
 
 This change is code-level containment only. It does not establish:
