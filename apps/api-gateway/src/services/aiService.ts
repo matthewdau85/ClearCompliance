@@ -12,9 +12,23 @@
  * 5. Compliance chatbot (Claude API with org context)
  *
  * @module @clearcompliance/api-gateway
+ *
+ * ⚠️  FIRST-PARTY ANTHROPIC (US) PATH — FLAGGED, NOT DELETED.
+ * The Claude API calls below send client data to Anthropic in the USA
+ * (ANTHROPIC_API_URL). This is the live first-party AI path in code; it
+ * is OFF by default (AI_ENABLED=false — the routes refuse to serve AI
+ * when it is off) and gated per-organisation by APP 8 consent
+ * (POST /ai/consent). It is NOT the Bedrock AU path: three Bedrock
+ * clients exist in three UNMERGED trees and must be reconciled to ONE
+ * before any of them merges — see
+ * docs/assessments/AI_US_PATH_AND_BEDROCK.md. Do not present this path
+ * as AU-hosted, de-identified, or per-client consented: it is none of
+ * those. Free-text inputs are sanitised for TFN-like patterns before
+ * transmission (utils/aiSanitize.ts) — a backstop, not a guarantee.
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { sanitizeText, sanitizeForAi } from '../utils/aiSanitize.js';
 
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
 
@@ -468,7 +482,11 @@ Respond with ONLY a JSON object:
   "reasoning": "brief explanation"
 }`;
 
-    const response = await callClaudeAPI(apiKey, systemPrompt, JSON.stringify(transaction));
+    // Structural sanitise BEFORE stringifying: numbers (amountCents) are
+    // never touched; free-text fields (description, reference) are masked
+    // for TFN-like patterns. callClaudeAPI sanitises again as a backstop.
+    const safeTransaction = sanitizeForAi(transaction).value;
+    const response = await callClaudeAPI(apiKey, systemPrompt, JSON.stringify(safeTransaction));
 
     try {
       return JSON.parse(response);
@@ -750,11 +768,38 @@ async function callClaudeAPI(
   userMessage?: string,
   messages?: Array<{ role: 'user' | 'assistant'; content: string }>,
 ): Promise<string> {
+  // SINGLE CHOKE POINT for outbound free text: mask TFN-like patterns in
+  // the user message and in every history message before anything leaves
+  // Australia. The system prompt (structured org data, consented) is NOT
+  // rewritten here. Redactions are counted and warned about (count only —
+  // never the text). Pattern-based, not a guarantee: see utils/aiSanitize.ts.
+  let redacted = 0;
+  let safeUserMessage = userMessage;
+  if (safeUserMessage !== undefined) {
+    const result = sanitizeText(safeUserMessage);
+    safeUserMessage = result.text;
+    redacted += result.redactedCount;
+  }
+  let safeMessages = messages;
+  if (safeMessages) {
+    safeMessages = safeMessages.map((m) => {
+      const result = sanitizeText(m.content);
+      redacted += result.redactedCount;
+      return { ...m, content: result.text };
+    });
+  }
+  if (redacted > 0) {
+    console.warn(
+      `[AI] Redacted ${redacted} TFN-like pattern(s) from an outbound Anthropic request. ` +
+        'The sender typed something shaped like a TFN; remind them not to enter TFNs into AI chat.',
+    );
+  }
+
   const body: Record<string, unknown> = {
     model: 'claude-sonnet-4-5-20250929',
     max_tokens: 2048,
     system: systemPrompt,
-    messages: messages ?? [{ role: 'user', content: userMessage }],
+    messages: safeMessages ?? [{ role: 'user', content: safeUserMessage }],
   };
 
   const response = await fetch(ANTHROPIC_API_URL, {
