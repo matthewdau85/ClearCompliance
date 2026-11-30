@@ -905,8 +905,8 @@ model BasReturn {
   // Reporting mode (FULL or SIMPLER)
   reportingMode    String   @default("FULL")
 
-  // Auto-pay option
-  autoPayOnLodge   Boolean  @default(true)
+  // Disabled until a separate payment mandate and confirmation workflow exists
+  autoPayOnLodge   Boolean  @default(false)
 
   // Lodgment tracking
   lodgedAt           DateTime? @db.Timestamptz
