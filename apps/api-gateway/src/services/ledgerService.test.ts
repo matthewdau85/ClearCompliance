@@ -12,6 +12,7 @@ import goldenFixture from '../../../../fixtures/ledger/golden-v1.json';
 
 // Mock transaction context
 const mockTx = {
+  $executeRaw: vi.fn().mockResolvedValue(0),
   period: { findFirst: vi.fn() },
   account: { findFirst: vi.fn(), findMany: vi.fn() },
   ledgerEntry: { create: vi.fn(), findMany: vi.fn() },
@@ -70,6 +71,48 @@ describe('LedgerService', () => {
       expect((result.body as any).entry.id).toBe('entry-1');
       expect(mockTx.ledgerEntry.create).toHaveBeenCalled();
       expect(mockTx.idempotencyRecord.create).toHaveBeenCalled();
+    });
+
+    it('acquires the per-org advisory lock before any ledger query', async () => {
+      vi.mocked(mockTx.idempotencyRecord.findUnique).mockResolvedValue(null);
+      vi.mocked(mockTx.period.findFirst).mockResolvedValue({
+        id: 'period-1',
+        status: 'OPEN',
+      } as any);
+      vi.mocked(mockTx.account.findFirst).mockResolvedValue({
+        id: 'acc-1',
+        isDesignatedTaxAccount: false,
+      } as any);
+      vi.mocked(mockTx.ledgerEntry.create).mockResolvedValue({
+        id: 'entry-1',
+      } as any);
+      vi.mocked(mockTx.idempotencyRecord.create).mockResolvedValue({
+        id: 'idem-1',
+      } as any);
+
+      await service.postEntry(
+        'org-1',
+        'acc-1',
+        'period-1',
+        'FUNDING_ALLOCATED',
+        100000,
+        'Test entry',
+        null,
+        null,
+      );
+
+      // One advisory lock, org-keyed, as the first statement: concurrent
+      // posts for the same org serialise; posts for different orgs do not
+      // block each other (hashtext(orgId) is the lock key).
+      expect(mockTx.$executeRaw).toHaveBeenCalledTimes(1);
+      const firstCall = vi.mocked(mockTx.$executeRaw).mock.calls[0]!;
+      expect(String(firstCall[0][0])).toContain('pg_advisory_xact_lock');
+      expect(firstCall[1]).toBe('org-1');
+      expect(
+        vi.mocked(mockTx.$executeRaw).mock.invocationCallOrder[0]!,
+      ).toBeLessThan(
+        vi.mocked(mockTx.ledgerEntry.create).mock.invocationCallOrder[0]!,
+      );
     });
 
     it('should reject non-integer amount', async () => {
