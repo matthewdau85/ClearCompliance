@@ -1,3 +1,12 @@
+> [!WARNING]
+> **HISTORICAL SECURITY ARCHITECTURE — CONTROL CLAIMS REQUIRE REVALIDATION.**
+>
+> This document contains “PASS” and “implemented” assertions for RLS, tenant isolation and MFA. The 30 November 2026 technical audit identified fail-open RLS policies and unresolved authentication/tenant-isolation weaknesses. Do not rely on this document as evidence that those controls currently operate. Reconcile every claim against the current code, real PostgreSQL tests and deployed configuration.
+>
+> Current technical audit: docs/assessments/SECURITY_AUDIT_2026-11-30.md. Current ATO evidence register: docs/dsp/02-OSF-EVIDENCE-REGISTER.md.
+>
+> ---
+>
 # Security Architecture
 
 **Document ID:** SA-001

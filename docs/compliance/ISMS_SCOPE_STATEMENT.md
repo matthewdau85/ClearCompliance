@@ -1,3 +1,5 @@
+> **CONTROL NOTICE — LEGACY ORGANISATIONAL SCOPE, NOT AN APPROVED CURRENT ISMS SCOPE (30 November 2026).** This statement identifies ClearCompliance Pty Ltd and assigns roles, headcount, hosting and system facts that have not been verified for the proposed sole-trader applicant or current deployment. Do not use it as certification evidence until the legal entity, actual personnel, production architecture and control operation have been corrected and approved. See [docs/ato-dsp-pack/README.md](../ato-dsp-pack/README.md).
+
 # ISMS Scope Statement
 
 > **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
