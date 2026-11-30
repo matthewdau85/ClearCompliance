@@ -13,7 +13,7 @@
 1. **Security audit/remediation:** PRs #177–#180 remain open and must be rechecked against current CI before merge. No production deployment or ATO connection is authorised.
 2. **CI baseline:** PR #178 is not considered complete until all required jobs pass. Do not weaken checks to obtain a green result.
 3. **Connector tenant isolation:** PR #180 contains targeted tenant-scoped connector write changes; verify CI and tests before merge.
-4. **ATO DSP application pack:** Draft pack is being prepared under `docs/ato-dsp-pack/`. The pack is not submitted to the ATO and does not evidence ATO approval.
+4. **ATO DSP application pack:** Draft pack is in PR #181 under `docs/ato-dsp-pack/`. The pack is not submitted to the ATO and does not evidence ATO approval.
 5. **Applicant identity:** Proposed applicant is Matthew Donovan as sole trader under ABN 88 530 452 016; verify current ABR details and ClearCompliance business-name registration before portal submission.
 6. **Prior ATO reference:** DSPPT-53522 was under The Elite Vending Bros Pty Ltd and is historical. DPO advised on 26 November 2026 that portal access should work if a new registration ticket is raised.
 
