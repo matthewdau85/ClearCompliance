@@ -139,4 +139,19 @@ describe('ConnectorCredentialService', () => {
     expect(tx.connectorCredential.updateMany).not.toHaveBeenCalled();
   });
 
+  it('scopes decrypted credential reads by organisation', async () => {
+    prisma.connectorCredential.findFirst.mockResolvedValue(null as any);
+
+    await expect(
+      service.getDecryptedSecret('org-A', 'credential-owned-by-org-B'),
+    ).rejects.toThrow('Connector credential not found');
+
+    expect(prisma.connectorCredential.findFirst).toHaveBeenCalledWith({
+      where: {
+        id: 'credential-owned-by-org-B',
+        organisationId: 'org-A',
+      },
+    });
+  });
+
 });
