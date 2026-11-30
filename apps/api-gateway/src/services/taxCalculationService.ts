@@ -82,6 +82,14 @@ export interface CalculateTaxInput {
     medicareCategory?: 'full' | 'half' | 'exempt';
     /** Whether taxpayer has private health insurance */
     hasPrivateHealthInsurance?: boolean;
+    /** Medicare household tested: 'single' (own income) or 'family' (combined income) */
+    medicareHousehold?: 'single' | 'family';
+    /** Medicare: number of dependent children or students (family only) */
+    medicareDependants?: number;
+    /** Medicare: entitled to the seniors and pensioners tax offset (SAPTO) */
+    medicareSaptoEligible?: boolean;
+    /** Medicare: combined family taxable income in cents (family only) */
+    medicareFamilyIncomeCents?: number;
     /** PAYGI calculation method */
     paygiMethod?: 'rate' | 'amount';
     /** Instalment rate as decimal (for rate method) */
@@ -399,6 +407,10 @@ export class TaxCalculationService {
       annualIncomeCents: input.amountCents,
       category: input.options?.medicareCategory ?? 'full',
       hasPrivateHealthInsurance: input.options?.hasPrivateHealthInsurance,
+      household: input.options?.medicareHousehold,
+      dependants: input.options?.medicareDependants,
+      saptoEligible: input.options?.medicareSaptoEligible,
+      familyIncomeCents: input.options?.medicareFamilyIncomeCents,
     });
 
     return {
@@ -416,6 +428,11 @@ export class TaxCalculationService {
         surchargeRate: result.surchargeRate,
         shadeInApplied: result.shadeInApplied,
         category: result.category,
+        household: result.household,
+        dependants: result.dependants,
+        familyIncomeCents: result.familyIncomeCents,
+        lowerThresholdCents: result.lowerThresholdCents,
+        upperThresholdCents: result.upperThresholdCents,
       },
     };
   }

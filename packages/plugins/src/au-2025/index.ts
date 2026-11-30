@@ -375,19 +375,48 @@ const fbtConfig: FbtConfig = {
 
 // =============================================================================
 // Medicare Levy Configuration (2025-26)
+//
+// Figures are the ENACTED 2025-26 thresholds. The March 2025 Budget first
+// set singles at $27,222 / $34,027 and families at $45,907 / $57,383, but
+// the Treasury Laws Amendment (Tax Reform No. 1) Act 2026 (Royal Assent
+// 26 June 2026) retrospectively increased all low-income thresholds by
+// 2.9% for 2025-26. The pre-increase figures are WRONG for 2025-26 returns
+// and were what this config carried until Nov 2026 — see ATO "Medicare
+// levy" low-income thresholds and "Medicare levy surcharge income,
+// thresholds and rates" (2025-26 table). Upper thresholds are the ATO's
+// published whole-dollar figures (lower x 1.25, truncated), not computed.
 // =============================================================================
 
 const medicareLevyConfig: MedicareLevyConfig = {
   standardRate: 0.02,
   halfRate: 0.01,
-  lowIncomeThresholdCents: 2722200, // $27,222 (2025-26)
-  upperShadeInThresholdCents: 3402700, // $34,027 (2025-26)
+  lowIncomeThresholdCents: 2801100, // $28,011 (2025-26, enacted)
+  upperShadeInThresholdCents: 3501300, // $35,013 (2025-26, enacted)
   shadeInRate: 0.1, // 10c per $1 above lower threshold
   surchargeThresholds: [
-    { minAnnualCents: 9300100, rate: 0.01 }, // $93,001+ — Tier 1 (1%)
-    { minAnnualCents: 10800100, rate: 0.0125 }, // $108,001+ — Tier 2 (1.25%)
-    { minAnnualCents: 14400100, rate: 0.015 }, // $144,001+ — Tier 3 (1.5%)
+    { minAnnualCents: 10100100, rate: 0.01 }, // $101,001+ — Tier 1 (1%), 2025-26
+    { minAnnualCents: 11800100, rate: 0.0125 }, // $118,001+ — Tier 2 (1.25%)
+    { minAnnualCents: 15800100, rate: 0.015 }, // $158,001+ — Tier 3 (1.5%)
   ],
+  // Family thresholds (Medicare Levy Act 1986 s 8), no children; +$4,338
+  // lower / +$5,423 upper per dependent child or student.
+  familyLowIncomeThresholdCents: 4723800, // $47,238
+  familyUpperShadeInThresholdCents: 5904700, // $59,047
+  familyLowIncomePerChildCents: 433800, // $4,338
+  familyUpperPerChildCents: 542300, // $5,423
+  // Seniors and pensioners (SAPTO-eligible) thresholds.
+  saptoSingleLowIncomeThresholdCents: 4426800, // $44,268
+  saptoSingleUpperThresholdCents: 5533500, // $55,335
+  saptoFamilyLowIncomeThresholdCents: 6162300, // $61,623
+  saptoFamilyUpperThresholdCents: 7702800, // $77,028
+  // Family surcharge tiers (combined family income for MLS purposes);
+  // each tier threshold rises $1,500 per MLS dependent child after the first.
+  surchargeThresholdsFamily: [
+    { minAnnualCents: 20200100, rate: 0.01 }, // $202,001+ — Tier 1 (1%)
+    { minAnnualCents: 23600100, rate: 0.0125 }, // $236,001+ — Tier 2 (1.25%)
+    { minAnnualCents: 31600100, rate: 0.015 }, // $316,001+ — Tier 3 (1.5%)
+  ],
+  surchargeFamilyPerChildAfterFirstCents: 150000, // $1,500
   effectiveFrom: '2025-07-01',
 };
 

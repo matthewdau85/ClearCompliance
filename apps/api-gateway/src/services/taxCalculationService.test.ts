@@ -403,7 +403,7 @@ describe('TaxCalculationService', () => {
       expect(result.details.shadeInApplied).toBe(false);
     });
 
-    it('should apply shade-in for income between $27,222 and $34,027', async () => {
+    it('should apply shade-in for income between $28,011 and $35,013', async () => {
       const result = await service.calculate({
         taxType: 'MEDICARE',
         amountCents: 3000000, // $30,000
@@ -417,7 +417,7 @@ describe('TaxCalculationService', () => {
       expect(result.taxAmountCents).toBeLessThan(60000); // Less than full 2%
     });
 
-    it('should return zero levy below $27,222', async () => {
+    it('should return zero levy below $28,011', async () => {
       const result = await service.calculate({
         taxType: 'MEDICARE',
         amountCents: 2500000, // $25,000
@@ -428,16 +428,51 @@ describe('TaxCalculationService', () => {
       expect(result.taxAmountCents).toBe(0);
     });
 
-    it('should apply surcharge for income above $93,001 without PHI', async () => {
+    it('should apply surcharge for income above $101,001 without PHI', async () => {
       const result = await service.calculate({
         taxType: 'MEDICARE',
-        amountCents: 10000000, // $100,000
+        amountCents: 11000000, // $110,000
         effectiveDate: new Date('2025-08-15'),
         options: { medicareCategory: 'full', hasPrivateHealthInsurance: false },
       });
 
-      expect(result.details.surchargeCents).toBeGreaterThan(0);
+      expect(result.details.surchargeCents).toBe(110000); // 1% of $110,000
       expect(result.details.surchargeRate).toBe(0.01); // Tier 1
+    });
+  });
+
+  describe('2025-26 Medicare Levy — families', () => {
+    it('should test a family on combined income, apportioned by share', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 3000000, // $30,000 individual
+        effectiveDate: new Date('2025-08-15'),
+        options: {
+          medicareCategory: 'full',
+          medicareHousehold: 'family',
+          medicareFamilyIncomeCents: 5000000, // $50,000 combined
+        },
+      });
+      expect(result.pluginId).toBe('au-2025');
+      expect(result.details.household).toBe('family');
+      expect(result.details.lowerThresholdCents).toBe(4723800);
+      expect(result.taxAmountCents).toBe(16572); // $165.72 apportioned shade-in
+    });
+
+    it('should apply family surcharge tiers on combined income', async () => {
+      const result = await service.calculate({
+        taxType: 'MEDICARE',
+        amountCents: 12000000, // $120,000 individual
+        effectiveDate: new Date('2025-08-15'),
+        options: {
+          medicareCategory: 'full',
+          medicareHousehold: 'family',
+          medicareFamilyIncomeCents: 21000000, // $210,000 combined
+          hasPrivateHealthInsurance: false,
+        },
+      });
+      expect(result.details.surchargeRate).toBe(0.01);
+      expect(result.details.surchargeCents).toBe(120000);
     });
   });
 
