@@ -16,6 +16,9 @@
 | ATO — DSP OSF overview | https://softwaredevelopers.ato.gov.au/operational_framework | Page checked 30 November 2026 | Purpose of OSF and current questionnaire requirement |
 | ATO — Quick start guide for OS4DSP | https://softwaredevelopers.ato.gov.au/sites/default/files/2024-12/Quick_start_guide_OS4DSPs_December_2024.pdf | December 2024 guide | Registration, myID/RAM and portal forms |
 | ABN Lookup | https://abr.business.gov.au/ | Page checked 30 November 2026 | Public ABN status, entity type and registered business name verification |
+| TPB — DSPs and TASA (TPB(GS) 14/2011) | https://www.tpb.gov.au/tpb-gs-14-2011-digital-service-providers-and-tax-agent-services-act-2009 | Last updated 30 April 2026 | Software-only versus tax agent/BAS agent service boundary and required verification workflow |
+| TPB — What is a BAS service? (TPB(GS) 43/2023) | https://www.tpb.gov.au/tpb-gs-43-2023-what-is-bas-service | Last modified 30 April 2026 | BAS service definition and fact-specific examples |
+| Tax Agent Services Act 2009 (current compilation) | https://www.legislation.gov.au/C2009A00013/2026-10-01/2026-10-01/text/original/epub/OEBPS/document_1/document_1.html | Compilation 1 October 2026 | Current statutory definitions and registration requirement |
 
 ## ATO correspondence
 
