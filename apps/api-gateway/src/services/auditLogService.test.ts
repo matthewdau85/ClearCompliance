@@ -452,6 +452,77 @@ describe('AuditLogService', () => {
       expect(result.brokenAt?.expectedHash).toBe(correctHash);
       expect(result.brokenAt?.actualHash).toBe('tampered_hash');
     });
+
+    it('should detect a tampered changes payload (hash mismatch via JSON.parse)', async () => {
+      // Event 1 is valid. Event 2 was hashed with changes
+      // { name: { old: 'Old', new: 'New' } }, but the stored changes JSON
+      // was later altered to 'Tampered' — the recomputed hash no longer
+      // matches currentHash, so verification must fail at audit_2. This
+      // exercises the JSON.parse(changes) branch of verifyChain, which the
+      // other negative tests (null changes) do not cover.
+      const event1Fields = {
+        organisationId: 'org_1',
+        entityType: 'Account',
+        entityId: 'acc_1',
+        action: 'CREATE',
+        actorUserId: 'user_1',
+        requestId: null,
+        changes: null,
+        metadata: null,
+        previousHash: null,
+      };
+      const hash1 = sha256(canonicalJson(event1Fields));
+
+      prisma.auditLog.findMany.mockResolvedValue([
+        {
+          id: 'audit_1',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'CREATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: null,
+          currentHash: hash1,
+          changes: null,
+          metadata: null,
+          createdAt: new Date('2026-01-01'),
+        },
+        {
+          id: 'audit_2',
+          organisationId: 'org_1',
+          entityType: 'Account',
+          entityId: 'acc_1',
+          action: 'UPDATE',
+          actorUserId: 'user_1',
+          requestId: null,
+          previousHash: hash1,
+          // currentHash was computed over changes { new: 'New' }; the
+          // stored payload now says 'Tampered'.
+          currentHash: sha256(
+            canonicalJson({
+              organisationId: 'org_1',
+              entityType: 'Account',
+              entityId: 'acc_1',
+              action: 'UPDATE',
+              actorUserId: 'user_1',
+              requestId: null,
+              changes: { name: { old: 'Old', new: 'New' } },
+              metadata: null,
+              previousHash: hash1,
+            }),
+          ),
+          changes: JSON.stringify({ name: { old: 'Old', new: 'Tampered' } }),
+          metadata: null,
+          createdAt: new Date('2026-01-02'),
+        },
+      ]);
+
+      const result = await service.verifyChain('org_1');
+
+      expect(result.valid).toBe(false);
+      expect(result.brokenAt?.eventId).toBe('audit_2');
+    });
   });
 
   describe('getAuditLog', () => {

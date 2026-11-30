@@ -64,6 +64,19 @@ export class LedgerService {
   ): Promise<{ statusCode: number; body: unknown }> {
     // Wrap in transaction for atomicity
     return this.prisma.$transaction(async (tx) => {
+      // Serialize concurrent posts for this organisation (same pattern as
+      // AuditLogService.emitAuditEventInTx). WITHOUT this lock, two
+      // concurrent posts for one org can interleave their idempotency and
+      // balance reads and produce ledger states the evidence rootHash was
+      // not computed over — a fork in the chain the evidence packs sign
+      // over. pg_advisory_xact_lock is transaction-scoped: it releases at
+      // COMMIT/ROLLBACK and cannot leak to another pooled connection.
+      // NOTE: the RLS PR adds a SET LOCAL for app.current_org as the first
+      // statement of this same transaction; on rebase, the lock stays
+      // first and SET LOCAL follows it (order between them does not
+      // matter — both must precede any tenant query).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organisationId}))`;
+
       // 1. Check for duplicate request
       const idempotencyService = new IdempotencyService(tx);
       const requestBody = {
