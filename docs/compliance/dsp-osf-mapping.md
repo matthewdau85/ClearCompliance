@@ -17,7 +17,7 @@ This is a preliminary internal mapping of selected ClearCompliance project contr
 ## 2. Assessment Methodology
 
 Each DSP OSF domain is assessed against:
-- **Implemented controls** — Technical and administrative controls in production
+- **Implemented controls** — Controls whose operation in the actual production environment has been evidenced and independently checked
 - **Evidence references** — Source code, configuration, documentation, and test artefacts
 - **Evidence status** — Implemented (evidence verified), Partially implemented, Not implemented, or Not applicable; no status is final until independently checked
 - **Gap and remediation** — Identified gaps with planned remediation actions
@@ -177,7 +177,7 @@ Each DSP OSF domain is assessed against:
 | Privacy impact assessment | Data inventory, risk assessment, APPs | PIA-001 | Not independently verified |
 | Data retention policy | Schedules per data class + destruction | DRP-001 | Not independently verified |
 | Data minimisation | Tax-necessary data only (APP 3) | PP-001 s6.3, PIA s3 | Not independently verified |
-| Cross-border disclosure | All data stored in Australian jurisdiction (APP 8) | PP-001 Section 5 | Not independently verified |
+| Cross-border disclosure | Provider, data-region and support-access inventory; Anthropic USA disclosure if AI enabled; APP 8 assessment required | PP-001 Section 5 | Not independently verified |
 | Breach notification | NDB scheme compliance documented | PP-001 Section 9 | Not independently verified |
 | Consent and rights | Access (APP 12), correction (APP 13), complaints process | PP-001 Section 8 | Not independently verified |
 

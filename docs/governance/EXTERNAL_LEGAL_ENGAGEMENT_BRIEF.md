@@ -229,7 +229,7 @@ ClearCompliance does NOT:
 
 ### 6.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` (Document ID: TASA-001, v2.0, dated 25 February 2026).
+Current working reference: `docs/governance/TASA_TPB_REMEDIATION.md`. The earlier brief referenced a separate TASA-001 assessment file that was not located in the current branch; do not rely on that reference until the source document is retrieved and verified.
 
 No legal conclusion is adopted. The earlier internal assessment is issue-spotting only and does not establish that the product is a software tool outside TASA. The TPB guidance, current features, AI outputs, degree of personalisation, workflow, representations, customer arrangements and actual operating conduct require specialist counsel review. Disclaimers and user review do not determine the legal characterisation.
 
@@ -347,7 +347,7 @@ Fee arrangements should be agreed on a fixed-fee or capped-fee basis where possi
 
 ### 8.3 Sequencing
 
-Opinions A1, A2, and A3 should be commissioned simultaneously from Firm 1, as the payment and trust account analysis is shared across all three. Opinion A4 can be commissioned in parallel from Firm 2.
+Commission opinions based on the features actually proposed for release. Payment and trust-account functions are currently disabled or simulation-only; any historic prototype or future roadmap feature should be analysed separately from the current product. The engagement sequence and firms remain to be selected.
 
 ---
 
@@ -367,7 +367,7 @@ For each opinion, ClearCompliance expects the following deliverables:
 | Conditions | Any conditions or limitations on the conclusion (e.g., "provided the platform continues to operate as described") |
 | Risk assessment | Assessment of residual regulatory risk for each feature analysed |
 | Recommendations | Practical recommendations for maintaining or strengthening the platform's regulatory position |
-| Reliance | Statement on who may rely on the opinion (ClearCompliance, its directors, nominated third parties) |
+| Reliance | State the verified contracting party and any expressly authorised reliance parties; do not assume a company or directors exist |
 
 ### 9.2 Secondary Deliverable: Remediation Guidance (if applicable)
 

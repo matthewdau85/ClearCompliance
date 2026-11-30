@@ -13,7 +13,7 @@ This document is a template and does not constitute legal advice. It must be rev
 **Party A:**
 [INSERT VERIFIED FULL LEGAL NAME OF SOLE TRADER OR OTHER CONTRACTING ENTITY]
 ABN/ACN: [INSERT VERIFIED NUMBER]
-Registered business name (if applicable): ClearCompliance
+Business/trading name (only if registered): [INSERT VERIFIED BUSINESS NAME; do not assume ClearCompliance is registered]
 Address: [TO BE INSERTED]
 ("Party A")
 
@@ -29,7 +29,7 @@ Each a "Party" and together the "Parties".
 
 ## RECITALS
 
-A. ClearCompliance has developed a proprietary Australian PAYG Management System (APGMS) platform for tax compliance automation, including features for real-time tax set-aside, BAS preparation, trust account management, and regulatory reporting (the "Platform").
+A. Party A is developing or operating a software product known as ClearCompliance, intended to support Australian PAYGW/GST record-keeping and BAS preparation (the "Platform"). The legal IP owner and the scope of any licensed rights must be verified separately. Any payment or trust-account functionality is prototype/simulation-only and is not offered as a live service.
 
 B. [COUNTERPARTY SHORT NAME] wishes to evaluate the Platform for potential use in its business operations and/or to explore a commercial partnership with ClearCompliance.
 

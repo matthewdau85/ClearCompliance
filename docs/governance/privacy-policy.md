@@ -131,7 +131,7 @@ You may request correction of personal information that is inaccurate, out of da
 
 ### 8.3 Complaints
 If you believe we have breached the APPs, you may lodge a complaint:
-1. Contact us at privacy@clearcompliance.example.com
+1. Contact us at [PRIVACY CONTACT EMAIL — INSERT AND VERIFY]
 2. We will acknowledge your complaint within 5 business days
 3. We will investigate and respond within 30 business days
 4. If unsatisfied, you may escalate to the Office of the Australian Information Commissioner (OAIC) at www.oaic.gov.au
@@ -162,9 +162,9 @@ We may update this Privacy Policy from time to time. Changes will be:
 
 For privacy enquiries, access requests, or complaints:
 
-**Privacy Officer**
-[SOLE TRADER LEGAL NAME — INSERT AFTER VERIFICATION]
-Email: privacy@clearcompliance.example.com
+**Privacy contact:** To be appointed
+**Proposed operator:** [SOLE TRADER LEGAL NAME] (ABN [INSERT VERIFIED ABN]) trading as [REGISTERED BUSINESS NAME, IF ANY]
+**Email:** [PRIVACY CONTACT EMAIL — INSERT AND VERIFY]
 
 For security vulnerabilities, see SECURITY.md.
 
