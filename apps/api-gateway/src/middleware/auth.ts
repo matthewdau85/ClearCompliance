@@ -26,6 +26,35 @@ import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 const config = loadConfigOrExit();
 const isProduction = config.nodeEnv === 'production';
 
+/**
+ * Header-based (mock) auth is allowed ONLY in development and test.
+ *
+ * SECURITY (Nov 2026): the old gate was "not production", so a staging host
+ * with NODE_ENV=staging (or any other non-production value) accepted
+ * X-Organisation-Id / X-User-Id headers as authentication — and with
+ * TRUST_AUTH_HEADERS=true it trusted X-User-Role straight from the header,
+ * a full auth bypass on any host that was not literally NODE_ENV=production.
+ * The gate is now an allow-list (development, test), not a denylist.
+ */
+export function isHeaderAuthAllowed(nodeEnv: string | undefined): boolean {
+  return nodeEnv === 'development' || nodeEnv === 'test';
+}
+
+/** Trust-headers mode is allowed only where header auth itself is allowed. */
+export function isTrustHeadersAllowed(nodeEnv: string | undefined): boolean {
+  return process.env.TRUST_AUTH_HEADERS === 'true' && isHeaderAuthAllowed(nodeEnv);
+}
+
+// Fail fast at startup: a host that sets TRUST_AUTH_HEADERS=true outside
+// development/test is misconfigured (or hostile) — refuse to start rather
+// than silently running with an auth bypass.
+if (process.env.TRUST_AUTH_HEADERS === 'true' && !isHeaderAuthAllowed(config.nodeEnv)) {
+  throw new Error(
+    'TRUST_AUTH_HEADERS=true is only allowed when NODE_ENV is development or test. ' +
+      `Refusing to start with NODE_ENV=${config.nodeEnv}: header-based auth would be a full auth bypass.`,
+  );
+}
+
 /** Session inactivity timeout in milliseconds (30 minutes) */
 const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
 
@@ -164,12 +193,15 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
     }
   }
 
-  // --- Path 2: Header-based mock auth (development/testing ONLY) ---
-  // SECURITY: Disabled in production — Bearer token is mandatory.
-  if (isProduction) {
+  // --- Path 2: Header-based mock auth (development/test ONLY) ---
+  // SECURITY: Disabled everywhere else — Bearer token is mandatory.
+  // The gate is an allow-list (development, test), NOT "not production":
+  // a staging host with NODE_ENV=staging must not accept header auth.
+  if (!isHeaderAuthAllowed(config.nodeEnv)) {
     return reply.status(401).send({
       error: 'Unauthorized',
-      message: 'Bearer token required. Header-based authentication is disabled in production.',
+      message:
+        'Bearer token required. Header-based authentication is disabled outside development/test.',
     });
   }
 
@@ -188,9 +220,10 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   }
 
   // --- Trust-headers mode: skip DB lookup, trust X-User-Role directly ---
-  // SECURITY: Only active when TRUST_AUTH_HEADERS=true AND not production.
-  // Used by test tooling (user-journey-sim) when no database is available.
-  const trustHeaders = process.env.TRUST_AUTH_HEADERS === 'true';
+  // SECURITY: Only active when TRUST_AUTH_HEADERS=true AND NODE_ENV is
+  // development or test (enforced at startup too — see above). Used by
+  // test tooling (user-journey-sim) when no database is available.
+  const trustHeaders = isTrustHeadersAllowed(config.nodeEnv);
   if (trustHeaders) {
     const role = (request.headers['x-user-role'] as string) || 'MEMBER';
     setTenantContext(orgId);

@@ -9,7 +9,9 @@ services:
     container_name: clearcompliance-db-dev
     environment:
       POSTGRES_USER: clearcompliance
-      POSTGRES_PASSWORD: clearcompliance
+      # No committed password, even for local dev: set POSTGRES_PASSWORD
+      # in .env (any local-only value). Compose fails clearly if unset.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: clearcompliance
     volumes:
       - postgres_data_dev:/var/lib/postgresql/data
