@@ -1,3 +1,5 @@
+> **CONTROL NOTICE — REQUIRES CURRENT ATO SOURCE REVALIDATION (30 November 2026).** This guide contains historical statements that may overstate the ATO registration, SBR, Product Register, certification and production access sequence. Do not rely on it as the current process or submit it to the ATO without review. The current applicant/entity and end-to-end pathway are controlled in [docs/ato-dsp-pack/README.md](../ato-dsp-pack/README.md).
+
 > [!WARNING]
 > **HISTORICAL GUIDANCE — RECHECK BEFORE USE.**
 >
