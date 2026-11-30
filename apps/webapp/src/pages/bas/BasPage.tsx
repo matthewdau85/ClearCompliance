@@ -505,7 +505,6 @@ export function BasPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBasId, setSelectedBasId] = useState<string | null>(null);
   const [selectedHistoryBasId, setSelectedHistoryBasId] = useState<string | null>(null);
-  const autoPayOnLodge = false;
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
   const [showAdjustments, setShowAdjustments] = useState(false);
