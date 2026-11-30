@@ -1,3 +1,5 @@
+> **CONTROL NOTICE — DESIGN INTENT ONLY (30 November 2026).** The Sydney AWS / Bedrock architecture described here is a proposed design decision, not evidence that production infrastructure or AI processing has been migrated or deployed in Australia. Do not make an Australian-hosting or Australian-AI-processing claim until the live configuration, backups, telemetry, support access, contracts and end-to-end data path have been verified. See [docs/ato-dsp-pack/05_SECURITY_PRIVACY_AND_CONNECTORS.md](../ato-dsp-pack/05_SECURITY_PRIVACY_AND_CONNECTORS.md).
+
 # AU Hosting Design Decision — All Data in Australian AWS (Sydney, ap-southeast-2)
 
 > **Status:** DRAFT — design decision record only. No code, config, or live infrastructure is changed by this PR.
