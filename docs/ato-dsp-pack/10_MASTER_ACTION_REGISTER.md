@@ -44,6 +44,8 @@
 
 | DSP-037 | P0 | Restore executable GitHub Actions checks with accessible step logs; re-run the exact remediation PR heads | Engineering/repository owner | Successful CI run URLs, job logs and commit SHAs | Required checks execute and pass; no code PR is merged on an unverified run | BLOCKED — current runs failed without step details/log URLs |
 
+| DSP-038 | P1 | Harden connector OAuth state/PKCE lifecycle: expiry, atomic single-use consumption, provider binding, encrypted verifier storage and replay tests | Engineering/security | Callback code review, unit/integration tests, negative replay/expiry tests and real PostgreSQL evidence | Expired, replayed, mismatched and cross-tenant callbacks are rejected; verifier is protected | OPEN |
+
 ## Current critical path
 
 1. Verify the sole-trader ABN/business name and myID/RAM.
