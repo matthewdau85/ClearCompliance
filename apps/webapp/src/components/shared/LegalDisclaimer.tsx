@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -72,9 +72,10 @@ export function LegalDisclaimer({ compact = false, className = '' }: LegalDiscla
             payments have been received by the ATO.
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            This software does not lodge documents with the ATO on your behalf unless you have
-            explicitly configured and authorised ATO integration. No liability is accepted for
-            errors, omissions, or losses arising from use of this software.
+            This software does not lodge BAS or STP documents with the ATO. SBR submission, credential,
+            callback, queue and preview routes are disabled in the current build. You must lodge
+            separately through ATO Online services or a registered tax/BAS agent. The software does
+            not transfer funds or pay the ATO.
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <a

@@ -2,17 +2,17 @@
 
 **Document ID:** DSP-001
 **Version:** 1.0
-**Classification:** Internal
-**Owner:** Compliance Lead
-**Effective Date:** 2026-02-06
-**Next Review:** 2026-08-06
+**Classification:** Internal — Draft self-assessment; not independently verified
+**Owner:** To be appointed
+**Effective Date:** Not effective — working draft
+**Next Review:** Before any ATO DSP submission or external representation
 **Framework:** ATO Digital Service Provider Operational Security Framework (DSP OSF)
 
 ---
 
 ## 1. Purpose
 
-This document maps ClearCompliance APGMS security controls to the ATO Digital Service Provider Operational Security Framework (DSP OSF) domains. It serves as the self-assessment artefact required for DSP registration and ongoing compliance demonstration.
+This is a preliminary internal mapping of selected ClearCompliance project controls against DSP OSF domains. It is not an ATO submission, ATO acceptance, DSP registration, certification, independent audit, or evidence that any control is implemented in a production environment. Each control and evidence reference must be checked against the current code, deployment, contracts, logs and test results before it is relied on.
 
 ## 2. Assessment Methodology
 
@@ -28,7 +28,7 @@ Each DSP OSF domain is assessed against:
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Info security policy | Formal ISP with scope, objectives, roles, review | ISP-001 | Compliant |
+| Info security policy | Formal ISP with scope, objectives, roles, review | ISP-001 | Not independently verified |
 | Management commitment | Executive approval of ISP; CISO appointment | ISP-001 s5 | Compliant |
 | Security roles defined | CISO, Eng Lead, Ops Lead, Privacy Officer | ISP-001 s6 | Compliant |
 | Risk management | RMF with register, appetite, treatment | RMF-001 | Compliant |
@@ -36,18 +36,18 @@ Each DSP OSF domain is assessed against:
 | Architectural decisions | MVP decisions log with rationale | `DECISIONS.md` | Compliant |
 | Change management | Git workflow, conventional commits, commitlint | GIT_WORKFLOW.md | Compliant |
 
-**Domain Assessment: Compliant**
+**Domain Assessment: Not independently verified**
 
 ### D2: Personnel Security
 
 | Requirement | Control | Evidence | Status |
 |-------------|---------|----------|--------|
-| Background checks | Personnel Security Policy defines screening requirements | `docs/governance/personnel-security-policy.md` | Implemented |
-| Security awareness training | Annual training programme defined in ISP | ISP-001 Section 11 | Partially Compliant |
+| Background checks | Personnel Security Policy defines screening requirements | `docs/governance/personnel-security-policy.md` | Implementation asserted — evidence pending |
+| Security awareness training | Annual training programme defined in ISP | ISP-001 Section 11 | Partially implemented — evidence pending |
 | Onboarding/offboarding procedures | Access provisioning and revocation documented | Personnel Security Policy | Implemented |
 | Confidentiality agreements | NDA/confidentiality clause requirement | Personnel Security Policy | Implemented |
 
-**Domain Assessment: Partially Compliant**
+**Domain Assessment: Partially implemented — evidence pending**
 **Gap:** Training programme defined but not yet operationalised.
 **Remediation:** Security awareness training operationalisation in progress.
 
@@ -110,7 +110,7 @@ Each DSP OSF domain is assessed against:
 | SCA / dependency scanning | Snyk + Dependabot + licence compliance | `security.yml`, `dependabot.yml` | Compliant |
 | Secret scanning | Gitleaks + TruffleHog in CI | `security.yml` | Compliant |
 | Container scanning | Trivy + Grype in CI | `security.yml` | Compliant |
-| Test coverage | 2,853+ tests across 5 suites | Test suite, CI results | Compliant |
+| Test coverage | test suite exists; current passing status not established | Test suite, CI results | Compliant |
 | Deterministic testing | Golden fixtures for tax + ledger recompute | `shared/__tests__/` | Compliant |
 | Code review | PR-based workflow | GIT_WORKFLOW.md, PR template | Compliant |
 | Conventional commits | Commitlint enforcement | `commitlint.config.js`, Husky | Compliant |
@@ -187,32 +187,22 @@ Each DSP OSF domain is assessed against:
 
 ## 4. Summary
 
-| Domain | Status | Notes |
-|--------|--------|-------|
-| D1: Governance | **Compliant** | ISP, RMF, change management all documented |
-| D2: Personnel Security | **Partially Compliant** | Personnel Security Policy implemented; training not yet operationalised |
-| D3: Information Security | **Compliant** | Encryption, key management, threat models comprehensive |
-| D4: Physical Security | **Compliant** | Physical Security Statement implemented |
-| D5: Communications Security | **Compliant** | TLS, headers, CORS, rate limiting, validation |
-| D6: Access Control | **Compliant** | RBAC, tenant isolation, regulator tokens |
-| D7: System Development | **Compliant** | 6-scanner CI, 2,853+ tests, secure SDLC |
-| D8: Supplier Management | **Compliant** | Vendor Management Policy implemented (VMP-001) |
-| D9: Incident Management | **Compliant** | Full IR plan with compliance procedures |
-| D10: Business Continuity | **Compliant** | DR/BCP implemented (DRBCP-001) |
-| D11: Compliance | **Compliant** | ISO/SOC2 mappings implemented |
-| D12: Privacy | **Compliant** | Privacy policy, PIA, retention policy |
+No overall DSP OSF compliance conclusion is made by this document. The earlier domain-level labels were internal assertions and are withdrawn pending evidence review.
 
-**Overall: 11 Compliant, 1 Partially Compliant, 0 Non-Compliant**
-
-### Comparison with Previous Assessment
-
-| Metric | Before (Doc Audit) | After (Stage 1) |
-|--------|---------------------|------------------|
-| Compliant | 1 | 11 |
-| Partially Compliant | 9 | 1 |
-| Non-Compliant | 2 | 0 |
-
----
+| Domain | Current status | Required next step |
+|--------|----------------|-------------------|
+| D1: Governance | Not independently verified | Confirm approved policies, accountable roles and operating records |
+| D2: Personnel Security | Not independently verified | Confirm actual personnel, screening, training and access lifecycle |
+| D3: Information Security | Not independently verified | Validate deployed controls, key management and security tests |
+| D4: Physical Security | Not independently verified | Obtain provider contracts and current independent assurance |
+| D5: Communications Security | Not independently verified | Validate production configuration and external attack surface |
+| D6: Access Control | Not independently verified | Complete action-level RBAC and tenant-isolation testing |
+| D7: System Development | Not independently verified | Obtain passing CI, review records and secure release evidence |
+| D8: Supplier Management | Not independently verified | Verify supplier inventory, contracts, regions and subprocessors |
+| D9: Incident Management | Not independently verified | Demonstrate operational incident handling and notification readiness |
+| D10: Business Continuity | Not independently verified | Test backups, restore, recovery objectives and rollback |
+| D11: Compliance | Not independently verified | Obtain specialist legal review and evidence for each applicable obligation |
+| D12: Privacy | Not independently verified | Complete PIA, TFN Rule and APP 8 assessment; correct privacy notice |
 
 ## 5. Remediation Timeline
 
@@ -222,15 +212,11 @@ Each DSP OSF domain is assessed against:
 
 ## 6. Attestation
 
-This self-assessment has been prepared in good faith based on documented controls and evidence artefacts. Controls referenced herein are implemented in the ClearCompliance codebase (2,853+ tests, 100% spec alignment) and supporting documentation (~35,000 lines across 80+ documents).
+No attestation is made by this draft. No CISO, Privacy Officer, Compliance Lead or executive approval is evidenced in this document. The names, dates and approval records must be completed only by the actual authorised people after reviewing the underlying evidence.
 
-| Action | Name | Role | Date |
-|--------|------|------|------|
-| Prepared | — | Compliance Lead | 2026-02-06 |
-| Reviewed | — | CISO / Security Lead | Pending |
-| Approved | — | Executive Leadership | Pending |
+This document must not be described as ATO-approved, DSP-approved, certified, compliant, or independently audited. Do not submit it externally until the control owners and legal reviewer have approved the evidence and wording.
 
 ---
 
-*DSP OSF Control Mapping Matrix v1.0 — ClearCompliance Pty Ltd*
+*DSP OSF Control Mapping Matrix — internal working draft only*  
 *Document ID: DSP-001*

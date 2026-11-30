@@ -2,16 +2,16 @@
 
 **Document ID:** PP-001
 **Version:** 1.0
-**Classification:** Public
-**Owner:** Privacy Officer
-**Effective Date:** 2026-02-06
-**Next Review:** 2026-08-06
+**Classification:** Internal — Draft only; not approved for publication
+**Owner:** To be appointed
+**Effective Date:** Not effective — draft only
+**Next Review:** Before any trial involving live personal information
 
 ---
 
 ## 1. Introduction
 
-ClearCompliance Pty Ltd (ABN pending registration) ("ClearCompliance", "we", "our", "us") operates the ClearCompliance Australian PAYGW and GST Management System (APGMS). We are committed to protecting the privacy of personal information in accordance with the Australian Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs).
+ClearCompliance is a product name, not a registered company or legal person. The current proposed operator is a sole trader; the operator's verified legal name, ABN, business name and contact details have not yet been inserted. This document is an internal draft only and must not be published or relied on as a privacy notice until the responsible entity, actual data flows, providers, regions and legal obligations have been verified and it has been reviewed by an Australian privacy practitioner.
 
 This Privacy Policy explains how we collect, use, disclose, store, and protect personal information when you use our platform.
 
@@ -77,17 +77,18 @@ We may disclose personal information to:
 
 | Recipient | Circumstance | Safeguards |
 |-----------|-------------|------------|
-| **Australian Taxation Office** | When required for tax reporting (STP, BAS) or regulatory audit | Regulator access via read-only, time-limited tokens; all access audit-logged |
-| **Cloud infrastructure providers** | Hosting and database services (data remains in Australian jurisdiction) | Contractual obligations, encryption at rest, vendor security assessment |
-| **Client Organisation administrators** | Organisation's own data for compliance management | RBAC enforcement; users can only access their own organisation's data |
-| **Law enforcement** | When required by valid legal process (warrant, subpoena, court order) | Minimum disclosure; legal review before release |
+| **Australian Taxation Office** | No live BAS/STP submission is available in the current build. Any future ATO disclosure requires a separately approved integration, authority and privacy assessment. |
+| **Cloud, hosting and database providers** | Actual providers, subprocessors, locations and support access must be identified and verified before live data is used. |
+| **Anthropic (United States)** | If AI features are enabled, identified business financial information and user-entered text may be sent to Anthropic in the USA. The application is designed not to include TFNs, but user-entered text may contain them. AI is disabled by default. |
+| **Client Organisation administrators** | Organisation data only, subject to verified tenant and role controls. |
+| **Law enforcement** | Only where required by valid legal process, subject to legal review and minimum disclosure. |
 
-We do not disclose personal information to overseas recipients. All data is processed and stored within Australian jurisdiction (APP 8).
+The complete recipient/subprocessor list, data locations, support access, backup locations and cross-border transfers have not yet been verified. Do not claim Australia-only processing or APP 8 compliance until a documented data-flow and transfer assessment is completed. Do not enter real TFNs or live personal information in the trial.
 
 ## 6. Data Storage and Security
 
 ### 6.1 Storage Location
-All personal information is stored in PostgreSQL databases hosted within Australian data centres.
+The production hosting region, database location, backups, logs, disaster-recovery copies and provider support access have not been verified for this draft. Do not use live personal information until these locations and all subprocessors are confirmed and the policy is updated.
 
 ### 6.2 Security Measures
 
@@ -116,14 +117,14 @@ We only collect personal information that is reasonably necessary for tax compli
 | Regulator tokens | Token expiry + 1 year | Access audit trail |
 | Session/access logs | 12 months | Security monitoring |
 
-Data past its retention period is securely destroyed using cryptographic erasure or secure deletion methods. See Data Retention & Destruction Policy (DRP-001) for procedures.
+The periods above are proposed only. The actual legal basis, technical enforcement, backup expiry and deletion procedures must be verified before publication. Do not claim secure destruction or a fixed retention period until evidence is available.
 
 ## 8. Your Rights
 
 Under the Australian Privacy Principles, you have the right to:
 
 ### 8.1 Access (APP 12)
-You may request access to personal information we hold about you. Client Organisation administrators can access their organisation's data directly through the platform. Individual access requests should be directed to privacy@clearcompliance.example.com.
+You may request access to personal information we hold about you. Client Organisation administrators can access their organisation's data directly through the platform. Individual access requests should be directed to [PRIVACY CONTACT EMAIL — INSERT AND VERIFY].
 
 ### 8.2 Correction (APP 13)
 You may request correction of personal information that is inaccurate, out of date, incomplete, irrelevant, or misleading. Due to the compliance nature of the platform, ledger entries are append-only; corrections are made via reversal entries to maintain audit integrity.
@@ -178,5 +179,5 @@ For security vulnerabilities, see SECURITY.md.
 
 ---
 
-*Privacy Policy v1.0 — ClearCompliance Pty Ltd*
+*Privacy Policy — internal draft; not effective and not approved for publication*
 *Document ID: PP-001*

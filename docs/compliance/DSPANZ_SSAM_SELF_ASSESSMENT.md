@@ -2,11 +2,13 @@
 
 ## Security Standard for Add-on Marketplaces (SSAM) Common Foundation
 
+> **Status and reliance warning:** This is an internal working self-assessment only. It is not a DSPANZ assessment, platform approval, certification, independent audit, ATO DSP approval or evidence of production compliance. Every historical PASS statement is withdrawn and replaced with “not independently verified” until the control is tested against the actual deployment and supporting evidence. Do not send this document to platforms, customers or regulators as an attestation.
+
 **Document ID:** SSAM-001
 **Version:** 1.0
-**Classification:** External
-**Author:** ClearCompliance Engineering
-**Effective Date:** 2026-02-17
+**Classification:** Internal — Draft only; not approved for external distribution
+**Author:** Project team — accountable assessor to be appointed
+**Effective Date:** Not effective — working draft
 **Next Review:** 2027-02-17
 **Applicable Platforms:** Xero, MYOB, Intuit (QuickBooks)
 
@@ -30,7 +32,7 @@
 
 | # | SSAM Domain | Status | Evidence |
 |---|-------------|--------|----------|
-| 1 | OAuth 2.0 Authentication | **PASS** | Xero PKCE implementation verified in codebase |
+| 1 | OAuth 2.0 Authentication | **NOT INDEPENDENTLY VERIFIED** | Xero PKCE implementation verified in codebase |
 | 2 | Encryption at Rest and in Transit | **PASS** | AES-256-GCM + TLS 1.2+ + KMS |
 | 3 | OWASP Top 10 Mitigation | **PASS** | Zod validation, Prisma ORM, CSP, rate limiting |
 | 4 | AU/NZ Data Hosting | **PASS** | AWS ap-southeast-2 (Sydney), Terraform IaC |
@@ -117,7 +119,7 @@ Only the minimum required scopes are requested from Xero:
 | Token encryption at rest | `packages/shared/src/utils/encryption.ts` |
 | Scope definitions | `packages/connectors/src/accounting/xero.ts` (lines 236-245) |
 
-### Status: PASS
+### Status: NOT INDEPENDENTLY VERIFIED
 
 ---
 
@@ -779,7 +781,7 @@ In addition to this annual self-assessment, ClearCompliance maintains continuous
 |-------------|--------|-------|
 | **API Partner Application** | Planned | MYOB Developer Program application to be submitted |
 | **OAuth 2.0 Authentication** | Planned | MYOB connector to extend `OAuthConnector` base class |
-| **AU/NZ Data Hosting** | Compliant | Infrastructure already deployed in ap-southeast-2 |
+| **AU/NZ Data Hosting** | Not independently verified | Infrastructure already deployed in ap-southeast-2 |
 | **Minimum Data Access** | Design ready | Connector architecture supports per-platform scope restriction |
 | **Webhook Support** | Planned | Base webhook handler infrastructure in place |
 

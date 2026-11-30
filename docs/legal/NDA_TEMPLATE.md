@@ -4,17 +4,18 @@
 
 **IMPORTANT: THIS IS A TEMPLATE ONLY**
 
-This document is a template and does not constitute legal advice. It must be reviewed, customised, and approved by a qualified solicitor before use. ClearCompliance Pty Ltd accepts no liability for any reliance placed on this template without independent legal review.
+This document is a template and does not constitute legal advice. It must be reviewed, customised, and approved by a qualified solicitor before use. The provider of this template makes no representation that it is suitable for any particular party or transaction.
 
 ---
 
 ## PARTIES
 
 **Party A:**
-ClearCompliance Pty Ltd
-ABN: [TO BE INSERTED]
+[INSERT VERIFIED FULL LEGAL NAME OF SOLE TRADER OR OTHER CONTRACTING ENTITY]
+ABN/ACN: [INSERT VERIFIED NUMBER]
+Registered business name (if applicable): ClearCompliance
 Address: [TO BE INSERTED]
-("ClearCompliance")
+("Party A")
 
 **Party B:**
 [FULL LEGAL NAME OF COUNTERPARTY]
@@ -223,7 +224,7 @@ A notice is taken to be received at the time the email is sent, unless the sende
 
 ## EXECUTED as an agreement.
 
-### SIGNED for and on behalf of ClearCompliance Pty Ltd
+### SIGNED for and on behalf of [VERIFIED PARTY A LEGAL NAME]
 
 | | |
 |---|---|
@@ -243,4 +244,4 @@ A notice is taken to be received at the time the email is sent, unless the sende
 
 ---
 
-**TEMPLATE NOTICE:** This document is provided as a starting point only. It has not been reviewed by a solicitor for your specific circumstances. Before executing this agreement, both Parties should obtain independent legal advice. ClearCompliance Pty Ltd makes no representation that this template is suitable for any particular purpose or jurisdiction.
+**TEMPLATE NOTICE:** This document is provided as a starting point only. It has not been reviewed by a solicitor for your specific circumstances. Before executing this agreement, both Parties should obtain independent legal advice. The provider of this template makes no representation that it is suitable for any particular purpose or jurisdiction.
