@@ -248,7 +248,7 @@ This timeline aligns with the ClearCompliance Unified Gap Remediation Plan and P
 |---|------|-----------|--------|------------|
 | R1 | ATO rejects registration due to insufficient security certification | Medium | High | Pursue SOC 2 Type I as minimum; ISO 27001 gap assessment already completed; maintain comprehensive policy documentation |
 | R2 | SBR2 implementation takes longer than estimated | Medium | High | Allocate buffer time; engage with ATO developer support early; review SBR2 reference implementations |
-| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | 2,853+ tests validate calculations; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
+| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | Historical test count is not evidence of current passing tests or tax-calculation accuracy; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
 | R4 | ATO processing delays extend timeline | Medium | Medium | Apply early; maintain regular contact with ATO liaison; prepare all documentation in advance |
 | R5 | Security certification cost exceeds budget | Medium | Medium | Obtain quotes from multiple SOC 2 auditors; consider ISO 27001 if more cost-effective; budget $20-50K |
 | R6 | Production deployment not ready when ATO grants access | Low | High | Parallel-track infrastructure and ATO registration; Terraform IaC already defined |
@@ -256,9 +256,9 @@ This timeline aligns with the ClearCompliance Unified Gap Remediation Plan and P
 
 ---
 
-## 9. Current Platform Capabilities (Registration Evidence)
+## 9. Prototype Capabilities Requiring Independent Evidence
 
-The following platform capabilities provide evidence of ClearCompliance's readiness for ATO Product Register categories:
+The following prototype capabilities are identified for future assessment. Their existence in source code does not establish OSF compliance, SBR conformance, tax accuracy, security effectiveness or production readiness.
 
 ### 9.1 BAS Preparation
 
@@ -297,12 +297,12 @@ If the product is later listed and authorised for relevant ATO services, the ope
 
 | Obligation | Frequency | Owner |
 |-----------|-----------|-------|
-| Annual DSP OSF self-assessment | Annually | Compliance Lead |
-| Security certification renewal | Per certification cycle (SOC 2: annual; ISO 27001: 3-year with annual surveillance) | CISO |
-| ATO conformance re-testing (if required) | As required by ATO (typically on SBR specification changes) | Engineering Lead |
-| Incident notification to ATO | Within 72 hours of any breach affecting ATO data or SBR connectivity | CISO |
-| Product change notification | When significant platform changes affect ATO interactions | Engineering Lead |
-| Annual review of Product Register listing | Annually | Compliance Lead |
+| Annual DSP OSF self-assessment | Annually | To be appointed |
+| Security certification renewal | Per certification cycle, if obtained | To be appointed |
+| ATO conformance re-testing (if required) | As required by ATO | To be appointed |
+| Incident notification to ATO | As required by applicable ATO terms and incident rules | To be appointed |
+| Product change notification | As required by applicable ATO terms | To be appointed |
+| Annual review of Product Register listing | As required by current ATO process | To be appointed |
 
 ---
 

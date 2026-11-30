@@ -9,6 +9,8 @@
 
 ## Table of Contents
 
+> **Current product status (30 November 2026):** The proposed applicant is a sole trader; legal name, ABN, business name, IP owner and authority to apply must be verified. No DSP registration, EVTE Product ID, production credentials, whitelist or Product Register listing has been confirmed. SBR endpoints are disabled in the current build. This guide is a planning document, not an ATO approval, legal opinion or proof of compliance.
+
 1. [ATO Digital Service Provider (DSP) Program](#1-ato-digital-service-provider-dsp-program)
 2. [ATO Product Register](#2-ato-product-register)
 3. [Standard Business Reporting (SBR)](#3-standard-business-reporting-sbr)
@@ -36,7 +38,7 @@ The DSP OSF applies to products or services that perform a functional role in th
 |---|---|
 | **DSP Registration** | Register via Online Services for DSPs at [softwaredevelopers.ato.gov.au](https://softwaredevelopers.ato.gov.au/getting_started). Requires a myID digital identity and appropriate RAM authorisation for Online services for DSPs. |
 | **Operational Security Framework (OSF)** | Complete and submit the DSP OSF Security Questionnaire with supporting evidence. Covers encryption, access control, vulnerability management, incident response, and data handling. |
-| **TLS 1.3** | From 31 January 2026, all software interacting with ATO systems **must** use TLS 1.3 (not 1.2). See [ATO TLS guidance](https://www.ato.gov.au/online-services/ato-digital-wholesale-services/transport-layer-security-tls-version-1-3). |
+| **Transport security** | Verify the current TLS version, transition dates and endpoint requirements in the live ATO DSP specifications before implementation. Historical transition dates are not proof of deployed compliance. |
 | **Conformance Testing** | Pass testing in the External Vendor Testing Environment (EVTE) for each product/service you register. |
 | **Terms and Conditions** | Accept ATO's DSP terms before whitelisting for production access. |
 
