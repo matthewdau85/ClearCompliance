@@ -1,3 +1,14 @@
+> [!WARNING]
+> **SUPERSEDED HISTORICAL SELF-ASSESSMENT — DO NOT SUBMIT TO THE ATO.**
+>
+> The compliance statuses in this document were not supported by a current evidence audit and must not be relied upon as proof that controls are implemented or operating. In particular, statements such as “Compliant” for tenant isolation, authentication, encryption, key management, monitoring and audit logging are not established by this document. Some referenced roles, policies, controls and production configurations have not been independently verified. All prior “Compliant” and “Implemented” ratings are withdrawn pending evidence.
+>
+> Use the current pre-submission assessment and control register in docs/dsp/02-OSF-EVIDENCE-REGISTER.md and docs/compliance/ATO_DSP_OSF_AND_CONNECTOR_ASSURANCE_2026-11-30.md. Reassess every control against actual deployed configuration, test evidence, provider evidence and accountable owner approval before completing the ATO questionnaire.
+>
+> **Status correction:** this document is an internal historical draft only. It is not an ATO-approved assessment, certification, attestation or evidence of DSP OSF compliance.
+>
+> ---
+>
 # DSP Operational Security Framework — Control Mapping Matrix
 
 **Document ID:** DSP-001

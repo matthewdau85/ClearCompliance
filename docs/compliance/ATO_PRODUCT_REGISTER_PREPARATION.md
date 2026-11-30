@@ -1,3 +1,12 @@
+> [!WARNING]
+> **HISTORICAL PREPARATION DOCUMENT — NOT AN ACCURATE STATEMENT OF CURRENT ATO STATUS OR PROCESS.**
+>
+> Do not rely on this document for an ATO application or public claims. It contains unsupported statements about “DONE” prerequisites, product-register status, certification, software capabilities and production access. It also describes the applicant as ClearCompliance Pty Ltd, whereas the current intended applicant is the sole-trader entity associated with ABN 88 530 452 016. The earlier request DSPPT-53522 was lodged under The Elite Vending Bros Pty Ltd and was later cancelled; it is not approval for the sole-trader applicant.
+>
+> The current ATO pathway and the evidence gaps are set out in docs/dsp/00-ATO-DSP-MASTER-PACK.md, docs/dsp/02-OSF-EVIDENCE-REGISTER.md and docs/dsp/06-SUBMISSION-CHECKLIST-AND-APPROVAL-GATES.md. Do not claim ATO registration, product certification, OSF approval, PVT completion or production whitelisting unless supported by current written ATO confirmation.
+>
+> ---
+>
 # ATO Product Register Preparation
 
 > **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
