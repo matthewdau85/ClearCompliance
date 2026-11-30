@@ -433,6 +433,18 @@ describe('AU 2025-26 Plugin', () => {
       expect(fbtConfig.type2GrossUpRate).toBe(1.8868);
     });
 
+    it('should have taxable-value config for FBT year ending 31 March 2026', () => {
+      expect(fbtConfig.taxableValueConfig?.carStatutoryRate).toBe(0.2);
+      expect(fbtConfig.taxableValueConfig?.benchmarkInterestRate).toBe(0.0862);
+      expect(fbtConfig.taxableValueConfig?.deemedDepreciationRate).toBe(0.25);
+      expect(fbtConfig.taxableValueConfig?.carParkingThresholdCents).toBe(1103);
+      expect(fbtConfig.taxableValueConfig?.nonCarCentsPerKm).toEqual({
+        upTo2500Cc: 69,
+        over2500Cc: 80,
+        motorcycle: 20,
+      });
+    });
+
     describe('determinism', () => {
       it('should produce same checksum on multiple calculations', () => {
         const hash1 = sha256(canonicalJson(fbtConfig));

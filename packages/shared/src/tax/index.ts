@@ -69,6 +69,18 @@ export {
 } from './fbtCalculator.js';
 
 export {
+  calculateFbtTaxableValue,
+  deemedDepreciationCents,
+  deemedInterestCents,
+  FbtTaxableValueError,
+  UNSUPPORTED_FBT_BENEFIT_TYPES,
+  type FbtBenefitType,
+  type FbtBenefitInput,
+  type FbtTaxableValueConfig,
+  type FbtTaxableValueResult,
+} from './fbtTaxableValue.js';
+
+export {
   MedicareLevyCalculator,
   MedicareLevyCalculationError,
   type MedicareLevyInput,
