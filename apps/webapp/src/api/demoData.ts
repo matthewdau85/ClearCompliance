@@ -2509,14 +2509,23 @@ export const DEMO_LEARN_COURSES: LearnCourse[] = [
         slug: 'reporting-obligations',
         title: 'Reporting and Lodgment Obligations',
         content:
-          'Employers must report PAYGW amounts on their BAS (W1, W2, W4 labels) and through Single Touch Payroll (STP) reporting...',
+          'Employers must report PAYGW amounts on their BAS (W1, W2, W3, W4, W5 labels) and through Single Touch Payroll (STP) reporting...',
         sortOrder: 4,
         estimatedMinutes: 10,
         quizQuestions: JSON.stringify([
           {
             question: 'Which BAS label reports total PAYGW amounts withheld?',
+            options: ['W1', 'W2', 'W4', 'W5'],
+            correctIndex: 3,
+            explanation:
+              'W5 is total amounts withheld (W2 + W4 + W3). W2 is amounts withheld from salaries or wages shown at W1; W4 is amounts withheld where no ABN is quoted (ATO, PAYG withholding labels).',
+          },
+          {
+            question: 'Which BAS label reports amounts withheld from salary and wages?',
             options: ['W1', 'W2', 'W4', 'G1'],
-            correctIndex: 2,
+            correctIndex: 1,
+            explanation:
+              'W2 is amounts withheld from salaries or wages and other payments shown at W1 (ATO, PAYG withholding labels).',
           },
         ]),
       },
@@ -2604,14 +2613,16 @@ export const DEMO_LEARN_COURSES: LearnCourse[] = [
         slug: 'sg-rates-and-thresholds',
         title: 'SG Rates and Thresholds',
         content:
-          'The super guarantee rate for FY26 is 11.5%, increasing to 12% from 1 July 2026. Employers must pay SG for employees earning $450+ per month...',
+          'The super guarantee rate for FY26 (2025-26) is 12% from 1 July 2025 (it was 11.5% in 2024-25). SG applies to eligible employees regardless of how much they earn in a month — the $450-per-month threshold was removed on 1 July 2022...',
         sortOrder: 1,
         estimatedMinutes: 10,
         quizQuestions: JSON.stringify([
           {
             question: 'What is the SG rate for FY2025-26?',
             options: ['10.5%', '11%', '11.5%', '12%'],
-            correctIndex: 2,
+            correctIndex: 3,
+            explanation:
+              'The SG rate is 12% from 1 July 2025 (it was 11.5% in 2024-25) — ATO super guarantee rates.',
           },
         ]),
       },
