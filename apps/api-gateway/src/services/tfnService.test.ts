@@ -84,17 +84,17 @@ describe('TfnService', () => {
   describe('maskTFN', () => {
     it('should mask showing last 6 digits', () => {
       const service = new TfnService({} as PrismaClient);
-      expect(service.maskTFN('123 456 782')).toBe('***456 782');
+      expect(service.maskTFN('123 456 782')).toBe('*** 6782');
     });
 
     it('should mask 8-digit TFN', () => {
       const service = new TfnService({} as PrismaClient);
-      expect(service.maskTFN('12345678')).toBe('***345 678');
+      expect(service.maskTFN('12345678')).toBe('*** 5678');
     });
 
     it('should handle short input gracefully', () => {
       const service = new TfnService({} as PrismaClient);
-      expect(service.maskTFN('12345')).toBe('***12345');
+      expect(service.maskTFN('12345')).toBe('*** 2345');
     });
   });
 
@@ -136,6 +136,35 @@ describe('TfnService', () => {
       const service = new TfnService({} as PrismaClient);
       expect(service.isEncryptionAvailable()).toBe(false);
     });
+
+    it('should NOT fall back to CONNECTOR_SECRET_KEY (key split)', () => {
+      delete process.env.TFN_ENCRYPTION_KEY;
+      process.env.CONNECTOR_SECRET_KEY = TEST_KEY;
+      const service = new TfnService({} as PrismaClient);
+      expect(service.isEncryptionAvailable()).toBe(false);
+      expect(() => service.encryptTFN('123456782')).toThrow(
+        'TFN_ENCRYPTION_KEY',
+      );
+      delete process.env.CONNECTOR_SECRET_KEY;
+    });
+
+    it('should decrypt rows encrypted under the previous key during rotation', () => {
+      const oldKey = TEST_KEY;
+      const newKey = 'b'.repeat(64);
+      process.env.TFN_ENCRYPTION_KEY = oldKey;
+      const before = new TfnService({} as PrismaClient);
+      const encrypted = before.encryptTFN('123456782');
+      // Rotate: new key current, old key previous.
+      process.env.TFN_ENCRYPTION_KEY = newKey;
+      process.env.TFN_ENCRYPTION_KEY_PREVIOUS = oldKey;
+      const after = new TfnService({} as PrismaClient);
+      expect(after.decryptTFN(encrypted)).toBe('123456782');
+      // New writes use the new key: decryptable without the previous key.
+      const fresh = after.encryptTFN('123456782');
+      delete process.env.TFN_ENCRYPTION_KEY_PREVIOUS;
+      const noPrevious = new TfnService({} as PrismaClient);
+      expect(noPrevious.decryptTFN(fresh)).toBe('123456782');
+    });
   });
 
   describe('storeEmployeeTFN', () => {
@@ -146,11 +175,11 @@ describe('TfnService', () => {
 
       const result = await service.storeEmployeeTFN('emp_001', '123456782', 'user_001', 'org_001');
 
-      expect(result.masked).toBe('***456 782');
+      expect(result.masked).toBe('*** 6782');
       const updateCall = (prisma.employee.update as any).mock.calls[0][0];
       expect(updateCall.data.tfn).toBeNull();
       expect(updateCall.data.tfnEncrypted).toBeTruthy();
-      expect(updateCall.data.tfnMasked).toBe('***456 782');
+      expect(updateCall.data.tfnMasked).toBe('*** 6782');
     });
 
     it('should reject invalid TFN', async () => {

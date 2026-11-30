@@ -1541,7 +1541,7 @@ model Employee {
   dateOfBirth        DateTime? @db.Date
   tfn                String?   // Plain TFN (deprecated — migrate to tfnEncrypted)
   tfnEncrypted       String?   // AES-256-GCM encrypted TFN (production)
-  tfnMasked          String?   // Masked display: "***XXX XXX" (last 6 digits)
+  tfnMasked          String?   // Masked display: "*** 6782" (last 4 digits only)
   email              String?
   phone              String?
 
