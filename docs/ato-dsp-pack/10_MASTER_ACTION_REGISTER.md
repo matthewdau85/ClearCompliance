@@ -39,6 +39,8 @@
 | DSP-032 | P3 | Provide product-register details if applicable | Applicant | Submitted listing details | Accurate product listing visible | BLOCKED BY DSP-030 |
 | DSP-033 | P3 | Establish annual review and change-notification calendar | Applicant/security | Calendar, owners and evidence register | Ongoing assurance operating | OPEN |
 | DSP-034 | P3 | Review connector roadmap and onboard priority providers securely | Product/engineering | Provider due diligence, tests and contracts | Each connector independently passes release gate | OPEN |
+| DSP-035 | P1 | Obtain TPB/legal review of software-only versus tax/BAS service boundary | Applicant + specialist adviser | Feature/service map, TPB guidance analysis and written advice | Paid service scope and marketing claims approved | OPEN |
+| DSP-036 | P1 | Implement client review, verification and evidence workflow before any ATO transmission | Engineering/product | UX flow, approval record, payload hash, authority check and test results | TPB-described safeguards pass end-to-end tests | OPEN |
 
 ## Current critical path
 
