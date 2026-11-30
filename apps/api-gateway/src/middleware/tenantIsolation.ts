@@ -13,15 +13,21 @@
  * ensuring concurrent requests cannot contaminate each other.
  *
  * NOTE ON DATABASE-LEVEL RLS (audit fix B1):
- * The Postgres Row-Level Security policies created by migration
- * 20260205100000_add_row_level_security are PREPARED BUT NOT ACTIVE as a
- * second line of defence. Those policies key off the `app.current_org`
- * session variable, which the application does NOT currently set, so the
- * policy predicate falls back to `organisationId = organisationId` (fail-open)
- * and provides no additional isolation today. Do not rely on DB-level RLS.
- * To activate it as true defense-in-depth, set `app.current_org` via
- * `SET LOCAL` at the start of every request transaction (deferred hardening
- * item — see docs/assessments/TRIAL_READINESS_AUDIT_2026-06-13.md, B1).
+ * The Postgres Row-Level Security policies now COVER every tenant-scoped
+ * table (migrations 20260205100000, 20260220100000 and
+ * 20261129000001_rls_missing_tables — the last closes the 12-table gap
+ * including `employees` and `stp_events`). Coverage is NOT enforcement:
+ * the policies still use the fail-open predicate
+ * (`COALESCE(NULLIF(current_setting('app.current_org', true), ''),
+ * "organisationId")`), so with the variable unset they permit everything.
+ * `utils/rlsTransaction.ts` (`withTenantTransaction`) sets
+ * `app.current_org` via `SET LOCAL` as the first statement of a
+ * transaction; it is wired into the ledger posting path today and must
+ * be extended to every tenant write path before the parked fail-closed
+ * policies can be activated. Do NOT claim DB-level tenant isolation
+ * until the activation checklist in
+ * docs/assessments/RLS_ACTIVATION_PLAN.md is complete and the staging
+ * cross-tenant tests have passed against real Postgres.
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';

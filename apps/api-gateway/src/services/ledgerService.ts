@@ -14,6 +14,7 @@ import type { PrismaClient } from '@prisma/client';
 import { validateAmountCents } from '@clearcompliance/shared';
 import { IdempotencyService } from './idempotencyService.js';
 import { AllocationService } from './allocationService.js';
+import { withTenantTransaction } from '../utils/rlsTransaction.js';
 
 /**
  * Late-Posting Date Guard mode.
@@ -62,8 +63,13 @@ export class LedgerService {
     idempotencyKey: string | null,
     postedAt?: Date,
   ): Promise<{ statusCode: number; body: unknown }> {
-    // Wrap in transaction for atomicity
-    return this.prisma.$transaction(async (tx) => {
+    // Wrap in transaction for atomicity AND database-level tenant enforcement:
+    // withTenantTransaction sets app.current_org via SET LOCAL as the first
+    // statement, so the RLS policies (fail-open predicate) become real
+    // predicates for this transaction. See utils/rlsTransaction.ts and
+    // docs/assessments/RLS_ACTIVATION_PLAN.md. The per-org advisory lock
+    // that serialises concurrent posts is a separate change (ledger lock PR).
+    return withTenantTransaction(this.prisma, organisationId, async (tx) => {
       // 1. Check for duplicate request
       const idempotencyService = new IdempotencyService(tx);
       const requestBody = {
