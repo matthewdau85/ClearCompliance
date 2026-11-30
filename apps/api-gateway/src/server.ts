@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import Fastify from 'fastify';
@@ -122,6 +122,16 @@ if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
   );
 }
 
+// Never permit a non-test API process to disable the simulation fence. The
+// application contains prototype payment/PayTo paths; until regulatory, legal,
+// security and operational approvals are evidenced, no live funds movement is allowed.
+if (!config.features.simulationMode && config.nodeEnv !== 'test') {
+  throw new Error(
+    'FATAL: SIMULATION_MODE must remain ON outside automated tests. ' +
+      'Live payment, PayTo and ATO/SBR functionality is not approved for this product.',
+  );
+}
+
 // Log the legal-fence posture at startup. SIMULATION_MODE is the technical
 // embodiment of the trial's legal fence: when ON (the default), the service
 // layer hard-blocks real outbound payments, PayTo initiation, money-moving
@@ -139,13 +149,7 @@ if (config.features.simulationMode) {
   );
 } else {
   console.warn(
-    '\n' +
-      '!'.repeat(60) +
-      '\nSIMULATION_MODE: OFF — REAL outbound payments, PayTo initiation and\n' +
-      'live ATO/SBR lodgment are ENABLED. Only run this once the regulatory\n' +
-      'track (AFSL/payments partner, AUSTRAC, ATO DSP, TPB) has cleared.\n' +
-      '!'.repeat(60) +
-      '\n',
+    '\nSIMULATION_MODE: OFF in test environment only. Non-test API startup is blocked.\n',
   );
 }
 console.log(
