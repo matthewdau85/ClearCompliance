@@ -16,6 +16,7 @@ A disclaimer does not cure conduct that is, in substance, a tax agent service or
 | SBR BAS/STP queue and processing | All SBR routes fail closed with HTTP 503, including read/preview routes that could expose stored STP payloads/TFNs | Implemented; test required |
 | SBR production activation | No runtime switch can reactivate routes; code change and full assurance required | Contained |
 | BAS automatic payment | Defaults false; attempts to enable are rejected until separate payment mandate and confirmation controls exist | Implemented; test required |
+| Live payments / PayTo | Non-test API startup fails if simulation mode is disabled; the simulation fence remains mandatory pending legal, regulatory and operational approval | Implemented; test required |
 | AI chat history | Reads and context-history retrieval are scoped by organisation, user and session | Implemented; test required |
 | Existing manual BAS workflow | User must lodge separately through ATO Online services or a registered tax/BAS agent | Retained |
 
