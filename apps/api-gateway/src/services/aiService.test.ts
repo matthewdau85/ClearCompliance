@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -384,11 +384,20 @@ describe('AiService', () => {
   });
 
   describe('getChatHistory', () => {
-    it('should return chat history for session', async () => {
+    it('should scope chat history to organisation, user and session', async () => {
       const prisma = createMockPrisma();
+      const findManyMock = vi.fn().mockResolvedValue([]);
+      (prisma.aiChatMessage as any).findMany = findManyMock;
       const service = new AiService(prisma);
-      const history = await service.getChatHistory(mockOrg, 'session_001');
+
+      const history = await service.getChatHistory(mockOrg, 'user_001', 'session_001');
+
       expect(Array.isArray(history)).toBe(true);
+      expect(findManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organisationId: mockOrg, userId: 'user_001', sessionId: 'session_001' },
+        }),
+      );
     });
   });
 });

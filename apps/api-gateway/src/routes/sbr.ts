@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -66,6 +66,21 @@ const StoreCredentialSchema = z.object({
 });
 
 export async function sbrRoutes(fastify: FastifyInstance) {
+  // Fail-closed product boundary: ClearCompliance is not currently authorised or
+  // technically approved to provide ATO BAS/STP lodgment. Block every SBR route,
+  // including read/preview endpoints, because queued STP payloads may contain TFNs.
+  // Re-enable only after action-level RBAC, verified authority, immutable payload
+  // approval, privacy controls, DSP/ATO approvals and production assurance are complete.
+  fastify.addHook('preHandler', async (_request, reply) => {
+    reply.code(503).send({
+      error: 'SBR capability disabled',
+      code: 'SBR_CAPABILITY_DISABLED',
+      message:
+        'BAS/STP submission, SBR payload preview and SBR queue access are disabled. ' +
+        'ClearCompliance does not lodge with the ATO. Use ATO Online services or a registered tax/BAS agent.',
+    });
+  });
+
   const sbrService = new SbrSubmissionService(fastify.prisma);
   const m2mService = new M2MCredentialService(fastify.prisma);
   const callbackService = new AtoCallbackService(fastify.prisma);

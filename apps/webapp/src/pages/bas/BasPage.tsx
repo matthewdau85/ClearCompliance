@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -505,7 +505,7 @@ export function BasPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBasId, setSelectedBasId] = useState<string | null>(null);
   const [selectedHistoryBasId, setSelectedHistoryBasId] = useState<string | null>(null);
-  const [autoPayOnLodge, setAutoPayOnLodge] = useState(searchParams.get('from') !== 'workflow');
+  const autoPayOnLodge = false;
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
   const [showAdjustments, setShowAdjustments] = useState(false);
@@ -613,10 +613,8 @@ export function BasPage() {
 
   const handleLodge = async (basId: string) => {
     try {
-      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge });
-      const msg = autoPayOnLodge
-        ? 'BAS recorded and payment entries created in ledger.'
-        : 'BAS recorded. No payment entries created.';
+      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge: false });
+      const msg = 'BAS recorded internally. No payment entries were created.';
       showSuccess('BAS Recorded', msg);
       setSelectedBasId(result.basReturn.id);
       setShowLodgeConfirm(false);
@@ -1619,15 +1617,9 @@ export function BasPage() {
             {/* Actions */}
             {selectedBas.status === 'DRAFT' && !showLodgeConfirm && (
               <div className="space-y-4">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={autoPayOnLodge}
-                    onChange={(e) => setAutoPayOnLodge(e.target.checked)}
-                    className="rounded border-gray-300"
-                  />
-                  Create payment entries in ledger (tracks intended ATO payment)
-                </label>
+                <p className="text-sm text-muted-foreground">
+                  Automatic payments are disabled. Recording this BAS does not transfer funds or pay the ATO.
+                </p>
                 <div className="flex gap-2">
                   <Button
                     onClick={() => setShowLodgeConfirm(true)}
@@ -1653,10 +1645,9 @@ export function BasPage() {
             {selectedBas.status === 'DRAFT' && showLodgeConfirm && (
               <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                  This will record the BAS internally
-                  {autoPayOnLodge ? ' and create payment entries in your ledger' : ''}. It does NOT
-                  submit anything to the ATO. You must lodge separately via the ATO portal or your
-                  tax agent.
+                  This records the BAS internally only. It does NOT submit anything to the ATO or
+                  transfer funds. You must lodge separately via the ATO portal or your registered
+                  tax/BAS agent.
                 </p>
                 <div className="flex gap-2">
                   <Button
