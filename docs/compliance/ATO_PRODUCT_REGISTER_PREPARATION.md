@@ -1,3 +1,5 @@
+> **CONTROL NOTICE — HISTORICAL PREPARATION DOCUMENT, NOT A CURRENT APPLICATION OR APPROVAL (30 November 2026).** This document contains outdated applicant details and unsupported claims about ATO registration/product-register status and completed controls. It must not be submitted as current evidence. The proposed applicant is now Matthew Donovan as sole trader; the ATO Product Register is a listing of commercial products that have met applicable OSF requirements and are authorised for ATO digital wholesale services, not an ATO endorsement or guarantee. Use [docs/ato-dsp-pack/README.md](../ato-dsp-pack/README.md) as the current working pack.
+
 > [!WARNING]
 > **HISTORICAL PREPARATION DOCUMENT — NOT AN ACCURATE STATEMENT OF CURRENT ATO STATUS OR PROCESS.**
 >
