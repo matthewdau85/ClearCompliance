@@ -90,4 +90,53 @@ describe('ConnectorCredentialService', () => {
     expect(credentials).toHaveLength(1);
     expect(credentials[0]).not.toHaveProperty('encryptedSecret');
   });
+  it('scopes credential deletion by organisation and does not return encrypted secrets', async () => {
+    const tx = mockDeep<PrismaClient>();
+    (tx as any).$transaction = undefined;
+    const credential = {
+      id: 'cred-1',
+      organisationId: 'org-A',
+      name: 'Bank feed',
+      connectorType: 'BANK',
+      encryptedSecret: 'encrypted-value',
+      keyVersion: 1,
+      lastRotatedAt: null,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    tx.connectorCredential.findFirst.mockResolvedValue(credential as any);
+    tx.connectorCredential.updateMany.mockResolvedValue({ count: 1 } as any);
+    tx.$executeRaw.mockResolvedValue(0 as any);
+    tx.auditLog.findFirst.mockResolvedValue(null as any);
+    tx.auditLog.create.mockResolvedValue({} as any);
+    tx.connectorCredential.findFirst.mockResolvedValueOnce(credential as any).mockResolvedValueOnce({
+      ...credential,
+      isActive: false,
+      encryptedSecret: undefined,
+    } as any);
+    prisma.$transaction.mockImplementation(async (callback: any) => callback(tx) as never);
+
+    const result = await service.deleteCredential('org-A', 'cred-1', 'user-A');
+
+    expect(tx.connectorCredential.updateMany).toHaveBeenCalledWith({
+      where: { id: 'cred-1', organisationId: 'org-A' },
+      data: { isActive: false },
+    });
+    expect(result).not.toHaveProperty('encryptedSecret');
+  });
+
+  it('rejects deletion of a credential owned by another organisation', async () => {
+    const tx = mockDeep<PrismaClient>();
+    (tx as any).$transaction = undefined;
+    tx.connectorCredential.findFirst.mockResolvedValue(null as any);
+    prisma.$transaction.mockImplementation(async (callback: any) => callback(tx) as never);
+
+    await expect(
+      service.deleteCredential('org-A', 'credential-owned-by-org-B', 'user-A'),
+    ).rejects.toThrow('Connector credential not found');
+
+    expect(tx.connectorCredential.updateMany).not.toHaveBeenCalled();
+  });
+
 });
