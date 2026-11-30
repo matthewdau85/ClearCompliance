@@ -20,7 +20,7 @@
 - Added current connector code inventory and maturity labels; exports are not treated as live provider integrations.
 - Added a live provider/region register and an explicit CI evidence blocker.
 - Identified and corrected unsafe demo-reset behaviour on the CI remediation branch: reset is restricted to the dedicated demo tenant and immutable audit history is preserved.
-- Extended connector tenant-scope remediation to sync-status updates and sync-log creation.
+- Extended connector tenant-scope remediation to sync-status updates, sync-log creation, credential deletion and secret retrieval; added cross-tenant tests. OAuth callback state expiry/replay and encrypted PKCE verifier storage remain explicit open security actions.
 
 ### Next actions
 1. Review all created documents for factual accuracy and consistency.
