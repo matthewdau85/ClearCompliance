@@ -871,7 +871,7 @@ describe('BasService', () => {
       expect(lastCall.data.paidAt).toBeDefined();
     });
 
-    it('should require DRAFT status', async () => {
+    it('should require APPROVED status', async () => {
       const prisma = createMockPrisma({
         basReturn: {
           updateMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -882,7 +882,7 @@ describe('BasService', () => {
 
       await expect(
         service.lodgeAndPay(mockOrganisationId, 'bas_return_lodged', mockUserId),
-      ).rejects.toThrow('Only DRAFT BAS returns can be lodged');
+      ).rejects.toThrow('Only APPROVED BAS returns can be lodged');
     });
 
     it('should throw error for non-existent BAS return', async () => {
@@ -932,10 +932,10 @@ describe('BasService', () => {
 
       await service.lodgeAndPay(mockOrganisationId, 'bas_return_nopay', mockUserId);
 
-      // Should atomically transition to LODGED via updateMany
+      // Should atomically transition APPROVED -> LODGED via updateMany
       expect(updateManyMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ status: 'DRAFT' }),
+          where: expect.objectContaining({ status: 'APPROVED' }),
           data: expect.objectContaining({ status: 'LODGED' }),
         }),
       );

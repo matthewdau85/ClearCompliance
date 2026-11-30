@@ -25,6 +25,9 @@ import {
   ConfirmAtoLodgmentRequestSchema,
   BasOverridesSchema,
   UpdateBasAdjustmentsRequestSchema,
+  RequestBasApprovalRequestSchema,
+  ApproveBasRequestSchema,
+  RejectBasRequestSchema,
 } from '@clearcompliance/shared';
 import '../../plugins/services.js';
 
@@ -132,6 +135,164 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
       );
 
       return { basReturn };
+    },
+  );
+
+  /**
+   * POST /bas/:id/request-approval
+   *
+   * Submit a DRAFT BAS return for client approval.
+   * Transitions DRAFT -> PENDING_APPROVAL and records the request.
+   * The client approves (or rejects) it before it can be lodged.
+   */
+  fastify.post(
+    '/bas/:id/request-approval',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Submit BAS for client approval',
+        description:
+          'Submits a DRAFT BAS return for client approval (DRAFT -> PENDING_APPROVAL). Lodgement is blocked until the client approves.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.BAS_PREPARE);
+      const { id } = request.params as { id: string };
+      const body = RequestBasApprovalRequestSchema.parse(request.body ?? {});
+
+      const service = fastify.services.bas;
+      const approval = await service.requestApproval(
+        auth.organisationId,
+        id,
+        auth.userId,
+        request.id,
+        body.note,
+      );
+
+      return { approval };
+    },
+  );
+
+  /**
+   * POST /bas/:id/approve
+   *
+   * Approve a BAS return that is pending client approval.
+   * Transitions PENDING_APPROVAL -> APPROVED. Only then can it be lodged.
+   * Requires the BAS_APPROVE capability (OWNER/ADMIN — the client side,
+   * never the agent who prepared it). Self-approval needs explicit
+   * acknowledgement and is flagged on the record.
+   */
+  fastify.post(
+    '/bas/:id/approve',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Approve BAS (client sign-off)',
+        description:
+          'Approves a BAS return pending client approval (PENDING_APPROVAL -> APPROVED). Lodgement is unblocked only after this step.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.BAS_APPROVE);
+      const { id } = request.params as { id: string };
+      const body = ApproveBasRequestSchema.parse(request.body ?? {});
+
+      const service = fastify.services.bas;
+      const approval = await service.approveBas(
+        auth.organisationId,
+        id,
+        auth.userId,
+        { note: body.note, acknowledgeSelfApproval: body.acknowledgeSelfApproval },
+        request.id,
+      );
+
+      return { approval };
+    },
+  );
+
+  /**
+   * POST /bas/:id/reject
+   *
+   * Reject a BAS return that is pending client approval.
+   * Transitions PENDING_APPROVAL -> DRAFT so the preparer can correct it.
+   * A reason is required.
+   */
+  fastify.post(
+    '/bas/:id/reject',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Reject BAS (send back for correction)',
+        description:
+          'Rejects a BAS return pending client approval (PENDING_APPROVAL -> DRAFT). A reason is required so the preparer knows what to fix.',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+        body: {
+          type: 'object',
+          properties: {
+            reason: { type: 'string', minLength: 1 },
+          },
+          required: ['reason'],
+        },
+      },
+    },
+    async (request, _reply) => {
+      const auth = requireRole(request, Action.BAS_APPROVE);
+      const { id } = request.params as { id: string };
+      const body = RejectBasRequestSchema.parse(request.body ?? {});
+
+      const service = fastify.services.bas;
+      const approval = await service.rejectApproval(
+        auth.organisationId,
+        id,
+        auth.userId,
+        body.reason,
+        request.id,
+      );
+
+      return { approval };
+    },
+  );
+
+  /**
+   * GET /bas/:id/approvals
+   *
+   * List the approval history for a BAS return, newest first.
+   */
+  fastify.get(
+    '/bas/:id/approvals',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'List BAS approval history',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request) => {
+      const auth = requireRole(request, Action.BAS_READ);
+      const { id } = request.params as { id: string };
+
+      const service = fastify.services.bas;
+      const approvals = await service.getBasApprovals(auth.organisationId, id);
+
+      return { approvals };
     },
   );
 

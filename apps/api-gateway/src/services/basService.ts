@@ -117,7 +117,14 @@ export interface BasOverrides {
 }
 
 export class BasService {
-  private static readonly VALID_BAS_STATUSES = ['DRAFT', 'LODGED', 'PAID', 'REJECTED'] as const;
+  private static readonly VALID_BAS_STATUSES = [
+    'DRAFT',
+    'PENDING_APPROVAL',
+    'APPROVED',
+    'LODGED',
+    'PAID',
+    'REJECTED',
+  ] as const;
   private auditService: AuditLogService;
   private instalmentVariationService: InstalmentVariationService;
   private noTfnWithholdingService: NoTfnWithholdingService;
@@ -902,8 +909,264 @@ export class BasService {
     return basReturn;
   }
 
+  // ===========================================================================
+  // Client approval before lodgement
+  // ===========================================================================
+  //
+  // Status flow: DRAFT -> PENDING_APPROVAL -> APPROVED -> LODGED -> PAID
+  //              PENDING_APPROVAL -> DRAFT (rejected, with a reason)
+  //
+  // Lodgement is gated on APPROVED (see lodgeAndPay). Every decision is a
+  // BasApproval row — history is never overwritten — and the approver is
+  // recorded separately from the requester so a second pair of eyes is
+  // provable. All transitions use the same atomic updateMany CAS pattern
+  // as lodgeAndPay, so two concurrent decisions cannot both succeed.
+
+  /**
+   * Submit a DRAFT BAS return for client approval.
+   *
+   * Transitions DRAFT -> PENDING_APPROVAL and records a PENDING
+   * BasApproval row. Only DRAFT returns can be submitted.
+   */
+  async requestApproval(
+    organisationId: string,
+    basReturnId: string,
+    actorUserId: string,
+    requestId?: string,
+    note?: string,
+  ) {
+    const result = await this.prisma.$transaction(async (tx) => {
+      // 1. Atomic status transition — only succeeds if status is DRAFT
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'DRAFT' },
+        data: { status: 'PENDING_APPROVAL' },
+      });
+
+      if (updated.count === 0) {
+        // Distinguish "not found" from "wrong status"
+        const existing = await tx.basReturn.findFirst({
+          where: { id: basReturnId, organisationId },
+          select: { status: true },
+        });
+        if (!existing) {
+          throw new Error('BAS return not found');
+        }
+        throw new Error(
+          `Only DRAFT BAS returns can be submitted for approval (currently ${existing.status})`,
+        );
+      }
+
+      // 2. Record the approval request (history row, never overwritten)
+      const approval = await tx.basApproval.create({
+        data: {
+          organisationId,
+          basReturnId,
+          status: 'PENDING',
+          requestedByUserId: actorUserId,
+          note: note ?? null,
+        },
+      });
+
+      // 3. Audit the submission
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId,
+        requestId,
+        changes: { status: { old: 'DRAFT', new: 'PENDING_APPROVAL' } },
+        metadata: { approvalId: approval.id },
+      });
+
+      return approval;
+    });
+
+    return result;
+  }
+
+  /**
+   * Approve a BAS return that is pending client approval.
+   *
+   * Transitions PENDING_APPROVAL -> APPROVED. Only then can it be lodged.
+   * The approver must differ from the user who requested approval, unless
+   * they explicitly acknowledge a self-approval (single-user
+   * organisations); a self-approval is flagged on the record.
+   */
+  async approveBas(
+    organisationId: string,
+    basReturnId: string,
+    approverUserId: string,
+    opts: { note?: string; acknowledgeSelfApproval?: boolean } = {},
+    requestId?: string,
+  ) {
+    const basReturn = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+      select: { status: true },
+    });
+    if (!basReturn) {
+      throw new Error('BAS return not found');
+    }
+    if (basReturn.status !== 'PENDING_APPROVAL') {
+      throw new Error(
+        `Only BAS returns pending approval can be approved (currently ${basReturn.status})`,
+      );
+    }
+
+    const pending = await this.prisma.basApproval.findFirst({
+      where: { basReturnId, organisationId, status: 'PENDING' },
+      orderBy: { requestedAt: 'desc' },
+    });
+    if (!pending) {
+      throw new Error('No pending approval request for this BAS return');
+    }
+
+    const selfApproval = pending.requestedByUserId === approverUserId;
+    if (selfApproval && !opts.acknowledgeSelfApproval) {
+      throw new Error(
+        'Approver must differ from the user who requested approval, or pass acknowledgeSelfApproval to record a self-approval',
+      );
+    }
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      // 1. Atomic status transition — only succeeds if still PENDING_APPROVAL
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'PENDING_APPROVAL' },
+        data: { status: 'APPROVED' },
+      });
+      if (updated.count === 0) {
+        throw new Error('BAS return is no longer pending approval');
+      }
+
+      // 2. Decide the pending approval row
+      const approval = await tx.basApproval.update({
+        where: { id: pending.id },
+        data: {
+          status: 'APPROVED',
+          decidedByUserId: approverUserId,
+          decidedAt: new Date(),
+          note: opts.note ?? pending.note ?? null,
+          selfApproved: selfApproval,
+        },
+      });
+
+      // 3. Audit the approval
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId: approverUserId,
+        requestId,
+        changes: { status: { old: 'PENDING_APPROVAL', new: 'APPROVED' } },
+        metadata: { approvalId: approval.id, selfApproved: selfApproval },
+      });
+
+      return approval;
+    });
+
+    return result;
+  }
+
+  /**
+   * Reject a BAS return that is pending client approval.
+   *
+   * Transitions PENDING_APPROVAL -> DRAFT so the preparer can correct it.
+   * A reason is required so the preparer knows what to fix.
+   *
+   * Named rejectApproval (not rejectBas): BasService already has a
+   * rejectBas for LODGED/PAID returns (ATO rejection / correction),
+   * and a second method of the same name would silently shadow one.
+   */
+  async rejectApproval(
+    organisationId: string,
+    basReturnId: string,
+    approverUserId: string,
+    reason: string,
+    requestId?: string,
+  ) {
+    if (!reason || !reason.trim()) {
+      throw new Error('A rejection reason is required');
+    }
+
+    const basReturn = await this.prisma.basReturn.findFirst({
+      where: { id: basReturnId, organisationId },
+      select: { status: true },
+    });
+    if (!basReturn) {
+      throw new Error('BAS return not found');
+    }
+    if (basReturn.status !== 'PENDING_APPROVAL') {
+      throw new Error(
+        `Only BAS returns pending approval can be rejected (currently ${basReturn.status})`,
+      );
+    }
+
+    const pending = await this.prisma.basApproval.findFirst({
+      where: { basReturnId, organisationId, status: 'PENDING' },
+      orderBy: { requestedAt: 'desc' },
+    });
+    if (!pending) {
+      throw new Error('No pending approval request for this BAS return');
+    }
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      // 1. Atomic status transition back to DRAFT for correction
+      const updated = await tx.basReturn.updateMany({
+        where: { id: basReturnId, organisationId, status: 'PENDING_APPROVAL' },
+        data: { status: 'DRAFT' },
+      });
+      if (updated.count === 0) {
+        throw new Error('BAS return is no longer pending approval');
+      }
+
+      // 2. Decide the pending approval row
+      const approval = await tx.basApproval.update({
+        where: { id: pending.id },
+        data: {
+          status: 'REJECTED',
+          decidedByUserId: approverUserId,
+          decidedAt: new Date(),
+          reason: reason.trim(),
+        },
+      });
+
+      // 3. Audit the rejection
+      const auditService = new AuditLogService(tx as unknown as PrismaClient);
+      await auditService.emitAuditEvent({
+        organisationId,
+        entityType: 'BasReturn',
+        entityId: basReturnId,
+        action: 'UPDATE',
+        actorUserId: approverUserId,
+        requestId,
+        changes: { status: { old: 'PENDING_APPROVAL', new: 'DRAFT' } },
+        metadata: { approvalId: approval.id, reason: reason.trim() },
+      });
+
+      return approval;
+    });
+
+    return result;
+  }
+
+  /**
+   * List the approval history for a BAS return, newest first.
+   */
+  async getBasApprovals(organisationId: string, basReturnId: string) {
+    return this.prisma.basApproval.findMany({
+      where: { basReturnId, organisationId },
+      orderBy: { requestedAt: 'desc' },
+    });
+  }
+
   /**
    * Lodge a BAS return and optionally auto-pay.
+   *
+   * REQUIRES client approval: only APPROVED returns can be lodged
+   * (DRAFT -> PENDING_APPROVAL -> APPROVED -> LODGED).
    *
    * When autoPayOnLodge is true (or was set at prepare time):
    * 1. Creates BAS_PAYMENT entries on designated PAYGW and GST tax accounts
@@ -925,10 +1188,12 @@ export class BasService {
     let shouldAutoPayResult = false;
 
     const result = await this.prisma.$transaction(async (tx) => {
-      // 1. Atomic status transition — only succeeds if status is DRAFT
+      // 1. Atomic status transition — only succeeds if status is APPROVED.
+      // Client approval is required before lodgement: a DRAFT BAS (or one
+      // still awaiting approval) can never be lodged, on any path.
       const lodgedAt = new Date();
       const updated = await tx.basReturn.updateMany({
-        where: { id: basReturnId, organisationId, status: 'DRAFT' },
+        where: { id: basReturnId, organisationId, status: 'APPROVED' },
         data: {
           status: 'LODGED',
           lodgedAt,
@@ -945,7 +1210,15 @@ export class BasService {
         if (!existing) {
           throw new Error('BAS return not found');
         }
-        throw new Error('Only DRAFT BAS returns can be lodged');
+        if (existing.status === 'DRAFT') {
+          throw new Error(
+            'BAS return must be approved by the client before lodgement (currently DRAFT — submit it for approval first)',
+          );
+        }
+        if (existing.status === 'PENDING_APPROVAL') {
+          throw new Error('BAS return is awaiting client approval and cannot be lodged yet');
+        }
+        throw new Error('Only APPROVED BAS returns can be lodged');
       }
 
       // Fetch full record for downstream use
@@ -966,7 +1239,7 @@ export class BasService {
         action: 'UPDATE',
         actorUserId,
         requestId,
-        changes: { status: { old: 'DRAFT', new: 'LODGED' } },
+        changes: { status: { old: 'APPROVED', new: 'LODGED' } },
         metadata: {
           totalPayableCents: basReturn.totalPayableCents,
           autoPayOnLodge: shouldAutoPay,

@@ -74,6 +74,48 @@ export const ConfirmAtoLodgmentRequestSchema = z.object({
 export type ConfirmAtoLodgmentRequest = z.infer<typeof ConfirmAtoLodgmentRequestSchema>;
 
 /**
+ * Request BAS Approval
+ *
+ * POST /bas/:id/request-approval
+ *
+ * Submits a DRAFT BAS return to the client for approval.
+ * Transitions DRAFT -> PENDING_APPROVAL and records a BasApproval row.
+ */
+export const RequestBasApprovalRequestSchema = z.object({
+  note: z.string().max(500).optional(),
+});
+export type RequestBasApprovalRequest = z.infer<typeof RequestBasApprovalRequestSchema>;
+
+/**
+ * Approve BAS Request
+ *
+ * POST /bas/:id/approve
+ *
+ * Approves a BAS return that is PENDING_APPROVAL.
+ * Transitions PENDING_APPROVAL -> APPROVED. Only then can it be lodged.
+ * Self-approval (approver == requester) requires explicit acknowledgement
+ * and is flagged on the approval record.
+ */
+export const ApproveBasRequestSchema = z.object({
+  note: z.string().max(500).optional(),
+  acknowledgeSelfApproval: z.boolean().optional().default(false),
+});
+export type ApproveBasRequest = z.infer<typeof ApproveBasRequestSchema>;
+
+/**
+ * Reject BAS Request
+ *
+ * POST /bas/:id/reject
+ *
+ * Rejects a BAS return that is PENDING_APPROVAL, sending it back to DRAFT
+ * for correction. A reason is required so the preparer knows what to fix.
+ */
+export const RejectBasRequestSchema = z.object({
+  reason: z.string().min(1).max(1000),
+});
+export type RejectBasRequest = z.infer<typeof RejectBasRequestSchema>;
+
+/**
  * BAS Overrides Schema
  *
  * Manual override fields for BAS labels that require user input.
