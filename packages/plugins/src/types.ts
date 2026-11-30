@@ -1,6 +1,8 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
+import type { GicQuarterlyRate } from '@clearcompliance/shared';
+
 /**
  * Plugin System Types
  *
@@ -300,6 +302,14 @@ export interface PenaltyConfig {
   gicDailyRate: number;
   /** ISO date when this GIC rate became effective */
   gicEffectiveFrom: string;
+  /**
+   * Quarterly GIC rates for the plugin's tax year, from the ATO-published
+   * table (see `@clearcompliance/shared` gicRates). Preferred over
+   * `gicAnnualRate` for any calculation spanning more than one quarter.
+   * Quarters the ATO has not published yet must be ABSENT, never filled
+   * with another quarter's rate.
+   */
+  gicQuarterlyRates?: GicQuarterlyRate[];
   /** FTL penalty unit in dollars (e.g. 330) */
   ftlPenaltyUnitDollars: number;
   /** Maximum number of 28-day FTL periods (typically 5) */

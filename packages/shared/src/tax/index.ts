@@ -114,7 +114,16 @@ export {
   type GicInput,
   type GicResult,
   type GicConfig,
+  type GicRatePeriod,
 } from './gicCalculator.js';
+
+export {
+  ATO_GIC_RATES_URL,
+  ATO_GIC_QUARTERLY_RATES,
+  getGicRateForDate,
+  getCurrentGicRate,
+  type GicQuarterlyRate,
+} from './gicRates.js';
 
 export {
   SgcCalculator,

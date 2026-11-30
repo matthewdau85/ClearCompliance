@@ -37,6 +37,20 @@ export const ATO_DEFAULT_URLS = [
     url: 'https://softwaredevelopers.ato.gov.au/',
     name: 'Software Developer News',
   },
+  {
+    // GIC rate source: the rate resets every quarter, and a hardcoded
+    // rate goes stale within one quarter (11.22% was charged for
+    // Oct–Dec 2026, when the ATO rate was 11.51%). Watching this page
+    // raises an alert when a new quarterly rate is published.
+    url: 'https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates',
+    name: 'GIC Rates',
+  },
+  {
+    // Schedule 8 (STSL) coefficients feed the PAYGW calculator and
+    // change annually with the tax year (and mid-year, as in Sep 2025).
+    url: 'https://www.ato.gov.au/tax-rates-and-codes/schedule-8-statement-of-formulas-for-calculating-study-and-training-support-loans-components',
+    name: 'Schedule 8 STSL Components',
+  },
 ];
 
 /**

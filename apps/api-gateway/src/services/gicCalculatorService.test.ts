@@ -29,56 +29,76 @@ describe('GicCalculatorService', () => {
       expect(result.gicCents).toBe(0);
     });
 
-    it('should calculate simple daily interest without compounding', () => {
-      // 30 days within a quarter (no quarter boundary crossed)
+    it('should compound DAILY (ATO method), not quarterly', () => {
+      // 30 days within Oct 2025 at the explicit 11.22% override rate.
+      // Daily compounding: 10,000,000 × ((1 + 0.1122/365)^30 − 1) = 92,631c.
+      // Simple interest would be 92,219c; quarterly compounding would
+      // equal simple interest here (no quarter boundary crossed).
       const result = service.calculateGic(
         10000000, // $100,000
         new Date('2025-10-01'),
         new Date('2025-10-31'),
         RATE,
       );
-      // Daily rate = 0.1122 / 365 = 0.0003073...
-      // GIC = 10,000,000 * 0.0003073... * 30 = ~92,219
       expect(result.days).toBe(30);
-      expect(result.compounded).toBe(false);
+      expect(result.compounded).toBe(true);
       expect(result.dailyRate).toBeCloseTo(RATE / 365, 8);
-      expect(result.gicCents).toBeGreaterThan(0);
-      expect(result.gicCents).toBeCloseTo(10000000 * (RATE / 365) * 30, 0);
+      expect(result.gicCents).toBe(92631);
     });
 
-    it('should compound at quarter-end boundaries', () => {
-      // Cross 31 Dec 2025 boundary
+    it('should apply each quarter’s own published rate across a boundary (no override)', () => {
+      // Cross 31 Dec 2025 boundary with ATO-published rates:
+      // Dec: 31 days at 10.61% = 90,506c; Jan: 30 days at 10.65% on the
+      // compounded balance = 88,701c.
       const result = service.calculateGic(
         10000000, // $100,000
         new Date('2025-12-01'),
         new Date('2026-01-31'),
-        RATE,
       );
       expect(result.compounded).toBe(true);
       expect(result.periods).toBeDefined();
-      expect(result.periods!.length).toBeGreaterThanOrEqual(2);
-      // First period: Dec 1 to Dec 31
-      expect(result.periods![0]!.periodEnd).toBe('2025-12-31');
+      expect(result.periods!.length).toBe(2);
+      expect(result.periods![0]!.periodEnd).toBe('2026-01-01');
+      expect(result.periods![0]!.gicCents).toBe(90506);
+      expect(result.periods![1]!.gicCents).toBe(88701);
+      expect(result.gicCents).toBe(179207);
       // Second period starts with compounded balance
       expect(result.periods![1]!.openingBalanceCents).toBeGreaterThan(10000000);
     });
 
+    it('should use the current ATO rate (11.51% for Oct–Dec 2026) by default', () => {
+      const result = service.calculateGic(
+        1000000, // $10,000
+        new Date('2026-10-01'),
+        new Date('2026-10-15'),
+      );
+      expect(result.annualRate).toBe(0.1151);
+      expect(result.dailyRate).toBeCloseTo(0.0003153425, 10);
+      expect(result.gicCents).toBe(4424);
+    });
+
     it('should handle multiple quarter boundaries', () => {
-      // Cross 31 Mar and 30 Jun boundaries
+      // Cross 30 Sep 2025 and 31 Dec 2025 boundaries
       const result = service.calculateGic(
         5000000, // $50,000
-        new Date('2025-02-01'),
         new Date('2025-08-01'),
-        RATE,
+        new Date('2026-02-01'),
       );
       expect(result.compounded).toBe(true);
-      expect(result.periods!.length).toBeGreaterThanOrEqual(3);
+      expect(result.periods!.length).toBe(3);
       // Balance should grow each period due to compounding
       for (let i = 1; i < result.periods!.length; i++) {
         expect(result.periods![i]!.openingBalanceCents).toBeGreaterThanOrEqual(
           result.periods![i - 1]!.openingBalanceCents,
         );
       }
+    });
+
+    it('should throw when the range reaches a quarter with no published rate', () => {
+      // Jan–Mar 2027 rate not published at time of writing.
+      expect(() =>
+        service.calculateGic(1000000, new Date('2026-12-15'), new Date('2027-01-15')),
+      ).toThrow(/not published/);
     });
 
     it('should throw for negative principal', () => {
@@ -139,7 +159,7 @@ describe('GicCalculatorService', () => {
     });
 
     it('should calculate GIC starting day after due date', () => {
-      // Due 28 Oct, paid 28 Nov → 31 days of GIC (29 Oct to 28 Nov)
+      // Due 28 Oct, paid 28 Nov → 30 days of GIC (29 Oct to 28 Nov)
       const result = service.calculateLateBASGic(
         5000000,
         new Date('2025-10-28'),

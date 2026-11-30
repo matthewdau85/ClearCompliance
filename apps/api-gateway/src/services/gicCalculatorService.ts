@@ -6,39 +6,48 @@
  *
  * Calculates the General Interest Charge (GIC) per ATO formula.
  *
- * The GIC applies when tax debts are paid late. Per ATO rules:
+ * ATO rules (see ATO "General interest charge (GIC) rates", QC16145):
  * - Daily GIC rate = annual rate / 365
- * - GIC compounds quarterly (end of each calendar quarter)
- * - Compounding dates: 31 Mar, 30 Jun, 30 Sep, 31 Dec
+ * - GIC is worked out DAILY on a COMPOUNDING basis — each day's
+ *   interest accrues on principal plus interest already accrued.
+ * - The annual rate is reset every calendar quarter, so a debt spanning
+ *   a quarter boundary accrues at each quarter's own published rate.
  *
- * Default rate sourced from au-2025 plugin penaltyConfig (11.22% for Q3 2025-26).
+ * This service previously compounded QUARTERLY (accrued GIC added to the
+ * balance only at 31 Mar / 30 Jun / 30 Sep / 31 Dec) and took its
+ * default rate from the au-2025 plugin's single hardcoded 11.22%
+ * (the Jan–Mar 2026 rate) — wrong in both method and rate for any
+ * debt after 31 March 2026. Both are fixed here: daily compounding
+ * against the ATO-published quarterly rate table
+ * (`@clearcompliance/shared` gicRates). A date range reaching into a
+ * quarter whose rate the ATO has not published yet throws instead of
+ * silently charging a stale rate.
  *
- * @see https://www.ato.gov.au/rates/general-interest-charge-(gic)-rates/
+ * @see https://www.ato.gov.au/tax-rates-and-codes/general-interest-charge-rates
  * @module @clearcompliance/api-gateway
  */
 
-import { pluginLoader, au2025Plugin } from '@clearcompliance/plugins';
-
-// Ensure the plugin is registered
-if (!pluginLoader.has('au-2025')) {
-  pluginLoader.register(au2025Plugin);
-}
+import {
+  ATO_GIC_QUARTERLY_RATES,
+  getGicRateForDate,
+  type GicQuarterlyRate,
+} from '@clearcompliance/shared';
 
 /**
  * Result of a GIC calculation
  */
 export interface GicResult {
-  /** Daily GIC rate applied */
+  /** Daily GIC rate applied (first segment's rate when several apply) */
   dailyRate: number;
   /** Number of days between start and end dates */
   days: number;
   /** Total GIC amount in cents (rounded to nearest cent) */
   gicCents: number;
-  /** Annual rate used for calculation */
+  /** Annual rate used for calculation (first segment's rate when several apply) */
   annualRate: number;
-  /** Whether quarterly compounding was applied */
+  /** Whether daily compounding was applied (true whenever days > 0) */
   compounded: boolean;
-  /** Breakdown by compounding period (if compounded) */
+  /** Breakdown by compounding period (one entry per calendar quarter, plus a final entry) */
   periods?: Array<{
     periodStart: string;
     periodEnd: string;
@@ -64,39 +73,32 @@ export interface LateBASGicResult extends GicResult {
 }
 
 /**
- * Get the default GIC annual rate from the current plugin config.
+ * Resolve the GIC rate for a date.
+ *
+ * An explicit override always wins. Otherwise the ATO-published rate
+ * for the quarter containing the date is used. When the ATO has not
+ * published that quarter's rate yet, this throws — callers must not
+ * fall back to another quarter's rate.
  */
-function getDefaultAnnualRate(): number {
-  const plugin = pluginLoader.getEffective('AU', new Date());
-  if (plugin?.penaltyConfig) {
-    return plugin.penaltyConfig.gicAnnualRate;
+function resolveRate(date: Date, annualRateOverride?: number): GicQuarterlyRate {
+  if (annualRateOverride !== undefined) {
+    return {
+      effectiveFrom: date.toISOString().slice(0, 10),
+      effectiveTo: date.toISOString().slice(0, 10),
+      annualRate: annualRateOverride,
+      dailyRate: annualRateOverride / 365,
+    };
   }
-  // Fallback to au-2025 plugin directly
-  return au2025Plugin.penaltyConfig!.gicAnnualRate;
-}
 
-/**
- * Get the quarterly compounding boundary dates between two dates.
- * ATO compounds GIC on: 31 Mar, 30 Jun, 30 Sep, 31 Dec.
- */
-function getQuarterEndsBetween(startDate: Date, endDate: Date): Date[] {
-  const quarterEnds: Date[] = [];
-  const year = startDate.getFullYear();
-
-  // Generate all quarter-ends for a range of years
-  for (let y = year - 1; y <= endDate.getFullYear() + 1; y++) {
-    quarterEnds.push(
-      new Date(Date.UTC(y, 2, 31)), // 31 Mar
-      new Date(Date.UTC(y, 5, 30)), // 30 Jun
-      new Date(Date.UTC(y, 8, 30)), // 30 Sep
-      new Date(Date.UTC(y, 11, 31)), // 31 Dec
+  const rate = getGicRateForDate(date, ATO_GIC_QUARTERLY_RATES);
+  if (!rate) {
+    throw new Error(
+      `No published GIC rate for ${date.toISOString().slice(0, 10)}: ` +
+        `the ATO has not published the rate for that quarter yet. ` +
+        `Do not substitute another quarter's rate.`,
     );
   }
-
-  // Filter to those strictly between start and end (exclusive of start, inclusive before end)
-  return quarterEnds
-    .filter((d) => d > startDate && d < endDate)
-    .sort((a, b) => a.getTime() - b.getTime());
+  return rate;
 }
 
 /**
@@ -108,23 +110,49 @@ function daysBetween(start: Date, end: Date): number {
 }
 
 /**
+ * Split a date range into calendar-quarter segments.
+ * Each segment is [start, end) with end exclusive; segments abut.
+ */
+function splitIntoQuarters(start: Date, end: Date): Array<{ start: Date; end: Date }> {
+  const segments: Array<{ start: Date; end: Date }> = [];
+  let cursor = new Date(start.getTime());
+
+  while (cursor < end) {
+    const year = cursor.getUTCFullYear();
+    const month = cursor.getUTCMonth();
+    const quarterStartMonth = Math.floor(month / 3) * 3;
+    const nextQuarter = new Date(Date.UTC(year, quarterStartMonth + 3, 1));
+    const segmentEnd = nextQuarter < end ? nextQuarter : new Date(end.getTime());
+    segments.push({ start: new Date(cursor.getTime()), end: segmentEnd });
+    cursor = segmentEnd;
+  }
+
+  return segments;
+}
+
+/**
  * GIC Calculator Service
  *
- * Calculates General Interest Charge per ATO formula with quarterly compounding.
+ * Calculates General Interest Charge per ATO formula with daily
+ * compounding, applying each calendar quarter's published rate.
  */
 export class GicCalculatorService {
   /**
    * Calculate GIC on a principal amount over a date range.
    *
-   * Applies quarterly compounding per ATO rules: GIC accrued during a quarter
-   * is added to the principal at each quarter-end boundary (31 Mar, 30 Jun,
-   * 30 Sep, 31 Dec), and subsequent GIC accrues on the compounded total.
+   * Daily compounding per ATO rules: GIC accrued each day is added to
+   * the balance, so subsequent days accrue on the compounded total.
+   * When no explicit rate is given, the range is split at quarter
+   * boundaries and each quarter's ATO-published daily rate is applied
+   * to its segment.
    *
    * @param principalCents - The outstanding tax debt in cents
    * @param startDate - Start date (typically the day after due date)
    * @param endDate - End date (typically the payment date)
-   * @param annualRate - Annual GIC rate as decimal (default: from plugin config)
+   * @param annualRate - Optional explicit annual GIC rate override.
+   *   When omitted, the ATO-published quarterly rates are used.
    * @returns GIC calculation result
+   * @throws Error if any quarter in the range has no published rate yet
    */
   calculateGic(
     principalCents: number,
@@ -136,73 +164,58 @@ export class GicCalculatorService {
       throw new Error('Principal amount must be non-negative');
     }
 
-    if (endDate <= startDate) {
-      return {
-        dailyRate: 0,
-        days: 0,
-        gicCents: 0,
-        annualRate: annualRate ?? getDefaultAnnualRate(),
-        compounded: false,
-      };
-    }
-
-    const rate = annualRate ?? getDefaultAnnualRate();
-    const dailyRate = rate / 365;
+    const firstRate = resolveRate(startDate, annualRate);
     const totalDays = daysBetween(startDate, endDate);
 
-    // Get quarter-end boundaries within the date range for compounding
-    const quarterEnds = getQuarterEndsBetween(startDate, endDate);
-
-    if (quarterEnds.length === 0) {
-      // No compounding boundaries — simple daily interest
-      const gicCents = Math.round(principalCents * dailyRate * totalDays);
+    if (endDate <= startDate) {
       return {
-        dailyRate,
-        days: totalDays,
-        gicCents,
-        annualRate: rate,
+        dailyRate: firstRate.dailyRate,
+        days: 0,
+        gicCents: 0,
+        annualRate: firstRate.annualRate,
         compounded: false,
       };
     }
 
-    // Compound at each quarter boundary
+    // With an explicit override, one rate applies to the whole range.
+    // Otherwise split at quarter boundaries and use each quarter's rate.
+    const segments =
+      annualRate !== undefined
+        ? [{ start: startDate, end: endDate }]
+        : splitIntoQuarters(startDate, endDate);
+
     const periods: GicResult['periods'] = [];
     let runningBalance = principalCents;
-    let periodStart = startDate;
     let totalGicCents = 0;
 
-    const allBoundaries = [...quarterEnds, endDate];
-
-    for (const boundary of allBoundaries) {
-      const periodDays = daysBetween(periodStart, boundary);
+    for (const segment of segments) {
+      const rate = resolveRate(segment.start, annualRate);
+      const periodDays = daysBetween(segment.start, segment.end);
       if (periodDays <= 0) continue;
 
-      const periodGic = runningBalance * dailyRate * periodDays;
-      const periodGicRounded = Math.round(periodGic);
-      totalGicCents += periodGicRounded;
+      const periodGic = Math.round(
+        runningBalance * (Math.pow(1 + rate.dailyRate, periodDays) - 1),
+      );
+      totalGicCents += periodGic;
 
       periods.push({
-        periodStart: periodStart.toISOString().slice(0, 10),
-        periodEnd: boundary.toISOString().slice(0, 10),
+        periodStart: segment.start.toISOString().slice(0, 10),
+        periodEnd: segment.end.toISOString().slice(0, 10),
         days: periodDays,
         openingBalanceCents: runningBalance,
-        gicCents: periodGicRounded,
-        closingBalanceCents: runningBalance + periodGicRounded,
+        gicCents: periodGic,
+        closingBalanceCents: runningBalance + periodGic,
       });
 
-      // Compound: add accrued GIC to the running balance (only at quarter ends, not at final date)
-      if (boundary < endDate) {
-        runningBalance += periodGicRounded;
-      }
-
-      periodStart = boundary;
+      // Compound daily: accrued GIC joins the balance for later segments.
+      runningBalance += periodGic;
     }
 
     return {
-      dailyRate,
+      dailyRate: firstRate.dailyRate,
       days: totalDays,
       gicCents: totalGicCents,
-      annualRate: rate,
+      annualRate: firstRate.annualRate,
       compounded: true,
       periods,
     };
@@ -227,13 +240,14 @@ export class GicCalculatorService {
     paymentDate: Date,
     annualRate?: number,
   ): LateBASGicResult {
+    const firstRate = resolveRate(dueDate, annualRate);
+
     if (paymentDate <= dueDate) {
-      const rate = annualRate ?? getDefaultAnnualRate();
       return {
-        dailyRate: rate / 365,
+        dailyRate: firstRate.dailyRate,
         days: 0,
         gicCents: 0,
-        annualRate: rate,
+        annualRate: firstRate.annualRate,
         compounded: false,
         basAmountCents,
         dueDate: dueDate.toISOString().slice(0, 10),
