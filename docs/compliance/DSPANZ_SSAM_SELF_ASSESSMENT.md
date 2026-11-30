@@ -21,7 +21,7 @@
 | **Product Name** | ClearCompliance APGMS |
 | **Product Version** | v1.43.0 |
 | **Assessment Period** | 2025-02-17 to 2026-02-17 |
-| **Assessor** | ClearCompliance Engineering |
+| **Assessor** | Project team — accountable owner/assessor to be appointed |
 | **Assessment Type** | Annual Self-Assessment |
 | **Standard** | DSPANZ SSAM Common Foundation v2 |
 | **Repository** | Private (version controlled in Git) |
@@ -721,7 +721,7 @@ This document constitutes the annual SSAM self-assessment for ClearCompliance AP
 |------|--------|
 | Assessment period | 2025-02-17 to 2026-02-17 |
 | Next assessment due | 2027-02-17 |
-| Responsible party | ClearCompliance Engineering |
+| Responsible party | Project team — accountable owner/assessor to be appointed |
 | Review approval | ClearCompliance CISO / Engineering Lead |
 | Version control | Git (commit history provides audit trail) |
 
@@ -874,7 +874,7 @@ Internet
 
 | Role | Name | Date | Signature |
 |------|------|------|-----------|
-| Assessor | ClearCompliance Engineering | 2026-02-17 | ___________________ |
+| Assessor | Project team — accountable owner/assessor to be appointed | 2026-02-17 | ___________________ |
 | Reviewer | CISO / Engineering Lead | ____________ | ___________________ |
 | Approver | Executive Leadership | ____________ | ___________________ |
 

@@ -67,7 +67,7 @@ The repository contains internal issue-spotting documents on AFSL, AML/CTF and T
 
 ### 3.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/AFSL_APPLICABILITY_OPINION.md` (Document ID: AFSL-001, v2.0, dated 25 February 2026).
+No AFSL-001 source assessment file is present in the current branch. Retrieve and verify any historic internal assessment before providing it to counsel; do not rely on the title or summary alone.
 
 No legal conclusion is adopted. Any previous internal AFSL assessment is issue-spotting only and must not be relied on as a conclusion that no AFSL is required. Counsel should assess the product as actually deployed and distinguish disabled prototype/roadmap features.
 
@@ -75,9 +75,9 @@ No legal conclusion is adopted. Any previous internal AFSL assessment is issue-s
 
 1. Does AI-powered BAS liability forecasting (linear regression on historical data) constitute "financial product advice" under s766B(1) of the Corporations Act, or does it fall within the software tool/calculator exemption (ASIC RG 175.28)?
 
-2. Does automated payment processing via PayTo mandates, BPAY, and NPP -- where ClearCompliance originates payment instructions but the customer's ADI executes all funds transfers -- constitute "dealing in a financial product" under s766C?
+2. A historic prototype contemplated payment processing via PayTo, BPAY and NPP. That functionality is disabled in the current build. If reintroduced, would the proposed payment flow constitute "dealing in a financial product" under s766C?
 
-3. Does recording trust account balances and creating 72-hour hold entries in an application sub-ledger (the trust account itself being held at the customer's ADI) constitute "operating a non-cash payment facility" under s763D?
+3. The codebase contains prototype trust-account/sub-ledger concepts, but no customer funds are held or controlled. If any such feature is proposed for release, could it constitute "operating a non-cash payment facility" under s763D?
 
 4. Does the AI compliance chatbot, which answers natural language questions about tax obligations with factual-only system prompts and mandatory "not financial advice" disclaimers, risk being characterised as providing "general advice" under s766B(3)(b)?
 
@@ -102,7 +102,7 @@ No legal conclusion is adopted. Any previous internal AFSL assessment is issue-s
 
 ### 3.6 Materials to Provide to Counsel
 
-- AFSL-001 internal assessment (full document)
+- Any historic AFSL-001 internal assessment, if retrieved and verified; it is not present in the current branch
 - Platform architecture diagrams showing payment instruction flow
 - System prompts for AI chatbot and forecasting features
 - Terms of Use (TOU-001) relevant sections
@@ -114,21 +114,21 @@ No legal conclusion is adopted. Any previous internal AFSL assessment is issue-s
 
 ### 4.1 Engagement Scope
 
-**Question:** Does ClearCompliance's automated tax payment processing via PayTo, NPP, BPAY, and EFT trigger "reporting entity" obligations under the Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth)?
+**Question:** Would any historic prototype or proposed future payment functionality trigger reporting-entity obligations under the Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth)? No live customer payment or ATO payment processing is offered in the current build.
 
 ### 4.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/AML_CTF_RISK_ASSESSMENT.md` (Document ID: AML-001, v2.0, dated 25 February 2026).
+No AML-001 source assessment file is present in the current branch. Retrieve and verify any historic internal assessment before providing it to counsel; do not rely on the title or summary alone.
 
-Internal preliminary conclusion: ClearCompliance is not a reporting entity. It does not provide "designated services" under s6 Tables 1-4 because it never holds, receives, transmits, or controls customer funds. All payment instructions are executed by the customer's ADI.
+No legal conclusion is adopted. The earlier internal statement that the product is not a reporting entity is withdrawn pending specialist advice. Counsel must assess the actual and proposed service flows, including any payment initiation, mandate, trust-account or fund-control feature.
 
 ### 4.3 Specific Questions for Counsel
 
-1. Does originating PayTo mandate creation requests -- where the customer's ADI processes the mandate and executes the debit -- constitute providing a "designated service" under s6 Table 1 Items 31-32 (remittance arrangements)?
+1. If PayTo mandate creation or payment initiation is reintroduced, could that activity constitute a designated service under s6 Table 1 Items 31-32 or another AML/CTF provision?
 
-2. Does the trust account sub-ledger feature (recording balances and holds on an account physically held at the customer's ADI) create a risk of being characterised as "operating a facility for transmitting funds" under s6 Table 1 Item 32?
+2. If a trust-account sub-ledger or funds-control feature is proposed for release, could it be characterised as operating a facility for transmitting funds or providing another designated service?
 
-3. ClearCompliance processes payments TO the ATO only (not peer-to-peer). The payment routing is: user's bank account --> ATO via PayTo/BPAY/NPP/EFT. At no point does ClearCompliance receive or hold funds. Does this unidirectional, ATO-only payment model affect the AML/CTF analysis?
+3. A historic prototype contemplated one-way payments from a user's bank account to the ATO. Current code-level remediation disables SBR and automatic payment; no live funds movement is offered. How should the historic prototype and any future design be analysed?
 
 4. If the payment architecture were to evolve (e.g., adding supplier payments, employee reimbursements), at what point would AML/CTF obligations be triggered?
 
@@ -153,7 +153,7 @@ Internal preliminary conclusion: ClearCompliance is not a reporting entity. It d
 
 ### 4.6 Materials to Provide to Counsel
 
-- AML-001 internal assessment (full document)
+- Any historic AML-001 internal assessment, if retrieved and verified; it is not present in the current branch
 - Payment architecture documentation showing funds flow (user's ADI --> ATO)
 - PayTo integration technical specification
 - Trust account feature documentation
@@ -389,18 +389,16 @@ Counsel should be available for:
 
 ## 10. Related Internal Documents
 
-| Document | ID | Location |
-|----------|----|----------|
-| AFSL Applicability Opinion (internal) | AFSL-001 | `docs/legal/AFSL_APPLICABILITY_OPINION.md` |
-| AML/CTF Risk Assessment (internal) | AML-001 | `docs/legal/AML_CTF_RISK_ASSESSMENT.md` |
-| TASA Applicability Assessment (internal) | TASA-001 | `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` |
-| Terms of Use | TOU-001 | `docs/legal/TERMS_OF_USE.md` |
-| Legal Requirements Guide | LRG-001 | `docs/legal/LEGAL_REQUIREMENTS_GUIDE.md` |
-| Privacy Impact Assessment | PIA-001 | `docs/compliance/privacy-impact-assessment.md` |
-| Legislative Compliance Audit | N/A | `docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md` |
-| Persona Cross-Reference Plan | N/A | `docs/assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md` |
-
----
+| Document | Current status | Location |
+|----------|----------------|----------|
+| TASA / TPB remediation record | Working draft; not legal advice | `docs/governance/TASA_TPB_REMEDIATION.md` |
+| DSP OSF mapping | Internal draft; not independently verified | `docs/compliance/dsp-osf-mapping.md` |
+| Privacy policy | Internal draft; not approved for publication | `docs/governance/privacy-policy.md` |
+| Privacy Impact Assessment | Review status must be confirmed | `docs/compliance/privacy-impact-assessment.md` |
+| Legal disclaimer and trial terms | Draft UI text; not approved for use | `apps/webapp/src/pages/legal/LegalPage.tsx` |
+| NDA template | Template only; party identity and IP rights must be verified | `docs/legal/NDA_TEMPLATE.md` |
+| Prior AFSL / AML / TASA assessments | Not located in current branch; retrieve and verify before relying on them | Not available in current branch |
+| Separate ATO DSP pack TASA boundary document | Located on a separate documentation branch; merge/review before use | `docs/ato-dsp-pack/13_TPB_AND_TAX_SERVICE_BOUNDARIES.md` |
 
 ## 11. Contact
 
