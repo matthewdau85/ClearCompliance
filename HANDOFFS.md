@@ -6,6 +6,7 @@
 **Purpose:** Create an end-to-end, evidence-controlled ATO DSP pathway pack for Aegis by ClearCompliance and align repository status documentation.
 
 ### Completed in this workstream
+- Opened draft PR #181: https://github.com/matthewdau85/ClearCompliance/pull/181
 - Created `docs/ato-dsp-pack/` with registration, product scope, OSF evidence, connector/security, SBR/EVTE, PVT/production, operating model, DPO meeting and action-register documents.
 - Recorded DPO's 26 November response: portal access should work if a new registration ticket is raised.
 - Separated proposed sole-trader applicant from the historical company application DSPPT-53522.
