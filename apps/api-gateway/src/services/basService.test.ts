@@ -806,6 +806,34 @@ describe('BasService', () => {
         service.lodgeAndPay(mockOrganisationId, 'bas_return_001', mockUserId, true),
       ).rejects.toThrow('separate payment mandate and confirmation control');
     });
+
+    it('preserves the DRAFT-only transition rule', async () => {
+      const prisma = createMockPrisma({
+        basReturn: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue({ status: 'LODGED' }),
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.lodgeAndPay(mockOrganisationId, 'bas_return_lodged', mockUserId),
+      ).rejects.toThrow('Only DRAFT BAS returns can be lodged');
+    });
+
+    it('preserves the not-found result', async () => {
+      const prisma = createMockPrisma({
+        basReturn: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+          findFirst: vi.fn().mockResolvedValue(null),
+        },
+      });
+      const service = new BasService(prisma);
+
+      await expect(
+        service.lodgeAndPay(mockOrganisationId, 'nonexistent', mockUserId),
+      ).rejects.toThrow('BAS return not found');
+    });
   });
   describe('getBasReturn', () => {
     it('should return BAS return by ID', async () => {
