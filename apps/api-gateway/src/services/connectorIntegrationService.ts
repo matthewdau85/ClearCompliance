@@ -288,7 +288,22 @@ export class ConnectorIntegrationService {
    */
   async recordSyncResult(organisationId: string, integrationId: string, result: SyncResultInput) {
     return this.prisma.$transaction(async (tx) => {
-      // Create sync log
+      // Update only the integration owned by this organisation.
+      const updated = await tx.connectorIntegration.updateMany({
+        where: { id: integrationId, organisationId },
+        data: {
+          lastSyncAt: new Date(),
+          lastSyncStatus: result.status,
+          lastSyncError: result.errors?.length ? result.errors[0] : null,
+          syncCount: { increment: 1 },
+        },
+      });
+
+      if (updated.count !== 1) {
+        throw new Error('Connector integration not found for organisation');
+      }
+
+      // Create the sync log only after the tenant-qualified integration update succeeds.
       const syncLog = await tx.connectorSyncLog.create({
         data: {
           integrationId,
@@ -303,17 +318,6 @@ export class ConnectorIntegrationService {
           startedAt: result.startedAt,
           completedAt: new Date(),
           durationMs: result.durationMs,
-        },
-      });
-
-      // Update integration stats
-      await tx.connectorIntegration.update({
-        where: { id: integrationId },
-        data: {
-          lastSyncAt: new Date(),
-          lastSyncStatus: result.status,
-          lastSyncError: result.errors?.length ? result.errors[0] : null,
-          syncCount: { increment: 1 },
         },
       });
 
