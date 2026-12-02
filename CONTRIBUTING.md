@@ -59,15 +59,7 @@ pnpm typecheck
 
 ## Branch Strategy
 
-- **`main`** — Default branch. Stable releases are tagged here.
-- **`dev`** — Active development branch. Daily work happens here.
-- **`feature/*`** — Feature branches created from `dev`, merged back to `dev`.
-
-```
-feature/my-change → dev (direct push or squash merge) → main (milestone merge)
-```
-
-**Note:** This is currently a solo-developer project. Changes are pushed directly to `dev` and merged to `main` for releases. No PRs are required, but the PR template exists for future contributors.
+Follow [AGENTS.md](AGENTS.md) and the [AI engineering protocol](docs/governance/AI_ENGINEERING_PROTOCOL.md). During recovery (#183), no direct pushes to main or dev. Use an issue-linked branch from an explicitly approved base, preserve stacked dependencies, and open a draft PR after local verification. Maximum three active implementation PRs. Merge only after required checks pass on the current head and authorised review is complete.
 
 ## Commit Conventions
 
@@ -119,9 +111,9 @@ ci(ci): fix pnpm version in test workflow
 
 ### Before Opening a PR
 
-1. **Branch from `dev`:** `git checkout -b feature/my-change dev`
+1. **Branch from the approved base:** record its SHA and inspect overlapping PRs first.
 2. **Write tests:** All new functionality must have tests
-3. **Run the full suite:** `pnpm test` — all tests must pass
+3. **Run targeted tests and the applicable full suite:** `pnpm test`; record actual results and any blockers. All mandatory checks must pass before merge.
 4. **Lint and format:** `pnpm lint && pnpm format:check`
 5. **Type check:** `pnpm typecheck`
 
