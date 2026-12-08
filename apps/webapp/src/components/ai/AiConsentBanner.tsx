@@ -2,10 +2,11 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * AI Cross-Border Data Consent Banner
+ * AI Data-Processing Consent Banner
  *
- * Gates AI features behind APP 8 cross-border disclosure consent.
- * Shown when organisation has not yet consented to AI data processing.
+ * Gates AI features behind consent to Australian AI processing (Amazon
+ * Bedrock, Sydney). Shown when organisation has not yet consented to AI
+ * data processing.
  *
  * @module @clearcompliance/webapp
  */
@@ -15,14 +16,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Globe, ShieldCheck, AlertTriangle } from 'lucide-react';
 
-// MC-1 fix: the previous wording falsely described the data as "de-identified".
-// State plainly that identified financial information is sent offshore.
-const CROSS_BORDER_NOTICE =
+// Item 4: the US Anthropic path is deleted. AI inference runs only through
+// Amazon Bedrock in Sydney, Australia. The data is still identified
+// financial information, not de-identified — state that plainly.
+const AU_PROCESSING_NOTICE =
   'This feature sends your business’s financial information — including account balances, ' +
   'BAS/period figures and ledger context, plus any text you type — to an AI service hosted ' +
-  'outside Australia (Anthropic, USA). This is identified information, not de-identified. ' +
-  'By using AI features, you consent to this cross-border disclosure in accordance with ' +
-  'Australian Privacy Principle 8.';
+  'in Australia (Amazon Bedrock, Sydney). This is identified information, not de-identified. ' +
+  'The product does not include Tax File Numbers in what it sends, and text that looks like ' +
+  'a Tax File Number is refused before it reaches the AI service — but anything you type ' +
+  'yourself is transmitted, so do not enter TFNs or other sensitive identifiers. ' +
+  'By using AI features, you consent to this Australian AI processing.';
 
 interface AiConsentBannerProps {
   onConsent: () => Promise<void>;
@@ -42,8 +46,8 @@ export function AiConsentBanner({ onConsent, isSubmitting }: AiConsentBannerProp
           </div>
           <h3 className="text-lg font-medium">AI Features Disabled</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            AI features require consent to cross-border data processing under Australian Privacy
-            Principle 8. You can enable them anytime by returning to this page.
+            AI features require consent to AI data processing in Australia. You can enable them
+            anytime by returning to this page.
           </p>
           <Button variant="outline" onClick={() => setDeclined(false)}>
             Review Consent
@@ -69,9 +73,9 @@ export function AiConsentBanner({ onConsent, isSubmitting }: AiConsentBannerProp
             <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
             <div className="space-y-2">
               <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
-                Cross-Border Disclosure Notice (APP 8)
+                AI Data Processing Notice (Australia only)
               </p>
-              <p className="text-sm text-amber-800 dark:text-amber-300">{CROSS_BORDER_NOTICE}</p>
+              <p className="text-sm text-amber-800 dark:text-amber-300">{AU_PROCESSING_NOTICE}</p>
             </div>
           </div>
         </div>
@@ -85,8 +89,8 @@ export function AiConsentBanner({ onConsent, isSubmitting }: AiConsentBannerProp
             identifiers.
           </p>
           <p>
-            <strong>Processing location:</strong> Anthropic (Claude API), hosted in the United
-            States. Data is encrypted in transit (TLS 1.3).
+            <strong>Processing location:</strong> Amazon Bedrock (Claude), Sydney, Australia
+            (ap-southeast-2, `au` inference profile). Data is encrypted in transit (TLS 1.3).
           </p>
           <p>
             <strong>Features requiring consent:</strong> Compliance Chatbot, AI-Powered Search, and
@@ -106,8 +110,8 @@ export function AiConsentBanner({ onConsent, isSubmitting }: AiConsentBannerProp
               aria-describedby="aiConsentDesc"
             />
             <label htmlFor="aiConsent" className="text-sm" id="aiConsentDesc">
-              I understand that AI features process data outside Australia via Anthropic (USA) and I
-              consent to this cross-border disclosure under Australian Privacy Principle 8.
+              I understand that AI features process my business’s financial information in Australia
+              via Amazon Bedrock (Sydney) and I consent to this Australian AI processing.
             </label>
           </div>
         </div>
