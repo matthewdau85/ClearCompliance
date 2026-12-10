@@ -43,7 +43,6 @@ const PERSONAS: Persona[] = [
     orgId: 'demo_org_soletrader',
   },
   { key: 'cafe', label: 'Corner Cafe Pty Ltd', orgId: 'demo_org_cafe' },
-  { key: 'tradie', label: 'BuildRight Plumbing', orgId: 'demo_org_tradie' },
   { key: 'online-seller', label: 'PixelGoods Online', orgId: 'demo_org_onlineseller' },
 ];
 
