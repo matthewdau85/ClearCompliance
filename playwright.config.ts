@@ -26,9 +26,6 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: process.env.API_URL || 'http://localhost:3000',
-    extraHTTPHeaders: {
-      'Content-Type': 'application/json',
-    },
   },
   projects: [
     {

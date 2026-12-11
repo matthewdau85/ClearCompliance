@@ -88,7 +88,7 @@ test.describe('Smoke Tests', () => {
     expect(body.files['ledger_snapshot.json'].rootHash).toMatch(/^[a-f0-9]{64}$/); // SHA-256 hex
 
     const verified = await request.post('/v1/evidence/verify', {
-      headers,
+      headers: { ...headers, 'Idempotency-Key': randomUUID() },
       data: { manifest: body.manifest, files: body.files },
     });
     expect(verified.ok(), await verified.text()).toBe(true);
@@ -97,7 +97,7 @@ test.describe('Smoke Tests', () => {
     const tamperedFiles = structuredClone(body.files);
     tamperedFiles['period.json'].status = 'OPEN';
     const tampered = await request.post('/v1/evidence/verify', {
-      headers,
+      headers: { ...headers, 'Idempotency-Key': randomUUID() },
       data: { manifest: body.manifest, files: tamperedFiles },
     });
     expect(tampered.ok()).toBe(true);
