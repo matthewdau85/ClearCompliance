@@ -1,11 +1,16 @@
 # ClearCompliance Documentation
 
-280 active documents across 20 categories covering architecture, security, compliance, governance, operations, and more.
+Architecture, security, compliance, governance and operating documentation.
+Document presence does not establish implemented or independently verified controls.
+
+## Current development status
+
+The project is in recovery under [issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183). Start with the [repository cleanup and recovery register](governance/REPOSITORY_CLEANUP.md) for the dated PR inventory, dependencies and unresolved gates. Older audits, assessments and certification/readiness documents are historical working records unless current evidence and an authorised review establish otherwise.
 
 ## Start Here
 
 - **[INDEX.md](INDEX.md)** — Full documentation index with every document listed
-- **[QUICKSTART.md](QUICKSTART.md)** — Get running in 5 minutes (Docker, local dev, or desktop app)
+- **[QUICKSTART.md](QUICKSTART.md)** — Local setup guidance; review environment and migration prerequisites first
 - **[USER_GUIDE.md](USER_GUIDE.md)** — End-user guide for the webapp
 
 ## Key Documents

@@ -1,5 +1,15 @@
 # Security Policy
 
+> **Development assurance notice - 11 December 2026.** The architecture and control
+> descriptions below are design statements or historical implementation claims,
+> not verified current production controls. Security CI and independent assurance
+> remain unresolved under [recovery issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183).
+> Do not infer that tenant isolation, header-auth containment, provider regions,
+> encryption, retention or scanning coverage is complete from this document.
+> See the [recovery register](docs/governance/REPOSITORY_CLEANUP.md) for evidence boundaries.
+> The reporting channel and response targets below are retained policy details;
+> operational monitoring and response performance have not been verified by this review.
+
 ## Reporting a Vulnerability
 
 We take security seriously at ClearCompliance. If you discover a security vulnerability, please report it responsibly.
@@ -113,21 +123,24 @@ Two audit log systems:
 
 ## Security Controls Summary
 
+Current assurance status is unverified. Each control requires current code,
+configuration and test evidence; the descriptions are retained for review.
+
 | Control | Status | Description |
 |---------|--------|-------------|
-| Authentication | ✅ | JWT (production), header fallback (dev) |
-| Authorization (RBAC) | ✅ | Role-based with capability map |
-| Rate Limiting | ✅ | Per-endpoint limits |
-| Input Validation | ✅ | Zod schemas + sanitization |
-| Security Headers | ✅ | OWASP recommended headers |
-| Tenant Isolation | ✅ | Prisma middleware (45 models, default-deny) |
-| Audit Logging | ✅ | Business + Security logs |
-| Encryption (Transit) | ✅ | TLS 1.3 |
-| Encryption (Rest) | ✅ | AES-256 for credentials |
-| Dependency Scanning | ✅ | Snyk + npm audit in CI |
-| SAST | ✅ | CodeQL in CI |
-| Container Scanning | ✅ | Trivy + Grype in CI |
-| Secret Scanning | ✅ | Gitleaks in CI |
+| Authentication | Unverified | JWT (production), header fallback (dev) |
+| Authorization (RBAC) | Unverified | Role-based with capability map |
+| Rate Limiting | Unverified | Per-endpoint limits |
+| Input Validation | Unverified | Zod schemas + sanitization |
+| Security Headers | Unverified | OWASP recommended headers |
+| Tenant Isolation | Unverified | Prisma middleware (45 models, default-deny) |
+| Audit Logging | Unverified | Business + Security logs |
+| Encryption (Transit) | Unverified | TLS 1.3 |
+| Encryption (Rest) | Unverified | AES-256 for credentials |
+| Dependency Scanning | Unverified | Snyk + npm audit in CI |
+| SAST | Unverified | CodeQL in CI |
+| Container Scanning | Unverified | Trivy + Grype in CI |
+| Secret Scanning | Unverified | Gitleaks in CI |
 
 ---
 
