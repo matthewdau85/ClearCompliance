@@ -150,7 +150,7 @@ export class RegulatorTokenService {
     }
 
     // Token is valid - update usage stats
-    await runWithTenantContext(token.organisationId, () =>
+    await runWithTenantContext(token.organisationId, async () =>
       this.prisma.regulatorToken.update({
         where: { id: token.id, organisationId: token.organisationId },
         data: {

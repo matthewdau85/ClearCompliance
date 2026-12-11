@@ -54,3 +54,16 @@ Local Vitest 4.0.18: 27 existing tenant-isolation tests plus eight new bootstrap
 boundary tests pass (35 total). New E2E assertions cover missing/invalid/revoked
 tokens, denial on general user endpoints, ADMIN issuance rejection and snapshot
 response fields. Independent security review remains required before integration.
+
+## Third remediation findings
+
+At b128f74, API E2E reached 46 passes with one root failure in regulator usage
+tracking. A lazily evaluated Prisma update was being adopted after leaving the
+tenant-context callback. Await it inside an async callback; a focused local check
+executes the actual token service and tenant middleware with a lazy query and
+verifies the validated tenant and unchanged outer context. A regression test is added.
+
+Build passed. Dependency, licence and secret scans passed; CodeQL analysis failed
+at upload because code scanning is not enabled for the private repository. Do not
+skip or soften that required gate. Repository capability/settings require separate
+verification; no paid feature or permission expansion is authorised by these fixes.

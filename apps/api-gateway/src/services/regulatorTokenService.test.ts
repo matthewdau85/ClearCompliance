@@ -5,6 +5,7 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
 import { RegulatorTokenService } from './regulatorTokenService.js';
 import { sha256 } from '@clearcompliance/shared';
+import { getTenantContext } from '../middleware/tenantIsolation.js';
 
 describe('RegulatorTokenService', () => {
   let prisma: DeepMockProxy<PrismaClient>;
@@ -131,6 +132,29 @@ describe('RegulatorTokenService', () => {
       const result = await service.validateToken('rgtr_test');
       expect(result.valid).toBe(false);
       expect(result.reason).toBe('Token has expired');
+    });
+
+    it('executes a lazy usage update inside the validated tenant context', async () => {
+      prisma.regulatorToken.findUnique.mockResolvedValue({
+        id: 'token_lazy',
+        organisationId: 'org_lazy',
+        name: 'Lazy token',
+        expiresAt: new Date(Date.now() + 86400000),
+        revokedAt: null,
+      } as any);
+      let observedTenant: string | null = null;
+      prisma.regulatorToken.update.mockImplementation(
+        () =>
+          ({
+            then(resolve: (value: unknown) => unknown) {
+              observedTenant = getTenantContext();
+              return Promise.resolve({}).then(resolve);
+            },
+          }) as any,
+      );
+      const result = await service.validateToken('rgtr_lazy');
+      expect(result.valid).toBe(true);
+      expect(observedTenant).toBe('org_lazy');
     });
 
     it('should validate and update usage for valid tokens', async () => {
