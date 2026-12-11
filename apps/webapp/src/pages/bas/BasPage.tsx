@@ -41,6 +41,7 @@ import {
   IrreversibleActionModal,
 } from '@/components/shared';
 import { MobileBasView } from '@/components/mobile/MobileBasView';
+import { ContextualTooltip } from '@/components/shared/ContextualTooltip';
 import { TrendingUp, Trash2, Printer, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { openBasPrintView } from './BasPrintExport';
@@ -903,35 +904,45 @@ export function BasPage() {
               <h3 className="font-semibold">PAYGW (W1–W5)</h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">W1 Total Salary/Wages</dt>
+                  <dt className="text-muted-foreground">
+                    W1 Total Salary/Wages <ContextualTooltip fieldId="bas-w1" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.w1TotalSalaryWagesCents)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">W2 Amount Withheld</dt>
+                  <dt className="text-muted-foreground">
+                    W2 Amount Withheld <ContextualTooltip fieldId="bas-w2" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.w2AmountWithheldCents)}
                   </dd>
                 </div>
                 {selectedBas.w3AbnWithholdingCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W3 Other Amounts Withheld</dt>
+                    <dt className="text-muted-foreground">
+                      W3 Other Amounts Withheld <ContextualTooltip fieldId="bas-w3" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.w3AbnWithholdingCents)}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between border-t pt-2">
-                  <dt className="font-medium">W5 Total PAYGW Withheld</dt>
-                  <dd className="font-bold">{formatCurrency(selectedBas.w5VoluntaryAgreementCents)}</dd>
+                  <dt className="font-medium">
+                    W5 Total PAYGW Withheld <ContextualTooltip fieldId="bas-w5" />
+                  </dt>
+                  <dd className="font-bold">
+                    {formatCurrency(selectedBas.w5VoluntaryAgreementCents)}
+                  </dd>
                 </div>
                 {selectedBas.w4TotalPAYGWCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">W4 — No-ABN Withholding</dt>
-                    <dd className="font-medium">
-                      {formatCurrency(selectedBas.w4TotalPAYGWCents)}
-                    </dd>
+                    <dt className="text-muted-foreground">
+                      W4 — No-ABN Withholding <ContextualTooltip fieldId="bas-w4" />
+                    </dt>
+                    <dd className="font-medium">{formatCurrency(selectedBas.w4TotalPAYGWCents)}</dd>
                   </div>
                 )}
               </dl>
@@ -942,20 +953,28 @@ export function BasPage() {
               <h3 className="font-semibold">GST on Sales (G1–G9, 1A)</h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">G1 Total Sales</dt>
+                  <dt className="text-muted-foreground">
+                    G1 Total Sales <ContextualTooltip fieldId="bas-g1" />
+                  </dt>
                   <dd className="font-medium">{formatCurrency(selectedBas.g1TotalSalesCents)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">G2 Export Sales</dt>
+                  <dt className="text-muted-foreground">
+                    G2 Export Sales <ContextualTooltip fieldId="bas-g2" />
+                  </dt>
                   <dd className="font-medium">{formatCurrency(selectedBas.g2ExportSalesCents)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">G3 Other GST-Free</dt>
+                  <dt className="text-muted-foreground">
+                    G3 Other GST-Free <ContextualTooltip fieldId="bas-g3" />
+                  </dt>
                   <dd className="font-medium">{formatCurrency(selectedBas.g3OtherGSTFreeCents)}</dd>
                 </div>
                 {selectedBas.g4InputTaxedSalesCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">G4 Input Taxed Sales</dt>
+                    <dt className="text-muted-foreground">
+                      G4 Input Taxed Sales <ContextualTooltip fieldId="bas-g4" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g4InputTaxedSalesCents)}
                     </dd>
@@ -963,7 +982,9 @@ export function BasPage() {
                 )}
                 {selectedBas.g5GSTFreeSubtotalCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground pl-2 italic">G5 GST-Free Subtotal</dt>
+                    <dt className="text-muted-foreground pl-2 italic">
+                      G5 GST-Free Subtotal <ContextualTooltip fieldId="bas-g5" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g5GSTFreeSubtotalCents)}
                     </dd>
@@ -971,7 +992,7 @@ export function BasPage() {
                 )}
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground pl-2 italic">
-                    G6 Total Sales Subject to GST
+                    G6 Total Sales Subject to GST <ContextualTooltip fieldId="bas-g6" />
                   </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.g6TotalSalesSubjectCents)}
@@ -979,28 +1000,36 @@ export function BasPage() {
                 </div>
                 {selectedBas.g7AdjustmentsCents !== 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">G7 Adjustments</dt>
+                    <dt className="text-muted-foreground">
+                      G7 Adjustments <ContextualTooltip fieldId="bas-g7" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g7AdjustmentsCents)}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground pl-2 italic">G8 Total Sales After Adj</dt>
+                  <dt className="text-muted-foreground pl-2 italic">
+                    G8 Total Sales After Adj <ContextualTooltip fieldId="bas-g8" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.g8TotalSalesAfterAdjCents)}
                   </dd>
                 </div>
                 {selectedBas.g9ExportWithGSTCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">G9 Exports with GST</dt>
+                    <dt className="text-muted-foreground">
+                      G9 Exports with GST <ContextualTooltip fieldId="bas-g9" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g9ExportWithGSTCents)}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between border-t pt-2">
-                  <dt className="font-medium">1A GST on Sales</dt>
+                  <dt className="font-medium">
+                    1A GST on Sales <ContextualTooltip fieldId="bas-1a" />
+                  </dt>
                   <dd className="font-bold">
                     {formatCurrency(selectedBas.label1AGSTOnSalesCents)}
                   </dd>
@@ -1013,26 +1042,34 @@ export function BasPage() {
               <h3 className="font-semibold">GST on Purchases (G10–G20, 1B)</h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">G10 Capital Purchases</dt>
+                  <dt className="text-muted-foreground">
+                    G10 Capital Purchases <ContextualTooltip fieldId="bas-g10" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.g10CapitalPurchasesCents)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">G11 Non-Capital Purchases</dt>
+                  <dt className="text-muted-foreground">
+                    G11 Non-Capital Purchases <ContextualTooltip fieldId="bas-g11" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.g11NonCapitalPurchasesCents)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground pl-2 italic">G12 Total Purchases</dt>
+                  <dt className="text-muted-foreground pl-2 italic">
+                    G12 Total Purchases <ContextualTooltip fieldId="bas-g12" />
+                  </dt>
                   <dd className="font-medium">
                     {formatCurrency(selectedBas.g12TotalPurchasesCents)}
                   </dd>
                 </div>
                 {selectedBas.g13InputTaxedPurchasesCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">G13 Input Taxed Purchases</dt>
+                    <dt className="text-muted-foreground">
+                      G13 Input Taxed Purchases <ContextualTooltip fieldId="bas-g13" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g13InputTaxedPurchasesCents)}
                     </dd>
@@ -1041,7 +1078,7 @@ export function BasPage() {
                 {selectedBas.g17TotalPurchasesSubjectCents > 0 && (
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground pl-2 italic">
-                      G17 Total Purchases Subject to GST
+                      G17 Total Purchases Subject to GST <ContextualTooltip fieldId="bas-g17" />
                     </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g17TotalPurchasesSubjectCents)}
@@ -1050,7 +1087,9 @@ export function BasPage() {
                 )}
                 {selectedBas.g18AdjustmentsPurchCents !== 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">G18 Adjustments (Purchases)</dt>
+                    <dt className="text-muted-foreground">
+                      G18 Adjustments (Purchases) <ContextualTooltip fieldId="bas-g18" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g18AdjustmentsPurchCents)}
                     </dd>
@@ -1058,14 +1097,18 @@ export function BasPage() {
                 )}
                 {selectedBas.g20PurchasesGSTCents > 0 && (
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground pl-2 italic">G20 GST on Purchases</dt>
+                    <dt className="text-muted-foreground pl-2 italic">
+                      G20 GST on Purchases <ContextualTooltip fieldId="bas-g20" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.g20PurchasesGSTCents)}
                     </dd>
                   </div>
                 )}
                 <div className="flex justify-between border-t pt-2">
-                  <dt className="font-medium">1B GST on Purchases</dt>
+                  <dt className="font-medium">
+                    1B GST on Purchases <ContextualTooltip fieldId="bas-1b" />
+                  </dt>
                   <dd className="font-bold">
                     {formatCurrency(selectedBas.label1BGSTPurchasesCents)}
                   </dd>
@@ -1087,14 +1130,18 @@ export function BasPage() {
                 <summary className="font-semibold cursor-pointer">PAYG Instalment (T1–T9)</summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">T1 Instalment Income</dt>
+                    <dt className="text-muted-foreground">
+                      T1 Instalment Income <ContextualTooltip fieldId="bas-t1" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.t1InstalmentIncomeCents)}
                     </dd>
                   </div>
                   {selectedBas.t2InstalmentRateBasisPts > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">T2 Instalment Rate</dt>
+                      <dt className="text-muted-foreground">
+                        T2 Instalment Rate <ContextualTooltip fieldId="bas-t2" />
+                      </dt>
                       <dd className="font-medium">
                         {(selectedBas.t2InstalmentRateBasisPts / 100).toFixed(2)}%
                       </dd>
@@ -1102,14 +1149,18 @@ export function BasPage() {
                   )}
                   {selectedBas.t4EstimatedTaxCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">T4 Estimated Tax</dt>
+                      <dt className="text-muted-foreground">
+                        T4 Variation Reason <ContextualTooltip fieldId="bas-t4" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.t4EstimatedTaxCents)}
                       </dd>
                     </div>
                   )}
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">T9 Instalment Amount</dt>
+                    <dt className="font-medium">
+                      T9 Instalment Amount <ContextualTooltip fieldId="bas-t9" />
+                    </dt>
                     <dd className="font-bold">
                       {formatCurrency(selectedBas.t9InstalmentAmountCents)}
                     </dd>
@@ -1124,14 +1175,18 @@ export function BasPage() {
                 <summary className="font-semibold cursor-pointer">FBT Instalment (F1–F4)</summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">F1 ATO Instalment</dt>
+                    <dt className="text-muted-foreground">
+                      F1 ATO Instalment <ContextualTooltip fieldId="bas-f1" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency(selectedBas.f1AtoInstalmentCents)}
                     </dd>
                   </div>
                   {selectedBas.f2EstimatedTotalFBTCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">F2 Estimated Total FBT</dt>
+                      <dt className="text-muted-foreground">
+                        F2 Estimated Total FBT <ContextualTooltip fieldId="bas-f2" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.f2EstimatedTotalFBTCents)}
                       </dd>
@@ -1139,7 +1194,9 @@ export function BasPage() {
                   )}
                   {selectedBas.f3VariedAmountCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">F3 Varied Amount</dt>
+                      <dt className="text-muted-foreground">
+                        F3 Varied Amount <ContextualTooltip fieldId="bas-f3" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.f3VariedAmountCents)}
                       </dd>
@@ -1159,7 +1216,9 @@ export function BasPage() {
                 <dl className="space-y-2 text-sm mt-2">
                   {selectedBas.label5AInstalmentCreditCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">5A PAYG Instalment Credit</dt>
+                      <dt className="text-muted-foreground">
+                        5A PAYG Instalment Payable <ContextualTooltip fieldId="bas-5a" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.label5AInstalmentCreditCents)}
                       </dd>
@@ -1167,7 +1226,9 @@ export function BasPage() {
                   )}
                   {selectedBas.label5BVariationCreditCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">5B Variation Credit</dt>
+                      <dt className="text-muted-foreground">
+                        5B Variation Credit <ContextualTooltip fieldId="bas-5b" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.label5BVariationCreditCents)}
                       </dd>
@@ -1175,7 +1236,9 @@ export function BasPage() {
                   )}
                   {selectedBas.label6ADeferredInstalmentCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">6A Deferred Instalment</dt>
+                      <dt className="text-muted-foreground">
+                        6A Deferred Instalment <ContextualTooltip fieldId="bas-6a" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.label6ADeferredInstalmentCents)}
                       </dd>
@@ -1183,7 +1246,9 @@ export function BasPage() {
                   )}
                   {selectedBas.label6BDeferredCreditCents > 0 && (
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">6B Deferred Credit</dt>
+                      <dt className="text-muted-foreground">
+                        6B Deferred Credit <ContextualTooltip fieldId="bas-6b" />
+                      </dt>
                       <dd className="font-medium">
                         {formatCurrency(selectedBas.label6BDeferredCreditCents)}
                       </dd>
@@ -1201,7 +1266,9 @@ export function BasPage() {
                 </summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">1C Net WET Payable</dt>
+                    <dt className="font-medium">
+                      1C Net WET Payable <ContextualTooltip fieldId="bas-1c" />
+                    </dt>
                     <dd className="font-bold">
                       {formatCurrency((selectedBas as any).label1CNetWETPayableCents)}
                     </dd>
@@ -1217,13 +1284,17 @@ export function BasPage() {
                 <summary className="font-semibold cursor-pointer">Luxury Car Tax (7A–7B)</summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">7A LCT Payable</dt>
+                    <dt className="text-muted-foreground">
+                      7A LCT Payable <ContextualTooltip fieldId="bas-7a" />
+                    </dt>
                     <dd className="font-medium">
                       {formatCurrency((selectedBas as any).label7ALCTPayableCents)}
                     </dd>
                   </div>
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">7B LCT Refundable</dt>
+                    <dt className="font-medium">
+                      7B LCT Refundable <ContextualTooltip fieldId="bas-7b" />
+                    </dt>
                     <dd className="font-bold text-green-600">
                       {formatCurrency((selectedBas as any).label7BLCTRefundableCents)}
                     </dd>
@@ -1238,13 +1309,17 @@ export function BasPage() {
                 <summary className="font-semibold cursor-pointer">Fuel Tax Credits (7C–7D)</summary>
                 <dl className="space-y-2 text-sm mt-2">
                   <div className="flex justify-between">
-                    <dt className="text-muted-foreground">7C Eligible Litres</dt>
+                    <dt className="text-muted-foreground">
+                      7C Fuel Tax Credit Over-Claim <ContextualTooltip fieldId="bas-7c" />
+                    </dt>
                     <dd className="font-medium">
                       {selectedBas.label7CEligibleLitres.toLocaleString()}
                     </dd>
                   </div>
                   <div className="flex justify-between border-t pt-2">
-                    <dt className="font-medium">7D Fuel Tax Credit</dt>
+                    <dt className="font-medium">
+                      7D Fuel Tax Credit <ContextualTooltip fieldId="bas-7d" />
+                    </dt>
                     <dd className="font-bold">
                       {formatCurrency(selectedBas.label7DFuelTaxCreditCents)}
                     </dd>
@@ -1590,10 +1665,11 @@ export function BasPage() {
             <div className="rounded-lg bg-muted p-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <span className="text-lg font-semibold">Label 9 — Total Payable</span>
+                  <span className="text-lg font-semibold">Label 9 — Total Payable</span>{' '}
+                  <ContextualTooltip fieldId="bas-label9" />
                   <p className="text-xs text-muted-foreground mt-1">
-                    Label 9 = 8A − 8B, where 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C
-                    and 8B = 1B + 1D + 1F + 5B + 6B + 7D
+                    Label 9 = 8A − 8B, where 8A = 1A + 1C + 1E + 4 + 5A + 6A + 7C and 8B = 1B + 1D +
+                    1F + 5B + 6B + 7D
                     {selectedBas.label5AInstalmentCreditCents > 0 ||
                     selectedBas.label5BVariationCreditCents > 0
                       ? ' − credits'
@@ -1805,7 +1881,9 @@ export function BasPage() {
                           <Badge variant="warning">Awaiting ATO</Badge>
                         )}
                       </td>
-                      <td className="py-3 text-right">{formatCurrency(bas.w5VoluntaryAgreementCents)}</td>
+                      <td className="py-3 text-right">
+                        {formatCurrency(bas.w5VoluntaryAgreementCents)}
+                      </td>
                       <td className="py-3 text-right">{formatCurrency(bas.gstPayableCents)}</td>
                       <td className="py-3 text-right font-medium">
                         {formatCurrency(bas.totalPayableCents)}

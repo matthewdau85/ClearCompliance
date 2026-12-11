@@ -24,6 +24,8 @@ import {
 } from '@/api/hooks';
 import { useToast, HelpPanel, DetailPanel, DetailRow } from '@/components/shared';
 import { QuizPanel } from '@/components/learn/QuizPanel';
+import { LessonMarkdown } from '@/components/learn/LessonMarkdown';
+import { useAuth } from '@/contexts/AuthContext';
 import type { LearnLesson, LearnCourse } from '@/api/client';
 
 const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'destructive'> = {
@@ -34,6 +36,12 @@ const difficultyColors: Record<string, 'default' | 'success' | 'warning' | 'dest
 
 export function LearnPage() {
   const client = useApiClient();
+  // POST /learn/seed requires ORG_SETTINGS_MANAGE, which is OWNER-only
+  // (see packages/shared/src/rbac/capabilities.ts). Showing the button
+  // to anyone else only buys them a 403 toast, so hide it. The server
+  // still enforces the role — this gate is presentation only.
+  const { user } = useAuth();
+  const canSeed = user.role === 'OWNER';
   const { success: showSuccess, error: showError } = useToast();
   const [selectedCourse, setSelectedCourse] = useState<string>('');
   const [selectedLesson, setSelectedLesson] = useState<LearnLesson | null>(null);
@@ -119,7 +127,7 @@ export function LearnPage() {
         </div>
         <div className="flex items-center gap-2">
           <HelpPanel pageId="learn" />
-          {courses.length === 0 && (
+          {courses.length === 0 && canSeed && (
             <Button
               onClick={handleSeed}
               disabled={seedCourses.isPending}
@@ -196,9 +204,7 @@ export function LearnPage() {
           </CardHeader>
           <CardContent className="space-y-0">
             <div className="prose prose-sm max-w-none">
-              <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                {selectedLesson.content}
-              </div>
+              <LessonMarkdown content={selectedLesson.content} />
             </div>
             <QuizPanel
               quizQuestionsJson={selectedLesson.quizQuestions}
@@ -280,7 +286,9 @@ export function LearnPage() {
             </p>
           ) : courses.length === 0 ? (
             <p className="text-muted-foreground col-span-full">
-              No courses available. Click "Load Courses" to seed the built-in training content.
+              {canSeed
+                ? 'No courses available. Click "Load Courses" to seed the built-in training content.'
+                : 'No courses available. Ask your organisation owner to load the built-in training content.'}
             </p>
           ) : (
             courses.map((c) => (
