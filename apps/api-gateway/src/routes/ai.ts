@@ -72,8 +72,9 @@ const CROSS_BORDER_DISCLOSURE_NOTICE =
   'This feature sends your business’s financial information — including account ' +
   'balances, BAS/period figures and ledger context, plus any text you type — to an AI ' +
   'service hosted outside Australia (Anthropic, in the USA). This is identified information, ' +
-  'not de-identified. The product does not include Tax File Numbers in what it sends, but ' +
-  'anything you type yourself is transmitted, so do not enter TFNs or other sensitive identifiers. ' +
+  'not de-identified. The product does not include Tax File Numbers in what it sends, and ' +
+  'text shaped like a TFN is stripped before transmission — but that stripping is ' +
+  'pattern-based and not a guarantee, so do not enter TFNs or other sensitive identifiers. ' +
   'By using AI features you consent to this cross-border disclosure under Australian Privacy Principle 8.';
 
 /**
