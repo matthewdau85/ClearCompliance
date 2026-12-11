@@ -17,7 +17,7 @@ import type { FastifyPluginAsync } from 'fastify';
 
 import { AccountService } from '../services/accountService.js';
 import { AgentClientService } from '../services/agentClientService.js';
-import { AiService } from '../services/aiService.js';
+import { BedrockAiService, createBedrockAiService } from '../services/bedrockAiService.js';
 import { AllocationService } from '../services/allocationService.js';
 import { AtoMonitorService } from '../services/atoMonitorService.js';
 import { AuditLogService } from '../services/auditLogService.js';
@@ -37,7 +37,7 @@ import { RegulatorTokenService } from '../services/regulatorTokenService.js';
 export interface ServiceRegistry {
   account: AccountService;
   agentClient: AgentClientService;
-  ai: AiService;
+  ai: BedrockAiService;
   allocation: AllocationService;
   atoMonitor: AtoMonitorService;
   auditLog: AuditLogService;
@@ -67,7 +67,7 @@ const servicesPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.decorate('services', {
     account: new AccountService(prisma),
     agentClient: new AgentClientService(prisma),
-    ai: new AiService(prisma),
+    ai: createBedrockAiService(prisma),
     allocation: new AllocationService(prisma),
     atoMonitor: new AtoMonitorService(prisma),
     auditLog: new AuditLogService(prisma),

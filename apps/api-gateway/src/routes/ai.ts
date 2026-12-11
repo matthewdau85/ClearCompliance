@@ -4,9 +4,11 @@
 /**
  * AI Routes
  *
- * Endpoints for AI-powered compliance features.
+ * Endpoints for AI-powered compliance features. All model inference runs
+ * through AWS Bedrock in Sydney (`ap-southeast-2`, `au` inference profile
+ * only) — there is no first-party Anthropic API path in this product.
  *
- * POST /ai/consent         — Record AI cross-border data consent (APP 8)
+ * POST /ai/consent         — Record AI data-processing consent (Australia only)
  * POST /ai/chat            — Compliance chatbot (requires consent)
  * POST /ai/search          — Natural language search (requires consent)
  * POST /ai/categorize      — Smart transaction categorization (requires consent)
@@ -14,13 +16,12 @@
  * POST /ai/anomalies/scan  — Run anomaly detection (local, no consent needed)
  * POST /ai/anomalies/:id/ack — Acknowledge anomaly
  * GET  /ai/forecast        — Predictive BAS forecast (local, no consent needed)
- * GET  /ai/chat/history/:sessionId — Get chat history
+ * GET  /ai/chat/history/:sessionId — Get chat history (requires consent)
  */
 
 import type { FastifyInstance } from 'fastify';
 import { requireRole, type AuthContext } from '../middleware/auth.js';
 import { Action, isAiEnabled } from '@clearcompliance/shared';
-import { AiService } from '../services/aiService.js';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 
@@ -62,24 +63,28 @@ const AI_DISCLAIMER =
   'AI-generated analysis only. Does not constitute tax, financial, or legal advice. ' +
   'Always verify with a registered tax agent or qualified accountant before making compliance decisions.';
 
-// ACCURATE cross-border notice (MC-1 fix). The previous wording falsely claimed
-// the data was "de-identified". The AI path actually sends your identified
-// business's financial position (balances, BAS/period figures, ledger context)
-// and any free text you type to Anthropic in the USA. State that plainly so the
-// APP 8 consent is genuine and the ACL "no PII / de-identified" misrepresentation
-// is removed.
-const CROSS_BORDER_DISCLOSURE_NOTICE =
+// AU-only AI processing notice (item 4). The previous wording disclosed a
+// cross-border transfer to Anthropic in the USA. That path is deleted: AI
+// inference now runs only through Amazon Bedrock in Sydney, Australia
+// (`ap-southeast-2`, `au` inference profile — Sydney/Melbourne routing).
+// The data is still identified business information, not de-identified,
+// and TFNs are never sent to AI — the Bedrock client refuses TFN-shaped
+// text before any network call. State that plainly so consent is genuine.
+const AU_PROCESSING_NOTICE =
   'This feature sends your business’s financial information — including account ' +
   'balances, BAS/period figures and ledger context, plus any text you type — to an AI ' +
-  'service hosted outside Australia (Anthropic, in the USA). This is identified information, ' +
-  'not de-identified. The product does not include Tax File Numbers in what it sends, but ' +
-  'anything you type yourself is transmitted, so do not enter TFNs or other sensitive identifiers. ' +
-  'By using AI features you consent to this cross-border disclosure under Australian Privacy Principle 8.';
+  'service hosted in Australia (Amazon Bedrock, Sydney). This is identified information, ' +
+  'not de-identified. The product does not include Tax File Numbers in what it sends, and ' +
+  'text that looks like a Tax File Number is refused before it reaches the AI service — ' +
+  'but anything you type yourself is transmitted, so do not enter TFNs or other sensitive identifiers. ' +
+  'By using AI features you consent to this Australian AI processing. AI features are off by ' +
+  'default and only run when enabled for the trial.';
 
 /**
- * Verify that the organisation has consented to cross-border AI data disclosure
- * (Australian Privacy Principle 8). Required for endpoints that send data to
- * Anthropic's API (hosted in the USA).
+ * Verify that the organisation has consented to AI data processing.
+ * Required for endpoints that send data to the Bedrock AI service.
+ * Consent is per organisation (`aiDataConsentAt`); per-client consent
+ * with withdrawal is follow-up work (see the item-4 PR body).
  */
 async function requireAiConsent(fastify: FastifyInstance, auth: AuthContext): Promise<void> {
   const org = await fastify.prisma.organisation.findUnique({
@@ -88,8 +93,8 @@ async function requireAiConsent(fastify: FastifyInstance, auth: AuthContext): Pr
   });
   if (!org?.aiDataConsentAt) {
     const err = new Error(
-      'AI cross-border data consent required. ' +
-        'Your organisation must consent to cross-border disclosure under APP 8 before using AI features. ' +
+      'AI data-processing consent required. ' +
+        'Your organisation must consent to AI processing before using AI features. ' +
         'Use PATCH /v1/org/settings with aiDataConsentAt to record consent.',
     );
     (err as Error & { statusCode: number }).statusCode = 403;
@@ -107,8 +112,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
     {
       schema: {
         tags: ['ai'],
-        summary: 'Record AI cross-border data consent',
-        description: CROSS_BORDER_DISCLOSURE_NOTICE,
+        summary: 'Record AI data-processing consent',
+        description: AU_PROCESSING_NOTICE,
       },
     },
     async (request) => {
@@ -119,8 +124,8 @@ export async function aiRoutes(fastify: FastifyInstance) {
       });
       return {
         consented: true,
-        notice: CROSS_BORDER_DISCLOSURE_NOTICE,
-        message: 'Cross-border AI data disclosure consent recorded.',
+        notice: AU_PROCESSING_NOTICE,
+        message: 'AI data-processing consent recorded.',
       };
     },
   );
@@ -154,7 +159,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const body = ChatRequestSchema.parse(request.body);
       const sessionId = body.sessionId || randomUUID();
 
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const response = await service.chat(
         auth.organisationId,
         auth.userId,
@@ -166,7 +171,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
         ...response,
         sessionId,
         disclaimer: AI_DISCLAIMER,
-        crossBorderNotice: CROSS_BORDER_DISCLOSURE_NOTICE,
+        aiProcessingNotice: AU_PROCESSING_NOTICE,
       };
     },
   );
@@ -187,8 +192,9 @@ export async function aiRoutes(fastify: FastifyInstance) {
     async (request) => {
       requireAiEnabled();
       const auth = requireRole(request, Action.PERIOD_READ);
+      await requireAiConsent(fastify, auth);
       const { sessionId } = request.params as { sessionId: string };
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const messages = await service.getChatHistory(auth.organisationId, sessionId);
       return { messages, sessionId };
     },
@@ -218,12 +224,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.LEDGER_READ);
       await requireAiConsent(fastify, auth);
       const body = SearchRequestSchema.parse(request.body);
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const result = await service.naturalLanguageSearch(auth.organisationId, body.query);
       return {
         ...result,
         disclaimer: AI_DISCLAIMER,
-        crossBorderNotice: CROSS_BORDER_DISCLOSURE_NOTICE,
+        aiProcessingNotice: AU_PROCESSING_NOTICE,
       };
     },
   );
@@ -257,12 +263,12 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.LEDGER_READ);
       await requireAiConsent(fastify, auth);
       const body = CategorizeRequestSchema.parse(request.body);
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const result = await service.categorizeTransaction(auth.organisationId, body);
       return {
         ...result,
         disclaimer: AI_DISCLAIMER,
-        crossBorderNotice: CROSS_BORDER_DISCLOSURE_NOTICE,
+        aiProcessingNotice: AU_PROCESSING_NOTICE,
       };
     },
   );
@@ -286,7 +292,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.ALERT_READ);
       const { acknowledged } = request.query as { acknowledged?: string };
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const ack = acknowledged === 'true' ? true : acknowledged === 'false' ? false : undefined;
       const anomalies = await service.listAnomalies(auth.organisationId, ack);
       return { anomalies, disclaimer: AI_DISCLAIMER };
@@ -304,7 +310,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
     },
     async (request) => {
       const auth = requireRole(request, Action.RECONCILIATION_READ);
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const result = await service.detectAnomalies(auth.organisationId);
       return { ...result, disclaimer: AI_DISCLAIMER };
     },
@@ -322,7 +328,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
     async (request) => {
       const auth = requireRole(request, Action.ALERT_ACKNOWLEDGE);
       const { id } = request.params as { id: string };
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const anomaly = await service.acknowledgeAnomaly(auth.organisationId, id);
       return { anomaly, disclaimer: AI_DISCLAIMER };
     },
@@ -344,7 +350,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
     },
     async (request) => {
       const auth = requireRole(request, Action.RECONCILIATION_READ);
-      const service = new AiService(fastify.prisma);
+      const service = fastify.services.ai;
       const result = await service.forecastBAS(auth.organisationId);
       return { ...result, disclaimer: AI_DISCLAIMER };
     },

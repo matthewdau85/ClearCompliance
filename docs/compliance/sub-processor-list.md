@@ -9,7 +9,7 @@
 >
 # Sub-processor List
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
+> **Last verified:** 30 November 2026 | **Codebase:** v1.43.0 | **Status:** Updated — Bedrock change is draft-only until the item-4 PR merges; the 30-day customer notice for the sub-processor change is still required before it takes effect (see §8).
 
 **Document ID:** SPL-001
 **Version:** 1.0
@@ -57,9 +57,9 @@ Customers are entitled to review this list at any time. ClearCompliance publishe
 
 | Sub-processor | Purpose | Data Processed | Data Residency | Security Certification | DPA Status | Risk Tier |
 |---------------|---------|----------------|----------------|----------------------|------------|-----------|
-| **Anthropic** | AI compliance features — anomaly detection, BAS forecasting, natural language search, compliance chatbot | Anonymised compliance queries, financial summaries (no TFN, no directly identifying information where practicable) | United States | SOC 2 Type II | Anthropic Terms of Service (usage policy prohibits training on customer data) | Medium |
+| **Amazon Bedrock (AWS)** | AI compliance features — natural language search, transaction categorisation, compliance chatbot (Claude via Bedrock) | Identified business financial summaries, queries and chat messages (no TFN — refused before any network call; no employee records) | ap-southeast-2 (Sydney, Australia) — `au` inference profile (Sydney/Melbourne routing) | ISO 27001, SOC 2 Type II, IRAP | AWS Data Processing Addendum in effect | Medium |
 
-**Note on Anthropic:** AI features are optional and must be explicitly enabled by the Customer via organisation settings. When AI features are disabled (no `ANTHROPIC_API_KEY` configured), no data is transmitted to Anthropic. All AI features degrade gracefully to rule-based fallbacks. See DPA-001 Section 8.3.
+**Note on Amazon Bedrock:** AI features are optional and must be explicitly enabled by the Customer via organisation settings (`AI_ENABLED=true` plus organisation AI-processing consent). When AI features are disabled (no Bedrock configuration), no data is transmitted to Bedrock. All AI features degrade gracefully to rule-based fallbacks. The previous first-party Anthropic (US) AI path was removed in full — there is no US fallback and no legacy-US exception. See DPA-001 Section 8.3.
 
 ### 3.3 Planned Sub-processors (Not Yet Engaged)
 
@@ -196,6 +196,7 @@ The next scheduled review of this sub-processor list is **24 August 2026**.
 | 2026-02-24 | Initial register created | — | Executive Leadership |
 | 2026-02-24 | AWS added as current sub-processor | Amazon Web Services | Executive Leadership |
 | 2026-02-24 | Anthropic added as current sub-processor | Anthropic | Executive Leadership |
+| 2026-11-30 | Anthropic (US) removed; Amazon Bedrock (Sydney, `au` profile) added as the AI sub-processor — **draft, effective on merge of the item-4 PR; 30-day customer notice still required before the change takes effect** | Anthropic → Amazon Bedrock | Executive Leadership (draft) |
 
 ---
 

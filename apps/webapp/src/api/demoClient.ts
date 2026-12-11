@@ -1857,9 +1857,9 @@ export class DemoApiClient extends ApiClient {
       notice:
         'This feature sends your business’s identified financial information (account balances, ' +
         'BAS/period figures and ledger context) plus any text you type to an AI service hosted ' +
-        'outside Australia (Anthropic, USA). This is not de-identified. By using AI features, you ' +
-        'consent to this cross-border disclosure in accordance with Australian Privacy Principle 8.',
-      message: 'Cross-border AI data disclosure consent recorded.',
+        'in Australia (Amazon Bedrock, Sydney). This is not de-identified. By using AI features, you ' +
+        'consent to this Australian AI processing.',
+      message: 'AI data-processing consent recorded.',
     };
   }
 
@@ -1901,7 +1901,7 @@ export class DemoApiClient extends ApiClient {
       content =
         'I can help you with questions about your tax compliance obligations. Here are some things you can ask:\n\n- **GST**: "What\'s my GST liability?", "How is GST calculated?"\n- **PAYGW**: "How much PAYGW was withheld?", "What are the PAYGW rates?"\n- **Super**: "What\'s the current super rate?", "When is super due?"\n- **BAS**: "When is my BAS due?", "What fields are on the BAS?"\n- **FBT**: "How is FBT calculated?", "What are the gross-up rates?"\n- **Anomalies**: "How does anomaly detection work?"\n- **Evidence**: "How does the audit trail work?"\n\nIn production, responses are powered by Claude AI with full access to your organisation\'s data for personalised analysis.';
     } else {
-      content = `Thank you for your question about "${_data.message.slice(0, 80)}". Here's what I can tell you based on your demo organisation data:\n\nClearCompliance Demo Pty Ltd currently has:\n- **3 open periods** with active ledger entries\n- **$125,000** in gross payroll this quarter\n- **$38,750** PAYGW withheld (~31% effective rate)\n- **$4,545** GST collected, **$1,818** in input credits\n- **$14,375** estimated super guarantee obligation\n\nFor more specific analysis, try asking about GST liability, PAYGW rates, super guarantee, BAS due dates, FBT, anomaly detection, or evidence packs.\n\n*In production, this assistant has full access to your real-time organisation data and is powered by Claude AI for detailed, contextual answers.*`;
+      content = `Thank you for your question about "${_data.message.slice(0, 80)}". Here's what I can tell you based on your demo organisation data:\n\nClearCompliance Demo Pty Ltd currently has:\n- **3 open periods** with active ledger entries\n- **$125,000** in gross payroll this quarter\n- **$38,750** PAYGW withheld (~31% effective rate)\n- **$4,545** GST collected, **$1,818** in input credits\n- **$14,375** estimated super guarantee obligation\n\nFor more specific analysis, try asking about GST liability, PAYGW rates, super guarantee, BAS due dates, FBT, anomaly detection, or evidence packs.\n\n*In production, this assistant has full access to your real-time organisation data and is powered by Claude on AWS Bedrock (Sydney, Australia) for detailed, contextual answers.*`;
     }
 
     return {
