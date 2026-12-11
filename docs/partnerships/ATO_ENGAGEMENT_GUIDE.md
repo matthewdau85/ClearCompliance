@@ -5,7 +5,7 @@
 >
 > This document contains outdated or overbroad statements about DSP registration, API access, Product Register status, certification and ATO requirements. In particular, a general product-register listing must not be treated as proof of DSP OSF approval or production authorisation, and the former company application must not be treated as the current sole-trader application.
 >
-> The current applicant is intended to be Matthew Nicholas Donovan as sole trader under ABN 88 530 452 016. The prior ticket DSPPT-53522 was lodged under The Elite Vending Bros Pty Ltd and was cancelled. The DPO advised on 25 November 2026 that portal access should now work and directed a new registration ticket to be raised.
+> The current applicant is intended to be Matthew Nicholas Donovan as sole trader under ABN 88 530 452 016. The prior ticket DSPPT-53522 was lodged under The Elite Vending Bros Pty Ltd and was cancelled. The DPO advised on 26 November 2026 that portal access should now work and directed a new registration ticket to be raised.
 >
 > Use docs/dsp/00-ATO-DSP-MASTER-PACK.md and the linked current ATO primary sources for the actual process. This historical guide must not be submitted as an ATO compliance statement.
 >
@@ -596,3 +596,4 @@ ClearCompliance interacts with multiple regulatory frameworks. Here is a compreh
 ## Disclaimer
 
 This document is general information only and does not constitute legal advice. ClearCompliance should obtain independent legal advice before acting on any of the information in this document, particularly regarding TASA obligations, ASIC licensing requirements, and marketing claims. The regulatory landscape changes frequently --- this document should be reviewed and updated at least annually.
+
