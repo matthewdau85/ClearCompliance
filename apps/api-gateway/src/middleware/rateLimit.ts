@@ -12,6 +12,7 @@
  * - auth: 20/min
  * - regulator: 60/min
  * - evidence: 30/min
+ * - verify (public): 30/min
  * - default: 100/min
  */
 
@@ -179,6 +180,7 @@ export const RATE_LIMITS = {
   auth: { requests: 20, windowMs: 60000 }, // 20/min
   regulator: { requests: 60, windowMs: 60000 }, // 60/min
   evidence: { requests: 30, windowMs: 60000 }, // 30/min
+  verify: { requests: 30, windowMs: 60000 }, // 30/min — public unauthenticated endpoints
   default: { requests: 100, windowMs: 60000 }, // 100/min
 } as const;
 
@@ -212,6 +214,7 @@ export function getActiveStore(): RateLimitStore {
 function getCategory(url: string): RateLimitCategory {
   // Strip /v1/ prefix for category matching (routes are registered under /v1/)
   const path = url.startsWith('/v1/') ? url.slice(3) : url;
+  if (path.startsWith('/learn/certificates/verify')) return 'verify';
   if (path.startsWith('/regulator')) return 'regulator';
   if (path.includes('/evidence')) return 'evidence';
   if (path.startsWith('/auth')) return 'auth';

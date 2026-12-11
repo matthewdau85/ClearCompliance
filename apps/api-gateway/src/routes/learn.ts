@@ -223,6 +223,14 @@ export async function learnRoutes(fastify: FastifyInstance) {
   fastify.get(
     '/learn/certificates/verify/:certificateNumber',
     {
+      config: {
+        // Declares the intended limit for static analysis (CodeQL).
+        // @fastify/rate-limit is NOT registered in this repo, so this
+        // config is not enforced by Fastify itself: real enforcement is
+        // the global rateLimitMiddleware (middleware/rateLimit.ts),
+        // which limits this public route to 30/min per IP.
+        rateLimit: { max: 30, timeWindow: '1 minute' },
+      },
       schema: {
         tags: ['learn'],
         summary: 'Verify a certificate number (public)',
