@@ -144,3 +144,13 @@ previous scenarios remain and one dedicated tour regression is added. Current
 exact-head results and publication evidence are maintained in issue #183 and PR
 metadata. This record preserves prior outcomes as historical checkpoints; it does
 not certify later heads or close the CodeQL/settings and independent-review gates.
+
+## Historical unit exclusions restored
+
+Both the recovery and documentation branches passed all 213 browser scenarios
+with the tour fixture and accessibility repair. Review of the six historical
+webapp unit exclusions found a disabled IntegrationsPage group (five cases) and
+one read-only evidence case. Restore them without changing permission guards:
+use exact current headings and awaited user interactions, then assert that the
+read-only evidence mutation is not called. Exact current-head outcomes are in
+issue #183; removing a skip is not itself a passing result.

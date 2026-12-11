@@ -48,10 +48,10 @@ The default ADMIN identity and AI-off trial fence remain unchanged and are now
 asserted as boundaries. Enabled-AI and OWNER interactive browser paths need
 separate fixtures; this demo suite does not certify those paths.
 
-Existing webapp unit exclusions remain visible: the historical six skipped tests
-are not converted into passing assertions by a successful Unit job. Keep their
-triage in the wider recovery backlog. API-gateway unit tests report 1471 passed
-on the current recovery head; this is software test evidence, not independent
+At b5ab8ec, six webapp unit cases were skipped and were not counted as passing.
+They have since been restored: five integration-page cases and one read-only
+evidence case, using exact current queries and awaited interactions. Current
+outcomes remain in issue #183. Historical API unit evidence is not independent
 security or regulatory approval.
 
 ## Verified recovery checkpoint — b5ab8ec (historical)

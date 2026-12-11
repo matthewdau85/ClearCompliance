@@ -31,7 +31,7 @@ import {
 } from '@/api/hooks/useIntegrations';
 import { IntegrationsPage } from './IntegrationsPage';
 
-describe.skip('IntegrationsPage', () => {
+describe('IntegrationsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -72,7 +72,7 @@ describe.skip('IntegrationsPage', () => {
 
     renderWithProviders(<IntegrationsPage />);
 
-    expect(screen.getByRole('heading', { name: /Integrations/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Integrations', exact: true })).toBeInTheDocument();
   });
 
   it('shows loading state while fetching connectors', () => {
@@ -125,14 +125,15 @@ describe.skip('IntegrationsPage', () => {
 
     renderWithProviders(<IntegrationsPage />);
 
-    expect(screen.getByText('Accounting Software')).toBeInTheDocument();
-    expect(screen.getByText('Bank Feeds')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Accounting Software', exact: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bank Feeds', exact: true })).toBeInTheDocument();
     expect(screen.getByText('Xero')).toBeInTheDocument();
     expect(screen.getByText('ANZ Bank')).toBeInTheDocument();
   });
 
-  // TODO: This test passes when run manually but context provider may have issues in vitest
-  it.skip('disables Connect button in read-only mode', () => {
+  it('disables Connect button in read-only mode', () => {
     vi.mocked(useConnectors).mockReturnValue({
       data: {
         connectors: [
