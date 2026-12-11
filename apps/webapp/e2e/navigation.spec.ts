@@ -6,7 +6,7 @@ import { test, expect } from './fixtures.js';
 test.describe('Navigation', () => {
   test('should display navbar with logo', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('img[alt="ClearCompliance"]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'ClearCompliance' })).toBeVisible();
   });
 
   test('should have working navigation links', async ({ page }) => {

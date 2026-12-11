@@ -27,7 +27,7 @@ export default defineConfig({
         name: 'ClearCompliance',
         short_name: 'ClearCompliance',
         description: 'Tax obligations. Clearly handled.',
-        theme_color: '#1c1e2d',
+        theme_color: '#0E7C6B',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'any',

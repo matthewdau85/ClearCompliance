@@ -1192,7 +1192,7 @@ test.describe('Cross-Page Features', () => {
     await page.goto('/settings');
     await page.waitForLoadState('networkidle');
     // Click the logo
-    const logo = page.locator('a img[alt="ClearCompliance"]');
+    const logo = page.locator('a:has([role="img"][aria-label="ClearCompliance"])');
     await logo.click();
     await expect(page).toHaveURL('/');
   });
