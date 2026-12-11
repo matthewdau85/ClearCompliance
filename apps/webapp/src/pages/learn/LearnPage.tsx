@@ -96,7 +96,10 @@ export function LearnPage() {
       await client.downloadCertificatePdf(cert.id, cert.certificateNumber);
       showSuccess('Download Started', `Certificate ${cert.certificateNumber} is downloading.`);
     } catch (err) {
-      showError('Download Failed', err instanceof Error ? err.message : 'Could not download the certificate.');
+      showError(
+        'Download Failed',
+        err instanceof Error ? err.message : 'Could not download the certificate.',
+      );
     }
   };
 
@@ -109,9 +112,9 @@ export function LearnPage() {
             Compliance training courses for PAYGW, GST, Super, and more.
           </p>
           <p className="text-xs text-muted-foreground max-w-2xl">
-            ClearLearn is general education about Australian tax obligations, not tax advice.
-            Rates, thresholds and ATO rules change — check the current figures on ato.gov.au,
-            and talk to a registered tax agent or accountant before acting on anything here.
+            ClearLearn is general education about Australian tax obligations, not tax advice. Rates,
+            thresholds and ATO rules change — check the current figures on ato.gov.au, and talk to a
+            registered tax agent or accountant before acting on anything here.
           </p>
         </div>
         <div className="flex items-center gap-2">
