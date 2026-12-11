@@ -77,7 +77,7 @@ test.describe('Page Rendering — all routes load', () => {
     { path: '/learn', heading: /ClearLearn/i },
     { path: '/audit', heading: /Audit Log/i },
     { path: '/regulator', heading: /Regulator Portal/i },
-    { path: '/regulator/tokens', heading: /Regulator Tokens/i },
+    { path: '/regulator/tokens', heading: /Access Denied/i },
     { path: '/settings', heading: /Settings/i },
     { path: '/help', heading: /Help Centre/i },
   ];
@@ -174,7 +174,7 @@ test.describe('Integrations Page', () => {
     await expect(page.getByText('Connector Name')).toBeVisible();
     await expect(page.getByText('System Type')).toBeVisible();
     await expect(page.getByText('API Base URL')).toBeVisible();
-    await expect(page.getByText('API Key')).toBeVisible();
+    await expect(page.getByPlaceholder('Enter API key or token')).toBeVisible();
   });
 });
 
@@ -189,9 +189,7 @@ test.describe('Tax Calculator Page', () => {
 
   test('renders heading and subtext', async ({ page }) => {
     await expect(page.getByRole('heading', { name: /Tax Calculator/i })).toBeVisible();
-    await expect(
-      page.getByText(/Calculate PAYGW withholding, GST, and Superannuation/i),
-    ).toBeVisible();
+    await expect(page.getByText(/Calculate 9 Australian federal tax types/i)).toBeVisible();
   });
 
   test('has PAYGW, GST, and SUPER type buttons', async ({ page }) => {
@@ -229,7 +227,7 @@ test.describe('Tax Calculator Page', () => {
   });
 
   test('amount input field accepts numeric values', async ({ page }) => {
-    const input = page.locator('input[type="number"]');
+    const input = page.getByLabel('Gross Pay ($)', { exact: true });
     await input.fill('5000');
     await expect(input).toHaveValue('5000');
   });
@@ -291,56 +289,43 @@ test.describe('BAS Page', () => {
 // 5. AI PAGE
 // ===========================================================================
 
-test.describe('AI Insights Page', () => {
+test.describe('AI Insights Page — default trial fence', () => {
   test.beforeEach(async ({ page }) => {
     await navigateAndSettle(page, '/ai');
   });
 
-  test('renders heading and advisory disclaimer', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: /AI Insights/i })).toBeVisible();
-    await expect(page.getByText(/Advisory only/i)).toBeVisible();
+  test('explains that AI is unavailable during the trial', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'AI Insights', exact: true })).toBeVisible();
+    await expect(
+      page.getByText('AI assistant is unavailable during the trial', { exact: true }),
+    ).toBeVisible();
   });
 
-  test('shows Chatbot, Anomaly Detection, and BAS Forecast tabs', async ({ page }) => {
-    const main = page.locator('main');
-    // Tabs have role="tab" from accessibility attributes
-    await expect(main.getByRole('tab', { name: 'Chatbot' })).toBeVisible();
-    await expect(main.getByRole('tab', { name: 'Anomaly Detection' })).toBeVisible();
-    await expect(main.getByRole('tab', { name: 'BAS Forecast' })).toBeVisible();
+  test('does not expose enabled-feature tabs', async ({ page }) => {
+    for (const name of ['Chatbot', 'Anomaly Detection', 'BAS Forecast']) {
+      await expect(page.getByRole('tab', { name, exact: true })).toHaveCount(0);
+    }
   });
 
-  test('Chatbot tab shows Data Analysis Chatbot card with input', async ({ page }) => {
-    // Chatbot is default tab
-    await expect(page.getByText('Data Analysis Chatbot')).toBeVisible();
-    await expect(page.getByPlaceholder(/Ask about your compliance/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+  test('does not expose chat submission controls', async ({ page }) => {
+    await expect(page.getByPlaceholder(/Ask about your compliance/i)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveCount(0);
   });
 
-  test('Chatbot shows placeholder text', async ({ page }) => {
-    await expect(page.getByText(/Ask questions about your tax compliance/i)).toBeVisible();
+  test('describes the simulation boundary', async ({ page }) => {
+    await expect(
+      page.getByText(/AI features are turned off for this simulation trial/i),
+    ).toBeVisible();
   });
 
-  test('Anomaly Detection tab shows scan button', async ({ page }) => {
-    const main = page.locator('main');
-    await main.getByRole('tab', { name: 'Anomaly Detection' }).click();
-    await expect(main.getByText('Anomaly Detection').first()).toBeVisible();
-    await expect(main.getByRole('button', { name: 'Run Scan' })).toBeVisible();
-    // Should mention Z-score
-    await expect(main.getByText(/Z-score/i).first()).toBeVisible();
+  test('does not expose an anomaly scan action', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Run Scan', exact: true })).toHaveCount(0);
   });
 
-  test('BAS Forecast tab shows forecast card', async ({ page }) => {
-    const main = page.locator('main');
-    await main.getByRole('tab', { name: 'BAS Forecast' }).click();
-    await page.waitForLoadState('networkidle');
-    // Either shows forecast content or the tab itself
-    const hasContent =
-      (await main
-        .getByText(
-          /BAS Forecast|Generating forecast|Predicted|No forecast data|Need .* locked periods|linear regression|forecast/i,
-        )
-        .count()) > 0;
-    expect(hasContent).toBeTruthy();
+  test('keeps non-AI navigation available', async ({ page }) => {
+    await page.locator('aside').getByRole('link', { name: 'Periods', exact: true }).click();
+    await expect(page).toHaveURL('/periods');
+    await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
   });
 });
 
@@ -481,8 +466,8 @@ test.describe('Accounts Page', () => {
 
   test('shows type filter buttons', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'All Types' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'REVENUE' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'EXPENSE' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'REVENUE', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'EXPENSE', exact: true })).toBeVisible();
   });
 
   test('shows accounts table with column headers', async ({ page }) => {
@@ -506,7 +491,7 @@ test.describe('Accounts Page', () => {
 
   test('type filter changes displayed accounts', async ({ page }) => {
     // Click EXPENSE filter
-    await page.getByRole('button', { name: 'EXPENSE' }).click();
+    await page.getByRole('button', { name: 'EXPENSE', exact: true }).click();
     // If any accounts match, they should all be EXPENSE type
     const typeBadges = page.locator('tbody span').filter({ hasText: 'EXPENSE' });
     // Other types should not be present in the table body
@@ -656,11 +641,11 @@ test.describe('Audit Log Page', () => {
 
   test('renders heading', async ({ page }) => {
     await expect(page.getByRole('heading', { name: /Audit Log/i })).toBeVisible();
-    await expect(page.getByText(/hash-chained audit trail/i)).toBeVisible();
+    await expect(page.getByText(/permanent, tamper-evident record/i)).toBeVisible();
   });
 
   test('shows Verify Chain button', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /Verify Chain/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Check Integrity/i })).toBeVisible();
   });
 
   test('shows entity type filter dropdown', async ({ page }) => {
@@ -727,7 +712,7 @@ test.describe('Regulator Portal Page', () => {
   });
 
   test('shows Period Status table', async ({ page }) => {
-    await expect(page.getByText('Period Status')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Period Status', exact: true })).toBeVisible();
   });
 
   test('shows Obligations section', async ({ page }) => {
@@ -739,32 +724,32 @@ test.describe('Regulator Portal Page', () => {
   });
 });
 
-test.describe('Regulator Tokens Page', () => {
+test.describe('Regulator Tokens Page — ADMIN boundary', () => {
+  // The synthetic browser identity is ADMIN; issuance is OWNER-only.
   test.beforeEach(async ({ page }) => {
     await navigateAndSettle(page, '/regulator/tokens');
   });
 
-  test('renders heading', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: /Regulator Tokens/i })).toBeVisible();
-    await expect(page.getByText(/read-only access tokens/i)).toBeVisible();
+  test('denies direct ADMIN navigation', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Access Denied', exact: true })).toBeVisible();
+    await expect(page.getByText(/Contact your organisation owner/i)).toBeVisible();
   });
 
-  test('shows Issue Token button', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /Issue Token/i })).toBeVisible();
+  test('does not expose token issuance controls', async ({ page }) => {
+    await expect(page.getByRole('button', { name: /Issue Token/i })).toHaveCount(0);
   });
 
-  test('shows Active Tokens card', async ({ page }) => {
-    await expect(page.getByText('Active Tokens').first()).toBeVisible({ timeout: 5000 });
+  test('does not disclose active token details', async ({ page }) => {
+    await expect(page.getByText('Active Tokens', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Regulator Tokens', exact: true })).toHaveCount(
+      0,
+    );
   });
 
-  test('Issue Token button opens dialog', async ({ page }) => {
-    await page.getByRole('button', { name: /Issue Token/i }).click();
-    await expect(page.getByText('Issue Regulator Token')).toBeVisible();
-    await expect(page.getByText('Token Name')).toBeVisible();
-    await expect(page.getByText('Expiry (days)')).toBeVisible();
-    // Close dialog
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.locator('.fixed.inset-0')).toHaveCount(0);
+  test('offers a working safe return to the dashboard', async ({ page }) => {
+    await page.getByRole('link', { name: 'Go to Dashboard', exact: true }).click();
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   });
 });
 
@@ -816,7 +801,7 @@ test.describe('Help Page', () => {
   });
 
   test('shows footer with version info', async ({ page }) => {
-    await expect(page.getByText(/ClearCompliance v\d+\.\d+\.\d+/)).toBeVisible();
+    await expect(page.getByText(/ClearCompliance v\d+\.\d+(?:\.\d+)?/)).toBeVisible();
   });
 });
 
@@ -868,6 +853,7 @@ test.describe('Reconciliation Page (standalone)', () => {
       page.getByRole('heading', { name: 'Balance Check Result', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Ready to Close?', exact: true })).toBeVisible();
+    await expect(page.getByText(/Last reconciliation:\s*Not yet reconciled/i)).toBeVisible();
     await expect(page.getByText(/Select a period above to view reconciliation/i)).toHaveCount(0);
   });
 
@@ -958,7 +944,7 @@ test.describe('Edge Cases', () => {
     await expect(page.getByText('404')).toBeVisible();
     await expect(page.getByText('Page Not Found')).toBeVisible();
     await expect(page.getByRole('button', { name: /Go Home/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Go Back/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go Back', exact: true })).toBeVisible();
   });
 
   test('Go Home button on 404 navigates to dashboard', async ({ page }) => {
@@ -1009,44 +995,31 @@ test.describe('Edge Cases', () => {
 // ===========================================================================
 
 test.describe('Responsive Layout', () => {
-  test('mobile viewport shows hamburger menu', async ({ page }) => {
+  test('mobile viewport shows bottom navigation tabs', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    // The hamburger button should be visible on mobile (aria-label="Open menu")
-    const hamburger = page.locator('button[aria-label="Open menu"]');
-    await expect(hamburger).toBeVisible();
+    await navigateAndSettle(page, '/');
+    for (const name of ['Home', 'Finance', 'Comply', 'Insights', 'More']) {
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+    }
   });
 
-  test('hamburger menu opens and shows navigation links', async ({ page }) => {
+  test('Finance tab opens its navigation sheet', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    const hamburger = page.locator('button[aria-label="Open menu"]');
-    await hamburger.click();
-
-    // MobileSidebar should open with nav items (inside dialog)
-    const drawer = page.locator('[role="dialog"]');
-    await expect(drawer.getByText('Dashboard')).toBeVisible({ timeout: 3000 });
-    await expect(drawer.getByText('Periods')).toBeVisible();
-    await expect(drawer.getByText('Ledger')).toBeVisible();
+    await navigateAndSettle(page, '/');
+    await page.getByRole('button', { name: 'Finance', exact: true }).click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer.getByRole('link', { name: 'Periods', exact: true })).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Transactions', exact: true })).toBeVisible();
   });
 
-  test('mobile menu navigation works', async ({ page }) => {
+  test('mobile Finance navigation opens Periods', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    const hamburger = page.locator('button[aria-label="Open menu"]');
-    await hamburger.click();
-
-    // Click Periods link in mobile sidebar dialog
-    const drawer = page.locator('[role="dialog"]');
-    await drawer.getByRole('link', { name: 'Periods' }).click();
+    await navigateAndSettle(page, '/');
+    await page.getByRole('button', { name: 'Finance', exact: true }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Periods', exact: true }).click();
     await expect(page).toHaveURL('/periods');
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('heading', { name: /Periods/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('dashboard renders correctly at mobile viewport', async ({ page }) => {
@@ -1072,7 +1045,7 @@ test.describe('Responsive Layout', () => {
 test.describe('Form Interactions', () => {
   test('Tax Calculator: fill amount and verify Calculate enables', async ({ page }) => {
     await navigateAndSettle(page, '/tax');
-    const amountInput = page.locator('input[type="number"]');
+    const amountInput = page.getByLabel('Gross Pay ($)', { exact: true });
     const calcButton = page.getByRole('button', { name: 'Calculate' });
 
     // Initially disabled
@@ -1152,16 +1125,13 @@ test.describe('Form Interactions', () => {
     await expect(input).toHaveValue('clz1234');
   });
 
-  test('AI Chatbot: input accepts text and Send enables', async ({ page }) => {
+  test('AI trial fence prevents chat input and submission', async ({ page }) => {
     await navigateAndSettle(page, '/ai');
-    const chatInput = page.getByPlaceholder(/Ask about your compliance/i);
-    const sendButton = page.getByRole('button', { name: 'Send' });
-
-    // Initially disabled (empty input)
-    await expect(sendButton).toBeDisabled();
-
-    await chatInput.fill('What is my PAYGW status?');
-    await expect(sendButton).toBeEnabled();
+    await expect(
+      page.getByText('AI assistant is unavailable during the trial', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByPlaceholder(/Ask about your compliance/i)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveCount(0);
   });
 
   test('Help page: search input works', async ({ page }) => {
@@ -1174,25 +1144,11 @@ test.describe('Form Interactions', () => {
     await searchInput.fill('');
   });
 
-  test('Regulator Tokens: issue dialog form validation', async ({ page }) => {
+  test('ADMIN cannot open or fill an OWNER token form', async ({ page }) => {
     await navigateAndSettle(page, '/regulator/tokens');
-    await page.getByRole('button', { name: /Issue Token/i }).click();
-
-    // Issue Token button in dialog should be disabled without a name
-    const issueButton = page.locator('.fixed button').filter({ hasText: 'Issue Token' });
-    await expect(issueButton).toBeDisabled();
-
-    // Fill token name
-    await page.locator('input[placeholder*="ATO Audit"]').fill('Test Token');
-    await expect(issueButton).toBeEnabled();
-
-    // Change expiry
-    const expirySelect = page.locator('.fixed select');
-    await expirySelect.selectOption('30');
-    await expect(expirySelect).toHaveValue('30');
-
-    // Cancel
-    await page.locator('.fixed button').filter({ hasText: 'Cancel' }).click();
+    await expect(page.getByRole('heading', { name: 'Access Denied', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Issue Token/i })).toHaveCount(0);
+    await expect(page.locator('input[placeholder*="ATO Audit"]')).toHaveCount(0);
   });
 });
 

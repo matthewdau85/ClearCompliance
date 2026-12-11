@@ -101,3 +101,26 @@ assertions with the actual named Quick actions navigation, its destination links
 and automatic ledger entries; update related golden-path expectations as well.
 No test is skipped and authentication/data behaviour is unchanged. Browser CI must
 be rerun; these static repairs are not a claim of passing browser verification.
+
+## Full browser report and consolidated repairs
+
+An earlier complete run on #184 at ee94011 finished 163 passed / 49 failed
+(job 149710945132). Its complete diagnostics were used to group repairs instead
+of repeatedly stopping after three new failures. At 9227abf, 50 passed / three
+failed / 159 not run; its remaining causes match the full report.
+
+Fix the real reconciliation-page crash when an unreconciled period has a null
+reconciledAt. Render "Not yet reconciled" and assert the fresh-period state in
+browser coverage. Update stale copy, exact filter/field selectors, named ledger
+tables, the Transactions sidebar link and mobile Finance bottom-sheet navigation.
+Wait for rendered period content instead of inspecting an immediate async count.
+
+The browser identity is ADMIN and AI is OFF in the default simulation. Test those
+actual boundaries: no OWNER token UI, no AI chat/scan controls, clear explanations
+and safe navigation. Do not grant OWNER privileges or enable AI to make tests
+pass. The same 212 browser tests remain; enabled-AI and OWNER interactive browser
+paths require their own authorised fixtures and are not certified by this demo
+run. OWNER issuance and ADMIN rejection are covered by the API E2E suite.
+
+No assertion is quarantined, no skip is introduced and all mandatory workflow
+gates remain. Current-head full CI and independent review remain required.

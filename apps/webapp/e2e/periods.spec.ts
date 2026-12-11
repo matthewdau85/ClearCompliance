@@ -30,15 +30,9 @@ test.describe('Periods List Page', () => {
   });
 
   test('should show loading state initially', async ({ page }) => {
-    // Navigate fresh to catch loading state
     await page.goto('/periods');
-    // Either loading or content should be visible
-    const hasContent =
-      (await page
-        .getByText(/QUARTERLY|MONTHLY|Loading|No periods/i)
-        .first()
-        .count()) > 0;
-    expect(hasContent).toBeTruthy();
+    await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
+    await expect(page.getByText(/QUARTERLY|MONTHLY|Loading|No periods/i).first()).toBeVisible();
   });
 });
 
