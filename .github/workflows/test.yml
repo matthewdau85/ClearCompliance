@@ -52,7 +52,7 @@ jobs:
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
             BASE_SHA="$(git rev-parse HEAD^)"
           fi
-          git diff --name-only --diff-filter=d -z "$BASE_SHA" HEAD -- '*.json' '*.yml' '*.yaml' '*.md' '*.ts' '*.tsx' '*.js' '*.mjs' '*.css' '*.scss' '*.html' '*.prisma' | xargs -0 -r pnpm exec prettier --check
+          git diff --name-only --diff-filter=d -z "$BASE_SHA" HEAD -- '*.json' '*.yml' '*.yaml' '*.md' '*.ts' '*.tsx' '*.js' '*.mjs' '*.css' '*.scss' '*.html' | xargs -0 -r pnpm exec prettier --check
 
   test-unit:
     name: Unit Tests

@@ -138,6 +138,24 @@ describe('rateLimitMiddleware', () => {
     expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.evidence.requests);
   });
 
+  it('should use verify limits for /v1/learn/certificates/verify/:certificateNumber', async () => {
+    mockRequest.url = '/v1/learn/certificates/verify/TEST123';
+
+    await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+
+    expect(headers['X-RateLimit-Limit']).toBe(RATE_LIMITS.verify.requests);
+  });
+
+  it('should block the verify endpoint over 30 requests per minute', async () => {
+    mockRequest.url = '/v1/learn/certificates/verify/TEST123';
+
+    for (let i = 0; i <= RATE_LIMITS.verify.requests; i++) {
+      await rateLimitMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+    }
+
+    expect(statusCode).toBe(429);
+  });
+
   // -----------------------------------------------------------------------
   // Health check exclusion
   // -----------------------------------------------------------------------

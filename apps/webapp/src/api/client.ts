@@ -1467,6 +1467,41 @@ export class ApiClient {
     return this.request('GET', '/learn/certificates');
   }
 
+  /**
+   * Download a certificate as PDF (same fetch+blob pattern as the
+   * ledger/audit CSV downloads).
+   */
+  async downloadCertificatePdf(id: string, certificateNumber: string): Promise<void> {
+    const normalizedPath = `/v1/learn/certificates/${id}/download`;
+    const url = `${this.baseUrl}${normalizedPath}`;
+    const headers: Record<string, string> = {};
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    } else if (this.organisationId && this.userId) {
+      headers['X-Organisation-Id'] = this.organisationId;
+      headers['X-User-Id'] = this.userId;
+    }
+
+    const response = await fetch(url, { method: 'GET', headers });
+    if (!response.ok) {
+      throw new ApiError('Failed to download certificate PDF', response.status);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `certificate-${certificateNumber}.pdf`;
+    link.click();
+    URL.revokeObjectURL(blobUrl);
+  }
+
+  /** Public verification lookup — no auth needed. */
+  async verifyCertificate(certificateNumber: string): Promise<CertificateVerification> {
+    return this.request('GET', `/learn/certificates/verify/${certificateNumber}`);
+  }
+
   async seedCourses(): Promise<{ seeded: number }> {
     return this.request('POST', '/learn/seed');
   }
@@ -2153,11 +2188,25 @@ export interface LearnCertificate {
   userId: string;
   organisationId: string;
   courseId: string;
+  /** Course title, joined server-side — the UI must never show courseId. */
+  courseTitle?: string | null;
   certificateNumber: string;
   issuedAt: string;
   expiresAt: string | null;
-  averageQuizScore: number;
+  /**
+   * Average quiz score across assessed lessons only. Null when no lesson
+   * in the course had a quiz — never render this as 100%.
+   */
+  averageQuizScore: number | null;
   totalTimeMinutes: number;
+}
+
+export interface CertificateVerification {
+  certificateNumber: string;
+  courseTitle: string | null;
+  issuedAt: string;
+  expiresAt: string | null;
+  status: 'VALID' | 'EXPIRED';
 }
 
 // ============================================================================

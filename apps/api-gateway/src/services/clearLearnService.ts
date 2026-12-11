@@ -12,6 +12,21 @@
 
 import type { PrismaClient } from '@prisma/client';
 
+/**
+ * A lesson only has a quiz when its stored quizQuestions hold at least
+ * one question. quizQuestions is a Json column fed with JSON.stringify()
+ * by the seed data, so in practice it arrives as a JSON string; tolerate
+ * an array, a string, or null.
+ */
+function lessonHasQuiz(quizQuestions: unknown): boolean {
+  if (Array.isArray(quizQuestions)) return quizQuestions.length > 0;
+  if (typeof quizQuestions === 'string') {
+    const trimmed = quizQuestions.trim();
+    return trimmed !== '' && trimmed !== '[]' && trimmed !== 'null';
+  }
+  return false;
+}
+
 export class ClearLearnService {
   constructor(private prisma: PrismaClient) {}
 
@@ -107,12 +122,22 @@ export class ClearLearnService {
       where: { userId, courseId, lessonId },
     });
 
+    // A score is only meaningful when the lesson actually has a quiz.
+    // "Mark Complete" on a quiz-less lesson must not store a 100 — the
+    // client still sends one (QuizPanel onComplete(100)); discard it here
+    // so no caller can mint a perfect score by clicking through.
+    const lesson = await this.prisma.learnLesson.findFirst({
+      where: { id: lessonId },
+    });
+    const hasQuiz = lessonHasQuiz(lesson?.quizQuestions);
+    const effectiveQuizScore = hasQuiz ? quizScore : null;
+
     if (existing) {
       return this.prisma.learnProgress.update({
         where: { id: existing.id },
         data: {
           status,
-          quizScore: quizScore ?? existing.quizScore,
+          quizScore: hasQuiz ? (quizScore ?? existing.quizScore) : null,
           completedAt: status === 'COMPLETED' ? new Date() : existing.completedAt,
           timeSpentMinutes: (existing.timeSpentMinutes || 0) + (timeSpentMinutes || 0),
         },
@@ -126,7 +151,7 @@ export class ClearLearnService {
         courseId,
         lessonId,
         status,
-        quizScore,
+        quizScore: effectiveQuizScore,
         completedAt: status === 'COMPLETED' ? new Date() : null,
         timeSpentMinutes: timeSpentMinutes || 0,
       },
@@ -155,12 +180,17 @@ export class ClearLearnService {
     });
     if (existing) return existing;
 
-    // Calculate stats
-    const quizScores = progress.filter((p) => p.quizScore !== null).map((p) => p.quizScore!);
+    // Calculate stats. Only lessons that actually had a quiz contribute
+    // a score. A course whose lessons have no quiz reports no score at
+    // all (null) — the old `: 100` default awarded a perfect score for
+    // merely reading, and the certificate displayed it as "Score: 100%".
+    const quizScores = progress
+      .filter((p) => p.quizScore !== null && p.quizScore !== undefined)
+      .map((p) => p.quizScore!);
     const averageQuizScore =
       quizScores.length > 0
         ? Math.round(quizScores.reduce((a, b) => a + b, 0) / quizScores.length)
-        : 100;
+        : null;
     const totalTimeMinutes = progress.reduce((sum, p) => sum + (p.timeSpentMinutes || 0), 0);
 
     // Generate certificate number
@@ -182,13 +212,71 @@ export class ClearLearnService {
   }
 
   /**
-   * List certificates for a user
+   * List certificates for a user, with the course title attached.
+   *
+   * The certificate row only stores the course cuid, and the UI used to
+   * render that raw id. Join the title here so no client ever has to
+   * display a database id to a learner.
    */
   async listCertificates(userId: string, organisationId: string) {
-    return this.prisma.learnCertificate.findMany({
+    const certificates = await this.prisma.learnCertificate.findMany({
       where: { userId, organisationId },
       orderBy: { issuedAt: 'desc' },
     });
+    if (certificates.length === 0) return [];
+    const courseIds = [...new Set(certificates.map((c) => c.courseId))];
+    const courses = await this.prisma.learnCourse.findMany({
+      where: { id: { in: courseIds } },
+      select: { id: true, title: true },
+    });
+    const titles = new Map(courses.map((c) => [c.id, c.title]));
+    return certificates.map((c) => ({
+      ...c,
+      courseTitle: titles.get(c.courseId) ?? null,
+    }));
+  }
+
+  /**
+   * Public verification lookup for one certificate number.
+   *
+   * Returns only what a third party needs to check a certificate is
+   * real — never the user id, organisation, or any personal data.
+   * Returns null when the number does not exist.
+   */
+  async verifyCertificate(certificateNumber: string) {
+    const cert = await this.prisma.learnCertificate.findFirst({
+      where: { certificateNumber },
+    });
+    if (!cert) return null;
+    const course = await this.prisma.learnCourse.findFirst({
+      where: { id: cert.courseId },
+      select: { title: true },
+    });
+    const now = new Date();
+    return {
+      certificateNumber: cert.certificateNumber,
+      courseTitle: course?.title ?? null,
+      issuedAt: cert.issuedAt,
+      expiresAt: cert.expiresAt,
+      status: cert.expiresAt && cert.expiresAt < now ? 'EXPIRED' : 'VALID',
+    };
+  }
+
+  /**
+   * One certificate for PDF download, scoped to its owner. Returns null
+   * when the id does not exist or belongs to another user (same 404
+   * either way, so ids cannot be enumerated by response).
+   */
+  async getCertificateForDownload(userId: string, certificateId: string) {
+    const cert = await this.prisma.learnCertificate.findFirst({
+      where: { id: certificateId, userId },
+    });
+    if (!cert) return null;
+    const course = await this.prisma.learnCourse.findFirst({
+      where: { id: cert.courseId },
+      select: { title: true },
+    });
+    return { ...cert, courseTitle: course?.title ?? null };
   }
 
   /**

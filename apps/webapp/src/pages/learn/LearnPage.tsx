@@ -86,6 +86,23 @@ export function LearnPage() {
 
   const hasCertificate = (courseId: string) => certificates.some((c) => c.courseId === courseId);
 
+  // Certificates carry the course title from the API; fall back to the
+  // raw id only if the course is no longer in the published list.
+  const courseTitleFor = (courseId: string) =>
+    courses.find((c) => c.id === courseId)?.title ?? courseId;
+
+  const handleDownloadCertificate = async (cert: (typeof certificates)[number]) => {
+    try {
+      await client.downloadCertificatePdf(cert.id, cert.certificateNumber);
+      showSuccess('Download Started', `Certificate ${cert.certificateNumber} is downloading.`);
+    } catch (err) {
+      showError(
+        'Download Failed',
+        err instanceof Error ? err.message : 'Could not download the certificate.',
+      );
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -95,9 +112,9 @@ export function LearnPage() {
             Compliance training courses for PAYGW, GST, Super, and more.
           </p>
           <p className="text-xs text-muted-foreground max-w-2xl">
-            ClearLearn is general education about Australian tax obligations, not tax advice.
-            Rates, thresholds and ATO rules change — check the current figures on ato.gov.au,
-            and talk to a registered tax agent or accountant before acting on anything here.
+            ClearLearn is general education about Australian tax obligations, not tax advice. Rates,
+            thresholds and ATO rules change — check the current figures on ato.gov.au, and talk to a
+            registered tax agent or accountant before acting on anything here.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -128,15 +145,25 @@ export function LearnPage() {
                     ✓
                   </div>
                   <div>
-                    <p className="font-medium text-sm">{cert.courseId}</p>
+                    <p className="font-medium text-sm">{courseTitleFor(cert.courseId)}</p>
                     <p className="text-xs text-muted-foreground">
-                      Score: {cert.averageQuizScore}% —{' '}
-                      {new Date(cert.issuedAt).toLocaleDateString()}
+                      {cert.averageQuizScore === null
+                        ? 'No quiz — read only'
+                        : `Score: ${cert.averageQuizScore}%`}{' '}
+                      — {new Date(cert.issuedAt).toLocaleDateString()}
                     </p>
                     <p className="text-[10px] font-mono text-muted-foreground">
                       {cert.certificateNumber}
                     </p>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDownloadCertificate(cert)}
+                    aria-label={`Download certificate for ${courseTitleFor(cert.courseId)} as PDF`}
+                  >
+                    Download PDF
+                  </Button>
                 </div>
               ))}
             </div>

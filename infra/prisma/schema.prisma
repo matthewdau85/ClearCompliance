@@ -1288,7 +1288,7 @@ model LearnCertificate {
   certificateNumber String  @unique // CC-CERT-{year}-{seq}
   issuedAt         DateTime @default(now()) @db.Timestamptz
   expiresAt        DateTime? @db.Timestamptz // Certificates may expire (annual renewal)
-  averageQuizScore Int      // Average quiz score across all lessons
+  averageQuizScore Int?     // Average quiz score across assessed lessons only; null when no lesson had a quiz
   totalTimeMinutes Int      // Total time spent on course
 
   @@index([userId, organisationId])
