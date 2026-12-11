@@ -1,8 +1,8 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test-utils';
 import { EvidencePage } from './EvidencePage';
@@ -16,6 +16,10 @@ vi.mock('@/api/hooks', () => ({
 }));
 
 import { usePeriods, useGenerateEvidence, useEvidencePacks } from '@/api/hooks';
+
+// This suite uses explicit Vitest imports; register RTL cleanup explicitly so
+// earlier ADMIN renders cannot contaminate a read-only scenario.
+afterEach(cleanup);
 
 describe('EvidencePage', () => {
   beforeEach(() => {
