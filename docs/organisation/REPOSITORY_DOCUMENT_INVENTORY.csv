@@ -1,0 +1,306 @@
+path,category,review_status
+docs/BAS_ACCURACY_ROOT_CAUSE_GAP1.md,root,File existence verified; content not automatically revalidated
+docs/BAS_ACCURACY_TEST_GUIDE.md,root,File existence verified; content not automatically revalidated
+docs/BIRCHAL_CSF_AUDIT.md,root,File existence verified; content not automatically revalidated
+docs/CLOSED_TECHNICAL_TRIAL.md,root,File existence verified; content not automatically revalidated
+docs/ClearCompliance_Cashflow_Forecast.xlsx,root,File existence verified; content not automatically revalidated
+docs/ClearCompliance_Westpac_Business_Plan.docx,root,File existence verified; content not automatically revalidated
+docs/DB_MIGRATION_DEPLOY.md,root,File existence verified; content not automatically revalidated
+docs/GTM_ACTIVATION_PLAN.md,root,File existence verified; content not automatically revalidated
+docs/IMPLEMENTATION_PLAN_2026-02-28.md,root,File existence verified; content not automatically revalidated
+docs/INDEX.md,root,File existence verified; content not automatically revalidated
+docs/LEGAL_OPINIONS_REQUIRED.md,root,File existence verified; content not automatically revalidated
+docs/LOCAL_PROTOTYPING.md,root,File existence verified; content not automatically revalidated
+docs/MARKETING_CLAIMS_REGISTER.md,root,File existence verified; content not automatically revalidated
+docs/QUICKSTART.md,root,File existence verified; content not automatically revalidated
+docs/README.md,root,File existence verified; content not automatically revalidated
+docs/SPRINT_POST_MVP.md,root,File existence verified; content not automatically revalidated
+docs/STRATEGIC_ASSESSMENT_2026-02-28.md,root,File existence verified; content not automatically revalidated
+docs/STRIPE_CHECKOUT_PLAN.md,root,File existence verified; content not automatically revalidated
+docs/TRIAL_RECRUITMENT.md,root,File existence verified; content not automatically revalidated
+docs/USER_GUIDE.md,root,File existence verified; content not automatically revalidated
+docs/_incoming/APGMS.txt,_incoming,File existence verified; content not automatically revalidated
+docs/_incoming/ClearCompliance_Docker_Changes_Report.md,_incoming,File existence verified; content not automatically revalidated
+docs/adr/0000-template.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0001-period-model.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0002-ledger-invariants.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0003-idempotency.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0004-contract-validation.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0005-connector-credential-storage.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0006-audit-log-integrity.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0007-evidence-verification.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0008-regulator-access.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0009-demo-seed.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0010-testing-strategy.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0011-config-validation.md,adr,File existence verified; content not automatically revalidated
+docs/adr/0012-api-versioning-strategy.md,adr,File existence verified; content not automatically revalidated
+docs/adr/README.md,adr,File existence verified; content not automatically revalidated
+docs/ai/AI_TRANSPARENCY_REPORT.md,ai,File existence verified; content not automatically revalidated
+docs/architecture/AI_ML_ROADMAP.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/API_REFERENCE.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/ARCHITECTURE.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/AWS_KMS_MIGRATION.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/BACKUP_IMMUTABILITY_ARCHITECTURE.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/PLUGIN_SPECIFICATION.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/TECHNICAL_WALKTHROUGH.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/architecture-diagrams.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/data-flow.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/invariants.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/system-overview.md,architecture,File existence verified; content not automatically revalidated
+docs/architecture/trust-boundaries.md,architecture,File existence verified; content not automatically revalidated
+docs/archive/COMPREHENSIVE_AUDIT_REPORT.md,archive,File existence verified; content not automatically revalidated
+docs/archive/MVP_ROADMAP.md,archive,File existence verified; content not automatically revalidated
+docs/archive/PHASE_2_ROADMAP.md,archive,File existence verified; content not automatically revalidated
+docs/archive/PHASE_3_ROADMAP.md,archive,File existence verified; content not automatically revalidated
+docs/archive/audit/prototype-plan.md,archive,File existence verified; content not automatically revalidated
+docs/archive/audit/repo-gap-report.md,archive,File existence verified; content not automatically revalidated
+docs/archive/audit/ux-acceptance-tests.md,archive,File existence verified; content not automatically revalidated
+docs/archive/audit/ux-gap-report.md,archive,File existence verified; content not automatically revalidated
+docs/assessments/ACCESSIBILITY_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/ASSESSOR_RECOMMENDATIONS_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/AUDIT-react-mutations-context.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/BACKEND_SERVICES_AUDIT_2026-02-21.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/BEST_PRACTICES_ASSESSMENT_2026-02-28.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/CODEBASE_AUDIT_FIX_PLAN.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/CODE_QUALITY_REVIEW_2026-06-13.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/COMPREHENSIVE_ASSESSMENT_2026.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/CONTENT_COPYWRITING_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/CUSTOMER_SUCCESS_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/DESIGN_STRATEGY_ADVICE_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/DOCUMENTATION_GAP_ANALYSIS.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/EVIDENCE_PACK_VERIFIER_EXPLAINED_2026-02-21.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/FRONTEND_STATE_AUDIT_2026-02-21.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/GITHUB_DOCUMENTATION_TRIAGE.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/GIT_AND_GITHUB_PRACTICES_AUDIT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/HOSTILE-STRESS-TEST.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/INSTITUTIONAL_REVIEW_2026-02-27.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/INTEGRATION_CONNECTIVITY_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/ISSUE_REGISTER_2026-02-28.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/LIABILITY_INSURANCE_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/LINK_INVENTORY.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/MOCK_VS_PRODUCTION.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/OFFENSIVE_SECURITY_ANALYSIS_2026-03-02.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PANEL-REVIEW.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PHASE_1_COMPLETION_REPORT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PHASE_2_COMPLETION_REPORT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PHASE_3_COMPLETION_REPORT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PILLAR_ASSESSMENT_2026-02-21.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PLACEHOLDER_TEXT_AUDIT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PLATFORM_ASSESSMENT_PERSONAS.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PRICING_STRATEGY_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PRIVACY_APP_ASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PROCESS_MECHANICS_AUDIT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PRODUCTION_READINESS_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/PRODUCTION_READINESS_CERTIFICATION_2026-03-02.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/QA_TEST_PLAN_AND_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/RAG_CORPUS_SPECIFICATION_2026-03-02.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/REASSESSMENT_2026-02-25.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/REGULATORY_AUDIT_ASSESSMENT_2026-03-02.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/REPO_HEALTH_AUDIT_2026-02-15.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/STAKEHOLDER_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/STAKEHOLDER_REQUIREMENTS_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/STALE_DOCUMENTATION_REGISTER.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/STRESS_TEST_REPORT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/TAX_COVERAGE_AND_INGESTION_2026-02-21.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/TECHNOLOGY_STACK_ASSESSMENT_2026-02-28.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/TESTING_CONFIDENCE_FRAMEWORK.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/TEST_OUTCOMES_REPORT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/TRIAL_READINESS_AUDIT_2026-06-13.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/URL_REPLACEMENTS_2026-02-18.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/UX_COMPREHENSIVE_AUDIT_2026-02-28.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/WIZARD_ASSESSMENT.md,assessments,File existence verified; content not automatically revalidated
+docs/assessments/url-report.csv,assessments,File existence verified; content not automatically revalidated
+docs/assessments/url-report.json,assessments,File existence verified; content not automatically revalidated
+docs/assessments/url-report.md,assessments,File existence verified; content not automatically revalidated
+docs/assurance/audit-report.md,assurance,File existence verified; content not automatically revalidated
+docs/assurance/certification-status.md,assurance,File existence verified; content not automatically revalidated
+docs/assurance/risk-assessment.md,assurance,File existence verified; content not automatically revalidated
+docs/audit/AGENT_DIAGNOSTIC_REPORT.md,audit,File existence verified; content not automatically revalidated
+docs/audit/A_CONTROL_CATALOGUE_MAPPING.md,audit,File existence verified; content not automatically revalidated
+docs/audit/B_GAP_TRACEABILITY_MATRIX.md,audit,File existence verified; content not automatically revalidated
+docs/audit/C_NEW_CONTROLS_SPECIFICATION.md,audit,File existence verified; content not automatically revalidated
+docs/audit/DOCUMENTATION_COMPLIANCE_AUDIT.md,audit,File existence verified; content not automatically revalidated
+docs/audit/D_PHASED_DELIVERY_PLAN.md,audit,File existence verified; content not automatically revalidated
+docs/audit/E_DATA_MODEL_ADDITIONS.md,audit,File existence verified; content not automatically revalidated
+docs/audit/FULL_COMPLIANCE_AUDIT_S10.md,audit,File existence verified; content not automatically revalidated
+docs/audit/F_API_SURFACE_ADDITIONS.md,audit,File existence verified; content not automatically revalidated
+docs/audit/G_TESTING_RELEASE_GATES.md,audit,File existence verified; content not automatically revalidated
+docs/audit/H_PROGRAM_ASSURANCE_VERDICT.md,audit,File existence verified; content not automatically revalidated
+docs/audit/PROGRAM_ASSURANCE_RESPONSE_PACK.md,audit,File existence verified; content not automatically revalidated
+docs/audit/REPO_SETUP_AUDIT.md,audit,File existence verified; content not automatically revalidated
+docs/audit/SYSTEM_COMPLIANCE_AUDIT.md,audit,File existence verified; content not automatically revalidated
+docs/audit/architecture-diagram.mmd,audit,File existence verified; content not automatically revalidated
+docs/audit/wiring-map.json,audit,File existence verified; content not automatically revalidated
+docs/compliance/ATO_COMPLIANCE_AUDIT_2025-26.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/ATO_PRODUCT_REGISTER_PREPARATION.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/ATO_RATES_AND_RULES_VERIFICATION.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/AU_HOSTING_DESIGN_DECISION.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/CERTIFICATION_PROCESS_PLAN.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/CYBER_SECURITY_ACT_2024_MAPPING.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/DATA_HANDLING_POLICY.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/DATA_SOVEREIGNTY_ASSESSMENT.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/ISMS_SCOPE_STATEMENT.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/KYC_PROCEDURES.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/PIA_EXTERNAL_REVIEW_BRIEF.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/PLATFORM_COMPLIANCE_ASSESSMENT.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/PROVIDER_CERTIFICATION_READINESS.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/SOC2_READINESS_ASSESSMENT.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/SOC2_SYSTEM_DESCRIPTION.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/TAX_LAW_SUFFICIENCY_AUDIT_2026-02-24.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/TAX_SPEC_CONTENTS.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/TFN_HANDLING_POLICY.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/annual-regulatory-review.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/calculation-methodology.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/customer-data-segregation.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/dsp-osf-mapping.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/edge-cases.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/iso27001-gap-assessment.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/iso27001-soa.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/pia-signoff-checklist.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/privacy-impact-assessment.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/rules-engine.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/statutory-references.md,compliance,File existence verified; content not automatically revalidated
+docs/compliance/sub-processor-list.md,compliance,File existence verified; content not automatically revalidated
+docs/demo/DEMO-SCRIPT.md,demo,File existence verified; content not automatically revalidated
+docs/demo/DEMO_GUIDE.md,demo,File existence verified; content not automatically revalidated
+docs/engineering/DEPENDENCY_UPGRADE_2026-02-28.md,engineering,File existence verified; content not automatically revalidated
+docs/governance/AI_ENGINEERING_PLAYBOOK.md,governance,File existence verified; content not automatically revalidated
+docs/governance/AI_ENGINEERING_PROTOCOL.md,governance,File existence verified; content not automatically revalidated
+docs/governance/BRANCH_PROTECTION.md,governance,File existence verified; content not automatically revalidated
+docs/governance/DECISIONS.md,governance,File existence verified; content not automatically revalidated
+docs/governance/DOCUMENT_FORMAT_AND_STANDARDS_GUIDE.md,governance,File existence verified; content not automatically revalidated
+docs/governance/EXTERNAL_LEGAL_ENGAGEMENT_BRIEF.md,governance,File existence verified; content not automatically revalidated
+docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md,governance,File existence verified; content not automatically revalidated
+docs/governance/PENTEST_RFP.md,governance,File existence verified; content not automatically revalidated
+docs/governance/REPOSITORY_CLEANUP.md,governance,File existence verified; content not automatically revalidated
+docs/governance/STAKEHOLDER_DOCUMENTATION_REQUIREMENTS.md,governance,File existence verified; content not automatically revalidated
+docs/governance/WCAG_AUDIT_ENGAGEMENT_BRIEF.md,governance,File existence verified; content not automatically revalidated
+docs/governance/acceptable-use-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/access-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/asset-register.md,governance,File existence verified; content not automatically revalidated
+docs/governance/capacity-management-plan.md,governance,File existence verified; content not automatically revalidated
+docs/governance/change-management.md,governance,File existence verified; content not automatically revalidated
+docs/governance/cloud-security-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/configuration-management-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/cryptographic-controls-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/data-retention-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/disaster-recovery-bcp.md,governance,File existence verified; content not automatically revalidated
+docs/governance/dsar-procedure.md,governance,File existence verified; content not automatically revalidated
+docs/governance/employee-handbook.md,governance,File existence verified; content not automatically revalidated
+docs/governance/external-assessments.md,governance,File existence verified; content not automatically revalidated
+docs/governance/information-security-objectives.md,governance,File existence verified; content not automatically revalidated
+docs/governance/information-security-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/internal-audit-programme.md,governance,File existence verified; content not automatically revalidated
+docs/governance/isms-communication-plan.md,governance,File existence verified; content not automatically revalidated
+docs/governance/network-security-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/nonconformity-corrective-action.md,governance,File existence verified; content not automatically revalidated
+docs/governance/penetration-testing-process.md,governance,File existence verified; content not automatically revalidated
+docs/governance/personnel-security-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/physical-security-statement.md,governance,File existence verified; content not automatically revalidated
+docs/governance/privacy-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/recovery/pr-inventory-2026-12-11.json,governance,File existence verified; content not automatically revalidated
+docs/governance/risk-management-framework.md,governance,File existence verified; content not automatically revalidated
+docs/governance/risk-treatment-plan.md,governance,File existence verified; content not automatically revalidated
+docs/governance/secure-sdlc-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/security-architecture.md,governance,File existence verified; content not automatically revalidated
+docs/governance/security-awareness-training.md,governance,File existence verified; content not automatically revalidated
+docs/governance/supplier-security-assessments.md,governance,File existence verified; content not automatically revalidated
+docs/governance/vendor-management-policy.md,governance,File existence verified; content not automatically revalidated
+docs/governance/vulnerability-management-policy.md,governance,File existence verified; content not automatically revalidated
+docs/guides/USER_GUIDE.md,guides,File existence verified; content not automatically revalidated
+docs/integrity/determinism-proof.md,integrity,File existence verified; content not automatically revalidated
+docs/integrity/ledger-design.md,integrity,File existence verified; content not automatically revalidated
+docs/integrity/reconciliation.md,integrity,File existence verified; content not automatically revalidated
+docs/learning/CLEARLEARN_CONTENT_REVIEW_2026-11-29.md,learning,File existence verified; content not automatically revalidated
+docs/learning/LEARNING_FRAMEWORK.md,learning,File existence verified; content not automatically revalidated
+docs/learning/MODULE_1_SCRIPT.md,learning,File existence verified; content not automatically revalidated
+docs/legal/NDA_TEMPLATE.md,legal,File existence verified; content not automatically revalidated
+docs/legal/PATENT_FORTRESS_ANALYSIS.md,legal,File existence verified; content not automatically revalidated
+docs/legal/PATENT_FORTRESS_IMPLEMENTATION_PLAN.md,legal,File existence verified; content not automatically revalidated
+docs/operations/AWS_DEPLOYMENT_AND_ARCHITECTURE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/AWS_TRANSITION_GUIDE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/CI_RECOVERY_2026-12-11.md,operations,File existence verified; content not automatically revalidated
+docs/operations/CODE_SIGNING.md,operations,File existence verified; content not automatically revalidated
+docs/operations/CONNECTOR_INTEGRATION_GUIDE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/DISTRIBUTION.md,operations,File existence verified; content not automatically revalidated
+docs/operations/GITHUB_SECRETS_SETUP.md,operations,File existence verified; content not automatically revalidated
+docs/operations/GIT_WORKFLOW.md,operations,File existence verified; content not automatically revalidated
+docs/operations/MIGRATIONS.md,operations,File existence verified; content not automatically revalidated
+docs/operations/MOBILE_APPS.md,operations,File existence verified; content not automatically revalidated
+docs/operations/OPERATIONS.md,operations,File existence verified; content not automatically revalidated
+docs/operations/ORACLE_FREE_VM_TRIAL_GUIDE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/PERFORMANCE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/POLICY_CHANGE_PIPELINE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/PWA_SETUP.md,operations,File existence verified; content not automatically revalidated
+docs/operations/SLO_DEFINITIONS.md,operations,File existence verified; content not automatically revalidated
+docs/operations/TRIAL_DEPLOY_CHECKLIST.md,operations,File existence verified; content not automatically revalidated
+docs/operations/TRIAL_DESIGN_2026-06.md,operations,File existence verified; content not automatically revalidated
+docs/operations/VERTICAL_SLICE_SPEC.md,operations,File existence verified; content not automatically revalidated
+docs/operations/WINDOWS_INSTALLER.md,operations,File existence verified; content not automatically revalidated
+docs/operations/XERO_SANDBOX_CONNECTOR_SCOPE.md,operations,File existence verified; content not automatically revalidated
+docs/operations/deployment.md,operations,File existence verified; content not automatically revalidated
+docs/operations/dr-testing-plan.md,operations,File existence verified; content not automatically revalidated
+docs/operations/failure-recovery.md,operations,File existence verified; content not automatically revalidated
+docs/operations/manual-test-checklist.md,operations,File existence verified; content not automatically revalidated
+docs/operations/monitoring.md,operations,File existence verified; content not automatically revalidated
+docs/operations/postmortem-template.md,operations,File existence verified; content not automatically revalidated
+docs/operations/runbooks.md,operations,File existence verified; content not automatically revalidated
+docs/organisation/01_CHARTER_AND_STRATEGY.md,organisation,New controlled draft
+docs/organisation/02_ROLES_AND_DELEGATIONS.md,organisation,New controlled draft
+docs/organisation/03_PRODUCT_SCOPE_AND_ACCEPTANCE.md,organisation,New controlled draft
+docs/organisation/04_DELIVERY_QUALITY_AND_RELEASE.md,organisation,New controlled draft
+docs/organisation/05_RISK_AND_ASSURANCE.md,organisation,New controlled draft
+docs/organisation/06_SECURITY_PRIVACY_AND_AI.md,organisation,New controlled draft
+docs/organisation/07_OPERATIONS_SUPPORT_AND_RESILIENCE.md,organisation,New controlled draft
+docs/organisation/08_COMMERCIAL_AND_FINANCIAL_PLAN.md,organisation,New controlled draft
+docs/organisation/09_MARKET_VALIDATION_AND_MARKETING.md,organisation,New controlled draft
+docs/organisation/10_PILOT_AND_PARTNER_HANDBOOK.md,organisation,New controlled draft
+docs/organisation/11_STAKEHOLDER_ENGAGEMENT_AND_DISCLOSURE.md,organisation,New controlled draft
+docs/organisation/12_INVESTOR_ACCELERATOR_AND_GRANT_BRIEF.md,organisation,New controlled draft
+docs/organisation/13_PEOPLE_SUPPLIERS_AND_PROCUREMENT.md,organisation,New controlled draft
+docs/organisation/14_ENTITY_IP_AND_LEGAL_REVIEW.md,organisation,New controlled draft
+docs/organisation/15_MANAGEMENT_REPORTING_AND_METRICS.md,organisation,New controlled draft
+docs/organisation/16_NINETY_DAY_EXECUTION_PLAN.md,organisation,New controlled draft
+docs/organisation/17_DOCUMENT_AND_RECORD_CONTROL.md,organisation,New controlled draft
+docs/organisation/18_STAKEHOLDER_FACTSHEET_AND_FAQ.md,organisation,New controlled draft
+docs/organisation/19_DUE_DILIGENCE_RESPONSE_BOOK.md,organisation,New controlled draft
+docs/organisation/20_ADOPTION_AND_EVIDENCE_GAPS.md,organisation,New controlled draft
+docs/organisation/21_OPERATING_FORMS.md,organisation,New controlled draft
+docs/organisation/22_SOURCES_AND_AUTHORITY.md,organisation,New controlled draft
+docs/organisation/DOCUMENT_REGISTER.json,organisation,New controlled draft
+docs/organisation/EVIDENCE_REGISTER.csv,organisation,New controlled draft
+docs/organisation/HANDOFFS.md,organisation,New controlled draft
+docs/organisation/ILLUSTRATIVE_FINANCIAL_SCENARIO.csv,organisation,New controlled draft
+docs/organisation/LEGACY_REFERENCE_GAPS.csv,organisation,New controlled draft
+docs/organisation/METRIC_DICTIONARY.csv,organisation,New controlled draft
+docs/organisation/README.md,organisation,New controlled draft
+docs/organisation/REPOSITORY_DOCUMENT_INVENTORY.csv,organisation,New controlled draft
+docs/organisation/RISK_REGISTER.csv,organisation,New controlled draft
+docs/organisation/STATUS.md,organisation,New controlled draft
+docs/partnerships/ATO_ENGAGEMENT_GUIDE.md,partnerships,File existence verified; content not automatically revalidated
+docs/runbooks/BACKUP_RESTORE_RUNBOOK.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/BREAK_GLASS_PROCEDURE.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/aws-operations.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/certificate-renewal.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/database-maintenance.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/failover.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/key-rotation.md,runbooks,File existence verified; content not automatically revalidated
+docs/runbooks/scaling.md,runbooks,File existence verified; content not automatically revalidated
+docs/security/API_INTEGRATION_SECURITY.md,security,File existence verified; content not automatically revalidated
+docs/security/ATTACK_SURFACE_ANALYSIS.md,security,File existence verified; content not automatically revalidated
+docs/security/CRYPTO_CANONICALIZATION.md,security,File existence verified; content not automatically revalidated
+docs/security/SBOM.md,security,File existence verified; content not automatically revalidated
+docs/security/auth-model.md,security,File existence verified; content not automatically revalidated
+docs/security/essential-eight-assessment.md,security,File existence verified; content not automatically revalidated
+docs/security/logging.md,security,File existence verified; content not automatically revalidated
+docs/security/pentest-engagement.md,security,File existence verified; content not automatically revalidated
+docs/security/pentest-results-template.md,security,File existence verified; content not automatically revalidated
+docs/security/permissions.md,security,File existence verified; content not automatically revalidated
+docs/security/threat-model.md,security,File existence verified; content not automatically revalidated
+docs/specs/BAS_WORKFLOW_ENHANCEMENT.md,specs,File existence verified; content not automatically revalidated
+docs/specs/UX_IMPLEMENTATION_PLAN.md,specs,File existence verified; content not automatically revalidated
+docs/specs/UX_PHASED_DELIVERY_PLAN.md,specs,File existence verified; content not automatically revalidated
+docs/user-guides/TEAM_ROLES_GUIDE.md,user-guides,File existence verified; content not automatically revalidated
