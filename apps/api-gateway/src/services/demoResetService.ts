@@ -4,10 +4,10 @@
 /**
  * Demo Reset Service
  *
- * Provides full cleanup and seeding of demo data across all models.
+ * Resets the dedicated demo tenant while preserving immutable audit history and shared catalogues.
  * Supports multiple demo datasets that exercise all features.
  *
- * Safety: Only touches entities with demo_ prefix.
+ * Safety: Only touches the single dedicated demo organisation.
  */
 
 import type { PrismaClient } from '@prisma/client';
@@ -16,8 +16,8 @@ import { DemoSeedService } from './demoSeedService.js';
 import { MockConnectorService } from './mockConnectorService.js';
 import { AuditLogService } from './auditLogService.js';
 
-const DEMO_PREFIX = 'demo_';
-const ORG_ID = 'demo_org_clearcompliance_v1';
+export const DEMO_ORGANISATION_ID = 'demo_org_clearcompliance_v1';
+const ORG_ID = DEMO_ORGANISATION_ID;
 const OWNER_ID = 'demo_user_owner';
 const ADMIN_ID = 'demo_user_admin';
 const MEMBER_ID = 'demo_user_member';
@@ -105,8 +105,17 @@ export class DemoResetService {
   /**
    * Full cleanup + reseed with specified dataset
    */
-  async reset(dataset: DatasetId, fixturesPath: string): Promise<ResetResult> {
-    // 1. Clean everything
+  async reset(
+    dataset: DatasetId,
+    fixturesPath: string,
+    organisationId: string,
+  ): Promise<ResetResult> {
+    // Demo reset is deliberately restricted to the dedicated demo tenant.
+    if (organisationId !== DEMO_ORGANISATION_ID) {
+      throw new Error('Demo reset is restricted to the dedicated demo organisation');
+    }
+
+    // 1. Clean only the dedicated demo organisation.
     await this.cleanAll();
 
     // 2. Seed base fixtures (org, users, accounts, periods)
@@ -155,68 +164,49 @@ export class DemoResetService {
   }
 
   /**
-   * Clean all demo data across every model
+   * Clean data belonging only to the dedicated demo organisation.
    */
   private async cleanAll(): Promise<void> {
-    const orgFilter = { organisationId: { startsWith: DEMO_PREFIX } };
+    const orgFilter = { organisationId: ORG_ID };
 
     // Delete in dependency order (leaf → root)
     await this.prisma.aiChatMessage.deleteMany({ where: orgFilter });
     await this.prisma.aiAnomalyAlert.deleteMany({ where: orgFilter });
     await this.prisma.learnCertificate.deleteMany({ where: orgFilter });
     await this.prisma.learnProgress.deleteMany({ where: orgFilter });
-    // Delete demo-seeded courses (by ID prefix)
-    const demoCourses = await this.prisma.learnCourse.findMany({
-      where: { id: { startsWith: DEMO_PREFIX } },
-      select: { id: true },
-    });
-    if (demoCourses.length > 0) {
-      const courseIds = demoCourses.map((c) => c.id);
-      await this.prisma.learnLesson.deleteMany({
-        where: { courseId: { in: courseIds } },
-      });
-      await this.prisma.learnCourse.deleteMany({
-        where: { id: { in: courseIds } },
-      });
-    }
+    // LearnCourse and LearnLesson are shared catalogue content, not tenant data.
+    // Reset only the tenant's LearnProgress rows; never delete shared courses/lessons.
     await this.prisma.payToPayment.deleteMany({ where: orgFilter });
     await this.prisma.payToAgreement.deleteMany({ where: orgFilter });
     await this.prisma.basReturn.deleteMany({ where: orgFilter });
     // Use raw SQL to bypass Prisma soft-delete middleware for these 4 models
-    await this.prisma
-      .$executeRaw`DELETE FROM "incidents" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
-    await this.prisma
-      .$executeRaw`DELETE FROM "alerts" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
-    await this.prisma
-      .$executeRaw`DELETE FROM "obligations" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+    await this.prisma.$executeRaw`DELETE FROM "incidents" WHERE "organisationId" = ${ORG_ID}`;
+    await this.prisma.$executeRaw`DELETE FROM "alerts" WHERE "organisationId" = ${ORG_ID}`;
+    await this.prisma.$executeRaw`DELETE FROM "obligations" WHERE "organisationId" = ${ORG_ID}`;
     await this.prisma.evidencePack.deleteMany({ where: orgFilter });
     // Use raw SQL to bypass Prisma immutability middleware + DB triggers
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" DISABLE TRIGGER USER');
-      await tx.$executeRaw`DELETE FROM "ledger_entries" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+      await tx.$executeRaw`DELETE FROM "ledger_entries" WHERE "organisationId" = ${ORG_ID}`;
       await tx.$executeRawUnsafe('ALTER TABLE "ledger_entries" ENABLE TRIGGER USER');
     });
     await this.prisma.connectorAccountMapping.deleteMany({ where: orgFilter });
     await this.prisma.connectorSyncLog.deleteMany({
-      where: { integration: { organisationId: { startsWith: DEMO_PREFIX } } },
+      where: { integration: { organisationId: ORG_ID } },
     });
     await this.prisma.connectorIntegration.deleteMany({ where: orgFilter });
     await this.prisma.connectorCredential.deleteMany({ where: orgFilter });
     await this.prisma.periodSnapshot.deleteMany({
-      where: { period: { organisationId: { startsWith: DEMO_PREFIX } } },
+      where: { period: { organisationId: ORG_ID } },
     });
     await this.prisma.period.deleteMany({ where: orgFilter });
     // Use raw SQL to bypass Prisma soft-delete middleware for Account
-    await this.prisma
-      .$executeRaw`DELETE FROM "accounts" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
-    await this.prisma.securityAuditLog.deleteMany({ where: orgFilter });
-    // Use raw SQL to bypass Prisma immutability middleware for AuditLog
-    await this.prisma
-      .$executeRaw`DELETE FROM "audit_logs" WHERE "organisationId" LIKE ${DEMO_PREFIX + '%'}`;
+    await this.prisma.$executeRaw`DELETE FROM "accounts" WHERE "organisationId" = ${ORG_ID}`;
+    // Immutable audit records are retained; reset must never erase the audit trail.
     await this.prisma.regulatorToken.deleteMany({ where: orgFilter });
     await this.prisma.idempotencyRecord.deleteMany({ where: orgFilter });
-    await this.prisma.user.deleteMany({ where: { organisationId: { startsWith: DEMO_PREFIX } } });
-    await this.prisma.organisation.deleteMany({ where: { id: { startsWith: DEMO_PREFIX } } });
+    await this.prisma.user.deleteMany({ where: orgFilter });
+    await this.prisma.organisation.deleteMany({ where: { id: ORG_ID } });
   }
 
   /**

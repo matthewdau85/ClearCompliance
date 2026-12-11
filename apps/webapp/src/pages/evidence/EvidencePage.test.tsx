@@ -1,8 +1,9 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, cleanup } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test-utils';
 import { EvidencePage } from './EvidencePage';
 
@@ -15,6 +16,10 @@ vi.mock('@/api/hooks', () => ({
 }));
 
 import { usePeriods, useGenerateEvidence, useEvidencePacks } from '@/api/hooks';
+
+// This suite uses explicit Vitest imports; register RTL cleanup explicitly so
+// earlier ADMIN renders cannot contaminate a read-only scenario.
+afterEach(cleanup);
 
 describe('EvidencePage', () => {
   beforeEach(() => {
@@ -109,8 +114,15 @@ describe('EvidencePage', () => {
     expect(screen.getByRole('button', { name: /QUARTERLY/i })).toBeInTheDocument();
   });
 
-  // TODO: Read-only enforcement is implemented but test context has issues
-  it.skip('disables generate button when in read-only mode', () => {
+  it('disables generate button when in read-only mode', async () => {
+    const user = userEvent.setup();
+    const generateMutation = vi.fn();
+    vi.mocked(useGenerateEvidence).mockReturnValue({
+      mutateAsync: generateMutation,
+      isPending: false,
+      isError: false,
+      error: null,
+    } as any);
     vi.mocked(usePeriods).mockReturnValue({
       data: {
         periods: [
@@ -140,10 +152,12 @@ describe('EvidencePage', () => {
 
     // Select the period - use getAllByRole to handle multiple matches
     const periodButtons = screen.getAllByRole('button', { name: /QUARTERLY/i });
-    periodButtons[0].click();
+    await user.click(periodButtons[0]);
 
     // Generate button should be disabled
-    const generateButton = screen.getByRole('button', { name: /Generate Evidence Pack/i });
+    const generateButton = await screen.findByRole('button', { name: /Generate Evidence Pack/i });
     expect(generateButton).toBeDisabled();
+    await user.click(generateButton);
+    expect(generateMutation).not.toHaveBeenCalled();
   });
 });

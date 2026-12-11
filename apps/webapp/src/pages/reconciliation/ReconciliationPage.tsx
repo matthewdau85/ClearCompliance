@@ -368,8 +368,8 @@ export function ReconciliationPage() {
 
                   <p className="text-xs text-muted-foreground">
                     Variance % = ((Actual - Expected) / Expected) × 100. Threshold:{' '}
-                    {(recon.thresholdPercent * 100).toFixed(1)}% — Reconciled at{' '}
-                    {formatDate(recon.reconciledAt)}
+                    {(recon.thresholdPercent * 100).toFixed(1)}% — Last reconciliation:{' '}
+                    {recon.reconciledAt ? formatDate(recon.reconciledAt) : 'Not yet reconciled'}
                   </p>
                 </div>
               )}

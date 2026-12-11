@@ -1,8 +1,8 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, cleanup } from '@testing-library/react';
 import { renderWithProviders } from '@/test-utils';
 
 // Mock hooks
@@ -16,9 +16,12 @@ vi.mock('@/api/hooks/useIntegrations', () => ({
   useDisconnectIntegration: vi.fn(),
 }));
 
-vi.mock('@/api/context', () => ({
-  useApiClient: vi.fn(() => ({})),
-}));
+vi.mock('@/api/context', () => {
+  // ApiProvider retains one client instance; a fresh object on every render
+  // retriggers the integration tenant effect and creates an artificial loop.
+  const client = {};
+  return { useApiClient: vi.fn(() => client) };
+});
 
 import {
   useConnectors,
@@ -31,7 +34,11 @@ import {
 } from '@/api/hooks/useIntegrations';
 import { IntegrationsPage } from './IntegrationsPage';
 
-describe.skip('IntegrationsPage', () => {
+// This suite uses explicit Vitest imports; register RTL cleanup explicitly so
+// earlier ADMIN renders cannot contaminate a read-only scenario.
+afterEach(cleanup);
+
+describe('IntegrationsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -72,7 +79,7 @@ describe.skip('IntegrationsPage', () => {
 
     renderWithProviders(<IntegrationsPage />);
 
-    expect(screen.getByRole('heading', { name: /Integrations/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Integrations', exact: true })).toBeInTheDocument();
   });
 
   it('shows loading state while fetching connectors', () => {
@@ -125,14 +132,15 @@ describe.skip('IntegrationsPage', () => {
 
     renderWithProviders(<IntegrationsPage />);
 
-    expect(screen.getByText('Accounting Software')).toBeInTheDocument();
-    expect(screen.getByText('Bank Feeds')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Accounting Software', exact: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bank Feeds', exact: true })).toBeInTheDocument();
     expect(screen.getByText('Xero')).toBeInTheDocument();
     expect(screen.getByText('ANZ Bank')).toBeInTheDocument();
   });
 
-  // TODO: This test passes when run manually but context provider may have issues in vitest
-  it.skip('disables Connect button in read-only mode', () => {
+  it('disables Connect button in read-only mode', () => {
     vi.mocked(useConnectors).mockReturnValue({
       data: {
         connectors: [

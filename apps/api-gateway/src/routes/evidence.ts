@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import type { FastifyInstance } from 'fastify';
@@ -60,7 +59,18 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
 
       const service = new EvidenceService(fastify.prisma);
 
-      const pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
+      let pack;
+      try {
+        pack = await service.generateEvidencePack(auth.organisationId, periodId, auth.userId);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === 'Period must be locked to generate evidence pack'
+        ) {
+          return reply.status(400).send({ error: 'Bad Request', message: 'Period is not locked' });
+        }
+        throw error;
+      }
 
       // Calculate manifest hash for persistence
       const manifestJson = canonicalJson(pack.manifest);
@@ -70,7 +80,7 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
       const filesObject: Record<string, unknown> = {};
       let totalSizeBytes = manifestJson.length;
       for (const [path, content] of pack.files) {
-        filesObject[path] = JSON.parse(content);
+        filesObject[path] = path.endsWith('.json') ? JSON.parse(content) : content;
         totalSizeBytes += content.length;
       }
 
@@ -327,7 +337,10 @@ export async function evidenceRoutes(fastify: FastifyInstance) {
       const rawFiles = new Map<string, Buffer>();
       rawFiles.set('manifest.json', Buffer.from(canonicalJson(manifest), 'utf-8'));
       for (const [path, content] of Object.entries(files)) {
-        rawFiles.set(path, Buffer.from(canonicalJson(content), 'utf-8'));
+        rawFiles.set(
+          path,
+          Buffer.from(path.endsWith('.json') ? canonicalJson(content) : String(content), 'utf-8'),
+        );
       }
 
       const contents: EvidencePackContents = {

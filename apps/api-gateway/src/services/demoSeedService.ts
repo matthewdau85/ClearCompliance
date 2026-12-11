@@ -39,6 +39,7 @@ export interface SeedResult {
   periods: { id: string; periodType: string; status: string }[];
 }
 
+export const DEMO_ORGANISATION_ID = 'demo_org_clearcompliance_v1';
 const DEMO_ORG_PREFIX = 'demo_';
 
 export class DemoSeedService {
@@ -176,37 +177,26 @@ export class DemoSeedService {
   /**
    * Clean up demo data (for testing)
    */
-  async cleanup(): Promise<void> {
-    // Delete in reverse dependency order
-    await this.prisma.ledgerEntry.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
+  async cleanup(organisationId: string): Promise<void> {
+    if (organisationId !== DEMO_ORGANISATION_ID) {
+      throw new Error('Demo cleanup is restricted to the dedicated demo organisation');
+    }
+
+    const orgFilter = { organisationId };
+
+    // Delete only tenant-owned demo records. Immutable audit history is retained.
+    await this.prisma.ledgerEntry.deleteMany({ where: orgFilter });
     await this.prisma.periodSnapshot.deleteMany({
-      where: { period: { organisationId: { startsWith: DEMO_ORG_PREFIX } } },
+      where: { period: { organisationId } },
     });
-    await this.prisma.period.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.account.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.auditLog.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.regulatorToken.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.connectorCredential.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.idempotencyRecord.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
-    await this.prisma.user.deleteMany({
-      where: { organisationId: { startsWith: DEMO_ORG_PREFIX } },
-    });
+    await this.prisma.period.deleteMany({ where: orgFilter });
+    await this.prisma.account.deleteMany({ where: orgFilter });
+    await this.prisma.regulatorToken.deleteMany({ where: orgFilter });
+    await this.prisma.connectorCredential.deleteMany({ where: orgFilter });
+    await this.prisma.idempotencyRecord.deleteMany({ where: orgFilter });
+    await this.prisma.user.deleteMany({ where: orgFilter });
     await this.prisma.organisation.deleteMany({
-      where: { id: { startsWith: DEMO_ORG_PREFIX } },
+      where: { id: organisationId },
     });
   }
 

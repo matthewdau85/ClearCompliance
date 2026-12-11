@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test.describe('Navigation', () => {
   test('should display navbar with logo', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('Navigation', () => {
     await sidebar.getByRole('link', { name: 'Periods' }).click();
     await expect(page).toHaveURL('/periods');
 
-    await sidebar.getByRole('link', { name: 'Ledger' }).click();
+    await sidebar.getByRole('link', { name: 'Transactions' }).click();
     await expect(page).toHaveURL('/ledger');
 
     await sidebar.getByRole('link', { name: 'Evidence' }).click();

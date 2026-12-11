@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -139,6 +138,8 @@ describe('Regulator Routes', () => {
         files: new Map([
           ['ledger.json', JSON.stringify({ entries: [] })],
           ['summary.json', JSON.stringify({ total: 0 })],
+          ['README.txt', 'Synthetic evidence pack'],
+          ['ledger_entries.csv', 'amount\n100'],
         ]),
       });
 
@@ -150,6 +151,8 @@ describe('Regulator Routes', () => {
       const body = JSON.parse(res.body);
       expect(body.manifest.periodId).toBe('cperiod0000000000001');
       expect(body.files['ledger.json']).toBeDefined();
+      expect(body.files['README.txt']).toBe('Synthetic evidence pack');
+      expect(body.files['ledger_entries.csv']).toBe('amount\n100');
     });
 
     it('returns 404 when period not found', async () => {

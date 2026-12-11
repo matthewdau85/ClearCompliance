@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test.describe('Ledger Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,8 +16,10 @@ test.describe('Ledger Page', () => {
     await expect(page.getByText(/Select.*Period|Period/i).first()).toBeVisible();
   });
 
-  test('should show message when no period selected', async ({ page }) => {
-    await expect(page.getByText(/Select a period above/i)).toBeVisible();
+  test('should automatically select a demo period', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Ledger Entries', exact: true })).toBeVisible();
+    await expect(page.getByText('Total Debits', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Select a period above to view ledger entries/i)).toHaveCount(0);
   });
 
   test('should display entries after selecting a period', async ({ page }) => {

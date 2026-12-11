@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test.describe('Periods List Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -30,15 +30,9 @@ test.describe('Periods List Page', () => {
   });
 
   test('should show loading state initially', async ({ page }) => {
-    // Navigate fresh to catch loading state
     await page.goto('/periods');
-    // Either loading or content should be visible
-    const hasContent =
-      (await page
-        .getByText(/QUARTERLY|MONTHLY|Loading|No periods/i)
-        .first()
-        .count()) > 0;
-    expect(hasContent).toBeTruthy();
+    await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
+    await expect(page.getByText(/QUARTERLY|MONTHLY|Loading|No periods/i).first()).toBeVisible();
   });
 });
 

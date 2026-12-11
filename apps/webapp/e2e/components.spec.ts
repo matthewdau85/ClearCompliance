@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test.describe('UI Components', () => {
   test('should display cards with proper styling', async ({ page }) => {
@@ -63,10 +63,11 @@ test.describe('Loading States', () => {
     await expect(page.locator('body')).toBeVisible();
   });
 
-  test('should handle empty states gracefully', async ({ page }) => {
+  test('should load the automatically selected demo period', async ({ page }) => {
     await page.goto('/ledger');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText(/Select a period/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ledger Entries', exact: true })).toBeVisible();
+    await expect(page.getByText(/Select a period above to view ledger entries/i)).toHaveCount(0);
   });
 });
 

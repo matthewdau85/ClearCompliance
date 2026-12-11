@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -11,6 +10,7 @@ vi.mock('@clearcompliance/shared', async (importOriginal) => {
   return {
     ...original,
     loadConfigOrExit: () => ({
+      nodeEnv: 'test',
       security: {
         jwtSecret: 'test-jwt-secret-at-least-32-chars-long',
         jwtExpiresIn: '15m',
@@ -82,6 +82,30 @@ describe('authMiddleware', () => {
     mockRequest = { url: '/v1/auth/refresh', headers: {}, method: 'POST' };
     await authMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
     expect(mockReply.status).not.toHaveBeenCalled();
+  });
+
+  it('delegates only explicitly configured regulator routes to the token validator', async () => {
+    mockRequest = {
+      url: '/v1/regulator/periods',
+      method: 'GET',
+      routeOptions: { config: { regulatorTokenAuth: true } },
+      headers: { authorization: 'Bearer rgtr_opaque' },
+    };
+    await authMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+    expect(mockVerifyAccessToken).not.toHaveBeenCalled();
+    expect(mockReply.send).not.toHaveBeenCalled();
+    expect(mockRequest.auth).toBeUndefined();
+  });
+
+  it('does not delegate token management or unconfigured URL lookalikes', async () => {
+    mockVerifyAccessToken.mockImplementation(() => {
+      throw new Error('Not a JWT');
+    });
+    for (const url of ['/v1/regulator-tokens', '/v1/regulator/periods']) {
+      mockRequest = { url, method: 'GET', headers: { authorization: 'Bearer rgtr_opaque' } };
+      await authMiddleware(mockRequest as FastifyRequest, mockReply as FastifyReply);
+      expect(statusCode).toBe(401);
+    }
   });
 
   // --- JWT Bearer path ---

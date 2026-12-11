@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { test, expect } from '@playwright/test';
@@ -21,146 +20,191 @@ const headers = {
   'X-User-Id': DEMO_USER_ID,
 };
 
-test.describe('Period Lifecycle', () => {
-  const testPeriodId = `demo_test_period_${Date.now()}`;
+test.describe.serial('Period Lifecycle', () => {
+  let testPeriodId: string;
 
-  test('create a new period', async ({ request }) => {
-    const response = await request.post('/periods', {
+  test('create a new period', async ({ request }, testInfo) => {
+    const year = 2030 + testInfo.retry;
+    const response = await request.post('/v1/periods', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `create-period-${testPeriodId}`,
+        'X-User-Id': 'demo_user_owner',
+        'Idempotency-Key': `create-period-${randomUUID()}`,
       },
       data: {
-        id: testPeriodId,
         periodType: 'QUARTERLY',
-        startDate: '2027-01-01T00:00:00.000Z',
-        endDate: '2027-03-31T23:59:59.999Z',
+        startDate: `${year}-01-01T00:00:00.000Z`,
+        endDate: `${year}-03-31T23:59:59.999Z`,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.id).toBe(testPeriodId);
-    expect(body.status).toBe('OPEN');
+    testPeriodId = body.period.id;
+    expect(testPeriodId).toBeTruthy();
+    expect(body.period.status).toBe('OPEN');
+    expect(body.period.version).toBe(1);
   });
 
   test('lock the period', async ({ request }) => {
-    const response = await request.post(`/periods/${testPeriodId}/lock`, {
+    const response = await request.post(`/v1/periods/${testPeriodId}/lock`, {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `lock-period-${testPeriodId}`,
+        'X-User-Id': 'demo_user_owner',
+        'Idempotency-Key': `lock-period-${testPeriodId}`,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.status).toBe('LOCKED');
-    expect(body.version).toBe(1);
+    expect(body.period.status).toBe('LOCKED');
+    expect(body.snapshot.version).toBe(1);
+    expect(typeof body.snapshot.canonicalJson).toBe('string');
+    expect(JSON.parse(body.snapshot.canonicalJson).version).toBe(1);
+    expect(body.period.version).toBe(2);
   });
 
   test('reopen the period bumps version', async ({ request }) => {
-    const response = await request.post(`/periods/${testPeriodId}/reopen`, {
+    const response = await request.post(`/v1/periods/${testPeriodId}/reopen`, {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `reopen-period-${testPeriodId}`,
+        'X-User-Id': 'demo_user_owner',
+        'Idempotency-Key': `reopen-period-${testPeriodId}`,
       },
+      data: { reason: 'Synthetic CI lifecycle verification' },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.status).toBe('OPEN');
-    expect(body.version).toBe(2);
+    expect(body.period.status).toBe('OPEN');
+    expect(body.period.version).toBe(3);
   });
 
-  test('delete the test period', async ({ request }) => {
-    const response = await request.delete(`/periods/${testPeriodId}`, {
-      headers: {
-        ...headers,
-        'X-Idempotency-Key': `delete-period-${testPeriodId}`,
-      },
+  test('archives the test period after locking it again', async ({ request }) => {
+    const rejected = await request.post(`/v1/periods/${testPeriodId}/archive`, {
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
     });
-
-    expect(response.ok()).toBe(true);
+    expect(rejected.status()).toBe(400);
+    const locked = await request.post(`/v1/periods/${testPeriodId}/lock`, {
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
+    });
+    expect(locked.ok(), await locked.text()).toBe(true);
+    expect((await locked.json()).period.version).toBe(4);
+    const archived = await request.post(`/v1/periods/${testPeriodId}/archive`, {
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
+    });
+    expect(archived.ok(), await archived.text()).toBe(true);
+    expect((await archived.json()).period).toMatchObject({ status: 'ARCHIVED', version: 5 });
   });
 });
 
-test.describe('Regulator Token Flow', () => {
+test.describe.serial('Regulator Token Flow', () => {
   let tokenValue: string;
   let tokenId: string;
 
+  test('missing or invalid regulator tokens are rejected', async ({ request }) => {
+    expect((await request.get('/v1/regulator/periods')).status()).toBe(401);
+    const invalid = await request.get('/v1/regulator/periods', {
+      headers: { Authorization: 'Bearer rgtr_invalid' },
+    });
+    expect(invalid.status()).toBe(401);
+  });
+
+  test('admin cannot issue a regulator token', async ({ request }) => {
+    const response = await request.post('/v1/regulator-tokens', {
+      headers: { ...headers, 'Idempotency-Key': randomUUID() },
+      data: { name: 'Denied admin token', expiryDays: 7 },
+    });
+    expect(response.status()).toBe(403);
+  });
+
   test('issue a regulator token', async ({ request }) => {
-    const response = await request.post('/regulator-tokens', {
+    const response = await request.post('/v1/regulator-tokens', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `issue-token-${randomUUID()}`,
+        'X-User-Id': 'demo_user_owner',
+        'Idempotency-Key': `issue-token-${randomUUID()}`,
       },
       data: {
         name: 'Smoke Test Token',
-        expiresInDays: 7,
+        expiryDays: 7,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.token).toBeDefined();
-    expect(body.token).toMatch(/^reg_[a-zA-Z0-9]+$/);
-    expect(body.id).toBeDefined();
+    expect(body.token.plaintext).toMatch(/^rgtr_[a-zA-Z0-9_-]+$/);
+    expect(body.token.id).toBeDefined();
 
-    tokenValue = body.token;
-    tokenId = body.id;
+    tokenValue = body.token.plaintext;
+    tokenId = body.token.id;
   });
 
   test('use token to access regulator periods', async ({ request }) => {
-    const response = await request.get('/regulator/periods', {
+    const response = await request.get('/v1/regulator/periods', {
       headers: {
         Authorization: `Bearer ${tokenValue}`,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.data).toBeDefined();
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.periods).toBeDefined();
+    expect(Array.isArray(body.periods)).toBe(true);
   });
 
   test('use token to access regulator evidence', async ({ request }) => {
-    const response = await request.get('/regulator/periods/demo_period_2025_q4/evidence', {
+    const response = await request.get('/v1/regulator/periods/demo_period_2025_q4/evidence', {
       headers: {
         Authorization: `Bearer ${tokenValue}`,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.manifest).toBeDefined();
-    expect(body.rootHash).toBeDefined();
+    expect(body.files['ledger_snapshot.json'].rootHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(body.manifest.signature.algorithm).toBe('ED25519');
+    expect(typeof body.files['README.txt']).toBe('string');
+  });
+
+  test('regulator tokens cannot authenticate ordinary user endpoints', async ({ request }) => {
+    const response = await request.get('/v1/periods', {
+      headers: { Authorization: `Bearer ${tokenValue}` },
+    });
+    expect(response.status()).toBe(401);
   });
 
   test('list regulator tokens shows our token', async ({ request }) => {
-    const response = await request.get('/regulator-tokens', { headers });
-    expect(response.ok()).toBe(true);
+    const response = await request.get('/v1/regulator-tokens', {
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner' },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
-    expect(body.data).toBeDefined();
+    expect(body.tokens).toBeDefined();
 
-    const ourToken = body.data.find((t: { id: string }) => t.id === tokenId);
+    const ourToken = body.tokens.find((t: { id: string }) => t.id === tokenId);
     expect(ourToken).toBeDefined();
     expect(ourToken.name).toBe('Smoke Test Token');
+    expect(ourToken).not.toHaveProperty('plaintext');
   });
 
   test('revoke the regulator token', async ({ request }) => {
-    const response = await request.delete(`/regulator-tokens/${tokenId}`, {
+    const response = await request.delete(`/v1/regulator-tokens/${tokenId}`, {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `revoke-token-${tokenId}`,
+        'X-User-Id': 'demo_user_owner',
+        'Idempotency-Key': `revoke-token-${tokenId}`,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
   });
 
   test('revoked token cannot access regulator endpoints', async ({ request }) => {
-    const response = await request.get('/regulator/periods', {
+    const response = await request.get('/v1/regulator/periods', {
       headers: {
         Authorization: `Bearer ${tokenValue}`,
       },
@@ -173,51 +217,50 @@ test.describe('Regulator Token Flow', () => {
 test.describe('Ledger Operations', () => {
   test('post ledger entry to open period', async ({ request }) => {
     const entryId = `demo_ledger_test_${Date.now()}`;
-    const response = await request.post('/ledger/entries', {
+    const response = await request.post('/v1/ledger/entries', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `ledger-entry-${entryId}`,
+        'Idempotency-Key': `ledger-entry-${entryId}`,
       },
       data: {
-        id: entryId,
         periodId: 'demo_period_2026_q1',
         accountId: 'demo_acc_operating',
-        entryType: 'DEBIT',
+        entryType: 'FUNDING_ALLOCATED',
         amountCents: 10000,
         description: 'Smoke test entry',
-        effectiveDate: '2026-02-15T00:00:00.000Z',
+        postedAt: '2026-02-15T00:00:00.000Z',
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.id).toBe(entryId);
-    expect(body.amountCents).toBe(10000);
+    expect(body.entry.id).toBeTruthy();
+    expect(body.entry.amountCents).toBe(10000);
   });
 
   test('list ledger entries', async ({ request }) => {
-    const response = await request.get('/ledger/entries', {
+    const response = await request.get('/v1/ledger/entries', {
       headers,
       params: {
         periodId: 'demo_period_2026_q1',
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
-    expect(body.data).toBeDefined();
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.entries).toBeDefined();
+    expect(Array.isArray(body.entries)).toBe(true);
   });
 });
 
 test.describe('Error Handling', () => {
   test('missing auth headers returns 401', async ({ request }) => {
-    const response = await request.get('/periods');
+    const response = await request.get('/v1/periods');
     expect(response.status()).toBe(401);
   });
 
   test('invalid organisation returns 404', async ({ request }) => {
-    const response = await request.get('/periods', {
+    const response = await request.get('/v1/periods', {
       headers: {
         'X-Organisation-Id': 'nonexistent_org',
         'X-User-Id': DEMO_USER_ID,
@@ -228,7 +271,7 @@ test.describe('Error Handling', () => {
   });
 
   test('invalid period returns 404', async ({ request }) => {
-    const response = await request.get('/periods/nonexistent_period', {
+    const response = await request.get('/v1/periods/nonexistent_period', {
       headers,
     });
 
@@ -236,10 +279,10 @@ test.describe('Error Handling', () => {
   });
 
   test('cannot lock already locked period', async ({ request }) => {
-    const response = await request.post('/periods/demo_period_2025_q4/lock', {
+    const response = await request.post('/v1/periods/demo_period_2025_q4/lock', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `lock-locked-${randomUUID()}`,
+        'Idempotency-Key': `lock-locked-${randomUUID()}`,
       },
     });
 
@@ -247,10 +290,10 @@ test.describe('Error Handling', () => {
   });
 
   test('cannot generate evidence for open period', async ({ request }) => {
-    const response = await request.get('/periods/demo_period_2026_q1/evidence', {
+    const response = await request.get('/v1/periods/demo_period_2026_q1/evidence', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `evidence-open-${randomUUID()}`,
+        'Idempotency-Key': `evidence-open-${randomUUID()}`,
       },
     });
 

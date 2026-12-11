@@ -1,8 +1,8 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { RegulatorTokenService } from '../services/regulatorTokenService.js';
+import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -61,6 +61,11 @@ export async function regulatorAuthMiddleware(
       message: result.reason ?? 'Invalid token',
     });
   }
+
+  // Bind all resource queries and access logging to the validated token's tenant.
+  // Never use caller-supplied organisation or role headers to choose this context.
+  setTenantContext(result.token!.organisationId);
+  setAccessLevel(null);
 
   // Set regulator auth context
   request.regulatorAuth = {

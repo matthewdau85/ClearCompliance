@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -12,8 +11,7 @@ vi.mock('../services/periodService.js', () => ({
       createSnapshot: vi.fn().mockResolvedValue({
         id: 'csnap000000000000001',
         periodId: 'cperiod0000000000001',
-        version: 1,
-        canonicalJson: '{}',
+        canonicalManifest: '{}',
         rootHash: 'a'.repeat(64),
         createdAt: new Date().toISOString(),
       }),
@@ -215,6 +213,8 @@ describe('Period Routes', () => {
       const body = JSON.parse(res.body);
       expect(body.period.status).toBe('LOCKED');
       expect(body.snapshot).toBeDefined();
+      expect(body.snapshot.version).toBe(1);
+      expect(body.snapshot.canonicalJson).toBe('{}');
     });
 
     it('returns 404 when period not found', async () => {

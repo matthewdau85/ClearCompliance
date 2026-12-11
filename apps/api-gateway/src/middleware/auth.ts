@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -25,6 +24,7 @@ import { setTenantContext, setAccessLevel } from './tenantIsolation.js';
 
 const config = loadConfigOrExit();
 const isProduction = config.nodeEnv === 'production';
+const isHeaderAuthEnvironment = config.nodeEnv === 'development' || config.nodeEnv === 'test';
 
 /** Session inactivity timeout in milliseconds (30 minutes) */
 const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
@@ -38,6 +38,10 @@ export interface AuthContext {
 }
 
 declare module 'fastify' {
+  interface FastifyContextConfig {
+    regulatorTokenAuth?: boolean;
+  }
+
   interface FastifyRequest {
     auth?: AuthContext;
   }
@@ -76,6 +80,14 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   // Skip auth for public auth routes
   if (AUTH_PUBLIC_PREFIXES.some((p) => request.url.startsWith(p))) {
     return;
+  }
+
+  // Only routes registered inside the regulator plugin delegate authentication.
+  // HTTP headers and URL lookalikes cannot select this mode.
+  if (request.routeOptions?.config?.regulatorTokenAuth === true) {
+    setTenantContext(null);
+    setAccessLevel(null);
+    return; // regulatorAuthMiddleware still validates every opaque token.
   }
 
   // --- Path 1: JWT Bearer token ---
@@ -166,10 +178,12 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
 
   // --- Path 2: Header-based mock auth (development/testing ONLY) ---
   // SECURITY: Disabled in production — Bearer token is mandatory.
-  if (isProduction) {
+  if (!isHeaderAuthEnvironment) {
     return reply.status(401).send({
       error: 'Unauthorized',
-      message: 'Bearer token required. Header-based authentication is disabled in production.',
+      message: isProduction
+        ? 'Bearer token required. Header-based authentication is disabled in production.'
+        : 'Bearer token required. Header-based authentication is disabled in this environment.',
     });
   }
 
@@ -190,7 +204,7 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   // --- Trust-headers mode: skip DB lookup, trust X-User-Role directly ---
   // SECURITY: Only active when TRUST_AUTH_HEADERS=true AND not production.
   // Used by test tooling (user-journey-sim) when no database is available.
-  const trustHeaders = process.env.TRUST_AUTH_HEADERS === 'true';
+  const trustHeaders = config.nodeEnv === 'test' && process.env.TRUST_AUTH_HEADERS === 'true';
   if (trustHeaders) {
     const role = (request.headers['x-user-role'] as string) || 'MEMBER';
     setTenantContext(orgId);
