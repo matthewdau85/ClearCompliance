@@ -11,6 +11,10 @@ import { EvidenceService } from '../services/evidenceService.js';
  * These are read-only endpoints for evidence access.
  */
 export async function regulatorRoutes(fastify: FastifyInstance) {
+  fastify.addHook('onRoute', (routeOptions) => {
+    routeOptions.config = { ...routeOptions.config, regulatorTokenAuth: true };
+  });
+
   // Apply regulator auth middleware to all routes in this tree
   fastify.addHook('preHandler', regulatorAuthMiddleware);
 

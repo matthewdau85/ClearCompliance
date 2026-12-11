@@ -28,6 +28,7 @@ test.describe.serial('Period Lifecycle', () => {
     const response = await request.post('/v1/periods', {
       headers: {
         ...headers,
+        'X-User-Id': 'demo_user_owner',
         'Idempotency-Key': `create-period-${randomUUID()}`,
       },
       data: {
@@ -49,6 +50,7 @@ test.describe.serial('Period Lifecycle', () => {
     const response = await request.post(`/v1/periods/${testPeriodId}/lock`, {
       headers: {
         ...headers,
+        'X-User-Id': 'demo_user_owner',
         'Idempotency-Key': `lock-period-${testPeriodId}`,
       },
     });
@@ -56,6 +58,9 @@ test.describe.serial('Period Lifecycle', () => {
     expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.period.status).toBe('LOCKED');
+    expect(body.snapshot.version).toBe(1);
+    expect(typeof body.snapshot.canonicalJson).toBe('string');
+    expect(JSON.parse(body.snapshot.canonicalJson).version).toBe(1);
     expect(body.period.version).toBe(2);
   });
 
@@ -63,6 +68,7 @@ test.describe.serial('Period Lifecycle', () => {
     const response = await request.post(`/v1/periods/${testPeriodId}/reopen`, {
       headers: {
         ...headers,
+        'X-User-Id': 'demo_user_owner',
         'Idempotency-Key': `reopen-period-${testPeriodId}`,
       },
       data: { reason: 'Synthetic CI lifecycle verification' },
@@ -76,16 +82,16 @@ test.describe.serial('Period Lifecycle', () => {
 
   test('archives the test period after locking it again', async ({ request }) => {
     const rejected = await request.post(`/v1/periods/${testPeriodId}/archive`, {
-      headers: { ...headers, 'Idempotency-Key': randomUUID() },
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
     });
     expect(rejected.status()).toBe(400);
     const locked = await request.post(`/v1/periods/${testPeriodId}/lock`, {
-      headers: { ...headers, 'Idempotency-Key': randomUUID() },
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
     });
     expect(locked.ok(), await locked.text()).toBe(true);
     expect((await locked.json()).period.version).toBe(4);
     const archived = await request.post(`/v1/periods/${testPeriodId}/archive`, {
-      headers: { ...headers, 'Idempotency-Key': randomUUID() },
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner', 'Idempotency-Key': randomUUID() },
     });
     expect(archived.ok(), await archived.text()).toBe(true);
     expect((await archived.json()).period).toMatchObject({ status: 'ARCHIVED', version: 5 });
@@ -95,6 +101,14 @@ test.describe.serial('Period Lifecycle', () => {
 test.describe.serial('Regulator Token Flow', () => {
   let tokenValue: string;
   let tokenId: string;
+
+  test('missing or invalid regulator tokens are rejected', async ({ request }) => {
+    expect((await request.get('/v1/regulator/periods')).status()).toBe(401);
+    const invalid = await request.get('/v1/regulator/periods', {
+      headers: { Authorization: 'Bearer rgtr_invalid' },
+    });
+    expect(invalid.status()).toBe(401);
+  });
 
   test('admin cannot issue a regulator token', async ({ request }) => {
     const response = await request.post('/v1/regulator-tokens', {
@@ -153,6 +167,13 @@ test.describe.serial('Regulator Token Flow', () => {
     expect(body.files['ledger_snapshot.json'].rootHash).toMatch(/^[a-f0-9]{64}$/);
     expect(body.manifest.signature.algorithm).toBe('ED25519');
     expect(typeof body.files['README.txt']).toBe('string');
+  });
+
+  test('regulator tokens cannot authenticate ordinary user endpoints', async ({ request }) => {
+    const response = await request.get('/v1/periods', {
+      headers: { Authorization: `Bearer ${tokenValue}` },
+    });
+    expect(response.status()).toBe(401);
   });
 
   test('list regulator tokens shows our token', async ({ request }) => {

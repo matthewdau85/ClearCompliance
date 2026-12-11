@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import type { FastifyPluginAsync } from 'fastify';
@@ -251,7 +250,11 @@ export const periodsRoutes: FastifyPluginAsync = async (fastify) => {
       // Validate response
       const response = PeriodWithSnapshotResponseSchema.parse({
         period: result.locked,
-        snapshot: result.snapshot,
+        snapshot: {
+          ...result.snapshot,
+          version: period.version,
+          canonicalJson: result.snapshot.canonicalManifest,
+        },
       });
       return { ...response, autoSweep: sweepResult };
     },

@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -222,6 +221,27 @@ export function tenantIsolationMiddleware(
     !orgId &&
     (params.action === 'findFirst' || params.action === 'findUnique') &&
     params.args?.where?.externalTenantId
+  ) {
+    return next(params);
+  }
+
+  // Opaque regulator authentication has no tenant until its hashed token is found.
+  // Permit only this unique hash lookup with an explicit metadata-only projection.
+  // Listing, arbitrary filters, includes and unscoped writes remain default-denied.
+  const regulatorAuthFields = ['id', 'organisationId', 'name', 'expiresAt', 'revokedAt'];
+  if (
+    params.model === 'RegulatorToken' &&
+    !orgId &&
+    params.action === 'findUnique' &&
+    typeof params.args?.where?.tokenHash === 'string' &&
+    /^[a-f0-9]{64}$/.test(params.args.where.tokenHash) &&
+    Object.keys(params.args.where).length === 1 &&
+    Object.keys(params.args).every((key) => key === 'where' || key === 'select') &&
+    params.args.select &&
+    Object.keys(params.args.select).length > 0 &&
+    Object.entries(params.args.select).every(
+      ([key, value]) => regulatorAuthFields.includes(key) && value === true,
+    )
   ) {
     return next(params);
   }

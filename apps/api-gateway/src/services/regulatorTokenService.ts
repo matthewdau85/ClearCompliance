@@ -1,10 +1,10 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import type { PrismaClient } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { sha256 } from '@clearcompliance/shared';
 import { AuditLogService } from './auditLogService.js';
+import { runWithTenantContext } from '../middleware/tenantIsolation.js';
 
 const DEFAULT_EXPIRY_DAYS = 7;
 const MAX_EXPIRY_DAYS = 30;
@@ -132,6 +132,7 @@ export class RegulatorTokenService {
 
     const token = await this.prisma.regulatorToken.findUnique({
       where: { tokenHash },
+      select: { id: true, organisationId: true, name: true, expiresAt: true, revokedAt: true },
     });
 
     if (!token) {
@@ -149,13 +150,15 @@ export class RegulatorTokenService {
     }
 
     // Token is valid - update usage stats
-    await this.prisma.regulatorToken.update({
-      where: { id: token.id },
-      data: {
-        lastUsedAt: new Date(),
-        useCount: { increment: 1 },
-      },
-    });
+    await runWithTenantContext(token.organisationId, () =>
+      this.prisma.regulatorToken.update({
+        where: { id: token.id, organisationId: token.organisationId },
+        data: {
+          lastUsedAt: new Date(),
+          useCount: { increment: 1 },
+        },
+      }),
+    );
 
     return {
       valid: true,

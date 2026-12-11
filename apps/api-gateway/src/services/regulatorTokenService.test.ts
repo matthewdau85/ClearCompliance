@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -161,7 +160,7 @@ describe('RegulatorTokenService', () => {
 
       // Verify usage was updated
       expect(prisma.regulatorToken.update).toHaveBeenCalledWith({
-        where: { id: 'token_1' },
+        where: { id: 'token_1', organisationId: 'org_1' },
         data: {
           lastUsedAt: expect.any(Date),
           useCount: { increment: 1 },
