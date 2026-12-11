@@ -82,3 +82,12 @@ checks the actual isolation middleware, verifies missing/invalid token rejection
 and confirms no unauthenticated resource query executes. Together with the existing
 tenant/bootstrap tests, 36 focused tests pass locally. Remote current-head Test,
 Build and Security and independent review remain required.
+
+## Browser diagnostic budget
+
+The browser suite contains 212 tests. Failed runs stop after three final failures
+(including existing retries), preserving a red outcome and reporting unexecuted tests.
+A passing run still executes the full suite. This bounds repeated stale-selector
+failures so artifacts and diagnostics become available without hours of waiting;
+no assertion or release gate is removed. API E2E now reports 52 passed; Build,
+Unit, Integration, Lint and Commit Lint pass on 4a72bf7. Browser remains unresolved.

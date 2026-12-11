@@ -8,6 +8,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
+  // A failed run stays red; stop after three final failures to expose diagnostics sooner.
+  // A passing run must still execute the entire suite.
+  maxFailures: process.env.CI ? 3 : 0,
   reporter: 'html',
   use: {
     baseURL: 'http://localhost:5173',
