@@ -10,7 +10,7 @@
  *
  * Runs against http://localhost:5173 with VITE_DEMO_MODE=true (demo auth, no login).
  */
-import { test, expect, type Page, type ConsoleMessage } from '@playwright/test';
+import { test, expect, type Page, type ConsoleMessage } from './fixtures.js';
 
 // ---------------------------------------------------------------------------
 // Helpers

@@ -74,9 +74,9 @@ export function TourOverlay({
   const ch = spotlightRect ? spotlightRect.height + PADDING * 2 : 0;
 
   return (
-    <div className="fixed inset-0 z-[60]" aria-hidden="true">
+    <div className="fixed inset-0 z-[60]">
       {/* SVG mask overlay */}
-      <svg className="absolute inset-0 w-full h-full">
+      <svg className="absolute inset-0 w-full h-full" aria-hidden="true">
         <defs>
           <mask id="tour-spotlight-mask">
             <rect x="0" y="0" width="100%" height="100%" fill="white" />

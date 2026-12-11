@@ -7,7 +7,7 @@
  * Basic browser-level tests for critical compliance flows.
  * Run with: npx playwright test
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.js';
 
 test.describe('Smoke Tests', () => {
   test('should load the dashboard', async ({ page }) => {

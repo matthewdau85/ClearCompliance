@@ -118,9 +118,29 @@ Wait for rendered period content instead of inspecting an immediate async count.
 The browser identity is ADMIN and AI is OFF in the default simulation. Test those
 actual boundaries: no OWNER token UI, no AI chat/scan controls, clear explanations
 and safe navigation. Do not grant OWNER privileges or enable AI to make tests
-pass. The same 212 browser tests remain; enabled-AI and OWNER interactive browser
+pass. All 212 existing browser tests are preserved; a later tour regression adds one; enabled-AI and OWNER interactive browser
 paths require their own authorised fixtures and are not certified by this demo
 run. OWNER issuance and ADMIN rejection are covered by the API E2E suite.
 
 No assertion is quarantined, no skip is introduced and all mandatory workflow
 gates remain. Current-head full CI and independent review remain required.
+
+## Cross-branch tour race and regression coverage
+
+At b5ab8ec, Test and Build passed with 212 browser tests. The separate #184 run
+at f5bc88e reached 211 passed and one ledger-sorting failure. Trace evidence shows
+the delayed first-visit tour navigating to the dashboard during sorting. This is
+a fixture isolation defect, not evidence that changing documentation breaks sort.
+
+Workflow scenarios now initialise the existing "tour already completed" preference
+for the fixed synthetic ADMIN identity, without changing authentication, roles,
+AI defaults or production tour behaviour. First-visit coverage opts out of that
+preference and verifies automatic start, accessible dismissal, persistence and
+explicit restart. The tour overlay no longer hides its interactive dialog from
+assistive technology: only the decorative SVG mask remains aria-hidden.
+
+Local Playwright discovery verifies 213 tests across 11 spec files. The 212
+previous scenarios remain and one dedicated tour regression is added. Current
+exact-head results and publication evidence are maintained in issue #183 and PR
+metadata. This record preserves prior outcomes as historical checkpoints; it does
+not certify later heads or close the CodeQL/settings and independent-review gates.
