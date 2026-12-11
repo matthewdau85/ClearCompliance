@@ -16,8 +16,10 @@ test.describe('Golden Path: Dashboard to Period Detail', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
-    // Click on Manage Periods quick action
-    await page.getByRole('link', { name: /Manage Periods/i }).click();
+    await page
+      .getByRole('navigation', { name: 'Quick actions' })
+      .getByRole('link', { name: 'Periods', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/periods/);
     await page.waitForLoadState('networkidle');
 
@@ -34,7 +36,7 @@ test.describe('Golden Path: Dashboard to Period Detail', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await page.getByRole('link', { name: /View Ledger/i }).click();
+    await page.locator('aside').getByRole('link', { name: 'Ledger', exact: true }).click();
     await expect(page).toHaveURL(/\/ledger/);
     await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
   });
@@ -200,7 +202,7 @@ test.describe('Golden Path: Full Navigation Flow', () => {
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });
 
-  test('should maintain state when navigating', async ({ page }) => {
+  test('should automatically select a period again when navigating back', async ({ page }) => {
     await page.goto('/ledger');
     await page.waitForLoadState('networkidle');
     const periodButton = page
@@ -217,7 +219,10 @@ test.describe('Golden Path: Full Navigation Flow', () => {
       await sidebar.getByRole('link', { name: 'Ledger' }).click();
       await page.waitForLoadState('networkidle');
 
-      await expect(page.getByText(/Select a period/i)).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Ledger Entries', exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText(/Select a period above to view ledger entries/i)).toHaveCount(0);
     }
   });
 });

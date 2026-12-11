@@ -91,3 +91,13 @@ A passing run still executes the full suite. This bounds repeated stale-selector
 failures so artifacts and diagnostics become available without hours of waiting;
 no assertion or release gate is removed. API E2E now reports 52 passed; Build,
 Unit, Integration, Lint and Commit Lint pass on 4a72bf7. Browser remains unresolved.
+
+## First bounded browser findings
+
+At 113703e, 15 browser tests passed, three failed and 194 did not run after the
+failure limit. Tests expected obsolete Quick Actions/Manage Periods/View Ledger
+copy and a ledger selection prompt despite automatic period selection. Align
+assertions with the actual named Quick actions navigation, its destination links,
+and automatic ledger entries; update related golden-path expectations as well.
+No test is skipped and authentication/data behaviour is unchanged. Browser CI must
+be rerun; these static repairs are not a claim of passing browser verification.
