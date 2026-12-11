@@ -771,7 +771,7 @@ test.describe('Help Page', () => {
     await expect(page.getByText('Create a Period')).toBeVisible();
     await expect(page.getByText('Post Entries')).toBeVisible();
     await expect(page.getByText('Lock & Generate Evidence')).toBeVisible();
-    await expect(page.getByText('Lodge BAS')).toBeVisible();
+    await expect(page.getByText('Prepare BAS for Lodgement')).toBeVisible();
   });
 
   test('shows Keyboard Shortcuts section', async ({ page }) => {

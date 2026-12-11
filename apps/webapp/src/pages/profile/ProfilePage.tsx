@@ -194,7 +194,7 @@ export function ProfilePage() {
           <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
           <p className="text-muted-foreground">Your account details and activity overview.</p>
         </div>
-        <HelpPanel pageId="settings" />
+        <HelpPanel pageId="profile" />
       </div>
 
       {/* Avatar hero section */}
