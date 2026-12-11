@@ -3,8 +3,8 @@ name: Test
 on:
   push:
     branches: [main, dev]
+  # Include recovery PRs stacked on another branch. Push/deploy triggers are unchanged.
   pull_request:
-    branches: [main, dev]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -217,13 +217,16 @@ jobs:
           ENCRYPTION_KEY="$(openssl rand -hex 32)"
           CONNECTOR_SECRET_KEY="$(openssl rand -hex 32)"
           TFN_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          EVIDENCE_SIGNING_KEY="$(node -e "process.stdout.write(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'der'}).toString('base64'))")"
           echo "::add-mask::$ENCRYPTION_KEY"
           echo "::add-mask::$CONNECTOR_SECRET_KEY"
           echo "::add-mask::$TFN_ENCRYPTION_KEY"
+          echo "::add-mask::$EVIDENCE_SIGNING_KEY"
           {
             echo "ENCRYPTION_KEY=$ENCRYPTION_KEY"
             echo "CONNECTOR_SECRET_KEY=$CONNECTOR_SECRET_KEY"
             echo "TFN_ENCRYPTION_KEY=$TFN_ENCRYPTION_KEY"
+            echo "EVIDENCE_SIGNING_KEY=$EVIDENCE_SIGNING_KEY"
           } >> "$GITHUB_ENV"
 
       - name: Seed demo data
@@ -266,7 +269,7 @@ jobs:
           curl -sS -D /tmp/clearcompliance-headers -o /tmp/clearcompliance-body \
             -H 'X-Organisation-Id: demo_org_clearcompliance_v1' \
             -H 'X-User-Id: demo_user_admin' \
-            http://localhost:3000/periods || true
+            http://localhost:3000/v1/periods || true
           cat /tmp/clearcompliance-headers || true
           cat /tmp/clearcompliance-body || true
 

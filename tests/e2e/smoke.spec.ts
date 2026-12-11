@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { test, expect } from '@playwright/test';
@@ -27,81 +26,99 @@ const headers = {
 test.describe('Smoke Tests', () => {
   test('health check returns ok', async ({ request }) => {
     const response = await request.get('/health');
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
     expect(body).toEqual({ ok: true });
   });
 
   test('list periods returns demo periods', async ({ request }) => {
-    const response = await request.get('/periods', { headers });
-    expect(response.ok()).toBe(true);
+    const response = await request.get('/v1/periods', { headers });
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
-    expect(body.data).toBeDefined();
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.periods).toBeDefined();
+    expect(Array.isArray(body.periods)).toBe(true);
 
     // Should have at least the demo periods
-    const demoperiods = body.data.filter((p: { id: string }) => p.id.startsWith('demo_'));
+    const demoperiods = body.periods.filter((p: { id: string }) => p.id.startsWith('demo_'));
     expect(demoperiods.length).toBeGreaterThanOrEqual(2);
   });
 
   test('list accounts returns demo accounts', async ({ request }) => {
-    const response = await request.get('/accounts', { headers });
-    expect(response.ok()).toBe(true);
+    const response = await request.get('/v1/accounts', { headers });
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
-    expect(body.data).toBeDefined();
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.accounts).toBeDefined();
+    expect(Array.isArray(body.accounts)).toBe(true);
 
     // Should have the demo accounts
-    const demoAccounts = body.data.filter((a: { id: string }) => a.id.startsWith('demo_'));
+    const demoAccounts = body.accounts.filter((a: { id: string }) => a.id.startsWith('demo_'));
     expect(demoAccounts.length).toBeGreaterThanOrEqual(5);
   });
 
   test('get locked period returns evidence-ready state', async ({ request }) => {
-    const response = await request.get('/periods/demo_period_2025_q4', {
+    const response = await request.get('/v1/periods/demo_period_2025_q4', {
       headers,
     });
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
-    expect(body.id).toBe('demo_period_2025_q4');
-    expect(body.status).toBe('LOCKED');
+    expect(body.period.id).toBe('demo_period_2025_q4');
+    expect(body.period.status).toBe('LOCKED');
   });
 
   test('generate evidence pack for locked period', async ({ request }) => {
-    const response = await request.get('/periods/demo_period_2025_q4/evidence', {
+    const response = await request.get('/v1/periods/demo_period_2025_q4/evidence', {
       headers: {
         ...headers,
-        'X-Idempotency-Key': `smoke-evidence-${randomUUID()}`,
+        'Idempotency-Key': `smoke-evidence-${randomUUID()}`,
       },
     });
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
     expect(body.manifest).toBeDefined();
+    expect(body.manifest.signature.algorithm).toBe('ED25519');
+    expect(typeof body.files['README.txt']).toBe('string');
     expect(body.manifest.periodId).toBe('demo_period_2025_q4');
     expect(body.manifest.organisationId).toBe(DEMO_ORG_ID);
-    expect(body.rootHash).toBeDefined();
-    expect(body.rootHash).toMatch(/^[a-f0-9]{64}$/); // SHA-256 hex
+    expect(body.files['ledger_snapshot.json'].rootHash).toBeDefined();
+    expect(body.files['ledger_snapshot.json'].rootHash).toMatch(/^[a-f0-9]{64}$/); // SHA-256 hex
+
+    const verified = await request.post('/v1/evidence/verify', {
+      headers,
+      data: { manifest: body.manifest, files: body.files },
+    });
+    expect(verified.ok(), await verified.text()).toBe(true);
+    expect((await verified.json()).valid).toBe(true);
+
+    const tamperedFiles = structuredClone(body.files);
+    tamperedFiles['period.json'].status = 'OPEN';
+    const tampered = await request.post('/v1/evidence/verify', {
+      headers,
+      data: { manifest: body.manifest, files: tamperedFiles },
+    });
+    expect(tampered.ok()).toBe(true);
+    expect((await tampered.json()).valid).toBe(false);
   });
 
   test('list audit logs returns entries', async ({ request }) => {
-    const response = await request.get('/audit/logs', { headers });
-    expect(response.ok()).toBe(true);
+    const response = await request.get('/v1/audit/logs', { headers });
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
-    expect(body.data).toBeDefined();
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(body.auditLogs).toBeDefined();
+    expect(Array.isArray(body.auditLogs)).toBe(true);
   });
 
   test('verify audit chain returns valid status', async ({ request }) => {
-    const response = await request.get('/audit/verify', { headers });
-    expect(response.ok()).toBe(true);
+    const response = await request.get('/v1/audit/verify', { headers });
+    expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
     expect(body.valid).toBe(true);
-    expect(body.chainLength).toBeDefined();
+    expect(body.totalEvents).toBeDefined();
   });
 });

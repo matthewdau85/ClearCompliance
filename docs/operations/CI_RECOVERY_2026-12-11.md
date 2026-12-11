@@ -1,0 +1,33 @@
+# CI recovery - 11 December 2026
+
+Recovery issue: #183. Implementation branch: #178. No application release or live integration.
+
+## Observed failures
+
+- Attempt 4 of Test run 46383370752 executed successfully as infrastructure, but API E2E returned 30 passed / 19 failed. Older tests addressed routes without /v1, read obsolete response envelopes and used unsupported request fields or period deletion.
+- The BAS test prepared a return for a seeded period that already has a draft.
+- Evidence generation requires an Ed25519 signing key; the isolated CI process did not receive one. The JSON response paths also parsed README/CSV as JSON.
+- Browser tests expect the synthetic demo but the Vite test server did not explicitly enable it.
+- Governance PR #184 still runs the pre-recovery package-manager setup and rejects the governance scope used in its existing commits. It needs the CI baseline dependency and a consistent documented scope.
+
+## Changes
+
+- Align all API smoke/lifecycle request paths, bodies and assertions with current routes and shared contracts. Keep lifecycle dependencies serial, assign server-generated IDs and use retry-owned periods. Replace nonexistent deletion with the supported archive lifecycle, retaining rejection of premature archive.
+- Create a fresh locked period for BAS preparation, preserving the seeded draft. Remove a silent early return from the dependent BAS test.
+- Generate and mask a disposable Ed25519 PKCS8 DER key in CI. Production signing requirements are retained.
+- Preserve text/CSV attachments in evidence JSON and their original bytes during verification. Return 400 for an unlocked-period evidence request. Add mixed-format regulator regression coverage and signed-pack verification/tamper rejection to API E2E.
+- Enable the existing synthetic browser demo only in the Playwright web-server environment.
+- Run Test, Build and Security for all pull-request target branches, including stacked recovery branches. Existing push and deployment triggers are unchanged.
+
+## Local validation before push
+
+- Prettier 3.8.1 formatting checks.
+- TypeScript 5.9.3 syntax/transpile checks for seven changed TypeScript files (not a full workspace type check).
+- Parse workflow YAML and bash -n on shell steps.
+- Execute both changed evidence route handlers with isolated service/Prisma mocks: JSON/text/CSV responses and unlocked-period rejection pass. These are focused handler checks, not authenticated end-to-end or database tests.
+
+A full local checkout and its workspace dependencies were unavailable through the connected executor. Current-head GitHub CI is the integration validation path. No passing CI result, independent approval or production readiness is claimed by this document.
+
+## Handoff
+
+Keep #178 and #184 unmerged until required current-head checks and independent review pass. Preserve simulation, authentication, tenant and signing controls. Record new workflow run IDs, final outcomes and any remaining failure causes in #183.
