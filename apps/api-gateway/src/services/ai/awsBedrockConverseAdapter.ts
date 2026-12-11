@@ -58,10 +58,7 @@ export function createAwsBedrockTransport(
     async converse(request: BedrockConverseRequest): Promise<BedrockConverseResponse> {
       const command = new ConverseCommand({
         modelId: request.inferenceProfileId,
-        system: [
-          { text: request.systemPrompt },
-          { cachePoint: { type: 'default' } },
-        ],
+        system: [{ text: request.systemPrompt }, { cachePoint: { type: 'default' } }],
         messages: [{ role: 'user', content: [{ text: request.userText }] }],
         inferenceConfig: { maxTokens: request.maxOutputTokens },
         ...(options.guardrailId

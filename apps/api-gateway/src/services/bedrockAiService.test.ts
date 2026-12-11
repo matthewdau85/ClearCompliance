@@ -401,16 +401,17 @@ function fakeBedrockClient(reply: string | Error) {
     [];
   const transport = {
     calls,
-    async converse(req: {
-      inferenceProfileId: string;
-      userText: string;
-      maxOutputTokens: number;
-    }) {
+    async converse(req: { inferenceProfileId: string; userText: string; maxOutputTokens: number }) {
       calls.push(req);
       if (reply instanceof Error) throw reply;
       return {
         text: reply,
-        usage: { inputTokens: 100, outputTokens: 50, cacheReadTokens: null, cacheWriteTokens: null },
+        usage: {
+          inputTokens: 100,
+          outputTokens: 50,
+          cacheReadTokens: null,
+          cacheWriteTokens: null,
+        },
       };
     },
   };
@@ -512,7 +513,12 @@ describe('BedrockAiService with a Bedrock client', () => {
       const prisma = createMockPrisma();
       (prisma.aiChatMessage as any).create = createMock;
       const service = new BedrockAiService(prisma, client);
-      const result = await service.chat(mockOrg, 'user_001', 'session_001', 'What is my BAS status?');
+      const result = await service.chat(
+        mockOrg,
+        'user_001',
+        'session_001',
+        'What is my BAS status?',
+      );
       expect(calls).toHaveLength(1);
       expect(calls[0]?.inferenceProfileId).toBe(BEDROCK_CONFIG.sonnetInferenceProfileId);
       expect(result.role).toBe('assistant');
@@ -577,8 +583,8 @@ describe('createBedrockAiService', () => {
 
   it('should throw fail-closed on a half-configured Bedrock setup', () => {
     const prisma = createMockPrisma();
-    expect(() =>
-      createBedrockAiService(prisma, { BEDROCK_REGION: 'ap-southeast-2' }),
-    ).toThrow(/No Bedrock inference profile/);
+    expect(() => createBedrockAiService(prisma, { BEDROCK_REGION: 'ap-southeast-2' })).toThrow(
+      /No Bedrock inference profile/,
+    );
   });
 });

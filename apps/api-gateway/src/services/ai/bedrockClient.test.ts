@@ -21,12 +21,21 @@ const CONFIG = {
 };
 
 function fakeTransport(text = 'General information only.') {
-  const calls: Array<{ inferenceProfileId: string; userText: string; maxOutputTokens: number }> = [];
+  const calls: Array<{ inferenceProfileId: string; userText: string; maxOutputTokens: number }> =
+    [];
   return {
     calls,
     async converse(req: { inferenceProfileId: string; userText: string; maxOutputTokens: number }) {
       calls.push(req);
-      return { text, usage: { inputTokens: 100, outputTokens: 50, cacheReadTokens: null, cacheWriteTokens: null } };
+      return {
+        text,
+        usage: {
+          inputTokens: 100,
+          outputTokens: 50,
+          cacheReadTokens: null,
+          cacheWriteTokens: null,
+        },
+      };
     },
   };
 }
@@ -36,10 +45,16 @@ describe('validateBedrockConfig', () => {
     expect(() => validateBedrockConfig(CONFIG)).not.toThrow();
   });
   it('rejects a non-Sydney region', () => {
-    expect(() => validateBedrockConfig({ ...CONFIG, region: 'us-east-1' })).toThrow(/ap-southeast-2/);
+    expect(() => validateBedrockConfig({ ...CONFIG, region: 'us-east-1' })).toThrow(
+      /ap-southeast-2/,
+    );
   });
   it('rejects apac/global/us/eu profiles', () => {
-    for (const bad of ['apac.anthropic.claude-sonnet-4-5-20250929', 'global.anthropic.claude-sonnet-4-5-20250929', 'us.anthropic.claude-sonnet-4-5-20250929']) {
+    for (const bad of [
+      'apac.anthropic.claude-sonnet-4-5-20250929',
+      'global.anthropic.claude-sonnet-4-5-20250929',
+      'us.anthropic.claude-sonnet-4-5-20250929',
+    ]) {
       expect(() => validateInferenceProfileId('sonnet', bad)).toThrow(/cross-region/);
     }
   });
@@ -58,7 +73,10 @@ describe('CanonicalBedrockClient', () => {
   it('calls Bedrock Sydney with the au Sonnet profile', async () => {
     const transport = fakeTransport();
     const client = new CanonicalBedrockClient(CONFIG, transport);
-    const result = await client.invoke({ modelFamily: 'sonnet', userText: 'Explain BAS label 1A.' });
+    const result = await client.invoke({
+      modelFamily: 'sonnet',
+      userText: 'Explain BAS label 1A.',
+    });
     expect(result.text).toBe('General information only.');
     expect(transport.calls).toHaveLength(1);
     expect(transport.calls[0]?.inferenceProfileId).toBe(CONFIG.sonnetInferenceProfileId);
@@ -72,14 +90,18 @@ describe('CanonicalBedrockClient', () => {
   it('rejects Opus/Fable families', async () => {
     const transport = fakeTransport();
     const client = new CanonicalBedrockClient(CONFIG, transport);
-    await expect(client.invoke({ modelFamily: 'opus' as never, userText: 'x' })).rejects.toThrow(/not allowed/);
+    await expect(client.invoke({ modelFamily: 'opus' as never, userText: 'x' })).rejects.toThrow(
+      /not allowed/,
+    );
     expect(transport.calls).toHaveLength(0);
   });
   it('refuses a checksum-valid TFN before any model call', async () => {
     const transport = fakeTransport();
     const client = new CanonicalBedrockClient(CONFIG, transport);
     // 123 456 782 is the standard TFN check-digit example (valid).
-    await expect(client.invoke({ modelFamily: 'sonnet', userText: 'My TFN is 123 456 782, what do I owe?' })).rejects.toThrow(/Tax File Number/);
+    await expect(
+      client.invoke({ modelFamily: 'sonnet', userText: 'My TFN is 123 456 782, what do I owe?' }),
+    ).rejects.toThrow(/Tax File Number/);
     expect(transport.calls).toHaveLength(0);
   });
   it('does not block an ordinary 9-digit reference number', async () => {
@@ -91,17 +113,29 @@ describe('CanonicalBedrockClient', () => {
   it('rejects an oversize output cap and an oversize input', async () => {
     const transport = fakeTransport();
     const client = new CanonicalBedrockClient(CONFIG, transport);
-    await expect(client.invoke({ modelFamily: 'sonnet', userText: 'x', maxOutputTokens: 5000 })).rejects.toThrow(/exceeds the per-call cap/);
-    await expect(client.invoke({ modelFamily: 'sonnet', userText: 'x'.repeat(100000) })).rejects.toThrow(/exceeds the per-call cap/);
+    await expect(
+      client.invoke({ modelFamily: 'sonnet', userText: 'x', maxOutputTokens: 5000 }),
+    ).rejects.toThrow(/exceeds the per-call cap/);
+    await expect(
+      client.invoke({ modelFamily: 'sonnet', userText: 'x'.repeat(100000) }),
+    ).rejects.toThrow(/exceeds the per-call cap/);
     expect(transport.calls).toHaveLength(0);
   });
   it('never falls back to another provider when Bedrock fails', async () => {
-    const failing = { async converse() { throw new Error('AccessDenied'); } };
+    const failing = {
+      async converse() {
+        throw new Error('AccessDenied');
+      },
+    };
     const client = new CanonicalBedrockClient(CONFIG, failing as never);
-    await expect(client.invoke({ modelFamily: 'sonnet', userText: 'What is GST?' })).rejects.toThrow(/AccessDenied/);
+    await expect(
+      client.invoke({ modelFamily: 'sonnet', userText: 'What is GST?' }),
+    ).rejects.toThrow(/AccessDenied/);
   });
   it('requires a transport', () => {
-    expect(() => new CanonicalBedrockClient(CONFIG, undefined as never)).toThrow(/needs a transport/);
+    expect(() => new CanonicalBedrockClient(CONFIG, undefined as never)).toThrow(
+      /needs a transport/,
+    );
   });
 });
 

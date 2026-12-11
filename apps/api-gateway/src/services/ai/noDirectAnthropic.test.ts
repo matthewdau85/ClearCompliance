@@ -36,8 +36,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 // apps/api-gateway/src/services/ai/ -> repo root (5 levels up).
-const REPO_ROOT =
-  process.env.CC_REPO_ROOT ?? path.resolve(HERE, '..', '..', '..', '..', '..');
+const REPO_ROOT = process.env.CC_REPO_ROOT ?? path.resolve(HERE, '..', '..', '..', '..', '..');
 
 const FORBIDDEN = ['api.anthropic.com', 'ANTHROPIC_API_KEY'];
 

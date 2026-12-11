@@ -48,7 +48,12 @@ export interface BedrockConverseRequest {
 
 export interface BedrockConverseResponse {
   text: string;
-  usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number | null; cacheWriteTokens: number | null };
+  usage: {
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number | null;
+    cacheWriteTokens: number | null;
+  };
 }
 
 export interface BedrockConverseTransport {
@@ -67,7 +72,9 @@ export function validateInferenceProfileId(modelName: string, profileId: string)
     );
   }
   const lower = profileId.toLowerCase();
-  if (FORBIDDEN_INFERENCE_PROFILE_PREFIXES.some((p) => lower.startsWith(p) || lower.includes(`:${p}`))) {
+  if (
+    FORBIDDEN_INFERENCE_PROFILE_PREFIXES.some((p) => lower.startsWith(p) || lower.includes(`:${p}`))
+  ) {
     throw new Error(
       `Inference profile "${profileId}" for ${modelName} is a cross-region profile. ` +
         `Only 'au' inference profiles are permitted — inference must stay in Australia.`,
@@ -95,7 +102,9 @@ export function validateBedrockConfig(config: CanonicalBedrockConfig): void {
   validateInferenceProfileId('sonnet', config.sonnetInferenceProfileId);
 }
 
-export function bedrockConfigFromEnv(env: Record<string, string | undefined>): CanonicalBedrockConfig | null {
+export function bedrockConfigFromEnv(
+  env: Record<string, string | undefined>,
+): CanonicalBedrockConfig | null {
   const region = env.BEDROCK_REGION ?? env.AWS_REGION;
   const haiku = env.BEDROCK_HAIKU_INFERENCE_PROFILE_ID;
   const sonnet = env.BEDROCK_SONNET_INFERENCE_PROFILE_ID;
@@ -119,7 +128,7 @@ const TFN_WEIGHTS = [1, 4, 3, 7, 5, 8, 6, 9, 10];
 function isValidTfnDigits(digits: string): boolean {
   if (!/^\d{9}$/.test(digits)) return false;
   let sum = 0;
-  for (let i = 0; i < 9; i++) sum += Number(digits[i]) * TFN_WEIGHTS[i];
+  for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (TFN_WEIGHTS[i] ?? 0);
   return sum % 11 === 0;
 }
 
@@ -159,7 +168,9 @@ export class CanonicalBedrockClient {
   constructor(config: CanonicalBedrockConfig, transport: BedrockConverseTransport) {
     validateBedrockConfig(config);
     if (!transport || typeof transport.converse !== 'function') {
-      throw new Error('CanonicalBedrockClient needs a transport (the AWS SDK is never loaded implicitly).');
+      throw new Error(
+        'CanonicalBedrockClient needs a transport (the AWS SDK is never loaded implicitly).',
+      );
     }
     this.config = config;
     this.transport = transport;
@@ -167,18 +178,28 @@ export class CanonicalBedrockClient {
 
   profileIdFor(family: AiModelFamily): string {
     if (family !== 'haiku' && family !== 'sonnet') {
-      throw new Error(`Model family "${String(family)}" is not allowed. Only 'haiku' and 'sonnet' are routed.`);
+      throw new Error(
+        `Model family "${String(family)}" is not allowed. Only 'haiku' and 'sonnet' are routed.`,
+      );
     }
-    return family === 'haiku' ? this.config.haikuInferenceProfileId : this.config.sonnetInferenceProfileId;
+    return family === 'haiku'
+      ? this.config.haikuInferenceProfileId
+      : this.config.sonnetInferenceProfileId;
   }
 
-  async invoke(input: { modelFamily: AiModelFamily; userText: string; maxOutputTokens?: number }): Promise<BedrockCallResult> {
+  async invoke(input: {
+    modelFamily: AiModelFamily;
+    userText: string;
+    maxOutputTokens?: number;
+  }): Promise<BedrockCallResult> {
     validateBedrockConfig(this.config);
     // TFN refusal BEFORE any network call.
     assertNoTfnInAiPayload(input.userText);
     const maxOutputTokens = input.maxOutputTokens ?? MAX_OUTPUT_TOKENS_PER_CALL;
     if (maxOutputTokens > MAX_OUTPUT_TOKENS_PER_CALL) {
-      throw new Error(`maxOutputTokens ${maxOutputTokens} exceeds the per-call cap of ${MAX_OUTPUT_TOKENS_PER_CALL}.`);
+      throw new Error(
+        `maxOutputTokens ${maxOutputTokens} exceeds the per-call cap of ${MAX_OUTPUT_TOKENS_PER_CALL}.`,
+      );
     }
     // Rough token estimate (chars / 4), same convention as the pricing tree.
     const estimatedInput = Math.ceil((BEDROCK_SYSTEM_PROMPT.length + input.userText.length) / 4);
@@ -195,6 +216,11 @@ export class CanonicalBedrockClient {
       userText: input.userText,
       maxOutputTokens,
     });
-    return { text: response.text, modelFamily: input.modelFamily, inferenceProfileId: profileId, usage: response.usage };
+    return {
+      text: response.text,
+      modelFamily: input.modelFamily,
+      inferenceProfileId: profileId,
+      usage: response.usage,
+    };
   }
 }
