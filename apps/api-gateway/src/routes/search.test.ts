@@ -26,6 +26,8 @@ function createPrismaMock() {
     obligation: { findMany: vi.fn().mockResolvedValue([]) },
     alert: { findMany: vi.fn().mockResolvedValue([]) },
     incident: { findMany: vi.fn().mockResolvedValue([]) },
+    learnCourse: { findMany: vi.fn().mockResolvedValue([]) },
+    learnLesson: { findMany: vi.fn().mockResolvedValue([]) },
   };
 }
 

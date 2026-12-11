@@ -51,7 +51,10 @@ interface SearchResult {
     | 'Obligation'
     | 'Alert'
     | 'Incident'
-    | 'Page';
+    | 'Page'
+    | 'HelpArticle'
+    | 'LearnCourse'
+    | 'LearnLesson';
   id: string;
   title: string;
   subtitle?: string;
@@ -85,6 +88,9 @@ const typeIcons: Record<string, typeof Calendar> = {
   Alert: AlertTriangle,
   Incident: ShieldAlert,
   Page: LayoutDashboard,
+  HelpArticle: HelpCircle,
+  LearnCourse: GraduationCap,
+  LearnLesson: BookOpen,
 };
 
 const typeColors: Record<string, string> = {
@@ -97,6 +103,9 @@ const typeColors: Record<string, string> = {
   Alert: 'bg-red-100 text-red-700',
   Incident: 'bg-rose-100 text-rose-700',
   Page: 'bg-indigo-100 text-indigo-700',
+  HelpArticle: 'bg-teal-100 text-teal-700',
+  LearnCourse: 'bg-sky-100 text-sky-700',
+  LearnLesson: 'bg-cyan-100 text-cyan-700',
 };
 
 function getResultPath(result: SearchResult): string {
@@ -119,6 +128,14 @@ function getResultPath(result: SearchResult): string {
       return '/incidents';
     case 'Page':
       return result.id;
+    case 'HelpArticle':
+      // search.ts sets metadata.route '/help'; LearnPage/HelpPage hold
+      // selection in local state, so deep-linking to a section is not
+      // supported — land on the section list page.
+      return typeof result.metadata?.route === 'string' ? result.metadata.route : '/help';
+    case 'LearnCourse':
+    case 'LearnLesson':
+      return typeof result.metadata?.route === 'string' ? result.metadata.route : '/learn';
     default:
       return '/';
   }
