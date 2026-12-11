@@ -53,8 +53,8 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const showExpiryWarning = !isDemoMode && tokenExpiryMinutes !== null && tokenExpiryMinutes <= 5;
 
   return (
-    {/* bg-card so the bar follows dark mode (it used to be hardcoded white). */}
     <nav className="border-b bg-card" role="banner">
+      {/* bg-card so the bar follows dark mode (it used to be hardcoded white). */}
       {showExpiryWarning && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-center text-sm text-amber-800">
           Session expires in {tokenExpiryMinutes} minute{tokenExpiryMinutes !== 1 ? 's' : ''}. Save

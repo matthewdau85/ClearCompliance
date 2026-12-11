@@ -65,9 +65,7 @@ export function BrandLogo({ className, withWordmark = true }: BrandLogoProps) {
         />
       </svg>
       {withWordmark && (
-        <span className="text-base font-bold tracking-tight text-foreground">
-          ClearCompliance
-        </span>
+        <span className="text-base font-bold tracking-tight text-foreground">ClearCompliance</span>
       )}
     </span>
   );

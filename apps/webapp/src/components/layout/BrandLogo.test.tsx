@@ -12,17 +12,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { BrandLogo } from './BrandLogo';
 
-const webappSrc = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-);
+const webappSrc = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 describe('BrandLogo', () => {
   it('renders one inline SVG lockup with the wordmark', () => {
@@ -53,21 +49,15 @@ describe('BrandLogo', () => {
   it('can render the mark without the wordmark', () => {
     const { container } = render(<BrandLogo withWordmark={false} />);
     expect(container.querySelector('svg')).not.toBeNull();
-    expect(screen.queryByText('ClearCompliance')).toBeNull();
+    expect(within(container).queryByText('ClearCompliance')).toBeNull();
   });
 
   it('leaves no ClearCompliance.png logo usage in Navbar or StartupWizard', () => {
-    for (const file of [
-      'components/layout/Navbar.tsx',
-      'pages/wizard/StartupWizard.tsx',
-    ]) {
+    for (const file of ['components/layout/Navbar.tsx', 'pages/wizard/StartupWizard.tsx']) {
       const src = readFileSync(path.join(webappSrc, file), 'utf-8');
       expect(src).not.toContain('ClearCompliance.png');
     }
-    const navbar = readFileSync(
-      path.join(webappSrc, 'components/layout/Navbar.tsx'),
-      'utf-8',
-    );
+    const navbar = readFileSync(path.join(webappSrc, 'components/layout/Navbar.tsx'), 'utf-8');
     expect(navbar).not.toContain('lg:h-28');
     expect(navbar).not.toContain('bg-white');
     expect(navbar).toContain('<BrandLogo />');
