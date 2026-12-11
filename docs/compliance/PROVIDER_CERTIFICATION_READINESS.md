@@ -1,3 +1,12 @@
+> [!WARNING]
+> **INTERNAL READINESS NOTES — NOT PROVIDER CERTIFICATION OR PRODUCTION APPROVAL.**
+>
+> Provider-specific “PASS” entries are internal implementation claims, not evidence of current partner approval, completed certification, production credentials, production connections or successful live transactions. Revalidate each item against current provider documentation, sandbox test output, partner approval, contractual access and production monitoring. The presence of a connector class in source code does not establish a live integration.
+>
+> Current inventory and maturity model: docs/dsp/08-CONNECTOR-PROVIDER-REGISTER-AND-ROADMAP.md.
+>
+> ---
+>
 # Provider Certification Readiness
 
 **Document ID:** PCR-001

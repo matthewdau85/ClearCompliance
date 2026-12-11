@@ -1,3 +1,12 @@
+> [!WARNING]
+> **HISTORICAL PROVIDER INVENTORY — REVALIDATION REQUIRED.**
+>
+> Last verified 24 February 2026. Provider entries include contracts marked “To be executed”, some services described as planned, and region assertions that have not been revalidated against current live infrastructure and contracts. Do not submit this list as a current provider/subprocessor register or as proof of Australian data residency. Confirm each provider actually engaged, the data it receives, primary/backup/support regions, subprocessors, contract status and deletion terms.
+>
+> Current fillable register: docs/dsp/11-SUPPLY-CHAIN-HOSTING-AND-DATA-LOCATION-REGISTER.md.
+>
+> ---
+>
 # Sub-processor List
 
 > **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document

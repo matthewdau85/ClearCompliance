@@ -1,3 +1,12 @@
+> [!WARNING]
+> **DRAFT PIA — NOT APPROVED OR CURRENT ATO EVIDENCE.**
+>
+> This assessment is dated 6 February 2026 and contains APP-control claims marked “Implemented” while Privacy Officer, Security Lead, Legal and Executive approval fields remain pending. It predates the 30 November 2026 security audit and the current ATO DSP evidence review. It does not establish that the actual hosting, AI, telemetry, support or subprocessor data flows have been assessed. Do not submit it as a completed PIA. Reassess actual current data flows and obtain sign-off from the real accountable owner.
+>
+> Current gap register: docs/dsp/02-OSF-EVIDENCE-REGISTER.md.
+>
+> ---
+>
 # Privacy Impact Assessment (PIA)
 
 ## System: ClearCompliance APGMS
