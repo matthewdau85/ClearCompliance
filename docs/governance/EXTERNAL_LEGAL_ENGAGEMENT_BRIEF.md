@@ -1,22 +1,22 @@
 # External Legal Engagement Brief
 
-> **Classification:** Confidential -- Privileged & Confidential (Legal Professional Privilege)
+> **Classification:** Confidential — draft for prospective counsel; legal professional privilege is not established merely by this label.
 
 **Document ID:** ELB-001
 **Version:** 1.0
 **Date:** 28 February 2026
-**Prepared by:** ClearCompliance Pty Ltd
-**Status:** Ready for Distribution to Counsel
+**Prepared by:** Proposed sole-trader applicant — legal name and ABN to be confirmed
+**Status:** Draft — factual review and approval required before distribution
 
 ---
 
 ## 1. Executive Summary
 
-ClearCompliance Pty Ltd develops and operates the Automated PAYGW & GST Management System (APGMS), a multi-tenant SaaS platform for Australian tax compliance. The platform assists registered BAS agents and their SMB clients in calculating PAYGW, GST, Superannuation Guarantee, FBT, and related tax obligations using deterministic computation of ATO-published rates and schedules.
+The current proposal is for a sole trader to operate a software product under the name ClearCompliance. The legal name, ABN, any registered business name, IP ownership, privacy-controller identity and contracting party remain to be verified. No company has been registered for this project. The product is under development and must not be represented as a registered tax/BAS agent, ATO intermediary or approved DSP. Its calculations and BAS preparation functions require review against the actual customer workflow and the Tax Agent Services Act 2009 (Cth).
 
-The platform is built as a TypeScript monorepo comprising a Fastify REST API with Prisma ORM (244 endpoints), a React + Vite webapp, an Electron desktop application with embedded PostgreSQL, and a Capacitor mobile application. It includes AI-powered features (BAS forecasting via linear regression, anomaly detection via Z-score analysis, natural language compliance chatbot via Claude API), automated payment processing to the ATO (PayTo, BPAY, NPP, EFT routing), and trust account sub-ledger management with 72-hour hold mechanisms.
+The repository contains a TypeScript monorepo with a Fastify API, React web application, desktop/mobile application code, ledgering, BAS preparation, evidence-pack and AI-related modules. AI tax-facing features are disabled by default. All SBR routes, credential operations, callbacks, previews and queue access are disabled by the current remediation. Automatic BAS payment is disabled. Any payment or trust-account code is prototype/simulation functionality only. The API refuses non-test startup if SIMULATION_MODE is disabled; no live customer funds movement is authorised in this build.
 
-ClearCompliance has completed comprehensive internal legal assessments (AFSL-001, AML-001, TASA-001) and has concluded on a preliminary internal basis that the platform operates as a software tool rather than a regulated financial services, remittance, or tax agent services provider. However, these internal assessments have not been validated by external counsel and carry no legal weight.
+The repository contains internal issue-spotting documents on AFSL, AML/CTF and TASA topics. They are not legal opinions, have not been validated by external counsel, and do not establish that the product is outside any licensing or registration regime. No final legal classification is adopted. The central question for counsel is how the actual product features, customer workflow, representations and operating model are characterised.
 
 **This brief seeks formal legal opinions on four questions (A1--A4) that represent the highest-severity regulatory risks identified in the platform's legislative compliance audit.** The consequences of incorrect self-assessment range from civil penalties ($82,500--$50M per contravention) to criminal offences under the Banking Act 1959.
 
@@ -30,8 +30,8 @@ ClearCompliance has completed comprehensive internal legal assessments (AFSL-001
 |-----------|-------------|
 | Tax calculation | Applies ATO-published NAT 1004 coefficients, GST 1/11 divisor, SG rate (11.5%), FBT rates, PAYGI rates to user-provided payroll and financial data |
 | BAS preparation | Aggregates calculated amounts into BAS field format (G1-G20, W1-W5, T1-T9, F1-F4) for user review |
-| Payment automation | Generates payment instructions to ATO via PayTo mandates, BPAY (biller code + CRN), NPP PayID, or ABA-format EFT files |
-| Trust account recording | Records trust account balances held at the user's ADI; creates 72-hour hold entries before ATO payment execution |
+| Payment functionality | Automatic payment is disabled; current build does not initiate or transfer customer funds. Any prototype payment code is simulation/internal ledger functionality only |
+| Trust-account concepts | Prototype ledger concepts only; no customer funds are held, received, controlled or transferred by the product |
 | AI forecasting | Linear regression on historical locked BAS periods to project future liability amounts |
 | AI anomaly detection | Z-score analysis on PAYGW withholding rates and GST amounts to flag statistical outliers |
 | AI chatbot | Claude API-powered compliance Q&A with factual-only system prompt, mandatory disclaimers, and rule-based fallback |
@@ -48,7 +48,7 @@ ClearCompliance has completed comprehensive internal legal assessments (AFSL-001
 | Hold, receive, or transmit customer funds | All funds remain at the customer's ADI; platform sends instructions only |
 | Accept deposits | No stored value facility, no pooled accounts, no omnibus arrangements |
 | Lend money | No credit products |
-| Lodge BAS with the ATO | User must review and lodge independently via ATO Business Portal, myGov, or their registered agent (SBR2 sandbox integration is user-initiated only) |
+| Lodge BAS/STP with the ATO | Not available. SBR routes are disabled. Users must lodge independently via ATO Online services or a registered tax/BAS agent |
 | Provide tax advice | Deterministic calculations only; all AI responses disclaimed as "general information only" |
 
 ### 2.3 Target Users
@@ -63,21 +63,21 @@ ClearCompliance has completed comprehensive internal legal assessments (AFSL-001
 
 ### 3.1 Engagement Scope
 
-**Question:** Does ClearCompliance require an AFSL under Chapter 7 of the Corporations Act 2001 (Cth), having regard to the platform's AI-powered BAS forecasting, automated payment processing, and trust account recording features?
+**Question:** Do any current or proposed ClearCompliance features require an AFSL under Chapter 7 of the Corporations Act 2001 (Cth)? AI tax-facing features and automatic payments are disabled in the current remediation; prototype and roadmap functionality must be assessed separately.
 
 ### 3.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/AFSL_APPLICABILITY_OPINION.md` (Document ID: AFSL-001, v2.0, dated 25 February 2026).
+No AFSL-001 source assessment file is present in the current branch. Retrieve and verify any historic internal assessment before providing it to counsel; do not rely on the title or summary alone.
 
-Internal preliminary conclusion: AFSL not required. Platform is a payment instruction originator (not a payment facility operator), and tax compliance calculations do not relate to financial products within the meaning of s763A.
+No legal conclusion is adopted. Any previous internal AFSL assessment is issue-spotting only and must not be relied on as a conclusion that no AFSL is required. Counsel should assess the product as actually deployed and distinguish disabled prototype/roadmap features.
 
 ### 3.3 Specific Questions for Counsel
 
 1. Does AI-powered BAS liability forecasting (linear regression on historical data) constitute "financial product advice" under s766B(1) of the Corporations Act, or does it fall within the software tool/calculator exemption (ASIC RG 175.28)?
 
-2. Does automated payment processing via PayTo mandates, BPAY, and NPP -- where ClearCompliance originates payment instructions but the customer's ADI executes all funds transfers -- constitute "dealing in a financial product" under s766C?
+2. A historic prototype contemplated payment processing via PayTo, BPAY and NPP. That functionality is disabled in the current build. If reintroduced, would the proposed payment flow constitute "dealing in a financial product" under s766C?
 
-3. Does recording trust account balances and creating 72-hour hold entries in an application sub-ledger (the trust account itself being held at the customer's ADI) constitute "operating a non-cash payment facility" under s763D?
+3. The codebase contains prototype trust-account/sub-ledger concepts, but no customer funds are held or controlled. If any such feature is proposed for release, could it constitute "operating a non-cash payment facility" under s763D?
 
 4. Does the AI compliance chatbot, which answers natural language questions about tax obligations with factual-only system prompts and mandatory "not financial advice" disclaimers, risk being characterised as providing "general advice" under s766B(3)(b)?
 
@@ -102,7 +102,7 @@ Internal preliminary conclusion: AFSL not required. Platform is a payment instru
 
 ### 3.6 Materials to Provide to Counsel
 
-- AFSL-001 internal assessment (full document)
+- Any historic AFSL-001 internal assessment, if retrieved and verified; it is not present in the current branch
 - Platform architecture diagrams showing payment instruction flow
 - System prompts for AI chatbot and forecasting features
 - Terms of Use (TOU-001) relevant sections
@@ -114,21 +114,21 @@ Internal preliminary conclusion: AFSL not required. Platform is a payment instru
 
 ### 4.1 Engagement Scope
 
-**Question:** Does ClearCompliance's automated tax payment processing via PayTo, NPP, BPAY, and EFT trigger "reporting entity" obligations under the Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth)?
+**Question:** Would any historic prototype or proposed future payment functionality trigger reporting-entity obligations under the Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth)? No live customer payment or ATO payment processing is offered in the current build.
 
 ### 4.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/AML_CTF_RISK_ASSESSMENT.md` (Document ID: AML-001, v2.0, dated 25 February 2026).
+No AML-001 source assessment file is present in the current branch. Retrieve and verify any historic internal assessment before providing it to counsel; do not rely on the title or summary alone.
 
-Internal preliminary conclusion: ClearCompliance is not a reporting entity. It does not provide "designated services" under s6 Tables 1-4 because it never holds, receives, transmits, or controls customer funds. All payment instructions are executed by the customer's ADI.
+No legal conclusion is adopted. The earlier internal statement that the product is not a reporting entity is withdrawn pending specialist advice. Counsel must assess the actual and proposed service flows, including any payment initiation, mandate, trust-account or fund-control feature.
 
 ### 4.3 Specific Questions for Counsel
 
-1. Does originating PayTo mandate creation requests -- where the customer's ADI processes the mandate and executes the debit -- constitute providing a "designated service" under s6 Table 1 Items 31-32 (remittance arrangements)?
+1. If PayTo mandate creation or payment initiation is reintroduced, could that activity constitute a designated service under s6 Table 1 Items 31-32 or another AML/CTF provision?
 
-2. Does the trust account sub-ledger feature (recording balances and holds on an account physically held at the customer's ADI) create a risk of being characterised as "operating a facility for transmitting funds" under s6 Table 1 Item 32?
+2. If a trust-account sub-ledger or funds-control feature is proposed for release, could it be characterised as operating a facility for transmitting funds or providing another designated service?
 
-3. ClearCompliance processes payments TO the ATO only (not peer-to-peer). The payment routing is: user's bank account --> ATO via PayTo/BPAY/NPP/EFT. At no point does ClearCompliance receive or hold funds. Does this unidirectional, ATO-only payment model affect the AML/CTF analysis?
+3. A historic prototype contemplated one-way payments from a user's bank account to the ATO. Current code-level remediation disables SBR and automatic payment; no live funds movement is offered. How should the historic prototype and any future design be analysed?
 
 4. If the payment architecture were to evolve (e.g., adding supplier payments, employee reimbursements), at what point would AML/CTF obligations be triggered?
 
@@ -153,7 +153,7 @@ Internal preliminary conclusion: ClearCompliance is not a reporting entity. It d
 
 ### 4.6 Materials to Provide to Counsel
 
-- AML-001 internal assessment (full document)
+- Any historic AML-001 internal assessment, if retrieved and verified; it is not present in the current branch
 - Payment architecture documentation showing funds flow (user's ADI --> ATO)
 - PayTo integration technical specification
 - Trust account feature documentation
@@ -229,17 +229,17 @@ ClearCompliance does NOT:
 
 ### 6.2 Internal Assessment Reference
 
-Internal assessment: `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` (Document ID: TASA-001, v2.0, dated 25 February 2026).
+Current working reference: `docs/governance/TASA_TPB_REMEDIATION.md`. The earlier brief referenced a separate TASA-001 assessment file that was not located in the current branch; do not rely on that reference until the source document is retrieved and verified.
 
-Internal preliminary conclusion: ClearCompliance is a software tool within the meaning of TPB(I) 09/2014, analogous to Xero and MYOB. It applies deterministic ATO-published rates to user-provided data and does not exercise professional judgment. BAS is prepared for user review only; the user (or their registered agent) must independently review and lodge via ATO channels.
+No legal conclusion is adopted. The earlier internal assessment is issue-spotting only and does not establish that the product is a software tool outside TASA. The TPB guidance, current features, AI outputs, degree of personalisation, workflow, representations, customer arrangements and actual operating conduct require specialist counsel review. Disclaimers and user review do not determine the legal characterisation.
 
 ### 6.3 Specific Questions for Counsel
 
 1. Does automated BAS field population from ledger data (applying statutory GST, PAYGW, and PAYGI formulas to source data) constitute "ascertaining liabilities, obligations, or entitlements" under s90-5(1) of TASA? The platform populates BAS fields G1-G20, W1-W5, T1-T9, and F1-F4 automatically.
 
-2. If SBR2 lodgment is implemented (currently sandbox-only, user-initiated), does the act of transmitting a user-reviewed and approved BAS to the ATO via SBR2 on the user's behalf constitute providing a "BAS service" under s90-10?
+2. SBR submission is disabled in the current build. If any future SBR2 transmission is proposed, would transmitting a user-reviewed and approved BAS to the ATO on the user's behalf constitute a BAS service under s90-10, and what registrations or arrangements would be required?
 
-3. Does the AI compliance chatbot -- which answers natural language questions about tax obligations using Claude API with a factual-only system prompt and mandatory "general information only, not tax advice" disclaimer -- constitute providing a "tax agent service" by virtue of providing information that users "can reasonably be expected to rely on" for satisfying tax obligations (s90-5(1)(c))?
+3. The AI tax-facing assistant is disabled by default. If enabled, could its use of organisation financial context and responses to user-specific tax questions constitute a tax agent service under s90-5(1)(c)? A factual-only system prompt and disclaimer should not be assumed to determine the outcome.
 
 4. Does the ClearLearn education module (20 courses across 4 modules covering tax debt prevention, platform mastery, tax fundamentals, and compliance best practices) create a risk of being characterised as providing tax agent services, given that it educates users on how to satisfy tax obligations?
 
@@ -258,7 +258,7 @@ Internal preliminary conclusion: ClearCompliance is a software tool within the m
 
 ### 6.5 Mitigation Strategies if Unfavourable
 
-1. **Restrict BAS features:** Remove automated BAS field population; provide only data export for use in ATO-approved software
+1. **Restrict BAS features:** If counsel concludes automated BAS field population creates an unacceptable TASA/TPB risk, consider limiting the product to data export for use in software registered with the ATO for the relevant service
 2. **Require agent intermediary:** Mandate that all BAS preparation be reviewed and approved by a registered BAS agent before any output is generated (enforce agent role in RBAC)
 3. **Register as BAS agent:** Apply for BAS agent registration with the TPB (requires meeting competency, fit-and-proper, and professional indemnity insurance requirements)
 4. **Partner with registered agents:** Position ClearCompliance exclusively as a tool supplied to registered agents (B2B model), not directly to taxpayers
@@ -347,7 +347,7 @@ Fee arrangements should be agreed on a fixed-fee or capped-fee basis where possi
 
 ### 8.3 Sequencing
 
-Opinions A1, A2, and A3 should be commissioned simultaneously from Firm 1, as the payment and trust account analysis is shared across all three. Opinion A4 can be commissioned in parallel from Firm 2.
+Commission opinions based on the features actually proposed for release. Payment and trust-account functions are currently disabled or simulation-only; any historic prototype or future roadmap feature should be analysed separately from the current product. The engagement sequence and firms remain to be selected.
 
 ---
 
@@ -360,14 +360,14 @@ For each opinion, ClearCompliance expects the following deliverables:
 | Element | Requirement |
 |---------|-------------|
 | Format | Signed letter of advice on firm letterhead |
-| Addressee | ClearCompliance Pty Ltd (and any nominated third parties, e.g., insurers, investors) |
+| Addressee | [Verified sole-trader legal name and ABN], trading as ClearCompliance if applicable; no third-party reliance unless expressly agreed |
 | Scope | Clear statement of the questions addressed and any assumptions or qualifications |
 | Analysis | Detailed analysis of each question against the relevant legislation, including reference to case law, regulatory guidance, ASIC/APRA/TPB/AUSTRAC interpretive decisions, and industry practice |
 | Conclusion | Clear "yes/no/qualified" answer to each question posed |
 | Conditions | Any conditions or limitations on the conclusion (e.g., "provided the platform continues to operate as described") |
 | Risk assessment | Assessment of residual regulatory risk for each feature analysed |
 | Recommendations | Practical recommendations for maintaining or strengthening the platform's regulatory position |
-| Reliance | Statement on who may rely on the opinion (ClearCompliance, its directors, nominated third parties) |
+| Reliance | State the verified contracting party and any expressly authorised reliance parties; do not assume a company or directors exist |
 
 ### 9.2 Secondary Deliverable: Remediation Guidance (if applicable)
 
@@ -389,18 +389,16 @@ Counsel should be available for:
 
 ## 10. Related Internal Documents
 
-| Document | ID | Location |
-|----------|----|----------|
-| AFSL Applicability Opinion (internal) | AFSL-001 | `docs/legal/AFSL_APPLICABILITY_OPINION.md` |
-| AML/CTF Risk Assessment (internal) | AML-001 | `docs/legal/AML_CTF_RISK_ASSESSMENT.md` |
-| TASA Applicability Assessment (internal) | TASA-001 | `docs/legal/TASA_2009_APPLICABILITY_ASSESSMENT.md` |
-| Terms of Use | TOU-001 | `docs/legal/TERMS_OF_USE.md` |
-| Legal Requirements Guide | LRG-001 | `docs/legal/LEGAL_REQUIREMENTS_GUIDE.md` |
-| Privacy Impact Assessment | PIA-001 | `docs/compliance/privacy-impact-assessment.md` |
-| Legislative Compliance Audit | N/A | `docs/compliance/LEGISLATIVE_COMPLIANCE_AUDIT_2026-02-24.md` |
-| Persona Cross-Reference Plan | N/A | `docs/assessments/PERSONA_CROSS_REFERENCE_AND_IMPROVEMENT_PLAN.md` |
-
----
+| Document | Current status | Location |
+|----------|----------------|----------|
+| TASA / TPB remediation record | Working draft; not legal advice | `docs/governance/TASA_TPB_REMEDIATION.md` |
+| DSP OSF mapping | Internal draft; not independently verified | `docs/compliance/dsp-osf-mapping.md` |
+| Privacy policy | Internal draft; not approved for publication | `docs/governance/privacy-policy.md` |
+| Privacy Impact Assessment | Review status must be confirmed | `docs/compliance/privacy-impact-assessment.md` |
+| Legal disclaimer and trial terms | Draft UI text; not approved for use | `apps/webapp/src/pages/legal/LegalPage.tsx` |
+| NDA template | Template only; party identity and IP rights must be verified | `docs/legal/NDA_TEMPLATE.md` |
+| Prior AFSL / AML / TASA assessments | Not located in current branch; retrieve and verify before relying on them | Not available in current branch |
+| Separate ATO DSP pack TASA boundary document | Located on a separate documentation branch; merge/review before use | `docs/ato-dsp-pack/13_TPB_AND_TAX_SERVICE_BOUNDARIES.md` |
 
 ## 11. Contact
 
@@ -415,11 +413,11 @@ Counsel should be available for:
 
 ## 12. Confidentiality
 
-This brief and all materials provided to counsel are confidential and subject to legal professional privilege. The internal legal assessments (AFSL-001, AML-001, TASA-001) are expressly provided for the purpose of obtaining legal advice and are not to be disclosed to any third party without ClearCompliance's written consent.
+This draft and related materials should be handled confidentially. Legal professional privilege must be assessed by the retained solicitor in the circumstances; it is not created merely by marking this document privileged. Internal issue-spotting documents are supplied for review and must not be described as legal advice or a concluded legal position.
 
 Counsel engaged under this brief will be required to sign a mutual NDA covering all platform technical details, business information, and assessment documents disclosed during the engagement.
 
 ---
 
-*External Legal Engagement Brief v1.0 -- ClearCompliance Pty Ltd*
+*External Legal Engagement Brief — draft for prospective counsel; operator identity to be confirmed*
 *Document ID: ELB-001*

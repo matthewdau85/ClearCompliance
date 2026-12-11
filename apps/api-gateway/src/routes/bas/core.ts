@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -47,7 +47,7 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
           type: 'object',
           properties: {
             periodId: { type: 'string' },
-            autoPayOnLodge: { type: 'boolean', default: true },
+            autoPayOnLodge: { type: 'boolean', default: false },
           },
           required: ['periodId'],
         },
@@ -391,7 +391,7 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
             auth.organisationId,
             periodId,
             auth.userId,
-            autoPayOnLodge ?? true,
+            autoPayOnLodge ?? false,
             request.id,
           );
           results.push({ periodId, status: 'success', basReturn });

@@ -14,13 +14,15 @@
 # ATO Engagement Guide for ClearCompliance
 
 > **Document type:** Strategic & regulatory guidance
-> **Last updated:** 2026-02-28
-> **Status:** Research complete; actionable
+> **Last updated:** 30 November 2026
+> **Status:** Internal draft — official ATO source check completed; legal and product-specific review still required
 > **Audience:** Founders, legal counsel, product & engineering leads
 
 ---
 
 ## Table of Contents
+
+> **Current product status (30 November 2026):** The proposed applicant is a sole trader; legal name, ABN, business name, IP owner and authority to apply must be verified. No DSP registration, EVTE Product ID, production credentials, whitelist or Product Register listing has been confirmed. SBR endpoints are disabled in the current build. This guide is a planning document, not an ATO approval, legal opinion or proof of compliance.
 
 1. [ATO Digital Service Provider (DSP) Program](#1-ato-digital-service-provider-dsp-program)
 2. [ATO Product Register](#2-ato-product-register)
@@ -41,31 +43,33 @@
 
 The ATO Digital Service Provider (DSP) program is the formal registration pathway for software vendors who want to connect their products to ATO systems. The ATO uses this program to ensure that software interacting with its infrastructure meets security, data-integrity, and technical standards.
 
-Any commercial software product that transmits taxation, superannuation, or registry data to the ATO --- whether BAS lodgment, STP payroll reporting, or tax return submission --- must be registered through this program.
+The DSP OSF applies to products or services that perform a functional role in the supply chain for transmitting taxation, accounting, payroll, business registry or superannuation data through ATO digital services. This includes products that read, store, modify or route relevant data connected directly to ATO services or indirectly through an SSP or gateway, and some products that produce CSV files. Confirm the exact scope for this product with the DPO; do not assume every tax-related application is automatically in scope.
 
 ### Requirements
 
 | Requirement | Detail |
 |---|---|
-| **DSP Registration** | Register via Online Services for DSPs at [softwaredevelopers.ato.gov.au](https://softwaredevelopers.ato.gov.au/getting_started). Requires a myGovID (Basic or Standard). |
+| **DSP Registration** | Register via Online Services for DSPs at [softwaredevelopers.ato.gov.au](https://softwaredevelopers.ato.gov.au/getting_started). Requires a myID digital identity and appropriate RAM authorisation for Online services for DSPs. |
 | **Operational Security Framework (OSF)** | Complete and submit the DSP OSF Security Questionnaire with supporting evidence. Covers encryption, access control, vulnerability management, incident response, and data handling. |
-| **TLS 1.3** | From 31 January 2026, all software interacting with ATO systems **must** use TLS 1.3 (not 1.2). See [ATO TLS guidance](https://www.ato.gov.au/online-services/ato-digital-wholesale-services/transport-layer-security-tls-version-1-3). |
+| **Transport security** | Verify the current TLS version, transition dates and endpoint requirements in the live ATO DSP specifications before implementation. Historical transition dates are not proof of deployed compliance. |
 | **Conformance Testing** | Pass testing in the External Vendor Testing Environment (EVTE) for each product/service you register. |
 | **Terms and Conditions** | Accept ATO's DSP terms before whitelisting for production access. |
 
 ### ClearCompliance Relevance
 
-ClearCompliance needs DSP registration to:
+Given the current architecture and intended tax/accounting/payroll data functions, ClearCompliance is likely to fall within DSP OSF scope if it performs a functional role in the ATO digital-services supply chain. Confirm the exact product/service scope with the DPO. Any ATO transmission requires the applicable registration and approvals. The current build has no confirmed DSP registration, EVTE Product ID, production credentials or whitelist, and all SBR routes are disabled.
+
+If and when approved, the product may seek to:
 
 - Lodge BAS (Activity Statements) electronically via SBR
 - Submit STP Phase 2 payroll events
 - Interact with any ATO digital wholesale service
 
-Without DSP registration, ClearCompliance can **prepare** BAS and STP data, generate XML, and display calculations --- but it **cannot transmit** directly to the ATO.
+The current product can prepare and record BAS information for manual lodgment. Prototype XML-generation code is not evidence of SBR conformance. ClearCompliance cannot transmit to the ATO; SBR functionality is disabled.
 
 ### Legal Status
 
-**Completely legal and actively encouraged by the ATO.** The ATO has a dedicated Digital Partnership Office (DPO) specifically to support software developers through this process. There are over 700 registered DSPs in Australia.
+The ATO provides a Digital Partnership Office (DPO) to support software developers. Whether a particular service is in scope and which requirements apply must be confirmed with the DPO and assessed by specialist counsel. Registration does not resolve TASA/TPB questions.
 
 ### How to Apply
 
@@ -91,20 +95,14 @@ Without DSP registration, ClearCompliance can **prepare** BAS and STP data, gene
 
 ### What It Is
 
-The ATO Product Register is a publicly searchable directory of commercially available software products that have:
-
-1. Met the DSP Operational Security Framework requirements
-2. Been authorised to transact with ATO digital wholesale services
-3. Completed conformance testing
-
-The register is available at [softwaredevelopers.ato.gov.au/product-register](https://softwaredevelopers.ato.gov.au/product-register) and is used by tax practitioners, accountants, bookkeepers, and businesses to find ATO-compatible software.
+The ATO describes the Product Register as a randomised list of commercially available software products that have met DSP OSF security requirements and are authorised to use ATO digital wholesale services. The ATO expressly states it does not recommend or endorse listed products and does not guarantee the accuracy of vendor-supplied descriptions. The register is available at [softwaredevelopers.ato.gov.au/product-register](https://softwaredevelopers.ato.gov.au/product-register).
 
 ### Benefits of Being Listed
 
-- **Credibility:** Practitioners trust products on the register because they know the ATO has verified technical and security compliance.
-- **Visibility:** Tax agents and BAS agents actively search the register when recommending software to clients.
+- **Transparency:** users can check whether a product is listed and authorised for relevant ATO digital wholesale services; listing is not a recommendation or suitability guarantee.
+- **Visibility:** a listing can make product information discoverable; do not imply the ATO validates vendor descriptions.
 - **Competitive parity:** Competitors like Xero, MYOB, and QuickBooks are all listed. Not being listed is a significant disadvantage.
-- **Required for lodgment:** You cannot lodge to ATO production systems without being registered.
+- **Production access:** requires completion of the applicable DSP, OSF, product/service testing, terms and whitelisting stages. Product Register listing is not a substitute for those steps.
 
 ### Requirements
 
@@ -118,7 +116,7 @@ The register is available at [softwaredevelopers.ato.gov.au/product-register](ht
 
 ### ClearCompliance Relevance
 
-ClearCompliance is already building to SBR specifications (XML generation for Activity Statements is implemented). Achieving Product Register listing is a natural next step once DSP registration and conformance testing are complete. This is a **high-priority** commercial milestone.
+Prototype SBR/XML code exists but has not been demonstrated through EVTE or production verification. SBR endpoints are disabled in the current build. Product Register listing is a future outcome only after the applicable DSP registration, OSF, product/service testing, production verification and whitelist stages are completed. No go-live date or eligibility is assumed.
 
 ### DO / DON'T
 
@@ -274,22 +272,22 @@ This section is critical for marketing, sales, and product teams. Violations can
 
 > **Law:** Australian Consumer Law (Schedule 2, Competition and Consumer Act 2010), ss 18, 29
 
-The ATO does not "endorse" or "certify" software products. Being on the Product Register means you have met technical and security requirements --- it does **not** mean the ATO recommends your product over others.
+The ATO states that it does not approve, accredit or endorse specific products. It confirms compliance with the requirements for using ATO digital wholesale services. Specific product/service conformance or certification steps may apply. A Product Register listing does **not** mean the ATO recommends the product or validates the vendor's description.
 
 | NEVER Say | Instead Say |
 |---|---|
-| "ATO-certified software" | "Registered on the ATO Product Register" |
-| "ATO-endorsed" | "Meets ATO DSP Operational Security Framework requirements" |
+| "ATO-certified software" | "Listed on the ATO Product Register" — only after the actual listing is confirmed |
+| "ATO-endorsed" | "Meets applicable DSP OSF requirements" — only after the requirements are actually met and confirmed |
 | "Recommended by the ATO" | "Authorised to transact with ATO digital services" |
-| "Official ATO partner" | "Registered Digital Service Provider" |
+| "Official ATO partner" | "Registered Digital Service Provider" — only after DSP registration is confirmed |
 
-The ATO Product Register itself states it is a "randomised list" --- specifically to avoid implying preference.
+The ATO Product Register describes itself as a randomised list and expressly disclaims recommendation or endorsement.
 
 ### 5.2 Cannot Lodge on Behalf of Clients Without Tax Agent Registration
 
 > **Law:** Tax Agent Services Act 2009 (Cth), ss 50-5, 50-10
 
-Lodging a tax return, BAS, or other tax document **on behalf of** a client for a fee is a **tax agent service**. Only individuals or entities registered with the **Tax Practitioners Board (TPB)** can provide tax agent services.
+Whether a workflow is a tax agent service or BAS service depends on the statutory definitions, the nature of the service and applicable exceptions. Do not rely on a disclaimer or user click-through. Obtain specialist TPB/TASA advice on the actual product and commercial workflow before offering personalised advice, representation or lodgment.
 
 ClearCompliance is a **software tool** used by registered practitioners. It does not itself lodge "on behalf of" anyone --- it provides the mechanism through which a registered agent or the taxpayer themselves submits their data.
 
@@ -413,7 +411,7 @@ This is the recommended order of operations for ClearCompliance's ATO engagement
 |---|---|---|
 | 10 | **Submit completed OSF Questionnaire** with evidence | Online Services for DSPs portal |
 | 11 | **Complete production verification** | Coordinated with DPO |
-| 12 | **Get listed on ATO Product Register** | Automatic for commercial products that complete the process |
+| 12 | **Confirm Product Register listing** | Only after ATO confirms applicable requirements and the product is actually listed |
 
 #### Phase 4: Ongoing Engagement (Continuous)
 

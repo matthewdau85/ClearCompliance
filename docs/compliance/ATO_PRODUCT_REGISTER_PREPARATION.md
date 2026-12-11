@@ -11,28 +11,25 @@
 >
 # ATO Product Register Preparation
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** New document
+> **ATO source check:** 30 November 2026 | **Codebase:** current branch | **Status:** Internal planning draft — no DSP approval or product listing
 
 **Document ID:** APR-001
 **Version:** 1.0
-**Classification:** Internal
-**Owner:** Compliance Lead / Engineering Lead
-**Approved By:** Executive Leadership
-**Effective Date:** 2026-02-24
-**Next Review:** 2026-08-24
+**Classification:** Internal — draft only
+**Owner:** To be appointed
+**Approved By:** Not approved
+**Effective Date:** Not effective — planning draft
+**Next Review:** Before any ATO DSP application
 
 ---
 
 ## 1. Purpose
 
-This document prepares ClearCompliance Pty Ltd for formal registration on the ATO Product Register as a recognised Digital Service Provider (DSP) product. Registration on the ATO Product Register is a prerequisite for:
+This is an internal readiness plan for a proposed sole-trader applicant. No company has been registered for this project, and the operator's legal name, ABN, registered business name, IP ownership and authority to apply must be verified before submission. ClearCompliance is a product name, not a legal entity.
 
-- Accessing ATO production APIs (Standard Business Reporting)
-- Being listed as a recognised tax and BAS software product
-- Enabling clients to lodge BAS, PAYG withholding summaries, and other obligations directly to the ATO through the ClearCompliance platform
-- Marketing the platform as "ATO-registered" or "ATO-recognised" software
+The ATO Product Register is a transparency listing for commercially available products that have met applicable DSP Operational Security Framework (OSF) requirements and are authorised to use relevant ATO digital wholesale services. The ATO expressly does not recommend or endorse listed products. Product Register listing is not the first step to access the non-live test environment and must not be described as ATO endorsement, accreditation or a guarantee of product suitability.
 
-Without Product Register listing, ClearCompliance can prepare BAS and calculate tax obligations, but cannot electronically lodge with the ATO or access ATO production data services.
+The current sequence is to register through Online services for DSPs, obtain access to specifications and the non-live EVTE, register the product/services, complete applicable OSF and conformance requirements, accept the relevant terms, complete production verification and obtain required whitelisting. Product Register listing follows the applicable ATO process. ClearCompliance currently has no confirmed DSP registration, EVTE Product ID, production credentials, production whitelist or Product Register listing. All SBR routes are disabled in this build.
 
 ---
 
@@ -40,28 +37,23 @@ Without Product Register listing, ClearCompliance can prepare BAS and calculate 
 
 ### 2.1 What Is the Product Register
 
-The ATO Product Register is the ATO's official directory of software products approved for electronic interaction with ATO systems. Products on the register have demonstrated:
+The ATO describes the Product Register as a randomised list of commercially available products that have met DSP OSF security requirements and are authorised to use ATO digital wholesale services. ATO states that it does not recommend or endorse products on the register or guarantee the accuracy of vendor-supplied descriptions. Product/service-specific conformance and production requirements must be checked separately.
 
-- Compliance with ATO technical and security requirements
-- Correct implementation of SBR (Standard Business Reporting) messaging
-- Successful completion of ATO conformance testing
-- Adequate operational security posture (DSP OSF compliance)
+### 2.2 Potential Product Functionality (not official ATO category labels)
 
-### 2.2 Product Categories
+The following describes possible product functionality only; it does not assert that these are official ATO register categories. The exact product/service scope must be confirmed with the Digital Partnership Office:
 
-ClearCompliance will seek registration in the following ATO Product Register categories:
-
-| Category | Description | ClearCompliance Capability |
+| Functionality | Description | Current project status |
 |----------|-------------|---------------------------|
-| **BAS Preparation** | Software that prepares Business Activity Statements | BAS preparation with G1-G20, W1-W5, T1-T9, F1-F4, 5A/5B, 6A/6B, 7C fields; manual override support; evidence packs |
-| **PAYGW Calculation** | Software that calculates PAYGW withholding amounts | NAT 1004 Schedule 1 coefficient-based calculator; 5 tax year plugins (AU 2021-2025); 9 tax types |
-| **Tax Record-Keeping** | Software that maintains tax records for compliance | Immutable ledger (8 entry types); cryptographic period snapshots; 7-year audit trail; evidence pack generation |
+| **BAS Preparation** | Software that prepares Business Activity Statements | Prototype BAS preparation code exists; field coverage, calculations, evidence controls and production suitability require independent verification |
+| **PAYGW Calculation** | Software that calculates PAYGW withholding amounts | Tax calculation code exists; supported tax years, current ATO rates, edge cases and calculations require current independent verification |
+| **Tax Record-Keeping** | Software that maintains tax records for compliance | Ledger and evidence-pack code exists; immutability, retention, deletion and audit controls are not independently verified |
 
 ### 2.3 Registration Benefits
 
-- **Production API access**: SBR/SBDM connectivity for electronic BAS lodgment
-- **Market credibility**: Listed on ato.gov.au as recognised software
-- **Client confidence**: Businesses and BAS agents can verify registration status
+- **Production API access**: only after applicable DSP registration, OSF, product/service registration, testing, production verification, terms and whitelisting
+- **Transparency**: listing on the ATO Product Register after the applicable requirements are met; not an ATO recommendation or endorsement
+- **Client transparency**: users can verify whether a product is listed; listing does not guarantee suitability or validate the vendor's product description
 - **Competitive parity**: Major competitors (Xero, MYOB, Reckon) are registered
 
 ---
@@ -72,20 +64,20 @@ ClearCompliance will seek registration in the following ATO Product Register cat
 
 | # | Prerequisite | Status | Evidence / Notes |
 |---|-------------|--------|------------------|
-| 1 | DSP Operational Security Framework self-assessment completed | **DONE** | `docs/compliance/dsp-osf-mapping.md` (DSP-001) — all domains assessed, compliant |
-| 2 | DSPANZ SSAM self-assessment completed | **DONE** | `docs/compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md` (SSAM-001) — all 8 domains PASS |
-| 3 | Provider certification readiness confirmed | **DONE** | `docs/compliance/PROVIDER_CERTIFICATION_READINESS.md` (PCR-001) — 17 connectors assessed |
-| 4 | Information Security Policy documented | **DONE** | `docs/governance/information-security-policy.md` (ISP-001) |
-| 5 | Incident Response Plan documented | **DONE** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (IRP-001) |
-| 6 | Data Breach Response Plan documented | **DONE** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (included) |
-| 7 | Privacy Impact Assessment completed | **DONE** | `docs/compliance/privacy-impact-assessment.md` |
-| 8 | ISMS Scope Statement defined | **DONE** | `docs/compliance/ISMS_SCOPE_STATEMENT.md` |
+| 1 | DSP Operational Security Framework self-assessment completed | **NOT VERIFIED** | `docs/compliance/dsp-osf-mapping.md` (DSP-001) — internal draft only; all domains not independently verified |
+| 2 | DSPANZ SSAM self-assessment completed | **NOT VERIFIED** | `docs/compliance/DSPANZ_SSAM_SELF_ASSESSMENT.md` (SSAM-001) — internal draft only; no independent assessment or certification |
+| 3 | Provider certification readiness confirmed | **NOT VERIFIED** | `docs/compliance/PROVIDER_CERTIFICATION_READINESS.md` (PCR-001) — evidence and connector status require independent verification |
+| 4 | Information Security Policy documented | **NOT VERIFIED** | `docs/governance/information-security-policy.md` (ISP-001) |
+| 5 | Incident Response Plan documented | **NOT VERIFIED** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (IRP-001) |
+| 6 | Data Breach Response Plan documented | **NOT VERIFIED** | `docs/governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md` (included) |
+| 7 | Privacy Impact Assessment completed | **NOT VERIFIED** | `docs/compliance/privacy-impact-assessment.md` |
+| 8 | ISMS Scope Statement defined | **NOT VERIFIED** | `docs/compliance/ISMS_SCOPE_STATEMENT.md` |
 
 ### 3.2 Security Certification
 
 | # | Prerequisite | Status | Notes |
 |---|-------------|--------|-------|
-| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | SOC 2 Type I engagement planned; see `docs/compliance/SOC2_READINESS_ASSESSMENT.md`. ISO 27001 gap assessment completed (`docs/compliance/iso27001-gap-assessment.md`). ATO accepts either as evidence of security posture. |
+| 9 | Independent security certification (SOC 2 Type II or ISO 27001) | **PENDING** | No independent SOC 2 or ISO 27001 certification has been confirmed. Readiness/gap documents are internal planning only. Do not assume SOC 2 or ISO 27001 substitutes for the DSP OSF; confirm acceptable evidence with the DPO. |
 | 10 | Penetration test completed by qualified assessor | **PENDING** | Process defined in `docs/governance/penetration-testing-process.md`. Must be completed before production deployment. |
 
 ### 3.3 Technical Implementation
@@ -102,7 +94,7 @@ ClearCompliance will seek registration in the following ATO Product Register cat
 
 | # | Prerequisite | Status | Notes |
 |---|-------------|--------|-------|
-| 16 | ATO conformance test environment access | **PENDING** | Access via ATO Software Developers programme. Requires accepted DSP application. |
+| 16 | ATO conformance test environment access | **PENDING** | Register through Online services for DSPs to obtain the relevant non-live test environment access; confirm current access steps with the DPO. |
 | 17 | Conformance test execution — BAS preparation | **PENDING** | Test BAS preparation against ATO-provided test scenarios with expected outcomes. |
 | 18 | Conformance test execution — BAS lodgment | **PENDING** | End-to-end test: prepare BAS → lodge via SBR → receive acknowledgement. |
 | 19 | User acceptance testing sign-off | **PENDING** | Internal UAT with ATO test data; stakeholder sign-off before production submission. |
@@ -114,7 +106,7 @@ ClearCompliance will seek registration in the following ATO Product Register cat
 | 20 | Production infrastructure deployed | **PENDING** | AWS architecture defined (Terraform/ECS Fargate). Production deployment pending. |
 | 21 | Monitoring and alerting operational | **PENDING** | CloudWatch, Pino, Sentry defined; requires production activation. |
 | 22 | Support process documented | **PENDING** | Client support process for ATO lodgment issues, error resolution, and escalation. |
-| 23 | Data retention compliance confirmed | **DONE** | 7-year retention for tax records; immutable ledger entries; see `docs/governance/data-retention-policy.md`. |
+| 23 | Data retention compliance confirmed | **NOT VERIFIED** | Retention period and technical enforcement are not verified. Do not claim seven-year compliance until the legal basis, deletion controls and backups are assessed. |
 
 ---
 
@@ -194,12 +186,12 @@ SBR is the ATO's standard for electronic business-to-government reporting. Clear
 
 | Component | Status | Gap |
 |-----------|--------|-----|
-| BAS preparation engine | **DONE** | Calculates all BAS fields; manual overrides for 14 fields; evidence packs |
-| BAS lodgment workflow | **DONE** (internal) | DRAFT → REVIEWED → LODGED → PAID workflow; but lodgment is currently mock/manual |
+| BAS preparation engine | **Prototype — not independently verified** | Field coverage and calculations require tax-specialist review and passing tests |
+| BAS lodgment workflow | **Manual confirmation only** | Users lodge separately; SBR routes are disabled; no ATO submission occurs |
 | SBR2 message generation | **PENDING** | Must implement XML message builder conforming to SBR2 Activity Statement taxonomy |
 | M2M certificate handling | **PENDING** | Must implement certificate storage, loading, and mutual TLS |
 | ATO response processing | **PENDING** | Must parse acknowledgement, validation error, and business error responses |
-| Outbound payment to ATO | **DONE** (mock) | PayTo → BPAY → NPP → EFT routing; `OutboundPaymentService`; production gateway pending |
+| Outbound payment to ATO | **Disabled — prototype/simulation only** | Automatic BAS payment is disabled; no customer funds are transferred or ATO payment initiated |
 
 ---
 
@@ -267,7 +259,7 @@ This timeline aligns with the ClearCompliance Unified Gap Remediation Plan and P
 |---|------|-----------|--------|------------|
 | R1 | ATO rejects registration due to insufficient security certification | Medium | High | Pursue SOC 2 Type I as minimum; ISO 27001 gap assessment already completed; maintain comprehensive policy documentation |
 | R2 | SBR2 implementation takes longer than estimated | Medium | High | Allocate buffer time; engage with ATO developer support early; review SBR2 reference implementations |
-| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | 2,853+ tests validate calculations; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
+| R3 | ATO conformance testing reveals calculation discrepancies | Low | High | Historical test count is not evidence of current passing tests or tax-calculation accuracy; 5 tax year plugins with comprehensive edge cases; reconcile against ATO test scenarios early |
 | R4 | ATO processing delays extend timeline | Medium | Medium | Apply early; maintain regular contact with ATO liaison; prepare all documentation in advance |
 | R5 | Security certification cost exceeds budget | Medium | Medium | Obtain quotes from multiple SOC 2 auditors; consider ISO 27001 if more cost-effective; budget $20-50K |
 | R6 | Production deployment not ready when ATO grants access | Low | High | Parallel-track infrastructure and ATO registration; Terraform IaC already defined |
@@ -275,9 +267,9 @@ This timeline aligns with the ClearCompliance Unified Gap Remediation Plan and P
 
 ---
 
-## 9. Current Platform Capabilities (Registration Evidence)
+## 9. Prototype Capabilities Requiring Independent Evidence
 
-The following platform capabilities provide evidence of ClearCompliance's readiness for ATO Product Register categories:
+The following prototype capabilities are identified for future assessment. Their existence in source code does not establish OSF compliance, SBR conformance, tax accuracy, security effectiveness or production readiness.
 
 ### 9.1 BAS Preparation
 
@@ -296,7 +288,7 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 | NAT 1004 Schedule 1 | Coefficient-based calculator using ATO-published rates |
 | 5 tax year plugins | AU 2021, 2022, 2023, 2024, 2025 — each with 9 tax types (including Medicare Levy) |
 | 9 tax types | PAYGW, GST, Super, FBT, PAYGI, FTC, WET, LCT, Medicare Levy |
-| 2,853+ automated tests | Comprehensive test coverage including edge cases and rounding |
+| Historical test count only; current passing CI status is not established | Comprehensive test coverage including edge cases and rounding |
 
 ### 9.3 Tax Record-Keeping
 
@@ -304,7 +296,7 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 |-----------|---------|
 | Immutable ledger | Append-only with Prisma middleware enforcement; 8 entry types |
 | Cryptographic snapshots | SHA-256 hash chain for period integrity |
-| 7-year audit trail | Immutable audit log; data retention policy aligned with ATO requirements |
+| Retention and audit trail | Technical enforcement and legal retention basis not independently verified |
 | Multi-tenant isolation | AsyncLocalStorage + Prisma middleware on 30+ models |
 | Role-based access | 6 roles, 49 capabilities, enforced at API level |
 
@@ -312,16 +304,16 @@ The following platform capabilities provide evidence of ClearCompliance's readin
 
 ## 10. Post-Registration Obligations
 
-Once listed on the ATO Product Register, ClearCompliance must maintain:
+If the product is later listed and authorised for relevant ATO services, the operator must maintain:
 
 | Obligation | Frequency | Owner |
 |-----------|-----------|-------|
-| Annual DSP OSF self-assessment | Annually | Compliance Lead |
-| Security certification renewal | Per certification cycle (SOC 2: annual; ISO 27001: 3-year with annual surveillance) | CISO |
-| ATO conformance re-testing (if required) | As required by ATO (typically on SBR specification changes) | Engineering Lead |
-| Incident notification to ATO | Within 72 hours of any breach affecting ATO data or SBR connectivity | CISO |
-| Product change notification | When significant platform changes affect ATO interactions | Engineering Lead |
-| Annual review of Product Register listing | Annually | Compliance Lead |
+| Annual DSP OSF self-assessment | Annually | To be appointed |
+| Security certification renewal | Per certification cycle, if obtained | To be appointed |
+| ATO conformance re-testing (if required) | As required by ATO | To be appointed |
+| Incident notification to ATO | As required by applicable ATO terms and incident rules | To be appointed |
+| Product change notification | As required by applicable ATO terms | To be appointed |
+| Annual review of Product Register listing | As required by current ATO process | To be appointed |
 
 ---
 
@@ -340,4 +332,16 @@ Once listed on the ATO Product Register, ClearCompliance must maintain:
 
 ---
 
-*ClearCompliance Pty Ltd — ATO Product Register Preparation APR-001 v1.0*
+*ClearCompliance — ATO Product Register Preparation APR-001 v1.0 — internal draft, not approved*
+
+
+## Official ATO references checked 30 November 2026
+
+- [Getting started with ATO digital services](https://softwaredevelopers.ato.gov.au/getting_started)
+- [DSP Operational Security Framework](https://softwaredevelopers.ato.gov.au/operational_framework)
+- [Scope of the DSP OSF](https://softwaredevelopers.ato.gov.au/operational_framework/scope-dsp-operational-security-framework)
+- [Meeting the requirements](https://softwaredevelopers.ato.gov.au/operational_framework/meeting-requirements)
+- [ATO Product Register](https://softwaredevelopers.ato.gov.au/product-register)
+- [DSP conditions of use](https://softwaredevelopers.ato.gov.au/usingourservices/dsp-conditions-use)
+
+> These links describe the ATO process; they do not establish that ClearCompliance has completed any stage.

@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -28,7 +28,7 @@ const SECTIONS = [
     icon: Scale,
     title: 'Disclaimer of Professional Advice',
     content: [
-      'ClearCompliance Pty Ltd (ABN XX XXX XXX XXX) is not a registered tax agent, BAS agent, financial adviser, or legal practitioner within the meaning of the Tax Agent Services Act 2009 (Cth), the Corporations Act 2001 (Cth), or the Legal Profession Uniform Law.',
+      '[DRAFT — ClearCompliance is a product name, not a registered company. No company has been registered for this project. The proposed operator is a sole trader; insert the verified legal name and ABN and confirm all professional registrations before publication. Do not hold out as a registered tax agent or BAS agent unless current TPB registration is verified.]',
       'Nothing in this software, its documentation, or any output it produces constitutes tax advice, financial advice, or legal advice. All information is provided for general compliance record-keeping and calculation purposes only.',
       'You should not act or refrain from acting on the basis of any information provided by this software without first obtaining advice from a suitably qualified professional.',
     ],
@@ -59,11 +59,11 @@ const SECTIONS = [
     icon: Ban,
     title: 'Limitation of Liability',
     content: [
-      'To the maximum extent permitted by law, ClearCompliance Pty Ltd, its directors, officers, employees, and agents:',
-      '- Exclude all warranties, representations, and guarantees (whether express, implied, or statutory) in relation to this software, including any warranty of merchantability, fitness for a particular purpose, or non-infringement',
-      '- Are not liable for any direct, indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use this software',
-      '- Are not liable for any penalties, interest charges (including the General Interest Charge), shortfalls, or other losses imposed by the ATO or any other authority',
-      '- Are not liable for any loss of data, business interruption, or loss of profits',
+      'To the maximum extent permitted by law, [INSERT VERIFIED LEGAL NAME OF THE OPERATOR] trading as ClearCompliance, if applicable:',
+      '- Excludes all warranties, representations, and guarantees (whether express, implied, or statutory) in relation to this software, to the extent permitted by law',
+      '- Is not liable for any direct, indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use this software, to the extent permitted by law',
+      '- Is not liable for any penalties, interest charges (including the General Interest Charge), shortfalls, or other losses imposed by the ATO or any other authority, to the extent permitted by law',
+      '- Is not liable for any loss of data, business interruption, or loss of profits, to the extent permitted by law',
       'This software is provided on an "as is" and "as available" basis. Nothing in these terms excludes or limits liability that cannot lawfully be excluded under the Australian Consumer Law (Schedule 2 of the Competition and Consumer Act 2010 (Cth)).',
     ],
   },
@@ -71,8 +71,8 @@ const SECTIONS = [
     icon: FileCheck,
     title: 'No Lodgment or Payment Guarantee',
     content: [
-      'This software does not lodge documents with the ATO on your behalf unless you have explicitly configured and authorised ATO integration via Standard Business Reporting (SBR) or another approved channel.',
-      'Even where ATO integration is configured, you must independently confirm that lodgments have been received and accepted by the ATO, and that payments have been processed and credited to your ATO account.',
+      'This software does not lodge BAS or STP documents with the ATO. SBR submission, credential, callback, queue and preview routes are disabled in the current build.',
+      'You must lodge separately through ATO Online services or a registered tax/BAS agent, and independently confirm any lodgment or payment with the ATO.',
       'We accept no responsibility for failed lodgments, rejected submissions, delayed payments, or any consequences thereof.',
     ],
   },
@@ -80,11 +80,11 @@ const SECTIONS = [
     icon: Lock,
     title: 'Privacy Policy (Trial)',
     content: [
-      '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR / PRIVACY PRACTITIONER REVIEW BEFORE USE. Confirm entity name, ABN, registered address, data-store regions and the current list of data processors before publishing. This is a working template, not legal advice and not a compliant policy as-is.]',
-      'Who we are: ClearCompliance Pty Ltd (ABN [INSERT]) of [registered office], the entity responsible for handling your personal information for the ClearCompliance trial.',
-      'This policy is written to align with the Privacy Act 1988 (Cth), the Australian Privacy Principles (APPs) and, where Tax File Numbers are involved, the Privacy (Tax File Number) Rule 2015. Because we handle (or may handle) TFNs, we treat ourselves as bound by the Act regardless of turnover.',
+      '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR / PRIVACY PRACTITIONER REVIEW BEFORE USE. Confirm operator legal name, ABN, business name, IP owner, privacy contact, data-store regions and the current list of data processors before publishing. This is a working template, not legal advice and not a compliant policy as-is.]',
+      '[DRAFT — Operator identity: insert the verified sole-trader legal name, ABN, registered business name (if any), business address and privacy contact. ClearCompliance is the product name only; it is not a registered company.]',
+      'This policy is written to align with the Privacy Act 1988 (Cth), the Australian Privacy Principles (APPs) and, where Tax File Numbers are involved, the Privacy (Tax File Number) Rule 2015. Treat TFN information as highly restricted. The precise application of the Privacy Act and TFN Rule must be confirmed for the actual operator and data flows; do not collect or process live TFNs during the trial.',
       'What we collect: account details (name, email, business name, ABN); the financial and payroll records you connect or enter (ledger entries, BAS/period figures, employee records); and usage/technical logs. During the trial you must use DUMMY / test Tax File Numbers only — do not enter real TFNs.',
-      'How TFNs are handled (APP 11 / TFN Rule): the application stores any TFN only in an encrypted form (AES-256-GCM) with a masked display value; it does not retain a plaintext TFN. Access is limited, audit-logged, and TFNs are not used or disclosed except as permitted by law. The plaintext TFN storage column has been deprecated and is being removed.',
+      'TFN handling: the current TFN data flows, storage, encryption, masking, access and deletion controls have not been independently verified. Do not enter real TFNs during the trial. Before any live TFN processing, complete a TFN Rule assessment and verify the end-to-end technical controls.',
       'Simulated-money trial: this is a trial. The product runs in a server-enforced simulation mode — no real money is moved, no real payments are made to the ATO, and no live lodgment to ATO production occurs. Banking/direct-debit authority is not exercised against real funds during the trial.',
       'Disclosure to third parties / cross-border (APP 8): we use service providers to operate the product. Depending on configuration these may include our hosting and database providers (confirm and pin to Australian regions for any real personal information), error monitoring, email delivery, and — only if you enable AI features — Anthropic (Claude API) in the United States. The AI feature sends your identified business financial information and any text you type to the USA; it does NOT send TFNs, but anything you type yourself is transmitted. AI features are OFF by default during the trial.',
       'Security, access and correction (APP 11/12/13): we apply encryption in transit and at rest for sensitive fields, access controls and audit logging. You may request access to, or correction of, your personal information by contacting us (see Contact). We will respond within a reasonable time.',
@@ -98,12 +98,12 @@ const SECTIONS = [
     title: 'Terms of Use (Trial)',
     content: [
       '[DRAFT — REQUIRES AUSTRALIAN SOLICITOR REVIEW BEFORE USE. Confirm governing-law State/Territory, entity details and consumer-law wording. Not legal advice; not enforceable boilerplate as-is.]',
-      'Acceptance: by creating an account or using ClearCompliance you agree to these Terms, the Trial Agreement below, and the Privacy Policy above.',
-      'Licence and acceptable use: we grant you a limited, non-exclusive, non-transferable, revocable licence to use the software for your own business compliance record-keeping during the trial. You must not misuse the service, attempt to breach security or tenant isolation, reverse engineer it, or use it to provide a tax-agent or BAS-agent service to third parties.',
-      'Not a registered agent / not advice: ClearCompliance is not a registered tax agent, BAS agent, financial adviser or legal practitioner. The software is a record-keeping and calculation tool only and does not provide tax, financial or legal advice (see the Disclaimer above). You remain responsible for all lodgments and payments to the ATO.',
+      '[DRAFT — These terms are not an operative offer or contract until the verified operator, IP owner, contact details and governing law are inserted and the documents are approved by an Australian solicitor.]',
+      'Licence and acceptable use: the verified IP owner or its authorised licensee may grant a limited, non-exclusive, non-transferable, revocable licence to use the software for business record-keeping during the trial. The grantor and scope of rights must be confirmed before these terms are used.',
+      '[DRAFT — No tax-agent or BAS-agent registration is asserted by this template. Confirm the operator's actual registration status and the legal character of all product features with Australian counsel before publication. The software does not lodge BAS/STP with the ATO in the current build.]',
       'Trial nature and no payments: during the trial the product operates in simulation mode and does not move real money or lodge to ATO production. The app takes no payment from you for the app itself; any separate ClearLearn course purchase is governed by its own checkout terms.',
       'Accounts and security: you are responsible for safeguarding your credentials and for activity under your account. Notify us promptly of any unauthorised use.',
-      'Intellectual property: we and our licensors own all rights in the software. No rights are granted except the limited licence above.',
+      'Intellectual property: the legal IP owner has not yet been verified. Insert the correct IP owner and confirm that the operator has authority to grant any software licence before publication or use.',
       'Suspension and termination: we may suspend or end your access (and the trial) at any time, including to protect the service or comply with law. You may stop using the service at any time.',
       'Consumer guarantees and liability: nothing in these Terms excludes, restricts or modifies any consumer guarantee or right under the Australian Consumer Law (Schedule 2, Competition and Consumer Act 2010 (Cth)) that cannot lawfully be excluded. Subject to that, the limitation of liability in the “Limitation of Liability” section above applies.',
       'Governing law: these Terms are governed by the laws of [State/Territory], Australia, and you submit to the non-exclusive jurisdiction of its courts.',
@@ -128,11 +128,11 @@ const SECTIONS = [
     icon: Mail,
     title: 'Contact',
     content: [
-      '[PLACEHOLDER — Insert your business contact details]',
-      'ClearCompliance Pty Ltd',
-      'ABN: XX XXX XXX XXX',
-      'Email: legal@clearcompliance.com.au',
-      'Address: [Registered office address]',
+      '[DRAFT — Insert verified sole-trader legal name, ABN, registered business name (if any), business address and monitored contact email before publication.]',
+      '[SOLE TRADER LEGAL NAME] (ABN [INSERT VERIFIED ABN]) trading as [REGISTERED BUSINESS NAME, IF ANY]',
+      'ABN: [INSERT VERIFIED SOLE-TRADER ABN]',
+      'Email: [INSERT VERIFIED LEGAL CONTACT EMAIL]',
+      'Address: [INSERT VERIFIED BUSINESS ADDRESS]',
     ],
   },
 ];
@@ -161,10 +161,10 @@ export function LegalPage() {
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
                 The Privacy Policy, Terms of Use and Trial Participation Agreement below are DRAFT
-                templates tailored to this trial (Australian jurisdiction, TFN/APP handling,
-                simulated money, not-advice positioning). They must be reviewed, completed (entity,
-                ABN, address, data-store regions, governing-law State) and approved by a qualified
-                Australian solicitor and privacy practitioner before any public signup. They are not
+                templates. The proposed operator is a sole trader and the legal name, ABN, registered
+                business name, IP owner, privacy contact, data-store regions and subprocessors remain
+                unconfirmed. They must be completed and reviewed by an Australian solicitor and
+                privacy practitioner before any public signup or collection of live personal data. They are not
                 legal advice and are not represented as legally compliant as-is.
               </p>
             </div>
@@ -210,7 +210,7 @@ export function LegalPage() {
       {/* Footer */}
       <div className="text-center py-8 border-t space-y-2">
         <p className="text-xs text-muted-foreground">
-          Last updated: February 2026. This document is a template only.
+          Last updated: 30 November 2026. Internal draft only; not effective or approved for publication.
         </p>
         <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
           Have this page reviewed by a qualified Australian solicitor before going live.
