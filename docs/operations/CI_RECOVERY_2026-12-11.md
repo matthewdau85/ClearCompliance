@@ -67,3 +67,18 @@ Build passed. Dependency, licence and secret scans passed; CodeQL analysis faile
 at upload because code scanning is not enabled for the private repository. Do not
 skip or soften that required gate. Repository capability/settings require separate
 verification; no paid feature or permission expansion is authorised by these fixes.
+
+## Handler continuation fix
+
+At 7e7e165, 46 API E2E checks passed, but the regulator resource query lost its
+tenant context when Fastify resumed after the async authentication hook. Each
+regulator handler now runs within a fresh isolated scope derived exclusively
+from validated regulatorAuth. General auth, token bootstrap restrictions and
+Prisma default-deny remain intact.
+
+A real Fastify injection regression fails without this fix and passes with it.
+It interleaves eight requests for two organisations, rejects forged tenant headers,
+checks the actual isolation middleware, verifies missing/invalid token rejection
+and confirms no unauthenticated resource query executes. Together with the existing
+tenant/bootstrap tests, 36 focused tests pass locally. Remote current-head Test,
+Build and Security and independent review remain required.

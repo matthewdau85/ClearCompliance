@@ -3,6 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import { regulatorAuthMiddleware, requireRegulatorAuth } from '../middleware/regulatorAuth.js';
 import { EvidenceService } from '../services/evidenceService.js';
+import { runWithTenantContext, setAccessLevel } from '../middleware/tenantIsolation.js';
 
 /**
  * Regulator Portal Routes
@@ -13,6 +14,16 @@ import { EvidenceService } from '../services/evidenceService.js';
 export async function regulatorRoutes(fastify: FastifyInstance) {
   fastify.addHook('onRoute', (routeOptions) => {
     routeOptions.config = { ...routeOptions.config, regulatorTokenAuth: true };
+    const handler = routeOptions.handler;
+    // Fastify may resume a handler outside the async authentication hook's store.
+    // Establish a fresh scope from validated auth, never from request headers.
+    routeOptions.handler = async function (request, reply) {
+      const auth = requireRegulatorAuth(request);
+      return runWithTenantContext(auth.organisationId, async () => {
+        setAccessLevel(null);
+        return handler.call(this, request, reply);
+      });
+    };
   });
 
   // Apply regulator auth middleware to all routes in this tree
