@@ -5,13 +5,12 @@
 /**
  * Multi-Persona Demo Seed (Trial)
  *
- * Seeds FOUR realistic demo businesses and populates each with a quarter
+ * Seeds THREE realistic demo businesses and populates each with a quarter
  * (Q1 2026) of GST + PAYGW activity so the Buffer Tracker and ATO Compliance
  * Calendar have something meaningful to show during the trial:
  *
  *   - sole-trader    Jordan Smith Consulting   (GST, no employees)
  *   - cafe           Corner Cafe Pty Ltd        (GST + PAYGW, 5 staff)
- *   - tradie         BuildRight Plumbing        (GST + PAYGW, 2 staff)
  *   - online-seller  PixelGoods Online          (GST, no employees)
  *
  * All data is synthetic and demo_-prefixed. Idempotent: safe to re-run.
@@ -43,7 +42,6 @@ const PERSONAS: Persona[] = [
     orgId: 'demo_org_soletrader',
   },
   { key: 'cafe', label: 'Corner Cafe Pty Ltd', orgId: 'demo_org_cafe' },
-  { key: 'tradie', label: 'BuildRight Plumbing', orgId: 'demo_org_tradie' },
   { key: 'online-seller', label: 'PixelGoods Online', orgId: 'demo_org_onlineseller' },
 ];
 
