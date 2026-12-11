@@ -999,14 +999,14 @@ test.describe('Responsive Layout', () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await navigateAndSettle(page, '/');
     for (const name of ['Home', 'Finance', 'Comply', 'Insights', 'More']) {
-      await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+      await expect(page.getByRole('tab', { name, exact: true })).toBeVisible();
     }
   });
 
   test('Finance tab opens its navigation sheet', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await navigateAndSettle(page, '/');
-    await page.getByRole('button', { name: 'Finance', exact: true }).click();
+    await page.getByRole('tab', { name: 'Finance', exact: true }).click();
     const drawer = page.getByRole('dialog');
     await expect(drawer.getByRole('link', { name: 'Periods', exact: true })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Transactions', exact: true })).toBeVisible();
@@ -1015,7 +1015,7 @@ test.describe('Responsive Layout', () => {
   test('mobile Finance navigation opens Periods', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await navigateAndSettle(page, '/');
-    await page.getByRole('button', { name: 'Finance', exact: true }).click();
+    await page.getByRole('tab', { name: 'Finance', exact: true }).click();
     await page.getByRole('dialog').getByRole('link', { name: 'Periods', exact: true }).click();
     await expect(page).toHaveURL('/periods');
     await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
