@@ -119,11 +119,14 @@ export {
 export {
   SgcCalculator,
   SgcCalculationError,
+  calculateSgcNominalInterestCents,
   type SgcInput,
   type SgcResult,
   type SgcConfig,
   type SgcEmployeeShortfall,
   type SgcEmployeeResult,
+  type SgcSingleShortfallInput,
+  type SgcSingleShortfallResult,
 } from './sgcCalculator.js';
 
 // Tax Facade (M10)
