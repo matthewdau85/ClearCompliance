@@ -1498,9 +1498,7 @@ export class ApiClient {
   }
 
   /** Public verification lookup — no auth needed. */
-  async verifyCertificate(
-    certificateNumber: string,
-  ): Promise<CertificateVerification> {
+  async verifyCertificate(certificateNumber: string): Promise<CertificateVerification> {
     return this.request('GET', `/learn/certificates/verify/${certificateNumber}`);
   }
 

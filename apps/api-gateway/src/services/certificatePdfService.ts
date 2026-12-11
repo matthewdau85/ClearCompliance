@@ -75,10 +75,9 @@ export function buildCertificatePdf(input: CertificatePdfInput): Promise<Buffer>
     doc.fontSize(12).font('Helvetica').fillColor('#333333');
     doc.text(`Certificate: ${input.certificateNumber}`, { align: 'center' });
     doc.text(`Issued: ${formatDate(input.issuedAt)}`, { align: 'center' });
-    doc.text(
-      input.expiresAt ? `Expires: ${formatDate(input.expiresAt)}` : 'No expiry recorded',
-      { align: 'center' },
-    );
+    doc.text(input.expiresAt ? `Expires: ${formatDate(input.expiresAt)}` : 'No expiry recorded', {
+      align: 'center',
+    });
     doc.text(scoreLine, { align: 'center' });
     doc.text(`Time spent: ${input.totalTimeMinutes} minutes`, { align: 'center' });
     doc.moveDown(2);
