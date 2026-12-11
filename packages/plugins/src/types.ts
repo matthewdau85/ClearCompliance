@@ -146,8 +146,20 @@ export interface GstConfig {
 export interface SuperConfig {
   /** SG rate as decimal (0.115 = 11.5%) */
   guaranteeRate: number;
-  /** Maximum contribution base per quarter in cents */
+  /**
+   * Maximum contribution base per quarter in cents.
+   * Retained for calculators that work quarterly. From 1 Jul 2026
+   * (Payday Super) the ATO base is ANNUAL — see
+   * `maxContributionBaseAnnualCents`; the quarterly figure is then
+   * annual / 4 and is only an equivalent, not a published quarterly cap.
+   */
   maxContributionBaseCents: number;
+  /**
+   * Maximum contribution base per income year in cents.
+   * Set for tax years from 2026-27, when the base became annual
+   * ($270,830 for 2026-27). Preferred over the quarterly figure when set.
+   */
+  maxContributionBaseAnnualCents?: number;
   /** ISO date when this rate becomes effective */
   effectiveFrom: string;
 }
@@ -293,6 +305,31 @@ export interface LctConfig {
  * FTL: Penalty unit applied per 28-day period (max 5 periods).
  * SGC: Nominal interest + admin fee per employee for late super.
  */
+/**
+ * New SGC regime (Payday Super, quarters starting on or after 1 Jul 2026).
+ *
+ * The old `sgcNominalInterestRate` / `sgcAdminFeePerEmployeeCents`
+ * fields above describe the OLD regime only (quarters ending on or
+ * before 30 Jun 2026). Do not read them as the current SGC.
+ *
+ * VDS / clean-history percentages below are SECONDARY-VERIFIED ONLY
+ * (blind-spot review, Part 1 §1, 29 Nov 2026) — do not present them
+ * as ATO-verified. A registered tax adviser must confirm them before
+ * this config is used for a real shortfall.
+ */
+export interface SgcNewRegimeConfig {
+  /** Administrative uplift before reductions, as a decimal (0.60 = 60%). */
+  adminUpliftBase: number;
+  /** Uplift reduction for a VDS lodged within 30 days of the QE day and before ATO assessment, in percentage points (0.40). */
+  vdsReduction: number;
+  /** Floor on the uplift after a VDS reduction, as a decimal (0.20 = 20%). */
+  vdsUpliftFloor: number;
+  /** Uplift reduction for a clean 24-month compliance history, in percentage points (0.20). */
+  cleanHistoryReduction: number;
+  /** New SGC is tax-deductible for post-1-July-2026 quarters. */
+  deductible: boolean;
+}
+
 export interface PenaltyConfig {
   /** Annual GIC rate as decimal (e.g. 0.1122 = 11.22%) */
   gicAnnualRate: number;
@@ -304,10 +341,19 @@ export interface PenaltyConfig {
   ftlPenaltyUnitDollars: number;
   /** Maximum number of 28-day FTL periods (typically 5) */
   ftlMaxPeriods: number;
-  /** SGC nominal interest rate as decimal (e.g. 0.10 = 10%) */
+  /**
+   * SGC nominal interest rate as decimal (e.g. 0.10 = 10%).
+   * OLD REGIME ONLY — quarters ending on or before 30 Jun 2026.
+   * See `sgcNewRegime` for the post-1-July-2026 regime.
+   */
   sgcNominalInterestRate: number;
-  /** SGC administration fee per employee in cents (e.g. 2000 = $20) */
+  /**
+   * SGC administration fee per employee in cents (e.g. 2000 = $20).
+   * OLD REGIME ONLY — quarters ending on or before 30 Jun 2026.
+   */
   sgcAdminFeePerEmployeeCents: number;
+  /** New SGC regime (Payday Super, from 1 Jul 2026). Absent for pre-2026-27 plugins. */
+  sgcNewRegime?: SgcNewRegimeConfig;
   /** Official ATO links for penalty and interest guidance */
   atoLinks: {
     gicRates: string;

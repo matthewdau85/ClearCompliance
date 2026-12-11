@@ -21,6 +21,14 @@
 export interface SuperConfig {
   guaranteeRate: number;
   maxContributionBaseCents: number;
+  /**
+   * Maximum contribution base per income year in cents.
+   * Set for tax years from 2026-27, when the base became ANNUAL under
+   * Payday Super ($270,830 for 2026-27). Preferred over the quarterly
+   * figure when set; the quarterly figure is then annual / 4 and is
+   * only an equivalent, not a published quarterly cap.
+   */
+  maxContributionBaseAnnualCents?: number;
 }
 
 /**
@@ -31,6 +39,14 @@ export interface SuperInput {
   oteCents: number;
   /** Pay period — max contribution base is pro-rated for non-quarterly periods */
   payPeriod: 'WEEKLY' | 'FORTNIGHTLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
+  /**
+   * Year-to-date qualifying earnings BEFORE this pay, in cents.
+   * REQUIRED when `maxContributionBaseAnnualCents` is set (2026-27+):
+   * the annual cap can only be applied against a year-to-date total.
+   * Callers that do not track YTD must not use an annual-cap config —
+   * `calculate` throws instead of silently capping per quarter.
+   */
+  ytdQualifyingEarningsBeforeCents?: number;
 }
 
 /**
@@ -122,13 +138,37 @@ export class SuperCalculator {
     let applicableOte = input.oteCents;
     let wasCapped = false;
 
-    // Pro-rate quarterly max contribution base for the actual pay period
-    const periodCapCents = this.getMaxContributionBaseForPeriod(input.payPeriod);
+    // Annual maximum contribution base (Payday Super, 2026-27+):
+    // the cap applies to YEAR-TO-DATE qualifying earnings, not to this
+    // pay period. A caller that supplies an annual-cap config without
+    // the YTD total gets an error, not a silent per-quarter cap — a
+    // per-quarter cap of annual/4 would understate SG for employees
+    // whose earnings are lumpy within the year.
+    if (this.config.maxContributionBaseAnnualCents !== undefined) {
+      if (input.ytdQualifyingEarningsBeforeCents === undefined) {
+        throw new SuperCalculationError(
+          'Annual maximum contribution base is set but no year-to-date qualifying earnings ' +
+            'were supplied. Pass ytdQualifyingEarningsBeforeCents — the annual cap cannot be ' +
+            'applied to a single pay period.',
+        );
+      }
+      const headroomCents = Math.max(
+        0,
+        this.config.maxContributionBaseAnnualCents - input.ytdQualifyingEarningsBeforeCents,
+      );
+      if (input.oteCents > headroomCents) {
+        applicableOte = headroomCents;
+        wasCapped = true;
+      }
+    } else {
+      // Pro-rate quarterly max contribution base for the actual pay period
+      const periodCapCents = this.getMaxContributionBaseForPeriod(input.payPeriod);
 
-    // Apply maximum contribution base (pro-rated)
-    if (input.oteCents > periodCapCents) {
-      applicableOte = periodCapCents;
-      wasCapped = true;
+      // Apply maximum contribution base (pro-rated)
+      if (input.oteCents > periodCapCents) {
+        applicableOte = periodCapCents;
+        wasCapped = true;
+      }
     }
 
     // Calculate super amount
@@ -139,7 +179,7 @@ export class SuperCalculator {
       superAmountCents,
       rate: this.config.guaranteeRate,
       wasCapped,
-      cappedOteCents: wasCapped ? periodCapCents : undefined,
+      cappedOteCents: wasCapped ? applicableOte : undefined,
     };
   }
 
@@ -189,18 +229,35 @@ export class SuperCalculator {
   /**
    * Calculate SG Charge for unpaid superannuation guarantee.
    *
-   * Per SGA 1992 Part 7:
+   * OLD REGIME ONLY (quarters ending on or before 30 June 2026).
+   * Per SGA 1992 Part 7 (old regime):
    * - SG charge = shortfall + nominal interest + admin fee
    * - Nominal interest = 10% p.a. accrued daily on the shortfall
    * - Admin fee = $20 per employee per quarter
    * - Salary sacrifice is subtracted from OTE before SG calculation
    *
-   * Note: SG charge is NOT tax-deductible (unlike voluntary super).
+   * Note: old-regime SG charge is NOT tax-deductible (unlike voluntary super).
+   *
+   * From 1 July 2026 (Payday Super) the new SGC is shortfall +
+   * notional earnings at the GIC rate (daily compounding) +
+   * administrative uplift, and IS deductible — see `calculateNewSgc`
+   * in `./paydaySuper.js`. Pass `quarterStartDate` to have this
+   * method refuse post-30-June-2026 quarters instead of silently
+   * applying the old formula.
    *
    * @param input - SG charge calculation input
    * @returns SG charge breakdown
    */
-  calculateSgCharge(input: SgChargeInput): SgChargeResult {
+  calculateSgCharge(input: SgChargeInput & { quarterStartDate?: Date }): SgChargeResult {
+    if (
+      input.quarterStartDate &&
+      input.quarterStartDate.getTime() >= new Date('2026-07-01T00:00:00Z').getTime()
+    ) {
+      throw new SuperCalculationError(
+        'Old-regime SG charge applies only to quarters starting before 1 July 2026. ' +
+          'Use calculateNewSgc from ./paydaySuper.js for post-1-July-2026 shortfalls.',
+      );
+    }
     const { shortfallCents, daysOverdue, salarySacrificeCents = 0 } = input;
 
     if (shortfallCents < 0) {

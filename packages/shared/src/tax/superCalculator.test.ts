@@ -552,3 +552,48 @@ describe('SuperCalculator (2025-26)', () => {
     });
   });
 });
+
+describe('SuperCalculator annual maximum contribution base (Payday Super, 2026-27+)', () => {
+  const annualConfig = {
+    guaranteeRate: 0.12,
+    maxContributionBaseCents: 6770750, // annual / 4 equivalent only
+    maxContributionBaseAnnualCents: 27083000, // $270,830
+  };
+  const annualCalc = new SuperCalculator(annualConfig);
+
+  it('does NOT cap a $100,000 quarterly OTE at annual/4 when YTD is below the annual cap', () => {
+    const result = annualCalc.calculate({
+      oteCents: 10000000,
+      payPeriod: 'QUARTERLY',
+      ytdQualifyingEarningsBeforeCents: 0,
+    });
+    expect(result.wasCapped).toBe(false);
+    expect(result.superAmountCents).toBe(1200000);
+  });
+
+  it('caps only the headroom to $270,830 YTD', () => {
+    const result = annualCalc.calculate({
+      oteCents: 5000000,
+      payPeriod: 'QUARTERLY',
+      ytdQualifyingEarningsBeforeCents: 25000000,
+    });
+    expect(result.wasCapped).toBe(true);
+    expect(result.cappedOteCents).toBe(2083000);
+    expect(result.superAmountCents).toBe(Math.round(2083000 * 0.12));
+  });
+
+  it('fails closed when an annual-cap config is used without YTD earnings', () => {
+    expect(() =>
+      annualCalc.calculate({ oteCents: 1000000, payPeriod: 'WEEKLY' }),
+    ).toThrow('no year-to-date qualifying earnings');
+  });
+
+  it('old quarterly configs still work without YTD', () => {
+    const quarterlyCalc = new SuperCalculator({
+      guaranteeRate: 0.12,
+      maxContributionBaseCents: 6250000,
+    });
+    const result = quarterlyCalc.calculate({ oteCents: 1000000, payPeriod: 'WEEKLY' });
+    expect(result.superAmountCents).toBeGreaterThan(0);
+  });
+});
