@@ -15,20 +15,20 @@ The project is in recovery under [issue #183](https://github.com/matthewdau85/Cl
 
 ## Key Documents
 
-| Need | Document |
-|------|----------|
-| System architecture | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md) |
-| API endpoints | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md) |
-| Security and auth | [security/auth-model.md](security/auth-model.md) |
-| Threat model | [security/threat-model.md](security/threat-model.md) |
-| RBAC permissions | [security/permissions.md](security/permissions.md) |
-| Deployment | [operations/deployment.md](operations/deployment.md) |
-| Operational runbooks | [operations/runbooks.md](operations/runbooks.md) |
-| Incident response | [governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md](governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md) |
-| Demo guide | [demo/DEMO_GUIDE.md](demo/DEMO_GUIDE.md) |
-| Desktop app | [operations/DISTRIBUTION.md](operations/DISTRIBUTION.md) |
-| Windows installer | [operations/WINDOWS_INSTALLER.md](operations/WINDOWS_INSTALLER.md) |
-| Mobile apps | [operations/MOBILE_APPS.md](operations/MOBILE_APPS.md) |
+| Need                 | Document                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| System architecture  | [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md)                                       |
+| API endpoints        | [architecture/API_REFERENCE.md](architecture/API_REFERENCE.md)                                     |
+| Security and auth    | [security/auth-model.md](security/auth-model.md)                                                   |
+| Threat model         | [security/threat-model.md](security/threat-model.md)                                               |
+| RBAC permissions     | [security/permissions.md](security/permissions.md)                                                 |
+| Deployment           | [operations/deployment.md](operations/deployment.md)                                               |
+| Operational runbooks | [operations/runbooks.md](operations/runbooks.md)                                                   |
+| Incident response    | [governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md](governance/INCIDENT_AND_BREACH_RESPONSE_PLAN.md) |
+| Demo guide           | [demo/DEMO_GUIDE.md](demo/DEMO_GUIDE.md)                                                           |
+| Desktop app          | [operations/DISTRIBUTION.md](operations/DISTRIBUTION.md)                                           |
+| Windows installer    | [operations/WINDOWS_INSTALLER.md](operations/WINDOWS_INSTALLER.md)                                 |
+| Mobile apps          | [operations/MOBILE_APPS.md](operations/MOBILE_APPS.md)                                             |
 
 ## Authority Rules
 
@@ -38,5 +38,5 @@ The project is in recovery under [issue #183](https://github.com/matthewdau85/Cl
 
 ## Learning Notes
 
-The docs/learning/*.txt study-note artifacts are local reference files and are ignored by git.
+The docs/learning/\*.txt study-note artifacts are local reference files and are ignored by git.
 Keep only canonical project documentation in tracked markdown files.

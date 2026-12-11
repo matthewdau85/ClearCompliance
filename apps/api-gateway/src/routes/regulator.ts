@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import type { FastifyInstance } from 'fastify';
@@ -148,7 +147,7 @@ export async function regulatorRoutes(fastify: FastifyInstance) {
         // Convert files to parsed JSON objects
         const filesObject: Record<string, unknown> = {};
         for (const [path, content] of pack.files) {
-          filesObject[path] = JSON.parse(content);
+          filesObject[path] = path.endsWith('.json') ? JSON.parse(content) : content;
         }
 
         return {

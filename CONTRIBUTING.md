@@ -73,22 +73,22 @@ type(scope): description
 
 ### Types
 
-| Type | When to Use |
-|------|-------------|
-| `feat` | New feature or functionality |
-| `fix` | Bug fix |
-| `docs` | Documentation only changes |
-| `test` | Adding or modifying tests |
+| Type       | When to Use                            |
+| ---------- | -------------------------------------- |
+| `feat`     | New feature or functionality           |
+| `fix`      | Bug fix                                |
+| `docs`     | Documentation only changes             |
+| `test`     | Adding or modifying tests              |
 | `refactor` | Code refactoring (no behaviour change) |
-| `perf` | Performance improvement |
-| `ci` | CI/CD changes |
-| `build` | Build system or dependency changes |
-| `chore` | Maintenance tasks |
-| `revert` | Reverting a previous commit |
+| `perf`     | Performance improvement                |
+| `ci`       | CI/CD changes                          |
+| `build`    | Build system or dependency changes     |
+| `chore`    | Maintenance tasks                      |
+| `revert`   | Reverting a previous commit            |
 
 ### Scopes
 
-`api`, `webapp`, `shared`, `plugins`, `db`, `docs`, `ci`, `deps`, `config`, `release`
+`api`, `webapp`, `shared`, `plugins`, `db`, `docs`, `ci`, `deps`, `config`, `release`, `governance`
 
 ### Examples
 
@@ -120,6 +120,7 @@ ci(ci): fix pnpm version in test workflow
 ### PR Template
 
 PRs use the template at `.github/pull_request_template.md`. Include:
+
 - Description of changes
 - Related issue (if applicable)
 - Test plan
@@ -128,6 +129,7 @@ PRs use the template at `.github/pull_request_template.md`. Include:
 ### Review Criteria
 
 Reviewers check for:
+
 - [ ] Tests pass (CI green)
 - [ ] Code follows existing patterns and conventions
 - [ ] Security implications considered (RBAC, tenant isolation, input validation)
@@ -139,6 +141,7 @@ Reviewers check for:
 ### Security-Critical Code
 
 Changes to the following require review by Engineering Lead or Security Lead:
+
 - Authentication or authorization (`middleware/auth.ts`, `packages/shared/src/rbac/`)
 - Encryption or signing (`packages/shared/src/utils/encryption.ts`)
 - Tenant isolation (`prisma.ts` middleware)
@@ -149,25 +152,30 @@ Changes to the following require review by Engineering Lead or Security Lead:
 
 ### Test Coverage
 
-| Package | Framework | Focus |
-|---------|-----------|-------|
-| `apps/api-gateway` | Vitest | Route integration tests, service unit tests |
-| `packages/shared` | Vitest | Tax calculator determinism, contract validation, utility functions |
-| `packages/plugins` | Vitest | Plugin loading, SemVer compatibility |
-| `apps/webapp` | Vitest + Testing Library | Component rendering, context providers, user interactions |
-| `tests/e2e` | Playwright | Critical user flows, smoke tests |
+| Package            | Framework                | Focus                                                              |
+| ------------------ | ------------------------ | ------------------------------------------------------------------ |
+| `apps/api-gateway` | Vitest                   | Route integration tests, service unit tests                        |
+| `packages/shared`  | Vitest                   | Tax calculator determinism, contract validation, utility functions |
+| `packages/plugins` | Vitest                   | Plugin loading, SemVer compatibility                               |
+| `apps/webapp`      | Vitest + Testing Library | Component rendering, context providers, user interactions          |
+| `tests/e2e`        | Playwright               | Critical user flows, smoke tests                                   |
 
 ### Writing Tests
 
 ```typescript
 // Route integration test pattern
-describe('POST /v1/periods', () => {
-  it('creates a period for the authenticated organisation', async () => {
+describe("POST /v1/periods", () => {
+  it("creates a period for the authenticated organisation", async () => {
     const response = await app.inject({
-      method: 'POST',
-      url: '/v1/periods',
-      headers: { 'x-organisation-id': orgId, 'x-user-id': userId },
-      payload: { name: 'Q1 2026', type: 'QUARTERLY', startDate: '2026-01-01', endDate: '2026-03-31' },
+      method: "POST",
+      url: "/v1/periods",
+      headers: { "x-organisation-id": orgId, "x-user-id": userId },
+      payload: {
+        name: "Q1 2026",
+        type: "QUARTERLY",
+        startDate: "2026-01-01",
+        endDate: "2026-03-31",
+      },
     });
     expect(response.statusCode).toBe(201);
   });

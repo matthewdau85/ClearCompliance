@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { defineConfig, devices } from '@playwright/test';
@@ -17,6 +16,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'pnpm dev',
+    // Browser tests exercise the existing synthetic demo; production auth stays unchanged.
+    env: { VITE_DEMO_MODE: 'true' },
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
   },

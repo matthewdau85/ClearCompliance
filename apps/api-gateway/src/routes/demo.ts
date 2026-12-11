@@ -13,7 +13,7 @@
 import type { FastifyInstance } from 'fastify';
 import { requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
-import { DemoResetService } from '../services/demoResetService.js';
+import { DemoResetService, DEMO_ORGANISATION_ID } from '../services/demoResetService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -57,7 +57,7 @@ export async function demoRoutes(fastify: FastifyInstance) {
         tags: ['demo'],
         summary: 'Reset demo data with specified dataset',
         description:
-          'Cleans all demo data and re-seeds with the chosen dataset. Only affects demo_ prefixed entities.',
+          'Cleans and re-seeds only the dedicated demo organisation. Other tenants and shared learning catalogue content are not modified.',
         body: {
           type: 'object',
           required: ['dataset'],
@@ -71,13 +71,19 @@ export async function demoRoutes(fastify: FastifyInstance) {
         },
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.ORG_SETTINGS_MANAGE);
+      if (auth.organisationId !== DEMO_ORGANISATION_ID) {
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: 'Demo reset is available only within the dedicated demo organisation.',
+        });
+      }
       const { dataset } = request.body as {
         dataset: 'starter' | 'active-business' | 'full-compliance';
       };
       const service = new DemoResetService(fastify.prisma);
-      const result = await service.reset(dataset, FIXTURES_PATH);
+      const result = await service.reset(dataset, FIXTURES_PATH, auth.organisationId);
 
       const auditService = new AuditLogService(fastify.prisma);
       await auditService.emitAuditEvent({

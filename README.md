@@ -29,14 +29,14 @@ tax advice or an assurance report.
 
 ## Start here
 
-| Task | Reference |
-| --- | --- |
-| Understand the recovery sequence and PR backlog | [Repository cleanup and recovery](docs/governance/REPOSITORY_CLEANUP.md) |
-| Set up local development | [Quick start](docs/QUICKSTART.md) |
-| Contribute or review a change | [Contributing](CONTRIBUTING.md) and [engineering protocol](docs/governance/AI_ENGINEERING_PROTOCOL.md) |
-| Understand the system | [Architecture](docs/architecture/ARCHITECTURE.md) |
-| Report a security concern | [Security policy](SECURITY.md) |
-| Find documentation | [Documentation guide](docs/README.md) and [full index](docs/INDEX.md) |
+| Task                                            | Reference                                                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Understand the recovery sequence and PR backlog | [Repository cleanup and recovery](docs/governance/REPOSITORY_CLEANUP.md)                               |
+| Set up local development                        | [Quick start](docs/QUICKSTART.md)                                                                      |
+| Contribute or review a change                   | [Contributing](CONTRIBUTING.md) and [engineering protocol](docs/governance/AI_ENGINEERING_PROTOCOL.md) |
+| Understand the system                           | [Architecture](docs/architecture/ARCHITECTURE.md)                                                      |
+| Report a security concern                       | [Security policy](SECURITY.md)                                                                         |
+| Find documentation                              | [Documentation guide](docs/README.md) and [full index](docs/INDEX.md)                                  |
 
 ## Local development
 
@@ -89,18 +89,18 @@ cover the final candidate before merge or release.
 
 ## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `apps/api-gateway/` | Fastify API and application services |
-| `apps/webapp/` | React web application |
-| `packages/shared/` | Shared contracts and calculation code |
-| `packages/plugins/` | Jurisdiction and tax-year plugins |
-| `packages/connectors/` | External integration implementations |
-| `infra/prisma/` | Database schema and migrations |
-| `desktop-app/` | Electron packaging code |
-| `mobile-app/` | Capacitor shell and packaging code |
-| `tests/` | Integration, end-to-end and load-test resources |
-| `docs/` | Architecture, operating guidance and working assessments |
+| Path                   | Purpose                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `apps/api-gateway/`    | Fastify API and application services                     |
+| `apps/webapp/`         | React web application                                    |
+| `packages/shared/`     | Shared contracts and calculation code                    |
+| `packages/plugins/`    | Jurisdiction and tax-year plugins                        |
+| `packages/connectors/` | External integration implementations                     |
+| `infra/prisma/`        | Database schema and migrations                           |
+| `desktop-app/`         | Electron packaging code                                  |
+| `mobile-app/`          | Capacitor shell and packaging code                       |
+| `tests/`               | Integration, end-to-end and load-test resources          |
+| `docs/`                | Architecture, operating guidance and working assessments |
 
 Desktop/mobile packaging code is not evidence of current distributed releases.
 Connector and payment code is not evidence of provider approval or activation.

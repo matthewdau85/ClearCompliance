@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
-import { DemoSeedService } from './demoSeedService.js';
+import { DemoSeedService, DEMO_ORGANISATION_ID } from './demoSeedService.js';
 import { writeFile, mkdir, rm } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -149,22 +149,44 @@ describe('DemoSeedService', () => {
       prisma.periodSnapshot.deleteMany.mockResolvedValue({ count: 0 });
       prisma.period.deleteMany.mockResolvedValue({ count: 0 });
       prisma.account.deleteMany.mockResolvedValue({ count: 0 });
-      prisma.auditLog.deleteMany.mockResolvedValue({ count: 0 });
       prisma.regulatorToken.deleteMany.mockResolvedValue({ count: 0 });
       prisma.connectorCredential.deleteMany.mockResolvedValue({ count: 0 });
       prisma.idempotencyRecord.deleteMany.mockResolvedValue({ count: 0 });
       prisma.user.deleteMany.mockResolvedValue({ count: 0 });
       prisma.organisation.deleteMany.mockResolvedValue({ count: 0 });
 
-      await service.cleanup();
+      await service.cleanup(DEMO_ORGANISATION_ID);
 
       // Verify deleteMany was called for each entity type
       expect(prisma.organisation.deleteMany).toHaveBeenCalledWith({
-        where: { id: { startsWith: 'demo_' } },
+        where: { id: DEMO_ORGANISATION_ID },
       });
       expect(prisma.user.deleteMany).toHaveBeenCalledWith({
-        where: { organisationId: { startsWith: 'demo_' } },
+        where: { organisationId: DEMO_ORGANISATION_ID },
       });
+    });
+
+    it('rejects cleanup for any organisation other than the dedicated demo tenant', async () => {
+      await expect(service.cleanup('demo_org_other')).rejects.toThrow(
+        'Demo cleanup is restricted to the dedicated demo organisation',
+      );
+      expect(prisma.organisation.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('preserves immutable audit history during cleanup', async () => {
+      prisma.ledgerEntry.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.periodSnapshot.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.period.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.account.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.regulatorToken.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.connectorCredential.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.idempotencyRecord.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.user.deleteMany.mockResolvedValue({ count: 0 });
+      prisma.organisation.deleteMany.mockResolvedValue({ count: 0 });
+
+      await service.cleanup(DEMO_ORGANISATION_ID);
+
+      expect(prisma.auditLog.deleteMany).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,4 +1,5 @@
 ## Summary and acceptance criteria
+
 Related issue: #
 Scope / non-goals:
 Acceptance criteria:
@@ -6,10 +7,13 @@ Base SHA / head SHA:
 Dependencies and overlapping PRs:
 
 ## Changes
-- 
+
+-
 
 ## Verification evidence
+
 Record command, environment, exit code, counts, skips and evidence link. Mark unavailable checks BLOCKED; do not tick unexecuted checks.
+
 - [ ] Targeted tests
 - [ ] Full applicable tests
 - [ ] Lint and formatting
@@ -18,6 +22,7 @@ Record command, environment, exit code, counts, skips and evidence link. Mark un
 - [ ] Required Test, Build and Security checks pass on current head
 
 ## Risk and independent review
+
 - [ ] Security, tenant isolation, secrets and privacy reviewed
 - [ ] Regulatory implications reviewed where applicable
 - [ ] Migration and rollback plan reviewed (or reason not applicable)

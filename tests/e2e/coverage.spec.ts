@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { test, expect } from '@playwright/test';
@@ -54,7 +53,7 @@ test.describe('Tax Calculation', () => {
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.calculation).toBeDefined();
     expect(body.calculation.taxAmountCents).toBeDefined();
@@ -74,7 +73,7 @@ test.describe('Tax Calculation', () => {
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.calculation).toBeDefined();
     expect(body.calculation.taxAmountCents).toBeDefined();
@@ -93,7 +92,7 @@ test.describe('Tax Calculation', () => {
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.calculation).toBeDefined();
     expect(body.calculation.taxAmountCents).toBeDefined();
@@ -158,7 +157,7 @@ test.describe('Ledger Audit Events', () => {
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     createdEntryId = body.entry?.id;
     expect(createdEntryId).toBeDefined();
@@ -173,7 +172,7 @@ test.describe('Ledger Audit Events', () => {
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.auditLogs).toBeDefined();
 
@@ -190,7 +189,7 @@ test.describe('Ledger Audit Events', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.valid).toBe(true);
     expect(body.totalEvents).toBeGreaterThan(0);
@@ -215,7 +214,7 @@ test.describe('Demo Reset', () => {
 
     // The key assertion: this should NOT return 500 (immutability violation)
     expect(response.status()).not.toBe(500);
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.cleaned).toBe(true);
     expect(body.dataset).toBe('full-compliance');
@@ -226,7 +225,7 @@ test.describe('Demo Reset', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.periods).toBeDefined();
     expect(body.periods.length).toBeGreaterThanOrEqual(2);
@@ -237,7 +236,7 @@ test.describe('Demo Reset', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.valid).toBe(true);
   });
@@ -279,7 +278,7 @@ test.describe('PayTo Lifecycle', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.agreements).toBeDefined();
     expect(body.agreements.length).toBeGreaterThanOrEqual(1);
@@ -290,7 +289,7 @@ test.describe('PayTo Lifecycle', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.agreement).toBeDefined();
     expect(body.agreement.id).toBe(agreementId);
@@ -331,7 +330,7 @@ test.describe('PayTo Lifecycle', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.payments).toBeDefined();
   });
@@ -345,7 +344,7 @@ test.describe('PayTo Lifecycle', () => {
       data: { status: 'SUSPENDED' },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.agreement.status).toBe('SUSPENDED');
   });
@@ -359,7 +358,7 @@ test.describe('PayTo Lifecycle', () => {
       data: { status: 'REVOKED' },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.agreement.status).toBe('REVOKED');
   });
@@ -375,7 +374,7 @@ test.describe('Trust Accounts', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.trustAccounts).toBeDefined();
     expect(Array.isArray(body.trustAccounts)).toBe(true);
@@ -386,7 +385,7 @@ test.describe('Trust Accounts', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.summary).toBeDefined();
     expect(body.summary.totalBalanceCents).toBeDefined();
@@ -418,7 +417,7 @@ test.describe('Trust Accounts', () => {
         },
       });
 
-      expect(response.ok()).toBe(true);
+      expect(response.ok(), await response.text()).toBe(true);
       const body = await response.json();
       expect(body.entry).toBeDefined();
       expect(body.entry.entryType).toBe('FUNDING_ALLOCATED');
@@ -431,22 +430,37 @@ test.describe('Trust Accounts', () => {
 // BAS LIFECYCLE
 // ============================================================================
 
-test.describe('BAS Lifecycle', () => {
+test.describe.serial('BAS Lifecycle', () => {
   let basReturnId: string;
 
-  test('should prepare a BAS return from locked period', async ({ request }) => {
+  test('should prepare a BAS return from locked period', async ({ request }, testInfo) => {
+    const year = 2040 + testInfo.retry;
+    const created = await request.post('/v1/periods', {
+      headers: { ...adminHeaders, 'Idempotency-Key': randomUUID() },
+      data: {
+        periodType: 'MONTHLY',
+        startDate: `${year}-01-01T00:00:00.000Z`,
+        endDate: `${year}-01-31T23:59:59.999Z`,
+      },
+    });
+    expect(created.ok(), await created.text()).toBe(true);
+    const { period } = await created.json();
+    const locked = await request.post(`/v1/periods/${period.id}/lock`, {
+      headers: { ...adminHeaders, 'Idempotency-Key': randomUUID() },
+    });
+    expect(locked.ok(), await locked.text()).toBe(true);
     const response = await request.post('/v1/bas/prepare', {
       headers: {
         ...adminHeaders,
         'Idempotency-Key': `e2e-bas-prepare-${randomUUID()}`,
       },
       data: {
-        periodId: 'demo_period_2025_q4',
+        periodId: period.id,
         autoPayOnLodge: false,
       },
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.basReturn).toBeDefined();
     expect(body.basReturn.status).toBe('DRAFT');
@@ -456,7 +470,7 @@ test.describe('BAS Lifecycle', () => {
   });
 
   test('should lodge a BAS return', async ({ request }) => {
-    if (!basReturnId) return;
+    expect(basReturnId).toBeTruthy();
 
     const response = await request.post(`/v1/bas/${basReturnId}/lodge`, {
       headers: {
@@ -466,7 +480,7 @@ test.describe('BAS Lifecycle', () => {
       data: {},
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.basReturn).toBeDefined();
     expect(['LODGED', 'PAID']).toContain(body.basReturn.status);
@@ -477,7 +491,7 @@ test.describe('BAS Lifecycle', () => {
       headers: adminHeaders,
     });
 
-    expect(response.ok()).toBe(true);
+    expect(response.ok(), await response.text()).toBe(true);
     const body = await response.json();
     expect(body.basReturns).toBeDefined();
     expect(body.basReturns.length).toBeGreaterThanOrEqual(1);
