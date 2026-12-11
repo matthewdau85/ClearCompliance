@@ -22,19 +22,13 @@ test.describe('Evidence Page', () => {
     await expect(page.locator('main').getByText(/Generate and download/i)).toBeVisible();
   });
 
-  test('should show locked periods only message or period selector', async ({ page }) => {
-    const hasSelector = await page
-      .getByText(/Select Locked Period/i)
-      .first()
-      .isVisible()
-      .catch(() => false);
-    const hasMessage = await page
-      .getByText(/locked periods/i)
-      .first()
-      .isVisible()
-      .catch(() => false);
-
-    expect(hasSelector || hasMessage).toBeTruthy();
+  test('should offer the locked-period evidence selector', async ({ page }) => {
+    await expect(
+      page.getByText('Select a locked period to generate a new evidence pack.', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /QUARTERLY|MONTHLY/i }).first()).toBeVisible();
   });
 
   test('should have about evidence packs section', async ({ page }) => {
@@ -45,7 +39,7 @@ test.describe('Evidence Page', () => {
     await expect(
       page
         .locator('main')
-        .getByText(/cryptographically signed/i)
+        .getByText(/digitally signed documents/i)
         .first(),
     ).toBeVisible();
   });

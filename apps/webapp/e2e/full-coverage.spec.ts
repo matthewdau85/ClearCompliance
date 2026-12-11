@@ -65,7 +65,7 @@ test.describe('Page Rendering — all routes load', () => {
     { path: '/ledger', heading: /Ledger/i },
     { path: '/accounts', heading: /Accounts/i },
     { path: '/tax', heading: /Tax Calculator/i },
-    { path: '/allocations', heading: /Tax Allocations/i },
+    { path: '/allocations', heading: /Set Aside Tax Funds/i },
     { path: '/reconciliation', heading: /Reconciliation/i },
     { path: '/bas', heading: /Business Activity Statements/i },
     { path: '/evidence', heading: /Evidence/i },
@@ -218,9 +218,9 @@ test.describe('Tax Calculator Page', () => {
     await expect(page.getByText('Amount is GST-inclusive')).toBeVisible();
   });
 
-  test('switching to SUPER shows Base Salary label', async ({ page }) => {
+  test('switching to SUPER shows the amount input', async ({ page }) => {
     await page.getByRole('button', { name: 'SUPER' }).click();
-    await expect(page.getByText('Base Salary ($)')).toBeVisible();
+    await expect(page.getByLabel('Amount ($)', { exact: true })).toBeVisible();
   });
 
   test('Calculate button is disabled without amount input', async ({ page }) => {
@@ -395,10 +395,11 @@ test.describe('Settings Page', () => {
 
   test('Organisation section displays org info', async ({ page }) => {
     await expect(page.getByText('Organisation').first()).toBeVisible();
-    // Should show org name, org ID, tenant
+    // Display labels describe the organisation's account and company context.
     await expect(page.getByText('Name').first()).toBeVisible();
-    await expect(page.getByText('Organisation ID')).toBeVisible();
-    await expect(page.getByText('Tenant')).toBeVisible();
+    const details = page.locator('dl[aria-label="Organisation details"]');
+    await expect(details.getByText('Account ID', { exact: true })).toBeVisible();
+    await expect(details.getByText('Company Account', { exact: true })).toBeVisible();
   });
 
   test('User Profile section displays user info', async ({ page }) => {
@@ -829,7 +830,7 @@ test.describe('Allocations Page', () => {
   });
 
   test('renders heading', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: /Tax Allocations/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Set Aside Tax Funds/i })).toBeVisible();
   });
 
   test('shows period selector card', async ({ page }) => {
@@ -862,8 +863,12 @@ test.describe('Reconciliation Page (standalone)', () => {
     await expect(page.getByText(/Select Period|Select a period/i).first()).toBeVisible();
   });
 
-  test('shows prompt to select a period', async ({ page }) => {
-    await expect(page.getByText(/Select a period above to view reconciliation/i)).toBeVisible();
+  test('automatically selects a period and shows the balance check', async ({ page }) => {
+    await expect(
+      page.getByRole('heading', { name: 'Balance Check Result', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ready to Close?', exact: true })).toBeVisible();
+    await expect(page.getByText(/Select a period above to view reconciliation/i)).toHaveCount(0);
   });
 
   test('selecting a period shows reconciliation and lock eligibility cards', async ({ page }) => {
