@@ -31,3 +31,11 @@ A full local checkout and its workspace dependencies were unavailable through th
 ## Handoff
 
 Keep #178 and #184 unmerged until required current-head checks and independent review pass. Preserve simulation, authentication, tenant and signing controls. Record new workflow run IDs, final outcomes and any remaining failure causes in #183.
+
+## First remediation run
+
+At head 60b1694, API E2E reached 36 passes, four root failures and dependent serial
+skips. The logs identify missing idempotency keys on verification POSTs, a global
+JSON content-type on bodyless requests, and an ADMIN user attempting OWNER-only
+token issuance. Correct the request setup and use the seeded OWNER for issuance;
+retain an explicit 403 assertion for ADMIN. Do not weaken RBAC or assertions.

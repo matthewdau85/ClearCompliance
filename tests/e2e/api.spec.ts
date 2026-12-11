@@ -96,10 +96,19 @@ test.describe.serial('Regulator Token Flow', () => {
   let tokenValue: string;
   let tokenId: string;
 
+  test('admin cannot issue a regulator token', async ({ request }) => {
+    const response = await request.post('/v1/regulator-tokens', {
+      headers: { ...headers, 'Idempotency-Key': randomUUID() },
+      data: { name: 'Denied admin token', expiryDays: 7 },
+    });
+    expect(response.status()).toBe(403);
+  });
+
   test('issue a regulator token', async ({ request }) => {
     const response = await request.post('/v1/regulator-tokens', {
       headers: {
         ...headers,
+        'X-User-Id': 'demo_user_owner',
         'Idempotency-Key': `issue-token-${randomUUID()}`,
       },
       data: {
@@ -147,7 +156,9 @@ test.describe.serial('Regulator Token Flow', () => {
   });
 
   test('list regulator tokens shows our token', async ({ request }) => {
-    const response = await request.get('/v1/regulator-tokens', { headers });
+    const response = await request.get('/v1/regulator-tokens', {
+      headers: { ...headers, 'X-User-Id': 'demo_user_owner' },
+    });
     expect(response.ok(), await response.text()).toBe(true);
 
     const body = await response.json();
@@ -163,6 +174,7 @@ test.describe.serial('Regulator Token Flow', () => {
     const response = await request.delete(`/v1/regulator-tokens/${tokenId}`, {
       headers: {
         ...headers,
+        'X-User-Id': 'demo_user_owner',
         'Idempotency-Key': `revoke-token-${tokenId}`,
       },
     });

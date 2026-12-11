@@ -164,17 +164,17 @@ Changes to the following require review by Engineering Lead or Security Lead:
 
 ```typescript
 // Route integration test pattern
-describe("POST /v1/periods", () => {
-  it("creates a period for the authenticated organisation", async () => {
+describe('POST /v1/periods', () => {
+  it('creates a period for the authenticated organisation', async () => {
     const response = await app.inject({
-      method: "POST",
-      url: "/v1/periods",
-      headers: { "x-organisation-id": orgId, "x-user-id": userId },
+      method: 'POST',
+      url: '/v1/periods',
+      headers: { 'x-organisation-id': orgId, 'x-user-id': userId },
       payload: {
-        name: "Q1 2026",
-        type: "QUARTERLY",
-        startDate: "2026-01-01",
-        endDate: "2026-03-31",
+        name: 'Q1 2026',
+        type: 'QUARTERLY',
+        startDate: '2026-01-01',
+        endDate: '2026-03-31',
       },
     });
     expect(response.statusCode).toBe(201);
