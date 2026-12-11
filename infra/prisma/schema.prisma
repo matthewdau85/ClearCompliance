@@ -1227,6 +1227,11 @@ model LearnCourse {
   estimatedMinutes Int      @default(30)
   isPublished      Boolean  @default(true)
   sortOrder        Int      @default(0)
+  // Content freshness: when this course was last reviewed against ATO
+  // guidance, and which tax year its figures apply to. Shown in the UI
+  // so stale content is visible instead of silently trusted.
+  reviewedAt       DateTime? @db.Timestamptz
+  appliesToTaxYear String?
   createdAt        DateTime @default(now()) @db.Timestamptz
   updatedAt        DateTime @updatedAt @db.Timestamptz
 

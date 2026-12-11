@@ -2150,6 +2150,10 @@ export interface LearnCourse {
   estimatedMinutes: number;
   isPublished: boolean;
   sortOrder: number;
+  /** ISO date the course content was last reviewed against ATO guidance. */
+  reviewedAt?: string | null;
+  /** Tax year the course figures apply to, e.g. "2025-26". */
+  appliesToTaxYear?: string | null;
   lessons?: LearnLesson[];
 }
 
