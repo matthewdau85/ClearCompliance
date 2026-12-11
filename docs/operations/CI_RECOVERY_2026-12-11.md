@@ -118,27 +118,29 @@ Wait for rendered period content instead of inspecting an immediate async count.
 The browser identity is ADMIN and AI is OFF in the default simulation. Test those
 actual boundaries: no OWNER token UI, no AI chat/scan controls, clear explanations
 and safe navigation. Do not grant OWNER privileges or enable AI to make tests
-pass. The same 212 browser tests remain; enabled-AI and OWNER interactive browser
+pass. All 212 existing browser tests are preserved; a later tour regression adds one; enabled-AI and OWNER interactive browser
 paths require their own authorised fixtures and are not certified by this demo
 run. OWNER issuance and ADMIN rejection are covered by the API E2E suite.
 
 No assertion is quarantined, no skip is introduced and all mandatory workflow
 gates remain. Current-head full CI and independent review remain required.
 
-## Final technical checkpoint — b5ab8ec
+## Cross-branch tour race and regression coverage
 
-Candidate b5ab8ec4fc9940934485f2d3e08684bd2f2f3d42: Test run 48727227416
-succeeds, including 212 browser E2E and 52 API E2E passes. API-gateway unit tests
-report 1471 passed. The six pre-existing webapp unit skips remain explicit, not
-passing cases. Build run 48727227493 succeeds.
+At b5ab8ec, Test and Build passed with 212 browser tests. The separate #184 run
+at f5bc88e reached 211 passed and one ledger-sorting failure. Trace evidence shows
+the delayed first-visit tour navigating to the dashboard during sorting. This is
+a fixture isolation defect, not evidence that changing documentation breaks sort.
 
-Security run 48727227426 fails at CodeQL upload: "Code scanning is not enabled
-for this repository." Dependency, licence and secret scans pass. Container scan
-is skipped by the existing pull-request design. No gate is disabled or softened.
-Main is unprotected; connected tools lack the relevant settings mutations and
-browser administration requires unavailable sign-in. Do not activate paid
-features or request secrets in chat to bypass that limitation.
+Workflow scenarios now initialise the existing "tour already completed" preference
+for the fixed synthetic ADMIN identity, without changing authentication, roles,
+AI defaults or production tour behaviour. First-visit coverage opts out of that
+preference and verifies automatic start, accessible dismissal, persistence and
+explicit restart. The tour overlay no longer hides its interactive dialog from
+assistive technology: only the decorative SVG mask remains aria-hidden.
 
-Draft #184 carries this candidate plus documentation and requires its own checks
-and independent review. Neither PR is merged. The private development desk is
-published separately; its delivery record is maintained in recovery issue #183.
+Local Playwright discovery verifies 213 tests across 11 spec files. The 212
+previous scenarios remain and one dedicated tour regression is added. Current
+exact-head results and publication evidence are maintained in issue #183 and PR
+metadata. This record preserves prior outcomes as historical checkpoints; it does
+not certify later heads or close the CodeQL/settings and independent-review gates.

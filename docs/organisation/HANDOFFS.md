@@ -54,7 +54,7 @@ triage in the wider recovery backlog. API-gateway unit tests report 1471 passed
 on the current recovery head; this is software test evidence, not independent
 security or regulatory approval.
 
-## Final verified recovery evidence
+## Verified recovery checkpoint — b5ab8ec (historical)
 
 Candidate: `b5ab8ec4fc9940934485f2d3e08684bd2f2f3d42`.
 
@@ -62,8 +62,24 @@ Candidate: `b5ab8ec4fc9940934485f2d3e08684bd2f2f3d42`.
 - [Build run 48727227493](https://github.com/matthewdau85/ClearCompliance/actions/runs/48727227493): success.
 - [Security run 48727227426](https://github.com/matthewdau85/ClearCompliance/actions/runs/48727227426): failure. Dependency, licence and secret scans pass; CodeQL upload fails because code scanning is disabled. Container scan is skipped by the existing pull-request design, not counted as passing.
 
-The mobile-role correction completes the 212-test browser verification. Stop cosmetic refinement at this checkpoint. Independent review and exact integrated-head verification remain required before merge. Main remains unchanged; branch protection and code scanning are not enabled by these documents. Formal operator/IP evidence, actual financial/customer data and professional approvals remain evidence gates, not fabricated completed work.
+The mobile-role correction completed the 212-test run at that head. A later cross-branch tour race justified the additional regression below. Independent review and exact integrated-head verification remain required before merge. Main remains unchanged; branch protection and code scanning are not enabled by these documents. Formal operator/IP evidence, actual financial/customer data and professional approvals remain evidence gates, not fabricated completed work.
 
 The current live Site source/deployment and delivery checkpoint are recorded in
 [recovery issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183).
 The earlier publication event above is retained as a verified historical checkpoint.
+
+## Stable workflow and first-visit tour coverage
+
+The separate f5bc88e documentation run reported 211 passed / one sorting failure.
+Its trace ended on the dashboard with the first-visit tour active: the delayed
+tour had redirected a workflow scenario. Workflow fixtures now use the existing
+seen-tour presentation preference. A separate first-visit scenario exercises auto
+start, accessible dismissal, saved preference and manual restart. Only the
+SVG mask is hidden from assistive technology; the interactive tour dialog remains
+exposed. No authentication/role/AI guard is bypassed. Local discovery finds 213
+browser tests across eleven files, preserving all 212 earlier scenarios.
+
+Read [issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183) for the
+final exact-head checks and latest Site deployment. Older test and publication
+events in this file are retained with their actual heads; they do not certify a
+later commit. Keep current-head checks and independent review as merge gates.

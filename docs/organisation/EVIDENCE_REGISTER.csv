@@ -1,7 +1,7 @@
 id,required_record,owner_role,status,release_dependency
 E-01,Operator identity/authority,Founder,Required; not supplied by document creation,Contracts/offers
 E-02,IP/contributor chain,Legal,Required; not supplied by document creation,Licensing/investment
-E-03,Exact-head Test/Build/Security,Engineering,Partial at b5ab8ec: Test/Build pass; 212 browser and 52 API E2E pass; Security CodeQL upload blocked. Exact run links in HANDOFFS.md.,Integration
+E-03,Exact-head Test/Build/Security,Engineering,Partial: exact-head Test/Build results in issue #183; CodeQL upload/settings blocked. Prior verified counts are historical; no three-check green claim.,Integration
 E-04,Independent security review,Security,Required; not supplied by document creation,Real-data/release
 E-05,Data map and provider regions,Privacy,Required; not supplied by document creation,Data handling claims
 E-06,Professional service-boundary advice,Legal/tax adviser,Required; not supplied by document creation,Regulated activity
