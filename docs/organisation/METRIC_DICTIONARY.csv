@@ -1,5 +1,5 @@
 metric,definition,source,current_value
-required_check_completion,Current-head required terminal results,GitHub run/commit,Not measured/verified in this pack
+required_check_completion,Current-head required terminal results,GitHub run/commit,b5ab8ec: Test/Build pass; Security fails at disabled-code-scanning upload; not merge-ready
 open_critical_findings,Unresolved findings under adopted severity rules,Risk/issue register,Not measured/verified in this pack
 task_success,Defined synthetic tasks without critical error; report assistance,Pilot observation,Not measured/verified in this pack
 qualified_interest,Defined problem/authority/consent criteria,Research register,Not measured/verified in this pack

@@ -82,3 +82,63 @@ checks the actual isolation middleware, verifies missing/invalid token rejection
 and confirms no unauthenticated resource query executes. Together with the existing
 tenant/bootstrap tests, 36 focused tests pass locally. Remote current-head Test,
 Build and Security and independent review remain required.
+
+## Browser diagnostic budget
+
+The browser suite contains 212 tests. Failed runs stop after three final failures
+(including existing retries), preserving a red outcome and reporting unexecuted tests.
+A passing run still executes the full suite. This bounds repeated stale-selector
+failures so artifacts and diagnostics become available without hours of waiting;
+no assertion or release gate is removed. API E2E now reports 52 passed; Build,
+Unit, Integration, Lint and Commit Lint pass on 4a72bf7. Browser remains unresolved.
+
+## First bounded browser findings
+
+At 113703e, 15 browser tests passed, three failed and 194 did not run after the
+failure limit. Tests expected obsolete Quick Actions/Manage Periods/View Ledger
+copy and a ledger selection prompt despite automatic period selection. Align
+assertions with the actual named Quick actions navigation, its destination links,
+and automatic ledger entries; update related golden-path expectations as well.
+No test is skipped and authentication/data behaviour is unchanged. Browser CI must
+be rerun; these static repairs are not a claim of passing browser verification.
+
+## Full browser report and consolidated repairs
+
+An earlier complete run on #184 at ee94011 finished 163 passed / 49 failed
+(job 149710945132). Its complete diagnostics were used to group repairs instead
+of repeatedly stopping after three new failures. At 9227abf, 50 passed / three
+failed / 159 not run; its remaining causes match the full report.
+
+Fix the real reconciliation-page crash when an unreconciled period has a null
+reconciledAt. Render "Not yet reconciled" and assert the fresh-period state in
+browser coverage. Update stale copy, exact filter/field selectors, named ledger
+tables, the Transactions sidebar link and mobile Finance bottom-sheet navigation.
+Wait for rendered period content instead of inspecting an immediate async count.
+
+The browser identity is ADMIN and AI is OFF in the default simulation. Test those
+actual boundaries: no OWNER token UI, no AI chat/scan controls, clear explanations
+and safe navigation. Do not grant OWNER privileges or enable AI to make tests
+pass. The same 212 browser tests remain; enabled-AI and OWNER interactive browser
+paths require their own authorised fixtures and are not certified by this demo
+run. OWNER issuance and ADMIN rejection are covered by the API E2E suite.
+
+No assertion is quarantined, no skip is introduced and all mandatory workflow
+gates remain. Current-head full CI and independent review remain required.
+
+## Final technical checkpoint — b5ab8ec
+
+Candidate b5ab8ec4fc9940934485f2d3e08684bd2f2f3d42: Test run 48727227416
+succeeds, including 212 browser E2E and 52 API E2E passes. API-gateway unit tests
+report 1471 passed. The six pre-existing webapp unit skips remain explicit, not
+passing cases. Build run 48727227493 succeeds.
+
+Security run 48727227426 fails at CodeQL upload: "Code scanning is not enabled
+for this repository." Dependency, licence and secret scans pass. Container scan
+is skipped by the existing pull-request design. No gate is disabled or softened.
+Main is unprotected; connected tools lack the relevant settings mutations and
+browser administration requires unavailable sign-in. Do not activate paid
+features or request secrets in chat to bypass that limitation.
+
+Draft #184 carries this candidate plus documentation and requires its own checks
+and independent review. Neither PR is merged. The private development desk is
+published separately; its delivery record is maintained in recovery issue #183.

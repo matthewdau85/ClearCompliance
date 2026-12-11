@@ -8,4 +8,6 @@ Existing README/documentation navigation and stakeholder matrix are reconciled. 
 
 Technical work remains under #178; governance/documentation under draft #184, stacked on #178. Keep both unmerged until required current-head checks and independent review are complete. HQ_Shared STATUS has not been overwritten.
 
-Next: resolve final CI findings, independent review, verify operator/IP/financial facts, adopt policies individually and release only authorised stakeholder extracts.
+Technical checkpoint: recovery head b5ab8ec4fc9940934485f2d3e08684bd2f2f3d42 passes Test and Build. Browser E2E: 212 passed. API E2E: 52 passed. API-gateway unit suite: 1471 passed. Six existing webapp unit exclusions remain separately recorded. Security fails at CodeQL upload because repository code scanning is disabled; dependency, licence and secret scans pass. Main is unprotected; settings changes require unavailable account access.
+
+Next: independent review, settings activation without unapproved spend, verify operator/IP/financial facts, adopt policies individually and release only authorised stakeholder extracts. This documentation is complete working text; it is not an adopted policy set or production approval. See HANDOFFS.md for request reconciliation and exact run links.

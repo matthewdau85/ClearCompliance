@@ -27,13 +27,18 @@ test.describe('Dashboard Page', () => {
   });
 
   test('should display quick actions', async ({ page }) => {
-    await expect(page.getByText('Quick Actions')).toBeVisible();
-    await expect(page.getByRole('link', { name: /Manage Periods/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /View Ledger/i })).toBeVisible();
+    await expect(page.getByText("What's Due Next", { exact: true })).toBeVisible();
+    const actions = page.getByRole('navigation', { name: 'Quick actions' });
+    await expect(actions.getByRole('link', { name: 'Periods', exact: true })).toBeVisible();
+    await expect(actions.getByRole('link', { name: 'BAS', exact: true })).toBeVisible();
+    await expect(actions.getByRole('link', { name: 'Evidence', exact: true })).toBeVisible();
   });
 
   test('should navigate to periods from quick actions', async ({ page }) => {
-    await page.getByRole('link', { name: /Manage Periods/i }).click();
+    await page
+      .getByRole('navigation', { name: 'Quick actions' })
+      .getByRole('link', { name: 'Periods', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/periods/);
   });
 });

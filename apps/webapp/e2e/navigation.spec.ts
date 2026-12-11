@@ -21,7 +21,7 @@ test.describe('Navigation', () => {
     await sidebar.getByRole('link', { name: 'Periods' }).click();
     await expect(page).toHaveURL('/periods');
 
-    await sidebar.getByRole('link', { name: 'Ledger' }).click();
+    await sidebar.getByRole('link', { name: 'Transactions' }).click();
     await expect(page).toHaveURL('/ledger');
 
     await sidebar.getByRole('link', { name: 'Evidence' }).click();

@@ -1026,5 +1026,6 @@
       "workstream": "Infrastructure and dependencies",
       "disposition": "Held for sequenced review"
     }
-  ]
+  ],
+  "capture_phase": "Initial cleanup baseline; historical after subsequent recovery commits. Use current issue/PR metadata for execution."
 }

@@ -1,12 +1,12 @@
 # Repository cleanup and recovery
 
-**Snapshot:** 11 December 2026 AEST. **Scope:** repository presentation and backlog organisation.
+**Initial cleanup snapshot:** 11 December 2026 AEST, before subsequent recovery commits. **Scope:** repository presentation and backlog organisation.
 
 The live recovery queue is [issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183).
 This file organises existing work; it does not approve a merge, close a PR or
 establish security, regulatory or production readiness.
 
-## Verified snapshot and boundaries
+## Verified initial snapshot and boundaries
 
 - Main: `d7e5d698255ddeb343d94dc96e2365832071d433`, dated 29 November.
 - GitHub returned 68 open PRs in one `state=open&per_page=100` response. All 68
@@ -26,6 +26,14 @@ establish security, regulatory or production readiness.
   work in #188, for example, does not establish Australian-only production processing.
 - Branch protection, deployment-account settings, CI allowance, Windows checkout,
   real-database tests and external sign-offs were not verified in this cleanup.
+
+## Later recovery and completion evidence
+
+The initial metadata below is retained as historical evidence, including original
+head/base SHAs. Later repairs and results are recorded in the [CI recovery record](../operations/CI_RECOVERY_2026-12-11.md)
+and [current organisation handoff](../organisation/HANDOFFS.md). Use live exact-head
+checks for review. Main was subsequently read back as unprotected; CodeQL upload
+requires unavailable account settings access. Neither setting is claimed enabled.
 
 ## CI capability check - 11 December
 

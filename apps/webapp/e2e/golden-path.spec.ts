@@ -16,8 +16,10 @@ test.describe('Golden Path: Dashboard to Period Detail', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
-    // Click on Manage Periods quick action
-    await page.getByRole('link', { name: /Manage Periods/i }).click();
+    await page
+      .getByRole('navigation', { name: 'Quick actions' })
+      .getByRole('link', { name: 'Periods', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/periods/);
     await page.waitForLoadState('networkidle');
 
@@ -34,7 +36,7 @@ test.describe('Golden Path: Dashboard to Period Detail', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await page.getByRole('link', { name: /View Ledger/i }).click();
+    await page.locator('aside').getByRole('link', { name: 'Transactions', exact: true }).click();
     await expect(page).toHaveURL(/\/ledger/);
     await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
   });
@@ -64,6 +66,7 @@ test.describe('Golden Path: Period Workflow', () => {
       await periodLink.click();
       await page.waitForLoadState('networkidle');
 
+      await expect(page.getByRole('heading', { name: 'Actions', exact: true })).toBeVisible();
       const hasLockButton = (await page.getByRole('button', { name: /Lock Period/i }).count()) > 0;
       const hasReopenSection = (await page.getByText(/Reopen Period/i).count()) > 0;
 
@@ -109,7 +112,9 @@ test.describe('Golden Path: Ledger Workflow', () => {
         const typeButtons = page.locator('button').filter({ hasText: /PAYGW|GST|PAYROLL/i });
         if ((await typeButtons.count()) > 0) {
           await typeButtons.first().click();
-          await expect(page.locator('table')).toBeVisible();
+          await expect(
+            page.getByRole('table', { name: 'Ledger entries', exact: true }),
+          ).toBeVisible();
         }
       }
     }
@@ -127,15 +132,31 @@ test.describe('Golden Path: Ledger Workflow', () => {
       await periodButton.click();
       await page.waitForSelector('table');
 
-      await page.locator('th').filter({ hasText: 'Amount' }).click();
-      await expect(page.locator('table')).toBeVisible();
+      await page
+        .getByRole('table', { name: 'Ledger entries', exact: true })
+        .locator('th')
+        .filter({ hasText: 'Amount' })
+        .click();
+      await expect(page.getByRole('table', { name: 'Ledger entries', exact: true })).toBeVisible();
 
-      await page.locator('th').filter({ hasText: 'Type' }).click();
-      await expect(page.locator('table')).toBeVisible();
+      await page
+        .getByRole('table', { name: 'Ledger entries', exact: true })
+        .locator('th')
+        .filter({ hasText: 'Type' })
+        .click();
+      await expect(page.getByRole('table', { name: 'Ledger entries', exact: true })).toBeVisible();
 
-      await page.locator('th').filter({ hasText: 'Date' }).click();
-      await page.locator('th').filter({ hasText: 'Date' }).click();
-      await expect(page.locator('table')).toBeVisible();
+      await page
+        .getByRole('table', { name: 'Ledger entries', exact: true })
+        .locator('th')
+        .filter({ hasText: 'Date' })
+        .click();
+      await page
+        .getByRole('table', { name: 'Ledger entries', exact: true })
+        .locator('th')
+        .filter({ hasText: 'Date' })
+        .click();
+      await expect(page.getByRole('table', { name: 'Ledger entries', exact: true })).toBeVisible();
     }
   });
 });
@@ -177,7 +198,7 @@ test.describe('Golden Path: Full Navigation Flow', () => {
     await expect(page.getByRole('heading', { name: 'Periods', exact: true })).toBeVisible();
 
     // 3. Go to Ledger
-    await sidebar.getByRole('link', { name: 'Ledger' }).click();
+    await sidebar.getByRole('link', { name: 'Transactions' }).click();
     await expect(page).toHaveURL(/\/ledger/);
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Ledger' })).toBeVisible();
@@ -200,7 +221,7 @@ test.describe('Golden Path: Full Navigation Flow', () => {
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });
 
-  test('should maintain state when navigating', async ({ page }) => {
+  test('should automatically select a period again when navigating back', async ({ page }) => {
     await page.goto('/ledger');
     await page.waitForLoadState('networkidle');
     const periodButton = page
@@ -214,10 +235,13 @@ test.describe('Golden Path: Full Navigation Flow', () => {
       // Navigate away and back via sidebar
       const sidebar = page.locator('aside');
       await sidebar.getByRole('link', { name: 'Dashboard' }).click();
-      await sidebar.getByRole('link', { name: 'Ledger' }).click();
+      await sidebar.getByRole('link', { name: 'Transactions' }).click();
       await page.waitForLoadState('networkidle');
 
-      await expect(page.getByText(/Select a period/i)).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Ledger Entries', exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText(/Select a period above to view ledger entries/i)).toHaveCount(0);
     }
   });
 });
