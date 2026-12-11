@@ -16,9 +16,12 @@ vi.mock('@/api/hooks/useIntegrations', () => ({
   useDisconnectIntegration: vi.fn(),
 }));
 
-vi.mock('@/api/context', () => ({
-  useApiClient: vi.fn(() => ({})),
-}));
+vi.mock('@/api/context', () => {
+  // ApiProvider retains one client instance; a fresh object on every render
+  // retriggers the integration tenant effect and creates an artificial loop.
+  const client = {};
+  return { useApiClient: vi.fn(() => client) };
+});
 
 import {
   useConnectors,
