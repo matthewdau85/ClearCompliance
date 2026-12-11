@@ -1,0 +1,11 @@
+id,risk,owner_role,required_treatment,status,likelihood,impact,residual_acceptance
+R-01,Operator/IP authority unverified,Founder,Evidence before contracting/investment,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-02,Current-head verification incomplete,Engineering,CI plus independent review,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-03,Tenant/authentication defect,Security,Negative tests and reviewed remediation,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-04,Stale rules or tax assumptions,Product,Effective-dated sources and professional review,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-05,Privacy/region/supplier uncertainty,Privacy,Actual data flow and supplier evidence,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-06,Unsupported external claim,Commercial,Claim register and approval,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-07,Destructive migration prerequisite,Engineering,"Hold; verified refactor, data, backup and staging",Open; evidence required,Unassessed,Unassessed,Not recorded
+R-08,Single-responder continuity,Operations,Named backup and rehearsals,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-09,Unvalidated demand/support economics,Commercial,Task research and measured effort,Open; evidence required,Unassessed,Unassessed,Not recorded
+R-10,Unknown cash and commitments,Finance,Reconcile actual records and scenario budget,Open; evidence required,Unassessed,Unassessed,Not recorded

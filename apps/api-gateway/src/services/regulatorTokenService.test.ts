@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -6,6 +5,7 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { PrismaClient } from '@prisma/client';
 import { RegulatorTokenService } from './regulatorTokenService.js';
 import { sha256 } from '@clearcompliance/shared';
+import { getTenantContext } from '../middleware/tenantIsolation.js';
 
 describe('RegulatorTokenService', () => {
   let prisma: DeepMockProxy<PrismaClient>;
@@ -134,6 +134,29 @@ describe('RegulatorTokenService', () => {
       expect(result.reason).toBe('Token has expired');
     });
 
+    it('executes a lazy usage update inside the validated tenant context', async () => {
+      prisma.regulatorToken.findUnique.mockResolvedValue({
+        id: 'token_lazy',
+        organisationId: 'org_lazy',
+        name: 'Lazy token',
+        expiresAt: new Date(Date.now() + 86400000),
+        revokedAt: null,
+      } as any);
+      let observedTenant: string | null = null;
+      prisma.regulatorToken.update.mockImplementation(
+        () =>
+          ({
+            then(resolve: (value: unknown) => unknown) {
+              observedTenant = getTenantContext();
+              return Promise.resolve({}).then(resolve);
+            },
+          }) as any,
+      );
+      const result = await service.validateToken('rgtr_lazy');
+      expect(result.valid).toBe(true);
+      expect(observedTenant).toBe('org_lazy');
+    });
+
     it('should validate and update usage for valid tokens', async () => {
       const tokenHash = sha256('rgtr_validtoken');
 
@@ -161,7 +184,7 @@ describe('RegulatorTokenService', () => {
 
       // Verify usage was updated
       expect(prisma.regulatorToken.update).toHaveBeenCalledWith({
-        where: { id: 'token_1' },
+        where: { id: 'token_1', organisationId: 'org_1' },
         data: {
           lastUsedAt: expect.any(Date),
           useCount: { increment: 1 },

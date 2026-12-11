@@ -31,6 +31,7 @@ tax advice or an assurance report.
 
 | Task                                            | Reference                                                                                              |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Organisation and stakeholder working documents  | [Organisation pack](docs/organisation/README.md)                                                       |
 | Understand the recovery sequence and PR backlog | [Repository cleanup and recovery](docs/governance/REPOSITORY_CLEANUP.md)                               |
 | Set up local development                        | [Quick start](docs/QUICKSTART.md)                                                                      |
 | Contribute or review a change                   | [Contributing](CONTRIBUTING.md) and [engineering protocol](docs/governance/AI_ENGINEERING_PROTOCOL.md) |

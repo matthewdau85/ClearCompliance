@@ -39,3 +39,31 @@ skips. The logs identify missing idempotency keys on verification POSTs, a globa
 JSON content-type on bodyless requests, and an ADMIN user attempting OWNER-only
 token issuance. Correct the request setup and use the seeded OWNER for issuance;
 retain an explicit 403 assertion for ADMIN. Do not weaken RBAC or assertions.
+
+## Second remediation findings and focused security checks
+
+At head 35ce349, 39 API checks passed. Remaining root failures exposed a snapshot
+DB-to-response mapping mismatch and regulator opaque tokens reaching JWT auth.
+Map immutable snapshot fields at the response boundary; preserve the stored manifest
+and hash. Delegate only explicitly registered regulator routes to their existing
+token validator, with a narrowly projected unique-hash bootstrap lookup. Subsequent
+usage writes, access logs and resources bind to the validated tenant. General
+user endpoints and token management retain JWT/role checks.
+
+Local Vitest 4.0.18: 27 existing tenant-isolation tests plus eight new bootstrap
+boundary tests pass (35 total). New E2E assertions cover missing/invalid/revoked
+tokens, denial on general user endpoints, ADMIN issuance rejection and snapshot
+response fields. Independent security review remains required before integration.
+
+## Third remediation findings
+
+At b128f74, API E2E reached 46 passes with one root failure in regulator usage
+tracking. A lazily evaluated Prisma update was being adopted after leaving the
+tenant-context callback. Await it inside an async callback; a focused local check
+executes the actual token service and tenant middleware with a lazy query and
+verifies the validated tenant and unchanged outer context. A regression test is added.
+
+Build passed. Dependency, licence and secret scans passed; CodeQL analysis failed
+at upload because code scanning is not enabled for the private repository. Do not
+skip or soften that required gate. Repository capability/settings require separate
+verification; no paid feature or permission expansion is authorised by these fixes.

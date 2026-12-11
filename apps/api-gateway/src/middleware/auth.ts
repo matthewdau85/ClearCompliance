@@ -1,4 +1,3 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -39,6 +38,10 @@ export interface AuthContext {
 }
 
 declare module 'fastify' {
+  interface FastifyContextConfig {
+    regulatorTokenAuth?: boolean;
+  }
+
   interface FastifyRequest {
     auth?: AuthContext;
   }
@@ -77,6 +80,14 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   // Skip auth for public auth routes
   if (AUTH_PUBLIC_PREFIXES.some((p) => request.url.startsWith(p))) {
     return;
+  }
+
+  // Only routes registered inside the regulator plugin delegate authentication.
+  // HTTP headers and URL lookalikes cannot select this mode.
+  if (request.routeOptions?.config?.regulatorTokenAuth === true) {
+    setTenantContext(null);
+    setAccessLevel(null);
+    return; // regulatorAuthMiddleware still validates every opaque token.
   }
 
   // --- Path 1: JWT Bearer token ---

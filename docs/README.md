@@ -7,6 +7,10 @@ Document presence does not establish implemented or independently verified contr
 
 The project is in recovery under [issue #183](https://github.com/matthewdau85/ClearCompliance/issues/183). Start with the [repository cleanup and recovery register](governance/REPOSITORY_CLEANUP.md) for the dated PR inventory, dependencies and unresolved gates. Older audits, assessments and certification/readiness documents are historical working records unless current evidence and an authorised review establish otherwise.
 
+## Organisation and stakeholder documents
+
+Start with the [organisation pack](organisation/README.md) for governance, operating procedures, stakeholder drafts, registers and adoption gates. Use the [current stakeholder matrix](governance/STAKEHOLDER_DOCUMENTATION_REQUIREMENTS.md) and the regenerated file index; older content is not automatically revalidated.
+
 ## Start Here
 
 - **[INDEX.md](INDEX.md)** — Full documentation index with every document listed
