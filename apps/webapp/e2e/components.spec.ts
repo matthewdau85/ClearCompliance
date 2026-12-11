@@ -29,13 +29,13 @@ test.describe('UI Components', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Test desktop view — logo is an image with alt text
+    // Test desktop view — logo is an inline svg with an accessible name
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(page.locator('img[alt="ClearCompliance"]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'ClearCompliance' })).toBeVisible();
 
     // Test mobile view — logo still visible
     await page.setViewportSize({ width: 375, height: 667 });
-    await expect(page.locator('img[alt="ClearCompliance"]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'ClearCompliance' })).toBeVisible();
   });
 
   test('should have proper color scheme', async ({ page }) => {
