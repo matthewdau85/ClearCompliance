@@ -135,7 +135,7 @@ test.describe('Integrations Page', () => {
   });
 
   test('clicking Connect opens ConnectorConnectModal', async ({ page }) => {
-    const connectButton = page.getByRole('button', { name: 'Connect' }).first();
+    const connectButton = page.getByRole('button', { name: 'Connect', exact: true }).first();
     if ((await connectButton.count()) > 0) {
       await connectButton.click();
       // Modal should be visible (it has a fixed inset-0 overlay)
@@ -147,7 +147,7 @@ test.describe('Integrations Page', () => {
   });
 
   test('connect modal close button works', async ({ page }) => {
-    const connectButton = page.getByRole('button', { name: 'Connect' }).first();
+    const connectButton = page.getByRole('button', { name: 'Connect', exact: true }).first();
     if ((await connectButton.count()) > 0) {
       await connectButton.click();
       // Click the close (x) button
