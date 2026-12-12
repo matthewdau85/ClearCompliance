@@ -16,7 +16,7 @@ test.describe('Navigation', () => {
     // Sidebar links (visible on desktop) — scope to aside to avoid duplicate matches
     const sidebar = page.locator('aside');
     await sidebar.getByRole('link', { name: 'Dashboard' }).click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard');
 
     await sidebar.getByRole('link', { name: 'Periods' }).click();
     await expect(page).toHaveURL('/periods');

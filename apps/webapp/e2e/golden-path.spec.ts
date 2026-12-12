@@ -216,7 +216,7 @@ test.describe('Golden Path: Full Navigation Flow', () => {
 
     // 5. Return to Dashboard
     await sidebar.getByRole('link', { name: 'Dashboard' }).click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard');
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });

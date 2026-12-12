@@ -748,7 +748,7 @@ test.describe('Regulator Tokens Page — ADMIN boundary', () => {
 
   test('offers a working safe return to the dashboard', async ({ page }) => {
     await page.getByRole('link', { name: 'Go to Dashboard', exact: true }).click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard');
     await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   });
 });
@@ -950,7 +950,7 @@ test.describe('Edge Cases', () => {
   test('Go Home button on 404 navigates to dashboard', async ({ page }) => {
     await page.goto('/nonexistent');
     await page.getByRole('button', { name: /Go Home/i }).click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });
 
@@ -1194,7 +1194,7 @@ test.describe('Cross-Page Features', () => {
     // Click the logo
     const logo = page.locator('a:has([role="img"][aria-label="ClearCompliance"])');
     await logo.click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard');
   });
 
   test('active nav item is highlighted', async ({ page }) => {
