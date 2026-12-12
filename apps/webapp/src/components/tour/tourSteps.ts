@@ -27,7 +27,7 @@ export interface TourStep {
 export const PRODUCTION_TOUR_STEPS: TourStep[] = [
   {
     id: 'prod-sidebar-nav',
-    page: '/',
+    page: '/dashboard',
     target: 'sidebar-nav',
     title: 'Navigation',
     content:
@@ -36,7 +36,7 @@ export const PRODUCTION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'prod-dashboard-stats',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-stats',
     title: 'Dashboard Overview',
     content:
@@ -45,7 +45,7 @@ export const PRODUCTION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'prod-dashboard-actions',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-actions',
     title: 'Action Items',
     content:
@@ -107,7 +107,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   // ── Dashboard (steps 1-6) ──
   {
     id: 'sidebar-nav',
-    page: '/',
+    page: '/dashboard',
     target: 'sidebar-nav',
     title: 'Navigation',
     content:
@@ -116,7 +116,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'navbar-settings',
-    page: '/',
+    page: '/dashboard',
     target: 'navbar-settings',
     title: 'Settings & Profile',
     content: 'Access your organisation settings, theme preferences, and demo data controls here.',
@@ -124,7 +124,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'dashboard-stats',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-stats',
     title: 'At-a-Glance Metrics',
     content:
@@ -133,7 +133,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'dashboard-actions',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-actions',
     title: 'Action Items',
     content:
@@ -142,7 +142,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'dashboard-charts',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-charts',
     title: 'Compliance Charts',
     content:
@@ -151,7 +151,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'dashboard-quick-actions',
-    page: '/',
+    page: '/dashboard',
     target: 'dashboard-quick-actions',
     title: 'Quick Actions',
     content:
