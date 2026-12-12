@@ -70,8 +70,10 @@ export const navGroups: NavGroup[] = [
   {
     label: 'Do Now',
     items: [
-      { label: 'Dashboard', href: '/', icon: LayoutDashboard },
+      // Workflow first: it is the real product (see defaultLanding.ts).
+      // Dashboard is the overview, second.
       { label: 'Workflow', href: '/workflow', icon: ListChecks },
+      { label: 'Dashboard', href: '/', icon: LayoutDashboard },
       { label: 'Alerts', href: '/alerts', icon: AlertTriangle },
       { label: 'Tax Obligations', href: '/obligations', icon: ClipboardCheck },
     ],
@@ -131,7 +133,12 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Setup',
+    // "Settings & connections" (was "Setup"): Setup sounded like a
+    // one-time thing, but these are the ongoing connections and settings.
+    // Regulator-only pages moved out into their own group below so an
+    // owner doesn't trip over ATO Monitor and access tokens while looking
+    // for ordinary settings.
+    label: 'Settings & connections',
     items: [
       { label: 'Integrations', href: '/integrations', icon: Plug, roles: ['OWNER', 'ADMIN'] },
       { label: 'Settings', href: '/settings', icon: SettingsIcon },
@@ -151,6 +158,12 @@ export const navGroups: NavGroup[] = [
         advanced: true,
         roles: ['OWNER', 'ADMIN'],
       },
+    ],
+  },
+  {
+    label: 'Regulator',
+    advanced: true,
+    items: [
       {
         label: 'Regulator',
         href: '/regulator',
@@ -176,13 +189,14 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const { filteredGroups, isActive } = useFilteredNavGroups();
+  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } = useFilteredNavGroups();
   const prefetch = usePrefetch();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'Do Now': true,
     Manage: true,
     Review: true,
-    Setup: true,
+    'Settings & connections': true,
+    Regulator: true,
   });
 
   const toggleGroup = (label: string) => {
@@ -256,8 +270,45 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         ))}
       </div>
 
-      {/* Collapse toggle */}
-      <div className="border-t p-2">
+      {/* Sidebar footer: Simple/Full toggle + collapse toggle.
+          The Simple/Full switch lives here, in the footer of the nav it
+          controls, so a new agent can find it without opening Settings.
+          (The Settings card keeps the same control for parity.) */}
+      <div className="border-t p-2 space-y-1">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={simplifiedMode}
+          aria-label="Simple view"
+          title={
+            simplifiedMode
+              ? 'Simple view is on — showing essential pages only. Switch to Full view to see everything.'
+              : 'Full view is on — showing all pages. Switch to Simple view to show essential pages only.'
+          }
+          onClick={toggleSimplifiedMode}
+          className="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+        >
+          <span className="flex items-center gap-3">
+            <ListChecks className="h-4 w-4 flex-shrink-0" />
+            {!collapsed && <span>{simplifiedMode ? 'Simple view' : 'Full view'}</span>}
+          </span>
+          {!collapsed && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
+                simplifiedMode ? 'bg-primary' : 'bg-muted',
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                  simplifiedMode ? 'translate-x-4' : 'translate-x-0.5',
+                )}
+              />
+            </span>
+          )}
+        </button>
         <button
           onClick={onToggle}
           className="w-full flex items-center justify-center p-2 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
@@ -277,7 +328,7 @@ interface MobileSidebarProps {
 }
 
 export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
-  const { filteredGroups, isActive } = useFilteredNavGroups();
+  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } = useFilteredNavGroups();
 
   if (!open) return null;
 
@@ -329,6 +380,37 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
               })}
             </div>
           ))}
+        </div>
+
+        {/* Mobile footer: same Simple/Full toggle as the desktop sidebar. */}
+        <div className="border-t p-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={simplifiedMode}
+            aria-label="Simple view"
+            onClick={toggleSimplifiedMode}
+            className="w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <ListChecks className="h-4 w-4 flex-shrink-0" />
+              <span>{simplifiedMode ? 'Simple view' : 'Full view'}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
+                simplifiedMode ? 'bg-primary' : 'bg-muted',
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                  simplifiedMode ? 'translate-x-4' : 'translate-x-0.5',
+                )}
+              />
+            </span>
+          </button>
         </div>
       </div>
     </>

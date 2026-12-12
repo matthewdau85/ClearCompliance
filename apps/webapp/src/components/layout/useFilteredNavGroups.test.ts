@@ -72,12 +72,13 @@ describe('useFilteredNavGroups', () => {
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    // Should have Do Now and Setup (the two non-advanced groups)
+    // Should have Do Now and Settings & connections (the two non-advanced groups)
     expect(filteredGroups.length).toBe(2);
 
     const groupLabels = filteredGroups.map((g) => g.label);
     expect(groupLabels).toContain('Do Now');
-    expect(groupLabels).toContain('Setup');
+    expect(groupLabels).toContain('Settings & connections');
+    expect(groupLabels).not.toContain('Regulator');
     expect(groupLabels).not.toContain('Manage');
     expect(groupLabels).not.toContain('Review');
 
@@ -86,28 +87,29 @@ describe('useFilteredNavGroups', () => {
     expect(totalItems).toBe(7);
   });
 
-  it('returns 4 groups with 21 total items when wizard IS completed (ADMIN role)', () => {
+  it('returns 5 groups with 22 total items when wizard IS completed (ADMIN role)', () => {
     mockWizardDone = '2026-01-01T00:00:00Z';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    expect(filteredGroups.length).toBe(4);
+    expect(filteredGroups.length).toBe(5);
 
-    // ADMIN doesn't see ownerOnly items (Billing, Reg. Tokens, ATO Monitor)
-    // Settings is visible to all — so 25-3=22
+    // ADMIN doesn't see ownerOnly items (Billing, Reg. Tokens, ATO Monitor).
+    // Moving Regulator out of Setup into its own group changes no totals
+    // for ADMIN: Regulator was already visible, tokens/monitor were not.
     const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
     expect(totalItems).toBe(22);
   });
 
-  it('returns 4 groups with 25 total items when wizard IS completed (OWNER role)', () => {
+  it('returns 5 groups with 25 total items when wizard IS completed (OWNER role)', () => {
     mockWizardDone = '2026-01-01T00:00:00Z';
     mockRole = 'OWNER';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    expect(filteredGroups.length).toBe(4);
+    expect(filteredGroups.length).toBe(5);
 
     // OWNER sees all items including ownerOnly (Settings, Billing, Reg. Tokens, ATO Monitor)
     const totalItems = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
@@ -135,14 +137,14 @@ describe('useFilteredNavGroups', () => {
     expect(totalItems).toBe(21);
   });
 
-  it('adds Clients as first item in Setup group for AGENT role', () => {
+  it('adds Clients as first item in Settings & connections group for AGENT role', () => {
     mockWizardDone = '2026-01-01T00:00:00Z';
     mockRole = 'AGENT';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    const setupGroup = filteredGroups.find((g) => g.label === 'Setup');
+    const setupGroup = filteredGroups.find((g) => g.label === 'Settings & connections');
     expect(setupGroup).toBeTruthy();
     expect(setupGroup!.items[0].label).toBe('Clients');
     expect(setupGroup!.items[0].href).toBe('/clients');
@@ -203,7 +205,45 @@ describe('useFilteredNavGroups', () => {
     const { filteredGroups } = result.current;
 
     const groupLabels = filteredGroups.map((g) => g.label);
-    expect(groupLabels).toEqual(['Do Now', 'Manage', 'Review', 'Setup']);
+    expect(groupLabels).toEqual([
+      'Do Now',
+      'Manage',
+      'Review',
+      'Settings & connections',
+      'Regulator',
+    ]);
+  });
+
+  it('puts Regulator, Access Tokens and ATO Monitor in their own group for OWNER', () => {
+    mockWizardDone = '2026-01-01T00:00:00Z';
+    mockRole = 'OWNER';
+
+    const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
+    const { filteredGroups } = result.current;
+
+    const regulatorGroup = filteredGroups.find((g) => g.label === 'Regulator');
+    expect(regulatorGroup).toBeTruthy();
+    expect(regulatorGroup!.items.map((i) => i.label)).toEqual([
+      'Regulator',
+      'Access Tokens',
+      'ATO Monitor',
+    ]);
+
+    // And they are gone from Settings & connections.
+    const settingsGroup = filteredGroups.find((g) => g.label === 'Settings & connections');
+    expect(settingsGroup!.items.map((i) => i.label)).not.toContain('Regulator');
+    expect(settingsGroup!.items.map((i) => i.label)).not.toContain('ATO Monitor');
+  });
+
+  it('shows only Regulator (not tokens/monitor) in the Regulator group for ADMIN', () => {
+    mockWizardDone = '2026-01-01T00:00:00Z';
+
+    const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
+    const { filteredGroups } = result.current;
+
+    const regulatorGroup = filteredGroups.find((g) => g.label === 'Regulator');
+    expect(regulatorGroup).toBeTruthy();
+    expect(regulatorGroup!.items.map((i) => i.label)).toEqual(['Regulator']);
   });
 
   it('returns isActive function that correctly matches paths', () => {
@@ -240,7 +280,7 @@ describe('useFilteredNavGroups', () => {
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    const setupGroup = filteredGroups.find((g) => g.label === 'Setup');
+    const setupGroup = filteredGroups.find((g) => g.label === 'Settings & connections');
     expect(setupGroup).toBeTruthy();
 
     const clientsItem = setupGroup!.items.find((item) => item.label === 'Clients');
@@ -272,13 +312,13 @@ describe('useFilteredNavGroups', () => {
     expect(isActive('/regulator')).toBe(false);
   });
 
-  it('pre-wizard Setup group has 3 items for ADMIN: Integrations, Settings, Team', () => {
+  it('pre-wizard Settings & connections group has 3 items for ADMIN: Integrations, Settings, Team', () => {
     mockWizardDone = null;
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    const setupGroup = filteredGroups.find((g) => g.label === 'Setup');
+    const setupGroup = filteredGroups.find((g) => g.label === 'Settings & connections');
     expect(setupGroup).toBeTruthy();
     // Billing is ownerOnly (hidden for ADMIN), but Settings is visible to all
     expect(setupGroup!.items.length).toBe(3);
@@ -287,14 +327,14 @@ describe('useFilteredNavGroups', () => {
     expect(labels).toEqual(['Integrations', 'Settings', 'Team']);
   });
 
-  it('pre-wizard Setup group has 4 items for OWNER: Integrations, Settings, Team, Billing', () => {
+  it('pre-wizard Settings & connections group has 4 items for OWNER: Integrations, Settings, Team, Billing', () => {
     mockWizardDone = null;
     mockRole = 'OWNER';
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
     const { filteredGroups } = result.current;
 
-    const setupGroup = filteredGroups.find((g) => g.label === 'Setup');
+    const setupGroup = filteredGroups.find((g) => g.label === 'Settings & connections');
     expect(setupGroup).toBeTruthy();
     expect(setupGroup!.items.length).toBe(4);
 
@@ -302,7 +342,7 @@ describe('useFilteredNavGroups', () => {
     expect(labels).toEqual(['Integrations', 'Settings', 'Team', 'Billing']);
   });
 
-  it('pre-wizard Do Now group has exactly 4 items: Dashboard, Workflow, Alerts, Tax Obligations', () => {
+  it('pre-wizard Do Now group has exactly 4 items: Workflow, Dashboard, Alerts, Tax Obligations', () => {
     mockWizardDone = null;
 
     const { result } = renderHook(() => useFilteredNavGroups(), { wrapper });
@@ -313,6 +353,8 @@ describe('useFilteredNavGroups', () => {
     expect(doNowGroup!.items.length).toBe(4);
 
     const labels = doNowGroup!.items.map((i) => i.label);
-    expect(labels).toEqual(['Dashboard', 'Workflow', 'Alerts', 'Tax Obligations']);
+    // Workflow first: it is the real product, Dashboard is the overview.
+    // (The old expectation said 'Obligations'; the label is 'Tax Obligations'.)
+    expect(labels).toEqual(['Workflow', 'Dashboard', 'Alerts', 'Tax Obligations']);
   });
 });
