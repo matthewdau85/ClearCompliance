@@ -7,8 +7,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DefaultLanding } from './DefaultLanding';
 
@@ -33,6 +33,8 @@ function renderLanding() {
 }
 
 describe('DefaultLanding', () => {
+  afterEach(cleanup);
+
   it('redirects AGENT to /workflow', () => {
     mockRole = 'AGENT';
     renderLanding();
