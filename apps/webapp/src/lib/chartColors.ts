@@ -37,8 +37,17 @@ export const CB_SERIES = [
 /**
  * Semantic colour mapping for the platform's common chart categories.
  * Replaces the hardcoded COLORS objects across pages.
+ *
+ * Charts keep the colour-blind-safe Wong palette for multi-series data:
+ * in a chart, distinct hues ARE the information (one hue per series), so
+ * restricting charts to one brand colour would make series unreadable.
+ * Single-series charts should use `brand` below. UI icons, by contrast,
+ * use neutral + brand only — see tailwind.config.ts.
  */
 export const CHART_COLORS = {
+  /** Brand teal — the default for single-series charts. */
+  brand: '#0E7C6B',
+  ink: '#14213D',
   // Status colours
   blue: CB_PALETTE.blue,
   green: CB_PALETTE.green,
