@@ -12,8 +12,8 @@
  * @module @clearcompliance/webapp
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -69,6 +69,8 @@ describe('Sidebar Simple/Full toggle', () => {
     mockRole = 'ADMIN';
     Object.keys(mockLocalStorage).forEach((k) => delete mockLocalStorage[k]);
   });
+
+  afterEach(cleanup);
 
   it('shows a Simple view switch in the sidebar footer, off by default for ADMIN', () => {
     renderSidebar();

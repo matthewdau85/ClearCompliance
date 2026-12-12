@@ -189,8 +189,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } =
-    useFilteredNavGroups();
+  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } = useFilteredNavGroups();
   const prefetch = usePrefetch();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'Do Now': true,
@@ -329,8 +328,7 @@ interface MobileSidebarProps {
 }
 
 export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
-  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } =
-    useFilteredNavGroups();
+  const { filteredGroups, isActive, simplifiedMode, toggleSimplifiedMode } = useFilteredNavGroups();
 
   if (!open) return null;
 

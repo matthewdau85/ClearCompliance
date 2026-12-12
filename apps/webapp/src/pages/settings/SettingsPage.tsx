@@ -188,8 +188,8 @@ function SimplifiedNavCard() {
             <h4 className="text-sm font-medium">Simplified Navigation</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Show only essential pages (Dashboard, Workflow, Alerts, BAS, Evidence, Integrations,
-              Settings). Advanced pages like Ledger, Allocations, and Tax Calculator are hidden.
-              The same switch lives in the sidebar footer. New agents start in Simplified view.
+              Settings). Advanced pages like Ledger, Allocations, and Tax Calculator are hidden. The
+              same switch lives in the sidebar footer. New agents start in Simplified view.
             </p>
           </div>
           <Button
