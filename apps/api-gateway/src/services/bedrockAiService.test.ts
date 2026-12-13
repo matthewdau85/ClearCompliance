@@ -2,13 +2,16 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * AI Service Tests
+ * Bedrock AI Service Tests
  *
  * Tests for anomaly detection, forecasting, NL search, categorization, and chatbot.
+ * Local methods and no-Bedrock fallbacks use a service with no client; Bedrock
+ * paths use a fake transport (no AWS credentials, no network, no SDK).
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { AiService } from './aiService.js';
+import { BedrockAiService, createBedrockAiService } from './bedrockAiService.js';
+import { BEDROCK_AU_REGION, CanonicalBedrockClient } from './ai/bedrockClient.js';
 import type { PrismaClient } from '@prisma/client';
 
 const mockOrg = 'org_ai_test';
@@ -181,11 +184,11 @@ function createMockPrisma(): PrismaClient {
   } as unknown as PrismaClient;
 }
 
-describe('AiService', () => {
+describe('BedrockAiService', () => {
   describe('detectAnomalies', () => {
     it('should detect PAYGW spike anomaly', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.detectAnomalies(mockOrg);
 
       expect(result.periodsAnalyzed).toBe(6);
@@ -196,7 +199,7 @@ describe('AiService', () => {
 
     it('should detect GST variance anomaly', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.detectAnomalies(mockOrg);
 
       const gstAnomalies = result.anomalies.filter((a) => a.anomalyType === 'GST_VARIANCE');
@@ -206,7 +209,7 @@ describe('AiService', () => {
     it('should return message when insufficient data', async () => {
       const prisma = createMockPrisma();
       (prisma.period as any).findMany = vi.fn().mockResolvedValue([mockPeriods[0]]);
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.detectAnomalies(mockOrg);
       expect(result.message).toContain('at least 2 periods');
     });
@@ -215,7 +218,7 @@ describe('AiService', () => {
       const createMock = vi.fn().mockImplementation((args) => ({ id: 'stored', ...args.data }));
       const prisma = createMockPrisma();
       (prisma.aiAnomalyAlert as any).create = createMock;
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       await service.detectAnomalies(mockOrg);
       expect(createMock).toHaveBeenCalled();
     });
@@ -224,7 +227,7 @@ describe('AiService', () => {
   describe('listAnomalies', () => {
     it('should list anomaly alerts', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.listAnomalies(mockOrg);
       expect(Array.isArray(result)).toBe(true);
     });
@@ -233,7 +236,7 @@ describe('AiService', () => {
       const findManyMock = vi.fn().mockResolvedValue([]);
       const prisma = createMockPrisma();
       (prisma.aiAnomalyAlert as any).findMany = findManyMock;
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       await service.listAnomalies(mockOrg, false);
       expect(findManyMock).toHaveBeenCalledWith(
         expect.objectContaining({ where: { organisationId: mockOrg, acknowledged: false } }),
@@ -244,7 +247,7 @@ describe('AiService', () => {
   describe('acknowledgeAnomaly', () => {
     it('should acknowledge an anomaly', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.acknowledgeAnomaly(mockOrg, 'anomaly_001');
       expect(result.acknowledged).toBe(true);
     });
@@ -253,7 +256,7 @@ describe('AiService', () => {
   describe('forecastBAS', () => {
     it('should forecast next period BAS liability', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.forecastBAS(mockOrg);
 
       expect(result.forecast).toBeDefined();
@@ -265,7 +268,7 @@ describe('AiService', () => {
     it('should return message when insufficient data', async () => {
       const prisma = createMockPrisma();
       (prisma.period as any).findMany = vi.fn().mockResolvedValue([mockPeriods[0]]);
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.forecastBAS(mockOrg);
       expect(result.forecast).toBeNull();
       expect(result.message).toContain('at least 2');
@@ -273,7 +276,7 @@ describe('AiService', () => {
 
     it('should report trend direction', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.forecastBAS(mockOrg);
       expect(['INCREASING', 'DECREASING', 'STABLE']).toContain(result.forecast!.trends.paygw);
     });
@@ -281,9 +284,8 @@ describe('AiService', () => {
 
   describe('naturalLanguageSearch', () => {
     it('should fall back to keyword search without API key', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.naturalLanguageSearch(mockOrg, 'payroll');
       expect(result.query).toBe('payroll');
       expect(result.interpretation).toContain('Keyword search');
@@ -292,9 +294,8 @@ describe('AiService', () => {
 
   describe('categorizeTransaction', () => {
     it('should categorize payroll transaction via rules', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.categorizeTransaction(mockOrg, {
         description: 'Monthly payroll run',
         amountCents: -500000,
@@ -305,9 +306,8 @@ describe('AiService', () => {
     });
 
     it('should categorize super transaction via rules', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.categorizeTransaction(mockOrg, {
         description: 'Superannuation payment Q3',
         amountCents: -57500,
@@ -317,9 +317,8 @@ describe('AiService', () => {
     });
 
     it('should default to FUNDING_ALLOCATED for positive amounts', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.categorizeTransaction(mockOrg, {
         description: 'Transfer from savings',
         amountCents: 100000,
@@ -331,9 +330,8 @@ describe('AiService', () => {
 
   describe('chat', () => {
     it('should return fallback response without API key', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.chat(
         mockOrg,
         'user_001',
@@ -346,20 +344,18 @@ describe('AiService', () => {
     });
 
     it('should store messages in chat history', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const createMock = vi.fn().mockImplementation((args) => ({ id: 'msg', ...args.data }));
       const prisma = createMockPrisma();
       (prisma.aiChatMessage as any).create = createMock;
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       await service.chat(mockOrg, 'user_001', 'session_001', 'Hello');
       // Should store both user message and assistant response
       expect(createMock).toHaveBeenCalledTimes(2);
     });
 
     it('should provide helpful fallback for period questions', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.chat(
         mockOrg,
         'user_001',
@@ -370,9 +366,8 @@ describe('AiService', () => {
     });
 
     it('should provide helpful fallback for alert questions', async () => {
-      delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const result = await service.chat(
         mockOrg,
         'user_001',
@@ -386,9 +381,210 @@ describe('AiService', () => {
   describe('getChatHistory', () => {
     it('should return chat history for session', async () => {
       const prisma = createMockPrisma();
-      const service = new AiService(prisma);
+      const service = new BedrockAiService(prisma);
       const history = await service.getChatHistory(mockOrg, 'session_001');
       expect(Array.isArray(history)).toBe(true);
     });
+  });
+});
+
+// --- Fake Bedrock client (transport-level fake; no SDK, no network) --------
+const BEDROCK_CONFIG = {
+  region: BEDROCK_AU_REGION,
+  haikuInferenceProfileId: 'au.anthropic.claude-haiku-4-5-20251001-v1:0',
+  sonnetInferenceProfileId: 'au.anthropic.claude-sonnet-4-6',
+  killSwitchOn: false,
+};
+
+function fakeBedrockClient(reply: string | Error) {
+  const calls: Array<{ inferenceProfileId: string; userText: string; maxOutputTokens: number }> =
+    [];
+  const transport = {
+    calls,
+    async converse(req: { inferenceProfileId: string; userText: string; maxOutputTokens: number }) {
+      calls.push(req);
+      if (reply instanceof Error) throw reply;
+      return {
+        text: reply,
+        usage: {
+          inputTokens: 100,
+          outputTokens: 50,
+          cacheReadTokens: null,
+          cacheWriteTokens: null,
+        },
+      };
+    },
+  };
+  return {
+    client: new CanonicalBedrockClient(BEDROCK_CONFIG, transport as never),
+    calls,
+  };
+}
+
+describe('BedrockAiService with a Bedrock client', () => {
+  describe('naturalLanguageSearch via Bedrock', () => {
+    it('should use Bedrock (Haiku) and apply the parsed filters locally', async () => {
+      const { client, calls } = fakeBedrockClient(
+        JSON.stringify({
+          periodIds: ['p1'],
+          entryTypes: null,
+          accountIds: null,
+          minAmountCents: null,
+          maxAmountCents: null,
+          description: 'AI-interpreted search',
+        }),
+      );
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.naturalLanguageSearch(mockOrg, 'payroll in p1');
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.inferenceProfileId).toBe(BEDROCK_CONFIG.haikuInferenceProfileId);
+      expect(result.interpretation).toBe('AI-interpreted search');
+      expect(result.resultCount).toBe(3);
+    });
+
+    it('should fall back to keyword search when Bedrock fails', async () => {
+      const { client, calls } = fakeBedrockClient(new Error('AccessDenied'));
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.naturalLanguageSearch(mockOrg, 'payroll');
+      expect(calls).toHaveLength(1);
+      expect(result.interpretation).toContain('Keyword search');
+    });
+
+    it('should fall back to keyword search when Bedrock returns non-JSON', async () => {
+      const { client } = fakeBedrockClient('not json at all');
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.naturalLanguageSearch(mockOrg, 'payroll');
+      expect(result.interpretation).toContain('Keyword search');
+    });
+
+    it('should fall back to keyword search (no model call) for a TFN-shaped query', async () => {
+      const { client, calls } = fakeBedrockClient('{}');
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.naturalLanguageSearch(mockOrg, '123 456 782');
+      expect(calls).toHaveLength(0);
+      expect(result.interpretation).toContain('Keyword search');
+    });
+  });
+
+  describe('categorizeTransaction via Bedrock', () => {
+    it('should use Bedrock (Haiku) and return the parsed category', async () => {
+      const { client, calls } = fakeBedrockClient(
+        JSON.stringify({
+          entryType: 'GST_COLLECTED',
+          accountId: 'acc_op',
+          confidence: 0.9,
+          reasoning: 'model',
+        }),
+      );
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.categorizeTransaction(mockOrg, {
+        description: 'Sale to customer',
+        amountCents: 11000,
+        date: '2025-10-15',
+      });
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.inferenceProfileId).toBe(BEDROCK_CONFIG.haikuInferenceProfileId);
+      expect(result.entryType).toBe('GST_COLLECTED');
+      expect(result.confidence).toBe(0.9);
+    });
+
+    it('should fall back to rules when Bedrock fails', async () => {
+      const { client } = fakeBedrockClient(new Error('ThrottlingException'));
+      const prisma = createMockPrisma();
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.categorizeTransaction(mockOrg, {
+        description: 'Monthly payroll run',
+        amountCents: -500000,
+        date: '2025-10-15',
+      });
+      expect(result.entryType).toBe('PAYROLL_GROSS');
+    });
+  });
+
+  describe('chat via Bedrock', () => {
+    it('should use Bedrock (Sonnet), store both messages, and append the disclaimer', async () => {
+      const { client, calls } = fakeBedrockClient('General information only.');
+      const createMock = vi.fn().mockImplementation((args) => ({ id: 'msg', ...args.data }));
+      const prisma = createMockPrisma();
+      (prisma.aiChatMessage as any).create = createMock;
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.chat(
+        mockOrg,
+        'user_001',
+        'session_001',
+        'What is my BAS status?',
+      );
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.inferenceProfileId).toBe(BEDROCK_CONFIG.sonnetInferenceProfileId);
+      expect(result.role).toBe('assistant');
+      expect(result.content).toContain('General information only.');
+      expect(result.content).toContain('does not constitute tax');
+      expect(createMock).toHaveBeenCalledTimes(2);
+      // The stored assistant reply records the model/region for the s 30 file.
+      const assistantCall = createMock.mock.calls[1]?.[0];
+      expect(assistantCall?.data?.contextSummary?.model).toBe('bedrock-au');
+      expect(assistantCall?.data?.contextSummary?.region).toBe('ap-southeast-2');
+    });
+
+    it('should refuse a TFN in the chat message (stored refusal, no model call)', async () => {
+      const { client, calls } = fakeBedrockClient('General information only.');
+      const createMock = vi.fn().mockImplementation((args) => ({ id: 'msg', ...args.data }));
+      const prisma = createMockPrisma();
+      (prisma.aiChatMessage as any).create = createMock;
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.chat(
+        mockOrg,
+        'user_001',
+        'session_001',
+        'My TFN is 123 456 782, what do I owe?',
+      );
+      expect(calls).toHaveLength(0);
+      expect(result.content).toContain('Tax File Number');
+      expect(createMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('should return an AI-unavailable notice (not stored) when Bedrock fails', async () => {
+      const { client } = fakeBedrockClient(new Error('AccessDenied'));
+      const createMock = vi.fn().mockImplementation((args) => ({ id: 'msg', ...args.data }));
+      const prisma = createMockPrisma();
+      (prisma.aiChatMessage as any).create = createMock;
+      const service = new BedrockAiService(prisma, client);
+      const result = await service.chat(mockOrg, 'user_001', 'session_001', 'Hello');
+      expect(result.content).toContain('unavailable');
+      // Only the user message is stored — never persist a fabricated answer.
+      expect(createMock).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
+describe('createBedrockAiService', () => {
+  it('should build a no-AI service when Bedrock is not configured', async () => {
+    const prisma = createMockPrisma();
+    const service = createBedrockAiService(prisma, {});
+    const result = await service.naturalLanguageSearch(mockOrg, 'payroll');
+    expect(result.interpretation).toContain('Keyword search');
+  });
+
+  it('should build an AI-enabled service from valid env (no network call)', () => {
+    const prisma = createMockPrisma();
+    expect(() =>
+      createBedrockAiService(prisma, {
+        BEDROCK_REGION: 'ap-southeast-2',
+        BEDROCK_HAIKU_INFERENCE_PROFILE_ID: 'au.anthropic.claude-haiku-4-5-20251001-v1:0',
+        BEDROCK_SONNET_INFERENCE_PROFILE_ID: 'au.anthropic.claude-sonnet-4-6',
+      }),
+    ).not.toThrow();
+  });
+
+  it('should throw fail-closed on a half-configured Bedrock setup', () => {
+    const prisma = createMockPrisma();
+    expect(() => createBedrockAiService(prisma, { BEDROCK_REGION: 'ap-southeast-2' })).toThrow(
+      /No Bedrock inference profile/,
+    );
   });
 });

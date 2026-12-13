@@ -1018,7 +1018,10 @@ fi
 # Manual secrets reminder
 echo -e "${CYAN}Optional: Add to Secrets Manager (${APP_SECRET_ARN:-${NAME}-app-*}):${NC}"
 echo ""
-echo "  ANTHROPIC_API_KEY     = <your Claude API key, for AI features>"
+echo "  BEDROCK_REGION                      = ap-southeast-2"
+echo "  BEDROCK_HAIKU_INFERENCE_PROFILE_ID  = <verified au profile id, Sydney>"
+echo "  BEDROCK_SONNET_INFERENCE_PROFILE_ID = <verified au profile id, Sydney>"
+echo "  (No Anthropic API key: the first-party Anthropic path was removed; AI runs on Bedrock Sydney only.)"
 echo "  SENTRY_DSN            = <your Sentry DSN, for error tracking>"
 echo ""
 

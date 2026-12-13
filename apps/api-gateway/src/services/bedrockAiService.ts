@@ -2,27 +2,53 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * AI Service
+ * Bedrock AI Service — replaces `aiService.ts` (deleted, item 4).
  *
  * Provides AI-powered compliance features:
  * 1. Anomaly detection (statistical — no external API needed)
  * 2. Predictive compliance (time-series forecasting)
- * 3. Natural language search (Claude API)
- * 4. Smart categorization (Claude API)
- * 5. Compliance chatbot (Claude API with org context)
+ * 3. Natural language search (AWS Bedrock, Sydney `au` profile)
+ * 4. Smart categorization (AWS Bedrock, Sydney `au` profile)
+ * 5. Compliance chatbot (AWS Bedrock, Sydney `au` profile)
+ *
+ * The first-party Anthropic API path is gone: there is no Anthropic API
+ * key, no first-party Anthropic endpoint call, and no fallback to any
+ * other provider or region. All model calls go through
+ * `CanonicalBedrockClient` (Sydney `ap-southeast-2`, `au` inference
+ * profiles only, TFN refusal before any network call, per-call token caps).
+ * The client is injected; when it is `null` (Bedrock not configured) the
+ * service degrades to exactly the same local fallbacks the old service
+ * used with no API key. Anomaly detection and BAS forecasting are
+ * deterministic and local-only, unchanged from the old service.
+ *
+ * Model routing (pricing-tree convention): Haiku for the bounded
+ * search/categorise tasks, Sonnet for chat.
+ *
+ * Per-client consent is NOT in this file: routes still enforce the
+ * existing org-level `aiDataConsentAt` gate. Wiring the pricing tree's
+ * per-client consent + metering gate layer (`aiFeatureGate`, `aiConsent`,
+ * `AiCallLog`) is follow-up work — that layer lives in an unmerged patch
+ * tree and was deliberately not copied into this PR.
  *
  * @module @clearcompliance/api-gateway
  */
 
 import type { PrismaClient } from '@prisma/client';
-
-const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
+import { BEDROCK_AU_REGION, type CanonicalBedrockClient } from './ai/bedrockClient.js';
+import { createCanonicalBedrockClientFromEnv } from './ai/awsBedrockConverseAdapter.js';
 
 /**
- * AI Service — combines statistical analysis and LLM capabilities
+ * AI Service — combines statistical analysis and Bedrock LLM capabilities.
+ *
+ * Pass a `CanonicalBedrockClient` to enable AI features, or `null` (the
+ * default) to run with local fallbacks only. Use
+ * `createBedrockAiService()` to build one from environment variables.
  */
-export class AiService {
-  constructor(private prisma: PrismaClient) {}
+export class BedrockAiService {
+  constructor(
+    private prisma: PrismaClient,
+    private bedrock: CanonicalBedrockClient | null = null,
+  ) {}
 
   // =========================================================================
   // 1. ANOMALY DETECTION (Statistical — no external API)
@@ -323,15 +349,20 @@ export class AiService {
   }
 
   // =========================================================================
-  // 3. NATURAL LANGUAGE SEARCH (Claude API)
+  // 3. NATURAL LANGUAGE SEARCH (Bedrock)
   // =========================================================================
 
   /**
    * Translate a natural language query into structured database results.
+   *
+   * The model only ever sees the query plus period/account structure; the
+   * ledger lookup itself runs locally afterwards. With no Bedrock client,
+   * or on any Bedrock failure, this degrades to the local keyword search.
+   * A TFN-shaped payload is refused by the client before any network call
+   * and likewise degrades to the local search (the TFN never leaves the
+   * server).
    */
   async naturalLanguageSearch(organisationId: string, query: string) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-
     // Gather context about the organisation's data
     const periods = await this.prisma.period.findMany({
       where: { organisationId },
@@ -345,29 +376,32 @@ export class AiService {
       select: { id: true, code: true, name: true, accountType: true, isDesignatedTaxAccount: true },
     });
 
-    if (!apiKey) {
+    if (!this.bedrock) {
       // Fallback: basic keyword search without AI
       return this.fallbackSearch(organisationId, query);
     }
 
-    const systemPrompt = `You are a compliance data query assistant for ClearCompliance. Given a natural language query, determine which ledger entries to search for.
+    // The canonical client carries a fixed system prompt; the per-call task
+    // framing goes in the user text.
+    const userText =
+      `You are a compliance data query assistant for ClearCompliance. Given a natural language query, determine which ledger entries to search for.\n\n` +
+      `Available data:\n- Periods: ${JSON.stringify(periods)}\n- Accounts: ${JSON.stringify(accounts)}\n` +
+      `- Entry types: FUNDING_ALLOCATED, PAYROLL_GROSS, PAYGW_WITHHELD, GST_COLLECTED, GST_PAID, SUPER_CONTRIBUTED, BAS_PAYMENT, ADJUSTMENT, REVERSAL\n\n` +
+      `Respond with ONLY a JSON object (no markdown, no explanation):\n{\n  "periodIds": ["..."] or null,\n  "entryTypes": ["..."] or null,\n  "accountIds": ["..."] or null,\n  "minAmountCents": number or null,\n  "maxAmountCents": number or null,\n  "description": "human-readable summary of what was searched"\n}\n\nQuery: ${query}`;
 
-Available data:
-- Periods: ${JSON.stringify(periods)}
-- Accounts: ${JSON.stringify(accounts)}
-- Entry types: FUNDING_ALLOCATED, PAYROLL_GROSS, PAYGW_WITHHELD, GST_COLLECTED, GST_PAID, SUPER_CONTRIBUTED, BAS_PAYMENT, ADJUSTMENT, REVERSAL
-
-Respond with ONLY a JSON object (no markdown, no explanation):
-{
-  "periodIds": ["..."] or null,
-  "entryTypes": ["..."] or null,
-  "accountIds": ["..."] or null,
-  "minAmountCents": number or null,
-  "maxAmountCents": number or null,
-  "description": "human-readable summary of what was searched"
-}`;
-
-    const response = await callClaudeAPI(apiKey, systemPrompt, query);
+    let response: string;
+    try {
+      const result = await this.bedrock.invoke({
+        modelFamily: 'haiku',
+        userText,
+        maxOutputTokens: 256,
+      });
+      response = result.text;
+    } catch {
+      // Bedrock failure (including TFN refusal) never sends the query to a
+      // model — degrade to the local keyword search.
+      return this.fallbackSearch(organisationId, query);
+    }
 
     try {
       const filters = JSON.parse(response);
@@ -424,51 +458,52 @@ Respond with ONLY a JSON object (no markdown, no explanation):
   }
 
   // =========================================================================
-  // 4. SMART CATEGORIZATION (Claude API)
+  // 4. SMART CATEGORIZATION (Bedrock)
   // =========================================================================
 
   /**
    * Auto-classify a bank feed transaction into the correct ledger entry type.
+   *
+   * With no Bedrock client, or on any Bedrock failure, this degrades to the
+   * rule-based categorisation. A TFN-shaped payload is refused by the
+   * client before any network call and likewise degrades to the rules
+   * (the TFN never leaves the server).
    */
   async categorizeTransaction(
     organisationId: string,
     transaction: { description: string; amountCents: number; date: string; reference?: string },
   ) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-
     const accounts = await this.prisma.account.findMany({
       where: { organisationId },
       select: { id: true, code: true, name: true, accountType: true },
     });
 
-    if (!apiKey) {
+    if (!this.bedrock) {
       // Rule-based fallback
       return this.ruleBasedCategorization(transaction, accounts);
     }
 
-    const systemPrompt = `You are a transaction categorization engine for Australian tax compliance. Given a bank transaction, determine the correct ledger entry type and account.
+    // The canonical client carries a fixed system prompt; the per-call task
+    // framing goes in the user text.
+    const userText =
+      `You are a transaction categorization engine for Australian tax compliance. Given a bank transaction, determine the correct ledger entry type and account.\n\n` +
+      `Available entry types:\n- FUNDING_ALLOCATED: Cash deposits, transfers in\n- PAYROLL_GROSS: Salary/wage payments to employees\n- PAYGW_WITHHELD: Tax withheld from employee payments\n- GST_COLLECTED: GST charged on sales\n- GST_PAID: GST paid on purchases\n- SUPER_CONTRIBUTED: Superannuation payments\n- BAS_PAYMENT: BAS payments to ATO\n- ADJUSTMENT: Manual corrections\n\n` +
+      `Available accounts: ${JSON.stringify(accounts)}\n\n` +
+      `Transaction: ${JSON.stringify(transaction)}\n\n` +
+      `Respond with ONLY a JSON object:\n{\n  "entryType": "...",\n  "accountId": "..." or null,\n  "confidence": 0.0 to 1.0,\n  "reasoning": "brief explanation"\n}`;
 
-Available entry types:
-- FUNDING_ALLOCATED: Cash deposits, transfers in
-- PAYROLL_GROSS: Salary/wage payments to employees
-- PAYGW_WITHHELD: Tax withheld from employee payments
-- GST_COLLECTED: GST charged on sales
-- GST_PAID: GST paid on purchases
-- SUPER_CONTRIBUTED: Superannuation payments
-- BAS_PAYMENT: BAS payments to ATO
-- ADJUSTMENT: Manual corrections
-
-Available accounts: ${JSON.stringify(accounts)}
-
-Respond with ONLY a JSON object:
-{
-  "entryType": "...",
-  "accountId": "..." or null,
-  "confidence": 0.0 to 1.0,
-  "reasoning": "brief explanation"
-}`;
-
-    const response = await callClaudeAPI(apiKey, systemPrompt, JSON.stringify(transaction));
+    let response: string;
+    try {
+      const result = await this.bedrock.invoke({
+        modelFamily: 'haiku',
+        userText,
+        maxOutputTokens: 256,
+      });
+      response = result.text;
+    } catch {
+      // Bedrock failure (including TFN refusal) — degrade to the rules.
+      return this.ruleBasedCategorization(transaction, accounts);
+    }
 
     try {
       return JSON.parse(response);
@@ -526,15 +561,22 @@ Respond with ONLY a JSON object:
   }
 
   // =========================================================================
-  // 5. COMPLIANCE CHATBOT (Claude API with org context)
+  // 5. COMPLIANCE CHATBOT (Bedrock with org context)
   // =========================================================================
 
   /**
    * Compliance chatbot — answers questions using the organisation's actual data.
+   *
+   * The model sees the org-context aggregates plus the conversation history
+   * as text (the canonical client is single-turn; history is serialised
+   * into the user text). With no Bedrock client, this returns the same
+   * local templated answer the old service returned with no API key. On a
+   * Bedrock failure it returns an explicit "AI unavailable" notice that is
+   * NOT stored as an assistant reply — never persist a fabricated answer.
+   * A TFN refusal is different: it is stored, so the history explains why
+   * there is no answer.
    */
   async chat(organisationId: string, userId: string, sessionId: string, userMessage: string) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-
     // Gather org context
     const context = await this.gatherOrgContext(organisationId);
 
@@ -557,8 +599,8 @@ Respond with ONLY a JSON object:
       },
     });
 
-    if (!apiKey) {
-      const fallbackResponse = AiService.withNotAdviceDisclaimer(
+    if (!this.bedrock) {
+      const fallbackResponse = BedrockAiService.withNotAdviceDisclaimer(
         this.generateFallbackResponse(userMessage, context),
       );
       await this.prisma.aiChatMessage.create({
@@ -567,35 +609,60 @@ Respond with ONLY a JSON object:
       return { role: 'assistant', content: fallbackResponse, context };
     }
 
-    const systemPrompt = `You are ClearBot, the AI compliance assistant for ClearCompliance. You help users understand their tax compliance position using their actual data.
+    // The canonical client carries a fixed system prompt; the org context,
+    // history and rules go in the user text.
+    const historyText = history.map((m) => `${m.role}: ${m.content}`).join('\n');
+    const userText =
+      `You are ClearBot, the AI compliance assistant for ClearCompliance. You help users understand their tax compliance position using their actual data.\n\n` +
+      `## Organisation Context\n${JSON.stringify(context, null, 2)}\n\n` +
+      `## Conversation history (most recent last)\n${historyText}\n\n` +
+      `## Rules\n- Answer based on the actual data shown above\n- Reference specific periods, amounts, and statuses\n` +
+      `- Use Australian tax terminology correctly\n- If asked about something not in the data, say so\n- Be concise and actionable\n` +
+      `- Format monetary amounts as AUD (e.g., $1,234.56)\n- Convert cents to dollars for readability (divide by 100)\n` +
+      `- If the user asks about calculations, explain the ATO formula used\n\n` +
+      `## New user message\n${userMessage}`;
 
-## Organisation Context
-${JSON.stringify(context, null, 2)}
+    let result;
+    try {
+      result = await this.bedrock.invoke({ modelFamily: 'sonnet', userText });
+    } catch (error) {
+      if (isTfnRefusal(error)) {
+        // The message looks like it contains a TFN. Say so plainly and
+        // store the refusal so the history explains why there is no answer.
+        const refusal = BedrockAiService.withNotAdviceDisclaimer(
+          'I cannot send that message to the AI assistant because it appears to contain a Tax File Number. ' +
+            'Tax File Numbers are never sent to AI. Please rephrase your question without the TFN — ' +
+            'for example, ask about a period, a balance, or a BAS return.',
+        );
+        await this.prisma.aiChatMessage.create({
+          data: { organisationId, userId, sessionId, role: 'assistant', content: refusal },
+        });
+        return { role: 'assistant', content: refusal, context };
+      }
+      // Bedrock unavailable: explicit notice, NOT stored as an assistant
+      // reply (never persist a fabricated answer).
+      const unavailable = BedrockAiService.withNotAdviceDisclaimer(AI_UNAVAILABLE_NOTICE);
+      return { role: 'assistant', content: unavailable, context };
+    }
 
-## Rules
-- Answer based on the actual data shown above
-- Reference specific periods, amounts, and statuses
-- Use Australian tax terminology correctly
-- If asked about something not in the data, say so
-- Be concise and actionable
-- Format monetary amounts as AUD (e.g., $1,234.56)
-- Convert cents to dollars for readability (divide by 100)
-- If the user asks about calculations, explain the ATO formula used
-- IMPORTANT: Always end your response with a new paragraph: "Note: This is automated analysis only and does not constitute tax or financial advice. Please consult a registered tax agent or accountant before acting on these insights."`;
-
-    const messages = [
-      ...history.map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content })),
-      { role: 'user' as const, content: userMessage },
-    ];
-
-    const rawResponse = await callClaudeAPI(apiKey, systemPrompt, undefined, messages);
     // Enforce the not-advice disclaimer in CODE on every response — never rely on
     // the model to include it (TPB-1). Idempotent: skipped if already present.
-    const response = AiService.withNotAdviceDisclaimer(rawResponse);
+    const response = BedrockAiService.withNotAdviceDisclaimer(result.text);
 
-    // Store assistant response
+    // Store assistant response, with the model/region record for the s 30 file.
     await this.prisma.aiChatMessage.create({
-      data: { organisationId, userId, sessionId, role: 'assistant', content: response },
+      data: {
+        organisationId,
+        userId,
+        sessionId,
+        role: 'assistant',
+        content: response,
+        contextSummary: {
+          model: 'bedrock-au',
+          inferenceProfileId: result.inferenceProfileId,
+          region: BEDROCK_AU_REGION,
+        } as any,
+      },
     });
 
     return { role: 'assistant', content: response, context };
@@ -611,7 +678,7 @@ ${JSON.stringify(context, null, 2)}
 
   static withNotAdviceDisclaimer(content: string): string {
     if (content.includes('does not constitute tax')) return content;
-    return `${content}\n\n${AiService.NOT_ADVICE_DISCLAIMER}`;
+    return `${content}\n\n${BedrockAiService.NOT_ADVICE_DISCLAIMER}`;
   }
 
   /**
@@ -703,11 +770,11 @@ ${JSON.stringify(context, null, 2)}
 
     if (msg.includes('period') || msg.includes('status')) {
       const periods = context.periods as Array<{ type: string; start: string; status: string }>;
-      return `Here are your recent periods:\n${periods.map((p) => `- ${p.type} ${p.start}: ${p.status}`).join('\n')}\n\nFor detailed analysis, configure ANTHROPIC_API_KEY for AI-powered responses.`;
+      return `Here are your recent periods:\n${periods.map((p) => `- ${p.type} ${p.start}: ${p.status}`).join('\n')}\n\nFor detailed analysis, configure Bedrock AI for AI-powered responses.`;
     }
 
     if (msg.includes('balance') || msg.includes('tax') || msg.includes('holding')) {
-      return `Tax account balances:\n${JSON.stringify(context.taxAccountBalances, null, 2)}\n\nFor detailed analysis, configure ANTHROPIC_API_KEY.`;
+      return `Tax account balances:\n${JSON.stringify(context.taxAccountBalances, null, 2)}\n\nFor detailed analysis, configure Bedrock AI.`;
     }
 
     if (msg.includes('alert') || msg.includes('warning')) {
@@ -727,7 +794,7 @@ ${JSON.stringify(context, null, 2)}
       return `Recent BAS returns:\n${bas.map((b) => `- ${b.status}: ${b.totalPayable}`).join('\n')}`;
     }
 
-    return `I can help with:\n- Period status and management\n- Tax account balances\n- Compliance alerts\n- BAS return status\n- PAYGW and GST calculations\n\nAsk me a specific question! For AI-powered natural language responses, configure ANTHROPIC_API_KEY.`;
+    return `I can help with:\n- Period status and management\n- Tax account balances\n- Compliance alerts\n- BAS return status\n- PAYGW and GST calculations\n\nAsk me a specific question! For AI-powered natural language responses, configure Bedrock AI.`;
   }
 
   /**
@@ -741,37 +808,24 @@ ${JSON.stringify(context, null, 2)}
   }
 }
 
+/** Returned to the user when Bedrock cannot answer (never a fabricated answer). */
+const AI_UNAVAILABLE_NOTICE =
+  'The AI assistant is unavailable right now. Your data has not been sent anywhere. ' +
+  'Please try again later, or use the ledger search and BAS pages directly.';
+
+function isTfnRefusal(error: unknown): boolean {
+  return error instanceof Error && error.message.includes('Tax File Number');
+}
+
 /**
- * Call Claude API directly via fetch
+ * Build a `BedrockAiService` from environment variables. Returns a service
+ * with AI disabled (local fallbacks only) when Bedrock is not configured;
+ * throws fail-closed when Bedrock is half-configured (see
+ * `createCanonicalBedrockClientFromEnv`).
  */
-async function callClaudeAPI(
-  apiKey: string,
-  systemPrompt: string,
-  userMessage?: string,
-  messages?: Array<{ role: 'user' | 'assistant'; content: string }>,
-): Promise<string> {
-  const body: Record<string, unknown> = {
-    model: 'claude-sonnet-4-5-20250929',
-    max_tokens: 2048,
-    system: systemPrompt,
-    messages: messages ?? [{ role: 'user', content: userMessage }],
-  };
-
-  const response = await fetch(ANTHROPIC_API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Claude API error (${response.status}): ${error}`);
-  }
-
-  const data = (await response.json()) as { content: Array<{ type: string; text: string }> };
-  return data.content[0]?.text ?? '';
+export function createBedrockAiService(
+  prisma: PrismaClient,
+  env: Record<string, string | undefined> = process.env,
+): BedrockAiService {
+  return new BedrockAiService(prisma, createCanonicalBedrockClientFromEnv(env));
 }
