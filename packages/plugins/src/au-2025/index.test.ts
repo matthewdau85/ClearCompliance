@@ -54,9 +54,10 @@ describe('AU 2025-26 Plugin', () => {
       expect(au2025Plugin.manifest.taxTypes).toContain('PAYGI');
     });
 
-    it('should have exactly 9 tax types (including MEDICARE)', () => {
-      expect(au2025Plugin.manifest.taxTypes).toHaveLength(9);
+    it('should have exactly 10 tax types (including MEDICARE and SGC)', () => {
+      expect(au2025Plugin.manifest.taxTypes).toHaveLength(10);
       expect(au2025Plugin.manifest.taxTypes).toContain('MEDICARE');
+      expect(au2025Plugin.manifest.taxTypes).toContain('SGC');
     });
 
     it('should have valid checksums', () => {

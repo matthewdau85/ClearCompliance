@@ -485,6 +485,46 @@ describe('TaxCalculationService', () => {
     });
   });
 
+  describe('2025-26 SGC (via canonical SgcCalculator)', () => {
+    it('should calculate SGC for a single shortfall through the service', async () => {
+      const result = await service.calculate({
+        taxType: 'SGC',
+        amountCents: 1_000_000, // $10,000 shortfall
+        effectiveDate: new Date('2025-08-15'),
+        options: { sgcDaysOverdue: 90 },
+      });
+
+      expect(result.taxType).toBe('SGC');
+      expect(result.pluginId).toBe('au-2025');
+      // interest 24,658 + admin 2,000 + shortfall 1,000,000
+      expect(result.taxAmountCents).toBe(1_026_658);
+      expect(result.details.shortfallCents).toBe(1_000_000);
+      expect(result.details.nominalInterestCents).toBe(24_658);
+      expect(result.details.adminFeeCents).toBe(2000);
+      expect(result.details.nominalInterestRate).toBe(0.1);
+    });
+
+    it('should accept the shortfall via options instead of amountCents', async () => {
+      const result = await service.calculate({
+        taxType: 'SGC',
+        amountCents: 0,
+        effectiveDate: new Date('2025-08-15'),
+        options: { sgcShortfallCents: 500_000, sgcDaysOverdue: 0 },
+      });
+      expect(result.taxAmountCents).toBe(502_000);
+    });
+
+    it('should return zero for a zero shortfall', async () => {
+      const result = await service.calculate({
+        taxType: 'SGC',
+        amountCents: 0,
+        effectiveDate: new Date('2025-08-15'),
+        options: { sgcDaysOverdue: 90 },
+      });
+      expect(result.taxAmountCents).toBe(0);
+    });
+  });
+
   describe('determinism', () => {
     it('should produce identical PAYGW results', async () => {
       const input = {

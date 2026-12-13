@@ -29,6 +29,7 @@ import {
   FtcCalculator,
   WetCalculator,
   LctCalculator,
+  SgcCalculator,
   type PayPeriod,
   type TaxType,
 } from '@clearcompliance/shared';
@@ -104,6 +105,10 @@ export interface CalculateTaxInput {
     isFuelEfficient?: boolean;
     /** Employee has not provided a TFN (47% withholding for residents) */
     noTfnProvided?: boolean;
+    /** SGC: unpaid SG shortfall in cents (defaults to amountCents) */
+    sgcShortfallCents?: number;
+    /** SGC: days since the SG due date (for nominal interest) */
+    sgcDaysOverdue?: number;
   };
 }
 
@@ -219,6 +224,9 @@ export class TaxCalculationService {
 
       case 'LCT':
         return this.calculateLct(plugin, input, calculatedAt);
+
+      case 'SGC':
+        return this.calculateSgc(plugin, input, calculatedAt);
 
       default:
         throw new Error(`Unsupported tax type: ${input.taxType}`);
@@ -546,6 +554,47 @@ export class TaxCalculationService {
         thresholdCents: result.thresholdCents,
         taxableAmountCents: result.taxableAmountCents,
         isFuelEfficient: result.isFuelEfficient,
+      },
+    };
+  }
+
+  /**
+   * Calculate Super Guarantee Charge.
+   *
+   * Single-shortfall path through the canonical `SgcCalculator` (rates from
+   * the plugin's `penaltyConfig`; statutory fallbacks 10% / $20 per
+   * employee when a plugin has no penalty config). For per-employee
+   * shortfalls (salary & wages known), use `TaxFacade.calculateSgc`
+   * instead — this service only carries the aggregate shortfall.
+   */
+  private calculateSgc(
+    plugin: Plugin,
+    input: CalculateTaxInput,
+    calculatedAt: string,
+  ): CalculateTaxResult {
+    const shortfallCents = input.options?.sgcShortfallCents ?? input.amountCents;
+    const daysOverdue = input.options?.sgcDaysOverdue ?? 0;
+    const calculator = new SgcCalculator({
+      nominalInterestRate: plugin.penaltyConfig?.sgcNominalInterestRate ?? 0.1,
+      adminFeePerEmployeeCents: plugin.penaltyConfig?.sgcAdminFeePerEmployeeCents ?? 2000,
+    });
+    const result = calculator.calculateFromShortfall({ shortfallCents, daysOverdue });
+
+    return {
+      taxType: 'SGC',
+      inputAmountCents: input.amountCents,
+      taxAmountCents: result.totalChargeCents,
+      resultAmountCents: result.totalChargeCents,
+      effectiveRate: shortfallCents > 0 ? result.totalChargeCents / shortfallCents : 0,
+      pluginId: plugin.manifest.id,
+      calculatedAt,
+      details: {
+        shortfallCents: result.shortfallCents,
+        nominalInterestCents: result.nominalInterestCents,
+        adminFeeCents: result.adminFeeCents,
+        totalChargeCents: result.totalChargeCents,
+        daysOverdue,
+        nominalInterestRate: plugin.penaltyConfig?.sgcNominalInterestRate ?? 0.1,
       },
     };
   }

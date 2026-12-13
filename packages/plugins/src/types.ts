@@ -24,6 +24,7 @@ export type TaxType =
   | 'PAYGW'
   | 'GST'
   | 'SUPER'
+  | 'SGC'
   | 'FBT'
   | 'PAYGI'
   | 'MEDICARE'

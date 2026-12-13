@@ -14,6 +14,8 @@
  * @module @clearcompliance/shared
  */
 
+import { SgcCalculator } from './sgcCalculator.js';
+
 /**
  * Super configuration interface
  * (Duplicated from plugins to avoid circular dependency)
@@ -189,6 +191,15 @@ export class SuperCalculator {
   /**
    * Calculate SG Charge for unpaid superannuation guarantee.
    *
+   * @deprecated Canonical SGC lives in `SgcCalculator`
+   * (`sgcCalculator.ts`); this method is a thin alias that delegates to
+   * `SgcCalculator.calculateFromShortfall` so the two implementations can
+   * never drift apart. Prefer `SgcCalculator` (via `TaxFacade.calculateSgc`
+   * or `TaxCalculationService` with taxType 'SGC') for new code, and prefer
+   * `SgcCalculator.calculate` with per-employee data when salary & wages
+   * are known. Behaviour note: a zero shortfall now correctly yields a
+   * $0 charge (previously a $20 admin fee was charged unconditionally).
+   *
    * Per SGA 1992 Part 7:
    * - SG charge = shortfall + nominal interest + admin fee
    * - Nominal interest = 10% p.a. accrued daily on the shortfall
@@ -213,20 +224,23 @@ export class SuperCalculator {
       throw new SuperCalculationError('Salary sacrifice cannot be negative');
     }
 
-    // Nominal interest: 10% p.a., daily accrual
-    const annualRate = 0.1;
-    const nominalInterestCents = Math.round((shortfallCents * annualRate * daysOverdue) / 365);
-
-    // Admin fee: $20 per employee per quarter (2000 cents)
-    const adminFeeCents = 2000;
-
-    const totalChargeCents = shortfallCents + nominalInterestCents + adminFeeCents;
+    // Statutory SGC values (SGA 1992 Part 3; mirrored in every plugin's
+    // penaltyConfig as sgcNominalInterestRate / sgcAdminFeePerEmployeeCents).
+    // Delegates to the canonical calculator — do not re-implement here.
+    const sgc = new SgcCalculator({
+      nominalInterestRate: 0.1,
+      adminFeePerEmployeeCents: 2000,
+    });
+    const result = sgc.calculateFromShortfall({ shortfallCents, daysOverdue });
 
     return {
-      shortfallCents,
-      nominalInterestCents,
-      adminFeeCents,
-      totalChargeCents,
+      shortfallCents: result.shortfallCents,
+      nominalInterestCents: result.nominalInterestCents,
+      adminFeeCents: result.adminFeeCents,
+      totalChargeCents: result.totalChargeCents,
+      // Legacy field, preserved for callers: echoes the salary-sacrifice
+      // amount (it is NOT an adjusted OTE — OTE is not an input here).
+      // Deprecated; do not rely on it.
       ...(salarySacrificeCents > 0 && {
         adjustedOteCents: salarySacrificeCents,
       }),
