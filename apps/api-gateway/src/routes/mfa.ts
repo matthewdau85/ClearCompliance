@@ -27,7 +27,7 @@ const RecoveryBody = z.object({
   recoveryCode: z.string(),
 });
 const WebAuthnRegisterVerifyBody = z.object({
-  response: z.any(),
+  response: z.any().optional(),
   deviceName: z.string().optional(),
 });
 const DisableMfaBody = z.object({ password: z.string() });
