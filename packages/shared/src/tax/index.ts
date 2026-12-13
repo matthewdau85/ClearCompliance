@@ -126,5 +126,34 @@ export {
   type SgcEmployeeResult,
 } from './sgcCalculator.js';
 
+export {
+  calculatePaydaySg,
+  sgDueDate,
+  addBusinessDays,
+  wholeDaysBetween,
+  calculateNewSgc,
+  vdsEarnsReduction,
+  newSgcAdminUpliftRate,
+  newSgcLatePaymentPenalty,
+  dpnLockdownDueDay,
+  isNewSgcRegime,
+  PaydaySuperCalculationError,
+  PAYDAY_SUPER_SG_RATE,
+  PAYDAY_SUPER_MCB_ANNUAL_CENTS_2026_27,
+  PAYDAY_SUPER_DUE_BUSINESS_DAYS,
+  PAYDAY_SUPER_FIRST_CONTRIBUTION_BUSINESS_DAYS,
+  NEW_SGC_ADMIN_UPLIFT_BASE,
+  NEW_SGC_VDS_REDUCTION,
+  NEW_SGC_VDS_UPLIFT_FLOOR,
+  NEW_SGC_CLEAN_HISTORY_REDUCTION,
+  NEW_SGC_LATE_PAYMENT_PENALTY_RATE,
+  NEW_SGC_LATE_PAYMENT_PENALTY_RATE_REPEAT,
+  NEW_SGC_LATE_PAYMENT_GRACE_DAYS,
+  type PaydaySgInput,
+  type PaydaySgResult,
+  type NewSgcInput,
+  type NewSgcResult,
+} from './paydaySuper.js';
+
 // Tax Facade (M10)
 export { TaxFacade, type TaxCalculationSuite, type TaxFacadeConfig } from './TaxFacade.js';

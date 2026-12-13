@@ -2,18 +2,26 @@
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
- * Super Guarantee Charge (SGC) Calculator
+ * Super Guarantee Charge (SGC) Calculator — OLD REGIME ONLY
  *
  * Calculates the SGC payable when an employer fails to pay the minimum
  * super guarantee amount by the quarterly due date.
  *
  * SGC = shortfall amount + nominal interest (10% p.a.) + admin fee ($20/employee)
  *
- * Key rules:
+ * Key rules (OLD regime, quarters ending on or before 30 June 2026):
  * - Shortfall is calculated on salary & wages (not OTE cap)
  * - Nominal interest runs from start of quarter to lodgment date
  * - Admin fee is per employee with a shortfall
  * - SGC is NOT tax deductible (unlike normal super contributions)
+ *
+ * From 1 July 2026 (Payday Super) this regime ENDED: the SGC
+ * statement was abolished and the new SGC is shortfall + notional
+ * earnings at the GIC rate (daily compounding) + an administrative
+ * uplift starting at 60% (reducible by VDS / clean history), and IS
+ * tax-deductible. See `./paydaySuper.js`. This class REFUSES quarters
+ * starting on or after 1 July 2026 — do not extend it to the new
+ * regime; use `calculateNewSgc` instead.
  *
  * Source: Superannuation Guarantee (Administration) Act 1992 Part 3
  *
@@ -116,12 +124,26 @@ export class SgcCalculator {
   constructor(private config: SgcConfig) {}
 
   /**
-   * Calculate SGC for a quarter
+   * Calculate SGC for a quarter — OLD REGIME ONLY.
+   *
+   * Refuses quarters starting on or after 1 July 2026: the old SGC
+   * regime (10% nominal interest + $20/employee + SGC statement)
+   * ended on 30 June 2026. Use `calculateNewSgc` from
+   * `./paydaySuper.js` for post-1-July-2026 shortfalls.
    *
    * @param input - Calculation input with per-employee data
    * @returns Calculation result with full SGC breakdown
    */
   calculate(input: SgcInput): SgcResult {
+    if (input.quarterStartDate.getTime() >= new Date('2026-07-01T00:00:00Z').getTime()) {
+      throw new SgcCalculationError(
+        'Old-regime SGC applies only to quarters starting before 1 July 2026. ' +
+          'From 1 July 2026 (Payday Super) the SGC statement was abolished and the new SGC is ' +
+          'shortfall + notional earnings at the GIC rate (daily compounding) + administrative ' +
+          'uplift — use calculateNewSgc from ./paydaySuper.js.',
+      );
+    }
+
     if (input.employees.length === 0) {
       return {
         totalShortfallCents: 0,

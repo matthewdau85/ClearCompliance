@@ -159,3 +159,43 @@ describe('SgcCalculator', () => {
     expect(result.employeeBreakdown[0].nominalInterestCents).toBeGreaterThan(0);
   });
 });
+
+describe('SgcCalculator old-regime guard (Payday Super)', () => {
+  const guardCalc = new SgcCalculator({
+    nominalInterestRate: 0.1,
+    adminFeePerEmployeeCents: 2000,
+  });
+
+  it('refuses quarters starting on or after 1 July 2026', () => {
+    expect(() =>
+      guardCalc.calculate({
+        quarterStartDate: new Date('2026-07-01'),
+        lodgmentDate: new Date('2026-10-28'),
+        employees: [
+          {
+            employeeId: 'emp-1',
+            salaryAndWagesCents: 2000000,
+            sgRate: 0.12,
+            actualContributedCents: 0,
+          },
+        ],
+      }),
+    ).toThrow('Old-regime SGC applies only to quarters starting before 1 July 2026');
+  });
+
+  it('still calculates the last old-regime quarter (Q4 2025-26)', () => {
+    const result = guardCalc.calculate({
+      quarterStartDate: new Date('2026-04-01'),
+      lodgmentDate: new Date('2026-07-28'),
+      employees: [
+        {
+          employeeId: 'emp-1',
+          salaryAndWagesCents: 2000000,
+          sgRate: 0.12,
+          actualContributedCents: 100000,
+        },
+      ],
+    });
+    expect(result.totalSgcCents).toBeGreaterThan(0);
+  });
+});
