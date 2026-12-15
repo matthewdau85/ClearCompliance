@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -453,8 +453,8 @@ function IntegrationOptionsCard() {
             <div>
               <p className="text-sm font-medium">Manual Bridge (Current)</p>
               <p className="text-xs text-muted-foreground">
-                Prepare BAS in ClearCompliance, lodge via ATO Business Portal, then confirm the
-                reference number here. Full audit trail maintained.
+                Prepare BAS in ClearCompliance, lodge separately through ATO Online services for business or a
+                registered tax/BAS agent, then record the ATO reference here. This is a manual process.
               </p>
             </div>
           </div>
@@ -469,8 +469,8 @@ function IntegrationOptionsCard() {
                 SBR (Standard Business Reporting)
               </p>
               <p className="text-xs text-muted-foreground">
-                ATO's official XBRL-based API for direct BAS lodgment. Requires DSP registration and
-                SBR2 certification.
+                ATO SBR2 electronic lodgment channel. It requires applicable DSP registration, conformance and
+                production access. SBR is disabled in this build; no ATO submission is available.
               </p>
             </div>
           </div>
@@ -483,8 +483,8 @@ function IntegrationOptionsCard() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Pre-fill Export</p>
               <p className="text-xs text-muted-foreground">
-                Generate an ATO-compatible data file that can be imported into the ATO Business
-                Portal to pre-fill your BAS lodgment.
+                Download a copy of the BAS figures for manual review and entry into ATO Online services. No
+                direct import or pre-fill into ATO is provided.
               </p>
             </div>
           </div>
@@ -506,7 +506,6 @@ export function BasPage() {
   const [selectedPeriodId, setSelectedPeriodId] = useState('');
   const [selectedBasId, setSelectedBasId] = useState<string | null>(null);
   const [selectedHistoryBasId, setSelectedHistoryBasId] = useState<string | null>(null);
-  const [autoPayOnLodge, setAutoPayOnLodge] = useState(searchParams.get('from') !== 'workflow');
   const [showLodgeConfirm, setShowLodgeConfirm] = useState(false);
   const [showAtoConfirmModal, setShowAtoConfirmModal] = useState(false);
   const [showAdjustments, setShowAdjustments] = useState(false);
@@ -614,10 +613,8 @@ export function BasPage() {
 
   const handleLodge = async (basId: string) => {
     try {
-      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge });
-      const msg = autoPayOnLodge
-        ? 'BAS recorded and payment entries created in ledger.'
-        : 'BAS recorded. No payment entries created.';
+      const result = await lodgeBas.mutateAsync({ basId, autoPayOnLodge: false });
+      const msg = 'BAS recorded internally. No payment entries were created.';
       showSuccess('BAS Recorded', msg);
       setSelectedBasId(result.basReturn.id);
       setShowLodgeConfirm(false);
@@ -1695,15 +1692,9 @@ export function BasPage() {
             {/* Actions */}
             {selectedBas.status === 'DRAFT' && !showLodgeConfirm && (
               <div className="space-y-4">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={autoPayOnLodge}
-                    onChange={(e) => setAutoPayOnLodge(e.target.checked)}
-                    className="rounded border-gray-300"
-                  />
-                  Create payment entries in ledger (tracks intended ATO payment)
-                </label>
+                <p className="text-sm text-muted-foreground">
+                  Automatic payments are disabled. Recording this BAS does not transfer funds or pay the ATO.
+                </p>
                 <div className="flex gap-2">
                   <Button
                     onClick={() => setShowLodgeConfirm(true)}
@@ -1729,10 +1720,9 @@ export function BasPage() {
             {selectedBas.status === 'DRAFT' && showLodgeConfirm && (
               <div className="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 p-4 space-y-3">
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                  This will record the BAS internally
-                  {autoPayOnLodge ? ' and create payment entries in your ledger' : ''}. It does NOT
-                  submit anything to the ATO. You must lodge separately via the ATO portal or your
-                  tax agent.
+                  This records the BAS internally only. It does NOT submit anything to the ATO or
+                  transfer funds. You must lodge separately via the ATO portal or your registered
+                  tax/BAS agent.
                 </p>
                 <div className="flex gap-2">
                   <Button

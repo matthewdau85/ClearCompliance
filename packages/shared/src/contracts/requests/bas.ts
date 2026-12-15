@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -42,7 +42,7 @@ export type F4ReasonCode = (typeof F4_REASON_CODES)[number];
  */
 export const PrepareBASRequestSchema = z.object({
   periodId: CuidZod,
-  autoPayOnLodge: z.boolean().optional().default(true),
+  autoPayOnLodge: z.boolean().optional().default(false),
 });
 export type PrepareBASRequest = z.infer<typeof PrepareBASRequestSchema>;
 

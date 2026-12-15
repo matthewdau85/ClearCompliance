@@ -1,9 +1,12 @@
-# ATO Compliance Audit: ClearCompliance Platform (2025-26 FY)
+# Internal ATO Requirements Research — ClearCompliance Platform (2025-26 FY)
 
 **Compiled:** 2026-02-25
+**Status:** Historical working paper — current accuracy and implementation not independently verified
+
+> Do not submit or publish this document as an ATO compliance audit. Re-check each requirement against current official ATO sources and the actual deployment before relying on it. The current codebase has SBR disabled and does not lodge with the ATO.
 **Financial Year:** 2025-26 (1 July 2025 - 30 June 2026)
 **FBT Year:** 1 April 2025 - 31 March 2026
-**Purpose:** Comprehensive audit of ATO requirements, rates, dates, and processes for ClearCompliance platform alignment
+**Purpose:** Historical internal research into ATO requirements, rates, dates and processes. This is not an ATO audit, independent assurance, legal opinion or evidence of product compliance.
 
 ---
 
@@ -37,7 +40,7 @@ To become an ATO-registered DSP, the following are required:
 | **Evidence** | Must provide evidence demonstrating compliance with appropriate controls |
 | **DPO approval** | Digital Partnership Office (DPO) reviews and approves; contact DPO@ato.gov.au |
 
-**Mandatory for go-live:** YES -- cannot access any ATO digital services without DSP registration.
+**Planning note:** Confirm the applicable DSP registration and service scope with the DPO before any ATO digital-service access.
 
 **Source:** [ATO DSP Requirements](https://softwaredevelopers.ato.gov.au/RequirementsforDSPs)
 
@@ -818,7 +821,7 @@ GIC = Base interest rate (90-day bank accepted bill rate) + 7 percentage points.
 | Requirement | Section | Key Deadline |
 |---|---|---|
 | ATO DSP registration + OSF compliance | 1.1, 1.2 | Before any ATO API access |
-| TLS 1.3 for ATO interactions | 1.2 | 31 January 2026 (PASSED) |
+| TLS version for ATO interactions | 1.2 | Re-verify current ATO requirement and deployed configuration; historical internal milestone is not proof of passing or ATO acceptance |
 | SBR2 conformance (for BAS lodgement) | 1.3 | Before production BAS lodgement |
 | CAA implementation (for cloud SaaS) | 1.4 | Before production ATO interactions |
 | BAS form fields (NAT 1004) accuracy | 2.1 | Ongoing |

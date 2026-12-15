@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -189,7 +189,7 @@ export async function aiRoutes(fastify: FastifyInstance) {
       const auth = requireRole(request, Action.PERIOD_READ);
       const { sessionId } = request.params as { sessionId: string };
       const service = new AiService(fastify.prisma);
-      const messages = await service.getChatHistory(auth.organisationId, sessionId);
+      const messages = await service.getChatHistory(auth.organisationId, auth.userId, sessionId);
       return { messages, sessionId };
     },
   );

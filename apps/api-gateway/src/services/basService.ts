@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -297,10 +297,14 @@ export class BasService {
     organisationId: string,
     periodId: string,
     actorUserId: string,
-    autoPayOnLodge: boolean = true,
+    autoPayOnLodge: boolean = false,
     requestId?: string,
     overrides?: BasOverrides,
   ) {
+    if (autoPayOnLodge) {
+      throw new Error('Automatic BAS payment is disabled until a separate payment mandate and confirmation control is implemented.');
+    }
+
     // 1. Verify period exists and is LOCKED
     const period = await this.prisma.period.findFirst({
       where: { id: periodId, organisationId },
@@ -922,6 +926,9 @@ export class BasService {
     autoPayOverride?: boolean,
     requestId?: string,
   ) {
+    if (autoPayOverride === true) {
+      throw new Error('Automatic BAS payment is disabled until a separate payment mandate and confirmation control is implemented.');
+    }
     let shouldAutoPayResult = false;
 
     const result = await this.prisma.$transaction(async (tx) => {
@@ -954,7 +961,7 @@ export class BasService {
       });
       if (!basReturn) throw new Error('BAS return not found');
 
-      const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
+      const shouldAutoPay = false;
       shouldAutoPayResult = shouldAutoPay;
 
       // 3. Audit the lodgment
