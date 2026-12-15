@@ -692,3 +692,76 @@ describe('PaygwCalculator (2025-26)', () => {
     });
   });
 });
+
+describe('PaygwCalculator table lookup (substring-match fix)', () => {
+  it('does not let a SCALE12 table shadow SCALE1', () => {
+    const decoyPlugin: PaygwPlugin = {
+      ...mockPlugin,
+      coefficientTables: [
+        {
+          tableId: 'SCALE12_2026',
+          coefficients: [{ maxWeeklyDollars: null, a: 0.99, b: 0 }],
+        },
+        {
+          tableId: 'SCALE1_2026',
+          coefficients: [{ maxWeeklyDollars: null, a: 0.15, b: 0 }],
+        },
+        ...mockPlugin.coefficientTables,
+      ],
+    };
+    const calc = new PaygwCalculator(decoyPlugin);
+    const result = calc.calculate({
+      grossCents: 100000,
+      payPeriod: 'WEEKLY',
+      claimsTaxFreeThreshold: false,
+      effectiveDate: new Date('2026-08-15'),
+    });
+    expect(result.tableId).toBe('SCALE1_2026');
+    // x = 1000.99; 0.15 × 1000.99 = 150.15 → $150
+    expect(result.taxCents).toBe(15000);
+  });
+
+  it('does not let a SCALE2X table shadow SCALE2', () => {
+    const decoyPlugin: PaygwPlugin = {
+      ...mockPlugin,
+      coefficientTables: [
+        {
+          tableId: 'SCALE2X_2026',
+          coefficients: [{ maxWeeklyDollars: null, a: 0.99, b: 0 }],
+        },
+        {
+          tableId: 'SCALE2_2026',
+          coefficients: [{ maxWeeklyDollars: null, a: 0.1, b: 0 }],
+        },
+        ...mockPlugin.coefficientTables,
+      ],
+    };
+    const calc = new PaygwCalculator(decoyPlugin);
+    const result = calc.calculate({
+      grossCents: 100000,
+      payPeriod: 'WEEKLY',
+      claimsTaxFreeThreshold: true,
+      effectiveDate: new Date('2026-08-15'),
+    });
+    expect(result.tableId).toBe('SCALE2_2026');
+    expect(result.taxCents).toBe(10000);
+  });
+
+  it('fails closed when the plugin has no STSL rates for a HELP debtor', () => {
+    const noStslPlugin: PaygwPlugin = {
+      ...mockPlugin,
+      stslRatesTft: [],
+      stslRatesNoTft: [],
+    };
+    const calc = new PaygwCalculator(noStslPlugin);
+    expect(() =>
+      calc.calculate({
+        grossCents: 200000,
+        payPeriod: 'WEEKLY',
+        claimsTaxFreeThreshold: true,
+        hasHelpDebt: true,
+        effectiveDate: new Date('2026-08-15'),
+      }),
+    ).toThrow('No STSL rates');
+  });
+});

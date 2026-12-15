@@ -346,6 +346,11 @@ export class BasService {
       (e) => (e.entryType as string) === 'NON_CASH_BENEFIT',
     );
     const paygCreditEntries = entries.filter((e) => (e.entryType as string) === 'PAYG_CREDIT');
+    // Unclassified entries are excluded from every GST label below, so
+    // G1 (= 1A × 11) and G11 (= 1B × 11) silently understate the period
+    // when any exist. They are surfaced in the field mapping (5c) and
+    // block lodging (assertPeriodClassified) until classified.
+    const unclassifiedEntries = entries.filter((e) => e.entryType === 'UNCLASSIFIED');
 
     // 4. Calculate PAYGW fields (W1-W5)
     // W1 includes non-cash benefits (Div 14) — taxable value subject to withholding
@@ -441,6 +446,26 @@ export class BasService {
     }
 
     const gstPayableCents = label1ACents - label1BCents;
+
+    // 5c. GST classification warning — G1 (= 1A × 11) and G11 (= 1B × 11)
+    // assume every sale/purchase is 10% taxable. UNCLASSIFIED entries are
+    // excluded from 1A/1B, so G1/G11 understate the period when any exist.
+    // The warning is stored in the field mapping (visible in the BAS
+    // review UI) and lodging is blocked in lodgeAndPay /
+    // confirmAtoLodgment until the entries are classified.
+    const unclassifiedTotalCents = unclassifiedEntries.reduce(
+      (sum, e) => sum + Math.abs(e.amountCents),
+      0,
+    );
+    const gstClassificationWarnings: string[] =
+      unclassifiedEntries.length > 0
+        ? [
+            `${unclassifiedEntries.length} unclassified ledger ${unclassifiedEntries.length === 1 ? 'entry' : 'entries'} ` +
+              `($${(unclassifiedTotalCents / 100).toFixed(2)}) in this period were excluded from GST labels. ` +
+              `G1 and G11 assume all sales/purchases are 10% taxable; classify these entries ` +
+              `(GST-free, input-taxed, or taxable) before lodging.`,
+          ]
+        : [];
 
     // 5a. Scan for no-TFN entries — these are withheld at 47% flat rate
     // Per TAA 1953 Schedule 1 s 12-140, no-TFN payees are withheld at top marginal + Medicare
@@ -634,6 +659,17 @@ export class BasService {
         ].map((e) => e.id),
       },
       label1A: { cents: label1ACents, sourceEntryIds: gstCollectedEntries.map((e) => e.id) },
+      // GST classification warnings — see 5c. G1/G11 assume 10% taxable;
+      // unclassified entries are excluded from 1A/1B and may understate them.
+      gstClassificationWarnings:
+        gstClassificationWarnings.length > 0
+          ? {
+              message: gstClassificationWarnings[0],
+              entryCount: unclassifiedEntries.length,
+              totalCents: unclassifiedTotalCents,
+              entryIds: unclassifiedEntries.map((e) => e.id),
+            }
+          : undefined,
       g4: { cents: g4Cents, formula: 'input-taxed sales' },
       g5: { cents: g5Cents, formula: 'G2 + G3 + G4' },
       g6: { cents: g6Cents, formula: 'G1 - G5' },
@@ -903,6 +939,38 @@ export class BasService {
   }
 
   /**
+   * Refuse to lodge a BAS whose period still has UNCLASSIFIED ledger
+   * entries. G1/G11 assume 10% taxable and exclude unclassified
+   * entries, so the figures may be understated. The user must classify
+   * the entries (GST-free, input-taxed, or taxable) and re-prepare the
+   * BAS before lodging. There is deliberately no bypass flag: a BAS
+   * lodged on unclassified figures is a wrong BAS.
+   */
+  private async assertPeriodClassified(
+    tx: PrismaClient,
+    organisationId: string,
+    periodId: string,
+  ): Promise<void> {
+    const rows = await tx.ledgerEntry.findMany({
+      where: { organisationId, periodId, entryType: 'UNCLASSIFIED' },
+      // entryType is selected explicitly so the in-code filter below
+      // works in production too (a select without it would drop it).
+      select: { id: true, amountCents: true, entryType: true },
+    });
+    // Filter in code as well as in the query: the DB applies the where
+    // clause in production, but the in-code filter keeps this correct
+    // (and testable) even if the query layer returns unfiltered rows.
+    const unclassified = rows.filter((e) => (e as { entryType?: string }).entryType === 'UNCLASSIFIED');
+    if (unclassified.length > 0) {
+      throw new Error(
+        `Cannot lodge: ${unclassified.length} unclassified ledger ${unclassified.length === 1 ? 'entry' : 'entries'} ` +
+          `in this period. Classify them (GST-free, input-taxed, or taxable) before lodging — ` +
+          `G1/G11 assume 10% taxable and would understate the BAS.`,
+      );
+    }
+  }
+
+  /**
    * Lodge a BAS return and optionally auto-pay.
    *
    * When autoPayOnLodge is true (or was set at prepare time):
@@ -953,6 +1021,10 @@ export class BasService {
         where: { id: basReturnId, organisationId },
       });
       if (!basReturn) throw new Error('BAS return not found');
+
+      // 2a. Refuse to lodge while the period has unclassified entries
+      // (G1/G11 would understate the BAS). See assertPeriodClassified.
+      await this.assertPeriodClassified(tx, organisationId, basReturn.periodId);
 
       const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
       shouldAutoPayResult = shouldAutoPay;
@@ -1359,6 +1431,19 @@ export class BasService {
     // Two concurrent calls both attempting LODGED→PAID will only have one succeed
     // at the updateMany level; the other will see count=0 and handle accordingly.
     return this.prisma.$transaction(async (tx) => {
+      // Step 0: Refuse to mark PAID while the period has unclassified
+      // entries (G1/G11 would understate the BAS). The ATO lodgment has
+      // already happened by this point, so the record stays LODGED —
+      // which is accurate (lodged, not paid) — until the entries are
+      // classified and confirmation is retried.
+      const pending = await tx.basReturn.findFirst({
+        where: { id: basReturnId, organisationId },
+        select: { periodId: true },
+      });
+      if (pending) {
+        await this.assertPeriodClassified(tx, organisationId, pending.periodId);
+      }
+
       // Step 1: Atomic CAS — only one concurrent caller can transition LODGED→PAID
       const cas = await tx.basReturn.updateMany({
         where: { id: basReturnId, organisationId, status: 'LODGED', atoReferenceNumber: null },
