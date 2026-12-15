@@ -2,6 +2,15 @@
 # Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
 # Proprietary and confidential. Unauthorized copying is prohibited.
 #
+# FROZEN — 2026-11-29 (ADR-0013: One Deploy Path).
+# The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml
+# (see docs/operations/deployment.md section 0). This Oracle free-VM trial
+# bootstrap is frozen: the trial design it served is superseded by the $0
+# closed technical trial framework (PR #125), and the Oracle VM was a cost
+# workaround, not a hosting decision. A running VM is unaffected — only
+# re-running this bootstrap is blocked. To unfreeze, follow the procedure
+# in docs/adr/0013-single-deploy-path.md.
+#
 # One-command trial bootstrap for an Oracle Cloud (or any Ubuntu) ARM VM.
 # Run this FROM the repo root, ON the VM, after you've SSH'd in:
 #
@@ -20,6 +29,11 @@
 #   --no-seed      skip seeding the demo personas
 #
 set -euo pipefail
+
+# FROZEN (ADR-0013): this script is a frozen deploy path. Refuse to run.
+echo "FROZEN (ADR-0013): deploy-oracle.sh is a frozen deploy path." >&2
+echo "The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml — see docs/operations/deployment.md section 0." >&2
+exit 1
 
 WITH_CADDY=0
 SEED=1

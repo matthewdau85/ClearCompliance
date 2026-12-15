@@ -3,14 +3,44 @@
 | Field | Value |
 |-------|-------|
 | **Document ID** | OPS-DEP-001 |
-| **Version** | 1.37.0 |
-| **Date** | 2026-02-18 |
+| **Version** | 1.38.0 |
+| **Date** | 2026-11-29 |
 | **Classification** | Internal -- Operations |
 | **Owner** | Platform Engineering |
 
 ---
 
+## 0. Single Deploy Path (2026-11-29, ADR-0013)
+
+**There is one deploy path: Terraform staging + the `deploy-aws.yml`
+workflow, both in AWS Sydney (`ap-southeast-2`). Everything else in this
+document that describes another way to deploy is frozen — marked
+**FROZEN** below — and must not be followed.**
+
+| Step | What | Where |
+|------|------|-------|
+| 1. One-time bootstrap | Terraform state backend, ACM certs, GitHub OIDC | `deploy-aws.sh --phase 3/4/9 --env staging` (only these phases remain permitted) or the plain commands in `infra/terraform/backend.tf.example` |
+| 2. Infrastructure | VPC, ECS Fargate, RDS, Redis, ALB, S3 + CloudFront | `cd infra/terraform/environments/staging && terraform init && terraform plan && terraform apply` |
+| 3. Application | ECR build → ECS run-task migration → ECS service update → S3 sync → CloudFront invalidation → smoke tests | Push to `main` (the `deploy-aws.yml` workflow deploys staging) or dispatch it manually from the Actions tab |
+| 4. Verify | Health endpoints, smoke tests | `deploy-aws.yml` smoke-test job; `./scripts/verify-aws.sh staging` |
+
+Why: the repo accumulated seven deploy paths (Kubernetes, Docker Compose,
+two imperative AWS bootstrap scripts, Terraform + CI, an Oracle free-VM
+trial, and alternative clouds in this guide). Only the Terraform design was
+ever specified end-to-end for the AU-hosting decision, and only
+`deploy-aws.yml` deploys onto the resource names Terraform creates. The
+full history — why each path exists, what is frozen, and how to unfreeze
+one — is in `docs/adr/0013-single-deploy-path.md`.
+
+Staging only: the production Terraform environment exists as code but is
+not a deploy target. `deploy-aws.yml` accepts staging only and
+`terraform-plan.yml` plans staging only.
+
+---
+
 ## Table of Contents
+
+0. [Single Deploy Path](#0-single-deploy-path-2026-11-29-adr-0013)
 
 1. [Local Development Environment](#1-local-development-environment)
 2. [AWS Production Architecture](#2-aws-production-architecture)
@@ -333,9 +363,12 @@ openssl rand -hex 32
 
 ### 5.2 Provision Infrastructure
 
+> Staging only (ADR-0013). The production environment exists as code but
+> is not a deploy target; do not provision it from this checklist.
+
 ```bash
 # Initialize Terraform (first time only)
-cd infra/terraform/environments/production
+cd infra/terraform/environments/staging
 cp ../../backend.tf.example backend.tf   # Edit with actual S3 bucket
 terraform init
 
@@ -403,11 +436,11 @@ The project uses 7 GitHub Actions workflows defined in `.github/workflows/`:
 |----------|------|---------|---------|
 | **Test** | `test.yml` | Push to `main`/`dev`, PRs | Lint, typecheck, format, unit tests, E2E tests, integration tests, commit lint |
 | **Build** | `build.yml` | Push to `main`/`dev` | Install, build, upload artifacts |
-| **Deploy** | `deploy.yml` | Push to `main`, manual dispatch | Deploy to staging or production (Kubernetes) |
-| **Deploy AWS** | `deploy-aws.yml` | Manual dispatch | Deploy to AWS ECS Fargate |
+| **Deploy** | `deploy.yml` | **FROZEN (ADR-0013)** — parked in `.github/workflows-disabled/`; was Kubernetes via kubectl, triggered on push to `main` | Do not use |
+| **Deploy AWS** | `deploy-aws.yml` | Push to `main`, manual dispatch | **The deploy path (staging only):** ECR build → ECS migration → ECS deploy → S3/CloudFront |
 | **Release** | `release.yml` | Push of `v*` tag | Test gate, create GitHub Release, build and push Docker images to GHCR |
 | **Security** | `security.yml` | Push to `main`/`dev`, PRs, weekly schedule | Dependency scan, CodeQL SAST, secret scan, container scan, license compliance |
-| **Terraform Plan** | `terraform-plan.yml` | Manual dispatch | Run `terraform plan` for infrastructure changes |
+| **Terraform Plan** | `terraform-plan.yml` | PR to `main` touching `infra/terraform/**` | Run `terraform plan` for staging only |
 
 ### 6.2 Test Pipeline (`test.yml`)
 
@@ -452,7 +485,12 @@ Runs on push, PRs, and weekly (Sunday at midnight):
 | Container Scan | Trivy + Grype | CRITICAL, HIGH |
 | License Compliance | license-checker | GPL, AGPL, LGPL, CPAL (fail on copyleft) |
 
-### 6.5 Deploy Pipeline (`deploy.yml`)
+### 6.5 Deploy Pipeline (`deploy.yml`) — FROZEN (ADR-0013)
+
+This workflow deployed to Kubernetes via kubectl. It is frozen and parked
+in `.github/workflows-disabled/deploy.yml`; it must not be restored without
+following the unfreeze procedure in ADR-0013. The section below is kept as
+a record of what it did, not as a procedure to follow.
 
 Supports two deployment targets:
 
@@ -506,7 +544,13 @@ For step-by-step deployment procedures, refer to the following companion documen
 
 ---
 
-## 9. Kubernetes Deployment
+## 9. Kubernetes Deployment — FROZEN (ADR-0013)
+
+> **Do not deploy this way.** The Kubernetes path is frozen: no cluster was
+> ever provisioned for it, the workflow that used it is parked in
+> `.github/workflows-disabled/`, and the scripts that applied it
+> (`scripts/deploy/`) refuse to run. This section is kept as a record, not
+> as a procedure. The single deploy path is §0 above.
 
 For teams deploying to Kubernetes instead of AWS ECS, the following manifests provide a reference implementation.
 
@@ -648,7 +692,11 @@ kubectl logs -f deployment/api-gateway -n clearcompliance
 
 ---
 
-## 10. Alternative Cloud Deployments
+## 10. Alternative Cloud Deployments — FROZEN (ADR-0013)
+
+> **Do not deploy this way.** These were aspirational sections: no GCP or
+> Azure code, credentials, or workflows exist. The single deploy path is
+> AWS Sydney (§0 above).
 
 ### 10.1 Google Cloud (Cloud Run)
 
@@ -679,7 +727,11 @@ az containerapp create \
 
 ## 11. SSL/TLS Configuration
 
-### 11.1 Let's Encrypt with Traefik (Docker)
+### 11.1 Let's Encrypt with Traefik (Docker) — FROZEN (ADR-0013)
+
+> **Do not deploy this way.** Traefik was never the TLS path for any live
+> deployment; the trial used Caddy (`docker-compose.caddy.yml`), and the
+> AWS path terminates TLS at the ALB/CloudFront. Kept as a record only.
 
 ```yaml
 services:
@@ -705,7 +757,10 @@ volumes:
 
 ## 12. Rollback Procedures
 
-### 12.1 Application Rollback (Docker)
+### 12.1 Application Rollback (Docker) — FROZEN (ADR-0013)
+
+> Docker Compose is local/demo only, not a deploy path. Roll back staging
+> by redeploying the previous image tag via `deploy-aws.yml`.
 
 ```bash
 docker compose down
@@ -713,7 +768,11 @@ docker tag clearcompliance/api-gateway:previous clearcompliance/api-gateway:late
 docker compose up -d
 ```
 
-### 12.2 Application Rollback (Kubernetes)
+### 12.2 Application Rollback (Kubernetes) — FROZEN (ADR-0013)
+
+> The Kubernetes path is frozen; there is no cluster to roll back on.
+> Roll back staging by redeploying the previous image tag via
+> `deploy-aws.yml`.
 
 ```bash
 kubectl rollout undo deployment/api-gateway -n clearcompliance

@@ -1,5 +1,11 @@
 # Trial Deploy Checklist — Oracle VM + Xero Sandbox
 
+> **FROZEN — 2026-11-29 (ADR-0013: One Deploy Path).** The Oracle-VM trial
+> steps in this checklist are frozen (`scripts/deploy-oracle.sh` refuses
+> to run). The single deploy path is Terraform staging +
+> `.github/workflows/deploy-aws.yml` (see `docs/operations/deployment.md`
+> §0). Kept as a record of how the trial was run.
+
 **Date:** 2026-06-13
 Companion to `ORACLE_FREE_VM_TRIAL_GUIDE.md` (full steps) and
 `XERO_SANDBOX_CONNECTOR_SCOPE.md` (connector detail). This is the short, do-this-in-order list,

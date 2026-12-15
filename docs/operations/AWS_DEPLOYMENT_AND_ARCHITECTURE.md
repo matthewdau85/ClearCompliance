@@ -5,6 +5,14 @@
 **Region:** `ap-southeast-2` (Sydney)
 **Approach:** ECS Fargate + ALB + CloudFront/S3 (Prototype that Scales Cleanly)
 
+> **Deploy-path status (2026-11-29, ADR-0013):** the architecture in this
+> document is the single deploy path — Terraform staging + the
+> `deploy-aws.yml` workflow. The `deploy-aws.sh` **deploy phases are
+> frozen**: do not run a full `./scripts/deploy-aws.sh` deploy and do not
+> use `--phase 5/6/7/8/10` (see §3.3). Only its one-time bootstrap phases
+> (1–4, 9) remain permitted. The procedure in
+> `docs/operations/deployment.md` §0 is canonical.
+
 ---
 
 ## Table of Contents
@@ -511,10 +519,11 @@ If you have multiple AWS accounts, use named profiles:
 aws configure --profile clearcompliance
 ```
 
-Then set the profile before running the deploy script:
+Then set the profile before running a bootstrap phase of the deploy script
+(bootstrap phases 1–4, 9 only — deploy phases are frozen, ADR-0013):
 ```bash
 export AWS_PROFILE=clearcompliance
-./scripts/deploy-aws.sh
+./scripts/deploy-aws.sh --phase 3 --env staging
 ```
 
 ### 3.2 What You Need Before Running
@@ -563,13 +572,20 @@ You do NOT need to create any of these — the script handles everything:
 # 1. Make sure you're in the project root
 cd /path/to/ClearCompliance
 
-# 2. Verify prerequisites
+# 2. Verify prerequisites (bootstrap phase 1 — still permitted)
 ./scripts/deploy-aws.sh --phase 1
 
-# 3. Run full deployment (interactive)
-./scripts/deploy-aws.sh --env staging
+# 3. One-time bootstrap only: state backend, certs, OIDC (phases 3, 4, 9)
+./scripts/deploy-aws.sh --phase 3 --env staging
+./scripts/deploy-aws.sh --phase 4 --env staging
+./scripts/deploy-aws.sh --phase 9 --env staging
 
-# The script will walk you through all 10 phases interactively.
+# 4. Deploy: Terraform apply for staging, then the deploy-aws.yml workflow.
+#    Full runs (./scripts/deploy-aws.sh --env staging) and deploy phases
+#    5-8 and 10 are FROZEN (ADR-0013) — the script refuses them.
+cd infra/terraform/environments/staging
+terraform init && terraform plan && terraform apply
+# Then push to main (deploy-aws.yml deploys staging) or dispatch it manually.
 ```
 
 #### Script Flags
@@ -583,6 +599,12 @@ cd /path/to/ClearCompliance
 | `--help` | Show usage information |
 
 #### Phase-by-Phase Walkthrough
+
+> **Frozen phases (ADR-0013):** phases 5–8 and 10 are frozen — the script
+> refuses them. Their work is done by Terraform (`terraform apply`, phase 5)
+> and the `deploy-aws.yml` workflow (build, migrate, deploy, verify —
+> phases 6, 7, 8, 10). Phases 1–4 and 9 (prereqs, config, state backend,
+> ACM certs, OIDC) remain permitted as one-time bootstrap.
 
 **Phase 1: Prerequisites Check**
 ```bash
@@ -615,7 +637,7 @@ Add this CNAME record to your DNS:
   Value: _def456.acm-validations.aws
 ```
 
-**Phase 5: Terraform Apply**
+**Phase 5: Terraform Apply — FROZEN (ADR-0013). Use `terraform apply` directly (see Quick Start above).**
 ```bash
 ./scripts/deploy-aws.sh --phase 5
 ```
@@ -627,19 +649,19 @@ This is the main infrastructure phase. It will:
 - Take 10-15 minutes to complete
 - Display all resource endpoints when done
 
-**Phase 6: Build & Push**
+**Phase 6: Build & Push — FROZEN (ADR-0013). Done by the `deploy-aws.yml` build job.**
 ```bash
 ./scripts/deploy-aws.sh --phase 6
 ```
 Builds Docker images and uploads them to AWS.
 
-**Phase 7: Database Migration**
+**Phase 7: Database Migration — FROZEN (ADR-0013). Done by the `deploy-aws.yml` migrate job (ECS run-task).**
 ```bash
 ./scripts/deploy-aws.sh --phase 7
 ```
 Runs Prisma migrations against the new RDS database.
 
-**Phase 8: Deploy Application**
+**Phase 8: Deploy Application — FROZEN (ADR-0013). Done by the `deploy-aws.yml` deploy jobs (ECS + S3/CloudFront).**
 ```bash
 ./scripts/deploy-aws.sh --phase 8
 ```
@@ -651,7 +673,7 @@ Starts the application on ECS Fargate and invalidates CloudFront cache.
 ```
 Sets up OIDC authentication so GitHub Actions can deploy automatically on push to main.
 
-**Phase 10: Smoke Tests**
+**Phase 10: Smoke Tests — FROZEN (ADR-0013). Done by the `deploy-aws.yml` smoke-test job.**
 ```bash
 ./scripts/deploy-aws.sh --phase 10
 ```
@@ -783,12 +805,16 @@ git push origin main
 
 #### Manual Redeploy
 
+Redeploy just the application (no infra changes) via the `deploy-aws.yml`
+workflow: push to `main` (it deploys staging) or dispatch it manually from
+the Actions tab. The old script phases for this are frozen (ADR-0013):
+
 ```bash
-# Redeploy just the application (no infra changes)
-./scripts/deploy-aws.sh --phase 6   # Build + push
-./scripts/deploy-aws.sh --phase 7   # Migrate
-./scripts/deploy-aws.sh --phase 8   # Deploy
-./scripts/deploy-aws.sh --phase 10  # Verify
+# FROZEN — these refuse to run:
+# ./scripts/deploy-aws.sh --phase 6   # Build + push
+# ./scripts/deploy-aws.sh --phase 7   # Migrate
+# ./scripts/deploy-aws.sh --phase 8   # Deploy
+# ./scripts/deploy-aws.sh --phase 10  # Verify
 ```
 
 #### Destroy Infrastructure

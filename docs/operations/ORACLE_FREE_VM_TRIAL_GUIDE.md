@@ -1,5 +1,14 @@
 # ClearCompliance APGMS — Zero-Budget Trial Guide (Windows + Oracle Cloud Free)
 
+> **FROZEN — 2026-11-29 (ADR-0013: One Deploy Path).** The Oracle free-VM
+> trial path in this guide is frozen: `scripts/deploy-oracle.sh` refuses
+> to run, and the single deploy path is Terraform staging +
+> `.github/workflows/deploy-aws.yml` (see `docs/operations/deployment.md`
+> §0). The trial design this guide served is superseded by the $0 closed
+> technical trial framework (PR #125). This guide is kept as a record of
+> how the trial was run, not as a procedure to follow. A running VM is
+> unaffected — only re-running the bootstrap is blocked.
+
 **Purpose:** Stand up the full APGMS stack for a real trial at **$0**, first locally on your
 Windows machine, then on an internet-facing **Oracle Cloud Always Free** ARM VM that never expires.
 

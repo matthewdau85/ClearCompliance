@@ -169,9 +169,12 @@ If a new deployment introduced the failure:
      --service api-gateway \
      --task-definition clearcompliance-api:<previous-revision>
    ```
-3. Or via Kubernetes (if using deploy.yml workflow):
+3. Or via Kubernetes — **FROZEN (ADR-0013)**: the k8s path is frozen and
+   `deploy.yml` is parked; there is no cluster to roll back on. Roll back
+   by redeploying the previous image tag via `deploy-aws.yml` instead.
    ```bash
-   kubectl rollout undo deployment/api-gateway -n clearcompliance-prod
+   # FROZEN — do not run:
+   # kubectl rollout undo deployment/api-gateway -n clearcompliance-prod
    ```
 4. Verify health endpoints.
 5. Investigate the failing deployment before re-attempting.

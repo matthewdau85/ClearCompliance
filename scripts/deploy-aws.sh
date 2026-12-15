@@ -3,6 +3,15 @@
 # ClearCompliance AWS Deployment Script
 # =============================================================================
 #
+# FROZEN AS A DEPLOY PATH — 2026-11-29 (ADR-0013: One Deploy Path).
+# The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml
+# (see docs/operations/deployment.md section 0). This script refuses to run
+# its deploy phases (5-8, 10) and full runs. Only the one-time bootstrap
+# phases remain permitted: 1 (prereqs), 2 (config), 3 (state backend),
+# 4 (ACM certs), 9 (GitHub OIDC) — because the single path has no other
+# bootstrap tooling. Run those with: ./scripts/deploy-aws.sh --phase N --env staging
+# To unfreeze, follow the procedure in docs/adr/0013-single-deploy-path.md.
+#
 # Automates the full AWS deployment for ClearCompliance:
 #   Phase 1:  Prerequisites check
 #   Phase 2:  Configuration (interactive prompts)
@@ -1386,6 +1395,23 @@ run_phase() {
 # =============================================================================
 main() {
     parse_args "$@"
+
+    # FROZEN (ADR-0013): this script is no longer a deploy path. Only the
+    # one-time bootstrap phases (1-4, 9) may run; deploy phases (5-8, 10)
+    # and full runs are refused. A dry run changes nothing, so it is exempt.
+    if ! $DRY_RUN; then
+        if [[ -z "$SINGLE_PHASE" ]]; then
+            die "FROZEN (ADR-0013): full runs of deploy-aws.sh are frozen. The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml — see docs/operations/deployment.md section 0. Bootstrap-only phases 1-4 and 9 may still run: ./scripts/deploy-aws.sh --phase N --env staging"
+        fi
+        case "$SINGLE_PHASE" in
+            1|2|3|4|9)
+                warn "FROZEN (ADR-0013): only bootstrap phase $SINGLE_PHASE is permitted. Deploy phases 5-8 and 10 are frozen."
+                ;;
+            *)
+                die "FROZEN (ADR-0013): deploy phase $SINGLE_PHASE is frozen. The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml — see docs/operations/deployment.md section 0."
+                ;;
+        esac
+    fi
 
     echo ""
     echo -e "${BOLD}${CYAN}  ClearCompliance AWS Deployment Script${NC}"

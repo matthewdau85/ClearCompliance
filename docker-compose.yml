@@ -1,5 +1,12 @@
 # ClearCompliance — Production Docker Compose
 #
+# LOCAL DEVELOPMENT AND DEMO ONLY — NOT A DEPLOY PATH (ADR-0013, 2026-11-29).
+# The single deploy path is Terraform staging + .github/workflows/deploy-aws.yml
+# (see docs/operations/deployment.md section 0). Do not use this file to run
+# a hosted environment; it exists so developers can run the stack locally
+# (make dev-db, scripts/demo-up.sh) and so the frozen Oracle trial could
+# bootstrap a single VM.
+#
 # Quick start:
 #   docker compose --profile migrate up migrate     # run migrations first
 #   docker compose up -d                             # start all services
