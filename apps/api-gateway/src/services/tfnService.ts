@@ -10,8 +10,23 @@
  * Requirements:
  *   - TFNs encrypted at rest using AES-256-GCM
  *   - TFN access logged in audit trail
- *   - Masked display: "***XXX XXX" (show last 6 digits)
+ *   - Masked display: "*** 6782" (show last 4 digits only)
  *   - Full TFN only available to authorised users with audit logging
+ *
+ * KEY SEPARATION (security hardening, Nov 2026): TFNs are encrypted with
+ * a DEDICATED key, `TFN_ENCRYPTION_KEY`. The old fallback to
+ * `CONNECTOR_SECRET_KEY` (the connector-credentials key) is REMOVED — one
+ * shared key for TFNs and connector secrets meant a compromise of either
+ * exposed both, and a rotation of either forced a rotation of both.
+ * `TFN_ENCRYPTION_KEY_PREVIOUS` holds the immediately-previous TFN key
+ * during a rotation window: decrypt tries the current key first, then the
+ * previous key; encrypt always uses the current key. See
+ * docs/assessments/TFN_KEY_ROTATION_RUNBOOK.md. Rotation is a manual,
+ * human-approved operation — there is no automatic rotation.
+ *
+ * This PR does NOT drop the plaintext `tfn` column. That is draft PR #145
+ * (irreversible — see its pre-deploy checklist). The read-fallback to the
+ * plaintext column in `retrieveEmployeeTFN` is unchanged here.
  */
 
 import type { PrismaClient } from '@prisma/client';
@@ -20,10 +35,19 @@ import { AuditLogService } from './auditLogService.js';
 
 export class TfnService {
   private readonly encryptionKey: string | null;
+  private readonly previousEncryptionKey: string | null;
 
   constructor(private readonly prisma: PrismaClient) {
-    const key = process.env.TFN_ENCRYPTION_KEY ?? process.env.CONNECTOR_SECRET_KEY;
+    // Dedicated TFN key. NO fallback to CONNECTOR_SECRET_KEY: the two
+    // keys protect different data classes and must rotate independently.
+    // A deployment that only sets CONNECTOR_SECRET_KEY now has TFN
+    // encryption UNAVAILABLE (fail-closed at the point of use) instead of
+    // silently sharing the connector key. Set TFN_ENCRYPTION_KEY.
+    const key = process.env.TFN_ENCRYPTION_KEY;
     this.encryptionKey = key && validateEncryptionKey(key) ? key : null;
+    const previousKey = process.env.TFN_ENCRYPTION_KEY_PREVIOUS;
+    this.previousEncryptionKey =
+      previousKey && validateEncryptionKey(previousKey) ? previousKey : null;
   }
 
   /**
@@ -52,13 +76,14 @@ export class TfnService {
   }
 
   /**
-   * Mask a TFN for display. Shows last 6 digits: "***XXX XXX"
+   * Mask a TFN for display. Shows last 4 digits only: "*** 6782".
+   * Six digits was more than the usual last-4 convention and exposed
+   * two-thirds of the identifier in every masked display.
    */
   maskTFN(tfn: string): string {
     const digits = tfn.replace(/\s/g, '');
-    if (digits.length < 6) return '***' + digits;
-    const last6 = digits.slice(-6);
-    return `***${last6.slice(0, 3)} ${last6.slice(3)}`;
+    if (digits.length < 4) return '***' + digits;
+    return `*** ${digits.slice(-4)}`;
   }
 
   /**
@@ -66,7 +91,10 @@ export class TfnService {
    */
   encryptTFN(tfn: string): string {
     if (!this.encryptionKey) {
-      throw new Error('TFN encryption key not configured');
+      throw new Error(
+        'TFN encryption key not configured: set TFN_ENCRYPTION_KEY ' +
+          '(dedicated TFN key — CONNECTOR_SECRET_KEY is no longer a fallback)',
+      );
     }
     const clean = tfn.replace(/\s/g, '');
     return encryptSecret(clean, this.encryptionKey);
@@ -74,12 +102,28 @@ export class TfnService {
 
   /**
    * Decrypt a TFN from storage. Returns plain digits.
+   *
+   * Rotation window: tries the current key first, then
+   * `TFN_ENCRYPTION_KEY_PREVIOUS` (the key in force before the last
+   * rotation). Rows re-encrypted under the new key decrypt on the first
+   * try; rows not yet re-encrypted decrypt on the second. Once every row
+   * has been re-encrypted (see the rotation runbook), remove the previous
+   * key — any row still on it becomes undecryptable, which is why the
+   * runbook verifies zero previous-key rows before removal.
    */
   decryptTFN(encryptedTfn: string): string {
     if (!this.encryptionKey) {
-      throw new Error('TFN encryption key not configured');
+      throw new Error(
+        'TFN encryption key not configured: set TFN_ENCRYPTION_KEY ' +
+          '(dedicated TFN key — CONNECTOR_SECRET_KEY is no longer a fallback)',
+      );
     }
-    return decryptSecret(encryptedTfn, this.encryptionKey);
+    try {
+      return decryptSecret(encryptedTfn, this.encryptionKey);
+    } catch (currentKeyError) {
+      if (!this.previousEncryptionKey) throw currentKeyError;
+      return decryptSecret(encryptedTfn, this.previousEncryptionKey);
+    }
   }
 
   /**
@@ -163,7 +207,10 @@ export class TfnService {
    */
   async migrateOrgTFNs(organisationId: string, actorUserId: string): Promise<number> {
     if (!this.encryptionKey) {
-      throw new Error('TFN encryption key not configured');
+      throw new Error(
+        'TFN encryption key not configured: set TFN_ENCRYPTION_KEY ' +
+          '(dedicated TFN key — CONNECTOR_SECRET_KEY is no longer a fallback)',
+      );
     }
 
     const employees = await this.prisma.employee.findMany({
