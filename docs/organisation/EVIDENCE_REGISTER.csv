@@ -1,0 +1,13 @@
+id,required_record,owner_role,status,release_dependency
+E-01,Operator identity/authority,Founder,Required; not supplied by document creation,Contracts/offers
+E-02,IP/contributor chain,Legal,Required; not supplied by document creation,Licensing/investment
+E-03,Exact-head Test/Build/Security,Engineering,Partial: exact-head Test/Build results in issue #183; CodeQL upload/settings blocked. Prior verified counts are historical; no three-check green claim.,Integration
+E-04,Independent security review,Security,Required; not supplied by document creation,Real-data/release
+E-05,Data map and provider regions,Privacy,Required; not supplied by document creation,Data handling claims
+E-06,Professional service-boundary advice,Legal/tax adviser,Required; not supplied by document creation,Regulated activity
+E-07,Actual cash/commitments,Finance,Required; not supplied by document creation,Runway/spend
+E-08,Restore/incident rehearsal,Operations,Required; not supplied by document creation,Service commitments
+E-09,Pilot consent/results,Pilot lead,Required; not supplied by document creation,Validation claims
+E-10,Supplier agreements,Operations,Required; not supplied by document creation,Activation
+E-11,Insurance schedule,Founder/broker,Required; not supplied by document creation,Coverage claims
+E-12,Policy adoption decisions,Founder,Required; not supplied by document creation,Effective policy claims

@@ -1,0 +1,13 @@
+month,hypothetical_customers,price_aud_ex_gst,revenue_aud,variable_cost_aud,fixed_cost_assumption_aud,operating_result_before_tax_aud,status
+1,0,79,0,0.0,3000,-3000.0,Illustrative only; not a forecast or actual result
+2,0,79,0,0.0,3000,-3000.0,Illustrative only; not a forecast or actual result
+3,0,79,0,0.0,3000,-3000.0,Illustrative only; not a forecast or actual result
+4,3,79,237,82.11,3000,-2845.11,Illustrative only; not a forecast or actual result
+5,5,79,395,136.85,3000,-2741.85,Illustrative only; not a forecast or actual result
+6,8,79,632,218.96,3000,-2586.96,Illustrative only; not a forecast or actual result
+7,12,79,948,328.44,3000,-2380.44,Illustrative only; not a forecast or actual result
+8,18,79,1422,492.66,3000,-2070.66,Illustrative only; not a forecast or actual result
+9,25,79,1975,684.25,3000,-1709.25,Illustrative only; not a forecast or actual result
+10,35,79,2765,957.95,3000,-1192.95,Illustrative only; not a forecast or actual result
+11,45,79,3555,1231.65,3000,-676.65,Illustrative only; not a forecast or actual result
+12,60,79,4740,1642.2,3000,97.8,Illustrative only; not a forecast or actual result
