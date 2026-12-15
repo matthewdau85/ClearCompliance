@@ -87,6 +87,66 @@ export interface PaygwPlugin {
 }
 
 /**
+ * Residency status for PAYGW withholding (STP Phase 2).
+ *
+ * Mirrors the Employee.residencyStatus values in the Prisma schema
+ * (RESIDENT, FOREIGN_RESIDENT, WORKING_HOLIDAY). STP Phase 2 records
+ * these; the withholding scale follows from them.
+ */
+export type ResidencyStatus = 'RESIDENT' | 'FOREIGN_RESIDENT' | 'WORKING_HOLIDAY';
+
+/**
+ * NAT 1004 Schedule 1 withholding scales (plus Schedule 15 for WHM).
+ *
+ * - SCALE1: resident, tax-free threshold NOT claimed
+ * - SCALE2: resident, tax-free threshold claimed
+ * - SCALE3: foreign resident (no tax-free threshold; TFN quoted)
+ * - SCALE_WHM: working holiday maker, Schedule 15 (NAT 75331), NOT a
+ *   NAT 1004 scale — a registered employer withholds 15% to $45,000,
+ *   then 30%/37%/45%; an unregistered employer withholds at foreign
+ *   resident rates.
+ *
+ * Scale 4 (no TFN quoted) is deliberately NOT here: it is a flat rate,
+ * not a coefficient table — 47% for residents (45% + 2% Medicare levy),
+ * 45% for foreign residents — see NoTfnWithholdingService.
+ *
+ * NOTE on numbering: payroll-software guides sometimes number these
+ * differently (e.g. "Scale 5 = no-TFN foreign", "Scale 6/7 = Medicare
+ * exemptions", "Scale 15 = WHM"). This codebase uses the ATO NAT 1004
+ * Schedule 1 numbering above.
+ */
+export type PaygwScaleId = 'SCALE1' | 'SCALE2' | 'SCALE3' | 'SCALE_WHM';
+
+/**
+ * Resolve the NAT 1004 / Schedule 15 withholding scale for a payee.
+ *
+ * - WORKING_HOLIDAY -> SCALE_WHM (Schedule 15)
+ * - FOREIGN_RESIDENT -> SCALE3 (tax-free threshold does not apply)
+ * - RESIDENT -> SCALE2 when the tax-free threshold is claimed, else SCALE1
+ *
+ * @throws PaygwCalculationError for an unknown residency status — never
+ * silently default a foreign resident or working holiday maker to a
+ * resident scale.
+ */
+export function resolvePaygwScale(
+  residencyStatus: ResidencyStatus,
+  claimsTaxFreeThreshold: boolean,
+): PaygwScaleId {
+  switch (residencyStatus) {
+    case 'WORKING_HOLIDAY':
+      return 'SCALE_WHM';
+    case 'FOREIGN_RESIDENT':
+      return 'SCALE3';
+    case 'RESIDENT':
+      return claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
+    default:
+      throw new PaygwCalculationError(
+        `Unknown residency status: ${String(residencyStatus)} — cannot resolve a PAYGW scale`,
+      );
+  }
+}
+
+/**
  * Input for PAYGW calculation
  */
 export interface PaygwInput {
@@ -102,6 +162,18 @@ export interface PaygwInput {
   hasSfssDebt?: boolean;
   /** Effective date for validation (not used in calculation) */
   effectiveDate: Date;
+  /**
+   * Residency status for scale resolution (STP Phase 2). Defaults to
+   * 'RESIDENT' when omitted (back-compatible). FOREIGN_RESIDENT resolves
+   * to SCALE3 and WORKING_HOLIDAY to SCALE_WHM; both throw
+   * PaygwScaleNotAvailableError until the gap-2 agent ships those tables.
+   */
+  residencyStatus?: ResidencyStatus;
+  /**
+   * Explicit scale override (e.g. 'SCALE3'). Takes precedence over the
+   * resolved scale. Matched as a prefix against plugin tableIds.
+   */
+  scaleId?: string;
 }
 
 /**
@@ -118,6 +190,10 @@ export interface PaygwResult {
   effectiveRate: number;
   /** Coefficient table ID used */
   tableId: string;
+  /** Withholding scale used (NAT 1004 numbering, or SCALE_WHM) */
+  scaleId: PaygwScaleId;
+  /** Residency status the scale was resolved from */
+  residencyStatus: ResidencyStatus;
   /** Coefficient index applied */
   coefficientIndex: number;
   /** Weekly equivalent of gross in dollars (for transparency) */
@@ -133,6 +209,27 @@ export class PaygwCalculationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'PaygwCalculationError';
+  }
+}
+
+/**
+ * Error thrown when the coefficient table for the resolved scale is not
+ * in the plugin. This is a loud failure by design: a foreign resident or
+ * working holiday maker must NEVER be silently withheld on a resident
+ * scale. The Scale 3 (NAT 1004) and SCALE_WHM (Schedule 15) tables are
+ * owned by the gap-2 workstream — when they land in
+ * plugin.coefficientTables this error stops occurring for that scale.
+ */
+export class PaygwScaleNotAvailableError extends PaygwCalculationError {
+  readonly scaleId: string;
+  constructor(scaleId: string) {
+    super(
+      `No PAYGW coefficient table available for scale ${scaleId} — ` +
+        `cannot withhold for this residency status. No fallback to a resident ` +
+        `scale was applied.`,
+    );
+    this.name = 'PaygwScaleNotAvailableError';
+    this.scaleId = scaleId;
   }
 }
 
@@ -157,6 +254,14 @@ export class PaygwCalculator {
       throw new PaygwCalculationError('Gross amount cannot be negative');
     }
 
+    const residencyStatus: ResidencyStatus = input.residencyStatus ?? 'RESIDENT';
+    // Explicit scale override wins; otherwise resolve from residency.
+    // resolvePaygwScale throws for an unknown residency status.
+    const scaleId: PaygwScaleId =
+      input.scaleId !== undefined
+        ? (input.scaleId as PaygwScaleId)
+        : resolvePaygwScale(residencyStatus, input.claimsTaxFreeThreshold);
+
     if (input.grossCents === 0) {
       return {
         grossCents: 0,
@@ -164,6 +269,8 @@ export class PaygwCalculator {
         netCents: 0,
         effectiveRate: 0,
         tableId: 'N/A',
+        scaleId,
+        residencyStatus,
         coefficientIndex: -1,
         weeklyEquivalentDollars: 0,
       };
@@ -172,12 +279,11 @@ export class PaygwCalculator {
     // Step 1-2: Convert to weekly equivalent and prepare x
     const x = this.toWeeklyX(input.grossCents, input.payPeriod);
 
-    // Step 3: Look up coefficient table
-    const table = this.getTable(input.claimsTaxFreeThreshold);
+    // Step 3: Look up coefficient table for the resolved scale. A missing
+    // table is a loud error, never a silent fallback to Scales 1/2.
+    const table = this.getTable(scaleId);
     if (!table) {
-      throw new PaygwCalculationError(
-        `No coefficient table found for ` + `taxFreeThreshold=${input.claimsTaxFreeThreshold}`,
-      );
+      throw new PaygwScaleNotAvailableError(scaleId);
     }
 
     // Step 4: Find coefficient and calculate base weekly tax: y = ax - b
@@ -232,6 +338,8 @@ export class PaygwCalculator {
       netCents: input.grossCents - finalTaxCents,
       effectiveRate,
       tableId: table.tableId,
+      scaleId,
+      residencyStatus,
       coefficientIndex: index,
       weeklyEquivalentDollars: x,
       ...(studyLoanRepaymentCents !== undefined &&
@@ -266,11 +374,13 @@ export class PaygwCalculator {
   }
 
   /**
-   * Get coefficient table for scale.
-   * Scale 2 = tax-free threshold claimed, Scale 1 = not claimed.
+   * Get coefficient table for a scale.
+   * Tables are matched by prefix, e.g. scale SCALE3 matches tableId
+   * 'SCALE3_2026'. The plugin contract for the gap-2 tables is:
+   * SCALE3 (NAT 1004 foreign residents) and SCALE_WHM (Schedule 15
+   * working holiday makers) in plugin.coefficientTables.
    */
-  private getTable(claimsTaxFreeThreshold: boolean): CoefficientTable | undefined {
-    const scaleId = claimsTaxFreeThreshold ? 'SCALE2' : 'SCALE1';
+  private getTable(scaleId: string): CoefficientTable | undefined {
     return this.plugin.coefficientTables.find((t) => t.tableId.includes(scaleId));
   }
 

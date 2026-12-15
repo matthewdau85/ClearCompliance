@@ -65,6 +65,67 @@ describe('TaxCalculationService', () => {
       expect(result.details.tableId).toBe('SCALE2_2024');
     });
 
+    it('should report the scale and residency used for a resident', async () => {
+      const result = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2024-08-15'),
+        options: { payPeriod: 'WEEKLY', claimsTaxFreeThreshold: true },
+      });
+      expect(result.details.scaleId).toBe('SCALE2');
+      expect(result.details.residencyStatus).toBe('RESIDENT');
+    });
+
+    it('should fail loudly for a foreign resident until the gap-2 SCALE3 table ships', async () => {
+      await expect(
+        service.calculate({
+          taxType: 'PAYGW',
+          amountCents: 100000,
+          effectiveDate: new Date('2025-08-15'),
+          options: {
+            payPeriod: 'WEEKLY',
+            claimsTaxFreeThreshold: false,
+            residencyStatus: 'FOREIGN_RESIDENT',
+          },
+        }),
+      ).rejects.toThrow('SCALE3');
+    });
+
+    it('should fail loudly for a working holiday maker until the gap-2 SCALE_WHM table ships', async () => {
+      await expect(
+        service.calculate({
+          taxType: 'PAYGW',
+          amountCents: 100000,
+          effectiveDate: new Date('2025-08-15'),
+          options: {
+            payPeriod: 'WEEKLY',
+            claimsTaxFreeThreshold: false,
+            residencyStatus: 'WORKING_HOLIDAY',
+          },
+        }),
+      ).rejects.toThrow('SCALE_WHM');
+    });
+
+    it('should withhold no-TFN at 47% for residents and 45% for foreign residents', async () => {
+      const resident = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { noTfnProvided: true, residencyStatus: 'RESIDENT' },
+      });
+      expect(resident.taxAmountCents).toBe(47000);
+      expect(resident.details.noTfnRate).toBe(0.47);
+
+      const foreign = await service.calculate({
+        taxType: 'PAYGW',
+        amountCents: 100000,
+        effectiveDate: new Date('2025-08-15'),
+        options: { noTfnProvided: true, residencyStatus: 'FOREIGN_RESIDENT' },
+      });
+      expect(foreign.taxAmountCents).toBe(45000);
+      expect(foreign.details.noTfnRate).toBe(0.45);
+    });
+
     it('should use tax-free threshold when explicitly set', async () => {
       const result = await service.calculate({
         taxType: 'PAYGW',

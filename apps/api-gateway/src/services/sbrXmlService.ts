@@ -111,6 +111,8 @@ interface SbrStpPayload {
     ytdPaygwCents: number;
     ytdSuperCents: number;
     isFinalised?: boolean;
+    residencyStatus?: 'RESIDENT' | 'FOREIGN_RESIDENT' | 'WORKING_HOLIDAY';
+    scaleId?: string;
   }>;
 }
 
@@ -218,6 +220,15 @@ export class SbrXmlService {
         `        <stp:YTDPAYGW>${centsToDollars(emp.ytdPaygwCents)}</stp:YTDPAYGW>`,
         `        <stp:YTDSuper>${centsToDollars(emp.ytdSuperCents)}</stp:YTDSuper>`,
         emp.isFinalised ? '        <stp:IsFinalised>true</stp:IsFinalised>' : null,
+        // STP Phase 2 residency/scale, when recorded. NOTE: the ATO
+        // PAYEVNT schema carries these as tax treatment codes, not raw
+        // residency strings — the code mapping must be confirmed in
+        // EVTE/PVT before any live lodgement; these elements record
+        // what was used to withhold, they are not the lodged code.
+        emp.residencyStatus
+          ? `        <stp:ResidencyStatus>${escapeXml(emp.residencyStatus)}</stp:ResidencyStatus>`
+          : null,
+        emp.scaleId ? `        <stp:PAYGWScale>${escapeXml(emp.scaleId)}</stp:PAYGWScale>` : null,
         '      </stp:Employee>',
       ]
         .filter(Boolean)

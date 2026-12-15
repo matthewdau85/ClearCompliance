@@ -92,6 +92,12 @@ const scale2Coefficients: CoefficientTable = {
 
 const coefficientTables: CoefficientTable[] = [scale1Coefficients, scale2Coefficients];
 
+// NOTE (STP Phase 2): SCALE3 (NAT 1004 foreign residents) and SCALE_WHM
+// (Schedule 15 working holiday makers) tables are NOT here — they are
+// owned by the gap-2 workstream. PaygwCalculator resolves those scales
+// from Employee.residencyStatus and throws PaygwScaleNotAvailableError
+// until the tables land in this array. Do not add them here as a copy.
+
 // =============================================================================
 // Schedule 8 — STSL Component Rates (2025-26)
 // LEGACY flat-rate format preserved for backward compatibility

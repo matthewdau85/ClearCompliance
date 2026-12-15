@@ -30,6 +30,7 @@ import {
   WetCalculator,
   LctCalculator,
   type PayPeriod,
+  type ResidencyStatus,
   type TaxType,
 } from '@clearcompliance/shared';
 
@@ -66,6 +67,14 @@ export interface CalculateTaxInput {
     payPeriod?: PayPeriod;
     /** Employee claims tax-free threshold */
     claimsTaxFreeThreshold?: boolean;
+    /**
+     * Employee residency status (STP Phase 2). Resolves the PAYGW scale:
+     * RESIDENT -> SCALE1/2, FOREIGN_RESIDENT -> SCALE3, WORKING_HOLIDAY
+     * -> SCALE_WHM. Defaults to RESIDENT. SCALE3/SCALE_WHM tables are
+     * owned by the gap-2 workstream; until they ship, those employees
+     * fail loudly instead of being withheld as residents.
+     */
+    residencyStatus?: ResidencyStatus;
     /** Employee has HELP/HECS-HELP debt (triggers STSL component) */
     hasHelpDebt?: boolean;
     /** Employee has SFSS debt (triggers STSL component) */
@@ -102,7 +111,7 @@ export interface CalculateTaxInput {
     rebateAlreadyClaimedCents?: number;
     /** LCT: Whether car is fuel-efficient */
     isFuelEfficient?: boolean;
-    /** Employee has not provided a TFN (47% withholding for residents) */
+    /** Employee has not provided a TFN (47% resident, 45% foreign/WHM) */
     noTfnProvided?: boolean;
   };
 }
@@ -233,9 +242,12 @@ export class TaxCalculationService {
     input: CalculateTaxInput,
     calculatedAt: string,
   ): CalculateTaxResult {
-    // No-TFN rate: 47% for residents (45% tax + 2% Medicare)
+    // No-TFN rate (NAT 1004 Schedule 1, Scale 4): 47% for residents
+    // (45% + 2% Medicare levy), 45% for foreign residents and working
+    // holiday makers (no Medicare levy). See NoTfnWithholdingService.
     if (input.options?.noTfnProvided) {
-      const noTfnRate = 0.47;
+      const residencyStatus = input.options?.residencyStatus ?? 'RESIDENT';
+      const noTfnRate = residencyStatus === 'RESIDENT' ? 0.47 : 0.45;
       const noTfnTax = Math.round(input.amountCents * noTfnRate);
       return {
         taxType: 'PAYGW',
@@ -245,7 +257,12 @@ export class TaxCalculationService {
         effectiveRate: noTfnRate,
         pluginId: plugin.manifest.id,
         calculatedAt,
-        details: { tableId: 'NO_TFN', noTfnProvided: true },
+        details: {
+          tableId: 'NO_TFN',
+          noTfnProvided: true,
+          residencyStatus,
+          noTfnRate,
+        },
       };
     }
 
@@ -256,6 +273,7 @@ export class TaxCalculationService {
       claimsTaxFreeThreshold: input.options?.claimsTaxFreeThreshold ?? false,
       hasHelpDebt: input.options?.hasHelpDebt,
       hasSfssDebt: input.options?.hasSfssDebt,
+      residencyStatus: input.options?.residencyStatus,
       effectiveDate: input.effectiveDate,
     });
 
@@ -273,6 +291,8 @@ export class TaxCalculationService {
       calculatedAt,
       details: {
         tableId: result.tableId,
+        scaleId: result.scaleId,
+        residencyStatus: result.residencyStatus,
         coefficientIndex: result.coefficientIndex,
         weeklyEquivalentDollars: result.weeklyEquivalentDollars,
         grossCents: result.grossCents,
