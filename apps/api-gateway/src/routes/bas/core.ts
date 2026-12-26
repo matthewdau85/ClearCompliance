@@ -282,6 +282,40 @@ export async function basCoreRoutes(fastify: FastifyInstance) {
   );
 
   /**
+   * GET /bas/:id/working-paper
+   *
+   * Download the BAS working-paper PDF: every label in ATO order, the
+   * field mapping back to source ledger entries, and the client approval
+   * history. Works for any status; a DRAFT paper is labelled DRAFT and
+   * carries the "not evidence of lodgement" notice.
+   */
+  fastify.get(
+    '/bas/:id/working-paper',
+    {
+      schema: {
+        tags: ['bas'],
+        summary: 'Download BAS working-paper PDF',
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
+        },
+      },
+    },
+    async (request, reply) => {
+      const auth = requireRole(request, Action.BAS_READ);
+      const { id } = request.params as { id: string };
+
+      const service = fastify.services.basWorkingPaper;
+      const { pdf, filename } = await service.generateWorkingPaper(auth.organisationId, id);
+
+      reply.header('Content-Type', 'application/pdf');
+      reply.header('Content-Disposition', `attachment; filename="${filename}"`);
+      return reply.send(pdf);
+    },
+  );
+
+  /**
    * DELETE /bas/:id
    *
    * Delete a DRAFT BAS return. Only DRAFT status can be deleted.

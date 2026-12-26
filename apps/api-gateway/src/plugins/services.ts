@@ -22,6 +22,7 @@ import { AllocationService } from '../services/allocationService.js';
 import { AtoMonitorService } from '../services/atoMonitorService.js';
 import { AuditLogService } from '../services/auditLogService.js';
 import { BasService } from '../services/basService.js';
+import { BasWorkingPaperService } from '../services/basWorkingPaperService.js';
 import { BasLabelConfigService } from '../services/basLabelConfigService.js';
 import { BasWorkflowService } from '../services/basWorkflowService.js';
 import { ClearLearnService } from '../services/clearLearnService.js';
@@ -42,6 +43,7 @@ export interface ServiceRegistry {
   atoMonitor: AtoMonitorService;
   auditLog: AuditLogService;
   bas: BasService;
+  basWorkingPaper: BasWorkingPaperService;
   basLabels: BasLabelConfigService;
   basWorkflow: BasWorkflowService;
   clearLearn: ClearLearnService;
@@ -72,6 +74,7 @@ const servicesPlugin: FastifyPluginAsync = async (fastify) => {
     atoMonitor: new AtoMonitorService(prisma),
     auditLog: new AuditLogService(prisma),
     bas: new BasService(prisma),
+    basWorkingPaper: new BasWorkingPaperService(prisma),
     basLabels: new BasLabelConfigService(),
     basWorkflow: new BasWorkflowService(prisma),
     clearLearn: new ClearLearnService(prisma),
