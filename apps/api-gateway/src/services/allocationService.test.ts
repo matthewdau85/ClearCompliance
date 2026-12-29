@@ -492,6 +492,19 @@ describe('AllocationService', () => {
   });
 
   describe('validateTaxAccountWithdrawal', () => {
+    it('rejects a missing or inaccessible account', async () => {
+      const prisma = createMockPrisma();
+      vi.mocked(prisma.account.findFirst).mockResolvedValueOnce(null);
+      expect(
+        await new AllocationService(prisma).validateTaxAccountWithdrawal(
+          mockOrganisationId,
+          'missing',
+          -100,
+          'ADJUSTMENT',
+        ),
+      ).toMatchObject({ allowed: false });
+    });
+
     it('should allow deposits to tax accounts', async () => {
       const prisma = createMockPrisma();
       const service = new AllocationService(prisma);

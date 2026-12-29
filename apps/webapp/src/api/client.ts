@@ -334,6 +334,14 @@ export interface TaxSpec {
 }
 
 export class ApiClient {
+  rehearseReserve(input: {
+    scenario: string;
+    withdrawalCents: number;
+    decision: string;
+    reason?: string;
+  }) {
+    return this.request<ReserveReport>('POST', '/allocations/rehearse', input);
+  }
   private baseUrl: string;
   private token: string | null = null;
   private refreshTokenValue: string | null = null;
@@ -1823,11 +1831,7 @@ export interface ConnectorInfo {
   description: string;
   version: string;
   category:
-    | 'BANK_FEED'
-    | 'ACCOUNTING_SOFTWARE'
-    | 'PAYROLL_SYSTEM'
-    | 'ATO_PORTAL'
-    | 'PAYMENT_GATEWAY';
+    'BANK_FEED' | 'ACCOUNTING_SOFTWARE' | 'PAYROLL_SYSTEM' | 'ATO_PORTAL' | 'PAYMENT_GATEWAY';
   authMethod: 'OAUTH2' | 'API_KEY' | 'MACHINE_CREDENTIAL';
   capabilities: {
     canFetchTransactions: boolean;
@@ -2425,4 +2429,24 @@ export interface SyncStatus {
  */
 export function createDemoClient(): ApiClient {
   return new ApiClient('demo_org_clearcompliance_v1', 'demo_user_admin');
+}
+
+export interface ReserveReport {
+  simulation: true;
+  version: number;
+  asOf: string;
+  scenario: string;
+  decision: string;
+  reason: string | null;
+  gstCollected: number;
+  gstCredits: number;
+  paygw: number | null;
+  due: number | null;
+  reserve: number;
+  withdrawalCents: number;
+  projected: number;
+  projectedGap: number | null;
+  after: number;
+  remainingGap: number | null;
+  available: number | null;
 }

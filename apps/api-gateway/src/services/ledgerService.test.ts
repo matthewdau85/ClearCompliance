@@ -10,6 +10,13 @@ import type { PrismaClient } from '@prisma/client';
 import { LedgerService, LatePostingError } from './ledgerService.js';
 import goldenFixture from '../../../../fixtures/ledger/golden-v1.json';
 
+const audit = vi.hoisted(() => vi.fn());
+vi.mock('./auditLogService.js', () => ({
+  AuditLogService: class {
+    emitAuditEvent = audit;
+  },
+}));
+
 // Mock transaction context
 const mockTx = {
   period: { findFirst: vi.fn() },
@@ -62,14 +69,42 @@ describe('LedgerService', () => {
         'Test entry',
         null,
         null,
+        undefined,
+        'actor',
       );
 
+      expect(audit).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ actorUserId: 'actor', entityId: 'entry-1' }),
+      );
       expect(result.statusCode).toBe(201);
       expect(result.body).toBeDefined();
       expect((result.body as any).entry).toBeDefined();
       expect((result.body as any).entry.id).toBe('entry-1');
       expect(mockTx.ledgerEntry.create).toHaveBeenCalled();
       expect(mockTx.idempotencyRecord.create).toHaveBeenCalled();
+    });
+
+    it('propagates audit failure before storing a success', async () => {
+      mockTx.idempotencyRecord.findUnique.mockResolvedValue(null);
+      mockTx.period.findFirst.mockResolvedValue({ status: 'OPEN' });
+      mockTx.account.findFirst.mockResolvedValue({ isDesignatedTaxAccount: false });
+      mockTx.ledgerEntry.create.mockResolvedValue({ id: 'entry' });
+      audit.mockRejectedValueOnce(new Error('audit unavailable'));
+      await expect(
+        service.postEntry(
+          'org',
+          'account',
+          'period',
+          'FUNDING_ALLOCATED',
+          100,
+          null,
+          null,
+          'test-key',
+          undefined,
+          'actor',
+        ),
+      ).rejects.toThrow('audit unavailable');
+      expect(mockTx.idempotencyRecord.create).not.toHaveBeenCalled();
     });
 
     it('should reject non-integer amount', async () => {
@@ -291,7 +326,10 @@ describe('LedgerService', () => {
         'Test',
         null,
         'idempotency-key-123',
+        undefined,
+        'actor',
       );
+      expect(audit).not.toHaveBeenCalled();
 
       expect(result.statusCode).toBe(201);
       expect((result.body as any).entry.id).toBe('entry-cached');

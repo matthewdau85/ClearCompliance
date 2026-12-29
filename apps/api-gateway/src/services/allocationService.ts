@@ -579,7 +579,8 @@ export class AllocationService {
       where: { id: accountId, organisationId },
     });
 
-    if (!account?.isDesignatedTaxAccount) {
+    if (!account) return { allowed: false, reason: 'Account not found' };
+    if (!account.isDesignatedTaxAccount) {
       // Not a tax account, allow any operation
       return { allowed: true };
     }

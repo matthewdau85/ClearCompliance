@@ -10,6 +10,7 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
+import { rehearsalInput, rehearse } from '../services/reserveRehearsal.js';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
@@ -71,6 +72,20 @@ const TaxAccountBalanceSchema = z.object({
 });
 
 export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
+  if (process.env.AEGIS_REHEARSAL === 'true' && process.env.NODE_ENV !== 'production') {
+    fastify.post('/allocations/rehearse', async (request, reply) => {
+      requireRole(request, Action.ALLOCATION_CALCULATE);
+      const parsed = rehearsalInput.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ message: 'Invalid rehearsal input' });
+      try {
+        return rehearse(parsed.data);
+      } catch (error) {
+        if (error instanceof RangeError) return reply.status(422).send({ message: error.message });
+        throw error;
+      }
+    });
+  }
+
   /**
    * Calculate allocation recommendations
    * POST /api/allocations/calculate
@@ -275,7 +290,8 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
       const result = await service.validateTaxAccountWithdrawal(
         auth.organisationId,
         body.accountId,
-        body.amountCents,
+        // Public API uses a magnitude. Ledger debits are signed.
+        -body.amountCents,
         body.entryType,
       );
 

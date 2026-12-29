@@ -10,6 +10,7 @@
  * Phase S: Integration with allocation service for one-way tax account rules
  */
 
+import { AuditLogService } from './auditLogService.js';
 import type { PrismaClient } from '@prisma/client';
 import { validateAmountCents } from '@clearcompliance/shared';
 import { IdempotencyService } from './idempotencyService.js';
@@ -61,6 +62,7 @@ export class LedgerService {
     metadata: Record<string, unknown> | null,
     idempotencyKey: string | null,
     postedAt?: Date,
+    actorUserId?: string,
   ): Promise<{ statusCode: number; body: unknown }> {
     // Wrap in transaction for atomicity
     return this.prisma.$transaction(async (tx) => {
@@ -167,6 +169,18 @@ export class LedgerService {
           idempotencyKey,
         },
       });
+
+      // Cached responses return above. A failed audit must roll back the write.
+      if (actorUserId !== undefined) {
+        await new AuditLogService(tx as unknown as PrismaClient).emitAuditEvent({
+          organisationId,
+          entityType: 'LedgerEntry',
+          entityId: entry.id,
+          action: 'CREATE',
+          actorUserId,
+          metadata: { entryType, amountCents, accountId, periodId },
+        });
+      }
 
       // 4. Store response for future dedup
       const responseBody = { entry };

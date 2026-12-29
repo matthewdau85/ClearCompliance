@@ -49,6 +49,27 @@ describe('Allocation Routes', () => {
     await app.ready();
   });
 
+  it('enables rehearsal only by opt-in outside production', async () => {
+    const request = {
+      method: 'POST' as const,
+      url: '/allocations/rehearse',
+      payload: { scenario: 'shortfall', decision: 'preview', withdrawalCents: 150000 },
+    };
+    try {
+      vi.stubEnv('AEGIS_REHEARSAL', 'true');
+      vi.stubEnv('NODE_ENV', 'test');
+      const demo = createApp();
+      expect((await demo.inject(request)).json().projectedGap).toBe(360000);
+      await demo.close();
+      vi.stubEnv('NODE_ENV', 'production');
+      const prod = createApp();
+      expect((await prod.inject(request)).statusCode).toBe(404);
+      await prod.close();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   describe('POST /allocations/calculate', () => {
     it('calculates allocation recommendations', async () => {
       const result = {
@@ -159,6 +180,12 @@ describe('Allocation Routes', () => {
       });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
+      expect(mockValidateTaxAccountWithdrawal).toHaveBeenCalledWith(
+        'org-1',
+        'acc-1',
+        -50000,
+        'BAS_PAYMENT',
+      );
       expect(body.allowed).toBe(true);
     });
   });
