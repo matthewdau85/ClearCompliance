@@ -28,7 +28,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * - Amount must be integer cents
    * - Period must be OPEN
    * - Designated tax account rules enforced
-   * - REVERSAL requires metadata.reversesEntryId
+   * - REVERSAL is reserved for system workflows
    */
   fastify.post(
     '/ledger/entries',

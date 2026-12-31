@@ -66,6 +66,10 @@ export class LedgerService {
   ): Promise<{ statusCode: number; body: unknown }> {
     // Wrap in transaction for atomicity
     return this.prisma.$transaction(async (tx) => {
+      // Take the audit writer's transaction lock before reading the replay cache.
+      // At PostgreSQL READ COMMITTED, waiting retries then see the committed response.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organisationId}))`;
+
       // 1. Check for duplicate request
       const idempotencyService = new IdempotencyService(tx);
       const requestBody = {

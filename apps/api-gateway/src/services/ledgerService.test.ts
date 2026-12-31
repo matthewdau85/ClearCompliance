@@ -19,6 +19,7 @@ vi.mock('./auditLogService.js', () => ({
 
 // Mock transaction context
 const mockTx = {
+  $executeRaw: vi.fn(),
   period: { findFirst: vi.fn() },
   account: { findFirst: vi.fn(), findMany: vi.fn() },
   ledgerEntry: { create: vi.fn(), findMany: vi.fn() },
