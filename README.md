@@ -83,7 +83,7 @@ ClearCompliance/
 - Double-entry ledger with hash-chained entries and Prisma-enforced immutability
 - Deterministic balance recompute with golden fixtures
 - Global idempotency with SHA-256 fingerprinting
-- DB-level tenant isolation (45 models) and soft delete (4 models)
+- Tenant isolation enforced by Prisma middleware (36 models, default-deny); Postgres RLS policies exist on all tenant tables but are fail-open until activation — TFN paths are DB-enforced today (see docs/assessments/GAP4_RLS_TFN_CLOSURE.md). Soft delete (4 models)
 - OpenAPI 3.1 spec generation via @fastify/swagger
 - Multi-organisation support with agent client switching
 
