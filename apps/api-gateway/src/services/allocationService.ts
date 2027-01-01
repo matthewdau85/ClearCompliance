@@ -19,6 +19,7 @@ import type { PrismaClient } from '@prisma/client';
 import { sha256 } from '@clearcompliance/shared';
 import { TaxCalculationService } from './taxCalculationService.js';
 import { AuditLogService } from './auditLogService.js';
+import { AllocationExecutionError } from './allocationExecutionError.js';
 import { AllocationIncompleteError } from './allocationIncompleteError.js';
 
 /**
@@ -478,37 +479,97 @@ export class AllocationService {
     organisationId: string,
     input: ExecuteAllocationInput,
   ): Promise<{ entriesCreated: number; entryIds: string[] }> {
-    const period = await this.prisma.period.findFirst({
-      where: { id: input.periodId, organisationId },
-    });
-
-    if (!period) {
-      throw new Error('Period not found');
-    }
-
-    if (period.status === 'LOCKED') {
-      throw new Error('Cannot allocate to locked period');
-    }
-
-    // Wrap all ledger inserts in a transaction to prevent partial allocation
+    // Serialize eligibility reads and writes with ledger and audit writers.
     return this.prisma.$transaction(async (tx) => {
-      let entriesCreated = 0;
-      const entryIds: string[] = [];
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organisationId}))`;
+      const period = await tx.period.findFirst({ where: { id: input.periodId, organisationId } });
+      if (!period) throw new AllocationExecutionError('PERIOD_NOT_FOUND', 'Period not found');
+      if (period.status !== 'OPEN') {
+        throw new AllocationExecutionError(
+          'PERIOD_NOT_OPEN',
+          period.status === 'LOCKED'
+            ? 'Cannot allocate to locked period'
+            : 'Cannot allocate to non-open period',
+        );
+      }
+      if (input.allocations.length < 1 || input.allocations.length > 10) {
+        throw new AllocationExecutionError('INVALID_REQUEST', 'Invalid allocation batch size');
+      }
 
+      const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
+      const seen = new Set<string>();
+      const prepared: Array<{
+        allocation: ExecuteAllocationInput['allocations'][number];
+        idempotencyKey: string;
+        existingId?: string;
+      }> = [];
       for (const allocation of input.allocations) {
-        // Verify target account is designated tax account
+        if (
+          !Number.isSafeInteger(allocation.amountCents) ||
+          allocation.amountCents <= 0 ||
+          allocation.amountCents > 2147483647
+        ) {
+          throw new AllocationExecutionError(
+            'INVALID_REQUEST',
+            'Allocation amount must be positive integer cents within ledger range',
+          );
+        }
+        if (seen.has(allocation.taxType)) {
+          throw new AllocationExecutionError('INVALID_REQUEST', 'Duplicate allocation tax type');
+        }
+        seen.add(allocation.taxType);
         const account = await tx.account.findFirst({
           where: { id: allocation.targetAccountId, organisationId },
         });
-
-        if (!account?.isDesignatedTaxAccount) {
-          throw new Error(`Account ${allocation.targetAccountId} is not a designated tax account`);
+        if (!account?.isDesignatedTaxAccount || account.id !== allocation.targetAccountId) {
+          throw new AllocationExecutionError(
+            'INVALID_REQUEST',
+            'Account is not a designated tax account',
+          );
         }
+        const idempotencyKey = sha256(
+          `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
+        );
+        const existing = await tx.ledgerEntry.findFirst({
+          where: { organisationId, idempotencyKey },
+        });
+        prepared.push({ allocation, idempotencyKey, existingId: existing?.id });
+      }
 
-        if (allocation.amountCents <= 0) {
-          throw new Error('Allocation amount must be positive');
+      // An exact replay creates nothing. Validate every new allocation against
+      // one fresh tenant-scoped calculation before making any write.
+      if (prepared.some((item) => !item.existingId)) {
+        const calculated = await new AllocationService(
+          tx as unknown as PrismaClient,
+        ).calculateAllocations(organisationId, input.periodId);
+        for (const { allocation, existingId } of prepared) {
+          if (existingId) continue;
+          const matches = calculated.recommendations.filter(
+            (r) =>
+              r.taxType === allocation.taxType && r.targetAccountId === allocation.targetAccountId,
+          );
+          const gap = matches[0]?.recommendedAllocationCents;
+          if (
+            matches.length !== 1 ||
+            gap === undefined ||
+            !Number.isSafeInteger(gap) ||
+            gap < allocation.amountCents
+          ) {
+            throw new AllocationExecutionError(
+              'STALE_RECOMMENDATION',
+              'Allocation no longer matches the current recommendation',
+            );
+          }
         }
+      }
 
+      let entriesCreated = 0;
+      const entryIds: string[] = [];
+      for (const { allocation, idempotencyKey, existingId } of prepared) {
+        if (existingId) {
+          entryIds.push(existingId);
+          continue;
+        }
         // Determine entry type based on tax type
         let entryType: any;
         switch (allocation.taxType) {
@@ -541,21 +602,6 @@ export class AllocationService {
             break;
           default:
             throw new Error(`Unknown tax type: ${allocation.taxType}`);
-        }
-
-        // Deterministic idempotency key — same inputs + run produce the same key
-        const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
-        const idempotencyKey = sha256(
-          `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
-        );
-
-        // Idempotency: skip if entry with same key already exists
-        const existing = await tx.ledgerEntry.findFirst({
-          where: { organisationId, idempotencyKey },
-        });
-        if (existing) {
-          entryIds.push(existing.id);
-          continue;
         }
 
         const entry = await tx.ledgerEntry.create({

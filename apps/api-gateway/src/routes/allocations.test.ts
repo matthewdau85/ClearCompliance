@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { allocationRoutes } from './allocations.js';
+import { AllocationExecutionError } from '../services/allocationExecutionError.js';
 import { AllocationIncompleteError } from '../services/allocationIncompleteError.js';
 
 const mockCalculateAllocations = vi.fn();
@@ -141,6 +142,46 @@ describe('Allocation Routes', () => {
   });
 
   describe('POST /allocations/execute', () => {
+    it.each([
+      [
+        new AllocationExecutionError('PERIOD_NOT_FOUND', 'Period not found'),
+        404,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError('PERIOD_NOT_OPEN', 'Cannot allocate to non-open period'),
+        409,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError('INVALID_REQUEST', 'Duplicate allocation tax type'),
+        422,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError(
+          'STALE_RECOMMENDATION',
+          'Allocation no longer matches the current recommendation',
+        ),
+        409,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [new AllocationIncompleteError('PAYGW', 'CALCULATION_FAILED'), 422, 'ALLOCATION_INCOMPLETE'],
+    ] as const)('rejects execution with explicit error %s', async (error, status, code) => {
+      mockExecuteAllocations.mockRejectedValueOnce(error);
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/execute',
+        payload: {
+          periodId: 'period-1',
+          allocations: [{ taxType: 'PAYGW', amountCents: 100, targetAccountId: 'acc-1' }],
+        },
+      });
+      expect(result.statusCode).toBe(status);
+      expect(result.json()).toMatchObject({ code, reason: error.reason });
+      expect(result.json()).not.toHaveProperty('entryIds');
+    });
+
     it('executes allocations and returns 201', async () => {
       mockExecuteAllocations.mockResolvedValue({
         entriesCreated: 2,
