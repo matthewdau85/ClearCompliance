@@ -2,7 +2,7 @@
 
 **Date:** 2026-02-21
 **Version:** 1.37.0
-**Method:** Automated test suite execution + source code review + AI-assisted static analysis
+**Method:** Automated test suite execution + source code review + assisted static analysis (internal, not independently verified)
 
 > **Note:** ClearCompliance is currently a functional prototype. This assessment evaluates each pillar against prototype-readiness criteria.
 
