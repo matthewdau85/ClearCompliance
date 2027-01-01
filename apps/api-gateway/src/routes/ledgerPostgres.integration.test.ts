@@ -168,6 +168,96 @@ it.skipIf(!process.env.AEGIS_TEST_DATABASE_URL)(
         verifiedEvents: 4,
       });
       expect(await db.ledgerEntry.count({ where: { organisationId: b.organisationId } })).toBe(0);
+
+      // Real PostgreSQL allocation lifecycle, including rollback and distinct runs.
+      const c = await fixture();
+      const gst = await db.account.create({
+        data: {
+          organisationId: c.organisationId,
+          code: 'TAX-GST',
+          name: 'GST',
+          accountType: 'TAX_OBLIGATION',
+          isDesignatedTaxAccount: true,
+        },
+      });
+      const operating = await db.account.create({
+        data: {
+          organisationId: c.organisationId,
+          code: 'OPERATING',
+          name: 'Operating',
+          accountType: 'OPERATING',
+          isDesignatedTaxAccount: false,
+        },
+      });
+      await db.ledgerEntry.create({
+        data: {
+          organisationId: c.organisationId,
+          periodId: c.period.id,
+          accountId: operating.id,
+          entryType: 'GST_COLLECTED',
+          amountCents: 10000,
+          description: 'Synthetic source liability',
+        },
+      });
+      const allocationPayload = {
+        periodId: c.period.id,
+        allocations: [{ taxType: 'GST', targetAccountId: gst.id, amountCents: 10000 }],
+      };
+      const execute = (payload = allocationPayload) =>
+        app.inject({
+          method: 'POST',
+          url: '/allocations/execute',
+          headers: { authorization: c.authorization, 'idempotency-key': randomUUID() },
+          payload,
+        });
+      const reserveCount = () =>
+        db.ledgerEntry.count({ where: { organisationId: c.organisationId, accountId: gst.id } });
+      const allocationAuditCount = () =>
+        db.auditLog.count({
+          where: { organisationId: c.organisationId, entityType: 'Allocation' },
+        });
+      const crossTenant = await execute({
+        ...allocationPayload,
+        allocations: [{ ...allocationPayload.allocations[0]!, targetAccountId: b.account.id }],
+      });
+      expect(crossTenant.statusCode).toBe(422);
+      expect(await reserveCount()).toBe(0);
+      failAudit = true;
+      injected = false;
+      expect((await execute()).statusCode).toBe(500);
+      expect(injected).toBe(true);
+      expect(await reserveCount()).toBe(0);
+      expect(await allocationAuditCount()).toBe(0);
+      failAudit = false;
+      const { AllocationService } = await import('../services/allocationService.js');
+      const service = new AllocationService(db);
+      const outcomes = await Promise.allSettled(
+        ['distinct-run-a', 'distinct-run-b'].map((runId) =>
+          service.executeAllocations(c.organisationId, {
+            ...allocationPayload,
+            actorUserId: c.user.id,
+            runId,
+          }),
+        ),
+      );
+      expect(outcomes.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      const refused = outcomes.find((r) => r.status === 'rejected');
+      expect(refused).toMatchObject({
+        status: 'rejected',
+        reason: { reason: 'STALE_RECOMMENDATION' },
+      });
+      expect(await reserveCount()).toBe(1);
+      expect(await allocationAuditCount()).toBe(1);
+      const calculated = await service.calculateAllocations(c.organisationId, c.period.id);
+      expect(calculated).toMatchObject({
+        totalExpectedCents: 10000,
+        totalAllocatedCents: 10000,
+        totalGapCents: 0,
+      });
+      expect(await new AuditLogService(db).verifyChain(c.organisationId)).toMatchObject({
+        valid: true,
+        verifiedEvents: 1,
+      });
     } finally {
       await app.close();
       await db.$disconnect();

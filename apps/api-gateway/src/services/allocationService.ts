@@ -170,6 +170,103 @@ export class AllocationService {
       where: { organisationId, isDesignatedTaxAccount: true },
     });
 
+    // Allocation CREATE audit events are server-generated in the same transaction
+    // as the reserve posting. Description/idempotency alone are not provenance.
+    const reserveEntryTypes: Record<string, string> = {
+      PAYGW_WITHHELD: 'PAYGW',
+      GST_COLLECTED: 'GST',
+      SUPER_CONTRIBUTED: 'SUPER',
+      FBT_INSTALMENT: 'FBT',
+      PAYG_INSTALMENT: 'PAYGI',
+      FUEL_TAX_CREDIT: 'FTC',
+      WET_PAYABLE: 'WET',
+      LCT_PAYABLE: 'LCT',
+    };
+    const candidates = entries.filter((e) => reserveEntryTypes[e.entryType]);
+    // Keep the parameter count bounded for larger synthetic/real periods.
+    const audits: Array<{ entityId: string; metadata: import('@prisma/client').Prisma.JsonValue }> =
+      [];
+    for (let offset = 0; offset < candidates.length; offset += 1000) {
+      audits.push(
+        ...(await this.prisma.auditLog.findMany({
+          where: {
+            organisationId,
+            entityType: 'Allocation',
+            action: 'CREATE',
+            entityId: { in: candidates.slice(offset, offset + 1000).map((e) => e.id) },
+          },
+          select: { entityId: true, metadata: true },
+        })),
+      );
+    }
+    const auditByEntry = new Map<string, typeof audits>();
+    const reversalsByEntry = new Map<string, typeof entries>();
+    for (const entry of entries) {
+      if (entry.entryType !== 'REVERSAL' || !entry.reversedEntryId) continue;
+      const reversals = reversalsByEntry.get(entry.reversedEntryId) ?? [];
+      reversals.push(entry);
+      reversalsByEntry.set(entry.reversedEntryId, reversals);
+    }
+    for (const audit of audits) {
+      const existing = auditByEntry.get(audit.entityId) ?? [];
+      existing.push(audit);
+      auditByEntry.set(audit.entityId, existing);
+    }
+    const reserveIds = new Set<string>();
+    const reversedByType = new Map<string, number>();
+    for (const entry of candidates) {
+      const taxType = reserveEntryTypes[entry.entryType]!;
+      const records = auditByEntry.get(entry.id) ?? [];
+      if (!records.length) {
+        // Preserve ordinary historical source entries; don't silently classify
+        // a recognizable legacy reserve posting without matching audit evidence.
+        if (entry.description?.startsWith('Tax allocation for ')) {
+          throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+        }
+        continue;
+      }
+      const meta = records[0]?.metadata;
+      if (
+        records.length !== 1 ||
+        !meta ||
+        typeof meta !== 'object' ||
+        Array.isArray(meta) ||
+        meta.taxType !== taxType ||
+        meta.periodId !== periodId ||
+        meta.targetAccountId !== entry.accountId ||
+        meta.amountCents !== entry.amountCents ||
+        !entry.account.isDesignatedTaxAccount ||
+        entry.amountCents <= 0
+      ) {
+        throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+      }
+      reserveIds.add(entry.id);
+      const reversals = reversalsByEntry.get(entry.id) ?? [];
+      if (reversals.length) {
+        if (
+          reversals.length !== 1 ||
+          reversals[0]!.accountId !== entry.accountId ||
+          reversals[0]!.amountCents !== -entry.amountCents
+        ) {
+          throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+        }
+        reversedByType.set(taxType, (reversedByType.get(taxType) ?? 0) + entry.amountCents);
+      }
+    }
+    const sourceEntries = entries.filter((e) => !reserveIds.has(e.id));
+    // A reserve posting is not evidence that an original obligation survives.
+    // Missing source history is different from a valid net-zero GST position.
+    const sourceTypes = new Set(sourceEntries.map((e) => e.entryType as string));
+    for (const entry of candidates) {
+      if (!reserveIds.has(entry.id)) continue;
+      const taxType = reserveEntryTypes[entry.entryType]!;
+      const expectedSource =
+        taxType === 'PAYGW' || taxType === 'SUPER' ? 'PAYROLL_GROSS' : entry.entryType;
+      if (!sourceTypes.has(expectedSource)) {
+        throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+      }
+    }
+
     const paygwAccount = findTaxAccount(taxAccounts, 'PAYGW', 'PAY-AS-YOU-GO');
     const gstAccount = findTaxAccount(taxAccounts, 'GST', 'GOODS AND SERVICES');
     const superAccount = findTaxAccount(taxAccounts, 'SUPER', 'SUPERANNUATION');
@@ -211,9 +308,10 @@ export class AllocationService {
     }
 
     // Get current PAYGW allocations
-    const currentPaygwAllocated = entries
-      .filter((e) => e.entryType === 'PAYGW_WITHHELD' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentPaygwAllocated =
+      entries
+        .filter((e) => e.entryType === 'PAYGW_WITHHELD' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('PAYGW') ?? 0);
 
     // Only add recommendation if there are source entries
     if (expectedPaygw > 0 && !paygwAccount) {
@@ -236,7 +334,7 @@ export class AllocationService {
     // minus GST paid / input tax credits (BAS label 1B). Buffering gross GST_COLLECTED
     // over-funds the GST set-aside; the amount actually owed to the ATO is the net.
     // (Mirrors the net figure already used in aiService: `gst - gstPaid`.)
-    const gstCollectedEntries = entries.filter((e) => e.entryType === 'GST_COLLECTED');
+    const gstCollectedEntries = sourceEntries.filter((e) => e.entryType === 'GST_COLLECTED');
     const gstPaidEntries = entries.filter((e) => e.entryType === 'GST_PAID');
     const gstSourceIds: string[] = [];
 
@@ -256,9 +354,10 @@ export class AllocationService {
     const expectedGst = Math.max(0, gstCollectedCents - gstPaidCents);
 
     // Current GST allocated is same as collected for designated tax accounts
-    const currentGstAllocated = entries
-      .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentGstAllocated =
+      entries
+        .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('GST') ?? 0);
 
     if (expectedGst > 0 && !gstAccount) {
       throw new AllocationIncompleteError('GST', 'MISSING_DESIGNATED_ACCOUNT');
@@ -303,9 +402,10 @@ export class AllocationService {
     }
 
     // Get current SUPER allocations (SUPER_CONTRIBUTED entries on the designated account)
-    const currentSuperAllocated = entries
-      .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentSuperAllocated =
+      entries
+        .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('SUPER') ?? 0);
 
     if (expectedSuper > 0 && !superAccount) {
       throw new AllocationIncompleteError('SUPER', 'MISSING_DESIGNATED_ACCOUNT');
@@ -325,14 +425,15 @@ export class AllocationService {
 
     // Calculate FBT — use FBT_INSTALMENT entries as source data, but compute expected from gross
     // NOTE: FBT instalments are ATO-notified amounts. For calculated FBT, use FbtCalculator on benefit entries.
-    const fbtEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
+    const fbtEntries = sourceEntries.filter((e) => e.entryType === 'FBT_INSTALMENT');
     const fbtSourceIds = fbtEntries.map((e) => e.id);
     // Expected FBT = sum of instalment obligations (these are ATO-notified amounts, not calculated)
     // The instalment entries represent the ATO's quarterly instalment notice amount
     const expectedFbt = fbtEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
-    const currentFbtAllocated = entries
-      .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const currentFbtAllocated =
+      entries
+        .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + Math.abs(e.amountCents), 0) - (reversedByType.get('FBT') ?? 0);
 
     if (expectedFbt > 0 && !fbtAccount) {
       throw new AllocationIncompleteError('FBT', 'MISSING_DESIGNATED_ACCOUNT');
@@ -352,12 +453,13 @@ export class AllocationService {
 
     // Calculate PAYGI allocations from PAYG_INSTALMENT entries
     // NOTE: PAYG instalments are ATO-notified amounts (rate x income). For calculated T9, use instalment rate from ATO notice.
-    const paygiEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
+    const paygiEntries = sourceEntries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
     const expectedPaygi = paygiEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const paygiSourceIds = paygiEntries.map((e) => e.id);
-    const currentPaygiAllocated = entries
-      .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const currentPaygiAllocated =
+      entries
+        .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + Math.abs(e.amountCents), 0) - (reversedByType.get('PAYGI') ?? 0);
 
     if (expectedPaygi > 0 && !paygiAccount) {
       throw new AllocationIncompleteError('PAYGI', 'MISSING_DESIGNATED_ACCOUNT');
@@ -379,10 +481,11 @@ export class AllocationService {
     // no separate allocation needed (it's withheld as part of PAYGW).
 
     // Calculate FTC allocations from FUEL_TAX_CREDIT entries
-    const ftcEntries = entries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
-    const ftcAllocated = entries
-      .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const ftcEntries = sourceEntries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
+    const ftcAllocated =
+      entries
+        .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('FTC') ?? 0);
     const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const ftcAccount = findTaxAccount(taxAccounts, 'FTC', 'FUEL TAX');
     if (ftcExpected > 0 && !ftcAccount) {
@@ -402,10 +505,11 @@ export class AllocationService {
     }
 
     // Calculate WET allocations from WET_PAYABLE entries
-    const wetEntries = entries.filter((e) => e.entryType === 'WET_PAYABLE');
-    const wetAllocated = entries
-      .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const wetEntries = sourceEntries.filter((e) => e.entryType === 'WET_PAYABLE');
+    const wetAllocated =
+      entries
+        .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('WET') ?? 0);
     const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const wetAccount = findTaxAccount(taxAccounts, 'WET', 'WINE');
     if (wetExpected > 0 && !wetAccount) {
@@ -425,10 +529,11 @@ export class AllocationService {
     }
 
     // Calculate LCT allocations from LCT_PAYABLE entries
-    const lctEntries = entries.filter((e) => e.entryType === 'LCT_PAYABLE');
-    const lctAllocated = entries
-      .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const lctEntries = sourceEntries.filter((e) => e.entryType === 'LCT_PAYABLE');
+    const lctAllocated =
+      entries
+        .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('LCT') ?? 0);
     const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const lctAccount = findTaxAccount(taxAccounts, 'LCT', 'LUXURY CAR');
     if (lctExpected > 0 && !lctAccount) {
@@ -460,7 +565,7 @@ export class AllocationService {
       recommendations,
       totalExpectedCents: totalExpected,
       totalAllocatedCents: totalAllocated,
-      totalGapCents: totalExpected - totalAllocated,
+      totalGapCents: recommendations.reduce((sum, r) => sum + r.recommendedAllocationCents, 0),
       pluginId,
     };
   }

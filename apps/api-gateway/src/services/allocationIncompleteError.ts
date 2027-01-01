@@ -2,12 +2,17 @@
 export class AllocationIncompleteError extends Error {
   constructor(
     public readonly taxType: string,
-    public readonly reason: 'CALCULATION_FAILED' | 'MISSING_DESIGNATED_ACCOUNT',
+    public readonly reason:
+      | 'CALCULATION_FAILED'
+      | 'MISSING_DESIGNATED_ACCOUNT'
+      | 'AMBIGUOUS_RESERVE_PROVENANCE',
   ) {
     super(
       reason === 'CALCULATION_FAILED'
         ? taxType + ' calculation incomplete'
-        : taxType + ' designated account missing',
+        : reason === 'MISSING_DESIGNATED_ACCOUNT'
+          ? taxType + ' designated account missing'
+          : taxType + ' reserve provenance ambiguous',
     );
     this.name = 'AllocationIncompleteError';
   }
