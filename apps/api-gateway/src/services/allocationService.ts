@@ -199,6 +199,9 @@ export class AllocationService {
       ),
     );
     for (const r of paygwResults) {
+      if (r.status === 'rejected') {
+        throw new Error('PAYGW calculation incomplete');
+      }
       if (r.status === 'fulfilled') {
         expectedPaygw += r.value.taxAmountCents;
         paygwSourceIds.push(r.value.entryId);
@@ -211,6 +214,10 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
 
     // Only add recommendation if there are source entries
+    if (expectedPaygw > 0 && !paygwAccount) {
+      throw new Error('PAYGW designated account missing');
+    }
+
     if (paygwAccount && paygwSourceIds.length > 0) {
       recommendations.push({
         taxType: 'PAYGW',
@@ -251,6 +258,10 @@ export class AllocationService {
       .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
 
+    if (expectedGst > 0 && !gstAccount) {
+      throw new Error('GST designated account missing');
+    }
+
     if (gstAccount && expectedGst > 0) {
       recommendations.push({
         taxType: 'GST',
@@ -280,6 +291,9 @@ export class AllocationService {
       ),
     );
     for (const r of superResults) {
+      if (r.status === 'rejected') {
+        throw new Error('SUPER calculation incomplete');
+      }
       if (r.status === 'fulfilled') {
         expectedSuper += r.value.taxAmountCents;
         superSourceIds.push(r.value.entryId);
@@ -290,6 +304,10 @@ export class AllocationService {
     const currentSuperAllocated = entries
       .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + e.amountCents, 0);
+
+    if (expectedSuper > 0 && !superAccount) {
+      throw new Error('SUPER designated account missing');
+    }
 
     if (superAccount && expectedSuper > 0) {
       recommendations.push({
@@ -314,6 +332,10 @@ export class AllocationService {
       .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
 
+    if (expectedFbt > 0 && !fbtAccount) {
+      throw new Error('FBT designated account missing');
+    }
+
     if (fbtAccount && expectedFbt > 0) {
       recommendations.push({
         taxType: 'FBT',
@@ -334,6 +356,10 @@ export class AllocationService {
     const currentPaygiAllocated = entries
       .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
       .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+
+    if (expectedPaygi > 0 && !paygiAccount) {
+      throw new Error('PAYGI designated account missing');
+    }
 
     if (paygiAccount && expectedPaygi > 0) {
       recommendations.push({
@@ -357,6 +383,10 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
     const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const ftcAccount = findTaxAccount(taxAccounts, 'FTC', 'FUEL TAX');
+    if (ftcExpected > 0 && !ftcAccount) {
+      throw new Error('FTC designated account missing');
+    }
+
     if (ftcExpected > 0 && ftcAccount) {
       recommendations.push({
         taxType: 'FTC',
@@ -376,6 +406,10 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
     const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const wetAccount = findTaxAccount(taxAccounts, 'WET', 'WINE');
+    if (wetExpected > 0 && !wetAccount) {
+      throw new Error('WET designated account missing');
+    }
+
     if (wetExpected > 0 && wetAccount) {
       recommendations.push({
         taxType: 'WET',
@@ -395,6 +429,10 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
     const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const lctAccount = findTaxAccount(taxAccounts, 'LCT', 'LUXURY CAR');
+    if (lctExpected > 0 && !lctAccount) {
+      throw new Error('LCT designated account missing');
+    }
+
     if (lctExpected > 0 && lctAccount) {
       recommendations.push({
         taxType: 'LCT',

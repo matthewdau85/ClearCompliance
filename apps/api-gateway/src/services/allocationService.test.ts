@@ -11,6 +11,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AllocationService } from './allocationService.js';
+import { TaxCalculationService } from './taxCalculationService.js';
 import type { PrismaClient } from '@prisma/client';
 
 // Mock data
@@ -164,6 +165,61 @@ function createMockPrisma(
 
 describe('AllocationService', () => {
   describe('calculateAllocations', () => {
+    it.each(['PAYGW', 'SUPER'] as const)(
+      'rejects incomplete %s when one of two payroll calculations fails',
+      async (taxType) => {
+        const second = { ...mockPayrollEntry, id: 'entry_payroll_002', amountCents: 600000 };
+        const prisma = createMockPrisma({
+          ledgerEntry: {
+            findMany: vi.fn().mockResolvedValue([mockPayrollEntry, second]),
+            findFirst: vi.fn(),
+            create: vi.fn(),
+            groupBy: vi.fn(),
+          },
+        });
+        const original = TaxCalculationService.prototype.calculate;
+        const spy = vi
+          .spyOn(TaxCalculationService.prototype, 'calculate')
+          .mockImplementation(function (this: TaxCalculationService, input) {
+            if (input.taxType === taxType && input.amountCents === second.amountCents) {
+              return Promise.reject(new Error('Synthetic calculation failure'));
+            }
+            return original.call(this, input);
+          });
+        try {
+          await expect(
+            new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+          ).rejects.toThrow(`${taxType} calculation incomplete`);
+        } finally {
+          spy.mockRestore();
+        }
+      },
+    );
+
+    it('rejects a known GST liability with no designated GST account', async () => {
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([
+            {
+              ...mockGstEntry,
+              accountId: mockOperatingAccount.id,
+              account: mockOperatingAccount,
+            },
+          ]),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+          groupBy: vi.fn(),
+        },
+        account: {
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
+          findFirst: vi.fn(),
+        },
+      });
+      await expect(
+        new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+      ).rejects.toThrow('GST designated account missing');
+    });
+
     it('should return empty recommendations for period with no entries', async () => {
       const prisma = createMockPrisma();
       const service = new AllocationService(prisma);
