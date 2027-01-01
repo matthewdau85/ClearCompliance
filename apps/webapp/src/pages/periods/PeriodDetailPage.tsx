@@ -39,6 +39,7 @@ import {
 } from '@/api/hooks';
 import { useApiClient } from '@/api/hooks';
 import { formatCurrency, formatDate, formatPercent } from '@/lib/utils';
+import { availableAllocation } from '@/lib/allocationAvailability';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { SIMULATION_MODE } from '@/lib/trialConfig';
 
@@ -57,7 +58,7 @@ export function PeriodDetailPage() {
     client,
     periodId || '',
   );
-  const { data: allocationData } = useCalculateAllocations(client, periodId || '');
+  const allocationQuery = useCalculateAllocations(client, periodId || '');
   const { data: ledgerData } = useLedgerEntries(client, periodId || '');
 
   const lockPeriod = useLockPeriod(client);
@@ -65,7 +66,7 @@ export function PeriodDetailPage() {
 
   const period = periodData?.period;
   const reconciliation = reconciliationData?.reconciliation;
-  const allocation = allocationData?.allocation;
+  const allocation = availableAllocation(allocationQuery, periodId || '');
   const ledgerEntries = ledgerData?.entries ?? [];
 
   // Calculate scope for lock modal
@@ -465,6 +466,11 @@ export function PeriodDetailPage() {
       </Card>
 
       {/* Allocation Recommendations */}
+      {allocationQuery.isError && (
+        <p role="alert" className="rounded-lg border border-amber-500 p-4 text-sm">
+          Allocation unavailable. Amounts have not been established.
+        </p>
+      )}
       {allocation && allocation.recommendations.length > 0 && (
         <Card>
           <CardHeader>

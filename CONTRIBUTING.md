@@ -59,15 +59,12 @@ pnpm typecheck
 
 ## Branch Strategy
 
-- **`main`** — Default branch. Stable releases are tagged here.
-- **`dev`** — Active development branch. Daily work happens here.
-- **`feature/*`** — Feature branches created from `dev`, merged back to `dev`.
+- **`main`** - Default branch. Stable releases are tagged here.
+- **`work/*`**, **`fix/*`** and **`feature/*`** - Isolated development branches. Start from the verified intended base and preserve existing work.
 
-```
-feature/my-change → dev (direct push or squash merge) → main (milestone merge)
-```
+Feature branch -> reviewed pull request -> approved merge to main.
 
-**Note:** This is currently a solo-developer project. Changes are pushed directly to `dev` and merged to `main` for releases. No PRs are required, but the PR template exists for future contributors.
+No direct pushes to main. Review overlap, record exact commit and test evidence, and obtain approval before merging. Required checks must pass on the intended merge candidate. Do not bypass checks, rewrite history, or deploy solely because a pull request is green.
 
 ## Commit Conventions
 

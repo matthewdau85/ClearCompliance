@@ -5,6 +5,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { allocationRoutes } from './allocations.js';
+import { AllocationExecutionError } from '../services/allocationExecutionError.js';
+import { AllocationIncompleteError } from '../services/allocationIncompleteError.js';
 
 const mockCalculateAllocations = vi.fn();
 const mockExecuteAllocations = vi.fn();
@@ -49,7 +51,62 @@ describe('Allocation Routes', () => {
     await app.ready();
   });
 
+  it('enables rehearsal only by opt-in outside production', async () => {
+    const request = {
+      method: 'POST' as const,
+      url: '/allocations/rehearse',
+      payload: { scenario: 'shortfall', decision: 'preview', withdrawalCents: 150000 },
+    };
+    try {
+      vi.stubEnv('AEGIS_REHEARSAL', 'true');
+      vi.stubEnv('NODE_ENV', 'test');
+      const demo = createApp();
+      expect((await demo.inject(request)).json().projectedGap).toBe(360000);
+      await demo.close();
+      vi.stubEnv('NODE_ENV', 'production');
+      const prod = createApp();
+      expect((await prod.inject(request)).statusCode).toBe(404);
+      await prod.close();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   describe('POST /allocations/calculate', () => {
+    it.each([
+      ['PAYGW', 'CALCULATION_FAILED'],
+      ['GST', 'MISSING_DESIGNATED_ACCOUNT'],
+    ] as const)('returns an explicit unavailable response for %s (%s)', async (taxType, reason) => {
+      mockCalculateAllocations.mockRejectedValueOnce(
+        new AllocationIncompleteError(taxType, reason),
+      );
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/calculate',
+        payload: { periodId: 'period-1' },
+      });
+      expect(result.statusCode).toBe(422);
+      expect(result.json()).toEqual({
+        code: 'ALLOCATION_INCOMPLETE',
+        reason,
+        taxType,
+        message: 'Allocation unavailable. Check source records and designated tax accounts.',
+      });
+      expect(result.json()).not.toHaveProperty('allocation');
+      expect(mockExecuteAllocations).not.toHaveBeenCalled();
+    });
+
+    it('does not classify unexpected errors as incomplete allocations', async () => {
+      mockCalculateAllocations.mockRejectedValueOnce(new Error('Unexpected synthetic failure'));
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/calculate',
+        payload: { periodId: 'period-1' },
+      });
+      expect(result.statusCode).toBe(500);
+      expect(result.json()).not.toHaveProperty('code', 'ALLOCATION_INCOMPLETE');
+    });
+
     it('calculates allocation recommendations', async () => {
       const result = {
         periodId: 'period-1',
@@ -85,6 +142,46 @@ describe('Allocation Routes', () => {
   });
 
   describe('POST /allocations/execute', () => {
+    it.each([
+      [
+        new AllocationExecutionError('PERIOD_NOT_FOUND', 'Period not found'),
+        404,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError('PERIOD_NOT_OPEN', 'Cannot allocate to non-open period'),
+        409,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError('INVALID_REQUEST', 'Duplicate allocation tax type'),
+        422,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [
+        new AllocationExecutionError(
+          'STALE_RECOMMENDATION',
+          'Allocation no longer matches the current recommendation',
+        ),
+        409,
+        'ALLOCATION_EXECUTION_REJECTED',
+      ],
+      [new AllocationIncompleteError('PAYGW', 'CALCULATION_FAILED'), 422, 'ALLOCATION_INCOMPLETE'],
+    ] as const)('rejects execution with explicit error %s', async (error, status, code) => {
+      mockExecuteAllocations.mockRejectedValueOnce(error);
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/execute',
+        payload: {
+          periodId: 'period-1',
+          allocations: [{ taxType: 'PAYGW', amountCents: 100, targetAccountId: 'acc-1' }],
+        },
+      });
+      expect(result.statusCode).toBe(status);
+      expect(result.json()).toMatchObject({ code, reason: error.reason });
+      expect(result.json()).not.toHaveProperty('entryIds');
+    });
+
     it('executes allocations and returns 201', async () => {
       mockExecuteAllocations.mockResolvedValue({
         entriesCreated: 2,
@@ -159,6 +256,12 @@ describe('Allocation Routes', () => {
       });
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
+      expect(mockValidateTaxAccountWithdrawal).toHaveBeenCalledWith(
+        'org-1',
+        'acc-1',
+        -50000,
+        'BAS_PAYMENT',
+      );
       expect(body.allowed).toBe(true);
     });
   });

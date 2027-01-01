@@ -11,6 +11,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AllocationService } from './allocationService.js';
+import { TaxCalculationService } from './taxCalculationService.js';
 import type { PrismaClient } from '@prisma/client';
 
 // Mock data
@@ -164,6 +165,193 @@ function createMockPrisma(
 
 describe('AllocationService', () => {
   describe('calculateAllocations', () => {
+    it.each(['PAYGW', 'SUPER'] as const)(
+      'rejects incomplete %s when one of two payroll calculations fails',
+      async (taxType) => {
+        const second = { ...mockPayrollEntry, id: 'entry_payroll_002', amountCents: 600000 };
+        const prisma = createMockPrisma({
+          ledgerEntry: {
+            findMany: vi.fn().mockResolvedValue([mockPayrollEntry, second]),
+            findFirst: vi.fn(),
+            create: vi.fn(),
+            groupBy: vi.fn(),
+          },
+        });
+        const original = TaxCalculationService.prototype.calculate;
+        const spy = vi
+          .spyOn(TaxCalculationService.prototype, 'calculate')
+          .mockImplementation(function (this: TaxCalculationService, input) {
+            if (input.taxType === taxType && input.amountCents === second.amountCents) {
+              return Promise.reject(new Error('Synthetic calculation failure'));
+            }
+            return original.call(this, input);
+          });
+        try {
+          await expect(
+            new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+          ).rejects.toThrow(`${taxType} calculation incomplete`);
+        } finally {
+          spy.mockRestore();
+        }
+      },
+    );
+
+    it('rejects a known GST liability with no designated GST account', async () => {
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([
+            {
+              ...mockGstEntry,
+              accountId: mockOperatingAccount.id,
+              account: mockOperatingAccount,
+            },
+          ]),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+          groupBy: vi.fn(),
+        },
+        account: {
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
+          findFirst: vi.fn(),
+        },
+      });
+      await expect(
+        new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+      ).rejects.toThrow('GST designated account missing');
+    });
+
+    it.each([
+      ['PAYGW', 'PAYROLL_GROSS'],
+      ['SUPER', 'PAYROLL_GROSS'],
+      ['FBT', 'FBT_INSTALMENT'],
+      ['PAYGI', 'PAYG_INSTALMENT'],
+      ['FTC', 'FUEL_TAX_CREDIT'],
+      ['WET', 'WET_PAYABLE'],
+      ['LCT', 'LCT_PAYABLE'],
+    ] as const)(
+      'rejects a known %s amount without its designated account',
+      async (taxType, entryType) => {
+        const accounts = [mockPaygwAccount, mockGstAccount, mockSuperAccount].filter(
+          (account) => account.code !== 'TAX-' + taxType,
+        );
+        const prisma = createMockPrisma({
+          ledgerEntry: {
+            findMany: vi.fn().mockResolvedValue([{ ...mockPayrollEntry, entryType }]),
+            findFirst: vi.fn(),
+            create: vi.fn(),
+            groupBy: vi.fn(),
+          },
+          account: { findMany: vi.fn().mockResolvedValue(accounts), findFirst: vi.fn() },
+        });
+        await expect(
+          new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+        ).rejects.toMatchObject({ taxType, reason: 'MISSING_DESIGNATED_ACCOUNT' });
+      },
+    );
+
+    it.each([
+      'no audit',
+      'wrong amount',
+      'duplicate audit',
+      'wrong reversal',
+      'missing source',
+    ] as const)('fails closed on reserve provenance ambiguity: %s', async (scenario) => {
+      const entry = {
+        ...mockGstEntry,
+        id: 'reserve-history',
+        description: 'Tax allocation for GST',
+        amountCents: 10000,
+      };
+      const audit = {
+        entityId: entry.id,
+        metadata: {
+          taxType: 'GST',
+          periodId: mockPeriodId,
+          targetAccountId: entry.accountId,
+          amountCents: scenario === 'wrong amount' ? 5000 : entry.amountCents,
+        },
+      };
+      const entries =
+        scenario === 'wrong reversal'
+          ? [
+              entry,
+              {
+                ...entry,
+                id: 'reversal',
+                entryType: 'REVERSAL',
+                reversedEntryId: entry.id,
+                amountCents: -1,
+              },
+            ]
+          : [entry];
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue(entries),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+          groupBy: vi.fn(),
+        },
+        auditLog: {
+          findMany: vi
+            .fn()
+            .mockResolvedValue(
+              scenario === 'no audit'
+                ? []
+                : scenario === 'duplicate audit'
+                  ? [audit, audit]
+                  : [audit],
+            ),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+        },
+      });
+      await expect(
+        new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+      ).rejects.toMatchObject({ taxType: 'GST', reason: 'AMBIGUOUS_RESERVE_PROVENANCE' });
+      expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            organisationId: mockOrganisationId,
+            entityType: 'Allocation',
+            action: 'CREATE',
+            entityId: { in: [entry.id] },
+          }),
+        }),
+      );
+    });
+
+    it('does not net an overfunded category against a different tax shortfall', async () => {
+      const gst = {
+        ...mockGstEntry,
+        accountId: mockOperatingAccount.id,
+        account: mockOperatingAccount,
+      };
+      const paygw = {
+        ...mockPayrollEntry,
+        id: 'paygw-funded',
+        entryType: 'PAYGW_WITHHELD',
+        account: mockPaygwAccount,
+        accountId: mockPaygwAccount.id,
+        amountCents: 5000000,
+      };
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([gst, mockPayrollEntry, paygw]),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+          groupBy: vi.fn(),
+        },
+      });
+      const calculated = await new AllocationService(prisma).calculateAllocations(
+        mockOrganisationId,
+        mockPeriodId,
+      );
+      expect(calculated.totalGapCents).toBe(
+        calculated.recommendations.reduce((sum, r) => sum + r.recommendedAllocationCents, 0),
+      );
+      expect(calculated.totalGapCents).toBeGreaterThanOrEqual(10000);
+    });
+
     it('should return empty recommendations for period with no entries', async () => {
       const prisma = createMockPrisma();
       const service = new AllocationService(prisma);
@@ -293,6 +481,263 @@ describe('AllocationService', () => {
   });
 
   describe('executeAllocations', () => {
+    const validPaygw = { taxType: 'PAYGW', amountCents: 100, targetAccountId: mockPaygwAccount.id };
+    const operatingGst = {
+      ...mockGstEntry,
+      accountId: mockOperatingAccount.id,
+      account: mockOperatingAccount,
+      amountCents: 50000,
+    };
+
+    it.each([
+      ['no liability', [], 'OPEN', [validPaygw]],
+      ['archived period', [mockPayrollEntry], 'ARCHIVED', [validPaygw]],
+      [
+        'wrong tax account',
+        [mockPayrollEntry],
+        'OPEN',
+        [{ ...validPaygw, targetAccountId: mockGstAccount.id }],
+      ],
+      ['excess amount', [mockPayrollEntry], 'OPEN', [{ ...validPaygw, amountCents: 2000000000 }]],
+      ['duplicate tax type', [mockPayrollEntry], 'OPEN', [validPaygw, validPaygw]],
+      ['incomplete calculation', [mockPayrollEntry], 'OPEN', [validPaygw]],
+    ] as const)(
+      'rejects %s before any ledger or audit writes',
+      async (label, entries, status, allocations) => {
+        const accounts =
+          label === 'incomplete calculation'
+            ? [mockPaygwAccount, mockGstAccount]
+            : [mockPaygwAccount, mockGstAccount, mockSuperAccount];
+        const prisma = createMockPrisma({
+          period: { findFirst: vi.fn().mockResolvedValue({ ...mockPeriod, status }) },
+          account: {
+            findMany: vi.fn().mockResolvedValue(accounts),
+            findFirst: vi
+              .fn()
+              .mockImplementation(({ where }) => accounts.find((a) => a.id === where.id) ?? null),
+          },
+          ledgerEntry: {
+            findMany: vi.fn().mockResolvedValue(entries),
+            findFirst: vi.fn().mockResolvedValue(null),
+            create: vi.fn().mockResolvedValue({ id: 'unexpected-write' }),
+            groupBy: vi.fn(),
+          },
+        });
+        await expect(
+          new AllocationService(prisma).executeAllocations(mockOrganisationId, {
+            periodId: mockPeriodId,
+            allocations: [...allocations],
+            actorUserId: mockUserId,
+          }),
+        ).rejects.toThrow();
+        expect(prisma.ledgerEntry.create).not.toHaveBeenCalled();
+        expect(prisma.auditLog.create).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects an entire mixed batch before writing when one target is not in the tenant', async () => {
+      const prisma = createMockPrisma({
+        account: {
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
+          findFirst: vi
+            .fn()
+            .mockImplementation(({ where }) =>
+              where.organisationId === mockOrganisationId && where.id === mockPaygwAccount.id
+                ? mockPaygwAccount
+                : null,
+            ),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry, operatingGst]),
+          findFirst: vi.fn(),
+          create: vi.fn(),
+          groupBy: vi.fn(),
+        },
+      });
+      await expect(
+        new AllocationService(prisma).executeAllocations(mockOrganisationId, {
+          periodId: mockPeriodId,
+          allocations: [
+            validPaygw,
+            { taxType: 'GST', amountCents: 100, targetAccountId: 'foreign-account' },
+          ],
+          actorUserId: mockUserId,
+        }),
+      ).rejects.toMatchObject({ reason: 'INVALID_REQUEST' });
+      expect(prisma.account.findFirst).toHaveBeenCalledWith({
+        where: { organisationId: mockOrganisationId, id: 'foreign-account' },
+      });
+      expect(prisma.ledgerEntry.create).not.toHaveBeenCalled();
+      expect(prisma.auditLog.create).not.toHaveBeenCalled();
+    });
+
+    it('serializes fresh checks, returns an exact replay, and refuses a new run after PAYGW is covered', async () => {
+      const entries: any[] = [mockPayrollEntry];
+      const audits: any[] = [];
+      const prisma = createMockPrisma({
+        auditLog: {
+          findMany: vi.fn().mockImplementation(async () => audits),
+          findFirst: vi.fn().mockResolvedValue(null),
+          create: vi.fn().mockImplementation(async ({ data }) => {
+            audits.push(data);
+            return data;
+          }),
+        },
+        ledgerEntry: {
+          findMany: vi.fn().mockImplementation(async () => entries),
+          findFirst: vi
+            .fn()
+            .mockImplementation(
+              async ({ where }) =>
+                entries.find((e) => e.idempotencyKey === where.idempotencyKey) ?? null,
+            ),
+          create: vi.fn().mockImplementation(async ({ data }) => {
+            const entry = { ...data, id: 'new-paygw', account: mockPaygwAccount };
+            entries.push(entry);
+            return entry;
+          }),
+          groupBy: vi.fn(),
+        },
+      });
+      const service = new AllocationService(prisma);
+      const calculated = await service.calculateAllocations(mockOrganisationId, mockPeriodId);
+      const cents = calculated.recommendations.find(
+        (r) => r.taxType === 'PAYGW',
+      )!.recommendedAllocationCents;
+      expect(cents).toBeGreaterThan(0);
+      vi.mocked(prisma.ledgerEntry.findMany).mockClear();
+      const input = {
+        periodId: mockPeriodId,
+        allocations: [{ ...validPaygw, amountCents: cents }],
+        actorUserId: mockUserId,
+        runId: 'synthetic-run-1',
+      };
+      expect(await service.executeAllocations(mockOrganisationId, input)).toEqual({
+        entriesCreated: 1,
+        entryIds: ['new-paygw'],
+      });
+      expect(vi.mocked(prisma.$executeRaw).mock.invocationCallOrder[0]).toBeLessThan(
+        vi.mocked(prisma.ledgerEntry.findMany).mock.invocationCallOrder[0],
+      );
+      expect(await service.executeAllocations(mockOrganisationId, input)).toEqual({
+        entriesCreated: 0,
+        entryIds: ['new-paygw'],
+      });
+      await expect(
+        service.executeAllocations(mockOrganisationId, { ...input, runId: 'synthetic-run-2' }),
+      ).rejects.toMatchObject({ reason: 'STALE_RECOMMENDATION' });
+      expect(prisma.ledgerEntry.create).toHaveBeenCalledTimes(1);
+      expect(prisma.auditLog.create).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['GST', 'GST_COLLECTED'],
+      ['FBT', 'FBT_INSTALMENT'],
+      ['PAYGI', 'PAYG_INSTALMENT'],
+      ['FTC', 'FUEL_TAX_CREDIT'],
+      ['WET', 'WET_PAYABLE'],
+      ['LCT', 'LCT_PAYABLE'],
+    ])(
+      'does not count %s reserve postings as new liability sources',
+      async (taxType, entryType) => {
+        const account = {
+          ...mockGstAccount,
+          id: 'tax-' + taxType,
+          code: 'TAX-' + taxType,
+          name: taxType,
+        };
+        const source = {
+          ...mockGstEntry,
+          id: 'source',
+          account: mockOperatingAccount,
+          accountId: mockOperatingAccount.id,
+          entryType,
+          amountCents: 10000,
+        };
+        const entries: any[] = [source];
+        if (taxType === 'GST')
+          entries.push({ ...source, id: 'credit', entryType: 'GST_PAID', amountCents: 2000 });
+        const audits: any[] = [];
+        const prisma = createMockPrisma({
+          account: {
+            findMany: vi.fn().mockResolvedValue([account]),
+            findFirst: vi.fn().mockResolvedValue(account),
+          },
+          ledgerEntry: {
+            findMany: vi.fn().mockImplementation(async () => entries),
+            findFirst: vi
+              .fn()
+              .mockImplementation(
+                async ({ where }) =>
+                  entries.find((e) => e.idempotencyKey === where.idempotencyKey) ?? null,
+              ),
+            create: vi.fn().mockImplementation(async ({ data }) => {
+              const e = { ...data, id: 'reserve-' + entries.length, account };
+              entries.push(e);
+              return e;
+            }),
+            groupBy: vi.fn(),
+          },
+          auditLog: {
+            findMany: vi.fn().mockImplementation(async () => audits),
+            findFirst: vi.fn().mockResolvedValue(null),
+            create: vi.fn().mockImplementation(async ({ data }) => {
+              audits.push(data);
+              return data;
+            }),
+          },
+        });
+        const service = new AllocationService(prisma);
+        const get = async () =>
+          (
+            await service.calculateAllocations(mockOrganisationId, mockPeriodId)
+          ).recommendations.find((r) => r.taxType === taxType)!;
+        const initial = await get();
+        const expected = taxType === 'GST' ? 8000 : 10000;
+        expect(initial.expectedAmountCents).toBe(expected);
+        const allocate = (amountCents: number, runId: string) =>
+          service.executeAllocations(mockOrganisationId, {
+            periodId: mockPeriodId,
+            allocations: [{ taxType, amountCents, targetAccountId: account.id }],
+            actorUserId: mockUserId,
+            runId,
+          });
+        const half = expected / 2;
+        const first = await allocate(half, 'first');
+        expect(first.entriesCreated).toBe(1);
+        expect(await get()).toMatchObject({
+          expectedAmountCents: expected,
+          currentAllocatedCents: half,
+          recommendedAllocationCents: half,
+        });
+        expect((await get()).sourceEntryIds).not.toContain(first.entryIds[0]);
+        const second = await allocate(half, 'second');
+        expect(second.entriesCreated).toBe(1);
+        expect(await get()).toMatchObject({
+          expectedAmountCents: expected,
+          currentAllocatedCents: expected,
+          recommendedAllocationCents: 0,
+        });
+        await expect(allocate(half, 'third')).rejects.toMatchObject({
+          reason: 'STALE_RECOMMENDATION',
+        });
+        entries.push({
+          ...source,
+          id: 'reverse',
+          account,
+          accountId: account.id,
+          entryType: 'REVERSAL',
+          amountCents: -half,
+          reversedEntryId: first.entryIds[0],
+        });
+        expect(await get()).toMatchObject({
+          expectedAmountCents: expected,
+          currentAllocatedCents: half,
+          recommendedAllocationCents: half,
+        });
+      },
+    );
+
     it('should create ledger entries for allocations', async () => {
       const createMock = vi.fn().mockImplementation((data) => ({
         id: 'entry_new_001',
@@ -303,7 +748,7 @@ describe('AllocationService', () => {
 
       const prisma = createMockPrisma({
         ledgerEntry: {
-          findMany: vi.fn().mockResolvedValue([]),
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry, operatingGst]),
           create: createMock,
         },
       });
@@ -373,7 +818,7 @@ describe('AllocationService', () => {
     it('should throw error for non-tax account target', async () => {
       const prisma = createMockPrisma({
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
           findFirst: vi.fn().mockResolvedValue(mockOperatingAccount),
         },
       });
@@ -431,6 +876,23 @@ describe('AllocationService', () => {
       const auditCreateMock = vi.fn().mockResolvedValue({ id: 'audit_001' });
 
       const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry, operatingGst]),
+          findFirst: vi.fn().mockResolvedValue(null),
+          create: vi.fn().mockResolvedValue({ id: 'entry_new_001' }),
+          groupBy: vi.fn(),
+        },
+        account: {
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
+          findFirst: vi
+            .fn()
+            .mockImplementation(
+              ({ where }) =>
+                [mockPaygwAccount, mockGstAccount, mockSuperAccount].find(
+                  (a) => a.id === where.id,
+                ) ?? null,
+            ),
+        },
         auditLog: {
           findFirst: vi.fn().mockResolvedValue(null),
           findMany: vi.fn().mockResolvedValue([]),
@@ -463,7 +925,7 @@ describe('AllocationService', () => {
 
       const prisma = createMockPrisma({
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
           findFirst: vi.fn().mockImplementation(({ where }) => {
             if (where.id === mockPaygwAccount.id) return mockPaygwAccount;
             if (where.id === mockGstAccount.id) return mockGstAccount;
@@ -471,7 +933,7 @@ describe('AllocationService', () => {
           }),
         },
         ledgerEntry: {
-          findMany: vi.fn().mockResolvedValue([]),
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry, operatingGst]),
           create: createMock,
         },
       });
@@ -492,6 +954,19 @@ describe('AllocationService', () => {
   });
 
   describe('validateTaxAccountWithdrawal', () => {
+    it('rejects a missing or inaccessible account', async () => {
+      const prisma = createMockPrisma();
+      vi.mocked(prisma.account.findFirst).mockResolvedValueOnce(null);
+      expect(
+        await new AllocationService(prisma).validateTaxAccountWithdrawal(
+          mockOrganisationId,
+          'missing',
+          -100,
+          'ADJUSTMENT',
+        ),
+      ).toMatchObject({ allowed: false });
+    });
+
     it('should allow deposits to tax accounts', async () => {
       const prisma = createMockPrisma();
       const service = new AllocationService(prisma);
