@@ -13,7 +13,19 @@ it.skipIf(!process.env.AEGIS_TEST_DATABASE_URL)(
     const url = process.env.AEGIS_TEST_DATABASE_URL!;
     const target = new URL(url);
     expect(target.hostname).toBe('localhost');
-    expect(target.searchParams.get('schema')).toBe('aegis_rehearsal');
+    // Historical migrations require public; permit it only inside an explicitly
+    // named disposable local database. Never target an arbitrary public schema.
+    const database = target.pathname.slice(1);
+    const schema = target.searchParams.get('schema');
+    expect([
+      'aegis_rehearsal',
+      'clearcompliance_test',
+      'aegis_phase14_runtime',
+      'aegis_phase15_public',
+    ]).toContain(database);
+    expect(
+      schema === 'aegis_rehearsal' || (schema === 'public' && database !== 'aegis_phase14_runtime'),
+    ).toBe(true);
     expect(process.env.NODE_ENV).toBe('test');
     const secret = randomUUID() + randomUUID();
     vi.stubEnv('JWT_SECRET', secret);
