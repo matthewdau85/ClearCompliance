@@ -35,6 +35,7 @@ import {
 } from '@/api/hooks';
 import { useIsReadOnly } from '@/contexts/AuthContext';
 import { formatCurrency, formatDate, formatLabel } from '@/lib/utils';
+import { availableAllocation } from '@/lib/allocationAvailability';
 import {
   BarChart,
   Bar,
@@ -82,19 +83,26 @@ export function AllocationsPage() {
   const [searchParams] = useSearchParams();
   const [showConfirm, setShowConfirm] = useState(false);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(confirmDialogRef, showConfirm, () => setShowConfirm(false));
 
   const { data: periodsData, isLoading: periodsLoading } = usePeriods(client);
-  const { data: allocData, isLoading: allocLoading } = useCalculateAllocations(
-    client,
-    selectedPeriodId,
-  );
+  const allocationQuery = useCalculateAllocations(client, selectedPeriodId);
+  const allocLoading = allocationQuery.isLoading || allocationQuery.isFetching;
   const { data: balancesData } = useTaxAccountBalances(client);
   const executeMutation = useExecuteAllocations(client);
 
   const periods = periodsData?.periods || [];
   const openPeriods = periods.filter((p) => p.status === 'OPEN');
-  const allocation = allocData?.allocation;
+  const allocation = availableAllocation(allocationQuery, selectedPeriodId);
+  const selectedPeriod = periods.find((p) => p.id === selectedPeriodId);
+  const canExecute =
+    !!allocation &&
+    allocation.totalGapCents > 0 &&
+    selectedPeriod?.status === 'OPEN' &&
+    !isReadOnly;
+  useFocusTrap(confirmDialogRef, showConfirm && canExecute, () => setShowConfirm(false));
+  useEffect(() => {
+    if (!canExecute) setShowConfirm(false);
+  }, [canExecute]);
   const balances = balancesData?.balances || [];
 
   useEffect(() => {
@@ -115,7 +123,7 @@ export function AllocationsPage() {
   }, [openPeriods, searchParams, selectedPeriodId]);
 
   const handleExecute = async () => {
-    if (!allocation || !selectedPeriodId) return;
+    if (!canExecute || !allocation || !selectedPeriodId) return;
     const toExecute = allocation.recommendations.filter((r) => r.recommendedAllocationCents > 0);
     if (toExecute.length === 0) {
       showSuccess('No Action Needed', 'All allocations are up to date.');
@@ -147,8 +155,6 @@ export function AllocationsPage() {
       showError('Execution Failed', err instanceof Error ? err.message : 'Failed to execute');
     }
   };
-
-  const selectedPeriod = periods.find((p) => p.id === selectedPeriodId);
 
   return (
     <div className="space-y-8">
@@ -230,10 +236,7 @@ export function AllocationsPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Recommended Transfers</CardTitle>
-              {allocation &&
-                allocation.totalGapCents > 0 &&
-                selectedPeriod?.status === 'OPEN' &&
-                !isReadOnly && <Button onClick={() => setShowConfirm(true)}>Move Tax Funds</Button>}
+              {canExecute && <Button onClick={() => setShowConfirm(true)}>Move Tax Funds</Button>}
             </div>
           </CardHeader>
           <CardContent>
@@ -242,7 +245,16 @@ export function AllocationsPage() {
                 Calculating allocations...
               </p>
             ) : !allocation ? (
-              <p className="text-muted-foreground">No allocation data available.</p>
+              <div role="alert" className="space-y-2 rounded-lg border border-amber-500 p-4">
+                <p className="font-medium">Allocation unavailable</p>
+                <p className="text-sm text-muted-foreground">
+                  Amounts have not been established. Check source records and designated tax
+                  accounts before moving tax funds.
+                </p>
+                <Button variant="outline" onClick={() => void allocationQuery.refetch()}>
+                  Retry calculation
+                </Button>
+              </div>
             ) : (
               <div className="space-y-6">
                 {/* Summary */}
@@ -372,7 +384,7 @@ export function AllocationsPage() {
       )}
 
       {/* Confirm Dialog */}
-      {showConfirm && allocation && (
+      {showConfirm && canExecute && allocation && (
         <div
           ref={confirmDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center"

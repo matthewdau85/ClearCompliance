@@ -672,7 +672,7 @@ export function BasWorkflowPage() {
                     entryCount={wf.ledger.entryCount}
                     totalDebitsCents={wf.ledger.totalDebitsCents}
                     totalCreditsCents={wf.ledger.totalCreditsCents}
-                    allocationGapCents={wf.allocation?.totalGapCents ?? 0}
+                    allocationGapCents={wf.allocation?.totalGapCents ?? null}
                     isAllocationComplete={wf.allocation?.isComplete ?? false}
                   />
                 )}

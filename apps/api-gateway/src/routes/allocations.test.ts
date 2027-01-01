@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import { allocationRoutes } from './allocations.js';
+import { AllocationIncompleteError } from '../services/allocationIncompleteError.js';
 
 const mockCalculateAllocations = vi.fn();
 const mockExecuteAllocations = vi.fn();
@@ -71,6 +72,40 @@ describe('Allocation Routes', () => {
   });
 
   describe('POST /allocations/calculate', () => {
+    it.each([
+      ['PAYGW', 'CALCULATION_FAILED'],
+      ['GST', 'MISSING_DESIGNATED_ACCOUNT'],
+    ] as const)('returns an explicit unavailable response for %s (%s)', async (taxType, reason) => {
+      mockCalculateAllocations.mockRejectedValueOnce(
+        new AllocationIncompleteError(taxType, reason),
+      );
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/calculate',
+        payload: { periodId: 'period-1' },
+      });
+      expect(result.statusCode).toBe(422);
+      expect(result.json()).toEqual({
+        code: 'ALLOCATION_INCOMPLETE',
+        reason,
+        taxType,
+        message: 'Allocation unavailable. Check source records and designated tax accounts.',
+      });
+      expect(result.json()).not.toHaveProperty('allocation');
+      expect(mockExecuteAllocations).not.toHaveBeenCalled();
+    });
+
+    it('does not classify unexpected errors as incomplete allocations', async () => {
+      mockCalculateAllocations.mockRejectedValueOnce(new Error('Unexpected synthetic failure'));
+      const result = await app.inject({
+        method: 'POST',
+        url: '/allocations/calculate',
+        payload: { periodId: 'period-1' },
+      });
+      expect(result.statusCode).toBe(500);
+      expect(result.json()).not.toHaveProperty('code', 'ALLOCATION_INCOMPLETE');
+    });
+
     it('calculates allocation recommendations', async () => {
       const result = {
         periodId: 'period-1',

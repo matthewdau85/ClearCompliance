@@ -19,6 +19,7 @@ import type { PrismaClient } from '@prisma/client';
 import { sha256 } from '@clearcompliance/shared';
 import { TaxCalculationService } from './taxCalculationService.js';
 import { AuditLogService } from './auditLogService.js';
+import { AllocationIncompleteError } from './allocationIncompleteError.js';
 
 /**
  * Allocation recommendation for a tax type
@@ -200,7 +201,7 @@ export class AllocationService {
     );
     for (const r of paygwResults) {
       if (r.status === 'rejected') {
-        throw new Error('PAYGW calculation incomplete');
+        throw new AllocationIncompleteError('PAYGW', 'CALCULATION_FAILED');
       }
       if (r.status === 'fulfilled') {
         expectedPaygw += r.value.taxAmountCents;
@@ -215,7 +216,7 @@ export class AllocationService {
 
     // Only add recommendation if there are source entries
     if (expectedPaygw > 0 && !paygwAccount) {
-      throw new Error('PAYGW designated account missing');
+      throw new AllocationIncompleteError('PAYGW', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (paygwAccount && paygwSourceIds.length > 0) {
@@ -259,7 +260,7 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
 
     if (expectedGst > 0 && !gstAccount) {
-      throw new Error('GST designated account missing');
+      throw new AllocationIncompleteError('GST', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (gstAccount && expectedGst > 0) {
@@ -292,7 +293,7 @@ export class AllocationService {
     );
     for (const r of superResults) {
       if (r.status === 'rejected') {
-        throw new Error('SUPER calculation incomplete');
+        throw new AllocationIncompleteError('SUPER', 'CALCULATION_FAILED');
       }
       if (r.status === 'fulfilled') {
         expectedSuper += r.value.taxAmountCents;
@@ -306,7 +307,7 @@ export class AllocationService {
       .reduce((sum, e) => sum + e.amountCents, 0);
 
     if (expectedSuper > 0 && !superAccount) {
-      throw new Error('SUPER designated account missing');
+      throw new AllocationIncompleteError('SUPER', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (superAccount && expectedSuper > 0) {
@@ -333,7 +334,7 @@ export class AllocationService {
       .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
 
     if (expectedFbt > 0 && !fbtAccount) {
-      throw new Error('FBT designated account missing');
+      throw new AllocationIncompleteError('FBT', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (fbtAccount && expectedFbt > 0) {
@@ -358,7 +359,7 @@ export class AllocationService {
       .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
 
     if (expectedPaygi > 0 && !paygiAccount) {
-      throw new Error('PAYGI designated account missing');
+      throw new AllocationIncompleteError('PAYGI', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (paygiAccount && expectedPaygi > 0) {
@@ -384,7 +385,7 @@ export class AllocationService {
     const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const ftcAccount = findTaxAccount(taxAccounts, 'FTC', 'FUEL TAX');
     if (ftcExpected > 0 && !ftcAccount) {
-      throw new Error('FTC designated account missing');
+      throw new AllocationIncompleteError('FTC', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (ftcExpected > 0 && ftcAccount) {
@@ -407,7 +408,7 @@ export class AllocationService {
     const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const wetAccount = findTaxAccount(taxAccounts, 'WET', 'WINE');
     if (wetExpected > 0 && !wetAccount) {
-      throw new Error('WET designated account missing');
+      throw new AllocationIncompleteError('WET', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (wetExpected > 0 && wetAccount) {
@@ -430,7 +431,7 @@ export class AllocationService {
     const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const lctAccount = findTaxAccount(taxAccounts, 'LCT', 'LUXURY CAR');
     if (lctExpected > 0 && !lctAccount) {
-      throw new Error('LCT designated account missing');
+      throw new AllocationIncompleteError('LCT', 'MISSING_DESIGNATED_ACCOUNT');
     }
 
     if (lctExpected > 0 && lctAccount) {

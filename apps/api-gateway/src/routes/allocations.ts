@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AllocationService } from '../services/allocationService.js';
+import { AllocationIncompleteError } from '../services/allocationIncompleteError.js';
 
 // Request schema for calculating allocations
 const CalculateAllocationsRequestSchema = z.object({
@@ -107,16 +108,25 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, _reply) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
       const body = CalculateAllocationsRequestSchema.parse(request.body);
 
       const service = new AllocationService(fastify.prisma);
-      const result = await service.calculateAllocations(auth.organisationId, body.periodId);
-
-      // Validate response
-      const response = AllocationResultSchema.parse(result);
-      return { allocation: response };
+      try {
+        const result = await service.calculateAllocations(auth.organisationId, body.periodId);
+        // Validate response
+        const response = AllocationResultSchema.parse(result);
+        return { allocation: response };
+      } catch (error) {
+        if (!(error instanceof AllocationIncompleteError)) throw error;
+        return reply.status(422).send({
+          code: 'ALLOCATION_INCOMPLETE',
+          reason: error.reason,
+          taxType: error.taxType,
+          message: 'Allocation unavailable. Check source records and designated tax accounts.',
+        });
+      }
     },
   );
 

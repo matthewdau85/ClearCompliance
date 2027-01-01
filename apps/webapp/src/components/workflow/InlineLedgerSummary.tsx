@@ -21,7 +21,7 @@ interface InlineLedgerSummaryProps {
   entryCount: number;
   totalDebitsCents: number;
   totalCreditsCents: number;
-  allocationGapCents: number;
+  allocationGapCents: number | null;
   isAllocationComplete: boolean;
 }
 
@@ -33,6 +33,7 @@ export function InlineLedgerSummary({
   allocationGapCents,
   isAllocationComplete,
 }: InlineLedgerSummaryProps) {
+  const complete = allocationGapCents !== null && isAllocationComplete;
   return (
     <section className="space-y-3" aria-label="Ledger summary">
       <h3 className="sr-only">Ledger Summary</h3>
@@ -53,24 +54,27 @@ export function InlineLedgerSummary({
         <div className="rounded-lg border bg-background p-3">
           <p className="text-xs text-muted-foreground">Allocation Gap</p>
           <div className="flex items-center gap-1.5">
-            {isAllocationComplete ? (
+            {complete ? (
               <CheckCircle className="h-4 w-4 text-green-500" />
             ) : (
               <AlertTriangle className="h-4 w-4 text-amber-500" />
             )}
             <p
-              className={`text-lg font-semibold ${
-                isAllocationComplete ? 'text-green-600' : 'text-amber-600'
-              }`}
+              className={`text-lg font-semibold ${complete ? 'text-green-600' : 'text-amber-600'}`}
             >
-              {formatCurrency(allocationGapCents)}
+              {allocationGapCents === null ? 'Unavailable' : formatCurrency(allocationGapCents)}
             </p>
           </div>
         </div>
       </div>
 
       {/* Allocation warning */}
-      {!isAllocationComplete && allocationGapCents !== 0 && (
+      {allocationGapCents === null && (
+        <p role="alert" className="rounded-md border border-amber-500 p-2 text-sm">
+          Allocation unavailable. The allocation gap has not been established.
+        </p>
+      )}
+      {!complete && allocationGapCents !== null && allocationGapCents !== 0 && (
         <div className="flex items-center gap-2 p-2 rounded-md bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
           <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
           <p className="text-xs text-amber-700 dark:text-amber-400">

@@ -220,6 +220,35 @@ describe('AllocationService', () => {
       ).rejects.toThrow('GST designated account missing');
     });
 
+    it.each([
+      ['PAYGW', 'PAYROLL_GROSS'],
+      ['SUPER', 'PAYROLL_GROSS'],
+      ['FBT', 'FBT_INSTALMENT'],
+      ['PAYGI', 'PAYG_INSTALMENT'],
+      ['FTC', 'FUEL_TAX_CREDIT'],
+      ['WET', 'WET_PAYABLE'],
+      ['LCT', 'LCT_PAYABLE'],
+    ] as const)(
+      'rejects a known %s amount without its designated account',
+      async (taxType, entryType) => {
+        const accounts = [mockPaygwAccount, mockGstAccount, mockSuperAccount].filter(
+          (account) => account.code !== 'TAX-' + taxType,
+        );
+        const prisma = createMockPrisma({
+          ledgerEntry: {
+            findMany: vi.fn().mockResolvedValue([{ ...mockPayrollEntry, entryType }]),
+            findFirst: vi.fn(),
+            create: vi.fn(),
+            groupBy: vi.fn(),
+          },
+          account: { findMany: vi.fn().mockResolvedValue(accounts), findFirst: vi.fn() },
+        });
+        await expect(
+          new AllocationService(prisma).calculateAllocations(mockOrganisationId, mockPeriodId),
+        ).rejects.toMatchObject({ taxType, reason: 'MISSING_DESIGNATED_ACCOUNT' });
+      },
+    );
+
     it('should return empty recommendations for period with no entries', async () => {
       const prisma = createMockPrisma();
       const service = new AllocationService(prisma);
