@@ -1,0 +1,227 @@
+{
+  "prepared": "2026-12-11",
+  "timezone": "Australia/Brisbane",
+  "status": "draft_for_review; not approved",
+  "documents": [
+    {
+      "id": "CC-ORG-001",
+      "file": "01_CHARTER_AND_STRATEGY.md",
+      "title": "Organisation charter and strategy",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-002",
+      "file": "02_ROLES_AND_DELEGATIONS.md",
+      "title": "Roles, accountability and delegations",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-003",
+      "file": "03_PRODUCT_SCOPE_AND_ACCEPTANCE.md",
+      "title": "Product scope and acceptance requirements",
+      "owner": "Product owner",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-004",
+      "file": "04_DELIVERY_QUALITY_AND_RELEASE.md",
+      "title": "Delivery, quality and release handbook",
+      "owner": "Engineering lead",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-005",
+      "file": "05_RISK_AND_ASSURANCE.md",
+      "title": "Risk, controls and assurance plan",
+      "owner": "Risk owner",
+      "classification": "Confidential",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-006",
+      "file": "06_SECURITY_PRIVACY_AND_AI.md",
+      "title": "Security, privacy and assistive-tools control plan",
+      "owner": "Security/privacy lead",
+      "classification": "Confidential",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-007",
+      "file": "07_OPERATIONS_SUPPORT_AND_RESILIENCE.md",
+      "title": "Operations, support, incidents and resilience",
+      "owner": "Operations lead",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-008",
+      "file": "08_COMMERCIAL_AND_FINANCIAL_PLAN.md",
+      "title": "Commercial plan, pricing experiments and financial control",
+      "owner": "Finance lead",
+      "classification": "Commercial-in-Confidence",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-009",
+      "file": "09_MARKET_VALIDATION_AND_MARKETING.md",
+      "title": "Market validation, marketing and claim control",
+      "owner": "Commercial lead",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-010",
+      "file": "10_PILOT_AND_PARTNER_HANDBOOK.md",
+      "title": "Pilot design and adviser-partner handbook",
+      "owner": "Pilot lead",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-011",
+      "file": "11_STAKEHOLDER_ENGAGEMENT_AND_DISCLOSURE.md",
+      "title": "Stakeholder engagement and disclosure plan",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-012",
+      "file": "12_INVESTOR_ACCELERATOR_AND_GRANT_BRIEF.md",
+      "title": "Investor, accelerator and grant review brief",
+      "owner": "Founder",
+      "classification": "Commercial-in-Confidence",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-013",
+      "file": "13_PEOPLE_SUPPLIERS_AND_PROCUREMENT.md",
+      "title": "People, supplier and procurement handbook",
+      "owner": "Operations lead",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-014",
+      "file": "14_ENTITY_IP_AND_LEGAL_REVIEW.md",
+      "title": "Entity, IP, contracts and professional-review brief",
+      "owner": "Founder and legal adviser",
+      "classification": "Confidential",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-015",
+      "file": "15_MANAGEMENT_REPORTING_AND_METRICS.md",
+      "title": "Management reporting and metric definitions",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-016",
+      "file": "16_NINETY_DAY_EXECUTION_PLAN.md",
+      "title": "Ninety-day execution and acceptance plan",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-017",
+      "file": "17_DOCUMENT_AND_RECORD_CONTROL.md",
+      "title": "Document, evidence and decision control",
+      "owner": "Document controller",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-018",
+      "file": "18_STAKEHOLDER_FACTSHEET_AND_FAQ.md",
+      "title": "Stakeholder factsheet and FAQ",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-019",
+      "file": "19_DUE_DILIGENCE_RESPONSE_BOOK.md",
+      "title": "Due-diligence response book and dataroom plan",
+      "owner": "Founder",
+      "classification": "Commercial-in-Confidence",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-020",
+      "file": "20_ADOPTION_AND_EVIDENCE_GAPS.md",
+      "title": "Adoption checklist and outstanding evidence",
+      "owner": "Founder",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-021",
+      "file": "21_OPERATING_FORMS.md",
+      "title": "Operating forms and checklists",
+      "owner": "Document controller",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    },
+    {
+      "id": "CC-ORG-022",
+      "file": "22_SOURCES_AND_AUTHORITY.md",
+      "title": "Source register and authority map",
+      "owner": "Document controller",
+      "classification": "Internal",
+      "status": "draft_for_review",
+      "version": "1.0",
+      "approval": "not_recorded"
+    }
+  ]
+}

@@ -510,7 +510,6 @@ feat(plugins): implement Phase Q - plugin system + tax types
 
 Closes G4 (partial), G1 (foundation)
 
-Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 ```
 
 ---
@@ -1006,7 +1005,6 @@ feat(tax): implement Phase R - tax calculation engine
 
 Closes G1 (complete)
 
-Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 ```
 
 ---
@@ -1335,7 +1333,6 @@ feat(allocation): implement Phase S - allocation engine
 
 Closes G2, G7
 
-Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 ```
 
 ---
@@ -1586,7 +1583,6 @@ feat(reconciliation): implement Phase T - reconciliation engine
 
 Closes G3
 
-Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>
 ```
 
 ---

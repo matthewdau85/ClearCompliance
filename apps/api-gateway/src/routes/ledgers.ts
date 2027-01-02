@@ -11,7 +11,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { LedgerService, LatePostingError } from '../services/ledgerService.js';
-import { AuditLogService } from '../services/auditLogService.js';
 import {
   Action,
   PostEntryRequestSchema,
@@ -29,7 +28,7 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
    * - Amount must be integer cents
    * - Period must be OPEN
    * - Designated tax account rules enforced
-   * - REVERSAL requires metadata.reversesEntryId
+   * - REVERSAL is reserved for system workflows
    */
   fastify.post(
     '/ledger/entries',
@@ -73,6 +72,13 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
       const auth = requireRole(request, Action.LEDGER_CREATE);
       const body = PostEntryRequestSchema.parse(request.body);
 
+      // System reversals must use the period reopening workflow.
+      if (body.entryType === 'REVERSAL') {
+        return reply
+          .status(403)
+          .send({ error: 'Forbidden', message: 'Use the system reversal workflow' });
+      }
+
       // Phase C: Idempotency-Key attached by middleware
       const idempotencyKey = request.idempotencyKey;
 
@@ -93,29 +99,12 @@ export const ledgersRoutes: FastifyPluginAsync = async (fastify) => {
           body.metadata ?? null,
           idempotencyKey ?? null,
           postedAt,
+          auth.userId,
         );
 
         // Handle response with status code (may be cached response)
         // Validate response (even if cached)
         const response = EntryResponseSchema.parse(result.body);
-
-        // Emit audit event for new entries (not cached idempotent responses)
-        if (result.statusCode === 201) {
-          const auditService = new AuditLogService(fastify.prisma);
-          await auditService.emitAuditEvent({
-            organisationId: auth.organisationId,
-            entityType: 'LedgerEntry',
-            entityId: response.entry.id,
-            action: 'CREATE',
-            actorUserId: auth.userId,
-            metadata: {
-              entryType: body.entryType,
-              amountCents: body.amountCents,
-              accountId: body.accountId,
-              periodId: body.periodId,
-            },
-          });
-        }
 
         reply.status(result.statusCode);
         return response;

@@ -302,7 +302,7 @@ Product evaluations, reviews, audits, and strategic analyses.
 | [FRONTEND_STATE_AUDIT_2026-02-21.md](assessments/FRONTEND_STATE_AUDIT_2026-02-21.md) | 282 | Frontend state management audit |
 | [BACKEND_SERVICES_AUDIT_2026-02-21.md](assessments/BACKEND_SERVICES_AUDIT_2026-02-21.md) | 268 | Backend services audit |
 | [TAX_KNOWLEDGE_ASSESSMENT_2026-02-21.md](assessments/TAX_KNOWLEDGE_ASSESSMENT_2026-02-21.md) | 255 | Tax knowledge assessment |
-| [VIBE_CODING_IMPACT_ASSESSMENT_2026-02-21.md](assessments/VIBE_CODING_IMPACT_ASSESSMENT_2026-02-21.md) | 252 | AI-assisted development impact assessment |
+| Internal development-method valuation assessment | 252 | Private business assessment; not tracked |
 | [LINK_INVENTORY.md](assessments/LINK_INVENTORY.md) | 250 | Documentation link inventory |
 | [TAX_COVERAGE_AND_INGESTION_2026-02-21.md](assessments/TAX_COVERAGE_AND_INGESTION_2026-02-21.md) | 240 | Tax coverage and data ingestion assessment |
 | [CODEBASE_AUDIT_FIX_PLAN.md](assessments/CODEBASE_AUDIT_FIX_PLAN.md) | 238 | Codebase audit fix plan |
@@ -564,4 +564,11 @@ The `_internal/` directory at the repository root contains a mirror of 60 sensit
 | `_internal/compliance/` | 1 | Regulatory audit |
 | `_internal/` (root) | 1 | Trade secret register |
 
-> **Note:** `GitHub/CLAUDE.md` contains the Claude Code project instructions and is auto-managed.
+> **Note:** Development contribution and release instructions are in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Engineering governance
+
+- [Engineering protocol](governance/ENGINEERING_PROTOCOL.md)
+- [Engineering playbook](governance/ENGINEERING_PLAYBOOK.md)
+- [Repository recovery register](governance/REPOSITORY_CLEANUP.md)
+- [Organisation documentation](organisation/README.md)

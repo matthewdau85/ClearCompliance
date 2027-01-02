@@ -49,9 +49,8 @@ test-results/
 apps/webapp/vite.config.js
 apps/webapp/vite.config.d.ts
 
-# Claude Code user-specific files (project commands/settings ARE tracked)
-.claude/settings.local.json
-.claude/projects/
+# Local development tooling preferences and commands (not repository source).
+.claude/
 
 # Source toolkit (not part of project)
 GitHub/

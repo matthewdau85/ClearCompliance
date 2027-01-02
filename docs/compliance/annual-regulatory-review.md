@@ -1,10 +1,10 @@
 # Annual Regulatory Review Calendar
 
-> **Last verified:** 24 February 2026 | **Codebase:** v1.43.0 | **Status:** Content verified
+> **Last reviewed:** 30 November 2026 | **Status:** Draft calendar — each item and source requires current verification
 
 **GitHub Issue:** #61
-**Owner:** Compliance Lead
-**Review Frequency:** Annual (July — aligns with Australian financial year)
+**Owner:** To be appointed
+**Review Frequency:** Proposed annual cycle (subject to appointment of accountable owner and current-source validation)
 
 ---
 

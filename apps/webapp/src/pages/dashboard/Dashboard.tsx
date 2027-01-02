@@ -10,6 +10,7 @@
  * @module @clearcompliance/webapp
  */
 
+import { ReserveRehearsal } from './ReserveRehearsal';
 import { useRef, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -408,6 +409,7 @@ export function Dashboard() {
         </div>
       </div>
 
+      {import.meta.env.VITE_AEGIS_REHEARSAL === 'true' && <ReserveRehearsal client={client} />}
       <ReEngagementBanner client={client} />
       <DemoGuide />
 

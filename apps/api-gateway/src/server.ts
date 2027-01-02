@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 import Fastify from 'fastify';
@@ -59,6 +59,7 @@ import { stpRoutes } from './routes/stp.js';
 import { userPreferencesRoutes } from './routes/userPreferences.js';
 import { syncStatusRoutes } from './routes/syncStatus.js';
 import { parseCorsOrigin } from './utils/cors.js';
+import { assertSimulationModeEnabled } from './utils/simulationModeGuard.js';
 import { SchedulerService } from './services/schedulerService.js';
 import { createLogger } from './utils/logger.js';
 import { LOG_REDACT_PATHS, LOG_REDACT_CENSOR } from './utils/logRedaction.js';
@@ -122,6 +123,8 @@ if (config.nodeEnv !== 'production' && !config.security.jwtSecret) {
   );
 }
 
+assertSimulationModeEnabled(config.features.simulationMode, config.nodeEnv);
+
 // Log the legal-fence posture at startup. SIMULATION_MODE is the technical
 // embodiment of the trial's legal fence: when ON (the default), the service
 // layer hard-blocks real outbound payments, PayTo initiation, money-moving
@@ -139,13 +142,7 @@ if (config.features.simulationMode) {
   );
 } else {
   console.warn(
-    '\n' +
-      '!'.repeat(60) +
-      '\nSIMULATION_MODE: OFF — REAL outbound payments, PayTo initiation and\n' +
-      'live ATO/SBR lodgment are ENABLED. Only run this once the regulatory\n' +
-      'track (AFSL/payments partner, AUSTRAC, ATO DSP, TPB) has cleared.\n' +
-      '!'.repeat(60) +
-      '\n',
+    '\nSIMULATION_MODE: OFF in test environment only. Non-test API startup is blocked.\n',
   );
 }
 console.log(

@@ -10,10 +10,13 @@
  */
 
 import type { FastifyPluginAsync } from 'fastify';
+import { rehearsalInput, rehearse } from '../services/reserveRehearsal.js';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { Action } from '@clearcompliance/shared';
 import { AllocationService } from '../services/allocationService.js';
+import { AllocationExecutionError } from '../services/allocationExecutionError.js';
+import { AllocationIncompleteError } from '../services/allocationIncompleteError.js';
 
 // Request schema for calculating allocations
 const CalculateAllocationsRequestSchema = z.object({
@@ -71,6 +74,20 @@ const TaxAccountBalanceSchema = z.object({
 });
 
 export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
+  if (process.env.AEGIS_REHEARSAL === 'true' && process.env.NODE_ENV !== 'production') {
+    fastify.post('/allocations/rehearse', async (request, reply) => {
+      requireRole(request, Action.ALLOCATION_CALCULATE);
+      const parsed = rehearsalInput.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ message: 'Invalid rehearsal input' });
+      try {
+        return rehearse(parsed.data);
+      } catch (error) {
+        if (error instanceof RangeError) return reply.status(422).send({ message: error.message });
+        throw error;
+      }
+    });
+  }
+
   /**
    * Calculate allocation recommendations
    * POST /api/allocations/calculate
@@ -92,16 +109,25 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
         },
       },
     },
-    async (request, _reply) => {
+    async (request, reply) => {
       const auth = requireRole(request, Action.ALLOCATION_CALCULATE);
       const body = CalculateAllocationsRequestSchema.parse(request.body);
 
       const service = new AllocationService(fastify.prisma);
-      const result = await service.calculateAllocations(auth.organisationId, body.periodId);
-
-      // Validate response
-      const response = AllocationResultSchema.parse(result);
-      return { allocation: response };
+      try {
+        const result = await service.calculateAllocations(auth.organisationId, body.periodId);
+        // Validate response
+        const response = AllocationResultSchema.parse(result);
+        return { allocation: response };
+      } catch (error) {
+        if (!(error instanceof AllocationIncompleteError)) throw error;
+        return reply.status(422).send({
+          code: 'ALLOCATION_INCOMPLETE',
+          reason: error.reason,
+          taxType: error.taxType,
+          message: 'Allocation unavailable. Check source records and designated tax accounts.',
+        });
+      }
     },
   );
 
@@ -159,12 +185,38 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
       const body = ExecuteAllocationsRequestSchema.parse(request.body);
 
       const service = new AllocationService(fastify.prisma);
-      const result = await service.executeAllocations(auth.organisationId, {
-        periodId: body.periodId,
-        allocations: body.allocations,
-        actorUserId: auth.userId,
-        requestId: (request as any).requestId,
-      });
+      let result: Awaited<ReturnType<AllocationService['executeAllocations']>>;
+      try {
+        result = await service.executeAllocations(auth.organisationId, {
+          periodId: body.periodId,
+          allocations: body.allocations,
+          actorUserId: auth.userId,
+          requestId: (request as any).requestId,
+        });
+      } catch (error) {
+        if (error instanceof AllocationIncompleteError) {
+          return reply.status(422).send({
+            code: 'ALLOCATION_INCOMPLETE',
+            reason: error.reason,
+            taxType: error.taxType,
+            message: 'Allocation unavailable. Check source records and designated tax accounts.',
+          });
+        }
+        if (error instanceof AllocationExecutionError) {
+          const status =
+            error.reason === 'PERIOD_NOT_FOUND'
+              ? 404
+              : error.reason === 'INVALID_REQUEST'
+                ? 422
+                : 409;
+          return reply.status(status).send({
+            code: 'ALLOCATION_EXECUTION_REJECTED',
+            reason: error.reason,
+            message: error.message,
+          });
+        }
+        throw error;
+      }
 
       // Validate response
       const response = ExecuteResultSchema.parse({
@@ -275,7 +327,8 @@ export const allocationRoutes: FastifyPluginAsync = async (fastify) => {
       const result = await service.validateTaxAccountWithdrawal(
         auth.organisationId,
         body.accountId,
-        body.amountCents,
+        // Public API uses a magnitude. Ledger debits are signed.
+        -body.amountCents,
         body.entryType,
       );
 

@@ -19,6 +19,8 @@ import type { PrismaClient } from '@prisma/client';
 import { sha256 } from '@clearcompliance/shared';
 import { TaxCalculationService } from './taxCalculationService.js';
 import { AuditLogService } from './auditLogService.js';
+import { AllocationExecutionError } from './allocationExecutionError.js';
+import { AllocationIncompleteError } from './allocationIncompleteError.js';
 
 /**
  * Allocation recommendation for a tax type
@@ -168,6 +170,103 @@ export class AllocationService {
       where: { organisationId, isDesignatedTaxAccount: true },
     });
 
+    // Allocation CREATE audit events are server-generated in the same transaction
+    // as the reserve posting. Description/idempotency alone are not provenance.
+    const reserveEntryTypes: Record<string, string> = {
+      PAYGW_WITHHELD: 'PAYGW',
+      GST_COLLECTED: 'GST',
+      SUPER_CONTRIBUTED: 'SUPER',
+      FBT_INSTALMENT: 'FBT',
+      PAYG_INSTALMENT: 'PAYGI',
+      FUEL_TAX_CREDIT: 'FTC',
+      WET_PAYABLE: 'WET',
+      LCT_PAYABLE: 'LCT',
+    };
+    const candidates = entries.filter((e) => reserveEntryTypes[e.entryType]);
+    // Keep the parameter count bounded for larger synthetic/real periods.
+    const audits: Array<{ entityId: string; metadata: import('@prisma/client').Prisma.JsonValue }> =
+      [];
+    for (let offset = 0; offset < candidates.length; offset += 1000) {
+      audits.push(
+        ...(await this.prisma.auditLog.findMany({
+          where: {
+            organisationId,
+            entityType: 'Allocation',
+            action: 'CREATE',
+            entityId: { in: candidates.slice(offset, offset + 1000).map((e) => e.id) },
+          },
+          select: { entityId: true, metadata: true },
+        })),
+      );
+    }
+    const auditByEntry = new Map<string, typeof audits>();
+    const reversalsByEntry = new Map<string, typeof entries>();
+    for (const entry of entries) {
+      if (entry.entryType !== 'REVERSAL' || !entry.reversedEntryId) continue;
+      const reversals = reversalsByEntry.get(entry.reversedEntryId) ?? [];
+      reversals.push(entry);
+      reversalsByEntry.set(entry.reversedEntryId, reversals);
+    }
+    for (const audit of audits) {
+      const existing = auditByEntry.get(audit.entityId) ?? [];
+      existing.push(audit);
+      auditByEntry.set(audit.entityId, existing);
+    }
+    const reserveIds = new Set<string>();
+    const reversedByType = new Map<string, number>();
+    for (const entry of candidates) {
+      const taxType = reserveEntryTypes[entry.entryType]!;
+      const records = auditByEntry.get(entry.id) ?? [];
+      if (!records.length) {
+        // Preserve ordinary historical source entries; don't silently classify
+        // a recognizable legacy reserve posting without matching audit evidence.
+        if (entry.description?.startsWith('Tax allocation for ')) {
+          throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+        }
+        continue;
+      }
+      const meta = records[0]?.metadata;
+      if (
+        records.length !== 1 ||
+        !meta ||
+        typeof meta !== 'object' ||
+        Array.isArray(meta) ||
+        meta.taxType !== taxType ||
+        meta.periodId !== periodId ||
+        meta.targetAccountId !== entry.accountId ||
+        meta.amountCents !== entry.amountCents ||
+        !entry.account.isDesignatedTaxAccount ||
+        entry.amountCents <= 0
+      ) {
+        throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+      }
+      reserveIds.add(entry.id);
+      const reversals = reversalsByEntry.get(entry.id) ?? [];
+      if (reversals.length) {
+        if (
+          reversals.length !== 1 ||
+          reversals[0]!.accountId !== entry.accountId ||
+          reversals[0]!.amountCents !== -entry.amountCents
+        ) {
+          throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+        }
+        reversedByType.set(taxType, (reversedByType.get(taxType) ?? 0) + entry.amountCents);
+      }
+    }
+    const sourceEntries = entries.filter((e) => !reserveIds.has(e.id));
+    // A reserve posting is not evidence that an original obligation survives.
+    // Missing source history is different from a valid net-zero GST position.
+    const sourceTypes = new Set(sourceEntries.map((e) => e.entryType as string));
+    for (const entry of candidates) {
+      if (!reserveIds.has(entry.id)) continue;
+      const taxType = reserveEntryTypes[entry.entryType]!;
+      const expectedSource =
+        taxType === 'PAYGW' || taxType === 'SUPER' ? 'PAYROLL_GROSS' : entry.entryType;
+      if (!sourceTypes.has(expectedSource)) {
+        throw new AllocationIncompleteError(taxType, 'AMBIGUOUS_RESERVE_PROVENANCE');
+      }
+    }
+
     const paygwAccount = findTaxAccount(taxAccounts, 'PAYGW', 'PAY-AS-YOU-GO');
     const gstAccount = findTaxAccount(taxAccounts, 'GST', 'GOODS AND SERVICES');
     const superAccount = findTaxAccount(taxAccounts, 'SUPER', 'SUPERANNUATION');
@@ -199,6 +298,9 @@ export class AllocationService {
       ),
     );
     for (const r of paygwResults) {
+      if (r.status === 'rejected') {
+        throw new AllocationIncompleteError('PAYGW', 'CALCULATION_FAILED');
+      }
       if (r.status === 'fulfilled') {
         expectedPaygw += r.value.taxAmountCents;
         paygwSourceIds.push(r.value.entryId);
@@ -206,11 +308,16 @@ export class AllocationService {
     }
 
     // Get current PAYGW allocations
-    const currentPaygwAllocated = entries
-      .filter((e) => e.entryType === 'PAYGW_WITHHELD' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentPaygwAllocated =
+      entries
+        .filter((e) => e.entryType === 'PAYGW_WITHHELD' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('PAYGW') ?? 0);
 
     // Only add recommendation if there are source entries
+    if (expectedPaygw > 0 && !paygwAccount) {
+      throw new AllocationIncompleteError('PAYGW', 'MISSING_DESIGNATED_ACCOUNT');
+    }
+
     if (paygwAccount && paygwSourceIds.length > 0) {
       recommendations.push({
         taxType: 'PAYGW',
@@ -227,7 +334,7 @@ export class AllocationService {
     // minus GST paid / input tax credits (BAS label 1B). Buffering gross GST_COLLECTED
     // over-funds the GST set-aside; the amount actually owed to the ATO is the net.
     // (Mirrors the net figure already used in aiService: `gst - gstPaid`.)
-    const gstCollectedEntries = entries.filter((e) => e.entryType === 'GST_COLLECTED');
+    const gstCollectedEntries = sourceEntries.filter((e) => e.entryType === 'GST_COLLECTED');
     const gstPaidEntries = entries.filter((e) => e.entryType === 'GST_PAID');
     const gstSourceIds: string[] = [];
 
@@ -247,9 +354,14 @@ export class AllocationService {
     const expectedGst = Math.max(0, gstCollectedCents - gstPaidCents);
 
     // Current GST allocated is same as collected for designated tax accounts
-    const currentGstAllocated = entries
-      .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentGstAllocated =
+      entries
+        .filter((e) => e.entryType === 'GST_COLLECTED' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('GST') ?? 0);
+
+    if (expectedGst > 0 && !gstAccount) {
+      throw new AllocationIncompleteError('GST', 'MISSING_DESIGNATED_ACCOUNT');
+    }
 
     if (gstAccount && expectedGst > 0) {
       recommendations.push({
@@ -280,6 +392,9 @@ export class AllocationService {
       ),
     );
     for (const r of superResults) {
+      if (r.status === 'rejected') {
+        throw new AllocationIncompleteError('SUPER', 'CALCULATION_FAILED');
+      }
       if (r.status === 'fulfilled') {
         expectedSuper += r.value.taxAmountCents;
         superSourceIds.push(r.value.entryId);
@@ -287,9 +402,14 @@ export class AllocationService {
     }
 
     // Get current SUPER allocations (SUPER_CONTRIBUTED entries on the designated account)
-    const currentSuperAllocated = entries
-      .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const currentSuperAllocated =
+      entries
+        .filter((e) => e.entryType === 'SUPER_CONTRIBUTED' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('SUPER') ?? 0);
+
+    if (expectedSuper > 0 && !superAccount) {
+      throw new AllocationIncompleteError('SUPER', 'MISSING_DESIGNATED_ACCOUNT');
+    }
 
     if (superAccount && expectedSuper > 0) {
       recommendations.push({
@@ -305,14 +425,19 @@ export class AllocationService {
 
     // Calculate FBT — use FBT_INSTALMENT entries as source data, but compute expected from gross
     // NOTE: FBT instalments are ATO-notified amounts. For calculated FBT, use FbtCalculator on benefit entries.
-    const fbtEntries = entries.filter((e) => e.entryType === 'FBT_INSTALMENT');
+    const fbtEntries = sourceEntries.filter((e) => e.entryType === 'FBT_INSTALMENT');
     const fbtSourceIds = fbtEntries.map((e) => e.id);
     // Expected FBT = sum of instalment obligations (these are ATO-notified amounts, not calculated)
     // The instalment entries represent the ATO's quarterly instalment notice amount
     const expectedFbt = fbtEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
-    const currentFbtAllocated = entries
-      .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const currentFbtAllocated =
+      entries
+        .filter((e) => e.entryType === 'FBT_INSTALMENT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + Math.abs(e.amountCents), 0) - (reversedByType.get('FBT') ?? 0);
+
+    if (expectedFbt > 0 && !fbtAccount) {
+      throw new AllocationIncompleteError('FBT', 'MISSING_DESIGNATED_ACCOUNT');
+    }
 
     if (fbtAccount && expectedFbt > 0) {
       recommendations.push({
@@ -328,12 +453,17 @@ export class AllocationService {
 
     // Calculate PAYGI allocations from PAYG_INSTALMENT entries
     // NOTE: PAYG instalments are ATO-notified amounts (rate x income). For calculated T9, use instalment rate from ATO notice.
-    const paygiEntries = entries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
+    const paygiEntries = sourceEntries.filter((e) => e.entryType === 'PAYG_INSTALMENT');
     const expectedPaygi = paygiEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
     const paygiSourceIds = paygiEntries.map((e) => e.id);
-    const currentPaygiAllocated = entries
-      .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
+    const currentPaygiAllocated =
+      entries
+        .filter((e) => e.entryType === 'PAYG_INSTALMENT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + Math.abs(e.amountCents), 0) - (reversedByType.get('PAYGI') ?? 0);
+
+    if (expectedPaygi > 0 && !paygiAccount) {
+      throw new AllocationIncompleteError('PAYGI', 'MISSING_DESIGNATED_ACCOUNT');
+    }
 
     if (paygiAccount && expectedPaygi > 0) {
       recommendations.push({
@@ -351,12 +481,17 @@ export class AllocationService {
     // no separate allocation needed (it's withheld as part of PAYGW).
 
     // Calculate FTC allocations from FUEL_TAX_CREDIT entries
-    const ftcEntries = entries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
-    const ftcAllocated = entries
-      .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const ftcEntries = sourceEntries.filter((e) => e.entryType === 'FUEL_TAX_CREDIT');
+    const ftcAllocated =
+      entries
+        .filter((e) => e.entryType === 'FUEL_TAX_CREDIT' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('FTC') ?? 0);
     const ftcExpected = ftcEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const ftcAccount = findTaxAccount(taxAccounts, 'FTC', 'FUEL TAX');
+    if (ftcExpected > 0 && !ftcAccount) {
+      throw new AllocationIncompleteError('FTC', 'MISSING_DESIGNATED_ACCOUNT');
+    }
+
     if (ftcExpected > 0 && ftcAccount) {
       recommendations.push({
         taxType: 'FTC',
@@ -370,12 +505,17 @@ export class AllocationService {
     }
 
     // Calculate WET allocations from WET_PAYABLE entries
-    const wetEntries = entries.filter((e) => e.entryType === 'WET_PAYABLE');
-    const wetAllocated = entries
-      .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const wetEntries = sourceEntries.filter((e) => e.entryType === 'WET_PAYABLE');
+    const wetAllocated =
+      entries
+        .filter((e) => e.entryType === 'WET_PAYABLE' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('WET') ?? 0);
     const wetExpected = wetEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const wetAccount = findTaxAccount(taxAccounts, 'WET', 'WINE');
+    if (wetExpected > 0 && !wetAccount) {
+      throw new AllocationIncompleteError('WET', 'MISSING_DESIGNATED_ACCOUNT');
+    }
+
     if (wetExpected > 0 && wetAccount) {
       recommendations.push({
         taxType: 'WET',
@@ -389,12 +529,17 @@ export class AllocationService {
     }
 
     // Calculate LCT allocations from LCT_PAYABLE entries
-    const lctEntries = entries.filter((e) => e.entryType === 'LCT_PAYABLE');
-    const lctAllocated = entries
-      .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
-      .reduce((sum, e) => sum + e.amountCents, 0);
+    const lctEntries = sourceEntries.filter((e) => e.entryType === 'LCT_PAYABLE');
+    const lctAllocated =
+      entries
+        .filter((e) => e.entryType === 'LCT_PAYABLE' && e.account.isDesignatedTaxAccount)
+        .reduce((sum, e) => sum + e.amountCents, 0) - (reversedByType.get('LCT') ?? 0);
     const lctExpected = lctEntries.reduce((sum, e) => sum + e.amountCents, 0);
     const lctAccount = findTaxAccount(taxAccounts, 'LCT', 'LUXURY CAR');
+    if (lctExpected > 0 && !lctAccount) {
+      throw new AllocationIncompleteError('LCT', 'MISSING_DESIGNATED_ACCOUNT');
+    }
+
     if (lctExpected > 0 && lctAccount) {
       recommendations.push({
         taxType: 'LCT',
@@ -420,7 +565,7 @@ export class AllocationService {
       recommendations,
       totalExpectedCents: totalExpected,
       totalAllocatedCents: totalAllocated,
-      totalGapCents: totalExpected - totalAllocated,
+      totalGapCents: recommendations.reduce((sum, r) => sum + r.recommendedAllocationCents, 0),
       pluginId,
     };
   }
@@ -439,37 +584,97 @@ export class AllocationService {
     organisationId: string,
     input: ExecuteAllocationInput,
   ): Promise<{ entriesCreated: number; entryIds: string[] }> {
-    const period = await this.prisma.period.findFirst({
-      where: { id: input.periodId, organisationId },
-    });
-
-    if (!period) {
-      throw new Error('Period not found');
-    }
-
-    if (period.status === 'LOCKED') {
-      throw new Error('Cannot allocate to locked period');
-    }
-
-    // Wrap all ledger inserts in a transaction to prevent partial allocation
+    // Serialize eligibility reads and writes with ledger and audit writers.
     return this.prisma.$transaction(async (tx) => {
-      let entriesCreated = 0;
-      const entryIds: string[] = [];
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organisationId}))`;
+      const period = await tx.period.findFirst({ where: { id: input.periodId, organisationId } });
+      if (!period) throw new AllocationExecutionError('PERIOD_NOT_FOUND', 'Period not found');
+      if (period.status !== 'OPEN') {
+        throw new AllocationExecutionError(
+          'PERIOD_NOT_OPEN',
+          period.status === 'LOCKED'
+            ? 'Cannot allocate to locked period'
+            : 'Cannot allocate to non-open period',
+        );
+      }
+      if (input.allocations.length < 1 || input.allocations.length > 10) {
+        throw new AllocationExecutionError('INVALID_REQUEST', 'Invalid allocation batch size');
+      }
 
+      const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
+      const seen = new Set<string>();
+      const prepared: Array<{
+        allocation: ExecuteAllocationInput['allocations'][number];
+        idempotencyKey: string;
+        existingId?: string;
+      }> = [];
       for (const allocation of input.allocations) {
-        // Verify target account is designated tax account
+        if (
+          !Number.isSafeInteger(allocation.amountCents) ||
+          allocation.amountCents <= 0 ||
+          allocation.amountCents > 2147483647
+        ) {
+          throw new AllocationExecutionError(
+            'INVALID_REQUEST',
+            'Allocation amount must be positive integer cents within ledger range',
+          );
+        }
+        if (seen.has(allocation.taxType)) {
+          throw new AllocationExecutionError('INVALID_REQUEST', 'Duplicate allocation tax type');
+        }
+        seen.add(allocation.taxType);
         const account = await tx.account.findFirst({
           where: { id: allocation.targetAccountId, organisationId },
         });
-
-        if (!account?.isDesignatedTaxAccount) {
-          throw new Error(`Account ${allocation.targetAccountId} is not a designated tax account`);
+        if (!account?.isDesignatedTaxAccount || account.id !== allocation.targetAccountId) {
+          throw new AllocationExecutionError(
+            'INVALID_REQUEST',
+            'Account is not a designated tax account',
+          );
         }
+        const idempotencyKey = sha256(
+          `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
+        );
+        const existing = await tx.ledgerEntry.findFirst({
+          where: { organisationId, idempotencyKey },
+        });
+        prepared.push({ allocation, idempotencyKey, existingId: existing?.id });
+      }
 
-        if (allocation.amountCents <= 0) {
-          throw new Error('Allocation amount must be positive');
+      // An exact replay creates nothing. Validate every new allocation against
+      // one fresh tenant-scoped calculation before making any write.
+      if (prepared.some((item) => !item.existingId)) {
+        const calculated = await new AllocationService(
+          tx as unknown as PrismaClient,
+        ).calculateAllocations(organisationId, input.periodId);
+        for (const { allocation, existingId } of prepared) {
+          if (existingId) continue;
+          const matches = calculated.recommendations.filter(
+            (r) =>
+              r.taxType === allocation.taxType && r.targetAccountId === allocation.targetAccountId,
+          );
+          const gap = matches[0]?.recommendedAllocationCents;
+          if (
+            matches.length !== 1 ||
+            gap === undefined ||
+            !Number.isSafeInteger(gap) ||
+            gap < allocation.amountCents
+          ) {
+            throw new AllocationExecutionError(
+              'STALE_RECOMMENDATION',
+              'Allocation no longer matches the current recommendation',
+            );
+          }
         }
+      }
 
+      let entriesCreated = 0;
+      const entryIds: string[] = [];
+      for (const { allocation, idempotencyKey, existingId } of prepared) {
+        if (existingId) {
+          entryIds.push(existingId);
+          continue;
+        }
         // Determine entry type based on tax type
         let entryType: any;
         switch (allocation.taxType) {
@@ -502,21 +707,6 @@ export class AllocationService {
             break;
           default:
             throw new Error(`Unknown tax type: ${allocation.taxType}`);
-        }
-
-        // Deterministic idempotency key — same inputs + run produce the same key
-        const runKey = input.runId ?? new Date().toISOString().substring(0, 16);
-        const idempotencyKey = sha256(
-          `allocation_${input.periodId}_${allocation.taxType}_${allocation.targetAccountId}_${allocation.amountCents}_${runKey}`,
-        );
-
-        // Idempotency: skip if entry with same key already exists
-        const existing = await tx.ledgerEntry.findFirst({
-          where: { organisationId, idempotencyKey },
-        });
-        if (existing) {
-          entryIds.push(existing.id);
-          continue;
         }
 
         const entry = await tx.ledgerEntry.create({
@@ -579,7 +769,8 @@ export class AllocationService {
       where: { id: accountId, organisationId },
     });
 
-    if (!account?.isDesignatedTaxAccount) {
+    if (!account) return { allowed: false, reason: 'Account not found' };
+    if (!account.isDesignatedTaxAccount) {
       // Not a tax account, allow any operation
       return { allowed: true };
     }

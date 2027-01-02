@@ -59,15 +59,14 @@ pnpm typecheck
 
 ## Branch Strategy
 
-- **`main`** — Default branch. Stable releases are tagged here.
-- **`dev`** — Active development branch. Daily work happens here.
-- **`feature/*`** — Feature branches created from `dev`, merged back to `dev`.
+Follow [engineering instructions](AGENTS.md) and the [engineering protocol](docs/governance/ENGINEERING_PROTOCOL.md).
 
-```
-feature/my-change → dev (direct push or squash merge) → main (milestone merge)
-```
+- **`main`** - Default branch. Stable releases are tagged here.
+- **`work/*`**, **`fix/*`** and **`feature/*`** - Isolated development branches. Start from the verified intended base and preserve existing work.
 
-**Note:** This is currently a solo-developer project. Changes are pushed directly to `dev` and merged to `main` for releases. No PRs are required, but the PR template exists for future contributors.
+Feature branch -> reviewed pull request -> approved merge to main.
+
+No direct pushes to main. Review overlap, record exact commit and test evidence, and obtain approval before merging. Required checks must pass on the intended merge candidate. Do not bypass checks, rewrite history, or deploy solely because a pull request is green.
 
 ## Commit Conventions
 
@@ -96,7 +95,7 @@ type(scope): description
 
 ### Scopes
 
-`api`, `webapp`, `shared`, `plugins`, `db`, `docs`, `ci`, `deps`, `config`, `release`
+`api`, `webapp`, `shared`, `plugins`, `db`, `docs`, `ci`, `deps`, `config`, `release`, `governance`
 
 ### Examples
 

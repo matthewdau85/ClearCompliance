@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -297,10 +297,16 @@ export class BasService {
     organisationId: string,
     periodId: string,
     actorUserId: string,
-    autoPayOnLodge: boolean = true,
+    autoPayOnLodge: boolean = false,
     requestId?: string,
     overrides?: BasOverrides,
   ) {
+    if (autoPayOnLodge) {
+      throw new Error(
+        'Automatic BAS payment is disabled until a separate payment mandate and confirmation control is implemented.',
+      );
+    }
+
     // 1. Verify period exists and is LOCKED
     const period = await this.prisma.period.findFirst({
       where: { id: periodId, organisationId },
@@ -547,10 +553,7 @@ export class BasService {
     // entries was found (see bas-golden.json, scenario 4). The amount is
     // still stored (label4PaygCreditCents) for audit, but it is NOT
     // subtracted from Label 9. Reintroduce it only with an ATO source.
-    const paygCreditCents = paygCreditEntries.reduce(
-      (sum, e) => sum + Math.abs(e.amountCents),
-      0,
-    );
+    const paygCreditCents = paygCreditEntries.reduce((sum, e) => sum + Math.abs(e.amountCents), 0);
 
     // 8a. Variation credits (5B, 6B — from manual overrides). These ARE in
     // the ATO summary 8B, but only where a variation was actually made
@@ -595,8 +598,7 @@ export class BasService {
       w5Cents +
       label5ASummaryCents +
       label6ASummaryCents;
-    const label8BCents =
-      label1BCents + label1FCents + label5BCents + label6BCents + label7DCents;
+    const label8BCents = label1BCents + label1FCents + label5BCents + label6BCents + label7DCents;
     const totalPayableCents = label8ACents - label8BCents;
 
     // 11. Calculate payment due date
@@ -709,8 +711,7 @@ export class BasService {
       // Legacy PAYG_CREDIT entries — stored, NOT subtracted (no ATO summary label).
       paygCreditUnapplied: {
         cents: paygCreditCents,
-        formula:
-          'Legacy PAYG_CREDIT entries — no ATO summary label; NOT subtracted from Label 9',
+        formula: 'Legacy PAYG_CREDIT entries — no ATO summary label; NOT subtracted from Label 9',
         sourceEntryIds: paygCreditEntries.map((e) => e.id),
       },
       // Summary 5A (PAYG instalment owed) and 6A (FBT instalment owed).
@@ -922,6 +923,11 @@ export class BasService {
     autoPayOverride?: boolean,
     requestId?: string,
   ) {
+    if (autoPayOverride === true) {
+      throw new Error(
+        'Automatic BAS payment is disabled until a separate payment mandate and confirmation control is implemented.',
+      );
+    }
     let shouldAutoPayResult = false;
 
     const result = await this.prisma.$transaction(async (tx) => {
@@ -954,7 +960,7 @@ export class BasService {
       });
       if (!basReturn) throw new Error('BAS return not found');
 
-      const shouldAutoPay = autoPayOverride ?? basReturn.autoPayOnLodge;
+      const shouldAutoPay = false;
       shouldAutoPayResult = shouldAutoPay;
 
       // 3. Audit the lodgment
@@ -1212,9 +1218,7 @@ export class BasService {
     if (effectiveFbtCents > 0) {
       const fbtAccount = taxAccounts.find((a) => a.code.includes('FBT'));
       if (fbtAccount) {
-        const idempotencyKey = sha256(
-          `bas_payment_fbt_${basReturn.id}_${effectiveFbtCents}`,
-        );
+        const idempotencyKey = sha256(`bas_payment_fbt_${basReturn.id}_${effectiveFbtCents}`);
 
         const entry = await tx.ledgerEntry.create({
           data: {

@@ -428,7 +428,7 @@ describe('BasWorkflowPage', () => {
     expect(container.textContent).toContain('Step 2: Review & Allocate');
     expect(container.textContent).toContain('Step 3: Reconcile');
     expect(container.textContent).toContain('Step 4: Prepare BAS');
-    expect(container.textContent).toContain('Step 5: Lodge & Pay');
+    expect(container.textContent).toContain('Step 5: Confirm manual lodgment');
 
     // No "Done" badges should appear (all steps pending)
     const doneBadges = container.querySelectorAll('span');
@@ -605,9 +605,10 @@ describe('BasWorkflowPage', () => {
       'Ensure allocated amounts match expected tax calculations',
     );
     expect(container.textContent).toContain('Auto-fill your Business Activity Statement');
-    // Step 5 copy differs in simulation mode vs live
-    expect(container.textContent).toMatch(
-      /Walk through lodging your BAS and processing payment|Lodge your BAS with the ATO and process payment/,
+    // Step 5 must describe manual confirmation, not electronic lodgment or payment.
+    expect(container.textContent).toMatch(/Record the ATO reference after lodging separately/);
+    expect(container.textContent).toContain(
+      'it does not submit anything to the ATO or make a payment',
     );
   });
 

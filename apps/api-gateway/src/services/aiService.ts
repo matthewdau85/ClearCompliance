@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -540,7 +540,7 @@ Respond with ONLY a JSON object:
 
     // Get conversation history
     const history = await this.prisma.aiChatMessage.findMany({
-      where: { organisationId, sessionId },
+      where: { organisationId, userId, sessionId },
       orderBy: { createdAt: 'asc' },
       take: 20, // Last 20 messages
     });
@@ -733,9 +733,9 @@ ${JSON.stringify(context, null, 2)}
   /**
    * Get chat history for a session
    */
-  async getChatHistory(organisationId: string, sessionId: string) {
+  async getChatHistory(organisationId: string, userId: string, sessionId: string) {
     return this.prisma.aiChatMessage.findMany({
-      where: { organisationId, sessionId },
+      where: { organisationId, userId, sessionId },
       orderBy: { createdAt: 'asc' },
     });
   }
