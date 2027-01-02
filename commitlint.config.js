@@ -40,6 +40,7 @@ module.exports = {
         'plugins', // Plugins package changes
         'db', // Database/Prisma changes
         'docs', // Documentation changes
+        'governance', // Engineering protocol, review and recovery policy
         'ci', // CI/CD changes
         'deps', // Dependency updates
         'config', // Configuration changes

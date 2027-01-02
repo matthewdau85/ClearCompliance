@@ -87,6 +87,22 @@ describe('Ledger Routes', () => {
   });
 
   describe('POST /ledger/entries', () => {
+    it('reserves reversals for system workflows', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/ledger/entries',
+        payload: {
+          accountId: 'caccount000000000001',
+          periodId: 'cperiod0000000000001',
+          entryType: 'REVERSAL',
+          amountCents: -100,
+          metadata: { reversesEntryId: 'example' },
+        },
+      });
+      expect(res.statusCode).toBe(403);
+      expect(mockPostEntry).not.toHaveBeenCalled();
+    });
+
     it('posts a ledger entry', async () => {
       const entry = makeEntry();
       mockPostEntry.mockResolvedValue({ statusCode: 201, body: { entry } });

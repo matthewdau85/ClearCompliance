@@ -1,9 +1,9 @@
-# When Can You Trust It Works? — AI Testing Confidence Framework
+# When Can You Trust It Works? — Engineering Testing Confidence Framework
 
 **Date:** 2026-02-21
-**Context:** Solo developer using AI agents for testing, pre-revenue prototype
+**Context:** Internal engineering assessment, pre-revenue prototype; not independent assurance
 
-> **Note:** ClearCompliance is currently a functional prototype. This document provides a framework for building confidence that the system works correctly, both through AI-assisted testing and real-world validation.
+> **Note:** ClearCompliance is currently a functional prototype. This document provides a framework for building confidence that the system works correctly, both through automated testing and real-world validation.
 
 ---
 
@@ -19,7 +19,7 @@
                     │  CONFIDENCE     │  real data, manual
                     │  (95-99%)       │  cross-check
                 ┌───┼─────────────────┼───┐
-                │   │  AI + MANUAL    │   │
+                │   │  TEST + MANUAL    │   │
                 │   │  VALIDATION     │   │  ← You are here
                 │   │  (85-95%)       │   │
                 ├───┼─────────────────┼───┤
@@ -31,9 +31,9 @@
 
 ---
 
-## Level 1: What AI Agents Have Validated (Current State)
+## Level 1: Internal validation reported at the assessment date
 
-### What 2,853+ automated tests prove
+### Claims reported from 2,853+ historical automated tests (not current release evidence)
 
 - **Tax calculations are deterministic** — same inputs always produce same outputs (100-iteration tests)
 - **Golden values match ATO examples** — PAYGW coefficient calculations verified against ATO-published worked examples
@@ -45,7 +45,7 @@
 - **BAS field mapping is correct** — ledger entry types map to correct BAS fields
 - **Idempotency keys prevent duplicates** — deterministic keys for financial operations
 
-### What AI agents CANNOT prove
+### What internal tests CANNOT prove
 
 - **Real-world data behaves like test data** — edge cases from actual payroll systems, bank feeds, and accounting software are not represented in tests
 - **ATO actually accepts the BAS output** — no integration with ATO production or testing environments exists
@@ -60,13 +60,13 @@
 
 ### Mandatory before giving access to a BAS agent
 
-| Validation | Method | Why AI agents can't do this |
+| Validation | Method | Why internal tests are insufficient |
 |------------|--------|---------------------------|
 | **Cross-check against manual BAS** | BAS agent manually calculates BAS for a test period, then compares to ClearCompliance output field-by-field | Real-world data has quirks (rounding, GST-free items, salary sacrifice) that synthetic data doesn't capture |
 | **Real Xero data sync** | Connect to real Xero account with 12+ months of actual data | Mock connectors return static data; real APIs have pagination, rate limits, malformed fields, timezone issues |
 | **ATO test environment lodgment** | Use ATO's conformance testing to submit a test BAS | Your BAS output format may not match what ATO expects even if the numbers are correct |
-| **External penetration test** | Hire a security firm to attempt to breach the deployed application | AI agents test known patterns; human attackers find novel paths |
-| **Independent tax review** | Qualified BAS agent or tax accountant reviews calculation methodology | AI agents verified code matches ATO formulas, but a human needs to verify the interpretation is correct |
+| **External penetration test** | Hire a security firm to attempt to breach the deployed application | Internal tests cover selected patterns; independent assessors can identify additional attack paths |
+| **Independent tax review** | Qualified BAS agent or tax accountant reviews calculation methodology | Internal formula checks are not independent verification of regulatory interpretation |
 | **Data migration validation** | Import real client data and verify it round-trips correctly | Data cleaning, encoding, and edge cases in real CSV/Xero exports |
 
 ### What "95% confidence" means in practice
@@ -181,7 +181,7 @@ The tax calculation engine is mathematically correct. 2,853+ tests with zero fai
 3. **6-12 months:** Expand to 5-10 agents. Track zero-discrepancy streaks. Engage SOC 2 auditor.
 4. **12-18 months:** With 3+ quarters of zero-discrepancy data across 5+ clients, you have production certainty for the validated scenarios.
 
-**No amount of AI testing substitutes for the parallel-run phase.** AI agents prove the code is internally consistent. Real clients prove the code solves real problems correctly.
+**Internal testing cannot substitute for the parallel-run phase.** Tests provide bounded evidence for the exercised scenarios. Real-client validation and independent review are required before making production claims.
 
 ---
 

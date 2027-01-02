@@ -41,6 +41,13 @@ const mockGstAccount = {
   updatedAt: new Date(),
 };
 
+const mockSuperAccount = {
+  ...mockPaygwAccount,
+  id: 'acc_super_001',
+  code: 'TAX-SUPER',
+  name: 'Superannuation Holding Account',
+};
+
 const mockPeriod = {
   id: mockPeriodId,
   organisationId: mockOrganisationId,
@@ -110,7 +117,7 @@ function createMockPrisma(overrides?: {
     account: {
       findMany:
         overrides?.account?.findMany ??
-        vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount]),
+        vi.fn().mockResolvedValue([mockPaygwAccount, mockGstAccount, mockSuperAccount]),
       findFirst: overrides?.account?.findFirst ?? vi.fn().mockResolvedValue(mockPaygwAccount),
     },
     auditLog: {
@@ -152,6 +159,24 @@ describe('ReconciliationService', () => {
       );
     });
 
+    it('should fail closed when payroll exists without a designated super account', async () => {
+      const prisma = createMockPrisma({
+        ledgerEntry: {
+          findMany: vi.fn().mockResolvedValue([mockPayrollEntry]),
+          create: vi.fn(),
+        },
+        account: {
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount]),
+          findFirst: vi.fn().mockResolvedValue(mockPaygwAccount),
+        },
+      });
+      const service = new ReconciliationService(prisma);
+      await expect(service.canLockPeriod(mockOrganisationId, mockPeriodId)).rejects.toMatchObject({
+        taxType: 'SUPER',
+        reason: 'MISSING_DESIGNATED_ACCOUNT',
+      });
+    });
+
     it('should detect under-allocation and block locking', async () => {
       // Mock to return payroll entries for allocation calculation
       // and empty for tax account balance calculation
@@ -174,7 +199,7 @@ describe('ReconciliationService', () => {
           create: vi.fn(),
         },
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
           findFirst: vi.fn().mockResolvedValue(mockPaygwAccount),
         },
       });
@@ -216,7 +241,7 @@ describe('ReconciliationService', () => {
           create: vi.fn(),
         },
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
           findFirst: vi.fn().mockResolvedValue(mockPaygwAccount),
         },
       });
@@ -305,7 +330,7 @@ describe('ReconciliationService', () => {
           create: vi.fn(),
         },
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
           findFirst: vi.fn().mockResolvedValue(mockPaygwAccount),
         },
       });
@@ -436,7 +461,7 @@ describe('ReconciliationService', () => {
           create: vi.fn(),
         },
         account: {
-          findMany: vi.fn().mockResolvedValue([mockPaygwAccount]),
+          findMany: vi.fn().mockResolvedValue([mockPaygwAccount, mockSuperAccount]),
           findFirst: vi.fn().mockResolvedValue(mockPaygwAccount),
         },
       });

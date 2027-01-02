@@ -2,7 +2,7 @@
 
 **Assessment Date:** 2026-02-13 (updated)
 **Codebase Version:** v1.43.0 (main branch)
-**Assessor:** Claude Code (Automated Multi-Perspective Audit)
+**Assessment method:** Internal automated multi-perspective review (not independent assurance)
 **Previous Assessment:** 2026-02-08 (commit f9899bb)
 
 ---

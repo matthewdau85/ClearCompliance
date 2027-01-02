@@ -1,4 +1,4 @@
-// Copyright (c) 2024-2026 ClearCompliance Pty Ltd. All rights reserved.
+// ClearCompliance project source. Legal IP owner and operating entity require confirmation.
 // Proprietary and confidential. Unauthorized copying is prohibited.
 
 /**
@@ -356,6 +356,31 @@ describe('AiService', () => {
       expect(createMock).toHaveBeenCalledTimes(2);
     });
 
+    it('scopes conversation context history to the requesting user', async () => {
+      const previousApiKey = process.env.ANTHROPIC_API_KEY;
+      delete process.env.ANTHROPIC_API_KEY;
+      try {
+        const prisma = createMockPrisma();
+        const historyFindMany = vi.fn().mockResolvedValue([]);
+        (prisma.aiChatMessage as any).findMany = historyFindMany;
+        const service = new AiService(prisma);
+
+        await service.chat(mockOrg, 'user_002', 'shared_session', 'Hello');
+
+        expect(historyFindMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: { organisationId: mockOrg, userId: 'user_002', sessionId: 'shared_session' },
+          }),
+        );
+      } finally {
+        if (previousApiKey === undefined) {
+          delete process.env.ANTHROPIC_API_KEY;
+        } else {
+          process.env.ANTHROPIC_API_KEY = previousApiKey;
+        }
+      }
+    });
+
     it('should provide helpful fallback for period questions', async () => {
       delete process.env.ANTHROPIC_API_KEY;
       const prisma = createMockPrisma();
@@ -384,11 +409,20 @@ describe('AiService', () => {
   });
 
   describe('getChatHistory', () => {
-    it('should return chat history for session', async () => {
+    it('should scope chat history to organisation, user and session', async () => {
       const prisma = createMockPrisma();
+      const findManyMock = vi.fn().mockResolvedValue([]);
+      (prisma.aiChatMessage as any).findMany = findManyMock;
       const service = new AiService(prisma);
-      const history = await service.getChatHistory(mockOrg, 'session_001');
+
+      const history = await service.getChatHistory(mockOrg, 'user_001', 'session_001');
+
       expect(Array.isArray(history)).toBe(true);
+      expect(findManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organisationId: mockOrg, userId: 'user_001', sessionId: 'session_001' },
+        }),
+      );
     });
   });
 });

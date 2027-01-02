@@ -1076,7 +1076,6 @@ type(scope): subject
 
 [optional body, <=100 chars per line]
 
-Co-Authored-By: ...
 ```
 
 Types: `feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `perf`, `ci`
