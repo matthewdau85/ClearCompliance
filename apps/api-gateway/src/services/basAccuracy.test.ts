@@ -328,7 +328,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     // PAYGW section
     expect(bas.w1TotalSalaryWagesCents).toBe(9_600_000);
@@ -540,7 +540,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     // PAYGW (W1 includes non-cash benefit)
     expect(bas.w1TotalSalaryWagesCents).toBe(15_200_000);
@@ -735,7 +735,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     // PAYG instalment: variation overrides calculated amount
     expect(bas.t1InstalmentIncomeCents).toBe(40_000_000);
@@ -844,7 +844,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     // Sales chain
     expect(bas.g1TotalSalesCents).toBe(22_000_000);
@@ -903,7 +903,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     expect(bas.f1AtoInstalmentCents).toBe(500_000);
     expect(bas.f2EstimatedTotalFBTCents).toBe(1_200_000);
@@ -1684,7 +1684,7 @@ describe('BAS accuracy — end-to-end', () => {
 
     const prisma = createMockPrisma(entries);
     const service = new BasService(prisma);
-    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, true, undefined, overrides);
+    const bas = await service.prepareBas(ORG_ID, PERIOD_ID, USER_ID, false, undefined, overrides);
 
     // No payroll
     expect(bas.w1TotalSalaryWagesCents).toBe(0);
